@@ -1,12 +1,12 @@
 #!/bin/zsh
 set -e
-HERE=/Users/fulkanjou/GCOct26/metaproof_experiments/lean_tangle_metatheorem
+HERE=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/lean_tangle_metatheorem
 W=$HERE/.build_deps
-B=/Users/fulkanjou/mathlib4-planemap
+B=/Users/kylemathewson/GraphColouringAssorted/mathlib4-planemap-build
 TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
-H=/Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/dcheck
-SRC=/Users/fulkanjou/GraphColour/SolvingFrameworkPlan/docs/working/StudioMathLean
-ST123=/Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_ST123/lean
+H=/Users/kylemathewson/GraphColourDeductiveSolver/backgroundMaterial/planemap-structural/longtable/reducibility/dcheck
+SRC=/Users/kylemathewson/GraphColourDeductiveSolver/SolvingFrameworkPlan/docs/working/StudioMathLean
+ST123=/Users/kylemathewson/GraphColourDeductiveSolver/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_ST123/lean
 P=Mathlib/Combinatorics/SimpleGraph/PlaneMap
 
 mkdir -p $W/dc

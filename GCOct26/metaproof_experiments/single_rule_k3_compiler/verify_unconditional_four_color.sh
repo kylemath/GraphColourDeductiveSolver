@@ -1,13 +1,13 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 
-TC=/Users/fulkanjou/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
-BASE=/Users/fulkanjou/GraphColour/GCOct26/metaproof_experiments/single_rule_k3_compiler
+TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
+BASE=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/single_rule_k3_compiler
 IDIR=$BASE/immersion
 DDIR=$BASE/discharging
 FDIR=$BASE/fast_reg
-TDEPS=/Users/fulkanjou/GraphColour/GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps
-B=/Users/fulkanjou/mathlib4-planemap
+TDEPS=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps
+B=/Users/kylemathewson/GraphColouringAssorted/mathlib4-planemap-build
 LP="$BASE/.build:$IDIR/.build:$DDIR/.build:$FDIR/.build:$TDEPS/tangle:$TDEPS:$TDEPS/dc:$(ls -d $B/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')"
 
 echo "=== 1. Compiling UnconditionalFourColor.lean ==="

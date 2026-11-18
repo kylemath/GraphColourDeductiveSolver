@@ -1,0 +1,83 @@
+{
+  "updated_at": "2026-11-16T21:49:35.261476",
+  "running": [
+    {
+      "name": "w2_c568_chiral_b192",
+      "pid": 52696,
+      "last": {
+        "it": 6,
+        "stage": "HOT(1555w)",
+        "viol": 4002,
+        "pairs": 98976,
+        "R": 2134
+      },
+      "best_viol": 3037
+    },
+    {
+      "name": "w2_c568_r670_chiral",
+      "pid": 52698,
+      "last": {
+        "it": 1,
+        "stage": "INIT(5..11)",
+        "viol": 1967,
+        "pairs": 18735,
+        "R": 1
+      },
+      "best_viol": 1967
+    },
+    {
+      "name": "w2_c584_r670_chiral",
+      "pid": 52700,
+      "last": {
+        "it": 1,
+        "stage": "INIT(5..11)",
+        "viol": 1963,
+        "pairs": 18708,
+        "R": 1
+      },
+      "best_viol": 1963
+    }
+  ],
+  "queued": [],
+  "completed": [
+    {
+      "name": "w2_c584_sk2457_b192",
+      "rc": -15,
+      "pruned_reason": "pairs=132006 > 100000",
+      "elapsed_s": 721.36,
+      "last": {
+        "it": 6,
+        "stage": "SCAN_CACHED(5..8)",
+        "viol": 111423,
+        "pairs": 132006,
+        "R": 1988
+      }
+    },
+    {
+      "name": "w2_c568_chiral_cp504",
+      "rc": -15,
+      "pruned_reason": "pairs=120539 > 100000",
+      "elapsed_s": 1622.87,
+      "last": {
+        "it": 9,
+        "stage": "HOT(3395w)",
+        "viol": 23902,
+        "pairs": 120539,
+        "R": 2813
+      }
+    },
+    {
+      "name": "w2_c573_chiral_b192",
+      "rc": -15,
+      "pruned_reason": "pairs=126215 > 100000",
+      "elapsed_s": 3215.71,
+      "last": {
+        "it": 7,
+        "stage": "HOT(1767w)",
+        "viol": 8313,
+        "pairs": 126215,
+        "R": 2281
+      }
+    }
+  ]
+}
