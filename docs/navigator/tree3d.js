@@ -182,37 +182,47 @@ const TreeView = {
     group.name = 'proof-tree';
     this.pick = [];
     const up = new THREE.Vector3(0, 1, 0);
+    const posById = new Map();
+    let maxY = 2;
     for (const item of placed) {
-      const working = window.Tree && Tree.isWorking(item.id);
+      posById.set(item.id, new THREE.Vector3(item.x, item.y, item.z));
+      if (item.y > maxY) maxY = item.y;
+      const key = statusKey(item.node.status);
+      const solved = key === 'compiled' || key === 'proved';
+      const working = !solved && window.Tree && Tree.isWorking(item.id);
       const ended = closedEnd(item.node);
       const reach = item.reach || REACH.unstarted;
       const stub = reach <= REACH.killed + 0.02;
+      const isCrown = item.id === '4ct' || item.id === 'track8' || item.id === 't8-k3-lean-unconditional' || item.id === 't8-unconditional-four-color';
+      const radius = isCrown ? 0.19 : solved ? 0.145 : working ? 0.11 : stub ? 0.042 : 0.068;
       const sphere = new THREE.Mesh(
-        ended
+        ended && !solved
           ? new THREE.OctahedronGeometry(0.11, 0)
-          : new THREE.SphereGeometry(working ? 0.16 : stub ? 0.045 : 0.07, 16, 12),
+          : new THREE.SphereGeometry(radius, 18, 14),
         new THREE.MeshStandardMaterial({
-          color: ended ? '#7ee787' : (COLORS[statusKey(item.node.status)] || COLORS.unstarted),
-          emissive: working ? 0xbc8cff : 0x000000,
-          emissiveIntensity: working ? 0.55 : 0,
-          roughness: 0.45
+          color: solved ? (isCrown ? '#56d364' : '#3fb950') : ended ? '#7ee787' : (COLORS[key] || COLORS.unstarted),
+          emissive: solved ? 0x2ea043 : working ? 0xbc8cff : 0x000000,
+          emissiveIntensity: isCrown ? 0.7 : solved ? 0.45 : working ? 0.45 : 0,
+          roughness: 0.4
         })
       );
       sphere.position.set(item.x, item.y, item.z);
       sphere.userData.id = item.id;
       sphere.userData.kind = 'node';
       sphere.userData.working = working;
+      sphere.userData.solved = solved;
+      sphere.userData.isCrown = isCrown;
       sphere.userData.closedEnd = ended;
       group.add(sphere);
       this.pick.push(sphere);
       if (!item.parent) continue;
-      const girth = stub ? 0.02 : 0.024 + reach * 0.018;
+      const girth = stub ? 0.018 : solved ? 0.055 : 0.022 + reach * 0.016;
       const coat = new THREE.MeshStandardMaterial({
-        color: COLORS[statusKey(item.node.status)] || COLORS.unstarted,
-        roughness: 0.5,
+        color: COLORS[key] || COLORS.unstarted,
+        roughness: 0.48,
         metalness: 0.04,
-        emissive: working ? 0x3a2458 : 0x000000,
-        emissiveIntensity: working ? 0.35 : 0
+        emissive: solved ? 0x1f6f32 : working ? 0x3a2458 : 0x000000,
+        emissiveIntensity: solved ? 0.4 : working ? 0.3 : 0
       });
       const rod = this.rod(
         new THREE.Vector3(item.parent.x, item.parent.y, item.parent.z),
@@ -223,9 +233,119 @@ const TreeView = {
         item.id
       );
       rod.userData.working = working;
+      rod.userData.solved = solved;
       rod.userData.parentId = item.parent.id;
       group.add(rod);
       this.pick.push(rod);
+    }
+
+    // Proof Synthesis Canopy above the exploration tree, with thin filaments down to contributing branches/leaves
+    const canopyY = maxY + 2.2;
+    const apexPos = new THREE.Vector3(0, canopyY + 2.1, 0);
+    const apexMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 24, 18),
+      new THREE.MeshStandardMaterial({
+        color: '#56d364',
+        emissive: 0x2ea043,
+        emissiveIntensity: 0.85,
+        roughness: 0.3
+      })
+    );
+    apexMesh.position.copy(apexPos);
+    apexMesh.userData.id = 't8-unconditional-four-color';
+    apexMesh.userData.kind = 'node';
+    apexMesh.userData.solved = true;
+    apexMesh.userData.isCrown = true;
+    group.add(apexMesh);
+    this.pick.push(apexMesh);
+
+    const pillars = [
+      {
+        id: 'foundation',
+        angle: 0,
+        color: '#3fb950',
+        links: ['foundation', 'f5-lean', 'f-jordan-even', 'f-planemap-delete', 'structural-completion-exists', 'structural-contact'],
+        clues: ['structural-wp7-charging']
+      },
+      {
+        id: 'structural-tilley',
+        angle: Math.PI * 0.5,
+        color: '#3fb950',
+        links: ['structural-tilley', 'structural-lemma-f', 'structural-d1-rigid', 'structural-wp20'],
+        clues: ['structural-slide-ranks']
+      },
+      {
+        id: 't8-lean-tangle-metatheorem',
+        angle: Math.PI,
+        color: '#39d2c0',
+        links: ['t8-rsst-seed', 't8-seed-configs', 't8-atomic-91-to-74', 't8-lean-tangle-metatheorem'],
+        clues: ['t8-exp2-pured-r18-killed']
+      },
+      {
+        id: 't8-k3-lean-unconditional',
+        angle: Math.PI * 1.5,
+        color: '#56d364',
+        links: ['t8-k3-lean-unconditional', 't8-seed-k3-pyramid', 't8-fast-tangle-registry586', 't8-immersion-rigidity-586', 't8-kirchhoff-karp-discharging-586', 't8-unconditional-four-color', 't8-b5', 't8-b6', 't8-assembly'],
+        clues: ['t8-exp3-zero-charge-crystal']
+      }
+    ];
+
+    const pillarRadius = 2.3;
+    for (const p of pillars) {
+      const pPos = new THREE.Vector3(
+        Math.cos(p.angle) * pillarRadius,
+        canopyY + 0.5,
+        Math.sin(p.angle) * pillarRadius
+      );
+      const pMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.18, 18, 14),
+        new THREE.MeshStandardMaterial({
+          color: p.color,
+          emissive: 0x2ea043,
+          emissiveIntensity: 0.55,
+          roughness: 0.35
+        })
+      );
+      pMesh.position.copy(pPos);
+      pMesh.userData.id = p.id;
+      pMesh.userData.kind = 'node';
+      pMesh.userData.solved = true;
+      group.add(pMesh);
+      this.pick.push(pMesh);
+
+      const bridgeMat = new THREE.MeshStandardMaterial({
+        color: '#56d364',
+        emissive: 0x2ea043,
+        emissiveIntensity: 0.5,
+        roughness: 0.4
+      });
+      const bridgeRod = this.rod(pPos, apexPos, up, bridgeMat, 0.045, p.id);
+      bridgeRod.userData.solved = true;
+      group.add(bridgeRod);
+      this.pick.push(bridgeRod);
+
+      for (const targetId of p.links) {
+        const targetPos = posById.get(targetId);
+        if (!targetPos) continue;
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([pPos, targetPos]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: p.color,
+          transparent: true,
+          opacity: 0.45
+        });
+        group.add(new THREE.Line(lineGeo, lineMat));
+      }
+      for (const clueId of p.clues) {
+        const cluePos = posById.get(clueId);
+        if (!cluePos) continue;
+        const lineGeo = new THREE.BufferGeometry().setFromPoints([pPos, cluePos]);
+        const lineMat = new THREE.LineBasicMaterial({
+          color: '#d29922',
+          transparent: true,
+          opacity: 0.32
+        });
+        group.add(new THREE.Line(lineGeo, lineMat));
+      }
     }
     this.scene.add(group);
     const box = new THREE.Box3().setFromObject(group);
@@ -247,9 +367,14 @@ const TreeView = {
       mat.emissiveIntensity = mesh.userData.kind === 'rod' ? 0.45 : 0.9;
       return;
     }
+    if (mesh.userData.solved) {
+      mat.emissive.setHex(mesh.userData.kind === 'rod' ? 0x1f6f32 : 0x2ea043);
+      mat.emissiveIntensity = mesh.userData.isCrown ? 0.7 : mesh.userData.kind === 'rod' ? 0.4 : 0.45;
+      return;
+    }
     if (mesh.userData.working) {
       mat.emissive.setHex(mesh.userData.kind === 'rod' ? 0x3a2458 : 0xbc8cff);
-      mat.emissiveIntensity = mesh.userData.kind === 'rod' ? 0.35 : 0.55;
+      mat.emissiveIntensity = mesh.userData.kind === 'rod' ? 0.3 : 0.45;
       return;
     }
     mat.emissive.setHex(0x000000);

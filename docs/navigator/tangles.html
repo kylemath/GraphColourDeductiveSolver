@@ -494,11 +494,12 @@
           </div>
         </div>
         <div class="hud-box" id="origami-sub-box" style="display:none;flex-direction:column;gap:6px;align-items:flex-end;">
-          <span style="font-size:11px;color:#ffd24d;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">3D Origami Hinge-Fold Mode:</span>
+          <span style="font-size:11px;color:#ffd24d;font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">3D Equilateral K₃ Origami &amp; Loop-Closure Physics:</span>
           <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;">
             <button class="action-btn" id="ori-hero-seq" style="background:rgba(255,184,0,0.32);border-color:#ffb800;">Hero: In Turn (1-by-1)</button>
             <button class="action-btn" id="ori-hero-wave">Hero: Parallel Waves</button>
-            <button class="action-btn" id="ori-atoms-91">All 91 Atoms (Parallel)</button>
+            <button class="action-btn" id="ori-cascade">1&rarr;9&rarr;25&rarr;91 (&perp;74)&rarr;586 Cascade</button>
+            <button class="action-btn" id="ori-atoms-91">All 91 Atoms (&perp;74)</button>
             <button class="action-btn" id="ori-cfgs-586">All 586 Configs (Parallel!)</button>
             <button class="action-btn" id="ori-pyramid">5-Tier Tree</button>
           </div>
@@ -534,6 +535,11 @@
         </div>
       </div>
 
+      <!-- Scrollable 2D Catalogue Skeleton with Individual Interactive 3D Origami Shapes in Each Section -->
+      <div id="origami-catalogue-overlay" style="display:none;position:absolute;top:92px;left:0;right:0;bottom:56px;background:rgba(7,11,20,0.96);z-index:18;overflow-y:auto;padding:18px 24px 48px 24px;color:#e6edf7;border-top:1px solid #1e2d4a;">
+        <div id="origami-catalogue-body" style="max-width:1240px;margin:0 auto;"></div>
+      </div>
+
       <!-- Scrollable Blog-Style Table Overlay (Tab 6) -->
       <div id="blog-overlay" style="display:none;position:absolute;inset:0;background:rgba(7,11,20,0.97);z-index:25;overflow-y:auto;padding:26px 32px 60px 32px;color:#e6edf7;">
         <div style="max-width:1180px;margin:0 auto;">
@@ -546,7 +552,8 @@
               </p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="action-btn" id="blog-sec-all" style="background:rgba(0,227,150,0.28);border-color:#00e396;">All 4 Chapters</button>
+              <button class="action-btn" id="blog-sec-all" style="background:rgba(0,227,150,0.28);border-color:#00e396;">All Chapters</button>
+              <button class="action-btn" id="blog-sec-0" style="border-color:#ffd24d;color:#ffd24d;">&#9733; Decision Tree &amp; 91&rarr;74 Atlas</button>
               <button class="action-btn" id="blog-sec-1">I. 1 &rarr; 9 Wheel Cores</button>
               <button class="action-btn" id="blog-sec-2">II. 9 &rarr; 25 &rarr; 91 Atoms</button>
               <button class="action-btn" id="blog-sec-3">III. 6 Left-Cap Starters</button>
@@ -584,7 +591,8 @@
           &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict74.olean</code>: synthesizes all <strong>74 prime tangles</strong> (15,567 canonical entries) from one seed triangle <code>K₃ (012)</code>.<br>
           &bull; <code>FastTangleRegistry586.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>586 configurations</strong> (<code>227 D + 309 CF + 50 CM</code>, plus <code>585</code> frontier).<br>
           &bull; <code>Window2BallRigidity.olean</code> &rarr; <code>VerifiedRot586.olean</code>: closes 2-ball immersion rigidity &amp; lifts <code>PlaneMap</code>.<br>
-          &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingWalkEval.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>sphericalMap_four_color</code> &amp; <code>planeMap_four_color</code>)!
+          &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingWalkEval.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>sphericalMap_four_color</code> &amp; <code>planeMap_four_color</code>)!<br>
+          &bull; <a href="magnetic_k3_tile.scad" download style="color:#ffd24d;font-weight:700;text-decoration:underline;">&#128424; Download 3D-Printable Magnetic K₃ Proof Tile (.scad)</a> (38&deg; double-beveled equilateral edges + free-rolling 5mm sphere magnet capsules + 4-color Klein-4 corner pegs).
         </p>
       </div>
 
@@ -664,27 +672,34 @@
       return 0xff6b6b;
     }
 
-    function makeTextSprite(text, colorStr = '#ffffff', bgStr = 'rgba(11,17,30,0.85)', scale = 1.6) {
+    function makeTextSprite(text, colorStr = '#ffffff', bgStr = 'rgba(11,17,30,0.88)', scale = 1.6) {
       const cnv = document.createElement('canvas');
-      cnv.width = 256;
-      cnv.height = 64;
+      const tmpCtx = cnv.getContext('2d');
+      const fontSpec = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+      tmpCtx.font = fontSpec;
+      const textW = Math.ceil(tmpCtx.measureText(text).width);
+      const w = Math.max(256, textW + 44);
+      const h = 64;
+      cnv.width = w;
+      cnv.height = h;
       const ctx = cnv.getContext('2d');
       ctx.fillStyle = bgStr;
       ctx.strokeStyle = colorStr;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(6, 6, 244, 52, 10);
+      ctx.roundRect(6, 6, w - 12, h - 12, 10);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = colorStr;
-      ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.font = fontSpec;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, 128, 33);
+      ctx.fillText(text, w * 0.5, 33);
       const tex = new THREE.CanvasTexture(cnv);
       const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       const sp = new THREE.Sprite(mat);
-      sp.scale.set(scale * 2.2, scale * 0.55, 1);
+      const aspect = w / 256.0;
+      sp.scale.set(scale * 2.2 * aspect, scale * 0.55, 1);
       return sp;
     }
 
@@ -1377,6 +1392,8 @@
     }
 
     function buildGenesisScene() {
+      const catOv = document.getElementById('origami-catalogue-overlay');
+      if (catOv) catOv.style.display = 'none';
       clearScene();
       genNodes = [];
       genBeams = [];
@@ -1579,7 +1596,597 @@
     let oriMaxWave = 1;
     const oriSphereGeom = new THREE.SphereGeometry(1, 16, 16);
 
+    // =========================================================================
+    // 2D CATALOGUE SKELETON WITH INDIVIDUAL INTERACTIVE 3D ORIGAMI CANVASES
+    // =========================================================================
+    let selectedChainAtomIdx = -1; // -1 = auto-select richest atom (most interior vertices / buried hubs / ears) in astWord
+
+    function pickFeaturedAtomFromAst(astWord) {
+      if (!astWord || astWord.length === 0) return { atomId: 'P_00', idx: 0 };
+      if (selectedChainAtomIdx >= 0 && selectedChainAtomIdx < astWord.length) {
+        return { atomId: astWord[selectedChainAtomIdx][1], idx: selectedChainAtomIdx };
+      }
+      // Auto-pick the structurally richest atom in astWord (so e.g. #553 L_03 ∘ R_27 shows R_27 with Core C_07 & Skel S_22 instead of 1-triangle L_03!)
+      let bestIdx = 0;
+      let bestScore = -1;
+      astWord.forEach((w, idx) => {
+        const a = atomById[w[1]];
+        if (!a) return;
+        const cScore = (a.core_id && a.core_id !== 'C_01') ? 100 : 0;
+        const eScore = (a.ear_snips || 0) * 15;
+        const mScore = (a.m_local || 3);
+        const tot = cScore + eScore + mScore;
+        if (tot > bestScore) {
+          bestScore = tot;
+          bestIdx = idx;
+        }
+      });
+      return { atomId: astWord[bestIdx][1], idx: bestIdx };
+    }
+
+    window.selectChainAtomIndex = function(idx) {
+      selectedChainAtomIdx = Number(idx);
+      if (currentMode === 'blog') renderBlogGuide();
+      else buildOrigami2DCatalogueSkeleton();
+    };
+
+    let mini3DCards = []; // { canvas, ctx, tris, maxWave, inheritMode, nParentTris, tB0, tB1, rotX, rotY, zoom, firstZipSeq, firstZipWave }
+
+    function registerMini3DCanvas(canvasEl, oRec, opts = {}) {
+      if (!canvasEl || !oRec || !oRec.tris) return;
+      const tris = oRec.tris;
+      const nTris = tris.length;
+      const maxWave = Math.max(1, oRec.max_wave || 1);
+      let firstZipSeq = nTris;
+      let firstZipWave = maxWave;
+      tris.forEach(tr => {
+        if (tr[10] === 1) {
+          if (tr[9] < firstZipSeq) firstZipSeq = tr[9];
+          if (tr[8] < firstZipWave) firstZipWave = tr[8];
+        }
+      });
+
+      const card = {
+        canvas: canvasEl,
+        ctx: canvasEl.getContext('2d'),
+        tris,
+        nTris,
+        maxWave,
+        inheritMode: opts.inheritMode || 'none',
+        nParentTris: opts.nParentTris || 1,
+        tB0: opts.tB0 ?? 0.0,
+        tB1: opts.tB1 ?? 1.0,
+        rotX: opts.rotX ?? -0.58, // 33° 3D tilt so 3D hills and saddle valleys are clearly visible!
+        rotY: opts.rotY ?? 0.22,
+        zoom: opts.zoom ?? 1.0,
+        firstZipSeq,
+        firstZipWave,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+      };
+
+      canvasEl.addEventListener('pointerdown', (e) => {
+        card.dragging = true;
+        card.lastX = e.clientX;
+        card.lastY = e.clientY;
+        canvasEl.setPointerCapture(e.pointerId);
+        e.stopPropagation();
+      });
+      canvasEl.addEventListener('pointermove', (e) => {
+        if (!card.dragging) return;
+        const dx = e.clientX - card.lastX;
+        const dy = e.clientY - card.lastY;
+        card.lastX = e.clientX;
+        card.lastY = e.clientY;
+        card.rotY += dx * 0.012;
+        card.rotX = Math.max(-1.35, Math.min(0.45, card.rotX + dy * 0.012));
+        drawSingleMini3DCard(card, genTime);
+        e.stopPropagation();
+      });
+      canvasEl.addEventListener('pointerup', (e) => {
+        card.dragging = false;
+        e.stopPropagation();
+      });
+
+      mini3DCards.push(card);
+    }
+
+    function drawSingleMini3DCard(card, t) {
+      const cnv = card.canvas;
+      const ctx = card.ctx;
+      const W = cnv.width, H = cnv.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Subtle 3D reference floor ring inside the individual 3D viewport
+      const cx = W * 0.5, cy = H * 0.54;
+      const sc = Math.min(W, H) * 0.42 * card.zoom;
+
+      const cosY = Math.cos(card.rotY), sinY = Math.sin(card.rotY);
+      const cosX = Math.cos(card.rotX), sinX = Math.sin(card.rotX);
+      const project3D = (x, y, z) => {
+        // Rotate around Z/Y then tilt by rotX
+        const x1 = x * cosY - y * sinY;
+        const y1 = x * sinY + y * cosY;
+        const y2 = y1 * cosX - z * sinX;
+        const z2 = y1 * sinX + z * cosX;
+        const persp = 3.6 / Math.max(1.2, 3.6 - z2 * 0.55);
+        return {
+          sx: cx + x1 * sc * persp,
+          sy: cy - y2 * sc * persp,
+          depth: z2,
+        };
+      };
+
+      const tB0 = card.tB0, tB1 = card.tB1;
+      const bandSpan = Math.max(0.05, tB1 - tB0);
+      const isPreFolded = (wv, sq, op, wd) => {
+        if (card.inheritMode === 'none') return false;
+        if (card.inheritMode === 'core_from_seed') return wv === 0;
+        if (card.inheritMode === 'skel_from_core') return sq < card.nParentTris || wv === 0;
+        if (card.inheritMode === 'atom_from_skel') {
+          return (wd > 0 && op !== 3) || sq < Math.min(card.nParentTris, card.nTris - 1);
+        }
+        return false;
+      };
+      const isPreZipped = (zsq) => {
+        if (card.inheritMode === 'none' || card.inheritMode === 'core_from_seed') return false;
+        return zsq < card.nParentTris;
+      };
+      const stepWindow = (wv, sq, op, wd, checkInh) => {
+        if (checkInh && isPreFolded(wv, sq, op, wd)) return [tB0, tB0 + 0.002];
+        if (wv === 0) return [tB0, tB0 + bandSpan * 0.045];
+        const wSpan = (bandSpan * 0.86) / Math.max(1, card.maxWave);
+        const ts = tB0 + bandSpan * 0.06 + (wv - 1) * wSpan;
+        return [ts, ts + wSpan * 0.88];
+      };
+
+      const drawList = [];
+      for (let i = 0; i < card.nTris; i++) {
+        const tr = card.tris[i];
+        const wave = tr[8], seq = tr[9], op = tr[10], wDeg = tr[11] || 6;
+        const preF = isPreFolded(wave, seq, op, wDeg);
+        const [tStart, tEnd] = stepWindow(wave, seq, op, wDeg, true);
+        if (t < tStart) continue;
+
+        const zseqA = Math.max(card.firstZipSeq, tr[24] ?? card.firstZipSeq);
+        const zseqB = Math.max(card.firstZipSeq, tr[25] ?? card.firstZipSeq);
+        const zseqW = Math.max(card.firstZipSeq, tr[26] ?? card.firstZipSeq);
+        const zwaveA = Math.max(card.firstZipWave, tr[27] ?? card.firstZipWave);
+        const zwaveB = Math.max(card.firstZipWave, tr[28] ?? card.firstZipWave);
+        const zwaveW = Math.max(card.firstZipWave, tr[29] ?? card.firstZipWave);
+
+        const [tzA0, tzA1] = isPreZipped(zseqA) ? [tB0, tB0 + 0.002] : stepWindow(zwaveA, zseqA, 1, 6, false);
+        const [tzB0, tzB1] = isPreZipped(zseqB) ? [tB0, tB0 + 0.002] : stepWindow(zwaveB, zseqB, 1, 6, false);
+        const [tzW0, tzW1] = isPreZipped(zseqW) ? [tB0, tB0 + 0.002] : stepWindow(zwaveW, zseqW, 1, wDeg, false);
+
+        const gA = zipPullFactor(t, tzA0, tzA1);
+        const gB = zipPullFactor(t, tzB0, tzB1);
+        const gW = zipPullFactor(t, tzW0, tzW1);
+
+        const fax = tr[16] ?? tr[0], fay = tr[17] ?? tr[1];
+        const fbx = tr[18] ?? tr[2], fby = tr[19] ?? tr[3];
+        const fpx = tr[20] ?? tr[4], fpy = tr[21] ?? tr[5];
+        const fwx = tr[22] ?? tr[6], fwy = tr[23] ?? tr[7];
+
+        const curAx = fax + (tr[0] - fax) * gA, curAy = fay + (tr[1] - fay) * gA, curAz = (tr[12] || 0) * gA;
+        const curBx = fbx + (tr[2] - fbx) * gB, curBy = fby + (tr[3] - fby) * gB, curBz = (tr[13] || 0) * gB;
+        const curWx = fwx + (tr[6] - fwx) * gW, curWy = fwy + (tr[7] - fwy) * gW, curWz = (tr[15] || 0) * gW;
+        const curPx = fpx + (tr[4] - fpx) * gA, curPy = fpy + (tr[5] - fpy) * gA;
+
+        let vx, vy, vz, isFolding = false;
+        if (wave === 0 || preF || t >= tEnd) {
+          vx = curWx; vy = curWy; vz = curWz;
+        } else {
+          isFolding = true;
+          const dx = curBx - curAx, dy = curBy - curAy;
+          const len = Math.max(1e-5, Math.hypot(dx, dy));
+          const tx = dx / len, ty = dy / len;
+          let nx = -ty, ny = tx;
+          let hW = (curWx - curAx) * nx + (curWy - curAy) * ny;
+          if (hW < 0) { nx = -nx; ny = -ny; hW = -hW; }
+          const nP = (curPx - curAx) * nx + (curPy - curAy) * ny;
+          const rP = (nP < -1e-4) ? (-nP) : hW;
+          const sP = (curPx - curAx) * tx + (curPy - curAy) * ty;
+          const sW = (curWx - curAx) * tx + (curWy - curAy) * ty;
+
+          const u = (t - tStart) / Math.max(1e-4, tEnd - tStart);
+          const ss = u * u * (3.0 - 2.0 * u);
+          const theta = Math.PI * ss;
+          const sCur = (1.0 - ss) * sP + ss * sW;
+          const rCur = (1.0 - ss) * rP + ss * hW;
+          const nProj = -rCur * Math.cos(theta);
+          const zMid = 0.5 * (curAz + curBz);
+          vx = curAx + sCur * tx + nProj * nx;
+          vy = curAy + sCur * ty + nProj * ny;
+          vz = zMid * (1.0 - ss) + curWz * ss + rCur * Math.sin(theta) + 0.03;
+        }
+
+        const pA = project3D(curAx, curAy, curAz);
+        const pB = project3D(curBx, curBy, curBz);
+        const pV = project3D(vx, vy, vz);
+        const meanZ = (curAz + curBz + vz) / 3.0;
+        const depth = (pA.depth + pB.depth + pV.depth) / 3.0;
+        drawList.push({ pA, pB, pV, op, isFolding, meanZ, depth });
+      }
+
+      // Painter's algorithm depth sort (back to front)
+      drawList.sort((a, b) => a.depth - b.depth);
+
+      for (let i = 0; i < drawList.length; i++) {
+        const d = drawList[i];
+        let fillRgb, strokeHex;
+        const zBoost = Math.max(-0.35, Math.min(0.45, d.meanZ * 1.4));
+        if (d.isFolding) {
+          fillRgb = [255, 224, 55];
+          strokeHex = '#ffffff';
+        } else if (d.op === 0) {
+          fillRgb = [235, 178, 20];
+          strokeHex = '#ffe666';
+        } else if (d.op === 2) {
+          fillRgb = [18, 175, 118];
+          strokeHex = '#38f8a8';
+        } else if (d.op === 1) {
+          fillRgb = [172, 68, 215];
+          strokeHex = '#e699ff';
+        } else {
+          fillRgb = [22, 132, 205];
+          strokeHex = '#5ce1ff';
+        }
+        const mul = 1.0 + zBoost;
+        const r = Math.min(255, Math.max(12, Math.round(fillRgb[0] * mul)));
+        const g = Math.min(255, Math.max(12, Math.round(fillRgb[1] * mul)));
+        const b = Math.min(255, Math.max(12, Math.round(fillRgb[2] * mul)));
+
+        ctx.beginPath();
+        ctx.moveTo(d.pA.sx, d.pA.sy);
+        ctx.lineTo(d.pB.sx, d.pB.sy);
+        ctx.lineTo(d.pV.sx, d.pV.sy);
+        ctx.closePath();
+        ctx.fillStyle = `rgba(${r},${g},${b},0.88)`;
+        ctx.fill();
+        ctx.lineWidth = d.isFolding ? 1.8 : 1.1;
+        ctx.strokeStyle = strokeHex;
+        ctx.stroke();
+
+        if (d.isFolding) {
+          // Glowing white hinge axle on (A, B)
+          ctx.beginPath();
+          ctx.moveTo(d.pA.sx, d.pA.sy);
+          ctx.lineTo(d.pB.sx, d.pB.sy);
+          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+        }
+      }
+    }
+
+    function updateAllVisibleMini3DCards(t) {
+      const ov = document.getElementById('origami-catalogue-overlay');
+      if (!ov || ov.style.display === 'none') return;
+      const vh = window.innerHeight;
+      for (let i = 0; i < mini3DCards.length; i++) {
+        const c = mini3DCards[i];
+        const rect = c.canvas.getBoundingClientRect();
+        if (rect.bottom >= -40 && rect.top <= vh + 40) {
+          drawSingleMini3DCard(c, t);
+        }
+      }
+    }
+
+    function buildOrigami2DCatalogueSkeleton() {
+      const ov = document.getElementById('origami-catalogue-overlay');
+      const body = document.getElementById('origami-catalogue-body');
+      if (!ov || !body) return;
+      mini3DCards = [];
+
+      const cfg = cfgById[selectedCfgId] || DATA.configs[12];
+      const astWord = (cfg.ast_word && cfg.ast_word.length > 0) ? cfg.ast_word : [['P', 'P_00']];
+      const activeAtoms = new Set(astWord.map(w => w[1]));
+      const activeSkels = new Set();
+      const activeCores = new Set();
+      activeAtoms.forEach(aid => {
+        const aObj = atomById[aid];
+        if (aObj) {
+          if (aObj.skel_id) activeSkels.add(aObj.skel_id);
+          if (aObj.core_id) activeCores.add(aObj.core_id);
+        }
+      });
+      const pickedFeat = pickFeaturedAtomFromAst(astWord);
+      const primaryAtomId = pickedFeat.atomId;
+      const featuredAtomIdx = pickedFeat.idx;
+      const primaryAtom = atomById[primaryAtomId] || DATA.atoms[0];
+      const primarySkelId = primaryAtom.skel_id || 'S_01';
+      const primarySkel = (DATA.skeletons || []).find(s => s.skel_id === primarySkelId) || DATA.skeletons[0];
+      const primaryCoreId = primaryAtom.core_id || primarySkel.core_id || 'C_02';
+      const primaryCore = (DATA.cores || []).find(c => c.core_id === primaryCoreId) || DATA.cores[0];
+      const atomChainStr = astWord.map(w => w[1]).join(' ∘ ');
+      const isPassThroughCore = (primaryCoreId === 'C_01');
+      const isPassThroughSkel = ((primarySkel.ear_snips || 0) === 0);
+
+      const presets = [
+        { id: 0, label: '#0 Birkhoff W₅ (2.122)' },
+        { id: 2, label: '#2 Sym W₆ Pair (2.126)' },
+        { id: 12, label: '#12 3-Atom Chain (L∘M∘R)' },
+        { id: 7, label: '#7 Buried Wheel (P_00)' },
+        { id: 324, label: '#324 Bowtie #73 (P_09)' },
+        { id: 325, label: '#325 Bowtie #74 (P_10)' },
+      ];
+
+      let html = '';
+
+      if (origamiSubMode === 'cascade') {
+        // SECTION 0: DISTILL-STYLE 5-STAGE DECISION-TREE PIPELINE (Each card has its own rotatable 3D Origami Canvas!)
+        html += `
+          <div style="background:linear-gradient(135deg,#0d182e 0%,#091224 100%);border:1px solid #2b4570;border-radius:10px;padding:16px 18px;margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div>
+                <div style="font-size:10.5px;font-weight:800;color:#ffd24d;letter-spacing:1px;text-transform:uppercase;">Distill 5-Stage Origami Derivation &bull; Drag Any 3D Shape to Rotate in 3D</div>
+                <h3 style="color:#fff;font-size:17px;margin:2px 0 0 0;">From 1 Seed Triangle K₃ to Configuration #${cfg.pool_id} (<code>${cfg.name}</code>)</h3>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                ${presets.map(p => `<button class="action-btn" onclick="window.selectCatalogueConfig(${p.id})" style="font-size:11px;padding:4px 8px;${cfg.pool_id === p.id ? 'background:rgba(255,210,77,0.32);border-color:#ffd24d;color:#fff;' : ''}">${p.label}</button>`).join('')}
+                <select onchange="window.selectCatalogueConfig(this.value)" style="background:#08101e;color:#e6edf7;border:1px solid #2b4570;border-radius:5px;padding:4px 8px;font-size:11.5px;">
+                  ${DATA.configs.map(c => `<option value="${c.pool_id}" ${c.pool_id === cfg.pool_id ? 'selected' : ''}>#${c.pool_id}: ${c.name} (r=${c.ring}, m=${c.m})</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            ${astWord.length > 1 ? `
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px;padding:7px 10px;background:#070e1c;border:1px solid #1b2d4d;border-radius:6px;font-size:11.5px;">
+                <span style="color:#7ce7ff;font-weight:700;">Config #${cfg.pool_id} Glues ${astWord.length} Atoms (Click Any Atom in Chain to Trace Its Stages 1&ndash;3):</span>
+                ${astWord.map((w, idx) => {
+                  const a = atomById[w[1]];
+                  const isSel = (idx === featuredAtomIdx);
+                  return `<button class="action-btn" onclick="window.selectChainAtomIndex(${idx})" style="padding:3px 9px;font-size:11px;${isSel ? 'background:rgba(0,227,150,0.30);border-color:#00e396;color:#fff;font-weight:800;' : ''}">${isSel ? '★ ' : ''}Atom ${idx + 1}: ${w[1]} (${a ? `${a.core_id} → ${a.skel_id}, +${a.ear_snips}e, m=${a.m_local}` : ''})</button>`;
+                }).join(' <span style="color:#ffd24d;font-weight:800;">&circ;</span> ')}
+              </div>
+            ` : ''}
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;">
+              <div style="background:#08101e;border:1px solid #ffb800;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;font-size:10px;font-weight:800;color:#ffd24d;text-transform:uppercase;">Stage 0 (t=0..15%) &bull; Root Axiom</div>
+                <div style="width:100%;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">1 Equilateral Seed K₃ (012)</div>
+                <canvas id="cat3d-stage0" width="210" height="145" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                <div style="width:100%;font-size:11px;color:#9bb0d1;margin-top:6px;line-height:1.38;">
+                  Starts <strong>100% flat at z = 0</strong>. Zipping <code>d=3,4</code> spokes is a <span style="color:#ff8a8a;">🔴 Dead End</span>; valid hub zips yield the <strong>9 Wheel Cores</strong> below.
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #ff7b89;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;font-size:10px;font-weight:800;color:#ff7b89;text-transform:uppercase;">Stage 1 (t=15..38%) &bull; ${isPassThroughCore ? '⏭️ +0 Hub Folds (Pure K₃)' : '1 of 9 Cores'}</div>
+                <div style="width:100%;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Core ${primaryCoreId}: ${primaryCore.title.split(' (')[0]}</div>
+                <canvas id="cat3d-stage1" width="210" height="145" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                <div style="width:100%;font-size:11px;color:#9bb0d1;margin-top:6px;line-height:1.38;">
+                  ${isPassThroughCore
+                    ? `<strong style="color:#ffd24d;">⏭️ PASS-THROUGH (+0 Hub Folds):</strong> Atom <code>${primaryAtomId}</code> has <strong>0 buried interior wheel hubs</strong>, so its core stays the single triangle <code>C_01 = K₃</code>!`
+                    : `Starts from Seed K₃ and folds <strong>+${(ORI.cores[primaryCoreId]?.tris.length || 1) - 1} spoke triangles</strong>. When the <strong style="color:#d6b4ff;">🟣 ZIP loop</strong> closes, it pops into a 3D Hill/Saddle!`}
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #00d2ff;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;font-size:10px;font-weight:800;color:#7ce7ff;text-transform:uppercase;">Stage 2 (t=38..60%) &bull; ${isPassThroughSkel ? '⏭️ +0 Ear Folds' : '1 of 25 Skeletons'}</div>
+                <div style="width:100%;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Skeleton ${primarySkelId} (${primaryCoreId} +${primarySkel.ear_snips} Ears)</div>
+                <canvas id="cat3d-stage2" width="210" height="145" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                <div style="width:100%;font-size:11px;color:#9bb0d1;margin-top:6px;line-height:1.38;">
+                  ${isPassThroughSkel
+                    ? `<strong style="color:#7ce7ff;">⏭️ PASS-THROUGH (+0 Ear Folds):</strong> Skeleton <code>${primarySkelId}</code> adds <strong>0 boundary ear snips</strong> to <code>${primaryCoreId}</code>, passing straight to Stage 3!`
+                    : `Starts with <strong>${primaryCoreId} already folded in 3D</strong>, and unfolds <strong>+${primarySkel.ear_snips}</strong> emerald boundary ear snips before hitting the <span style="color:#d6b4ff;">🟣 2-Cut Wall</span>.`}
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #00e396;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;font-size:10px;font-weight:800;color:#00e396;text-transform:uppercase;">Stage 3 (t=60..82%) &bull; Of 91 Atoms (&perp;74)</div>
+                <div style="width:100%;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">Atom ${primaryAtomId} (<code>${atomChainStr}</code>)</div>
+                <canvas id="cat3d-stage3" width="210" height="145" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                <div style="width:100%;font-size:11px;color:#9bb0d1;margin-top:6px;line-height:1.38;">
+                  Starts with <strong>${primarySkelId} already folded in 3D</strong>, and unfolds cyan outer Ring-Fan <code>1-Swaps</code> (r=${primaryAtom.n_ring}).
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:2px solid #ffe600;border-radius:8px;padding:10px;display:flex;flex-direction:column;align-items:center;">
+                <div style="width:100%;font-size:10px;font-weight:800;color:#ffe600;text-transform:uppercase;">Stage 4 (t=82..100%) &bull; Final 586 Config</div>
+                <div style="width:100%;font-size:13px;font-weight:700;color:#fff;margin-bottom:4px;">#${cfg.pool_id}: <code>${cfg.name}</code> (${cfg.kind})</div>
+                <canvas id="cat3d-stage4" width="210" height="145" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                <div style="width:100%;font-size:11px;color:#00e396;margin-top:6px;line-height:1.38;">
+                  <strong>🟢 STOP &isin; 586!</strong> <button class="action-btn" onclick="window.jumpToOrigamiConfig(${cfg.pool_id})" style="padding:2px 6px;font-size:10px;margin-left:4px;">&#128269; Full 3D Stage</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 1: 2D CATALOGUE OF ALL 9 IRREDUCIBLE WHEEL CORES (With Individual 3D Origami Canvases) -->
+          <div style="margin-bottom:22px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 style="color:#ffd24d;font-size:15.5px;margin:0;">Section 1. Tier 1 Catalogue — All 9 Irreducible Wheel Cores (1 Seed K₃ &rarr; 9 Cores; d&le;4 &amp; d&ge;8 Pruned)</h3>
+              <span style="font-size:11.5px;color:#9bb0d1;">Each 3D shape unfolds from an identical flat equilateral Seed K₃ and pops into 3D when its hub loop zips shut</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px;">
+              ${(DATA.cores || []).map(cr => {
+                const isPicked = activeCores.has(cr.core_id);
+                return `
+                  <div style="background:${isPicked ? 'rgba(255,210,77,0.10)' : '#0b1324'};border:${isPicked ? '2px solid #ffd24d' : '1px solid #1c2d4a'};border-radius:8px;padding:9px;display:flex;flex-direction:column;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <strong style="color:${isPicked ? '#ffe600' : '#ff99aa'};font-size:12.5px;">${cr.core_id}: ${cr.title.split(' (')[0]}</strong>
+                      ${isPicked ? '<span style="padding:1px 5px;background:#ffd24d;color:#000;font-size:9.5px;font-weight:800;border-radius:3px;">★ PICKED</span>' : `<span style="font-size:10px;color:#8da2c0;">m=${cr.m_core}</span>`}
+                    </div>
+                    <canvas id="cat3d-core-${cr.core_id}" width="195" height="132" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                    <div style="font-size:10.5px;color:#9bb0d1;margin-top:6px;line-height:1.35;">
+                      Op: <code>${cr.snip_op}</code><br>
+                      Spawns <strong>${cr.skeleton_ids.length} Skeletons</strong> (${cr.skeleton_ids.join(', ')}) &rarr; <strong>${cr.atom_ids.length} Atoms</strong>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <!-- SECTION 2: 2D CATALOGUE OF ALL 25 CLOSED SKELETONS (Grouped by Parent Core, With Individual 3D Canvases) -->
+          <div style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:8px;">
+              <h3 style="color:#7ce7ff;font-size:15.5px;margin:0;">Section 2. Tier 2 Catalogue — All 25 Closed Skeletons (Starts from Parent Core &bull; Unfolds +0..+4 Emerald Ear Snips)</h3>
+              <span style="font-size:11.5px;color:#9bb0d1;">Any further ear fold creates a 🟣 2-Chord Cut (gluing two atoms together rather than making a 26th skeleton)</span>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:9px;">
+              ${(DATA.skeletons || []).map(sk => {
+                const isPicked = activeSkels.has(sk.skel_id);
+                return `
+                  <div style="background:${isPicked ? 'rgba(0,240,255,0.10)' : '#0b1324'};border:${isPicked ? '2px solid #00f0ff' : '1px solid #1c2d4a'};border-radius:8px;padding:8px;display:flex;flex-direction:column;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <strong style="color:${isPicked ? '#ffe600' : '#7ce7ff'};font-size:12px;">${sk.skel_id} (${sk.core_id} +${sk.ear_snips}e)</strong>
+                      ${isPicked ? '<span style="padding:1px 5px;background:#00f0ff;color:#000;font-size:9px;font-weight:800;border-radius:3px;">★ PICKED</span>' : `<span style="font-size:10px;color:#8da2c0;">m=${sk.m}</span>`}
+                    </div>
+                    <canvas id="cat3d-skel-${sk.skel_id}" width="165" height="115" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                    <div style="font-size:10px;color:#9bb0d1;margin-top:5px;">
+                      Generates <strong>${sk.atom_ids.length} Atoms</strong>: ${sk.atom_ids.slice(0, 4).join(', ')}${sk.atom_ids.length > 4 ? '...' : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      // SECTION 3 (Shown in both Cascade and All 91 Atoms): 2D CATALOGUE OF ALL 91 PRIME ATOMS & ORTHOGONAL 91 -> 72 + 2 = 74 QUOTIENT
+      const atomGroups = [
+        {
+          id: 'L',
+          title: 'Section 3A. 6 Left-Cap Starters (L_00..L_05) — Part 1 of the 72 Composable 2-Cut Tangles',
+          sub: '🔵 CONTINUE: Open right 2-cut portal glues onto Bimodules (M) or Right Caps (R) to start the 567 Composite Configurations.',
+          col: '#00d2ff',
+          atoms: DATA.atoms.filter(a => a.category === 'L'),
+        },
+        {
+          id: 'M',
+          title: 'Section 3B. 37 Bimodule Extenders (M_00..M_36) — Part 2 of the 72 Composable 2-Cut Tangles',
+          sub: '🔵 CONTINUE: Open left & right 4-strand 2-cut portals chain together in the middle of the 567 Composite Configurations.',
+          col: '#00e396',
+          atoms: DATA.atoms.filter(a => a.category === 'M'),
+        },
+        {
+          id: 'R',
+          title: 'Section 3C. 29 Right-Cap Closers (R_00..R_28) — Part 3 of the 72 Composable 2-Cut Tangles (6 + 37 + 29 = 72)',
+          sub: '🔵 CLOSE COMPOSITE CHAIN: Caps the open 2-cut portal of a Left Cap or Bimodule to complete a 586 Configuration.',
+          col: '#b57cff',
+          atoms: DATA.atoms.filter(a => a.category === 'R'),
+        },
+        {
+          id: 'P_bow',
+          title: 'Section 3D. 10 Coalesced Bowtie-Pinch Configs (P_09..P_18) — 🟢 FOLD TERMINATES HERE (Already Complete 586 Configs!)',
+          sub: '⊥ ORTHOGONAL 72 + 2 = 74 QUOTIENT: Under the diagonal pinch relation (u = v = 0, c_u = c_v), 8 of these factor into the 72 2-Cut Tangles above—only P_09 (#73 .453720) and P_10 (#74 .443460) add +2 New Prime Tangles (72 + 2 = 74 in K3SynthDict74.olean)!',
+          col: '#ffd24d',
+          atoms: DATA.atoms.filter(a => a.category === 'P_bowtie'),
+        },
+        {
+          id: 'P_whl',
+          title: 'Section 3E. 9 Buried-Hub Radial Wheel Configs (P_00..P_08) — 🟢 FOLD TERMINATES HERE (Already Complete 586 Configs!)',
+          sub: '⊥ ORTHOGONAL QUOTIENT (+0 New Tangles): All 9 contain 1 or 2 strictly interior wheel hubs and reuse existing wheel prefixes/closures in the 74-Tangle Dictionary (567 Composite + 19 Standalone Primes = 586 Total Configs!).',
+          col: '#ff7b89',
+          atoms: DATA.atoms.filter(a => a.category === 'P_wheel'),
+        },
+      ];
+
+      atomGroups.forEach(grp => {
+        html += `
+          <div style="margin-bottom:22px;background:#08101e;border:1px solid #1b2d4d;border-left:4px solid ${grp.col};border-radius:8px;padding:12px 14px;">
+            <h3 style="color:${grp.col};font-size:14.5px;margin:0 0 3px 0;">${grp.title}</h3>
+            <p style="font-size:11.5px;color:#9bb0d1;margin:0 0 10px 0;line-height:1.4;">${grp.sub}</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:9px;">
+              ${grp.atoms.map(a => {
+                const isPicked = activeAtoms.has(a.atom_id);
+                const is73_74 = (a.atom_id === 'P_09' || a.atom_id === 'P_10');
+                const badgeTxt = is73_74
+                  ? (a.atom_id === 'P_09' ? '⊥ NEW TANGLE #73' : '⊥ NEW TANGLE #74')
+                  : (a.category.startsWith('P_') ? '🟢 STOP ∈ 586 (+0 New)' : `🔵 72-Dict (${a.usage}×)`);
+                return `
+                  <div style="background:${isPicked ? 'rgba(255,210,77,0.12)' : '#0b1426'};border:${isPicked ? '2px solid #ffe600' : (is73_74 ? '2px solid #00f0ff' : '1px solid #1c2d4a')};border-radius:7px;padding:8px;display:flex;flex-direction:column;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                      <strong style="color:${isPicked ? '#ffe600' : grp.col};font-size:12px;">${a.atom_id} (${a.skel_id})</strong>
+                      <span style="font-size:9.5px;font-weight:700;color:${is73_74 ? '#00f0ff' : '#8da2c0'};">${badgeTxt}</span>
+                    </div>
+                    <canvas id="cat3d-atom-${a.atom_id}" width="156" height="110" style="cursor:grab;background:#050a14;border:1px solid #16243e;border-radius:6px;width:100%;"></canvas>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:10px;color:#9bb0d1;">
+                      <span>r=${a.n_ring}, m=${a.m_local}</span>
+                      <button class="action-btn" onclick="window.selectCatalogueConfig(${a.config_ids?.[0] ?? 12})" style="padding:1px 6px;font-size:9.5px;">Trace Cfg #${a.config_ids?.[0] ?? 12}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      body.innerHTML = html;
+
+      // Bind individual 3D canvases now in the DOM!
+      if (origamiSubMode === 'cascade') {
+        const seedRec = (ORI.cores && ORI.cores['C_01']) || ORI.atoms['L_02'];
+        const coreRec = (ORI.cores && ORI.cores[primaryCoreId]) || seedRec;
+        const skelRec = (ORI.skeletons && ORI.skeletons[primarySkelId]) || coreRec;
+        const atomRec = ORI.atoms[primaryAtomId] || skelRec;
+        const cfgRec  = ORI.configs[String(cfg.pool_id)] || atomRec;
+
+        registerMini3DCanvas(document.getElementById('cat3d-stage0'), { max_wave: 1, tris: seedRec ? seedRec.tris.slice(0, 1) : [] }, { tB0: 0.00, tB1: 0.15, inheritMode: 'none', zoom: 1.15 });
+        registerMini3DCanvas(document.getElementById('cat3d-stage1'), coreRec, { tB0: 0.15, tB1: 0.38, inheritMode: 'core_from_seed', nParentTris: 1, zoom: 1.05 });
+        registerMini3DCanvas(document.getElementById('cat3d-stage2'), skelRec, { tB0: 0.38, tB1: 0.60, inheritMode: 'skel_from_core', nParentTris: coreRec.tris.length, zoom: 1.02 });
+        registerMini3DCanvas(document.getElementById('cat3d-stage3'), atomRec, { tB0: 0.60, tB1: 0.82, inheritMode: 'atom_from_skel', nParentTris: skelRec.tris.length, zoom: 0.98 });
+        registerMini3DCanvas(document.getElementById('cat3d-stage4'), cfgRec,  { tB0: 0.82, tB1: 1.00, inheritMode: 'atom_from_skel', nParentTris: Math.max(1, Math.floor(cfgRec.tris.length * 0.45)), zoom: 0.95 });
+
+        (DATA.cores || []).forEach(cr => {
+          const rec = ORI.cores && ORI.cores[cr.core_id];
+          if (rec) registerMini3DCanvas(document.getElementById(`cat3d-core-${cr.core_id}`), rec, { tB0: 0.08, tB1: 0.38, inheritMode: 'core_from_seed', nParentTris: 1 });
+        });
+        (DATA.skeletons || []).forEach(sk => {
+          const rec = ORI.skeletons && ORI.skeletons[sk.skel_id];
+          const cRec = ORI.cores && ORI.cores[sk.core_id];
+          if (rec) registerMini3DCanvas(document.getElementById(`cat3d-skel-${sk.skel_id}`), rec, { tB0: 0.32, tB1: 0.62, inheritMode: 'skel_from_core', nParentTris: cRec ? cRec.tris.length : 1 });
+        });
+      }
+
+      const atomInh = (origamiSubMode === 'cascade') ? 'atom_from_skel' : 'none';
+      const atomTB0 = (origamiSubMode === 'cascade') ? 0.55 : 0.0;
+      const atomTB1 = (origamiSubMode === 'cascade') ? 0.92 : 1.0;
+      DATA.atoms.forEach(a => {
+        const rec = ORI.atoms && ORI.atoms[a.atom_id];
+        const skRec = ORI.skeletons && ORI.skeletons[a.skel_id];
+        if (rec) {
+          registerMini3DCanvas(document.getElementById(`cat3d-atom-${a.atom_id}`), rec, {
+            tB0: atomTB0,
+            tB1: atomTB1,
+            inheritMode: atomInh,
+            nParentTris: skRec ? skRec.tris.length : 1,
+          });
+        }
+      });
+
+      if (!ov._scrollBound) {
+        ov.addEventListener('scroll', () => updateAllVisibleMini3DCards(genTime));
+        ov._scrollBound = true;
+      }
+      updateAllVisibleMini3DCards(genTime);
+    }
+
+    window.selectCatalogueConfig = function(cid) {
+      selectedCfgId = Number(cid);
+      selectedChainAtomIdx = -1; // Reset to auto-pick richest atom in the newly selected config
+      selectConfiguration(selectedCfgId, false);
+      populateLeftList();
+      if (currentMode === 'genesis' && (origamiSubMode === 'cascade' || origamiSubMode === 'atoms_91')) {
+        buildOrigami2DCatalogueSkeleton();
+      }
+    };
     function buildOrigamiBufferScene() {
+      const catOv = document.getElementById('origami-catalogue-overlay');
+      if (currentMode === 'genesis' && (origamiSubMode === 'cascade' || origamiSubMode === 'atoms_91')) {
+        clearScene();
+        if (catOv) catOv.style.display = 'block';
+        buildOrigami2DCatalogueSkeleton();
+        updateOrigamiBufferFrame(genTime);
+        return;
+      }
+      if (catOv) catOv.style.display = 'none';
       clearScene();
       oriItems = [];
       oriFaceGeom = null;
@@ -1589,7 +2196,165 @@
       oriTipSpheres = [];
       oriHeroVertObjs = [];
 
-      const patchList = []; // { cx, cy, scale, tris, label, labelCol, cfg }
+      // patchList entries:
+      // { cx, cy, scale, tris, maxWave, label, labelCol, badge, badgeCol, tBand0, tBand1, inheritMode, nParentTris, onPath, pickData, cfg }
+      const patchList = [];
+      const addSectionBanner = (txt, col, x, y, z, sz = 1.15, bg = 'rgba(9,15,28,0.95)') => {
+        const sp = makeTextSprite(txt, col, bg, sz);
+        sp.position.set(x, y, z);
+        rootGroup.add(sp);
+      };
+      const addGuideLine = (x1, y1, z1, x2, y2, z2, hexCol, op = 0.42, rad = 0.0) => {
+        if (rad > 0) {
+          addCylinderEdge(rootGroup, new THREE.Vector3(x1, y1, z1), new THREE.Vector3(x2, y2, z2), rad, hexCol, op);
+          return;
+        }
+        const g = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(x1, y1, z1),
+          new THREE.Vector3(x2, y2, z2),
+        ]);
+        rootGroup.add(new THREE.Line(g, new THREE.LineBasicMaterial({
+          color: hexCol, transparent: true, opacity: op,
+        })));
+      };
+      const addSelectionHalo = (x, y, r, hexCol, op = 0.85) => {
+        const ringG = new THREE.RingGeometry(r * 0.88, r, 32);
+        const ringM = new THREE.MeshBasicMaterial({ color: hexCol, side: THREE.DoubleSide, transparent: true, opacity: op });
+        const m = new THREE.Mesh(ringG, ringM);
+        m.position.set(x, y, -0.05);
+        rootGroup.add(m);
+      };
+
+      const coreStops = {
+        C_02: '🟢 Also Stops as #1 W₅ (∈ 586)',
+        C_03: '🟢 Also Stops as #3 W₆ (∈ 586)',
+        C_04: '🟢 Also Stops as #7 W₇ (∈ 586)',
+        C_05: '🟢 Double-W₅,₅ (∈ 586)',
+        C_06: '🟢 Double-W₅,₆ (∈ 586)',
+        C_07: '🟢 Double-W₆,₆ (∈ 586)',
+        C_08: '🟢 Double-W₅,₇ (∈ 586)',
+        C_09: '🟢 Double-W₆,₇ (∈ 586)',
+      };
+
+      // Helper to build a sleek 3D Dark-Glass Category Platform Tray (replaces floating ungrouped shapes & noisy circles!)
+      const addCategoryTray = (cx, cy, w, h, hexBorder, titleTxt, subTxt, titleCol) => {
+        const plateG = new THREE.PlaneGeometry(w, h);
+        const plateM = new THREE.MeshBasicMaterial({
+          color: 0x0b1324,
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.72,
+        });
+        const plate = new THREE.Mesh(plateG, plateM);
+        plate.position.set(cx, cy, -0.22);
+        rootGroup.add(plate);
+
+        const hw = w * 0.5, hh = h * 0.5;
+        const borderPts = [
+          new THREE.Vector3(cx - hw, cy - hh, -0.18),
+          new THREE.Vector3(cx + hw, cy - hh, -0.18),
+          new THREE.Vector3(cx + hw, cy + hh, -0.18),
+          new THREE.Vector3(cx - hw, cy + hh, -0.18),
+          new THREE.Vector3(cx - hw, cy - hh, -0.18),
+        ];
+        const borderG = new THREE.BufferGeometry().setFromPoints(borderPts);
+        rootGroup.add(new THREE.Line(borderG, new THREE.LineBasicMaterial({
+          color: hexBorder, transparent: true, opacity: 0.78,
+        })));
+
+        if (titleTxt) {
+          addSectionBanner(titleTxt, titleCol || '#ffffff', cx, cy + hh - 0.85, 0.18, 0.86, 'rgba(8,14,26,0.96)');
+        }
+        if (subTxt) {
+          addSectionBanner(subTxt, '#9bb0d1', cx, cy + hh - 1.85, 0.16, 0.68, 'rgba(8,14,26,0.92)');
+        }
+      };
+
+      // Framed 5-Tray Category Layout for All 91 Atoms (No overlaid rings or floating clutter!)
+      const build91FramedTraysLayout = (tB0, tB1) => {
+        const L_atoms = DATA.atoms.filter(a => a.category === 'L');
+        const M_atoms = DATA.atoms.filter(a => a.category === 'M');
+        const R_atoms = DATA.atoms.filter(a => a.category === 'R');
+        const P_bow   = DATA.atoms.filter(a => a.category === 'P_bowtie');
+        const P_whl   = DATA.atoms.filter(a => a.category === 'P_wheel');
+
+        // 1. Left-Cap Tray (6 L)
+        addCategoryTray(-24.5, 0.5, 5.6, 26.5, 0x00d2ff, '1. Left-Cap Starters (6 L)', '6 of 72 2-Cut Tangles (🔵 Continue)', '#00d2ff');
+        L_atoms.forEach((a, i) => {
+          const oRec = ORI.atoms[a.atom_id];
+          if (!oRec) return;
+          patchList.push({
+            cx: -24.5, cy: 9.8 - i * 3.8, scale: 1.25,
+            tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
+            label: `${a.atom_id} (${a.skel_id})`, labelCol: '#00d2ff',
+            badge: `Glues ${a.usage} Cfgs`, badgeCol: '#7ce7ff',
+            tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
+          });
+        });
+
+        // 2. Bimodule Tray (37 M)
+        addCategoryTray(-9.5, 0.5, 21.8, 26.5, 0x00e396, '2. Bimodule Extenders (37 M_00..M_36)', '37 of 72 2-Cut Tangles (🔵 Continue → Middle Chain Links)', '#00e396');
+        M_atoms.forEach((a, i) => {
+          const oRec = ORI.atoms[a.atom_id];
+          if (!oRec) return;
+          const r = Math.floor(i / 6), c = i % 6;
+          patchList.push({
+            cx: -18.0 + c * 3.4, cy: 10.2 - r * 3.35, scale: 1.12,
+            tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
+            label: a.atom_id, labelCol: '#00e396',
+            badge: `${a.usage}×`, badgeCol: '#7ce7ff',
+            tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
+          });
+        });
+
+        // 3. Right-Cap Tray (29 R)
+        addCategoryTray(8.8, 0.5, 12.6, 26.5, 0xb57cff, '3. Right-Cap Closers (29 R_00..R_28)', '29 of 72 2-Cut Tangles (🔵 Close Composite Chains)', '#d6b4ff');
+        R_atoms.forEach((a, i) => {
+          const oRec = ORI.atoms[a.atom_id];
+          if (!oRec) return;
+          const r = Math.floor(i / 4), c = i % 4;
+          patchList.push({
+            cx: 4.2 + c * 3.05, cy: 10.2 - r * 3.0, scale: 1.05,
+            tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
+            label: a.atom_id, labelCol: '#d6b4ff',
+            badge: `${a.usage}×`, badgeCol: '#b57cff',
+            tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
+          });
+        });
+
+        // 4. Coalesced Bowtie-Pinch Tray (10 P_09..P_18 -> #73 & #74 add the ONLY +2 New Tangles -> 72 + 2 = 74!)
+        addCategoryTray(23.5, 7.0, 14.2, 13.5, 0xffd24d, '4. 10 Bowtie-Pinch Configs (🟢 STOP ∈ 586)', '⊥ Only P_09 (#73) & P_10 (#74) add +2 Tangles (72+2=74)!', '#ffd24d');
+        P_bow.forEach((a, i) => {
+          const oRec = ORI.atoms[a.atom_id];
+          if (!oRec) return;
+          const r = Math.floor(i / 4), c = i % 4;
+          const is73_74 = (a.atom_id === 'P_09' || a.atom_id === 'P_10');
+          patchList.push({
+            cx: 18.4 + c * 3.4, cy: 10.2 - r * 3.3, scale: 1.08,
+            tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
+            label: is73_74 ? `${a.atom_id} (${a.atom_id === 'P_09' ? '#73' : '#74'})` : a.atom_id,
+            labelCol: is73_74 ? '#ffe600' : '#ff99aa',
+            badge: is73_74 ? '⊥ +1 New Tangle' : '⊥ Reuses 72-Dict',
+            badgeCol: is73_74 ? '#ffe600' : '#00e396',
+            tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
+          });
+        });
+
+        // 5. Buried Radial Wheel Tray (9 P_00..P_08 -> +0 New Tangles)
+        addCategoryTray(23.5, -6.8, 14.2, 12.5, 0xff6b6b, '5. 9 Buried Radial Wheels (🟢 STOP ∈ 586)', '⊥ +0 New Tangles (Reuses 74-Dict Wheel Closures)', '#ff99aa');
+        P_whl.forEach((a, i) => {
+          const oRec = ORI.atoms[a.atom_id];
+          if (!oRec) return;
+          const r = Math.floor(i / 3), c = i % 3;
+          patchList.push({
+            cx: 19.2 + c * 4.3, cy: -3.8 - r * 3.1, scale: 1.08,
+            tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
+            label: a.atom_id, labelCol: '#ff99aa',
+            badge: '🟢 STOP ∈ 586', badgeCol: '#00e396',
+            tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
+          });
+        });
+      };
 
       if (origamiSubMode === 'hero_seq' || origamiSubMode === 'hero_wave') {
         const cfg = cfgById[selectedCfgId] || DATA.configs[12];
@@ -1597,28 +2362,106 @@
         if (oRec) {
           patchList.push({
             cx: 0, cy: 0.5, scale: 8.8, tris: oRec.tris, maxWave: oRec.max_wave,
-            label: `Config #${cfg.pool_id} (${cfg.name}) · r=${cfg.ring}, m=${cfg.m} · ${oRec.tris.length} Triangles from 1 Seed K₃`,
+            label: `Config #${cfg.pool_id} (${cfg.name}) · r=${cfg.ring}, m=${cfg.m} · ${oRec.tris.length} Equilateral K₃ Tiles`,
             labelCol: '#ffd24d',
+            badge: `🟢 STOP ∈ 586 (${cfg.kind}-Reducible · Loop-Zips Pull Flat Tiles into 3D Hills & Valleys)`,
+            badgeCol: '#00e396',
+            tBand0: 0.0, tBand1: 1.0,
+            inheritMode: 'none',
+            onPath: true,
             cfg,
           });
         }
-      } else if (origamiSubMode === 'atoms_91') {
-        const cols = 11;
-        DATA.atoms.forEach((a, idx) => {
-          const r = Math.floor(idx / cols);
-          const c = idx % cols;
-          const oRec = ORI.atoms[a.atom_id];
-          if (!oRec) return;
+      } else if (origamiSubMode === 'cascade') {
+        // CLEAN 5-PEDESTAL 3D ORIGAMI ASSEMBLY LINE (No overlaid circles or 120-shape clutter!)
+        // Shows ONLY the 5 progressive stages for the selected 586 configuration at large, crystal-clear Hero scale,
+        // where each pedestal inherits the already-folded 3D shape from the pedestal to its left!
+        const cfg = cfgById[selectedCfgId] || DATA.configs[12];
+        const astWord = (cfg.ast_word && cfg.ast_word.length > 0) ? cfg.ast_word : [['P', 'P_00']];
+        const primaryAtomId = astWord[0][1];
+        const primaryAtom = atomById[primaryAtomId] || DATA.atoms[0];
+        const primarySkelId = primaryAtom.skel_id || 'S_01';
+        const primarySkel = (DATA.skeletons || []).find(s => s.skel_id === primarySkelId) || DATA.skeletons[0];
+        const primaryCoreId = primaryAtom.core_id || primarySkel.core_id || 'C_02';
+        const primaryCore = (DATA.cores || []).find(c => c.core_id === primaryCoreId) || DATA.cores[0];
+        const atomChainStr = astWord.map(w => w[1]).join(' ∘ ');
+
+        addSectionBanner(
+          `5-STAGE 3D ORIGAMI ASSEMBLY LINE FOR CONFIG #${cfg.pool_id} (${cfg.name}) · Click "📖 6. Blog Field Guide" for Full Decision-Tree & Category Matrix!`,
+          '#ffd24d', 0.0, 12.2, 0.25, 1.05
+        );
+
+        const seedRec = (ORI.cores && ORI.cores['C_01']) || ORI.atoms['L_02'];
+        const coreRec = (ORI.cores && ORI.cores[primaryCoreId]) || seedRec;
+        const skelRec = (ORI.skeletons && ORI.skeletons[primarySkelId]) || coreRec;
+        const cfgRec  = ORI.configs[String(cfg.pool_id)] || skelRec;
+
+        // Pedestal 0 (x = -21): Stage 0 — 1 Seed Triangle K_3
+        addCategoryTray(-21.0, 0.5, 8.6, 17.5, 0xffe600, 'STAGE 0 (t=0..15%)', '1 Equilateral Seed K₃ (012)', '#ffe600');
+        patchList.push({
+          cx: -21.0, cy: 0.0, scale: 3.4,
+          tris: seedRec ? seedRec.tris.slice(0, 1) : [], maxWave: 1,
+          label: '1 Seed Triangle K₃', labelCol: '#ffe600',
+          badge: 'Root Axiom (Flat z = 0)', badgeCol: '#ffd24d',
+          tBand0: 0.00, tBand1: 0.15, inheritMode: 'none', onPath: true,
+        });
+
+        // Pedestal 1 (x = -11): Stage 1 — Picked Wheel Core (1 of 9)
+        addCategoryTray(-11.0, 0.5, 9.2, 17.5, 0xff7b89, 'STAGE 1 (t=15..38%)', `Wheel Core ${primaryCoreId} (1 of 9 Cores)`, '#ff99aa');
+        addGuideLine(-16.5, 0.0, 0.0, -15.8, 0.0, 0.0, 0xffe600, 0.85, 0.08);
+        patchList.push({
+          cx: -11.0, cy: 0.0, scale: 3.4,
+          tris: coreRec.tris, maxWave: Math.max(1, coreRec.max_wave),
+          label: `${primaryCoreId}: ${primaryCore.title.split(' (')[0]}`, labelCol: '#ff99aa',
+          badge: 'Starts from K₃ · Zips Hub into 3D', badgeCol: '#00e396',
+          tBand0: 0.15, tBand1: 0.38, inheritMode: 'core_from_seed', nParentTris: 1, onPath: true,
+        });
+
+        // Pedestal 2 (x = -0.5): Stage 2 — Picked Closed Skeleton (1 of 25)
+        addCategoryTray(-0.5, 0.5, 9.6, 17.5, 0x00d2ff, 'STAGE 2 (t=38..60%)', `Skeleton ${primarySkelId} (1 of 25 Skeletons)`, '#7ce7ff');
+        addGuideLine(-6.2, 0.0, 0.0, -5.5, 0.0, 0.0, 0x00d2ff, 0.85, 0.08);
+        patchList.push({
+          cx: -0.5, cy: 0.0, scale: 3.4,
+          tris: skelRec.tris, maxWave: Math.max(1, skelRec.max_wave),
+          label: `${primarySkelId} (${primaryCoreId} +${primarySkel.ear_snips} Ears)`, labelCol: '#7ce7ff',
+          badge: `Starts from ${primaryCoreId} · Unfolds +${primarySkel.ear_snips} Ears`, badgeCol: '#38bdf8',
+          tBand0: 0.38, tBand1: 0.60, inheritMode: 'skel_from_core', nParentTris: coreRec.tris.length, onPath: true,
+        });
+
+        // Pedestal 3 (x = +10.2): Stage 3 — Picked Prime Atom(s) (from 91 / ⊥74 Dictionary)
+        addCategoryTray(10.2, 0.5, 10.0, 17.5, 0x00e396, 'STAGE 3 (t=60..82%)', `Prime Atom(s): ${atomChainStr} (of 91 / ⊥74)`, '#00e396');
+        addGuideLine(4.5, 0.0, 0.0, 5.1, 0.0, 0.0, 0x00e396, 0.85, 0.08);
+        const uniqueAtoms = [...new Set(astWord.map(w => w[1]))].slice(0, 3);
+        uniqueAtoms.forEach((aid, idx) => {
+          const aRec = ORI.atoms[aid];
+          if (!aRec) return;
+          const aObj = atomById[aid];
+          const skForA = (aObj && ORI.skeletons && ORI.skeletons[aObj.skel_id]) ? ORI.skeletons[aObj.skel_id].tris.length : skelRec.tris.length;
+          const nU = uniqueAtoms.length;
+          const cy = nU === 1 ? 0.0 : (nU === 2 ? (3.0 - idx * 6.0) : (4.2 - idx * 4.2));
+          const sc = nU === 1 ? 3.2 : (nU === 2 ? 2.15 : 1.65);
           patchList.push({
-            cx: (c - 5.0) * 4.4,
-            cy: 16.5 - r * 4.25,
-            scale: 1.55,
-            tris: oRec.tris,
-            maxWave: oRec.max_wave,
-            label: a.atom_id,
-            labelCol: '#' + catColorHex(a.category).toString(16).padStart(6, '0'),
+            cx: 10.2, cy, scale: sc,
+            tris: aRec.tris, maxWave: Math.max(1, aRec.max_wave),
+            label: `${aid} (${aObj ? aObj.category_name.split(' ')[0] : 'Atom'})`, labelCol: '#00e396',
+            badge: nU === 1 ? `Starts from ${primarySkelId} · Unfolds Ring 1-Swaps` : null, badgeCol: '#7ce7ff',
+            tBand0: 0.60, tBand1: 0.82, inheritMode: 'atom_from_skel', nParentTris: skForA, onPath: true,
           });
         });
+
+        // Pedestal 4 (x = +21.5): Stage 4 — Final Assembled 586 Configuration
+        addCategoryTray(21.5, 0.5, 10.8, 17.5, 0xffe600, 'STAGE 4 (t=82..100%)', `Final 586 Config #${cfg.pool_id} (${cfg.name})`, '#ffe600');
+        addGuideLine(15.3, 0.0, 0.0, 16.0, 0.0, 0.0, 0xffe600, 0.85, 0.08);
+        patchList.push({
+          cx: 21.5, cy: 0.0, scale: 3.6,
+          tris: cfgRec.tris, maxWave: Math.max(1, cfgRec.max_wave),
+          label: `Config #${cfg.pool_id} (${cfg.name})`, labelCol: '#ffe600',
+          badge: `🟢 STOP ∈ 586 (r=${cfg.ring}, m=${cfg.m}, ${cfg.kind}-Reducible)`, badgeCol: '#00e396',
+          tBand0: 0.82, tBand1: 1.00, inheritMode: 'atom_from_skel',
+          nParentTris: Math.max(1, Math.floor(cfgRec.tris.length * 0.48)), onPath: true, cfg,
+        });
+      } else if (origamiSubMode === 'atoms_91') {
+        build91FramedTraysLayout(0.0, 1.0);
       } else if (origamiSubMode === 'cfgs_586') {
         const cols = 25;
         DATA.configs.forEach((c, idx) => {
@@ -1634,6 +2477,9 @@
             maxWave: oRec.max_wave,
             label: null,
             labelCol: null,
+            tBand0: 0.0, tBand1: 1.0,
+            inheritMode: 'none',
+            onPath: true,
           });
         });
       }
@@ -1648,19 +2494,18 @@
         const sc = p0.scale;
         const bpPts = [];
         p0.tris.forEach(tr => {
-          const ax = p0.cx + tr[0] * sc, ay = p0.cy + tr[1] * sc;
-          const bx = p0.cx + tr[2] * sc, by = p0.cy + tr[3] * sc;
-          const wx = p0.cx + tr[6] * sc, wy = p0.cy + tr[7] * sc;
-          bpPts.push(new THREE.Vector3(ax, ay, -0.04), new THREE.Vector3(bx, by, -0.04));
-          bpPts.push(new THREE.Vector3(bx, by, -0.04), new THREE.Vector3(wx, wy, -0.04));
-          bpPts.push(new THREE.Vector3(wx, wy, -0.04), new THREE.Vector3(ax, ay, -0.04));
+          const ax = p0.cx + tr[0] * sc, ay = p0.cy + tr[1] * sc, az = (tr[12] || 0) * sc;
+          const bx = p0.cx + tr[2] * sc, by = p0.cy + tr[3] * sc, bz = (tr[13] || 0) * sc;
+          const wx = p0.cx + tr[6] * sc, wy = p0.cy + tr[7] * sc, wz = (tr[15] || 0) * sc;
+          bpPts.push(new THREE.Vector3(ax, ay, az - 0.04), new THREE.Vector3(bx, by, bz - 0.04));
+          bpPts.push(new THREE.Vector3(bx, by, bz - 0.04), new THREE.Vector3(wx, wy, wz - 0.04));
+          bpPts.push(new THREE.Vector3(wx, wy, wz - 0.04), new THREE.Vector3(ax, ay, az - 0.04));
         });
         const bpGeom = new THREE.BufferGeometry().setFromPoints(bpPts);
         rootGroup.add(new THREE.LineSegments(bpGeom, new THREE.LineBasicMaterial({
           color: 0x3a5478, transparent: true, opacity: 0.24,
         })));
 
-        // Pool of glowing spheres riding on actively folding triangle tips
         for (let k = 0; k < 16; k++) {
           const tipMesh = new THREE.Mesh(oriSphereGeom, new THREE.MeshStandardMaterial({
             color: 0xfff088, emissive: 0xffb800, emissiveIntensity: 0.9, roughness: 0.2,
@@ -1671,7 +2516,6 @@
           oriTipSpheres.push(tipMesh);
         }
 
-        // 3D semicircular trajectory arc for the active folding tip (up to 16 simultaneous arcs, 24 segments each)
         const arcPos = new Float32Array(16 * 24 * 6);
         oriHeroArcGeom = new THREE.BufferGeometry();
         oriHeroArcGeom.setAttribute('position', new THREE.BufferAttribute(arcPos, 3));
@@ -1683,79 +2527,129 @@
 
       const heroVertSeen = new Map();
 
-      // Precompute exact 2D hinge tangent `t` and normal `n` for every triangle across all patches!
+      // Build each triangle item with BOTH pre-zip flat open-fan coords (fax, fay, 0) and post-zip 3D hill/valley coords (ax, ay, az)
       patchList.forEach(p => {
         const sc = p.scale;
         const nTris = p.tris.length;
-        if (p.label && patchList.length <= 95) {
-          const sp = makeTextSprite(p.label, p.labelCol, 'rgba(11,17,30,0.88)', patchList.length === 1 ? 1.85 : 0.78);
-          sp.position.set(p.cx, p.cy - sc * 1.18, 0.15);
+        const pMaxW = Math.max(1, p.maxWave || maxW);
+        const tB0 = p.tBand0 ?? 0.0;
+        const tB1 = p.tBand1 ?? 1.0;
+        const bandSpan = Math.max(0.05, tB1 - tB0);
+        const inheritMode = p.inheritMode || 'none';
+        const nParentTris = p.nParentTris || 1;
+        const onPath = (p.onPath !== false);
+
+        if (p.label && patchList.length <= 220) {
+          const sp = makeTextSprite(p.label, p.labelCol, 'rgba(11,17,30,0.90)', patchList.length === 1 ? 1.75 : (onPath ? 0.66 : 0.54));
+          sp.position.set(p.cx, p.cy - sc * 1.12, 0.15);
           rootGroup.add(sp);
         }
+        if (p.badge && patchList.length <= 220) {
+          const bsp = makeTextSprite(p.badge, p.badgeCol || '#00e396', 'rgba(8,14,24,0.92)', patchList.length === 1 ? 1.25 : (onPath ? 0.54 : 0.44));
+          bsp.position.set(p.cx, p.cy - sc * 1.54, 0.16);
+          rootGroup.add(bsp);
+        }
+
+        // Find the first actual loop-closing ZIP move (op === 1) in this patch:
+        // Before an op === 1 ZIP triangle closes a loop, the triangles form an open tree with ZERO curvature forces,
+        // so the initial seed triangle K_3 and all open sprouts MUST stay 100% flat at z = 0 until the loop zips shut!
+        let firstZipSeq = nTris;
+        let firstZipWave = pMaxW;
+        p.tris.forEach(tr => {
+          if (tr[10] === 1) {
+            if (tr[9] < firstZipSeq) firstZipSeq = tr[9];
+            if (tr[8] < firstZipWave) firstZipWave = tr[8];
+          }
+        });
+
+        // Progressive Inheritance:
+        // In Cascade mode (Pedestals 1..4), each stage spawns at t = tB0 with its parent structure ALREADY FOLDED,
+        // and only animates the NEW triangles added at this stage!
+        const isPreFoldedFromParent = (wv, sq, op, wd) => {
+          if (inheritMode === 'none') return false;
+          if (inheritMode === 'core_from_seed') return wv === 0;
+          if (inheritMode === 'skel_from_core') return sq < nParentTris || wv === 0;
+          if (inheritMode === 'atom_from_skel') {
+            return (wd > 0 && op !== 3) || sq < Math.min(nParentTris, nTris - 1);
+          }
+          return false;
+        };
+
+        // Did this vertex's loop ALREADY close in an earlier inherited pedestal?
+        const isPreZippedFromParent = (zsq) => {
+          if (inheritMode === 'none' || inheritMode === 'core_from_seed') return false;
+          return zsq < nParentTris;
+        };
+
+        const stepToTimeWindow = (wv, sq, op, wd, checkInherit = true) => {
+          if (checkInherit && isPreFoldedFromParent(wv, sq, op, wd)) {
+            return [tB0, tB0 + 0.002];
+          }
+          if (wv === 0) {
+            return [tB0, tB0 + bandSpan * 0.045];
+          } else if (origamiSubMode === 'hero_seq') {
+            const span = (bandSpan * 0.90) / Math.max(1, nTris - 1);
+            const ts = tB0 + bandSpan * 0.05 + (sq - 1) * span;
+            return [ts, ts + span * 0.92];
+          } else {
+            const wSpan = (bandSpan * 0.86) / Math.max(1, pMaxW);
+            const ts = tB0 + bandSpan * 0.06 + (wv - 1) * wSpan;
+            return [ts, ts + wSpan * 0.88];
+          }
+        };
 
         p.tris.forEach(tr => {
-          // tr = [ax, ay, bx, by, px, py, wx, wy, wave, seq, op, w_deg]
-          const ax = p.cx + tr[0] * sc;
-          const ay = p.cy + tr[1] * sc;
-          const bx = p.cx + tr[2] * sc;
-          const by = p.cy + tr[3] * sc;
-          const px = p.cx + tr[4] * sc;
-          const py = p.cy + tr[5] * sc;
-          const wx = p.cx + tr[6] * sc;
-          const wy = p.cy + tr[7] * sc;
-          const wave = tr[8];
-          const seq = tr[9];
-          const op = tr[10];
-          const wDeg = tr[11] || 6;
+          const ax = p.cx + tr[0] * sc, ay = p.cy + tr[1] * sc;
+          const bx = p.cx + tr[2] * sc, by = p.cy + tr[3] * sc;
+          const px = p.cx + tr[4] * sc, py = p.cy + tr[5] * sc;
+          const wx = p.cx + tr[6] * sc, wy = p.cy + tr[7] * sc;
+          const wave = tr[8], seq = tr[9], op = tr[10], wDeg = tr[11] || 6;
+          const az = (tr[12] || 0) * sc;
+          const bz = (tr[13] || 0) * sc;
+          const pz = (tr[14] || 0) * sc;
+          const wz = (tr[15] || 0) * sc;
 
-          const dx = bx - ax, dy = by - ay;
-          const len = Math.max(1e-5, Math.hypot(dx, dy));
-          const tx = dx / len, ty = dy / len;
-          let nx = -ty, ny = tx;
-          let hW = (wx - ax) * nx + (wy - ay) * ny;
-          if (hW < 0) {
-            nx = -nx; ny = -ny; hW = -hW;
-          }
-          const nP = (px - ax) * nx + (py - ay) * ny;
-          const rP = (nP < -1e-4) ? (-nP) : hW;
-          const sP = (px - ax) * tx + (py - ay) * ty;
-          const sW = (wx - ax) * tx + (wy - ay) * ty;
+          const fax = p.cx + (tr[16] ?? tr[0]) * sc, fay = p.cy + (tr[17] ?? tr[1]) * sc;
+          const fbx = p.cx + (tr[18] ?? tr[2]) * sc, fby = p.cy + (tr[19] ?? tr[3]) * sc;
+          const fpx = p.cx + (tr[20] ?? tr[4]) * sc, fpy = p.cy + (tr[21] ?? tr[5]) * sc;
+          const fwx = p.cx + (tr[22] ?? tr[6]) * sc, fwy = p.cy + (tr[23] ?? tr[7]) * sc;
 
-          let tStart, tEnd;
-          if (wave === 0) {
-            tStart = 0.0;
-            tEnd = 0.04;
-          } else if (origamiSubMode === 'hero_seq') {
-            const span = 0.90 / Math.max(1, nTris - 1);
-            tStart = 0.05 + (seq - 1) * span;
-            tEnd = tStart + span * 0.94;
-          } else {
-            const wSpan = 0.88 / Math.max(1, maxW);
-            tStart = 0.06 + (wave - 1) * wSpan;
-            tEnd = tStart + wSpan * 0.88;
-          }
+          const preFolded = isPreFoldedFromParent(wave, seq, op, wDeg);
+          const [tStart, tEnd] = stepToTimeWindow(wave, seq, op, wDeg, true);
+
+          // Clamp loop-closure triggers so NO vertex tilts before the first ZIP loop connection (firstZipSeq / firstZipWave)!
+          const zseqA = Math.max(firstZipSeq, tr[24] ?? firstZipSeq);
+          const zseqB = Math.max(firstZipSeq, tr[25] ?? firstZipSeq);
+          const zseqW = Math.max(firstZipSeq, tr[26] ?? firstZipSeq);
+          const zwaveA = Math.max(firstZipWave, tr[27] ?? firstZipWave);
+          const zwaveB = Math.max(firstZipWave, tr[28] ?? firstZipWave);
+          const zwaveW = Math.max(firstZipWave, tr[29] ?? firstZipWave);
+
+          const [tZipA0, tZipA1] = isPreZippedFromParent(zseqA) ? [tB0, tB0 + 0.002] : stepToTimeWindow(zwaveA, zseqA, 1, 6, false);
+          const [tZipB0, tZipB1] = isPreZippedFromParent(zseqB) ? [tB0, tB0 + 0.002] : stepToTimeWindow(zwaveB, zseqB, 1, 6, false);
+          const [tZipW0, tZipW1] = isPreZippedFromParent(zseqW) ? [tB0, tB0 + 0.002] : stepToTimeWindow(zwaveW, zseqW, 1, wDeg, false);
 
           if (patchList.length === 1) {
-            const registerV = (vx0, vy0, deg0, unl) => {
+            const registerV = (vx0, vy0, vz0, fx0, fy0, tz0, tz1, deg0, unl) => {
               const key = `${vx0.toFixed(2)},${vy0.toFixed(2)}`;
               if (!heroVertSeen.has(key) || unl < heroVertSeen.get(key).unlockT) {
-                heroVertSeen.set(key, { x: vx0, y: vy0, deg: deg0, unlockT: unl });
+                heroVertSeen.set(key, { x: vx0, y: vy0, z: vz0, fx: fx0, fy: fy0, tz0, tz1, deg: deg0, unlockT: unl });
               }
             };
             if (wave === 0) {
-              registerV(ax, ay, 6, 0.01);
-              registerV(bx, by, 6, 0.01);
-              registerV(wx, wy, wDeg, 0.01);
+              registerV(ax, ay, az, fax, fay, tZipA0, tZipA1, 6, 0.01);
+              registerV(bx, by, bz, fbx, fby, tZipB0, tZipB1, 6, 0.01);
+              registerV(wx, wy, wz, fwx, fwy, tZipW0, tZipW1, wDeg, 0.01);
             } else {
-              registerV(wx, wy, wDeg, tEnd);
+              registerV(wx, wy, wz, fwx, fwy, tZipW0, tZipW1, wDeg, tEnd);
             }
           }
 
           oriItems.push({
-            ax, ay, bx, by, wx, wy,
-            tx, ty, nx, ny,
-            sP, rP, sW, rW: hW,
-            wave, seq, op, tStart, tEnd,
+            ax, ay, az, bx, by, bz, px, py, pz, wx, wy, wz,
+            fax, fay, fbx, fby, fpx, fpy, fwx, fwy,
+            tZipA0, tZipA1, tZipB0, tZipB1, tZipW0, tZipW1,
+            sc, wave, seq, op, wDeg, tStart, tEnd, preFolded, onPath,
           });
         });
       });
@@ -1766,10 +2660,10 @@
           const m = new THREE.Mesh(oriSphereGeom, new THREE.MeshStandardMaterial({
             color: col, emissive: col, emissiveIntensity: 0.35, roughness: 0.3,
           }));
-          m.position.set(v.x, v.y, 0.06);
+          m.position.set(v.fx, v.fy, 0.06);
           m.scale.setScalar(0.001);
           rootGroup.add(m);
-          oriHeroVertObjs.push({ mesh: m, unlockT: v.unlockT });
+          oriHeroVertObjs.push({ mesh: m, v });
         });
       }
 
@@ -1779,24 +2673,26 @@
       oriFaceGeom = new THREE.BufferGeometry();
       oriFaceGeom.setAttribute('position', new THREE.BufferAttribute(facePos, 3));
       oriFaceGeom.setAttribute('color', new THREE.BufferAttribute(faceCol, 3));
-      const faceMat = new THREE.MeshBasicMaterial({
+      // Use 3D-lit MeshStandardMaterial with flatShading so 3D hills (cones) and valleys (saddles) catch directional light!
+      const faceMat = new THREE.MeshStandardMaterial({
         vertexColors: true,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.72,
+        opacity: 0.88,
+        roughness: 0.36,
+        metalness: 0.12,
+        flatShading: true,
       });
       rootGroup.add(new THREE.Mesh(oriFaceGeom, faceMat));
 
-      // 3 wireframe edges per triangle = 6 vertices per triangle
       const edgePos = new Float32Array(oriTotalTris * 18);
       const edgeCol = new Float32Array(oriTotalTris * 18);
       oriEdgeGeom = new THREE.BufferGeometry();
       oriEdgeGeom.setAttribute('position', new THREE.BufferAttribute(edgePos, 3));
       oriEdgeGeom.setAttribute('color', new THREE.BufferAttribute(edgeCol, 3));
-      const edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.95 });
+      const edgeMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.96 });
       rootGroup.add(new THREE.LineSegments(oriEdgeGeom, edgeMat));
 
-      // Glowing active hinge axles (1 line segment per actively folding triangle)
       const hingePos = new Float32Array(oriTotalTris * 6);
       oriHingeGeom = new THREE.BufferGeometry();
       oriHingeGeom.setAttribute('position', new THREE.BufferAttribute(hingePos, 3));
@@ -1808,7 +2704,30 @@
       updateOrigamiBufferFrame(genTime);
     }
 
+    // Damped physical loop-closure response: 0 before loop closes (t <= tz0);
+    // pulls flat tiles horizontally inward & pops/buckles them into 3D hills/valleys as the ZIP connection locks!
+    function zipPullFactor(t, tz0, tz1) {
+      const span = Math.max(0.018, (tz1 - tz0) * 1.15);
+      const start = tz0 + (tz1 - tz0) * 0.35;
+      if (t <= start) return 0.0;
+      const tau = (t - start) / span;
+      if (tau >= 1.8) return 1.0;
+      // Underdamped physical spring-snap (slight elastic overshoot as magnetic loop clicks into 3D hill/valley)
+      return Math.max(0.0, Math.min(1.12, 1.0 - Math.exp(-3.6 * tau) * Math.cos(3.4 * tau)));
+    }
+
     function updateOrigamiBufferFrame(t) {
+      if (currentMode === 'genesis' && (origamiSubMode === 'cascade' || origamiSubMode === 'atoms_91')) {
+        updateAllVisibleMini3DCards(t);
+        const modeTitleMap = {
+          cascade: '2D CATALOGUE SKELETON & 5-STAGE DECISION TREE — Individual Interactive 3D Origami Shapes in Each Section!',
+          atoms_91: '2D CATALOGUE OF ALL 91 PRIME ATOMS (&perp; 72+2=74 Tangles) — Individual 3D Equilateral Origami Shapes!',
+        };
+        document.getElementById('hud-title').innerHTML = modeTitleMap[origamiSubMode];
+        document.getElementById('hud-desc').innerHTML =
+          `Scroll the <strong>2D Catalogue Skeleton</strong> below and <strong>drag any individual 3D shape to rotate it in 3D</strong>! Each shape stays flat at <code>z = 0</code> until its <strong style="color:#d6b4ff;">🟣 ZIP loop connection</strong> pulls the tiles into <strong>3D Hills (deg 5)</strong> &amp; <strong>Saddle Valleys (deg 7/8)</strong>.`;
+        return;
+      }
       if (!oriFaceGeom) return;
       const fPos = oriFaceGeom.attributes.position.array;
       const fCol = oriFaceGeom.attributes.color.array;
@@ -1818,6 +2737,7 @@
 
       let nLanded = 0;
       let nFoldingNow = 0;
+      let nZippingLoops = 0;
       let curWaveNow = 0;
       let heroTipIdx = 0;
       const arcArr = oriHeroArcGeom ? oriHeroArcGeom.attributes.position.array : null;
@@ -1837,13 +2757,51 @@
           continue;
         }
 
-        let vx, vy, vz, zHinge = 0.0, isFolding = false;
-        if (it.wave === 0) {
-          // Seed triangle K_3 pops in flat at z = 0
-          vx = it.wx; vy = it.wy; vz = 0.0;
+        // Physical flat-to-3D loop-closure pull factors for vertices A, B, W at current time t:
+        // Before the hub's final ZIP triangle closes the loop, gA = gB = gW = 0 (tiles lie 100% flat at z = 0)!
+        // At the moment the loop closes, g smoothly pulls (fx, fy, 0) -> (x, y, z) conserving 3D equilateral edge length L!
+        const gA = zipPullFactor(t, it.tZipA0, it.tZipA1);
+        const gB = zipPullFactor(t, it.tZipB0, it.tZipB1);
+        const gW = zipPullFactor(t, it.tZipW0, it.tZipW1);
+
+        const curAx = it.fax + (it.ax - it.fax) * gA;
+        const curAy = it.fay + (it.ay - it.fay) * gA;
+        const curAz = it.az * gA;
+
+        const curBx = it.fbx + (it.bx - it.fbx) * gB;
+        const curBy = it.fby + (it.by - it.fby) * gB;
+        const curBz = it.bz * gB;
+
+        const curWx = it.fwx + (it.wx - it.fwx) * gW;
+        const curWy = it.fwy + (it.wy - it.fwy) * gW;
+        const curWz = it.wz * gW;
+
+        const curPx = it.fpx + (it.px - it.fpx) * gA;
+        const curPy = it.fpy + (it.py - it.fpy) * gA;
+
+        // Instantaneous hinge frame (curA -> curB)
+        const dx = curBx - curAx, dy = curBy - curAy;
+        const len = Math.max(1e-5, Math.hypot(dx, dy));
+        const tx = dx / len, ty = dy / len;
+        let nx = -ty, ny = tx;
+        let hW = (curWx - curAx) * nx + (curWy - curAy) * ny;
+        if (hW < 0) {
+          nx = -nx; ny = -ny; hW = -hW;
+        }
+        const nP = (curPx - curAx) * nx + (curPy - curAy) * ny;
+        const rP = (nP < -1e-4) ? (-nP) : hW;
+        const sP = (curPx - curAx) * tx + (curPy - curAy) * ty;
+        const sW = (curWx - curAx) * tx + (curWy - curAy) * ty;
+
+        let vx, vy, vz, zA = curAz, zB = curBz, isFolding = false;
+        const isZipBucklingNow = (gA > 0.02 && gA < 0.96) || (gB > 0.02 && gB < 0.96) || (gW > 0.02 && gW < 0.96);
+        if (isZipBucklingNow) nZippingLoops++;
+
+        if (it.wave === 0 || it.preFolded) {
+          vx = curWx; vy = curWy; vz = curWz;
           nLanded++;
         } else if (t >= it.tEnd) {
-          vx = it.wx; vy = it.wy; vz = 0.0;
+          vx = curWx; vy = curWy; vz = curWz;
           nLanded++;
           if (it.wave > curWaveNow) curWaveNow = it.wave;
         } else {
@@ -1853,13 +2811,13 @@
           const u = (t - it.tStart) / Math.max(1e-4, it.tEnd - it.tStart);
           const ss = u * u * (3.0 - 2.0 * u);
           const theta = Math.PI * ss;
-          const sCur = (1.0 - ss) * it.sP + ss * it.sW;
-          const rCur = (1.0 - ss) * it.rP + ss * it.rW;
+          const sCur = (1.0 - ss) * sP + ss * sW;
+          const rCur = (1.0 - ss) * rP + ss * hW;
           const nProj = -rCur * Math.cos(theta);
-          zHinge = 0.03;
-          vx = it.ax + sCur * it.tx + nProj * it.nx;
-          vy = it.ay + sCur * it.ty + nProj * it.ny;
-          vz = zHinge + rCur * Math.sin(theta);
+          const zMid = 0.5 * (curAz + curBz);
+          vx = curAx + sCur * tx + nProj * nx;
+          vy = curAy + sCur * ty + nProj * ny;
+          vz = zMid * (1.0 - ss) + curWz * ss + rCur * Math.sin(theta) + 0.03;
 
           if (heroTipIdx < oriTipSpheres.length) {
             const tm = oriTipSpheres[heroTipIdx];
@@ -1870,16 +2828,16 @@
               for (let s = 0; s < 24; s++) {
                 const u0 = s / 24.0, u1 = (s + 1) / 24.0;
                 const th0 = Math.PI * u0, th1 = Math.PI * u1;
-                const s0 = (1.0 - u0) * it.sP + u0 * it.sW;
-                const r0 = (1.0 - u0) * it.rP + u0 * it.rW;
-                const s1 = (1.0 - u1) * it.sP + u1 * it.sW;
-                const r1 = (1.0 - u1) * it.rP + u1 * it.rW;
-                arcArr[segBase + s * 6 + 0] = it.ax + s0 * it.tx - r0 * Math.cos(th0) * it.nx;
-                arcArr[segBase + s * 6 + 1] = it.ay + s0 * it.ty - r0 * Math.cos(th0) * it.ny;
-                arcArr[segBase + s * 6 + 2] = 0.04 + r0 * Math.sin(th0);
-                arcArr[segBase + s * 6 + 3] = it.ax + s1 * it.tx - r1 * Math.cos(th1) * it.nx;
-                arcArr[segBase + s * 6 + 4] = it.ay + s1 * it.ty - r1 * Math.cos(th1) * it.ny;
-                arcArr[segBase + s * 6 + 5] = 0.04 + r1 * Math.sin(th1);
+                const s0 = (1.0 - u0) * sP + u0 * sW;
+                const r0 = (1.0 - u0) * rP + u0 * hW;
+                const s1 = (1.0 - u1) * sP + u1 * sW;
+                const r1 = (1.0 - u1) * rP + u1 * hW;
+                arcArr[segBase + s * 6 + 0] = curAx + s0 * tx - r0 * Math.cos(th0) * nx;
+                arcArr[segBase + s * 6 + 1] = curAy + s0 * ty - r0 * Math.cos(th0) * ny;
+                arcArr[segBase + s * 6 + 2] = zMid + 0.04 + r0 * Math.sin(th0);
+                arcArr[segBase + s * 6 + 3] = curAx + s1 * tx - r1 * Math.cos(th1) * nx;
+                arcArr[segBase + s * 6 + 4] = curAy + s1 * ty - r1 * Math.cos(th1) * ny;
+                arcArr[segBase + s * 6 + 5] = zMid + 0.04 + r1 * Math.sin(th1);
               }
             }
             heroTipIdx++;
@@ -1887,57 +2845,70 @@
         }
 
         // Write triangle vertices (A, B, V_tip)
-        fPos[fBase + 0] = it.ax; fPos[fBase + 1] = it.ay; fPos[fBase + 2] = zHinge;
-        fPos[fBase + 3] = it.bx; fPos[fBase + 4] = it.by; fPos[fBase + 5] = zHinge;
+        fPos[fBase + 0] = curAx; fPos[fBase + 1] = curAy; fPos[fBase + 2] = zA;
+        fPos[fBase + 3] = curBx; fPos[fBase + 4] = curBy; fPos[fBase + 5] = zB;
         fPos[fBase + 6] = vx;    fPos[fBase + 7] = vy;    fPos[fBase + 8] = vz;
 
-        // Face color: bright blazing gold-white while folding in mid-air; op-coded once landed!
         let cr, cg, cb, er, eg, eb;
         if (isFolding) {
           cr = 1.0; cg = 0.86; cb = 0.18;
           er = 1.0; eg = 1.0;  eb = 0.65;
-          hPos[hBase + 0] = it.ax; hPos[hBase + 1] = it.ay; hPos[hBase + 2] = 0.05;
-          hPos[hBase + 3] = it.bx; hPos[hBase + 4] = it.by; hPos[hBase + 5] = 0.05;
+          hPos[hBase + 0] = curAx; hPos[hBase + 1] = curAy; hPos[hBase + 2] = zA + 0.04;
+          hPos[hBase + 3] = curBx; hPos[hBase + 4] = curBy; hPos[hBase + 5] = zB + 0.04;
         } else {
           hPos[hBase + 0] = 0; hPos[hBase + 1] = 0; hPos[hBase + 2] = 0;
           hPos[hBase + 3] = 0; hPos[hBase + 4] = 0; hPos[hBase + 5] = 0;
-          if (it.op === 0) { cr = 0.85; cg = 0.65; cb = 0.05; er = 1.0; eg = 0.88; eb = 0.25; }      // Seed K_3 (Gold)
-          else if (it.op === 2) { cr = 0.04; cg = 0.58; cb = 0.38; er = 0.05; eg = 0.92; eb = 0.60; } // Interior Ear Snip (Emerald)
-          else if (it.op === 1) { cr = 0.58; cg = 0.22; cb = 0.72; er = 0.82; eg = 0.48; eb = 1.00; } // Wheel Rim Zip (Violet)
-          else { cr = 0.05; cg = 0.42; cb = 0.68; er = 0.20; eg = 0.82; eb = 1.00; }                  // Outer Ring 1-Swap (Cyan)
+          if (it.op === 0) { cr = 0.90; cg = 0.68; cb = 0.06; er = 1.0; eg = 0.90; eb = 0.28; }      // Seed K_3 (Gold)
+          else if (it.op === 2) { cr = 0.05; cg = 0.64; cb = 0.42; er = 0.10; eg = 0.95; eb = 0.65; } // Interior Ear Snip (Emerald)
+          else if (it.op === 1) { cr = 0.66; cg = 0.24; cb = 0.82; er = 0.90; eg = 0.55; eb = 1.00; } // Loop-Closing ZIP (Violet)
+          else { cr = 0.06; cg = 0.48; cb = 0.76; er = 0.25; eg = 0.86; eb = 1.00; }                  // Outer Ring 1-Swap (Cyan)
         }
 
+        // Per-vertex 3D Hill (+z brightens) & Valley (-z deepens) shading + loop-snap pulse + picked-path contrast!
+        const zVerts = [zA, zB, vz];
+        const snapPulse = isZipBucklingNow ? 0.18 : 0.0;
+        const pathMul = (it.onPath === false) ? 0.38 : 1.0;
         for (let v = 0; v < 3; v++) {
-          fCol[fBase + v * 3 + 0] = cr;
-          fCol[fBase + v * 3 + 1] = cg;
-          fCol[fBase + v * 3 + 2] = cb;
+          const zNorm = Math.max(-0.45, Math.min(0.55, zVerts[v] / Math.max(0.2, it.sc * 0.45)));
+          const shade = (1.0 + zNorm * 0.55 + snapPulse) * pathMul;
+          fCol[fBase + v * 3 + 0] = Math.max(0.03, Math.min(1.0, cr * shade));
+          fCol[fBase + v * 3 + 1] = Math.max(0.03, Math.min(1.0, cg * shade));
+          fCol[fBase + v * 3 + 2] = Math.max(0.03, Math.min(1.0, cb * shade));
         }
 
-        // Write 3 edges: (A, B), (B, V), (V, A)
-        ePos[eBase + 0]  = it.ax; ePos[eBase + 1]  = it.ay; ePos[eBase + 2]  = 0.01;
-        ePos[eBase + 3]  = it.bx; ePos[eBase + 4]  = it.by; ePos[eBase + 5]  = 0.01;
-        ePos[eBase + 6]  = it.bx; ePos[eBase + 7]  = it.by; ePos[eBase + 8]  = 0.01;
-        ePos[eBase + 9]  = vx;    ePos[eBase + 10] = vy;    ePos[eBase + 11] = vz + 0.01;
-        ePos[eBase + 12] = vx;    ePos[eBase + 13] = vy;    ePos[eBase + 14] = vz + 0.01;
-        ePos[eBase + 15] = it.ax; ePos[eBase + 16] = it.ay; ePos[eBase + 17] = 0.01;
+        ePos[eBase + 0]  = curAx; ePos[eBase + 1]  = curAy; ePos[eBase + 2]  = zA + 0.012;
+        ePos[eBase + 3]  = curBx; ePos[eBase + 4]  = curBy; ePos[eBase + 5]  = zB + 0.012;
+        ePos[eBase + 6]  = curBx; ePos[eBase + 7]  = curBy; ePos[eBase + 8]  = zB + 0.012;
+        ePos[eBase + 9]  = vx;    ePos[eBase + 10] = vy;    ePos[eBase + 11] = vz + 0.012;
+        ePos[eBase + 12] = vx;    ePos[eBase + 13] = vy;    ePos[eBase + 14] = vz + 0.012;
+        ePos[eBase + 15] = curAx; ePos[eBase + 16] = curAy; ePos[eBase + 17] = zA + 0.012;
 
+        const edgeMul = (it.onPath === false) ? 0.35 : 1.0;
         for (let v = 0; v < 6; v++) {
-          eCol[eBase + v * 3 + 0] = er;
-          eCol[eBase + v * 3 + 1] = eg;
-          eCol[eBase + v * 3 + 2] = eb;
+          eCol[eBase + v * 3 + 0] = er * edgeMul;
+          eCol[eBase + v * 3 + 1] = eg * edgeMul;
+          eCol[eBase + v * 3 + 2] = eb * edgeMul;
         }
       }
 
       oriFaceGeom.attributes.position.needsUpdate = true;
       oriFaceGeom.attributes.color.needsUpdate = true;
+      oriFaceGeom.computeVertexNormals();
       oriEdgeGeom.attributes.position.needsUpdate = true;
       oriEdgeGeom.attributes.color.needsUpdate = true;
       oriHingeGeom.attributes.position.needsUpdate = true;
       if (oriHeroArcGeom) oriHeroArcGeom.attributes.position.needsUpdate = true;
-      for (let v = 0; v < oriHeroVertObjs.length; v++) {
-        const vo = oriHeroVertObjs[v];
-        if (t >= vo.unlockT) {
-          const pop = Math.min(1.0, (t - vo.unlockT) / 0.025);
+      for (let k = 0; k < oriHeroVertObjs.length; k++) {
+        const vo = oriHeroVertObjs[k];
+        const v = vo.v;
+        if (t >= v.unlockT) {
+          const pop = Math.min(1.0, (t - v.unlockT) / 0.025);
+          const gV = zipPullFactor(t, v.tz0, v.tz1);
+          vo.mesh.position.set(
+            v.fx + (v.x - v.fx) * gV,
+            v.fy + (v.y - v.fy) * gV,
+            v.z * gV + 0.06
+          );
           vo.mesh.scale.setScalar(0.26 * pop);
         } else {
           vo.mesh.scale.setScalar(0.001);
@@ -1946,17 +2917,18 @@
 
       if (currentMode === 'genesis' && origamiSubMode !== 'pyramid') {
         const modeTitleMap = {
-          hero_seq: '3D ORIGAMI DUPLICATION & 180° HINGE-FOLD — Hero Configuration (In Turn, 1-by-1)',
-          hero_wave: '3D ORIGAMI DUPLICATION & 180° HINGE-FOLD — Hero Configuration (Parallel Frontier Waves)',
-          atoms_91: 'PARALLEL 3D ORIGAMI — All 91 Prime Atoms Self-Folding from 91 Identical Seed Triangles K₃!',
-          cfgs_586: 'GRAND PARALLEL 3D ORIGAMI — All 586 Configurations Folding Simultaneously from Seed K₃ (15,857 Folds)!',
+          hero_seq: '3D EQUILATERAL K₃ ORIGAMI & LOOP-CLOSURE PHYSICS — Hero Configuration (In Turn, 1-by-1)',
+          hero_wave: '3D EQUILATERAL K₃ ORIGAMI & LOOP-CLOSURE PHYSICS — Hero Configuration (Parallel Frontier Waves)',
+          cascade: 'STAGED PARALLEL CASCADE: 1 Seed K₃ → 9 Cores → 25 Skeletons → 91 Atoms (⊥ 72+2=74 Prime Tangles) → 586 Configs!',
+          atoms_91: 'PARALLEL 3D EQUILATERAL ORIGAMI — All 91 Prime Atoms from Identical Equilateral K₃ + Orthogonal 72+2=74 Quotient!',
+          cfgs_586: 'GRAND PARALLEL 3D EQUILATERAL ORIGAMI — All 586 Configurations Folding & Buckling from Seed K₃ (15,857 Tiles)!',
         };
-        document.getElementById('hud-title').textContent = modeTitleMap[origamiSubMode];
+        document.getElementById('hud-title').textContent = modeTitleMap[origamiSubMode] || modeTitleMap.hero_seq;
         document.getElementById('hud-desc').innerHTML =
-          `Watch each new triangle <strong style="color:#ffe600;">duplicate on top of its parent</strong>, light up the <strong style="color:#ffffff;">shared hinge edge</strong>, and <strong style="color:#00e396;">fold 180&deg; through 3D space</strong> into place! &nbsp;|&nbsp; ` +
+          `Flat equilateral K₃ tiles unfold at <code>z = 0</code> until a <strong style="color:#d282ff;">🟣 ZIP loop connection</strong> closes a 5-, 6-, 7-, or 8-vertex fan — physically pulling tiles inward into <strong style="color:#ffd24d;">3D Hills (deg 5)</strong> &amp; <strong style="color:#00d2ff;">Saddle Valleys (deg 7/8)</strong>! &nbsp;|&nbsp; ` +
           `Wave: <strong style="color:#7ce7ff;">${curWaveNow} / ${oriMaxWave}</strong> &nbsp;|&nbsp; ` +
-          `Folding in Mid-Air: <strong style="color:#ffe600;">${nFoldingNow}</strong> &nbsp;|&nbsp; ` +
-          `Locked Triangles: <strong style="color:#00e396;">${nLanded.toLocaleString()} / ${oriTotalTris.toLocaleString()}</strong>`;
+          `Active 3D Loop Snaps: <strong style="color:#ff7b89;">${nZippingLoops}</strong> &nbsp;|&nbsp; ` +
+          `Locked Tiles: <strong style="color:#00e396;">${nLanded.toLocaleString()} / ${oriTotalTris.toLocaleString()}</strong>`;
       }
     }
 
@@ -2023,6 +2995,20 @@
       selectConfiguration(cid, false);
     };
 
+    window.launchCascadeForConfig = function(cid) {
+      selectedCfgId = cid;
+      origamiSubMode = 'cascade';
+      setMode('genesis');
+      updateInspectorForAtom(cfgById[cid]?.ast_word?.[0]?.[1] || 'M_00');
+      selectConfiguration(cid, false);
+    };
+
+    window.selectBlogTraceConfig = function(cid) {
+      selectedCfgId = Number(cid);
+      selectConfiguration(selectedCfgId, false);
+      renderBlogGuide();
+    };
+
     window.jumpToBlogPrefix = function(prefStr, depthNum) {
       blogChapter = '4';
       blogDepthFilter = depthNum;
@@ -2034,11 +3020,11 @@
       const container = document.getElementById('blog-content-body');
       if (!container) return;
 
-      ['all', '1', '2', '3', '4'].forEach(k => {
+      ['all', '0', '1', '2', '3', '4'].forEach(k => {
         const b = document.getElementById('blog-sec-' + k);
         if (b) {
           b.style.background = (blogChapter === k) ? 'rgba(0,227,150,0.28)' : 'rgba(0,210,255,0.12)';
-          b.style.borderColor = (blogChapter === k) ? '#00e396' : 'var(--accent-cyan)';
+          b.style.borderColor = (blogChapter === k) ? '#00e396' : (k === '0' ? '#ffd24d' : 'var(--accent-cyan)');
         }
       });
 
@@ -2051,6 +3037,236 @@
       const badgeDead = '<span style="display:inline-block;padding:2px 7px;border-radius:4px;background:rgba(255,82,82,0.18);border:1px solid #ff5252;color:#ff8a8a;font-weight:700;font-size:10.5px;">🔴 DEAD END (Pruned)</span>';
 
       let html = '';
+
+      // DISTILL SECTION 0: INTERACTIVE GOLDEN DECISION-TREE PATH TRACER & STRUCTURED CATEGORY ATLAS
+      if (blogChapter === 'all' || blogChapter === '0') {
+        const cfg = cfgById[selectedCfgId] || DATA.configs[12];
+        const astWord = (cfg.ast_word && cfg.ast_word.length > 0) ? cfg.ast_word : [['P', 'P_00']];
+        const activeAtoms = new Set(astWord.map(w => w[1]));
+        const activeSkels = new Set();
+        const activeCores = new Set();
+        activeAtoms.forEach(aid => {
+          const aObj = atomById[aid];
+          if (aObj) {
+            if (aObj.skel_id) activeSkels.add(aObj.skel_id);
+            if (aObj.core_id) activeCores.add(aObj.core_id);
+          }
+        });
+        const primaryAtom = atomById[astWord[0][1]] || DATA.atoms[0];
+        const primarySkel = (DATA.skeletons || []).find(s => s.skel_id === primaryAtom.skel_id) || DATA.skeletons[0];
+        const primaryCore = (DATA.cores || []).find(c => c.core_id === primaryAtom.core_id) || DATA.cores[0];
+        const atomChainStr = astWord.map(w => w[1]).join(' ∘ ');
+
+        const presets = [
+          { id: 0, label: '#0 Birkhoff Diamond (2.122 · W₅)' },
+          { id: 2, label: '#2 Sym Degree-6 Pair (2.126)' },
+          { id: 12, label: '#12 3-Atom Chain (L∘M∘R)' },
+          { id: 7, label: '#7 Buried Radial Wheel (P_00)' },
+          { id: 324, label: '#324 Bowtie Pinch #73 (P_09)' },
+          { id: 325, label: '#325 Bowtie Pinch #74 (P_10)' },
+        ];
+
+        html += `
+          <div style="background:linear-gradient(135deg,#0d182e 0%,#091224 100%);border:1px solid #2b4570;border-radius:10px;padding:18px 20px;margin-bottom:26px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+              <div>
+                <div style="font-size:11px;font-weight:800;color:#ffd24d;letter-spacing:1px;text-transform:uppercase;">Distill Visual Walkthrough &bull; Exhaustive Folding Decision Tree</div>
+                <h3 style="color:#fff;font-size:18px;margin:3px 0 0 0;">Tracing Configuration #${cfg.pool_id} (<code>${cfg.name}</code>) from 1 Equilateral Seed Triangle K₃</h3>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <button class="action-btn" onclick="window.launchCascadeForConfig(${cfg.pool_id})" style="background:rgba(255,184,0,0.28);border-color:#ffb800;color:#ffe600;font-weight:700;">&#9654; Watch This 5-Stage Assembly Line in 3D</button>
+                <button class="action-btn" onclick="window.jumpToOrigamiConfig(${cfg.pool_id})" style="border-color:#00e396;color:#00e396;">&#9654; Watch Single-Mesh 3D Folding</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid #1b2d4d;">
+              <span style="font-size:11.5px;color:#9bb0d1;font-weight:700;">Pick Any 586 Config to Trace Its Branch Decisions:</span>
+              ${presets.map(p => `<button class="action-btn" onclick="window.selectBlogTraceConfig(${p.id})" style="font-size:11px;padding:4px 9px;${cfg.pool_id === p.id ? 'background:rgba(255,210,77,0.32);border-color:#ffd24d;color:#fff;' : ''}">${p.label}</button>`).join('')}
+              <select onchange="window.selectBlogTraceConfig(this.value)" style="background:#08101e;color:#e6edf7;border:1px solid #2b4570;border-radius:5px;padding:4px 8px;font-size:11.5px;">
+                ${DATA.configs.map(c => `<option value="${c.pool_id}" ${c.pool_id === cfg.pool_id ? 'selected' : ''}>Config #${c.pool_id}: ${c.name} (r=${c.ring}, m=${c.m}, ${c.kind})</option>`).join('')}
+              </select>
+            </div>
+
+            <!-- 5-STAGE DISTILL DERIVATION PIPELINE -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px;">
+              <div style="background:#08101e;border:1px solid #ffb800;border-radius:8px;padding:12px;">
+                <div style="font-size:10.5px;font-weight:800;color:#ffd24d;text-transform:uppercase;">Stage 0 &bull; Root Axiom</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;margin:2px 0 8px 0;">1 Equilateral Seed K₃</div>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                  ${makeMiniSvg(DATA.cores[0]?.geom, 64)}
+                  <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+                    Proper 3-coloring <code>(0,1,2)</code> on one flat 60&deg; triangle (<code>z = 0</code>).<br>
+                    <strong style="color:#00e396;">0 lookup tables.</strong>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#9bb0d1;border-top:1px solid #16233d;padding-top:6px;">
+                  <strong>Exhaustive Hub Choices:</strong><br>
+                  &bull; <span style="color:#ff8a8a;">d = 3, 4 spokes</span> &rarr; 🔴 Dead End<br>
+                  &bull; <span style="color:#00e396;">d = 5, 6, 7 or Double-Hub</span> &rarr; <strong>9 Valid Wheel Cores</strong>
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #ff7b89;border-radius:8px;padding:12px;">
+                <div style="font-size:10.5px;font-weight:800;color:#ff7b89;text-transform:uppercase;">Stage 1 &bull; Picked 1 of 9 Cores</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;margin:2px 0 8px 0;">Core ${[...activeCores].join(', ')} (${primaryCore.title.split(' (')[0]})</div>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                  ${makeMiniSvg(primaryCore.geom, 64)}
+                  <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+                    Starts from Seed K₃.<br>
+                    Op: <code>${primaryCore.snip_op}</code><br>
+                    Buried hubs: <strong>${primaryCore.n_buried_hubs}</strong>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#9bb0d1;border-top:1px solid #16233d;padding-top:6px;">
+                  <strong>3D Loop-Zip Physics:</strong><br>
+                  Closing a 5-spoke loop pulls tiles into a <strong>3D Hill (+z)</strong>; 6 stays <strong>Flat</strong>; 7 buckles into a <strong>3D Saddle (&plusmn;z)</strong>.
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #00d2ff;border-radius:8px;padding:12px;">
+                <div style="font-size:10.5px;font-weight:800;color:#7ce7ff;text-transform:uppercase;">Stage 2 &bull; Picked 1 of 25 Skeletons</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;margin:2px 0 8px 0;">Skeleton ${[...activeSkels].join(', ')} (+${primarySkel.ear_snips} Ears)</div>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                  ${makeMiniSvg(primarySkel.geom, 64)}
+                  <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+                    Starts from <strong>${primaryCore.core_id}</strong>.<br>
+                    Unfolds <strong>+${primarySkel.ear_snips}</strong> emerald ear-snip triangles on the rim.
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#9bb0d1;border-top:1px solid #16233d;padding-top:6px;">
+                  <strong>Why Only 25 Skeletons?</strong><br>
+                  Sprouting any further ear creates a <strong style="color:#d6b4ff;">🟣 2-Chord Cut</strong> (factoring into two glued atoms).
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:1px solid #00e396;border-radius:8px;padding:12px;">
+                <div style="font-size:10.5px;font-weight:800;color:#00e396;text-transform:uppercase;">Stage 3 &bull; Picked from 91 Atoms (&perp;74)</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;margin:2px 0 8px 0;">Atom(s): <code>${atomChainStr}</code></div>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                  ${makeMiniSvg(primaryAtom.geom, 64)}
+                  <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+                    Starts from <strong>${primarySkel.skel_id}</strong>.<br>
+                    Unfolds outer cyan Ring-Fan <code>1-Swaps</code> (r=${primaryAtom.n_ring}).
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#9bb0d1;border-top:1px solid #16233d;padding-top:6px;">
+                  <strong>91 &rarr; 72 + 2 = 74 Reduction:</strong><br>
+                  ${primaryAtom.category.startsWith('P_')
+                    ? (primaryAtom.atom_id === 'P_09' || primaryAtom.atom_id === 'P_10'
+                        ? '<strong style="color:#ffe600;">🟢 Terminates as 586 Config &bull; Adds +1 New Bowtie Tangle (#73/#74)!</strong>'
+                        : '<strong style="color:#00e396;">🟢 Terminates as 586 Config &bull; +0 New Tangles (Reuses 74-Dict)!</strong>')
+                    : `<strong style="color:#7ce7ff;">🔵 In 72 2-Cut Dictionary &bull; Used in ${primaryAtom.usage} Configs!</strong>`}
+                </div>
+              </div>
+
+              <div style="background:#08101e;border:2px solid #ffe600;border-radius:8px;padding:12px;">
+                <div style="font-size:10.5px;font-weight:800;color:#ffe600;text-transform:uppercase;">Stage 4 &bull; Final 586 Config</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;margin:2px 0 8px 0;">#${cfg.pool_id}: <code>${cfg.name}</code> (${cfg.kind})</div>
+                <div style="display:flex;gap:10px;align-items:center;margin-bottom:8px;">
+                  ${makeMiniSvg(cfg.geom, 64)}
+                  <div style="font-size:11.5px;color:#cbd5e1;line-height:1.4;">
+                    Ring <code>r = ${cfg.ring}</code>, Interior <code>m = ${cfg.m}</code><br>
+                    Chain: <code>${atomChainStr}</code>
+                  </div>
+                </div>
+                <div style="font-size:11px;color:#00e396;border-top:1px solid #16233d;padding-top:6px;font-weight:700;">
+                  🟢 ABSORBING STOP &isin; 586!<br>
+                  <span style="color:#9bb0d1;font-weight:400;">Certified in <code>FastTangleRegistry586.olean</code>.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- STRUCTURED CATEGORY ATLAS: 1 -> 9 CORES -> 25 SKELETONS -> 91 ATOMS (⊥ 72 + 2 = 74 TANGLES) -->
+            <div style="background:#070d1a;border:1px solid #1e2d4a;border-radius:8px;padding:14px 16px;">
+              <div style="font-size:12px;font-weight:800;color:#7ce7ff;text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;">
+                Structured Category Map (Active Path Branches Highlighted in Gold &bull; Click Any Card to Inspect)
+              </div>
+
+              <!-- Tier 1 & Tier 2 Structured Grid: Each of the 9 Wheel Cores paired directly with its child Closed Skeletons! -->
+              <div style="font-size:11.5px;color:#ffd24d;font-weight:700;margin-bottom:6px;">
+                Tier 1 (9 Irreducible Wheel Cores) &rarr; Tier 2 (25 Child Closed Skeletons Grouped Under Their Parent Core):
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:8px;margin-bottom:16px;">
+                ${(DATA.cores || []).map(cr => {
+                  const isCorePicked = activeCores.has(cr.core_id);
+                  const childSkels = (DATA.skeletons || []).filter(s => s.core_id === cr.core_id);
+                  return `
+                    <div style="background:${isCorePicked ? 'rgba(255,210,77,0.12)' : '#0b1426'};border:${isCorePicked ? '2px solid #ffd24d' : '1px solid #1c2d4a'};border-radius:7px;padding:8px 10px;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <div>
+                          <strong style="color:${isCorePicked ? '#ffe600' : '#ff99aa'};font-size:12.5px;">${cr.core_id}: ${cr.title.split(' (')[0]}</strong>
+                          ${isCorePicked ? '<span style="margin-left:5px;padding:1px 5px;background:#ffd24d;color:#000;font-size:9.5px;font-weight:800;border-radius:3px;">★ PICKED CORE</span>' : ''}
+                          <div style="font-size:10.5px;color:#8da2c0;">m=${cr.m_core} &bull; ${cr.n_buried_hubs} buried hub(s) &bull; ${cr.atom_ids.length} atoms</div>
+                        </div>
+                        ${makeMiniSvg(cr.geom, 44)}
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:4px;border-top:1px solid #16233d;padding-top:6px;">
+                        <span style="font-size:10px;color:#7ce7ff;font-weight:700;width:100%;">Child Skeletons (${childSkels.length} of 25):</span>
+                        ${childSkels.map(sk => {
+                          const isSkPicked = activeSkels.has(sk.skel_id);
+                          return `<span style="padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:700;background:${isSkPicked ? '#ffe600' : 'rgba(0,210,255,0.14)'};color:${isSkPicked ? '#000' : '#7ce7ff'};border:1px solid ${isSkPicked ? '#ffe600' : '#1e4268'};">${sk.skel_id} (+${sk.ear_snips}e &rarr; ${sk.atom_ids.length}a)</span>`;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Tier 3 & Orthogonal 91 -> 72 + 2 = 74 Category Breakdown -->
+              <div style="font-size:11.5px;color:#00e396;font-weight:700;margin-bottom:6px;">
+                Tier 3 (91 Prime Atoms) &amp; Orthogonal Reduction to 72 + 2 = 74 Prime Boundary Tangles (<code>K3SynthDict74.olean</code>):
+              </div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
+                ${[
+                  {
+                    title: '1. Left-Cap Starters (6 L)',
+                    sub: '6 of 72 Composable 2-Cut Tangles (🔵 Continue)',
+                    col: '#00d2ff',
+                    list: DATA.atoms.filter(a => a.category === 'L'),
+                  },
+                  {
+                    title: '2. Bimodule Extenders (37 M)',
+                    sub: '37 of 72 Composable 2-Cut Tangles (🔵 Continue)',
+                    col: '#00e396',
+                    list: DATA.atoms.filter(a => a.category === 'M'),
+                  },
+                  {
+                    title: '3. Right-Cap Closers (29 R)',
+                    sub: '29 of 72 Composable 2-Cut Tangles (🔵 Close Chains)',
+                    col: '#b57cff',
+                    list: DATA.atoms.filter(a => a.category === 'R'),
+                  },
+                  {
+                    title: '4. 10 Bowtie-Pinch Configs (🟢 STOP ∈ 586)',
+                    sub: '⊥ P_09 (#73) & P_10 (#74) add ONLY +2 New Tangles (72+2=74)! Other 8 reuse 72-Dict.',
+                    col: '#ffd24d',
+                    list: DATA.atoms.filter(a => a.category === 'P_bowtie'),
+                  },
+                  {
+                    title: '5. 9 Buried Radial Wheels (🟢 STOP ∈ 586)',
+                    sub: '⊥ Adds +0 New Tangles (All 9 reuse existing 74-Dict wheel closures!)',
+                    col: '#ff7b89',
+                    list: DATA.atoms.filter(a => a.category === 'P_wheel'),
+                  },
+                ].map(box => `
+                  <div style="background:#0b1426;border:1px solid ${box.col};border-radius:7px;padding:10px;">
+                    <div style="font-size:12px;font-weight:800;color:${box.col};">${box.title}</div>
+                    <div style="font-size:10.5px;color:#9bb0d1;margin:2px 0 8px 0;line-height:1.35;">${box.sub}</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:4px;">
+                      ${box.list.map(a => {
+                        const isAPicked = activeAtoms.has(a.atom_id);
+                        const is73_74 = (a.atom_id === 'P_09' || a.atom_id === 'P_10');
+                        const lbl = a.atom_id === 'P_09' ? 'P_09 (#73)' : (a.atom_id === 'P_10' ? 'P_10 (#74)' : a.atom_id);
+                        return `<span onclick="window.selectBlogTraceConfig(${a.config_ids?.[0] ?? 12})" style="cursor:pointer;padding:2px 6px;border-radius:4px;font-size:10.5px;font-weight:700;background:${isAPicked ? '#ffe600' : (is73_74 ? 'rgba(255,210,77,0.22)' : 'rgba(255,255,255,0.06)')};color:${isAPicked ? '#000' : (is73_74 ? '#ffe600' : '#dbe7f8')};border:1px solid ${isAPicked ? '#ffe600' : (is73_74 ? '#ffd24d' : '#1e2f4d')};">${lbl}</span>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
 
       // TABLE 0: THE 60° ANGLE DEFECT, MOD-3 TAIT SPIN & 3D SADDLE WRINKLING LAW
       if (blogChapter === 'all' || blogChapter === '1') {
@@ -2420,6 +3636,7 @@
       const expBar = document.getElementById('explode-bar');
       const genBar = document.getElementById('genesis-bar');
       const blogOv = document.getElementById('blog-overlay');
+      const catOv = document.getElementById('origami-catalogue-overlay');
       const leftSb = document.querySelector('.sidebar-left');
       const rightSb = document.getElementById('inspector-panel');
       if (leftSb) leftSb.style.display = (currentMode === 'blog') ? 'none' : 'flex';
@@ -2429,6 +3646,7 @@
       if (expBar) expBar.style.display = (currentMode === 'genesis' || currentMode === 'blog') ? 'none' : 'flex';
       if (genBar) genBar.style.display = (currentMode === 'genesis') ? 'flex' : 'none';
       if (blogOv) blogOv.style.display = (currentMode === 'blog') ? 'block' : 'none';
+      if (catOv && currentMode !== 'genesis') catOv.style.display = 'none';
 
       if (currentMode === 'blog') {
         renderBlogGuide();
@@ -2761,6 +3979,7 @@
       const btnMap = {
         hero_seq: 'ori-hero-seq',
         hero_wave: 'ori-hero-wave',
+        cascade: 'ori-cascade',
         atoms_91: 'ori-atoms-91',
         cfgs_586: 'ori-cfgs-586',
         pyramid: 'ori-pyramid',
@@ -2781,13 +4000,16 @@
       rootGroup.rotation.y = 0;
       document.getElementById('btn-gen-play').innerHTML = '&#10074;&#10074; Pause';
       if (sub === 'hero_seq' || sub === 'hero_wave') {
-        camera.position.set(0, -14.5, 16.5);
+        camera.position.set(0, -16.0, 14.5);
         controls.target.set(0, 0.5, 0);
+      } else if (sub === 'cascade') {
+        camera.position.set(0.0, -24.0, 36.0);
+        controls.target.set(0.0, 0.5, 0);
       } else if (sub === 'atoms_91') {
-        camera.position.set(0, -22, 45);
-        controls.target.set(0, -0.5, 0);
+        camera.position.set(1.5, -24.0, 44.0);
+        controls.target.set(1.5, 0.5, 0);
       } else if (sub === 'cfgs_586') {
-        camera.position.set(0, -26, 68);
+        camera.position.set(0, -28, 66);
         controls.target.set(0, 0, 0);
       } else {
         camera.position.set(0, 8, 86);
@@ -2850,7 +4072,7 @@
     document.getElementById('tab-collapse').addEventListener('click', () => setMode('collapse'));
     document.getElementById('tab-genesis').addEventListener('click', () => setMode('genesis'));
     document.getElementById('tab-blog').addEventListener('click', () => setMode('blog'));
-    ['all', '1', '2', '3', '4'].forEach(k => {
+    ['all', '0', '1', '2', '3', '4'].forEach(k => {
       const b = document.getElementById('blog-sec-' + k);
       if (b) b.addEventListener('click', () => { blogChapter = k; renderBlogGuide(); });
     });
@@ -2859,6 +4081,7 @@
     document.getElementById('grp-skel').addEventListener('click', () => setPeriodicGrouping('skel'));
     document.getElementById('ori-hero-seq').addEventListener('click', () => setOrigamiSubMode('hero_seq'));
     document.getElementById('ori-hero-wave').addEventListener('click', () => setOrigamiSubMode('hero_wave'));
+    document.getElementById('ori-cascade').addEventListener('click', () => setOrigamiSubMode('cascade'));
     document.getElementById('ori-atoms-91').addEventListener('click', () => setOrigamiSubMode('atoms_91'));
     document.getElementById('ori-cfgs-586').addEventListener('click', () => setOrigamiSubMode('cfgs_586'));
     document.getElementById('ori-pyramid').addEventListener('click', () => setOrigamiSubMode('pyramid'));
