@@ -1,9 +1,9 @@
 #!/bin/zsh
 set -euo pipefail
 
-HERE=/Users/fulkanjou/GCOct26/metaproof_experiments/lean_tangle_metatheorem
+HERE=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/lean_tangle_metatheorem
 W=$HERE/.build_deps
-B=/Users/fulkanjou/mathlib4-planemap
+B=/Users/kylemathewson/GraphColouringAssorted/mathlib4-planemap-build
 TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
 mkdir -p "$W/tangle" "$W/logs"
 

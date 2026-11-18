@@ -1,11 +1,11 @@
 #!/usr/bin/env zsh
 set -euo pipefail
 
-TC=/Users/fulkanjou/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
-TDEPS=/Users/fulkanjou/GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps
-B=/Users/fulkanjou/mathlib4-planemap
-FDIR=/Users/fulkanjou/GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg
-LP="$FDIR/.build:/Users/fulkanjou/GCOct26/metaproof_experiments/single_rule_k3_compiler/.build:$TDEPS/tangle:$TDEPS:$TDEPS/dc:$(ls -d $B/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')"
+TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
+TDEPS=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps
+B=/Users/kylemathewson/GraphColouringAssorted/mathlib4-planemap-build
+FDIR=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg
+LP="$FDIR/.build:/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/single_rule_k3_compiler/.build:$TDEPS/tangle:$TDEPS:$TDEPS/dc:$(ls -d $B/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')"
 
 cd "$FDIR"
 mkdir -p .build

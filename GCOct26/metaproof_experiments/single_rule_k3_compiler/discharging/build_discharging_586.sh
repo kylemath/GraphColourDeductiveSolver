@@ -1,8 +1,8 @@
 #!/bin/zsh
 set -euo pipefail
 
-TC=/Users/fulkanjou/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
-DDIR=/Users/fulkanjou/GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging
+TC=$HOME/.elan/toolchains/leanprover--lean4---v4.35.0-rc3
+DDIR=/Users/kylemathewson/GraphColourDeductiveSolver/GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging
 mkdir -p "$DDIR/.build/logs"
 
 compile_shard() {
