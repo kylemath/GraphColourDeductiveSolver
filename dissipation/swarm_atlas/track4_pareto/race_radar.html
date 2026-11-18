@@ -1,0 +1,1838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NORAD-4CT // 3-PARTY TWIN-CRT RADAR &amp; 3D SADDLE HOLOGRAPH</title>
+  <style>
+    :root {
+      --bg-crt: #030a05;
+      --bg-panel: #051109;
+      --grid-dim: rgba(45, 212, 102, 0.16);
+      --p1-green: #38ff7a;
+      --p1-dim: #1d8f44;
+      --p3-amber: #ffb627;
+      --valley-cyan: #00f5d4;
+      --sw-violet: #d96bff;
+      --lit-magenta: #ff5ca8;
+      --border-crt: #164a27;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 9px 14px 14px 14px;
+      background-color: var(--bg-crt);
+      color: var(--p1-green);
+      font-family: "SFMono-Regular", ui-monospace, "Cascadia Mono", "Menlo", "Consolas", monospace;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.20) 0px,
+          rgba(0, 0, 0, 0.20) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(circle at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.62) 100%);
+      z-index: 50;
+    }
+    .glow-green  { text-shadow: 0 0 8px rgba(56, 255, 122, 0.55); }
+    .glow-amber  { color: var(--p3-amber); text-shadow: 0 0 8px rgba(255, 182, 39, 0.55); }
+    .glow-cyan   { color: var(--valley-cyan); text-shadow: 0 0 8px rgba(0, 245, 212, 0.55); }
+    .glow-violet { color: var(--sw-violet); text-shadow: 0 0 8px rgba(217, 107, 255, 0.60); }
+    .glow-coral  { color: #ff6b6b; text-shadow: 0 0 8px rgba(255, 107, 107, 0.60); }
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-crt);
+      box-shadow: inset 0 0 22px rgba(18, 90, 42, 0.22), 0 0 12px rgba(0, 0, 0, 0.65);
+      border-radius: 4px;
+    }
+    .crt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 5px 8px 6px 8px;
+      border-bottom: 1px solid #164a27;
+      background: rgba(3, 14, 7, 0.85);
+      font-size: 11px;
+    }
+    .btn-crt {
+      background: #071b0e;
+      color: var(--p1-green);
+      border: 1px solid #1f6e39;
+      padding: 3px 8px;
+      font-family: inherit;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border-radius: 2px;
+      text-transform: uppercase;
+      transition: all 0.12s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .btn-crt:hover {
+      background: #0e331b;
+      border-color: var(--p1-green);
+      box-shadow: 0 0 8px rgba(56, 255, 122, 0.35);
+    }
+    .btn-crt.active {
+      background: #144926;
+      color: #d8ffe5;
+      border-color: var(--p1-green);
+      box-shadow: 0 0 10px rgba(56, 255, 122, 0.45);
+    }
+    .shell {
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    .twin-crt-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+    @media (max-width: 1120px) {
+      .twin-crt-grid { grid-template-columns: 1fr; }
+    }
+    .console-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 1.12fr 1.32fr 1.18fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    @media (max-width: 1320px) {
+      .console-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .console-grid { grid-template-columns: 1fr; }
+    }
+    .unit-card {
+      border: 1px solid #164a27;
+      background: rgba(4, 18, 9, 0.85);
+      padding: 5px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .unit-card:hover, .unit-card.selected {
+      border-color: var(--p1-green);
+      background: rgba(15, 48, 25, 0.72);
+    }
+    .bar-track {
+      height: 5.5px;
+      background: #082010;
+      border: 1px solid #164a27;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .blink-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--p1-green);
+      box-shadow: 0 0 8px var(--p1-green);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1.0; transform: scale(1.0); }
+      50% { opacity: 0.32; transform: scale(0.85); }
+    }
+    .log-box {
+      max-height: 204px;
+      overflow-y: auto;
+      font-size: 10.5px;
+      line-height: 1.45;
+      scrollbar-width: thin;
+      scrollbar-color: #1f6e39 #041008;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- MASTER SYSTEM HEADER -->
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--border-crt);padding-bottom:7px;margin-bottom:10px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="blink-dot"></span>
+          <span class="glow-green" style="font-size:15px;font-weight:700;letter-spacing:0.08em;">
+            TEK-4014 TWIN-CRT // 4-PARTY (16-UNIT) 4CT RADAR &amp; 3D SADDLE HOLOGRAPH
+          </span>
+          <span id="syncBadge" style="font-size:10.5px;padding:2px 7px;border:1px solid #1f6e39;background:#082412;color:#8affb2;">
+            TELEMETRY LINK: INITIALIZING...
+          </span>
+        </div>
+        <div style="font-size:10.5px;color:#74c690;margin-top:2px;">
+          <span style="color:#ffb627;font-weight:700;">A (4× ◆):</span> N. PEAK &nbsp;|&nbsp;
+          <span style="color:#00f5d4;font-weight:700;">B (4× ▶):</span> E. VALLEY &nbsp;|&nbsp;
+          <span style="color:#d96bff;font-weight:700;">C (4× ⬡):</span> SW CANYON &nbsp;|&nbsp;
+          <span style="color:#ff6b6b;font-weight:700;">D (4× ▲):</span> S. 70s HILL &amp; E/W PASS
+          &nbsp;·&nbsp; <span id="cursorReadout" style="color:#b8ffd0;">CLICK ANY BLIP TO LOCK</span>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <span style="font-size:10.5px;color:#74c690;">SHARED SURFACE FIT:</span>
+        <button id="btnFitQuadRbf" class="btn-crt active" onclick="setTopoFit('quad_rbf')">QUAD SADDLE + RBF</button>
+        <button id="btnFitPlaneRbf" class="btn-crt" onclick="setTopoFit('rbf')">PLANE + RBF</button>
+        <button id="btnFitQuad" class="btn-crt" onclick="setTopoFit('quad')">PURE SADDLE (6P)</button>
+        <button id="btnFitTrailDots" class="btn-crt active" onclick="toggleTrailDots()">+ PASS DOTS: ON (0)</button>
+        <button id="btnBeacons" class="btn-crt" onclick="toggleBeaconLabels()">BEACONS: SPARSE</button>
+        <a href="./pareto_explorer.html" class="btn-crt" style="border-color:#ffb627;color:#ffb627;">⇄ FULL REACT EXPLORER</a>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TWIN VECTOR-CRT DISPLAY WINDOWS: [CRT-A 2D RADAR] + [CRT-B 3D MESH] -->
+    <!-- =================================================================== -->
+    <div class="twin-crt-grid">
+      <!-- CRT-A: 2D ROTATING PHOSPHOR TOPOGRAPHIC RADAR SCOPE -->
+      <div class="panel" style="position:relative;overflow:hidden;">
+        <div class="crt-header">
+          <span class="glow-green" style="font-weight:700;letter-spacing:0.06em;">
+            ◉ CRT-A // 2D TOPOGRAPHIC INTERCEPT RADAR (18 TRANSPONDERS)
+          </span>
+          <div style="display:flex;gap:5px;align-items:center;">
+            <button id="btnModePpi" class="btn-crt active" onclick="setScopeMode('ppi')">PPI MOUNTAIN-NORTH</button>
+            <button id="btnModeCart" class="btn-crt" onclick="setScopeMode('cartesian')">PARETO GRID (C×R)</button>
+          </div>
+        </div>
+        <div style="padding:6px;position:relative;">
+          <canvas id="radarCanvas" style="width:100%;height:545px;display:block;cursor:crosshair;"></canvas>
+          <div style="position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;pointer-events:none;font-size:10px;color:#74c690;">
+            <span style="background:rgba(3,10,5,0.86);padding:2px 6px;border:1px solid #164a27;">
+              ◆ A: PEAK · ▶ B: EAST · ⬡ C: SW CANYON · ▲ D: SOUTH 70s HILL
+            </span>
+            <span style="background:rgba(3,10,5,0.86);padding:2px 6px;border:1px solid #164a27;">
+              SWEEP: 10 RPM LOCKSTEP
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CRT-B: ROTATING 3D VECTOR-PHOSPHOR SURFACE PROJECTION -->
+      <div class="panel" style="position:relative;overflow:hidden;">
+        <div class="crt-header">
+          <span class="glow-green" style="font-weight:700;letter-spacing:0.06em;">
+            ◈ CRT-B // 3D ROTATING SADDLE SURFACE PROJECTION
+          </span>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+            <button id="btnAutoSpin" class="btn-crt active" onclick="toggleAutoSpin()">⟳ AUTO-SPIN: ON</button>
+            <button id="btnSpinSpeed" class="btn-crt" onclick="cycleSpinSpeed()">SPEED: 1×</button>
+            <button id="btnLaserLink" class="btn-crt active" onclick="toggleLaserLink()">SWEEP BEAM: ON</button>
+            <button class="btn-crt" onclick="resetCam3D()">RESET CAM</button>
+          </div>
+        </div>
+        <div style="padding:6px;position:relative;">
+          <canvas id="wire3dCanvas" style="width:100%;height:545px;display:block;cursor:grab;"></canvas>
+          <div style="position:absolute;bottom:12px;left:14px;right:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;pointer-events:none;font-size:10px;color:#74c690;">
+            <span style="background:rgba(3,10,5,0.86);padding:2px 6px;border:1px solid #164a27;">
+              DRAG TO ORBIT · SCROLL TO ZOOM · CLICK BLIP TO LOCK
+            </span>
+            <span id="camReadout" style="background:rgba(3,10,5,0.86);padding:2px 6px;border:1px solid #164a27;color:#8affb2;">
+              AZIM: 038° · ELEV: +26° · ZOOM: 1.00×
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- BOTTOM CONSOLE: 4 TELEMETRY & INTERCEPT MODULES                     -->
+    <!-- =================================================================== -->
+    <div class="console-grid">
+      <!-- 1. 3-PARTY CORNER RACE SCOREBOARD GAUGES -->
+      <div class="panel" style="padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;font-weight:700;margin-bottom:7px;border-bottom:1px solid #164a27;padding-bottom:4px;">
+            <span class="glow-green">4-PARTY CORNER RACE</span>
+            <span id="clockReadout" style="color:#8affb2;font-size:10.5px;">--:--:--</span>
+          </div>
+
+          <div style="margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px;">
+              <span class="glow-amber">◆ PARTY A (4×): NORTH PEAK</span>
+              <span id="teamALead" style="color:#ffb627;">LIVE: C=587, R=210</span>
+            </div>
+            <div class="bar-track">
+              <div id="teamABar" style="width:58%;height:100%;background:linear-gradient(90deg,#9e6400,#ffb627);"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px;">
+              <span class="glow-cyan">▶ PARTY B (4×): EAST VALLEY</span>
+              <span id="teamBLead" style="color:#00f5d4;">LIVE: C=584, R=670</span>
+            </div>
+            <div class="bar-track">
+              <div id="teamBBar" style="width:62%;height:100%;background:linear-gradient(90deg,#007a69,#00f5d4);"></div>
+            </div>
+          </div>
+
+          <div style="margin-bottom:7px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px;">
+              <span class="glow-violet">⬡ PARTY C (4×): SW CANYON</span>
+              <span id="teamCLead" style="color:#d96bff;">LIVE: C=854, R=64</span>
+            </div>
+            <div class="bar-track">
+              <div id="teamCBar" style="width:32%;height:100%;background:linear-gradient(90deg,#6c1d99,#d96bff);"></div>
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px;">
+              <span class="glow-coral">▲ PARTY D (4×): SOUTH 70s HILL</span>
+              <span id="teamDLead" style="color:#ff6b6b;">LIVE: C=1476, R=487</span>
+            </div>
+            <div class="bar-track">
+              <div id="teamDBar" style="width:28%;height:100%;background:linear-gradient(90deg,#8f2424,#ff6b6b);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. SYNCHRONIZED TWIN-CRT TARGET-LOCK PANEL -->
+      <div class="panel" style="padding:10px 12px;" id="lockPanel">
+        <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #164a27;padding-bottom:5px;margin-bottom:8px;">
+          <span id="lockTitle" class="glow-violet" style="font-size:12px;font-weight:700;">LOCKED: C2 · SW-ONLOGN-SIM</span>
+          <span id="lockStatus" style="font-size:9.5px;padding:1px 6px;border:1px solid #d96bff;color:#d96bff;">DEPLOYING</span>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11px;margin-bottom:8px;">
+          <div style="background:#030d06;border:1px solid #133d20;padding:5px 7px;">
+            <div style="color:#66b380;font-size:9.5px;">CONFIGS (C)</div>
+            <div id="lockC" style="font-size:13.5px;font-weight:700;">854</div>
+          </div>
+          <div style="background:#030d06;border:1px solid #133d20;padding:5px 7px;">
+            <div style="color:#66b380;font-size:9.5px;">RULE PARTS (R)</div>
+            <div id="lockR" style="font-size:13.5px;font-weight:700;">79</div>
+          </div>
+          <div style="background:#030d06;border:1px solid #133d20;padding:5px 7px;">
+            <div style="color:#66b380;font-size:9.5px;">SURFACE Z (log₁₀)</div>
+            <div id="lockZ" style="font-size:13.5px;font-weight:700;">9.75</div>
+          </div>
+        </div>
+        <div id="lockDetail" style="font-size:10.5px;color:#9be8b5;line-height:1.45;">
+          Scanning live workspace...
+        </div>
+      </div>
+
+      <!-- 3. LIVE SWARM TRANSPONDER ROSTER (12 EXPLORERS + 2 REFEREES) -->
+      <div class="panel" style="padding:9px 11px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;color:#8affb2;margin-bottom:6px;letter-spacing:0.04em;border-bottom:1px solid #164a27;padding-bottom:4px;">
+          <span>SWARM TRANSPONDERS (18 LIVE)</span>
+          <span style="font-size:9.5px;color:#66b380;">SCROLL / CLICK</span>
+        </div>
+        <div id="unitRoster" style="display:flex;flex-direction:column;gap:4.5px;max-height:204px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- 4. SCROLLING 1970s TELETYPE INTERCEPT LOG -->
+      <div class="panel" style="padding:9px 11px;">
+        <div style="font-size:11px;font-weight:700;color:#8affb2;margin-bottom:5px;letter-spacing:0.05em;border-bottom:1px solid #164a27;padding-bottom:4px;">
+          LIVE DISK INTERCEPT LOG (/race_to_corners)
+        </div>
+        <div id="interceptLog" class="log-box">
+          <div style="color:#66b380;">Awaiting first telemetry sweep...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. REFERENCE LANDMARKS FOR TOPOGRAPHIC FIT & TWIN-CRT BEACONS
+    // =========================================================================
+    const Z_MIN = 5.8, Z_SPAN = 8.0; // Z = log10(ops) in [5.8, 13.8]
+
+    const REF_BEACONS = [
+      { id: "inoue26", code: "★ INOUE-26", name: "Target C: Inoue et al. (2026) O(n log n) Canyon", cfgs: 8202, parts: 84, logOps: 6.23, role: "low_ops_extremum", kind: "goal_c" },
+      { id: "stein10", code: "STEIN-10", name: "Steinberger (2010) Pure-D Canyon", cfgs: 2822, parts: 84, logOps: 9.05, role: "low_ops_anchor", kind: "goal_c" },
+      { id: "ahk76",   code: "AHK-76",   name: "Appel–Haken–Koch (1976)", cfgs: 1936, parts: 487, logOps: 10.50, role: "high_cr_anchor", kind: "lit" },
+      { id: "ah77",    code: "AH-77",    name: "Appel & Haken (1977)", cfgs: 1476, parts: 487, logOps: 10.40, role: "high_cr_anchor", kind: "lit" },
+      { id: "out854",  code: "OUT-854",  name: "Outside 854 Gateway", cfgs: 854, parts: 79, logOps: 9.75, role: "", kind: "base" },
+      { id: "rsst97",  code: "RSST-97",  name: "RSST (1997) / Gonthier Coq", cfgs: 633, parts: 71, logOps: 10.00, role: "", kind: "lit" },
+      { id: "enan64",  code: "ENAN-64",  name: "Verified Enantiopure S² (633,64)", cfgs: 633, parts: 64, logOps: 10.00, role: "", kind: "ours" },
+      { id: "knee603", code: "KNEE-200", name: "Verified Enantiopure Knee (603,200)", cfgs: 603, parts: 200, logOps: 10.00, role: "", kind: "ours" },
+      { id: "enan366", code: "ENAN-366", name: "Verified Enantiopure S² (588,366)", cfgs: 588, parts: 366, logOps: 10.00, role: "", kind: "ours" },
+      { id: "kite415", code: "KITE-415", name: "Verified Closed-Kite (588,415)", cfgs: 588, parts: 415, logOps: 9.98, role: "", kind: "ours" },
+      { id: "drop587", code: "DROP-587", name: "Verified Sub-588 Drop (587,604)", cfgs: 587, parts: 604, logOps: 10.02, role: "high_cr_anchor", kind: "ours" },
+      { id: "chiral238", code: "#CHIR-238", name: "Oriented-+S² Chiral (588,238)", cfgs: 588, parts: 238, logOps: 10.12, role: "", kind: "theo" },
+      { id: "maxflow3",  code: "#FLOW-3",   name: "Multi-Hop Max-Flow (588,3)", cfgs: 588, parts: 3, logOps: 11.45, role: "high_z_anchor", kind: "goal_a" },
+      { id: "tangle20",  code: "#TANG-20",  name: "L·Mᵏ·R Bimodule Schema (580,20)", cfgs: 580, parts: 20, logOps: 12.25, role: "high_z_anchor", kind: "goal_a" },
+      { id: "peak562",   code: "★ NORTH PEAK", name: "Target A: Deductive Global Peak (562,3)", cfgs: 562, parts: 3, logOps: 13.10, role: "high_z_extremum", kind: "goal_a" },
+      { id: "valley573", code: "★ EAST VALLEY", name: "Target B: Compiled 3B Valley (573,1400)", cfgs: 573, parts: 1400, logOps: 9.55, role: "", kind: "goal_b" }
+    ];
+
+    const FIT_CORPUS = [
+      ...REF_BEACONS.filter(b => b.id !== "valley573"),
+      { cfgs: 593, parts: 278, logOps: 10.00, role: "" },
+      { cfgs: 598, parts: 244, logOps: 10.00, role: "" },
+      { cfgs: 608, parts: 164, logOps: 10.00, role: "" },
+      { cfgs: 618, parts: 111, logOps: 10.00, role: "" },
+      { cfgs: 593, parts: 410, logOps: 10.00, role: "" },
+      { cfgs: 598, parts: 534, logOps: 10.00, role: "" },
+      { cfgs: 586, parts: 624, logOps: 10.12, role: "high_cr_anchor" }
+    ];
+
+    function partyColor(party) {
+      if (party === "A") return "#ffc145";
+      if (party === "B") return "#18ffe0";
+      if (party === "C") return "#e185ff";
+      if (party === "D") return "#ff7575";
+      return "#529e6b"; // Referees kept lower-luminance so racing parties pop
+    }
+
+    let showAllBeacons = false;
+    function toggleBeaconLabels() {
+      showAllBeacons = !showAllBeacons;
+      const btn = document.getElementById("btnBeacons");
+      btn.textContent = showAllBeacons ? "BEACONS: ALL" : "BEACONS: SPARSE";
+      btn.classList.toggle("active", showAllBeacons);
+    }
+    window.toggleBeaconLabels = toggleBeaconLabels;
+
+    const SPARSE_BEACON_IDS = new Set(["inoue26", "stein10", "ahk76", "rsst97", "peak562", "valley573"]);
+
+    // Screen-space greedy label de-overlapper so active team tags never collide
+    function drawDeconflictedLabels(ctx, items, W, H) {
+      const placed = [];
+      items.forEach(it => {
+        const w = it.text.length * 5.8 + 8;
+        const h = 13;
+        const candidates = [
+          [it.x + 10, it.y - 6],
+          [it.x + 10, it.y + 12],
+          [it.x - w - 9, it.y - 6],
+          [it.x - w - 9, it.y + 12],
+          [it.x + 12, it.y - 19],
+          [it.x + 12, it.y + 23],
+          [it.x - w * 0.5, it.y - 20],
+          [it.x - w * 0.5, it.y + 24],
+          [it.x + 18, it.y - 30],
+          [it.x - w - 16, it.y - 24]
+        ];
+        let best = candidates[0], bestPenalty = 1e9;
+        for (const [cx, cy] of candidates) {
+          let pen = 0;
+          if (cx < 6 || cx + w > W - 6 || cy < 12 || cy + 4 > H - 14) pen += 500;
+          for (const box of placed) {
+            const ox = Math.max(0, Math.min(cx + w, box.x + box.w) - Math.max(cx, box.x));
+            const oy = Math.max(0, Math.min(cy + 3, box.y + box.h) - Math.max(cy - 10, box.y));
+            if (ox > 0 && oy > 0) pen += ox * oy * 10 + 40;
+          }
+          if (pen < bestPenalty) { bestPenalty = pen; best = [cx, cy]; }
+          if (pen === 0) break;
+        }
+        const [lx, ly] = best;
+        placed.push({ x: lx - 2, y: ly - 10, w: w + 4, h });
+
+        ctx.save();
+        // Subtle leader line if label was pushed away from blip
+        const anchorX = lx > it.x ? lx : lx + w;
+        const anchorY = ly - 3;
+        if (Math.hypot(anchorX - it.x, anchorY - it.y) > 13) {
+          ctx.strokeStyle = it.col;
+          ctx.globalAlpha = 0.48;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.moveTo(it.x, it.y);
+          ctx.lineTo(anchorX, anchorY);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 0.88;
+        ctx.fillStyle = "rgba(2, 10, 5, 0.84)";
+        ctx.fillRect(lx - 2, ly - 10, w, 12.5);
+        ctx.globalAlpha = it.alpha;
+        ctx.fillStyle = it.col;
+        ctx.font = it.bold ? "bold 9.5px monospace" : "9px monospace";
+        ctx.textAlign = "left";
+        ctx.fillText(it.text, lx + 1, ly);
+        ctx.restore();
+      });
+    }
+
+    // Deterministic fan-out pixel offsets so 18 transponders never stack unreadably on identical start coords
+    const UNIT_OFFSETS = {
+      "peak-basecamp":        [-7, -6],
+      "peak-switchback":      [ 7, -7],
+      "peak-chiral-dual":     [-9,  7],
+      "peak-bimodule":        [ 8,  7],
+      "valley-sub586":        [-6, -7],
+      "valley-trie-speed":    [ 8, -6],
+      "valley-pure529":       [ 9,  7],
+      "valley-dag-bdd":       [-7,  8],
+      "sw-pured-bank":        [-9, -6],
+      "sw-onlogn-sim":        [-8,  7],
+      "sw-compact-rules":     [ 8, -7],
+      "sw-w16-bridge":        [ 9,  7],
+      "south-ah-ridge":       [-8, -7],
+      "south-east-crossover": [ 9, -6],
+      "south-west-crossover": [-9,  7],
+      "south-saddle-ops":     [ 8,  8],
+      "verifier-race":        [ 0, -10],
+      "verifier-sw":          [ 0,  10]
+    };
+
+    // =========================================================================
+    // 2. NONLINEAR TRANSFORMS & WLS QUADRATIC SADDLE + RBF FIELD
+    // =========================================================================
+    function normC(c) {
+      const c0 = 550, cMin = 558, cMax = 10500;
+      const u = -Math.pow(Math.max(c - c0, 1), -0.5);
+      const uMin = -Math.pow(cMin - c0, -0.5), uMax = -Math.pow(cMax - c0, -0.5);
+      return Math.max(0, Math.min(1, (u - uMin) / (uMax - uMin)));
+    }
+    function logC(c) {
+      const u = Math.log10(Math.max(c - 550, 1));
+      return Math.max(0, Math.min(1, (u - 1.0) / (Math.log10(9950) - 1.0)));
+    }
+    function normR(r) {
+      return Math.max(0, Math.min(1, Math.log10(1 + Math.max(r, 0) / 110) / Math.log10(1 + 4500 / 110)));
+    }
+    function invertNormC(nx) {
+      const c0 = 550, cMin = 558, cMax = 10500;
+      const uMin = -Math.pow(cMin - c0, -0.5), uMax = -Math.pow(cMax - c0, -0.5);
+      const u = uMin + Math.max(0.001, Math.min(0.999, nx)) * (uMax - uMin);
+      return c0 + Math.pow(Math.max(-u, 1e-4), -2.0);
+    }
+
+    function solveLinear(A, b) {
+      const n = b.length;
+      const M = A.map((row, i) => [...row, b[i]]);
+      for (let i = 0; i < n; i++) {
+        let piv = i;
+        for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+        [M[i], M[piv]] = [M[piv], M[i]];
+        const div = Math.abs(M[i][i]) < 1e-12 ? 1e-12 : M[i][i];
+        for (let j = i; j <= n; j++) M[i][j] /= div;
+        for (let r = 0; r < n; r++) {
+          if (r === i) continue;
+          const f = M[r][i];
+          for (let j = i; j <= n; j++) M[r][j] -= f * M[i][j];
+        }
+      }
+      return M.map(row => row[n]);
+    }
+
+    let scopeMode = "ppi";
+    let topoFitMode = "quad_rbf";
+    let includeTrailDots = true;
+    let candidateDotMap = new Map();
+    let topoFieldCache = null;
+
+    function buildTopoModel(mode) {
+      const upperCorpus = FIT_CORPUS.filter(p => p.logOps >= 8.6 && p.id !== "inoue26");
+      const corpus = includeTrailDots && candidateDotMap.size
+        ? upperCorpus.concat(Array.from(candidateDotMap.values()))
+        : upperCorpus;
+      const samples = corpus.map(p => ({
+        nx: normC(p.cfgs),
+        uLog: logC(p.cfgs),
+        ny: normR(p.parts),
+        nz: (p.logOps - Z_MIN) / Z_SPAN,
+        role: p.role
+      }));
+      const boost = 12.0;
+      const rawW = samples.map((s) => {
+        let dens = 0;
+        for (let j = 0; j < samples.length; j++) {
+          const d2 = (s.uLog - samples[j].uLog) ** 2 + (s.ny - samples[j].ny) ** 2;
+          dens += Math.exp(-18 * d2);
+        }
+        let w = 1.0 / Math.sqrt(Math.max(dens, 1));
+        if (s.role === "low_ops_extremum") w *= 1.35 * boost;
+        else if (s.role === "low_ops_anchor") w *= 1.05 * boost;
+        else if (s.role === "high_z_extremum") w *= 1 + 0.55 * (boost - 1);
+        else if (s.role === "high_z_anchor") w *= 1 + 0.40 * (boost - 1);
+        else if (s.role === "high_cr_anchor") w *= 1 + 0.25 * (boost - 1);
+        else if (s.role === "candidate") w *= 0.70;
+        return w;
+      });
+      const sumW = rawW.reduce((a, b) => a + b, 0);
+      const normW = rawW.map(w => (w * samples.length) / sumW);
+
+      const fitWLS = (featFn, ridge) => {
+        const m = featFn(0, 0).length;
+        const ATA = Array.from({ length: m }, () => Array(m).fill(0));
+        const ATb = Array(m).fill(0);
+        for (let i = 0; i < m; i++) ATA[i][i] = ridge;
+        samples.forEach((s, idx) => {
+          const wi = normW[idx], phi = featFn(s.nx, s.ny);
+          for (let i = 0; i < m; i++) {
+            ATb[i] += wi * phi[i] * s.nz;
+            for (let j = 0; j < m; j++) ATA[i][j] += wi * phi[i] * phi[j];
+          }
+        });
+        const w = solveLinear(ATA, ATb);
+        return (u, v) => {
+          const phi = featFn(u, v);
+          let val = 0;
+          for (let i = 0; i < m; i++) val += w[i] * phi[i];
+          return Math.max(0.03, Math.min(1.02, val));
+        };
+      };
+
+      const planeFn = fitWLS((u, v) => [1, u, v], 1e-5);
+      const quadFn = fitWLS((u, v) => [1, u, v, u * u, u * v, v * v], 2.5e-4);
+      if (mode === "quad") {
+        return (u, v) => Z_MIN + quadFn(u, v) * Z_SPAN;
+      }
+      const prior = mode === "quad_rbf" ? quadFn : planeFn;
+      const res = samples.map(s => s.nz - prior(s.nx, s.ny));
+      const gamma = mode === "quad_rbf" ? 15.0 : 13.5;
+      const n = samples.length;
+      const K = Array.from({ length: n }, () => Array(n).fill(0));
+      for (let i = 0; i < n; i++) {
+        for (let j = 0; j < n; j++) {
+          const dx = samples[i].nx - samples[j].nx;
+          const dl = samples[i].uLog - samples[j].uLog;
+          const dy = samples[i].ny - samples[j].ny;
+          const d2 = 0.45 * dx * dx + 0.75 * dl * dl + 1.10 * dy * dy;
+          K[i][j] = Math.exp(-gamma * d2) + (i === j ? 0.022 / Math.max(normW[i], 0.15) : 0);
+        }
+      }
+      const alpha = solveLinear(K, res);
+      return (u, v) => {
+        const uLog = logC(invertNormC(u));
+        let val = prior(u, v);
+        for (let i = 0; i < n; i++) {
+          const dx = u - samples[i].nx;
+          const dl = uLog - samples[i].uLog;
+          const dy = v - samples[i].ny;
+          val += alpha[i] * Math.exp(-gamma * (0.45 * dx * dx + 0.75 * dl * dl + 1.10 * dy * dy));
+        }
+        return Z_MIN + Math.max(0.02, Math.min(1.03, val)) * Z_SPAN;
+      };
+    }
+
+    function recomputeContours() {
+      const zFn = buildTopoModel(topoFitMode);
+      const G = 46;
+      const grid = Array.from({ length: G + 1 }, (_, i) =>
+        Array.from({ length: G + 1 }, (_, j) => zFn(i / G, j / G))
+      );
+      const levels = [6.8, 7.8, 8.8, 9.4, 9.85, 10.15, 10.6, 11.2, 11.9, 12.6];
+      const segmentsByLevel = levels.map(lv => {
+        const segs = [];
+        for (let i = 0; i < G; i++) {
+          for (let j = 0; j < G; j++) {
+            const z00 = grid[i][j], z10 = grid[i + 1][j], z11 = grid[i + 1][j + 1], z01 = grid[i][j + 1];
+            const u0 = i / G, u1 = (i + 1) / G, v0 = j / G, v1 = (j + 1) / G;
+            const pts = [];
+            const interp = (za, zb, xa, ya, xb, yb) => {
+              if ((za < lv && zb >= lv) || (zb < lv && za >= lv)) {
+                const t = (lv - za) / (zb - za);
+                pts.push([xa + t * (xb - xa), ya + t * (yb - ya)]);
+              }
+            };
+            interp(z00, z10, u0, v0, u1, v0);
+            interp(z10, z11, u1, v0, u1, v1);
+            interp(z11, z01, u1, v1, u0, v1);
+            interp(z01, z00, u0, v1, u0, v0);
+            if (pts.length === 2) segs.push([pts[0], pts[1]]);
+            else if (pts.length === 4) {
+              segs.push([pts[0], pts[1]]);
+              segs.push([pts[2], pts[3]]);
+            }
+          }
+        }
+        return { level: lv, segs };
+      });
+
+      const M = 26;
+      const mesh3D = Array.from({ length: M + 1 }, (_, i) =>
+        Array.from({ length: M + 1 }, (_, j) => {
+          const u = i / M, v = j / M;
+          const z = zFn(u, v);
+          return { u, v, z, nz: (z - Z_MIN) / Z_SPAN };
+        })
+      );
+
+      topoFieldCache = { zFn, segmentsByLevel, mesh3D, M };
+    }
+    recomputeContours();
+
+    // =========================================================================
+    // 3. CRT-A (2D RADAR) & CRT-B (3D CAMERA) PROJECTION MATH
+    // =========================================================================
+    function projectUV(u, v, W, H) {
+      if (scopeMode === "cartesian") {
+        const padL = 52, padR = 24, padT = 26, padB = 40;
+        return {
+          x: padL + u * (W - padL - padR),
+          y: H - padB - v * (H - padT - padB)
+        };
+      }
+      const cx = W * 0.50, cy = H * 0.505;
+      const Rmax = Math.min(W, H) * 0.44;
+      const dx = (v - u) * 0.76;
+      const dy = (u + v - 1.0) * 0.82;
+      const rRaw = Math.hypot(dx, dy);
+      const rScaled = rRaw > 1e-6 ? (Math.tanh(rRaw * 1.08) / Math.tanh(1.18)) : 0;
+      const scale = rRaw > 1e-6 ? (rScaled / rRaw) : 1;
+      return {
+        x: cx + dx * scale * Rmax,
+        y: cy + dy * scale * Rmax
+      };
+    }
+
+    function ppiRayUV(sweepAngle, tFrac) {
+      const dx = Math.cos(sweepAngle) * tFrac * 1.02;
+      const dy = Math.sin(sweepAngle) * tFrac * 1.02;
+      const sumUV = 1.0 + dy / 0.82;
+      const diffVU = dx / 0.76;
+      const v = 0.5 * (sumUV + diffVU);
+      const u = 0.5 * (sumUV - diffVU);
+      return [u, v];
+    }
+
+    let camYaw = 0.66;
+    let camPitch = 0.46;
+    let camZoom = 1.00;
+    let autoSpin = true;
+    let spinSpeedMult = 1.0;
+    let showSweepBeam3D = true;
+    let isDragging3D = false;
+    let dragLastX = 0, dragLastY = 0;
+    let lastTs = performance.now();
+
+    function project3D(u, v, nz, W, H, cosY, sinY, cosP, sinP) {
+      const x0 = (v - u) * 0.88;
+      const z0 = (u + v - 1.0) * 0.88;
+      const y0 = (nz - 0.46) * 1.38;
+
+      const x1 = x0 * cosY - z0 * sinY;
+      const z1 = x0 * sinY + z0 * cosY;
+
+      const y2 = y0 * cosP - z1 * sinP;
+      const zCam = y0 * sinP + z1 * cosP;
+
+      const fov = 3.45;
+      const persp = fov / (fov + zCam + 0.35);
+      const scale = Math.min(W, H) * 0.41 * camZoom * persp;
+      return {
+        x: W * 0.50 + x1 * scale,
+        y: H * 0.535 - y2 * scale,
+        depth: zCam,
+        persp
+      };
+    }
+
+    // =========================================================================
+    // 4. LIVE TELEMETRY POLLING & SHARED TWIN-CRT SELECTION STATE
+    // =========================================================================
+    let liveUnits = [];
+    let selectedId = "sw-onlogn-sim";
+    let interactiveTargets2D = [];
+    let interactiveTargets3D = [];
+
+    function setScopeMode(m) {
+      scopeMode = m;
+      document.getElementById("btnModePpi").classList.toggle("active", m === "ppi");
+      document.getElementById("btnModeCart").classList.toggle("active", m === "cartesian");
+    }
+    function setTopoFit(f) {
+      topoFitMode = f;
+      document.getElementById("btnFitQuadRbf").classList.toggle("active", f === "quad_rbf");
+      document.getElementById("btnFitPlaneRbf").classList.toggle("active", f === "rbf");
+      document.getElementById("btnFitQuad").classList.toggle("active", f === "quad");
+      recomputeContours();
+      updateSidePanels();
+    }
+    function toggleTrailDots() {
+      includeTrailDots = !includeTrailDots;
+      const btn = document.getElementById("btnFitTrailDots");
+      if (btn) {
+        btn.textContent = `+ PASS DOTS: ${includeTrailDots ? "ON" : "OFF"} (${candidateDotMap.size})`;
+        btn.classList.toggle("active", includeTrailDots);
+      }
+      recomputeContours();
+      updateSidePanels();
+    }
+    function toggleAutoSpin() {
+      autoSpin = !autoSpin;
+      const btn = document.getElementById("btnAutoSpin");
+      btn.textContent = autoSpin ? "⟳ AUTO-SPIN: ON" : "⟳ AUTO-SPIN: PAUSED";
+      btn.classList.toggle("active", autoSpin);
+    }
+    function cycleSpinSpeed() {
+      spinSpeedMult = spinSpeedMult === 1.0 ? 2.2 : spinSpeedMult === 2.2 ? 0.45 : 1.0;
+      const lbl = spinSpeedMult === 1.0 ? "1×" : spinSpeedMult > 1.5 ? "2×" : "0.5×";
+      document.getElementById("btnSpinSpeed").textContent = `SPEED: ${lbl}`;
+    }
+    function toggleLaserLink() {
+      showSweepBeam3D = !showSweepBeam3D;
+      const btn = document.getElementById("btnLaserLink");
+      btn.textContent = showSweepBeam3D ? "SWEEP BEAM: ON" : "SWEEP BEAM: OFF";
+      btn.classList.toggle("active", showSweepBeam3D);
+    }
+    function resetCam3D() {
+      camYaw = 0.66;
+      camPitch = 0.46;
+      camZoom = 1.00;
+      if (!autoSpin) toggleAutoSpin();
+    }
+
+    async function pollTelemetry() {
+      try {
+        const res = await fetch(`./race_telemetry.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        liveUnits = data.units || [];
+        const nextDots = new Map();
+        liveUnits.forEach(u => {
+          if (u.party === "R" || !Array.isArray(u.trail)) return;
+          u.trail.forEach(step => {
+            if (!step || !step.passed) return;
+            if (!Number.isFinite(step.cfgs) || !Number.isFinite(step.parts) || !Number.isFinite(step.logOps)) return;
+            if (step.cfgs < 500 || step.parts < 1) return;
+            // For two-regime O(n log n) units (e.g. B4), feed their O(n^2) sequential logOpsSeq to the upper saddle
+            const upperZ = Number.isFinite(step.logOpsSeq) ? step.logOpsSeq : step.logOps;
+            if (upperZ < 8.6) return;
+            const key = `${Math.round(step.cfgs)}:${Math.round(step.parts)}`;
+            nextDots.set(key, { cfgs: step.cfgs, parts: step.parts, logOps: upperZ, role: "candidate" });
+          });
+        });
+        let dotsChanged = nextDots.size !== candidateDotMap.size;
+        if (!dotsChanged) {
+          for (const [k, v] of nextDots) {
+            const prev = candidateDotMap.get(k);
+            if (!prev || Math.abs(prev.logOps - v.logOps) > 0.01) {
+              dotsChanged = true;
+              break;
+            }
+          }
+        }
+        if (dotsChanged) candidateDotMap = nextDots;
+        const dotBtn = document.getElementById("btnFitTrailDots");
+        if (dotBtn) {
+          dotBtn.textContent = `+ PASS DOTS: ${includeTrailDots ? "ON" : "OFF"} (${candidateDotMap.size})`;
+        }
+        if (dotsChanged && includeTrailDots) {
+          recomputeContours();
+        }
+        document.getElementById("syncBadge").textContent = `LINK LIVE · SYNC ${data.updatedAt.split(" ")[1]}`;
+        document.getElementById("syncBadge").style.borderColor = "#38ff7a";
+        document.getElementById("clockReadout").textContent = data.updatedAt.split(" ")[1] + " CST";
+        renderIntercepts(data.intercepts || []);
+        updateSidePanels();
+      } catch (_err) {
+        document.getElementById("syncBadge").textContent = "LINK STANDBY (CACHED SNAPSHOT)";
+      }
+    }
+
+    function renderIntercepts(items) {
+      const box = document.getElementById("interceptLog");
+      if (!items.length) return;
+      box.innerHTML = items.map(ev => {
+        const col = partyColor(ev.party || (ev.unit.startsWith("A") ? "A" : ev.unit.startsWith("B") ? "B" : ev.unit.startsWith("C") ? "C" : "R"));
+        return `<div style="margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+          <span style="color:#52996a;">[${ev.ts}]</span>
+          <span style="color:${col};font-weight:700;"> ${ev.unit}</span>
+          <span style="color:#b8f5cc;"> ${ev.file}</span>
+          <span style="color:#52996a;"> (${ev.kb} KB)</span>
+        </div>`;
+      }).join("");
+    }
+
+    function updateSidePanels() {
+      const zFn = topoFieldCache ? topoFieldCache.zFn : () => 10.0;
+      const roster = document.getElementById("unitRoster");
+      if (liveUnits.length) {
+        const pA = liveUnits.filter(u => u.party === "A");
+        const pB = liveUnits.filter(u => u.party === "B");
+        const pC = liveUnits.filter(u => u.party === "C");
+        const pD = liveUnits.filter(u => u.party === "D");
+
+        if (pA.length) {
+          const bestC = Math.min(...pA.map(u => u.cfgs));
+          const bestR = Math.min(...pA.map(u => u.parts));
+          document.getElementById("teamALead").textContent = `LIVE: C=${bestC}, R=${bestR}`;
+          const progA = Math.min(96, Math.max(20, ((604 - bestR) / (604 - 200)) * 55 + ((588 - bestC) / 23) * 45));
+          document.getElementById("teamABar").style.width = `${progA.toFixed(0)}%`;
+        }
+        if (pB.length) {
+          const bestC = Math.min(...pB.map(u => u.cfgs));
+          const maxR = Math.max(...pB.map(u => u.parts));
+          document.getElementById("teamBLead").textContent = `LIVE: C=${bestC}, R=${maxR}`;
+          const progB = Math.min(96, Math.max(24, ((588 - bestC) / (588 - 573)) * 75 + 20));
+          document.getElementById("teamBBar").style.width = `${progB.toFixed(0)}%`;
+        }
+        if (pC.length) {
+          const maxC = Math.max(...pC.map(u => u.cfgs));
+          const minR = Math.min(...pC.map(u => u.parts));
+          document.getElementById("teamCLead").textContent = `LIVE: C=${maxC}, R=${minR}`;
+          const progC = Math.min(96, Math.max(22, (Math.log10(Math.max(maxC - 600, 10)) / Math.log10(7600)) * 65 + ((84 - minR) / 56) * 35));
+          document.getElementById("teamCBar").style.width = `${progC.toFixed(0)}%`;
+        }
+        if (pD.length) {
+          const maxC = Math.max(...pD.map(u => u.cfgs));
+          const maxR = Math.max(...pD.map(u => u.parts));
+          document.getElementById("teamDLead").textContent = `LIVE: C=${maxC}, R=${maxR}`;
+          const progD = Math.min(96, Math.max(26, ((maxC - 900) / 1100) * 55 + ((maxR - 300) / 700) * 45));
+          document.getElementById("teamDBar").style.width = `${progD.toFixed(0)}%`;
+        }
+
+        roster.innerHTML = liveUnits.map(u => {
+          const col = partyColor(u.party);
+          const sel = selectedId === u.id ? "selected" : "";
+          const ageTxt = u.ageSec !== null ? `${u.ageSec}s` : "stby";
+          return `<div class="unit-card ${sel}" onclick="selectTarget('${u.id}')">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;">
+              <span style="color:${col};">${u.callsign}</span>
+              <span style="font-size:9.5px;color:#8affb2;">C=${u.cfgs} · R=${u.parts}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:9px;color:#74c690;margin-top:1px;">
+              <span style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${u.detail}</span>
+              <span>${ageTxt}</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+
+      let locked = liveUnits.find(u => u.id === selectedId);
+      if (locked) {
+        const col = partyColor(locked.party);
+        const zSurf = locked.party === "C" && locked.logOps < 9.5
+          ? locked.logOps
+          : zFn(normC(locked.cfgs), normR(locked.parts));
+        document.getElementById("lockTitle").textContent = `LOCKED: ${locked.callsign}`;
+        document.getElementById("lockTitle").style.color = col;
+        document.getElementById("lockStatus").textContent = locked.status;
+        document.getElementById("lockStatus").style.color = col;
+        document.getElementById("lockStatus").style.borderColor = col;
+        document.getElementById("lockC").textContent = locked.cfgs;
+        document.getElementById("lockR").textContent = locked.parts;
+        document.getElementById("lockZ").textContent = zSurf.toFixed(2);
+        document.getElementById("lockDetail").innerHTML =
+          `<div><b>MISSION:</b> ${locked.mission}</div>` +
+          `<div style="margin-top:3px;color:#74c690;"><b>LATEST ARTIFACT:</b> ${locked.latestFile} (${locked.fileCount} files, ${locked.totalMB} MB)</div>`;
+      } else {
+        const ref = REF_BEACONS.find(b => b.id === selectedId);
+        if (ref) {
+          const zSurf = zFn(normC(ref.cfgs), normR(ref.parts));
+          document.getElementById("lockTitle").textContent = `BEACON: ${ref.code}`;
+          document.getElementById("lockTitle").style.color = "#38ff7a";
+          document.getElementById("lockStatus").textContent = "REFERENCE FIX";
+          document.getElementById("lockC").textContent = ref.cfgs;
+          document.getElementById("lockR").textContent = ref.parts;
+          document.getElementById("lockZ").textContent = `${ref.logOps.toFixed(2)} (fit ${zSurf.toFixed(2)})`;
+          document.getElementById("lockDetail").textContent = ref.name;
+        }
+      }
+    }
+
+    window.selectTarget = function(id) {
+      selectedId = id;
+      updateSidePanels();
+    };
+    window.setScopeMode = setScopeMode;
+    window.setTopoFit = setTopoFit;
+    window.toggleAutoSpin = toggleAutoSpin;
+    window.cycleSpinSpeed = cycleSpinSpeed;
+    window.toggleLaserLink = toggleLaserLink;
+    window.resetCam3D = resetCam3D;
+
+    // =========================================================================
+    // 5. CANVAS INTERACTIVITY (CLICK / HOVER ON BOTH TWIN SCREENS + 3D ORBIT)
+    // =========================================================================
+    const radarCanvas = document.getElementById("radarCanvas");
+    const ctx2D = radarCanvas.getContext("2d");
+    const wire3dCanvas = document.getElementById("wire3dCanvas");
+    const ctx3D = wire3dCanvas.getContext("2d");
+
+    let dragStartClientX = 0, dragStartClientY = 0;
+
+    function bindTargetPicking(canvasEl, getTargetsFn) {
+      canvasEl.addEventListener("click", e => {
+        if (canvasEl === wire3dCanvas && Math.hypot(e.clientX - dragStartClientX, e.clientY - dragStartClientY) > 6) {
+          return;
+        }
+        const rect = canvasEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        let best = null, bestD2 = 625;
+        getTargetsFn().forEach(t => {
+          const d2 = (t.x - mx) ** 2 + (t.y - my) ** 2;
+          if (d2 < bestD2) { bestD2 = d2; best = t.id; }
+        });
+        if (best) selectTarget(best);
+      });
+
+      canvasEl.addEventListener("mousemove", e => {
+        const rect = canvasEl.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        let hover = null, bestD2 = 550;
+        getTargetsFn().forEach(t => {
+          const d2 = (t.x - mx) ** 2 + (t.y - my) ** 2;
+          if (d2 < bestD2) { bestD2 = d2; hover = t; }
+        });
+        if (hover) {
+          document.getElementById("cursorReadout").textContent =
+            `RETICLE OVER: ${hover.label} [C=${hover.cfgs}, R=${hover.parts}] — CLICK TO LOCK`;
+        }
+      });
+    }
+
+    wire3dCanvas.addEventListener("mousedown", e => {
+      isDragging3D = true;
+      dragStartClientX = e.clientX;
+      dragStartClientY = e.clientY;
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+      wire3dCanvas.style.cursor = "grabbing";
+    });
+    window.addEventListener("mousemove", e => {
+      if (!isDragging3D) return;
+      const dx = e.clientX - dragLastX;
+      const dy = e.clientY - dragLastY;
+      dragLastX = e.clientX;
+      dragLastY = e.clientY;
+      camYaw += dx * 0.0075;
+      camPitch = Math.max(-0.15, Math.min(1.28, camPitch + dy * 0.0065));
+    });
+    window.addEventListener("mouseup", () => {
+      if (isDragging3D) {
+        isDragging3D = false;
+        wire3dCanvas.style.cursor = "grab";
+      }
+    });
+    wire3dCanvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      const factor = e.deltaY > 0 ? 0.93 : 1.075;
+      camZoom = Math.max(0.62, Math.min(1.85, camZoom * factor));
+    }, { passive: false });
+
+    bindTargetPicking(radarCanvas, () => interactiveTargets2D);
+    bindTargetPicking(wire3dCanvas, () => interactiveTargets3D);
+
+    function drawPartyGlyph(ctx, party, px, py, sz) {
+      ctx.beginPath();
+      if (party === "A") {
+        // Diamond ◆
+        ctx.moveTo(px, py - sz);
+        ctx.lineTo(px + sz, py);
+        ctx.lineTo(px, py + sz);
+        ctx.lineTo(px - sz, py);
+        ctx.closePath();
+      } else if (party === "B") {
+        // East Interceptor ▶
+        ctx.moveTo(px + sz * 1.08, py);
+        ctx.lineTo(px - sz * 0.82, py - sz * 0.85);
+        ctx.lineTo(px - sz * 0.82, py + sz * 0.85);
+        ctx.closePath();
+      } else if (party === "C") {
+        // South-West Canyon Hexagon ⬡
+        for (let k = 0; k < 6; k++) {
+          const a = (k * Math.PI) / 3;
+          const vx = px + Math.cos(a) * sz;
+          const vy = py + Math.sin(a) * sz;
+          if (k === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+        }
+        ctx.closePath();
+      } else if (party === "D") {
+        // South 70s Hill Up-Triangle ▲
+        ctx.moveTo(px, py - sz * 1.05);
+        ctx.lineTo(px + sz * 0.92, py + sz * 0.80);
+        ctx.lineTo(px - sz * 0.92, py + sz * 0.80);
+        ctx.closePath();
+      } else {
+        ctx.arc(px, py, sz * 0.82, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 6. RENDER CRT-A: 2D TOPOGRAPHIC PHOSPHOR RADAR
+    // =========================================================================
+    function angleDiffPositive(sweepAng, ptAng) {
+      let d = sweepAng - ptAng;
+      while (d < 0) d += Math.PI * 2;
+      while (d >= Math.PI * 2) d -= Math.PI * 2;
+      return d;
+    }
+
+    function renderRadar2D(ts, sweepAngle, scanX) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = radarCanvas.getBoundingClientRect();
+      if (radarCanvas.width !== Math.round(rect.width * dpr) || radarCanvas.height !== Math.round(rect.height * dpr)) {
+        radarCanvas.width = Math.round(rect.width * dpr);
+        radarCanvas.height = Math.round(rect.height * dpr);
+      }
+      ctx2D.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height;
+
+      ctx2D.fillStyle = "#030b05";
+      ctx2D.fillRect(0, 0, W, H);
+
+      const cx = W * 0.50, cy = H * 0.505;
+      const Rmax = Math.min(W, H) * 0.44;
+
+      ctx2D.save();
+      if (scopeMode === "ppi") {
+        ctx2D.beginPath();
+        ctx2D.arc(cx, cy, Rmax, 0, Math.PI * 2);
+        ctx2D.strokeStyle = "#28a755";
+        ctx2D.lineWidth = 1.7;
+        ctx2D.stroke();
+
+        [0.25, 0.50, 0.75].forEach(frac => {
+          ctx2D.beginPath();
+          ctx2D.arc(cx, cy, Rmax * frac, 0, Math.PI * 2);
+          ctx2D.strokeStyle = "rgba(45, 212, 102, 0.17)";
+          ctx2D.lineWidth = 0.9;
+          ctx2D.stroke();
+        });
+
+        for (let deg = 0; deg < 360; deg += 30) {
+          const rad = (deg - 90) * (Math.PI / 180);
+          ctx2D.beginPath();
+          ctx2D.moveTo(cx + Math.cos(rad) * 16, cy + Math.sin(rad) * 16);
+          ctx2D.lineTo(cx + Math.cos(rad) * Rmax, cy + Math.sin(rad) * Rmax);
+          ctx2D.strokeStyle = deg % 90 === 0 ? "rgba(56, 255, 122, 0.28)" : "rgba(45, 212, 102, 0.11)";
+          ctx2D.lineWidth = deg % 90 === 0 ? 1.1 : 0.7;
+          ctx2D.stroke();
+
+          const lx = cx + Math.cos(rad) * (Rmax + 14);
+          const ly = cy + Math.sin(rad) * (Rmax + 14);
+          ctx2D.fillStyle = deg === 270 ? "#d96bff" : deg === 90 ? "#00f5d4" : deg === 0 ? "#ffb627" : deg === 180 ? "#ff6b6b" : "#52b774";
+          ctx2D.font = "9.5px monospace";
+          ctx2D.textAlign = "center";
+          ctx2D.textBaseline = "middle";
+          let tag = String(deg).padStart(3, "0") + "°";
+          if (deg === 0) tag = "000° N · PARTY A PEAK";
+          else if (deg === 90) tag = "090° E · PARTY B";
+          else if (deg === 180) tag = "180° S · PARTY D 70s HILL";
+          else if (deg === 270) tag = "270° SW · PARTY C";
+          ctx2D.fillText(tag, lx, ly);
+        }
+
+        ctx2D.beginPath();
+        ctx2D.arc(cx, cy, Rmax, 0, Math.PI * 2);
+        ctx2D.clip();
+      } else {
+        const padL = 52, padR = 24, padT = 26, padB = 40;
+        ctx2D.strokeStyle = "#28a755";
+        ctx2D.lineWidth = 1.4;
+        ctx2D.strokeRect(padL, padT, W - padL - padR, H - padT - padB);
+
+        [562, 580, 588, 603, 633, 854, 1476, 2822, 8202].forEach(cTick => {
+          const p = projectUV(normC(cTick), 0, W, H);
+          ctx2D.beginPath();
+          ctx2D.moveTo(p.x, padT);
+          ctx2D.lineTo(p.x, H - padB);
+          ctx2D.strokeStyle = "rgba(45, 212, 102, 0.14)";
+          ctx2D.lineWidth = 0.8;
+          ctx2D.stroke();
+          ctx2D.fillStyle = "#66c987";
+          ctx2D.font = "9.5px monospace";
+          ctx2D.textAlign = "center";
+          ctx2D.fillText(String(cTick), p.x, H - padB + 14);
+        });
+        [0, 71, 200, 415, 604, 1400, 3500].forEach(rTick => {
+          const p = projectUV(0, normR(rTick), W, H);
+          ctx2D.beginPath();
+          ctx2D.moveTo(padL, p.y);
+          ctx2D.lineTo(W - padR, p.y);
+          ctx2D.strokeStyle = "rgba(45, 212, 102, 0.14)";
+          ctx2D.lineWidth = 0.8;
+          ctx2D.stroke();
+          ctx2D.fillStyle = "#66c987";
+          ctx2D.font = "9.5px monospace";
+          ctx2D.textAlign = "right";
+          ctx2D.fillText(String(rTick), padL - 6, p.y + 3);
+        });
+      }
+
+      if (topoFieldCache) {
+        topoFieldCache.segmentsByLevel.forEach(({ level, segs }) => {
+          const isHigh = level >= 11.0;
+          const isDeepSW = level <= 8.9;
+          const isValley = level > 8.9 && level <= 9.5;
+          ctx2D.beginPath();
+          segs.forEach(([a, b]) => {
+            const pa = projectUV(a[0], a[1], W, H);
+            const pb = projectUV(b[0], b[1], W, H);
+            ctx2D.moveTo(pa.x, pa.y);
+            ctx2D.lineTo(pb.x, pb.y);
+          });
+          ctx2D.strokeStyle = isHigh
+            ? "rgba(255, 182, 39, 0.16)"
+            : isDeepSW
+              ? "rgba(217, 107, 255, 0.18)"
+              : isValley
+                ? "rgba(0, 245, 212, 0.15)"
+                : "rgba(56, 255, 122, 0.13)";
+          ctx2D.lineWidth = (Math.abs(level - 10.15) < 0.1 || Math.abs(level - 8.8) < 0.1) ? 1.0 : 0.7;
+          ctx2D.stroke();
+
+          if (segs.length > 8) {
+            const mid = segs[Math.floor(segs.length * 0.45)][0];
+            const pm = projectUV(mid[0], mid[1], W, H);
+            ctx2D.fillStyle = isHigh ? "rgba(255,182,39,0.36)" : isDeepSW ? "rgba(217,107,255,0.40)" : isValley ? "rgba(0,245,212,0.36)" : "rgba(56,255,122,0.30)";
+            ctx2D.font = "8px monospace";
+            ctx2D.textAlign = "center";
+            ctx2D.fillText(`Z=${level.toFixed(1)}`, pm.x, pm.y - 2);
+          }
+        });
+      }
+
+      const drawCorridor2D = (coords, color, dash, width) => {
+        ctx2D.save();
+        ctx2D.strokeStyle = color;
+        ctx2D.lineWidth = width;
+        ctx2D.setLineDash(dash);
+        ctx2D.beginPath();
+        coords.forEach(([c, r], idx) => {
+          const p = projectUV(normC(c), normR(r), W, H);
+          if (idx === 0) ctx2D.moveTo(p.x, p.y); else ctx2D.lineTo(p.x, p.y);
+        });
+        ctx2D.stroke();
+        ctx2D.restore();
+      };
+
+      // Verified Enantiopure S^2 Spine (quiet reference ridge)
+      drawCorridor2D([[633,64],[623,91],[613,137],[603,200],[598,244],[593,278],[588,366]], "rgba(56, 255, 122, 0.36)", [], 1.3);
+
+      if (scopeMode === "ppi") {
+        const wedgeSpan = 0.52;
+        for (let s = 0; s < 20; s++) {
+          const a0 = sweepAngle - (s / 20) * wedgeSpan;
+          const a1 = sweepAngle - ((s + 1) / 20) * wedgeSpan;
+          ctx2D.beginPath();
+          ctx2D.moveTo(cx, cy);
+          ctx2D.arc(cx, cy, Rmax, a0, a1, true);
+          ctx2D.closePath();
+          const alpha = 0.16 * Math.pow(1 - s / 20, 1.8);
+          ctx2D.fillStyle = `rgba(56, 255, 122, ${alpha.toFixed(4)})`;
+          ctx2D.fill();
+        }
+        ctx2D.beginPath();
+        ctx2D.moveTo(cx, cy);
+        ctx2D.lineTo(cx + Math.cos(sweepAngle) * Rmax, cy + Math.sin(sweepAngle) * Rmax);
+        ctx2D.strokeStyle = "rgba(180, 255, 205, 0.88)";
+        ctx2D.lineWidth = 1.7;
+        ctx2D.stroke();
+      } else {
+        const padL = 52, padR = 24, padT = 26, padB = 40;
+        const beamX = padL + scanX * (W - padL - padR);
+        const grad = ctx2D.createLinearGradient(beamX - 60, 0, beamX, 0);
+        grad.addColorStop(0, "rgba(56, 255, 122, 0)");
+        grad.addColorStop(1, "rgba(56, 255, 122, 0.20)");
+        ctx2D.fillStyle = grad;
+        ctx2D.fillRect(Math.max(padL, beamX - 60), padT, Math.min(60, beamX - padL), H - padT - padB);
+        ctx2D.beginPath();
+        ctx2D.moveTo(beamX, padT);
+        ctx2D.lineTo(beamX, H - padB);
+        ctx2D.strokeStyle = "rgba(180, 255, 205, 0.80)";
+        ctx2D.lineWidth = 1.4;
+        ctx2D.stroke();
+      }
+      ctx2D.restore();
+
+      const nextTargets = [];
+      const labels2D = [];
+      REF_BEACONS.forEach(b => {
+        const p = projectUV(normC(b.cfgs), normR(b.parts), W, H);
+        nextTargets.push({ id: b.id, x: p.x, y: p.y, label: b.code, cfgs: b.cfgs, parts: b.parts });
+
+        let glow = 0.28;
+        if (scopeMode === "ppi") {
+          const ang = Math.atan2(p.y - cy, p.x - cx);
+          const diff = angleDiffPositive(sweepAngle, ang);
+          glow = 0.20 + 0.30 * Math.exp(-diff * 1.1);
+        }
+
+        ctx2D.save();
+        let col = "#38ff7a";
+        if (b.kind === "lit") col = "#ff5ca8";
+        else if (b.kind === "goal_a") col = "#ffb627";
+        else if (b.kind === "goal_b") col = "#00f5d4";
+        else if (b.kind === "goal_c") col = "#d96bff";
+        else if (b.kind === "theo") col = "#ff7b54";
+
+        const isCorner = b.id === "peak562" || b.id === "valley573" || b.id === "inoue26";
+        ctx2D.globalAlpha = isCorner ? Math.min(0.85, glow + 0.35) : (selectedId === b.id ? 0.90 : glow);
+        ctx2D.strokeStyle = col;
+        ctx2D.fillStyle = col;
+        ctx2D.lineWidth = isCorner ? 1.4 : 1.0;
+
+        if (isCorner) {
+          ctx2D.beginPath();
+          ctx2D.arc(p.x, p.y, 7.5, 0, Math.PI * 2);
+          ctx2D.stroke();
+          ctx2D.beginPath();
+          ctx2D.moveTo(p.x - 10, p.y); ctx2D.lineTo(p.x + 10, p.y);
+          ctx2D.moveTo(p.x, p.y - 10); ctx2D.lineTo(p.x, p.y + 10);
+          ctx2D.stroke();
+        } else {
+          ctx2D.strokeRect(p.x - 2.2, p.y - 2.2, 4.4, 4.4);
+        }
+
+        if (selectedId === b.id) {
+          ctx2D.strokeStyle = "#ffffff";
+          ctx2D.strokeRect(p.x - 8, p.y - 8, 16, 16);
+        }
+
+        if (showAllBeacons || SPARSE_BEACON_IDS.has(b.id) || selectedId === b.id) {
+          ctx2D.font = isCorner ? "bold 9px monospace" : "8px monospace";
+          ctx2D.textAlign = "left";
+          ctx2D.fillText(b.code, p.x + (isCorner ? 11 : 5), p.y + 3);
+        }
+        ctx2D.restore();
+      });
+
+      const pulseR = 5.4 + 4.0 * (0.5 + 0.5 * Math.sin(ts * 0.0055));
+      liveUnits.forEach((u) => {
+        const col = partyColor(u.party);
+        const isRef = u.party === "R";
+        const pRaw = projectUV(normC(u.cfgs), normR(u.parts), W, H);
+        const [ox, oy] = UNIT_OFFSETS[u.id] || [0, 0];
+        const p = { x: pRaw.x + ox, y: pRaw.y + oy };
+        nextTargets.push({ id: u.id, x: p.x, y: p.y, label: u.callsign, cfgs: u.cfgs, parts: u.parts });
+
+        // Live breadcrumb trail ending cleanly at exact blip center (p.x, p.y)
+        if (u.trail && u.trail.length >= 2) {
+          ctx2D.save();
+          ctx2D.strokeStyle = col;
+          ctx2D.globalAlpha = isRef ? 0.35 : 0.78;
+          ctx2D.lineWidth = isRef ? 1.1 : 1.7;
+          ctx2D.beginPath();
+          u.trail.forEach((step, sIdx) => {
+            const sp = projectUV(normC(step.cfgs), normR(step.parts), W, H);
+            const sx = sIdx === u.trail.length - 1 ? p.x : sp.x + ox * 0.45;
+            const sy = sIdx === u.trail.length - 1 ? p.y : sp.y + oy * 0.45;
+            if (sIdx === 0) ctx2D.moveTo(sx, sy); else ctx2D.lineTo(sx, sy);
+          });
+          ctx2D.stroke();
+          if (!isRef) {
+            u.trail.forEach((step, sIdx) => {
+              if (sIdx === u.trail.length - 1 || !step.passed) return;
+              const sp = projectUV(normC(step.cfgs), normR(step.parts), W, H);
+              const sx = sp.x + ox * 0.45, sy = sp.y + oy * 0.45;
+              ctx2D.fillStyle = col;
+              ctx2D.beginPath();
+              ctx2D.arc(sx, sy, 2.3, 0, Math.PI * 2);
+              ctx2D.fill();
+            });
+          }
+          ctx2D.restore();
+        }
+
+        // Dynamic heading vector pointing directly from live blip (p.x, p.y) toward its target
+        const pGoal = projectUV(normC(u.targetCfgs), normR(u.targetParts), W, H);
+        const vx = pGoal.x - p.x, vy = pGoal.y - p.y;
+        const vLen = Math.hypot(vx, vy);
+        if (vLen > 14 && !isRef) {
+          ctx2D.save();
+          ctx2D.strokeStyle = col;
+          ctx2D.globalAlpha = 0.55;
+          ctx2D.setLineDash([3, 3]);
+          ctx2D.beginPath();
+          ctx2D.moveTo(p.x, p.y);
+          ctx2D.lineTo(p.x + (vx / vLen) * Math.min(34, vLen * 0.45), p.y + (vy / vLen) * Math.min(34, vLen * 0.45));
+          ctx2D.stroke();
+          ctx2D.restore();
+        }
+
+        ctx2D.save();
+        ctx2D.shadowColor = col;
+        ctx2D.shadowBlur = isRef ? 4 : 13;
+        ctx2D.strokeStyle = col;
+        ctx2D.fillStyle = col;
+
+        if (!isRef) {
+          ctx2D.beginPath();
+          ctx2D.arc(p.x, p.y, pulseR, 0, Math.PI * 2);
+          ctx2D.globalAlpha = 0.34;
+          ctx2D.lineWidth = 1.3;
+          ctx2D.stroke();
+        }
+
+        ctx2D.globalAlpha = isRef ? 0.65 : 1.0;
+        drawPartyGlyph(ctx2D, u.party, p.x, p.y, isRef ? 4.2 : 6.0);
+        if (!isRef) {
+          ctx2D.fillStyle = "#ffffff";
+          ctx2D.beginPath();
+          ctx2D.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+          ctx2D.fill();
+        }
+
+        if (selectedId === u.id) {
+          ctx2D.shadowBlur = 0;
+          ctx2D.strokeStyle = "#ffffff";
+          ctx2D.lineWidth = 1.8;
+          const b = 10.5;
+          ctx2D.beginPath();
+          ctx2D.moveTo(p.x - b, p.y - b + 4); ctx2D.lineTo(p.x - b, p.y - b); ctx2D.lineTo(p.x - b + 4, p.y - b);
+          ctx2D.moveTo(p.x + b - 4, p.y - b); ctx2D.lineTo(p.x + b, p.y - b); ctx2D.lineTo(p.x + b, p.y - b + 4);
+          ctx2D.moveTo(p.x - b, p.y + b - 4); ctx2D.lineTo(p.x - b, p.y + b); ctx2D.lineTo(p.x - b + 4, p.y + b);
+          ctx2D.moveTo(p.x + b - 4, p.y + b); ctx2D.lineTo(p.x + b, p.y + b); ctx2D.lineTo(p.x + b, p.y + b - 4);
+          ctx2D.stroke();
+        }
+        ctx2D.restore();
+
+        const shortCode = u.callsign.split("·")[0].trim();
+        labels2D.push({
+          x: p.x,
+          y: p.y,
+          col,
+          alpha: isRef ? 0.68 : 1.0,
+          bold: !isRef,
+          text: `${shortCode} [${u.cfgs},${u.parts}]`
+        });
+      });
+
+      drawDeconflictedLabels(ctx2D, labels2D, W, H);
+      interactiveTargets2D = nextTargets;
+    }
+
+    // =========================================================================
+    // 7. RENDER CRT-B: ROTATING 3D VECTOR-PHOSPHOR SURFACE PROJECTION
+    // =========================================================================
+    function renderSurface3D(ts, dtSec, sweepAngle, scanX) {
+      if (autoSpin && !isDragging3D) {
+        camYaw = (camYaw + dtSec * 0.24 * spinSpeedMult) % (Math.PI * 2);
+      }
+      const azDeg = Math.round((((camYaw * 180 / Math.PI) % 360) + 360) % 360);
+      const elDeg = Math.round(camPitch * 180 / Math.PI);
+      document.getElementById("camReadout").textContent =
+        `AZIM: ${String(azDeg).padStart(3, "0")}° · ELEV: ${elDeg >= 0 ? "+" : ""}${elDeg}° · ZOOM: ${camZoom.toFixed(2)}×`;
+
+      const dpr = window.devicePixelRatio || 1;
+      const rect = wire3dCanvas.getBoundingClientRect();
+      if (wire3dCanvas.width !== Math.round(rect.width * dpr) || wire3dCanvas.height !== Math.round(rect.height * dpr)) {
+        wire3dCanvas.width = Math.round(rect.width * dpr);
+        wire3dCanvas.height = Math.round(rect.height * dpr);
+      }
+      ctx3D.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const W = rect.width, H = rect.height;
+
+      ctx3D.fillStyle = "#030b05";
+      ctx3D.fillRect(0, 0, W, H);
+
+      if (!topoFieldCache) return;
+      const { zFn, mesh3D, M } = topoFieldCache;
+      const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+      const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+      const P = (u, v, nz) => project3D(u, v, nz, W, H, cosY, sinY, cosP, sinP);
+
+      // 1) Base Floor Grid & 4 Corner Posts
+      ctx3D.save();
+      ctx3D.strokeStyle = "rgba(45, 212, 102, 0.14)";
+      ctx3D.lineWidth = 0.8;
+      for (let g = 0; g <= 4; g++) {
+        const f = g / 4;
+        const a0 = P(f, 0, 0), a1 = P(f, 1, 0);
+        ctx3D.beginPath(); ctx3D.moveTo(a0.x, a0.y); ctx3D.lineTo(a1.x, a1.y); ctx3D.stroke();
+        const b0 = P(0, f, 0), b1 = P(1, f, 0);
+        ctx3D.beginPath(); ctx3D.moveTo(b0.x, b0.y); ctx3D.lineTo(b1.x, b1.y); ctx3D.stroke();
+      }
+
+      const corners = [
+        { u: 0, v: 0, tag: "★ PARTY A: NORTH PEAK", col: "#ffb627" },
+        { u: 0, v: 1, tag: "★ PARTY B: EAST VALLEY", col: "#00f5d4" },
+        { u: 1, v: 1, tag: "★ PARTY D: SOUTH 70s HILL", col: "#ff6b6b" },
+        { u: 1, v: 0, tag: "★ PARTY C: SW CANYON", col: "#d96bff" }
+      ];
+      corners.forEach((c) => {
+        const bot = P(c.u, c.v, 0);
+        const top = P(c.u, c.v, 0.96);
+        ctx3D.beginPath();
+        ctx3D.moveTo(bot.x, bot.y);
+        ctx3D.lineTo(top.x, top.y);
+        ctx3D.strokeStyle = "rgba(56, 255, 122, 0.22)";
+        ctx3D.lineWidth = 0.9;
+        ctx3D.stroke();
+
+        ctx3D.fillStyle = c.col;
+        ctx3D.font = "bold 9.2px monospace";
+        ctx3D.textAlign = "center";
+        ctx3D.fillText(c.tag, bot.x, bot.y + 13);
+      });
+
+      [6, 8, 10, 12, 13.5].forEach(zTick => {
+        const nz = (zTick - Z_MIN) / Z_SPAN;
+        const pt = P(0, 0, nz);
+        ctx3D.fillStyle = "rgba(138, 255, 178, 0.55)";
+        ctx3D.font = "8.5px monospace";
+        ctx3D.textAlign = "right";
+        ctx3D.fillText(`10^${zTick}`, pt.x - 5, pt.y + 3);
+      });
+      ctx3D.restore();
+
+      // 2) Painter's-Sorted 26x26 3D Wireframe Quads
+      const projGrid = Array.from({ length: M + 1 }, (_, i) =>
+        Array.from({ length: M + 1 }, (_, j) => {
+          const vtx = mesh3D[i][j];
+          return { ...P(vtx.u, vtx.v, vtx.nz), z: vtx.z, u: vtx.u, v: vtx.v };
+        })
+      );
+
+      const quads = [];
+      for (let i = 0; i < M; i++) {
+        for (let j = 0; j < M; j++) {
+          const p00 = projGrid[i][j], p10 = projGrid[i + 1][j];
+          const p11 = projGrid[i + 1][j + 1], p01 = projGrid[i][j + 1];
+          const avgDepth = 0.25 * (p00.depth + p10.depth + p11.depth + p01.depth);
+          const avgZ = 0.25 * (p00.z + p10.z + p11.z + p01.z);
+          const avgU = 0.5 * (p00.u + p11.u);
+          quads.push({ p00, p10, p11, p01, avgDepth, avgZ, avgU });
+        }
+      }
+      quads.sort((a, b) => b.avgDepth - a.avgDepth);
+
+      quads.forEach(q => {
+        ctx3D.beginPath();
+        ctx3D.moveTo(q.p00.x, q.p00.y);
+        ctx3D.lineTo(q.p10.x, q.p10.y);
+        ctx3D.lineTo(q.p11.x, q.p11.y);
+        ctx3D.lineTo(q.p01.x, q.p01.y);
+        ctx3D.closePath();
+
+        ctx3D.fillStyle = "rgba(3, 13, 6, 0.80)";
+        ctx3D.fill();
+
+        const depthBoost = Math.max(0.14, Math.min(0.46, 0.34 - q.avgDepth * 0.14));
+        if (q.avgZ >= 11.05) {
+          ctx3D.strokeStyle = `rgba(255, 182, 39, ${(depthBoost * 0.85).toFixed(3)})`;
+        } else if (q.avgZ <= 9.20 && q.avgU > 0.55) {
+          ctx3D.strokeStyle = `rgba(217, 107, 255, ${(depthBoost * 0.88).toFixed(3)})`;
+        } else if (q.avgZ <= 9.65) {
+          ctx3D.strokeStyle = `rgba(0, 245, 212, ${(depthBoost * 0.82).toFixed(3)})`;
+        } else {
+          ctx3D.strokeStyle = `rgba(56, 255, 122, ${(depthBoost * 0.68).toFixed(3)})`;
+        }
+        ctx3D.lineWidth = 0.70;
+        ctx3D.stroke();
+      });
+
+      // 2b) Lower O(n log n) Incremental / ROBDD Sheet (Z ~ 7.68 across C=587..633, sloping to 6.23 at Inoue-26)
+      {
+        const lowZ = (u, v) => {
+          const t = Math.max(0, (u - 0.50) / 0.49);
+          return 7.68 - 1.45 * (t * t) + 0.02 * v;
+        };
+        ctx3D.save();
+        ctx3D.strokeStyle = "rgba(0, 245, 212, 0.24)";
+        ctx3D.lineWidth = 0.75;
+        ctx3D.setLineDash([3, 3]);
+        const nU = 8, nV = 6;
+        for (let i = 0; i <= nU; i++) {
+          const u = 0.08 + (0.92 * i) / nU;
+          ctx3D.beginPath();
+          for (let j = 0; j <= nV; j++) {
+            const v = j / nV;
+            const pt = P(u, v, (lowZ(u, v) - Z_MIN) / Z_SPAN);
+            if (j === 0) ctx3D.moveTo(pt.x, pt.y); else ctx3D.lineTo(pt.x, pt.y);
+          }
+          ctx3D.stroke();
+        }
+        for (let j = 0; j <= nV; j++) {
+          const v = j / nV;
+          ctx3D.beginPath();
+          for (let i = 0; i <= nU; i++) {
+            const u = 0.08 + (0.92 * i) / nU;
+            const pt = P(u, v, (lowZ(u, v) - Z_MIN) / Z_SPAN);
+            if (i === 0) ctx3D.moveTo(pt.x, pt.y); else ctx3D.lineTo(pt.x, pt.y);
+          }
+          ctx3D.stroke();
+        }
+        ctx3D.setLineDash([]);
+        const lblPt = P(0.18, 0.85, (lowZ(0.18, 0.85) - Z_MIN) / Z_SPAN);
+        ctx3D.fillStyle = "rgba(0, 245, 212, 0.55)";
+        ctx3D.font = "8.5px monospace";
+        ctx3D.fillText("O(n log n) LOWER SHEET (Z~6.2-7.7)", lblPt.x + 4, lblPt.y - 3);
+        ctx3D.restore();
+      }
+
+      // 3) Synchronized 3D Laser Sweep Contour
+      if (showSweepBeam3D) {
+        ctx3D.save();
+        ctx3D.strokeStyle = "rgba(195, 255, 215, 0.90)";
+        ctx3D.shadowColor = "#38ff7a";
+        ctx3D.shadowBlur = 8;
+        ctx3D.lineWidth = 1.9;
+        ctx3D.beginPath();
+        let started = false;
+        for (let s = 0; s <= 36; s++) {
+          let u, v;
+          if (scopeMode === "ppi") {
+            [u, v] = ppiRayUV(sweepAngle, s / 36);
+          } else {
+            u = scanX;
+            v = s / 36;
+          }
+          if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+          const z = zFn(u, v);
+          const sp = P(u, v, (z - Z_MIN) / Z_SPAN + 0.006);
+          if (!started) { ctx3D.moveTo(sp.x, sp.y); started = true; }
+          else ctx3D.lineTo(sp.x, sp.y);
+        }
+        if (started) ctx3D.stroke();
+        ctx3D.restore();
+      }
+
+      // 4) Drape All 3 Party Corridors Directly Onto the 3D Surface
+      const drawCorridor3D = (coords, color, dash, width) => {
+        ctx3D.save();
+        ctx3D.strokeStyle = color;
+        ctx3D.lineWidth = width;
+        ctx3D.setLineDash(dash);
+        ctx3D.beginPath();
+        for (let idx = 0; idx < coords.length - 1; idx++) {
+          const [c0, r0] = coords[idx];
+          const [c1, r1] = coords[idx + 1];
+          const u0 = normC(c0), v0 = normR(r0);
+          const u1 = normC(c1), v1 = normR(r1);
+          for (let sub = 0; sub <= 6; sub++) {
+            const t = sub / 6;
+            const u = u0 + t * (u1 - u0), v = v0 + t * (v1 - v0);
+            const z = zFn(u, v);
+            const pt = P(u, v, (z - Z_MIN) / Z_SPAN + 0.010);
+            if (idx === 0 && sub === 0) ctx3D.moveTo(pt.x, pt.y);
+            else ctx3D.lineTo(pt.x, pt.y);
+          }
+        }
+        ctx3D.stroke();
+        ctx3D.restore();
+      };
+
+      drawCorridor3D([[633,64],[623,91],[613,137],[603,200],[598,244],[593,278],[588,366]], "rgba(56, 255, 122, 0.42)", [], 1.4);
+
+      // 5) Depth-Sort All 3D Beacons + Live Swarm Transponders
+      const markers3D = [];
+      REF_BEACONS.forEach(b => {
+        const u = normC(b.cfgs), v = normR(b.parts);
+        const z = b.id === "valley573" ? zFn(u, v) : b.logOps;
+        const nz = (z - Z_MIN) / Z_SPAN;
+        const top = P(u, v, nz + 0.012);
+        const floor = P(u, v, 0);
+        markers3D.push({ type: "beacon", b, u, v, nz, top, floor, depth: top.depth });
+      });
+
+      liveUnits.forEach((unit, idx) => {
+        const u = normC(unit.cfgs), v = normR(unit.parts);
+        const surfZ = zFn(u, v);
+        const hasActualZ = Number.isFinite(unit.logOps);
+        const z = hasActualZ ? unit.logOps : surfZ;
+        const nz = (z - Z_MIN) / Z_SPAN;
+        const top = P(u, v, nz + 0.022);
+        const surfTop = P(u, v, (surfZ - Z_MIN) / Z_SPAN + 0.012);
+        const floor = P(u, v, 0);
+        markers3D.push({ type: "unit", unit, idx, u, v, z, surfZ, hasActualZ, nz, top, surfTop, floor, depth: top.depth - 0.05 });
+      });
+
+      markers3D.sort((a, b) => b.depth - a.depth);
+      const nextTargets3D = [];
+      const labels3D = [];
+      const pulseR = 5.5 + 4.0 * (0.5 + 0.5 * Math.sin(ts * 0.0055));
+
+      markers3D.forEach(m => {
+        if (m.type === "beacon") {
+          const b = m.b;
+          let col = "#38ff7a";
+          if (b.kind === "lit") col = "#ff5ca8";
+          else if (b.kind === "goal_a") col = "#ffb627";
+          else if (b.kind === "goal_b") col = "#00f5d4";
+          else if (b.kind === "goal_c") col = "#d96bff";
+          else if (b.kind === "theo") col = "#ff7b54";
+
+          nextTargets3D.push({ id: b.id, x: m.top.x, y: m.top.y, label: b.code, cfgs: b.cfgs, parts: b.parts });
+
+          const isCorner = b.id === "peak562" || b.id === "valley573" || b.id === "inoue26";
+          ctx3D.save();
+          ctx3D.strokeStyle = col;
+          ctx3D.globalAlpha = isCorner ? 0.35 : 0.14;
+          ctx3D.lineWidth = 0.8;
+          ctx3D.setLineDash([2, 2]);
+          ctx3D.beginPath();
+          ctx3D.moveTo(m.floor.x, m.floor.y);
+          ctx3D.lineTo(m.top.x, m.top.y);
+          ctx3D.stroke();
+          ctx3D.setLineDash([]);
+
+          ctx3D.globalAlpha = isCorner ? 0.72 : (selectedId === b.id ? 0.90 : 0.32);
+          ctx3D.fillStyle = col;
+          if (isCorner) {
+            ctx3D.beginPath();
+            ctx3D.arc(m.top.x, m.top.y, 7.0, 0, Math.PI * 2);
+            ctx3D.lineWidth = 1.4;
+            ctx3D.stroke();
+          } else {
+            ctx3D.strokeRect(m.top.x - 2.2, m.top.y - 2.2, 4.4, 4.4);
+          }
+
+          if (selectedId === b.id) {
+            ctx3D.strokeStyle = "#ffffff";
+            ctx3D.lineWidth = 1.5;
+            ctx3D.strokeRect(m.top.x - 8, m.top.y - 8, 16, 16);
+          }
+
+          if (showAllBeacons || SPARSE_BEACON_IDS.has(b.id) || selectedId === b.id) {
+            ctx3D.font = isCorner ? "bold 9px monospace" : "8px monospace";
+            ctx3D.textAlign = "left";
+            ctx3D.fillText(b.code, m.top.x + (isCorner ? 9 : 5), m.top.y + 3);
+          }
+          ctx3D.restore();
+        } else {
+          const u = m.unit;
+          const isRef = u.party === "R";
+          const col = partyColor(u.party);
+          const [ox, oy] = UNIT_OFFSETS[u.id] || [0, 0];
+          const px = m.top.x + ox * 0.85, py = m.top.y + oy * 0.65;
+
+          nextTargets3D.push({ id: u.id, x: px, y: py, label: u.callsign, cfgs: u.cfgs, parts: u.parts });
+
+          if (u.trail && u.trail.length >= 2) {
+            ctx3D.save();
+            ctx3D.strokeStyle = col;
+            ctx3D.globalAlpha = isRef ? 0.35 : 0.84;
+            ctx3D.lineWidth = isRef ? 1.1 : 1.9;
+            ctx3D.beginPath();
+            u.trail.forEach((step, sIdx) => {
+              const su = normC(step.cfgs), sv = normR(step.parts);
+              const sz = Number.isFinite(step.logOps) ? step.logOps : zFn(su, sv);
+              const sp = P(su, sv, (sz - Z_MIN) / Z_SPAN + 0.018);
+              const sx = sIdx === u.trail.length - 1 ? px : sp.x + ox * 0.4;
+              const sy = sIdx === u.trail.length - 1 ? py : sp.y + oy * 0.3;
+              if (sIdx === 0) ctx3D.moveTo(sx, sy); else ctx3D.lineTo(sx, sy);
+            });
+            ctx3D.stroke();
+            if (!isRef) {
+              u.trail.forEach((step, sIdx) => {
+                if (sIdx === u.trail.length - 1 || !step.passed) return;
+                const su = normC(step.cfgs), sv = normR(step.parts);
+                const sz = Number.isFinite(step.logOps) ? step.logOps : zFn(su, sv);
+                const sp = P(su, sv, (sz - Z_MIN) / Z_SPAN + 0.018);
+                ctx3D.fillStyle = col;
+                ctx3D.beginPath();
+                ctx3D.arc(sp.x + ox * 0.4, sp.y + oy * 0.3, 2.3, 0, Math.PI * 2);
+                ctx3D.fill();
+              });
+            }
+            ctx3D.restore();
+          }
+
+          // Surface-to-actual-Z residual stem when measured/telemetry Z diverges from the fitted surface
+          if (m.hasActualZ && Math.abs(m.z - m.surfZ) > 0.12 && !isRef) {
+            ctx3D.save();
+            ctx3D.strokeStyle = col;
+            ctx3D.globalAlpha = 0.65;
+            ctx3D.lineWidth = 1.1;
+            ctx3D.setLineDash([2, 2]);
+            ctx3D.beginPath();
+            ctx3D.moveTo(m.surfTop.x + ox * 0.85, m.surfTop.y);
+            ctx3D.lineTo(px, py);
+            ctx3D.stroke();
+            ctx3D.setLineDash([]);
+            ctx3D.strokeRect(m.surfTop.x + ox * 0.85 - 2, m.surfTop.y - 2, 4, 4);
+            ctx3D.restore();
+          }
+
+          // Dynamic 3D heading vector toward unit target
+          const tu = normC(u.targetCfgs), tv = normR(u.targetParts);
+          const tz = Number.isFinite(u.targetLogOps) ? u.targetLogOps : zFn(tu, tv);
+          const tTop = P(tu, tv, (tz - Z_MIN) / Z_SPAN + 0.02);
+          const vx = tTop.x - px, vy = tTop.y - py;
+          const vLen = Math.hypot(vx, vy);
+          if (vLen > 14 && !isRef) {
+            ctx3D.save();
+            ctx3D.strokeStyle = col;
+            ctx3D.globalAlpha = 0.55;
+            ctx3D.setLineDash([3, 3]);
+            ctx3D.beginPath();
+            ctx3D.moveTo(px, py);
+            ctx3D.lineTo(px + (vx / vLen) * Math.min(34, vLen * 0.45), py + (vy / vLen) * Math.min(34, vLen * 0.45));
+            ctx3D.stroke();
+            ctx3D.restore();
+          }
+
+          ctx3D.save();
+          ctx3D.strokeStyle = col;
+          ctx3D.globalAlpha = isRef ? 0.25 : 0.50;
+          ctx3D.lineWidth = 1.0;
+          ctx3D.beginPath();
+          ctx3D.moveTo(m.floor.x + ox * 0.85, m.floor.y);
+          ctx3D.lineTo(px, py);
+          ctx3D.stroke();
+
+          ctx3D.shadowColor = col;
+          ctx3D.shadowBlur = isRef ? 4 : 13;
+          ctx3D.fillStyle = col;
+          if (!isRef) {
+            ctx3D.globalAlpha = 0.34;
+            ctx3D.beginPath();
+            ctx3D.arc(px, py, pulseR, 0, Math.PI * 2);
+            ctx3D.stroke();
+          }
+
+          ctx3D.globalAlpha = isRef ? 0.65 : 1.0;
+          drawPartyGlyph(ctx3D, u.party, px, py, isRef ? 4.2 : 6.0);
+          if (!isRef) {
+            ctx3D.fillStyle = "#ffffff";
+            ctx3D.beginPath();
+            ctx3D.arc(px, py, 1.8, 0, Math.PI * 2);
+            ctx3D.fill();
+          }
+
+          if (selectedId === u.id) {
+            ctx3D.shadowBlur = 0;
+            ctx3D.strokeStyle = "#ffffff";
+            ctx3D.lineWidth = 1.8;
+            const b = 10.5;
+            ctx3D.beginPath();
+            ctx3D.moveTo(px - b, py - b + 4); ctx3D.lineTo(px - b, py - b); ctx3D.lineTo(px - b + 4, py - b);
+            ctx3D.moveTo(px + b - 4, py - b); ctx3D.lineTo(px + b, py - b); ctx3D.lineTo(px + b, py - b + 4);
+            ctx3D.moveTo(px - b, py + b - 4); ctx3D.lineTo(px - b, py + b); ctx3D.lineTo(px - b + 4, py + b);
+            ctx3D.moveTo(px + b - 4, py + b); ctx3D.lineTo(px + b, py + b); ctx3D.lineTo(px + b, py + b - 4);
+            ctx3D.stroke();
+          }
+          ctx3D.restore();
+
+          const shortCode = u.callsign.split("·")[0].trim();
+          labels3D.push({
+            x: px,
+            y: py,
+            col,
+            alpha: isRef ? 0.65 : 1.0,
+            bold: !isRef,
+            text: `${shortCode}[${u.cfgs},${u.parts}]`
+          });
+        }
+      });
+
+      drawDeconflictedLabels(ctx3D, labels3D, W, H);
+      interactiveTargets3D = nextTargets3D;
+    }
+
+    // =========================================================================
+    // 8. MASTER 60 FPS TWIN-CRT ANIMATION LOOP
+    // =========================================================================
+    function masterLoop(ts) {
+      const dtSec = Math.min(0.08, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      const sweepAngle = ((ts * 0.00105) % (Math.PI * 2));
+      const scanX = ((ts * 0.00022) % 1.0);
+
+      renderRadar2D(ts, sweepAngle, scanX);
+      renderSurface3D(ts, dtSec, sweepAngle, scanX);
+      requestAnimationFrame(masterLoop);
+    }
+
+    pollTelemetry();
+    setInterval(pollTelemetry, 2000);
+    requestAnimationFrame(masterLoop);
+  </script>
+</body>
+</html>

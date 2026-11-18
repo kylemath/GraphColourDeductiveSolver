@@ -1,0 +1,92 @@
+{
+  "megapool_stats": {
+    "antichain_base_configs": 9515,
+    "minimal_pured_r_le_18_base": 8835,
+    "simple_ring_C_B5_count": 581,
+    "folded_ring_C_merge_B6_count": 51,
+    "inoue_hex_patch": {
+      "id": 5490,
+      "name": "nl2834_r14",
+      "ring": 14,
+      "m": 10,
+      "deg": [
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ]
+    },
+    "dfast18_candidates_tested_total": 2610,
+    "dfast18_pass1_stubborn_and_fullerenes": {
+      "tested": 2210,
+      "D_true_reidentified": 10,
+      "new_D_true": 0
+    },
+    "dfast18_pass2_3ball_leaves": {
+      "tested": 400,
+      "unique_words": 270,
+      "new_D_true": 0
+    }
+  },
+  "stage_B_100pct_pured_nC_eq_0": {
+    "all_pured_count": 8835,
+    "violated_on_2ball_sw84_R84": 6029,
+    "viol_by_deg_sw84": {
+      "6": 43,
+      "7": 5738,
+      "8": 248
+    },
+    "violated_on_3ball_c586_R281": 7423,
+    "viol_by_deg_c586": {
+      "6": 511,
+      "7": 6612,
+      "8": 300
+    },
+    "proximal_bundle_cramz_verdict": "LP_DUAL_INFEASIBLE_AT_ITER_21",
+    "proximal_bundle_iter20_best_viol": 21460,
+    "proximal_bundle_iter20_by_deg": {
+      "5": 3474,
+      "6": 1360,
+      "7": 10115,
+      "8": 3979,
+      "9": 2130,
+      "10": 402
+    },
+    "strict_pass_100pct_pured": false
+  },
+  "stage_C_zero_B6_folded_rings_C_merge_eq_0": {
+    "only_33_simple_C_on_sw84_violated": 1210,
+    "only_33_simple_C_by_deg": {
+      "6": 43,
+      "7": 1051,
+      "8": 116
+    },
+    "all_simple_C_on_sw84_R84": {
+      "strict_pass": false,
+      "violated": 649,
+      "by_deg": {
+        "6": 29,
+        "7": 616,
+        "8": 4
+      }
+    },
+    "all_simple_C_on_c586_R281": {
+      "strict_pass": false,
+      "violated": 423,
+      "by_deg": {
+        "6": 318,
+        "7": 99,
+        "8": 6
+      }
+    },
+    "proximal_bundle_zero_b6_status": "BUNDLE_FLOOR_OR_INFEASIBLE",
+    "certified_zero_B6_certificate": null
+  },
+  "elapsed_sec": 1189.63
+}

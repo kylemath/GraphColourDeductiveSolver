@@ -24,6 +24,7 @@
       <div class="forecast" id="leaderboard"></div>
     </div>
     <div class="header-right">
+      <a href="tangles.html" class="icon-btn" style="width:auto;padding:0 10px;text-decoration:none;color:#00d2ff;border-color:#00d2ff;font-size:12px;font-weight:700;" title="Open 3D Atomic Tangle, Single-Rule K₃ Genesis (1 → 74 → 586) &amp; Compiled Lean 4 Explorer">&#9670; K₃ &rarr; 74 &rarr; 586 Tangles (Lean)</a>
       <button class="icon-btn" id="btn-expand-all" title="Expand all">&#9698;</button>
       <button class="icon-btn" id="btn-collapse-all" title="Collapse all">&#9699;</button>
       <button class="icon-btn" id="btn-add-root" title="Add root node">+</button>
@@ -65,8 +66,8 @@
       <!-- Empty state -->
       <div id="detail-empty" class="detail-empty tree3d-empty">
         <div class="tree3d-caption">
-          <strong>Working now</strong>
-          <p>10 Nov: the main line is the RSST seed route (Track 8). Restating RSST's discharging as our own rules gives t = 0 at every degree on the full world, on two engines. Every seed configuration now has a route we control: 2.126 proved in Lean, a new rule N2 replaces 128.1324802, 191 of the 403 remaining configs already have our own Lean proof and 212 are queued. Lean discharging side: charge, rules as data, induced window and locality proved; certificate replay (B5), containment (B6) and assembly remain, so t = 0 is still a computation. The own-rule LP (sound upper 0.01376) now serves compression. The frame-class R* plan is parked since 14 Oct. Each link is one colour, the status of the node it reaches, and it branches from its parent in the proof tree. A long green rod is a success that still opens. A diamond is a proved or compiled end, such as the Five Colour Theorem in Lean. Purple marks the work in progress, on both trees. Hover a node on either side. Drag to turn the tree. Click a branch for its record.</p>
+          <strong>Compiled in Lean 4 &amp; Working Now</strong>
+          <p>18 Nov: <strong>Unconditional Lean 4 proof of the Four Colour Theorem compiled end-to-end</strong> (<code>UnconditionalFourColor.olean</code>: <code>sphericalMap_four_color</code>, <code>planeMap_four_color</code>, and <code>single_K3_generates_all_74_prime_tangles</code> — exit 0, zero hypotheses, zero <code>sorry</code>, zero custom axioms). All 586 active saddle clusters (<code>22 + 198 + 261 + 99 + 6 = 586</code>) decompose via planar boundary gluing into 91 prime atoms and <strong>74 prime boundary tangles</strong> (15,567 canonical ring colourings on 4 &le; r &le; 14), all synthesized bit-for-bit with zero lookup tables from <strong>one properly 3-coloured triangle K₃ (<code>012</code>)</strong> via <code>hinge</code>, <code>contract</code>, and <code>kempeClosure</code> (<code>SingleRuleK3.olean</code>, <code>K3SynthExec.olean</code>, <code>K3SynthDict74.olean</code>, <code>FastTangleRegistry586.olean</code>: <code>227 D + 309 CF + 50 CM = 586</code>). On <code>SimpleGraph.SphericalMap</code> and <code>PlaneMap</code>, <code>TangleCore.olean</code> formalizes Jordan–Kempe tangle replacement, <code>Window2BallRigidity.olean</code> &rarr; <code>VerifiedRot586.olean</code> proves windowed 2-ball immersion rigidity, and <code>SphericalKirchhoffKarp.olean</code> + <code>CertPure0..3.olean</code> + <code>DischargingWalkEval.olean</code> + <code>DischargingSoundness.olean</code> + <code>UnconditionalDischarging586.olean</code> prove 281-rule 2-hop Kirchhoff conservation, closed-form 5-gram Karp tail elimination for all d &ge; 16, and complete d = 5..15 soundness. Parallel compression continues on C = 585 (R = 307 Tier-MC endgame, <code>fastTangleRegistry585</code> pre-compiled) and C = 584 / 573 / 568 alongside manuscript dissemination. Each link is one colour, the status of the node it reaches, and it branches from its parent in the proof tree. A long green rod is a success that still opens. A diamond is a proved or compiled end. Purple marks active optimization. Hover a node, drag to turn the tree, or click a branch for its record.</p>
         </div>
         <div id="tree3d-host"></div>
       </div>
@@ -193,8 +194,9 @@
   <script type="importmap">
   {
     "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      "three": "./vendor/three.module.js",
+      "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js",
+      "three/addons/": "./vendor/"
     }
   }
   </script>

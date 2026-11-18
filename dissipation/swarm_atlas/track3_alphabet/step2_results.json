@@ -1,0 +1,449 @@
+{
+  "RSST_71": {
+    "rule_level": {
+      "total_rules": 71,
+      "pure_end_ring_rules": 35,
+      "extra_2ball_rules": 36,
+      "pct_pure": 49.3,
+      "unique_sender_conds": 67,
+      "unique_receiver_full_conds": 42,
+      "unique_receiver_only_conds": 5,
+      "unique_SR_pairs": 67,
+      "SR_pairs_with_weight_conflict": 0,
+      "SR_pairs_with_same_weight_multi": 3,
+      "SR_pairs_with_extra_2ball_guard": 34,
+      "rule_matrix_S_vs_Rfull": {
+        "shape": [
+          67,
+          42
+        ],
+        "nnz": 67,
+        "rank": 42,
+        "rank90": 34,
+        "rank99": 42
+      },
+      "rule_matrix_S_vs_Ronly": {
+        "shape": [
+          67,
+          5
+        ],
+        "nnz": 67,
+        "rank": 5,
+        "rank90": 3,
+        "rank99": 5
+      }
+    },
+    "concrete_2ball": {
+      "random_keys": {
+        "unique_SR_keys": 5995,
+        "nonzero_SR_keys": 1908,
+        "ambiguous_keys": 420,
+        "ambiguous_pct_all": 7.01,
+        "ambiguous_pct_nonzero": 22.01
+      },
+      "part_support_keys": {
+        "unique_SR_keys": 708,
+        "nonzero_SR_keys": 708,
+        "ambiguous_keys": 432,
+        "ambiguous_pct_all": 61.02,
+        "ambiguous_pct_nonzero": 61.02
+      },
+      "d5_exhaustive": {
+        "sender_link_classes": 17,
+        "total_cells": 650000,
+        "nonzero_cells": 650000,
+        "ambig_cells": 0
+      },
+      "d5_exhaustive_hinges": {
+        "active_hinges": 100,
+        "sum_of_ranks": 100,
+        "top_hinges": [
+          {
+            "hinge": "(5, 6, 5, 5)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 6)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 7)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 8)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 9)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 5)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 6)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 7)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          }
+        ]
+      },
+      "sampled_hinge_blocks": {
+        "active_hinges": 220,
+        "sum_of_ranks": 308,
+        "sum_distinct_sender_types": 674,
+        "sum_distinct_receiver_types": 327
+      }
+    }
+  },
+  "Outside_854": {
+    "rule_level": {
+      "total_rules": 79,
+      "pure_end_ring_rules": 35,
+      "extra_2ball_rules": 44,
+      "pct_pure": 44.3,
+      "unique_sender_conds": 75,
+      "unique_receiver_full_conds": 46,
+      "unique_receiver_only_conds": 5,
+      "unique_SR_pairs": 75,
+      "SR_pairs_with_weight_conflict": 0,
+      "SR_pairs_with_same_weight_multi": 3,
+      "SR_pairs_with_extra_2ball_guard": 42,
+      "rule_matrix_S_vs_Rfull": {
+        "shape": [
+          75,
+          46
+        ],
+        "nnz": 75,
+        "rank": 46,
+        "rank90": 38,
+        "rank99": 46
+      },
+      "rule_matrix_S_vs_Ronly": {
+        "shape": [
+          75,
+          5
+        ],
+        "nnz": 75,
+        "rank": 5,
+        "rank90": 3,
+        "rank99": 5
+      }
+    },
+    "concrete_2ball": {
+      "random_keys": {
+        "unique_SR_keys": 5995,
+        "nonzero_SR_keys": 1908,
+        "ambiguous_keys": 420,
+        "ambiguous_pct_all": 7.01,
+        "ambiguous_pct_nonzero": 22.01
+      },
+      "part_support_keys": {
+        "unique_SR_keys": 788,
+        "nonzero_SR_keys": 788,
+        "ambiguous_keys": 512,
+        "ambiguous_pct_all": 64.97,
+        "ambiguous_pct_nonzero": 64.97
+      },
+      "d5_exhaustive": {
+        "sender_link_classes": 17,
+        "total_cells": 650000,
+        "nonzero_cells": 650000,
+        "ambig_cells": 0
+      },
+      "d5_exhaustive_hinges": {
+        "active_hinges": 100,
+        "sum_of_ranks": 100,
+        "top_hinges": [
+          {
+            "hinge": "(5, 6, 5, 5)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 6)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 7)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 8)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 5, 9)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 5)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 6)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 3,
+            "receiver_types": 1
+          },
+          {
+            "hinge": "(5, 6, 6, 7)",
+            "shape": [
+              25,
+              125
+            ],
+            "rank": 1,
+            "sender_types": 2,
+            "receiver_types": 1
+          }
+        ]
+      },
+      "sampled_hinge_blocks": {
+        "active_hinges": 220,
+        "sum_of_ranks": 308,
+        "sum_distinct_sender_types": 678,
+        "sum_distinct_receiver_types": 327
+      }
+    }
+  },
+  "Outside_588": {
+    "rule_level": {
+      "total_rules": 604,
+      "pure_end_ring_rules": 35,
+      "extra_2ball_rules": 569,
+      "pct_pure": 5.79,
+      "unique_sender_conds": 445,
+      "unique_receiver_full_conds": 275,
+      "unique_receiver_only_conds": 130,
+      "unique_SR_pairs": 532,
+      "SR_pairs_with_weight_conflict": 14,
+      "SR_pairs_with_same_weight_multi": 43,
+      "SR_pairs_with_extra_2ball_guard": 499,
+      "rule_matrix_S_vs_Rfull": {
+        "shape": [
+          445,
+          275
+        ],
+        "nnz": 532,
+        "rank": 225,
+        "rank90": 151,
+        "rank99": 207
+      },
+      "rule_matrix_S_vs_Ronly": {
+        "shape": [
+          445,
+          130
+        ],
+        "nnz": 532,
+        "rank": 100,
+        "rank90": 49,
+        "rank99": 90
+      }
+    },
+    "concrete_2ball": {
+      "random_keys": {
+        "unique_SR_keys": 5995,
+        "nonzero_SR_keys": 1908,
+        "ambiguous_keys": 426,
+        "ambiguous_pct_all": 7.11,
+        "ambiguous_pct_nonzero": 22.33
+      },
+      "part_support_keys": {
+        "unique_SR_keys": 4238,
+        "nonzero_SR_keys": 4238,
+        "ambiguous_keys": 3963,
+        "ambiguous_pct_all": 93.51,
+        "ambiguous_pct_nonzero": 93.51
+      },
+      "d5_exhaustive": {
+        "sender_link_classes": 37,
+        "total_cells": 701000,
+        "nonzero_cells": 701000,
+        "ambig_cells": 6012
+      },
+      "d5_exhaustive_hinges": {
+        "active_hinges": 100,
+        "sum_of_ranks": 122,
+        "top_hinges": [
+          {
+            "hinge": "(5, 7, 5, 5)",
+            "shape": [
+              25,
+              625
+            ],
+            "rank": 3,
+            "sender_types": 9,
+            "receiver_types": 4
+          },
+          {
+            "hinge": "(5, 8, 5, 5)",
+            "shape": [
+              25,
+              3125
+            ],
+            "rank": 3,
+            "sender_types": 9,
+            "receiver_types": 4
+          },
+          {
+            "hinge": "(5, 9, 5, 5)",
+            "shape": [
+              25,
+              3125
+            ],
+            "rank": 3,
+            "sender_types": 9,
+            "receiver_types": 4
+          },
+          {
+            "hinge": "(5, 9, 5, 6)",
+            "shape": [
+              25,
+              3125
+            ],
+            "rank": 3,
+            "sender_types": 6,
+            "receiver_types": 3
+          },
+          {
+            "hinge": "(5, 9, 6, 5)",
+            "shape": [
+              25,
+              3125
+            ],
+            "rank": 3,
+            "sender_types": 6,
+            "receiver_types": 3
+          },
+          {
+            "hinge": "(5, 7, 5, 6)",
+            "shape": [
+              25,
+              625
+            ],
+            "rank": 2,
+            "sender_types": 5,
+            "receiver_types": 2
+          },
+          {
+            "hinge": "(5, 7, 6, 5)",
+            "shape": [
+              25,
+              625
+            ],
+            "rank": 2,
+            "sender_types": 5,
+            "receiver_types": 2
+          },
+          {
+            "hinge": "(5, 7, 6, 7)",
+            "shape": [
+              25,
+              625
+            ],
+            "rank": 2,
+            "sender_types": 3,
+            "receiver_types": 2
+          }
+        ]
+      },
+      "sampled_hinge_blocks": {
+        "active_hinges": 237,
+        "sum_of_ranks": 468,
+        "sum_distinct_sender_types": 1079,
+        "sum_distinct_receiver_types": 544
+      }
+    }
+  }
+}

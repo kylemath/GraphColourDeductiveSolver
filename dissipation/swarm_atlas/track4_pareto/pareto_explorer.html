@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4CT Pareto & Deductive Landscape Explorer</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <script src="./vendor/react.production.min.js"></script>
+  <script src="./vendor/react-dom.production.min.js"></script>
+  <script src="./vendor/chart.umd.min.js"></script>
+</head>
+<body class="bg-[var(--background,#f8f6f0)] text-[var(--foreground,#1c1917)] antialiased p-3 md:p-4 m-0 select-none">
+  <div id="root"></div>
+
+  <script>
+    (function () {
+      const h = React.createElement;
+      const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+      // =========================================================================
+      // COMPLETE DATASET: LITERATURE, BASELINES, VERIFIED OURS, & '#' THEORIZED
+      // logOps = log10(estimated operations / deductive complexity scale for n=10^5)
+      // anchorRole marks high-leverage range outliers (low-logOps & extreme regimes)
+      // =========================================================================
+      const ALL_POINTS = [
+        // --- TIER 1: PUBLISHED FIELD LITERATURE (Hollow Warm Bronze / Plum / Charcoal) ---
+        {
+          id: "lit_inoue_2026", name: "Inoue et al. (2026)", tier: "lit", anchorRole: "low_ops_extremum",
+          cfgs: 8202, parts: 84, orbits: 43, stg1: 14, stg2: 0, sp: 0, st: 0, other: 70,
+          ring: 18, logOps: 6.23, timeLabel: "O(n log n) · ~1.7×10⁶ ops", regime: "Pure-D · O(n log n)",
+          color: "#b5179e", shape: "hex", status: "Published 2026 (Range Anchor)",
+          note: "Global low-log(ops) & high-C range extremum: near-linear O(n log n) 4-coloring using 84 rule parts (14 Mayer Stage-1 + 70 Pure-D) and 8,202 D-reducible configs. Overweighted in 3D fit due to high leverage."
+        },
+        {
+          id: "lit_steinberger_2010", name: "Steinberger (2010)", tier: "lit", anchorRole: "low_ops_anchor",
+          cfgs: 2822, parts: 84, orbits: 42, stg1: 14, stg2: 0, sp: 0, st: 0, other: 70,
+          ring: 16, logOps: 9.05, timeLabel: "Pure-D O(n²) · ~1.1×10⁹ ops", regime: "Pure-D · O(n²)",
+          color: "#7b2cbf", shape: "hex", status: "Published 2010 (Range Anchor)",
+          note: "Pure D-reducibility anchor (X = ∅): 14 Mayer Stage-1 + 70 Stage-2 parts across 2,822 D-reducible configs (ring ≤ 16), avoiding C-contraction ring-merge overhead. Overweighted as a high-C / low-ops anchor."
+        },
+        {
+          id: "lit_ahk_1976", name: "Appel–Haken–Koch (1976)", tier: "lit", anchorRole: "high_cr_anchor",
+          cfgs: 1936, parts: 487, orbits: 487, stg1: 0, stg2: 0, sp: 0, st: 0, other: 487,
+          ring: 14, logOps: 10.50, timeLabel: "O(n²) · ~3×10¹⁰ ops", regime: "D+C · Hand Tree",
+          color: "#9d6b53", shape: "square", status: "Published 1976",
+          note: "Original 1976 Four Color Theorem announcement: 1,936 reducible configurations (ring ≤ 14) and 487 hand-crafted discharging rules."
+        },
+        {
+          id: "lit_ah_1977", name: "Appel & Haken (1977/89)", tier: "lit", anchorRole: "high_cr_anchor",
+          cfgs: 1476, parts: 487, orbits: 487, stg1: 0, stg2: 0, sp: 0, st: 0, other: 487,
+          ring: 14, logOps: 10.40, timeLabel: "O(n²) · ~2.5×10¹⁰ ops", regime: "D+C · Hand Tree",
+          color: "#6f4518", shape: "diamond", status: "Published 1977",
+          note: "Refined 1,476-configuration (1,482 in 1989 book) unavoidable set with 487 local discharging rules."
+        },
+        {
+          id: "lit_rsst_1997", name: "RSST (1997) / Gonthier Coq", tier: "lit",
+          cfgs: 633, parts: 71, orbits: 37, stg1: 20, stg2: 51, sp: 0, st: 0, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)",
+          color: "#2b2d42", shape: "circle", status: "Published 1997 / 2005",
+          note: "Robertson–Sanders–Seymour–Thomas (1997) & Gonthier (2005 Coq proof): 633 configs (63 self-mirror + 570 chiral) and 71 rule parts (32 rules / 37 orbits)."
+        },
+
+        // --- TIER 2: REPO STARTING BASELINES (Hollow Neutral Slate Triangles) ---
+        {
+          id: "base_588", name: "Outside 588 Baseline", tier: "base",
+          cfgs: 588, parts: 604, orbits: 303, stg1: 20, stg2: 51, sp: 493, st: 40, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)",
+          color: "#495057", shape: "triangle", status: "Repo Baseline",
+          note: "Starting 588-config rule synthesis baseline: 20 Stage-1 + 51 Stage-2 drule + 493 SP_ + 40 ST_ = 604 parts (9,913 literals)."
+        },
+        {
+          id: "base_beat633", name: "beat_633 Start (598, 534)", tier: "base",
+          cfgs: 598, parts: 534, orbits: 267, stg1: 20, stg2: 51, sp: 463, st: 0, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)",
+          color: "#6c757d", shape: "triangle", status: "Repo Baseline",
+          note: "Pre-existing 598-config checkpoint that selected +10 configs solely to drop ST_ parts, leaving 463 SP_ parts."
+        },
+        {
+          id: "base_854", name: "Outside 854 Proof (854, 79)", tier: "base",
+          cfgs: 854, parts: 79, orbits: 41, stg1: 20, stg2: 51, sp: 0, st: 0, other: 8,
+          ring: 16, logOps: 9.75, timeLabel: "O(n²) · ~5.6×10⁹ ops", regime: "D+C · O(n²)",
+          color: "#64748b", shape: "triangle", status: "Repo Baseline",
+          note: "Atlas Proof #4: 71 RSST parts + 8 narrow N2 parts replacing 128.1324802 across 854 configurations."
+        },
+
+        // --- TIER 3A: OUR COMPUTED BENDERS / EXTERNAL FRONTIERS (Solid Navy / Steel) ---
+        { id: "rsst_k0", name: "RSST45 Benders k=0 (588, 594)", tier: "ours_frontier", curve: "rsst45", cfgs: 588, parts: 594, orbits: 300, stg1: 20, stg2: 51, sp: 483, st: 40, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "588-config Benders anchor after pruning 10 redundant SP_ parts." },
+        { id: "rsst_k5", name: "RSST45 Benders k=5 (593, 410)", tier: "ours_frontier", curve: "rsst45", cfgs: 593, parts: 410, orbits: 208, stg1: 20, stg2: 51, sp: 303, st: 36, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "Steepest initial slope (−36.8 parts/cfg): +5 RSST configs drop 184 SP_/ST_ parts." },
+        { id: "rsst_k10", name: "RSST45 Benders k=10 (598, 303)", tier: "ours_frontier", curve: "rsst45", cfgs: 598, parts: 303, orbits: 154, stg1: 20, stg2: 51, sp: 196, st: 36, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "Halves rule parts (604 → 303) with +10 configs, beating beat_633 (534) by 231 parts." },
+        { id: "rsst_k15", name: "RSST45 Knee k=15 (603, 239)", tier: "ours_frontier", curve: "rsst45", cfgs: 603, parts: 239, orbits: 122, stg1: 20, stg2: 51, sp: 140, st: 28, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "Global RSST45 Pareto knee (−180.7 parts below linear chord)." },
+        { id: "rsst_k20", name: "RSST45 Benders k=20 (608, 192)", tier: "ours_frontier", curve: "rsst45", cfgs: 608, parts: 192, orbits: 98, stg1: 20, stg2: 51, sp: 97, st: 24, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "Matched by Mixed pool frontier using 8 external SUPER_NL51 configs." },
+        { id: "rsst_k25", name: "RSST45 Benders k=25 (613, 152)", tier: "ours_frontier", curve: "rsst45", cfgs: 613, parts: 152, orbits: 78, stg1: 20, stg2: 51, sp: 61, st: 20, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "452 overflow parts eliminated (+25 configs)." },
+        { id: "rsst_k30", name: "RSST45 Benders k=30 (618, 121)", tier: "ours_frontier", curve: "rsst45", cfgs: 618, parts: 121, orbits: 62, stg1: 20, stg2: 51, sp: 30, st: 20, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "SP_ overflow reduced from 493 down to 30 parts." },
+        { id: "rsst_k35", name: "RSST45 Benders k=35 (623, 101)", tier: "ours_frontier", curve: "rsst45", cfgs: 623, parts: 101, orbits: 52, stg1: 20, stg2: 51, sp: 22, st: 8, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#1d3557", shape: "circle", status: "Verified PASS", note: "Only 15 overflow mirror pairs remain above RSST 71." },
+
+        { id: "ext_k5", name: "External [633:] k=5 (593, 442)", tier: "ours_ext", curve: "ext", cfgs: 593, parts: 442, orbits: 224, stg1: 20, stg2: 51, sp: 335, st: 36, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#577590", shape: "square", status: "Verified PASS", note: "External [633:] pool swap curve (k=5)." },
+        { id: "ext_k10", name: "External [633:] k=10 (598, 374)", tier: "ours_ext", curve: "ext", cfgs: 598, parts: 374, orbits: 190, stg1: 20, stg2: 51, sp: 267, st: 36, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#577590", shape: "square", status: "Verified PASS", note: "External [633:] pool swap curve (k=10)." },
+        { id: "ext_k20", name: "External [633:] k=20 (608, 300)", tier: "ours_ext", curve: "ext", cfgs: 608, parts: 300, orbits: 153, stg1: 20, stg2: 51, sp: 201, st: 28, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#577590", shape: "square", status: "Verified PASS", note: "External [633:] plateaus due to 563 uncovered gap leaves." },
+        { id: "ext_k35", name: "External [633:] k=35 (623, 253)", tier: "ours_ext", curve: "ext", cfgs: 623, parts: 253, orbits: 129, stg1: 20, stg2: 51, sp: 170, st: 12, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)", color: "#577590", shape: "square", status: "Verified PASS", note: "External [633:] saturation floor at k=35." },
+
+        // --- TIER 3B: OUR NEWLY VERIFIED BREAKTHROUGHS & SWARM TRAJECTORIES ---
+        {
+          id: "swarm_a1_627", name: "Swarm A1: S² Pareto k=45 (627, 94)", tier: "ours_new", curve: "swarm_a1",
+          cfgs: 627, parts: 94, orbits: 47, stg1: 20, stg2: 44, sp: 24, st: 6, other: 0,
+          ring: 14, logOps: 9.98, timeLabel: "O(n²) · ~9.5×10⁹ ops", regime: "A1 S² Pareto · O(n²)",
+          color: "#d97706", shape: "circle", status: "Verified PASS (#145)",
+          note: "Swarm A1 (peak-basecamp) Pareto k=45 Tier S2 checkpoint: 94 parts across 627 configurations (viol=0, d=5..17)."
+        },
+        {
+          id: "swarm_a1_602", name: "Swarm A1: S² Pareto k=15 (602, 147)", tier: "ours_new", curve: "swarm_a1",
+          cfgs: 602, parts: 147, orbits: 74, stg1: 20, stg2: 44, sp: 65, st: 18, other: 0,
+          ring: 14, logOps: 9.99, timeLabel: "O(n²) · ~9.8×10⁹ ops", regime: "A1 S² Pareto · O(n²)",
+          color: "#d97706", shape: "circle", status: "Verified PASS",
+          note: "Swarm A1 (peak-basecamp) Pareto k=15 Tier S2 checkpoint: 147 parts across 602 configurations (viol=0, d=5..17, 116.2s)."
+        },
+        {
+          id: "swarm_a1_587", name: "Swarm A1: S² Closed-Kite (587, 254)", tier: "ours_new", curve: "swarm_a1",
+          cfgs: 587, parts: 254, orbits: 127, stg1: 20, stg2: 44, sp: 160, st: 30, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "A1 S² Pareto · O(n²)",
+          color: "#d97706", shape: "circle", status: "Verified PASS (#145)",
+          note: "Swarm A1 (peak-basecamp) Tier S2 closed-kite frontier at C=587: 254 parts, both R and mirror(R) viol=0."
+        },
+        {
+          id: "swarm_a1_mc_587", name: "Swarm A1: Tier MC Closed-Kite (587, 259)", tier: "ours_new", curve: "swarm_a1_mc",
+          cfgs: 587, parts: 259, orbits: 130, stg1: 20, stg2: 44, sp: 165, st: 30, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "A1 Tier MC · O(n²)",
+          color: "#d97706", shape: "circle", status: "Verified PASS (#145)",
+          note: "Swarm A1 (peak-basecamp) strictly mirror-closed Tier MC closed-kite frontier at C=587: 259 parts (viol=0)."
+        },
+        {
+          id: "ours_pb_mc_586", name: "Ours [✓]: A1 / PB-MC (586, 281)", tier: "ours_new", curve: "swarm_a1_mc",
+          cfgs: 586, parts: 281, orbits: 141, stg1: 20, stg2: 44, sp: 185, st: 32, other: 0,
+          ring: 14, logOps: 10.01, timeLabel: "O(n²) · ~1.02×10¹⁰ ops", regime: "Sub-587 Tier MC · O(n²)",
+          color: "#d97706", shape: "star", status: "Verified PASS (PB-MC)",
+          note: "Independently verified Tier MC breakthrough below C=587: rules_pb_c586_drop1_mc.txt on active_586_drop593.txt (scale=2520, max_cp=1512, chiral=0, violated=0, thin=0 across all d=5..17)."
+        },
+        {
+          id: "swarm_b4_306", name: "Swarm B4: EV-ROBDD 3B (587, 306)", tier: "ours_new", curve: "swarm_b4",
+          cfgs: 587, parts: 306, orbits: 153, stg1: 20, stg2: 44, sp: 210, st: 32, other: 0,
+          ring: 14, logOps: 7.68, timeLabel: "EV-ROBDD · Z=7.678 (n=100k)", regime: "EV-ROBDD · O(n log n)",
+          color: "#008b8b", shape: "circle", status: "Verified PASS (B4)",
+          note: "Swarm B4 (valley-dag-bdd): canonical EV-ROBDD + D2d automaton compiles 306..5004 parts with flat Z_inc=7.678 at n=100k."
+        },
+        {
+          id: "swarm_b4_1204", name: "Swarm B4: EV-ROBDD 3B (587, 1204)", tier: "ours_new", curve: "swarm_b4",
+          cfgs: 587, parts: 1204, orbits: 602, stg1: 20, stg2: 51, sp: 1093, st: 40, other: 0,
+          ring: 14, logOps: 7.68, timeLabel: "EV-ROBDD · Z=7.678 (n=100k)", regime: "EV-ROBDD · O(n log n)",
+          color: "#008b8b", shape: "circle", status: "Verified PASS (B4)",
+          note: "Swarm B4 (valley-dag-bdd): 1,204-part 3-ball EV-ROBDD benchmark confirming O(1)-in-R hardware instruction scaling."
+        },
+        {
+          id: "swarm_b2_586", name: "Swarm B2: Compiled 3B DAG (586, 609)", tier: "ours_new", curve: "swarm_b2",
+          cfgs: 586, parts: 609, orbits: 305, stg1: 20, stg2: 51, sp: 498, st: 40, other: 0,
+          ring: 14, logOps: 7.72, timeLabel: "3B DAG · ~5.2×10⁷ ops", regime: "3B DAG · Compiled",
+          color: "#006d77", shape: "circle", status: "Verified PASS (B2)",
+          note: "Swarm B2 (valley-trie-speed): compiled 3-ball DAG pass at C=586, 609 parts."
+        },
+        {
+          id: "swarm_b2_584", name: "Swarm B2: Compiled 3B DAG (584, 670)", tier: "ours_new", curve: "swarm_b2",
+          cfgs: 584, parts: 670, orbits: 335, stg1: 20, stg2: 51, sp: 559, st: 40, other: 0,
+          ring: 14, logOps: 7.75, timeLabel: "3B DAG · 19.0 probes/v", regime: "3B DAG · Compiled",
+          color: "#006d77", shape: "circle", status: "Active Frontier (B2)",
+          note: "Swarm B2 (valley-trie-speed): rules_584_s420.txt (670 parts; FABLE-merged to 565 parts), 19.0 probes/v, d=8,11..17 viol=0."
+        },
+        {
+          id: "ours_sub588_587", name: "Ours [✓]: Sub-588 Drop cfg 619 (587, 604)", tier: "ours_new",
+          cfgs: 587, parts: 604, orbits: 303, stg1: 20, stg2: 51, sp: 493, st: 40, other: 0,
+          ring: 14, logOps: 10.02, timeLabel: "O(n²) · ~1.05×10¹⁰ ops", regime: "Sub-588 · O(n²)",
+          color: "#023e8a", shape: "diamond", status: "Verified PASS (#104)",
+          note: "Independently verified by @verifier (#104): config 619 (504123.136) has 0 forced leaves in Outside 588, giving (587, 604) with violated=0 across d=5..17 on both fast_compress_3b and fast_compress."
+        },
+        {
+          id: "ours_fable_497", name: "Ours [✓]: FABLE Box Merge (588, 497)", tier: "ours_new",
+          cfgs: 588, parts: 497, orbits: 192, stg1: 20, stg2: 44, sp: 394, st: 39, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "D+C · O(n²)",
+          color: "#0077b6", shape: "pentagon", status: "Verified PASS",
+          note: "Lossless adjacent-interval box merge on Outside 588 (604 → 497 parts at 588 configs)."
+        },
+        {
+          id: "ours_kite_415", name: "Ours [✓]: Zero-Open-Slot Kite (588, 415)", tier: "ours_new",
+          cfgs: 588, parts: 415, orbits: 212, stg1: 20, stg2: 51, sp: 308, st: 36, other: 0,
+          ring: 14, logOps: 9.98, timeLabel: "O(n²) · ~9.5×10⁹ ops", regime: "Closed Kite · O(n²)",
+          color: "#0a9396", shape: "cross", status: "Verified PASS (#71)",
+          note: "Avenue 4 (@chiral-curl, verified #71): restricts rules to the 22-slot closed kite intersection B₂(u) ∩ B₂(v) (0 open=true slots, 5,007 literals = −49.5%), eliminating outer-ring worst-case inflation."
+        },
+        {
+          id: "ours_mc60_371", name: "Ours [✓]: Mirror-Closed 6+0 (588, 371)", tier: "ours_new",
+          cfgs: 588, parts: 371, orbits: 189, stg1: 20, stg2: 46, sp: 267, st: 38, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Mirror-Closed · O(n²)",
+          color: "#2a9d8f", shape: "diamond", status: "Verified PASS (#84)",
+          note: "Avenue 2 Regime B (verified #84): 69/72 asymmetric 3+3 split ledgers collapse to 2-part mirror-closed w=6 tie-breakers + FABLE merge (371 parts, 0 mirror mismatches)."
+        },
+        { id: "enan_k0", name: "Ours [✓]: Enantiopure S² k=0 (588, 366)", tier: "ours_new", curve: "enan", cfgs: 588, parts: 366, orbits: 195, stg1: 20, stg2: 44, sp: 264, st: 38, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Avenue 2 Regime C (verified #84 across 94 zero-cache runs & 14 chiral spheres): 1-part enantiopure w=6 on symmetric hubs + spoke-aligned FABLE merge (violated=0 on both R and mirror(R))." },
+        { id: "enan_k5", name: "Ours [✓]: Enantiopure S² k=5 (593, 278)", tier: "ours_new", curve: "enan", cfgs: 593, parts: 278, orbits: 146, stg1: 20, stg2: 44, sp: 180, st: 34, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 593 configs (278 parts vs 410 RSST45 = −132 parts)." },
+        { id: "enan_k10", name: "Ours [✓]: Enantiopure S² k=10 (598, 244)", tier: "ours_new", curve: "enan", cfgs: 598, parts: 244, orbits: 128, stg1: 20, stg2: 44, sp: 146, st: 34, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 598 configs (244 parts vs 303 RSST45)." },
+        { id: "enan_k15", name: "Ours [✓]: Enantiopure S² k=15 (603, 200)", tier: "ours_new", curve: "enan", cfgs: 603, parts: 200, orbits: 105, stg1: 20, stg2: 44, sp: 109, st: 27, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² knee at 603 configs: hits 200 parts (2,856 literals), 39 parts below RSST45 knee." },
+        { id: "enan_k20", name: "Ours [✓]: Enantiopure S² k=20 (608, 164)", tier: "ours_new", curve: "enan", cfgs: 608, parts: 164, orbits: 86, stg1: 20, stg2: 44, sp: 77, st: 23, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 608 configs (164 parts, 2,152 literals)." },
+        { id: "enan_k25", name: "Ours [✓]: Enantiopure S² k=25 (613, 137)", tier: "ours_new", curve: "enan", cfgs: 613, parts: 137, orbits: 72, stg1: 20, stg2: 44, sp: 54, st: 19, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 613 configs (137 parts)." },
+        { id: "enan_k30", name: "Ours [✓]: Enantiopure S² k=30 (618, 111)", tier: "ours_new", curve: "enan", cfgs: 618, parts: 111, orbits: 58, stg1: 20, stg2: 44, sp: 28, st: 19, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 618 configs (111 parts)." },
+        { id: "enan_k35", name: "Ours [✓]: Enantiopure S² k=35 (623, 91)", tier: "ours_new", curve: "enan", cfgs: 623, parts: 91, orbits: 48, stg1: 20, stg2: 44, sp: 19, st: 8, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Verified Enantiopure S² Pareto point at 623 configs (91 parts)." },
+        { id: "enan_k45", name: "Ours [✓]: Enantiopure S² k=45 (633, 64)", tier: "ours_new", curve: "enan", cfgs: 633, parts: 64, orbits: 35, stg1: 20, stg2: 44, sp: 0, st: 0, other: 0, ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Enantiopure S² · O(n²)", color: "#087f5b", shape: "star", status: "Verified PASS (#84)", note: "Compresses RSST's 71 rule parts down to 64 parts (386 literals) at 633 configs, passing both R and mirror(R)." },
+        {
+          id: "ours_drule_68", name: "Ours [✓]: Track 1 drule Merge (633, 68)", tier: "ours_new",
+          cfgs: 633, parts: 68, orbits: 35, stg1: 20, stg2: 48, sp: 0, st: 0, other: 0,
+          ring: 14, logOps: 10.00, timeLabel: "O(n²) · ~10¹⁰ ops", regime: "Mirror-Closed · O(n²)",
+          color: "#2b9348", shape: "diamond", status: "Verified PASS",
+          note: "Track 1 mirror-closed drule template union at 633 configs (71 → 68 parts)."
+        },
+
+        // --- TIER 4A: '#' TENTATIVE ORIENTED-+S² CHIRAL PARETO LINE (North of Enantiopure S² on Shelf!) ---
+        { id: "theo_chiral_238", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=0 (588, 238)", tier: "theorized", curve: "chiral_d", cfgs: 588, parts: 238, orbits: 238, stg1: 20, stg2: 44, sp: 155, st: 19, other: 0, ring: 14, logOps: 10.12, timeLabel: "O(n²) Oriented · ~1.3×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto Frontier (k=0, verified on +S² in #84): 238 parts (3,562 lits = −64.0% lits); requires orientation-tracked reducibility (~1,114 oriented cfgs) to close −S²." },
+        { id: "theo_chiral_182", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=5 (593, 182)", tier: "theorized", curve: "chiral_d", cfgs: 593, parts: 182, orbits: 182, stg1: 20, stg2: 44, sp: 100, st: 18, other: 0, ring: 14, logOps: 10.11, timeLabel: "O(n²) Oriented · ~1.3×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 593 configs: 182 FABLE-merged parts (2,468 literals vs 278 Enantiopure / 410 RSST45)." },
+        { id: "theo_chiral_158", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=10 (598, 158)", tier: "theorized", curve: "chiral_d", cfgs: 598, parts: 158, orbits: 158, stg1: 20, stg2: 44, sp: 77, st: 17, other: 0, ring: 14, logOps: 10.10, timeLabel: "O(n²) Oriented · ~1.25×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 598 configs: 158 FABLE-merged parts (2,021 literals vs 534 in beat_633)." },
+        { id: "theo_chiral_138", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=15 (603, 138)", tier: "theorized", curve: "chiral_d", cfgs: 603, parts: 138, orbits: 138, stg1: 20, stg2: 44, sp: 60, st: 14, other: 0, ring: 14, logOps: 10.09, timeLabel: "O(n²) Oriented · ~1.2×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto knee at 603 configs: 138 parts (1,695 literals vs 200 Enantiopure / 239 RSST45)." },
+        { id: "theo_chiral_118", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=20 (608, 118)", tier: "theorized", curve: "chiral_d", cfgs: 608, parts: 118, orbits: 118, stg1: 20, stg2: 44, sp: 42, st: 12, other: 0, ring: 14, logOps: 10.08, timeLabel: "O(n²) Oriented · ~1.2×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 608 configs: 118 parts (1,331 literals)." },
+        { id: "theo_chiral_102", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=25 (613, 102)", tier: "theorized", curve: "chiral_d", cfgs: 613, parts: 102, orbits: 102, stg1: 20, stg2: 44, sp: 28, st: 10, other: 0, ring: 14, logOps: 10.06, timeLabel: "O(n²) Oriented · ~1.15×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 613 configs: 102 parts (1,083 literals)." },
+        { id: "theo_chiral_88", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=30 (618, 88)", tier: "theorized", curve: "chiral_d", cfgs: 618, parts: 88, orbits: 88, stg1: 20, stg2: 44, sp: 14, st: 10, other: 0, ring: 14, logOps: 10.05, timeLabel: "O(n²) Oriented · ~1.1×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 618 configs: 88 parts (771 literals)." },
+        { id: "theo_chiral_76", theoGroup: "grp_chiral_line", name: "# Oriented-S² Chiral k=35 (623, 76)", tier: "theorized", curve: "chiral_d", cfgs: 623, parts: 76, orbits: 76, stg1: 20, stg2: 44, sp: 8, st: 4, other: 0, ring: 14, logOps: 10.03, timeLabel: "O(n²) Oriented · ~1.07×10¹⁰ ops", regime: "# Oriented +S² Line", color: "#9b2226", shape: "hash", status: "# Regime D +S² (#84)", note: "Tentative Oriented-S² Chiral Pareto point at 623 configs: 76 parts (583 literals), converging into (633, 64) at k=45." },
+
+        // --- TIER 4B: '#' SUB-588 BARRIER & DEDUCTIVE NORTH-MOUNTAIN PARETO RIDGE ---
+        {
+          id: "theo_sub588_586", theoGroup: "grp_sub586", name: "Broken: Old 3-Ball Barrier (586, 624)", tier: "theorized", anchorRole: "high_cr_anchor",
+          cfgs: 586, parts: 624, orbits: 313, stg1: 20, stg2: 51, sp: 513, st: 40, other: 0,
+          ring: 14, logOps: 10.15, timeLabel: "O(n²) 3-Ball · ~1.4×10¹⁰ ops", regime: "Broken Barrier",
+          color: "#6c757d", shape: "hash", status: "Broken by PB-MC (586, 281)",
+          note: "Previously blocked Window3Ball swap (C=586, 624 parts); broken by Proximal-Bundle Tier MC certificate at (586, 281)."
+        },
+        {
+          id: "inflight_c573", theoGroup: "grp_inflight", name: "In-flight: C=573 Hot-Clear (573, 756)", tier: "theorized",
+          cfgs: 573, parts: 756, orbits: 378, stg1: 20, stg2: 51, sp: 645, st: 40, other: 0,
+          ring: 14, logOps: 10.20, timeLabel: "In-flight · Hot 128w viol=0", regime: "In-Flight Sub-580",
+          color: "#7209b7", shape: "hash", status: "In-Flight (1w d=9, R=756)",
+          note: "evo-568-deep (573): clears all 128 hot words & d=8,10..17 with viol=0; 1 word at d=9 (ub=+1) and d=5..7 spoke cascade."
+        },
+        {
+          id: "inflight_c568", theoGroup: "grp_inflight", name: "In-flight: C=568 Near-Closure (568, 486)", tier: "theorized",
+          cfgs: 568, parts: 486, orbits: 243, stg1: 20, stg2: 44, sp: 390, st: 32, other: 0,
+          ring: 14, logOps: 10.25, timeLabel: "In-flight · best_viol=2", regime: "In-Flight Sub-580",
+          color: "#f77f00", shape: "hash", status: "In-Flight (viol=2, R=486)",
+          note: "c568_unlocked_chiral reached best_viol=2 at R=486; active target for Proximal-Bundle MC ladder & Track C sniper."
+        },
+        {
+          id: "theo_maxflow_3", theoGroup: "grp_maxflow", name: "# Multi-Hop Max-Flow DAG (588, 3 params)", tier: "theorized", curve: "deductive_ridge", ridgeOrder: 2, anchorRole: "high_z_anchor",
+          cfgs: 588, parts: 3, orbits: 3, stg1: 2, stg2: 1, sp: 0, st: 0, other: 0,
+          ring: 14, logOps: 11.45, timeLabel: "O(n²·⁵) Flow · ~2.8×10¹¹ ops", regime: "# Deductive Idea 1 (#95)",
+          color: "#e85d04", shape: "hash", status: "# Verified on Disks/Tori (#95)",
+          note: "Deductive Idea 1 (@maxflow-isoperimetric, PASS #95): k≥3 hop global network flow collapses 604 local rules to 3 degree-only capacities c(5,6)=4, c(5,7+)=5, c(6,7+)=4 (0.0 deficiency on open patches & χ=0 tori; bounded k<∞ needed on S²)."
+        },
+        {
+          id: "theo_tangle_580", theoGroup: "grp_tangle", name: "# L·Mᵏ·R + Non-Phantom Schema (580, 20)", tier: "theorized", curve: "deductive_ridge", ridgeOrder: 1, anchorRole: "high_z_anchor",
+          cfgs: 580, parts: 20, orbits: 14, stg1: 20, stg2: 0, sp: 0, st: 0, other: 0,
+          ring: 16, logOps: 12.25, timeLabel: "Poly(n) LP+Tangle · ~1.8×10¹²", regime: "# Deductive Ideas 2–3 (#92/#101)",
+          color: "#c9184a", shape: "hash", status: "# Bimodule + C_merge (#101)",
+          note: "Deductive Ideas 2–3: @phantom-kempe (#92) upgrades 12 C_merge/triad configs to |X|=2 C-reducibility; @tangle-induction (#101) proves 0 crossing 2-cuts across all 4,095 configs and 28.64× τ-bimodule compression on active_588 (56 bimodules + 35 caps, 178/178 period-{1,2} automata)."
+        },
+        {
+          id: "theo_deductive_limit", theoGroup: "grp_limit", name: "# Deductive Global Limit (562, 3)", tier: "theorized", curve: "deductive_ridge", ridgeOrder: 3, anchorRole: "high_z_extremum",
+          cfgs: 562, parts: 3, orbits: 3, stg1: 2, stg2: 1, sp: 0, st: 0, other: 0,
+          ring: 16, logOps: 13.10, timeLabel: "Global Proof · ~1.3×10¹³", regime: "# North Peak Asymptote",
+          color: "#7209b7", shape: "hash", status: "# Theorized North Peak",
+          note: "Combined northern mountain peak: trading constructive O(n²) speed upward into bounded-horizon max-flow + finite-period L·Mᵏ·R bimodule induction compresses both (C, R) toward the origin."
+        }
+      ];
+
+      // Clean grouped toggles for '#' Theorized / Tentative series & anchors
+      const THEO_GROUPS = [
+        {
+          groupId: "grp_chiral_line",
+          label: "Oriented-+S² Chiral Pareto Line (588,238 → 623,76; 8 pts)",
+          color: "#9b2226",
+          badgeZ: "Z=10.1",
+          repId: "theo_chiral_238"
+        },
+        {
+          groupId: "grp_sub586",
+          label: "Broken: Old 3-Ball Barrier (586, 624)",
+          color: "#6c757d",
+          badgeZ: "Z=10.2",
+          repId: "theo_sub588_586"
+        },
+        {
+          groupId: "grp_inflight",
+          label: "In-flight Deep-Valley (C=573, R=756 & C=568, R=486)",
+          color: "#7209b7",
+          badgeZ: "Z=10.2",
+          repId: "inflight_c573"
+        },
+        {
+          groupId: "grp_maxflow",
+          label: "Multi-Hop Max-Flow DAG (588, 3 params) [North Ridge]",
+          color: "#e85d04",
+          badgeZ: "Z=11.5",
+          repId: "theo_maxflow_3"
+        },
+        {
+          groupId: "grp_tangle",
+          label: "L·Mᵏ·R Bimodule + Non-Phantom Schema (580, 20) [North Ridge]",
+          color: "#c9184a",
+          badgeZ: "Z=12.3",
+          repId: "theo_tangle_580"
+        },
+        {
+          groupId: "grp_limit",
+          label: "Deductive Global North Peak (562, 3) [North Ridge]",
+          color: "#7209b7",
+          badgeZ: "Z=13.1",
+          repId: "theo_deductive_limit"
+        }
+      ];
+
+      // =========================================================================
+      // COORDINATE TRANSFORMS & WEIGHTED 3D SURFACE SOLVERS (WLS + ANISOTROPIC RBF)
+      // =========================================================================
+      function rawLinLog580(c) {
+        if (c < 580) return 0.45 * (c - 580) / 20;
+        if (c <= 600) return (c - 580) / 20;
+        return 1.0 + 0.22 * Math.log1p((c - 600) / 4.4);
+      }
+
+      function transformX(c, mode) {
+        if (mode === "linlog580_600") {
+          const uMin = rawLinLog580(562);
+          const uMax = rawLinLog580(10500);
+          return (rawLinLog580(c) - uMin) / (uMax - uMin);
+        } else if (mode === "linear_zoom") {
+          return (c - 558) / (638 - 558);
+        } else if (mode === "shiftlog") {
+          const c0 = 555, cMin = 560, cMax = 9200;
+          const u = Math.log10(Math.max(c - c0, 1));
+          const uMin = Math.log10(cMin - c0), uMax = Math.log10(cMax - c0);
+          return (u - uMin) / (uMax - uMin);
+        } else {
+          const c0 = 550, cMin = 560, cMax = 10500;
+          const u = -Math.pow(Math.max(c - c0, 1), -0.5);
+          const uMin = -Math.pow(cMin - c0, -0.5), uMax = -Math.pow(cMax - c0, -0.5);
+          return (u - uMin) / (uMax - uMin);
+        }
+      }
+
+      // Log-space coordinate uLog in [0, 1] used so power-scale compression doesn't merge C=2822 & C=8202 in RBF!
+      function logCoordC(c) {
+        const u = Math.log10(Math.max(c - 550, 1));
+        const uMin = Math.log10(10), uMax = Math.log10(9950);
+        return Math.max(0, Math.min(1, (u - uMin) / (uMax - uMin)));
+      }
+
+      function solveLinear(A, b) {
+        const n = b.length;
+        const M = A.map((row, i) => [...row, b[i]]);
+        for (let i = 0; i < n; i++) {
+          let piv = i;
+          for (let r = i + 1; r < n; r++) {
+            if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+          }
+          [M[i], M[piv]] = [M[piv], M[i]];
+          const div = Math.abs(M[i][i]) < 1e-12 ? (M[i][i] >= 0 ? 1e-12 : -1e-12) : M[i][i];
+          for (let j = i; j <= n; j++) M[i][j] /= div;
+          for (let r = 0; r < n; r++) {
+            if (r === i) continue;
+            const f = M[r][i];
+            for (let j = i; j <= n; j++) M[r][j] -= f * M[i][j];
+          }
+        }
+        return M.map(row => row[n]);
+      }
+
+      // Compute per-point fit weights combining:
+      // 1) Inverse local crowding (so 30+ points in 588..633 don't drown out sparse regimes)
+      // 2) Explicit range-outlier overweighting on Inoue (2026), Steinberger (2010), & high-Z anchors
+      function assignSampleWeights(samples, outlierBoost, balanceClusters) {
+        if (!samples.length) return [];
+        return samples.map((s, i) => {
+          let w = 1.0;
+          if (balanceClusters) {
+            let localDensity = 0;
+            for (let j = 0; j < samples.length; j++) {
+              const d2 = (s.uLog - samples[j].uLog) ** 2 + (s.ny - samples[j].ny) ** 2;
+              localDensity += Math.exp(-18.0 * d2);
+            }
+            // Inverse square-root crowding keeps dense curves smooth while preventing 30:1 voting bias
+            w *= 1.0 / Math.sqrt(Math.max(localDensity, 1.0));
+          }
+          const boost = Math.max(1.0, outlierBoost);
+          if (s.p.anchorRole === "low_ops_extremum") {
+            // Inoue et al. (2026): global O(n log n) minimum & max-C anchor
+            w *= 1.35 * boost;
+          } else if (s.p.anchorRole === "low_ops_anchor") {
+            // Steinberger (2010): Pure-D high-C low-ops anchor
+            w *= 1.05 * boost;
+          } else if (s.p.anchorRole === "high_z_extremum") {
+            w *= 1.0 + 0.55 * (boost - 1.0);
+          } else if (s.p.anchorRole === "high_z_anchor") {
+            w *= 1.0 + 0.40 * (boost - 1.0);
+          } else if (s.p.anchorRole === "high_cr_anchor") {
+            w *= 1.0 + 0.25 * (boost - 1.0);
+          }
+          return w;
+        });
+      }
+
+      function fitSurfaceModel(fitSamples, surfMode, xMode, outlierBoost, balanceClusters) {
+        if (!fitSamples.length) {
+          return { zFn: () => 0.5, weights: [0.5, 0, 0], sampleWeights: [], eqText: "No fit points selected" };
+        }
+        const sampleWeights = assignSampleWeights(fitSamples, outlierBoost, balanceClusters);
+        const sumW = sampleWeights.reduce((a, b) => a + b, 0) || 1.0;
+        const normW = sampleWeights.map(w => (w * fitSamples.length) / sumW);
+
+        // Map screen grid coordinate u in [0, 1] back to C and then to uLog for de-compressed RBF evaluation
+        const invertXToULog = uScreen => {
+          const uClamped = Math.max(0.0001, Math.min(0.9999, uScreen));
+          let cEst = 600;
+          if (xMode === "linlog580_600") {
+            const uMin = rawLinLog580(562), uMax = rawLinLog580(10500);
+            const u = uMin + uClamped * (uMax - uMin);
+            if (u < 0) cEst = 580 + 20 * (u / 0.45);
+            else if (u <= 1) cEst = 580 + 20 * u;
+            else cEst = 600 + 4.4 * Math.expm1((u - 1) / 0.22);
+          } else if (xMode === "linear_zoom") {
+            cEst = 558 + uClamped * (638 - 558);
+          } else if (xMode === "shiftlog") {
+            const uMin = Math.log10(5), uMax = Math.log10(8645);
+            cEst = 555 + Math.pow(10, uMin + uClamped * (uMax - uMin));
+          } else {
+            const uMin = -Math.pow(10, -0.5), uMax = -Math.pow(10000, -0.5);
+            const uVal = uMin + uClamped * (uMax - uMin);
+            cEst = 550 + Math.pow(Math.max(-uVal, 1e-4), -2.0);
+          }
+          return logCoordC(cEst);
+        };
+
+        const fitWLS = (featFn, ridge) => {
+          const m = featFn(0, 0).length;
+          const ATA = Array.from({ length: m }, () => Array(m).fill(0));
+          const ATb = Array(m).fill(0);
+          for (let i = 0; i < m; i++) ATA[i][i] = ridge;
+          fitSamples.forEach((s, idx) => {
+            const wi = normW[idx];
+            const phi = featFn(s.nx, s.ny);
+            for (let i = 0; i < m; i++) {
+              ATb[i] += wi * phi[i] * s.nz;
+              for (let j = 0; j < m; j++) ATA[i][j] += wi * phi[i] * phi[j];
+            }
+          });
+          const w = solveLinear(ATA, ATb);
+          return {
+            w,
+            fn: (u, v) => {
+              const phi = featFn(u, v);
+              let val = 0;
+              for (let i = 0; i < m; i++) val += w[i] * phi[i];
+              return Math.max(0.0, Math.min(1.03, val));
+            }
+          };
+        };
+
+        const Z_MIN = 5.8, Z_SPAN = 8.0; // logOps 5.8 -> 13.8
+        const plane = fitWLS((u, v) => [1, u, v], 1e-5);
+        const b0 = Z_MIN + plane.w[0] * Z_SPAN;
+        const b1 = plane.w[1] * Z_SPAN;
+        const b2 = plane.w[2] * Z_SPAN;
+        const sign1 = b1 >= 0 ? "+" : "−";
+        const sign2 = b2 >= 0 ? "+" : "−";
+        const planeEq = `log₁₀(ops) = ${b0.toFixed(2)} ${sign1} ${Math.abs(b1).toFixed(2)}·u_C ${sign2} ${Math.abs(b2).toFixed(2)}·u_R`;
+
+        if (surfMode === "plane") {
+          return { zFn: plane.fn, weights: plane.w, sampleWeights: normW, eqText: `WLS Plane (3p, ${outlierBoost}× anchor): ${planeEq}` };
+        } else if (surfMode === "quad") {
+          const quad = fitWLS((u, v) => [1, u, v, u * u, u * v, v * v], 1.5e-4);
+          return { zFn: quad.fn, weights: quad.w, sampleWeights: normW, eqText: `WLS Quadratic Saddle (6p, ${outlierBoost}× anchor) · Linear trend: ${planeEq}` };
+        } else {
+          // Universal Kriging: choose either WLS Flat Plane (3p) or WLS Quadratic Saddle (6p) as global prior,
+          // then fit de-compressed Anisotropic Gaussian RBF over residuals!
+          const useQuadPrior = surfMode === "quad_rbf";
+          const quadPrior = useQuadPrior ? fitWLS((u, v) => [1, u, v, u * u, u * v, v * v], 2.5e-4) : null;
+          const priorFn = useQuadPrior
+            ? (u, v) => Math.max(0.03, Math.min(1.02, quadPrior.fn(u, v)))
+            : plane.fn;
+
+          const res = fitSamples.map(s => s.nz - priorFn(s.nx, s.ny));
+          const n = fitSamples.length;
+          const gamma = useQuadPrior ? 15.0 : 13.5;
+          const K = Array.from({ length: n }, () => Array(n).fill(0));
+          for (let i = 0; i < n; i++) {
+            for (let j = 0; j < n; j++) {
+              const dxScreen = fitSamples[i].nx - fitSamples[j].nx;
+              const dxLog = fitSamples[i].uLog - fitSamples[j].uLog;
+              const dy = fitSamples[i].ny - fitSamples[j].ny;
+              const d2 = 0.45 * dxScreen * dxScreen + 0.75 * dxLog * dxLog + 1.10 * dy * dy;
+              const nugget = i === j ? 0.022 / Math.max(normW[i], 0.15) : 0;
+              K[i][j] = Math.exp(-gamma * d2) + nugget;
+            }
+          }
+          const alpha = solveLinear(K, res);
+          const rbfFn = (u, v) => {
+            const uLog = invertXToULog(u);
+            let val = priorFn(u, v);
+            for (let i = 0; i < n; i++) {
+              const dxScreen = u - fitSamples[i].nx;
+              const dxLog = uLog - fitSamples[i].uLog;
+              const dy = v - fitSamples[i].ny;
+              const d2 = 0.45 * dxScreen * dxScreen + 0.75 * dxLog * dxLog + 1.10 * dy * dy;
+              val += alpha[i] * Math.exp(-gamma * d2);
+            }
+            return Math.max(0.0, Math.min(1.03, val));
+          };
+          const labelPrefix = useQuadPrior
+            ? `WLS Quadratic Saddle + RBF (${outlierBoost}× anchor)`
+            : `WLS Plane + RBF (${outlierBoost}× anchor)`;
+          return { zFn: rbfFn, weights: plane.w, sampleWeights: normW, eqText: `${labelPrefix} · Linear trend: ${planeEq}` };
+        }
+      }
+
+      // Custom canvas '#' & geometric glyph painter shared by 3D canvas & Chart.js custom pointStyles
+      function drawPointGlyph(ctx, px, py, pt, radius, isSelected, inFit, fgColor) {
+        ctx.save();
+        if (pt.tier === "theorized") {
+          const isSubCurveNode = pt.curve === "chiral_d" && pt.id !== "theo_chiral_238" && pt.id !== "theo_chiral_138";
+          const sz = (isSubCurveNode ? radius * 1.75 : radius * 2.3);
+          ctx.font = `bold ${Math.round(sz + 3)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          if (inFit) {
+            ctx.beginPath();
+            ctx.arc(px, py, (isSubCurveNode ? radius + 1.4 : radius + 3.2), 0, Math.PI * 2);
+            ctx.fillStyle = pt.color;
+            ctx.globalAlpha = 0.16;
+            ctx.fill();
+            ctx.globalAlpha = 1.0;
+            ctx.lineWidth = isSubCurveNode ? 1.8 : 2.2;
+            ctx.strokeStyle = "#ffffff";
+            ctx.strokeText("#", px, py + 0.5);
+            ctx.fillStyle = pt.color;
+            ctx.fillText("#", px, py + 0.5);
+          } else {
+            ctx.globalAlpha = 0.62;
+            ctx.strokeStyle = pt.color;
+            ctx.lineWidth = 1.2;
+            ctx.strokeText("#", px, py + 0.5);
+          }
+        } else if (pt.tier === "lit") {
+          ctx.beginPath();
+          if (pt.shape === "square") {
+            ctx.rect(px - radius, py - radius, radius * 2, radius * 2);
+          } else if (pt.shape === "diamond") {
+            ctx.moveTo(px, py - radius * 1.25);
+            ctx.lineTo(px + radius * 1.25, py);
+            ctx.lineTo(px, py + radius * 1.25);
+            ctx.lineTo(px - radius * 1.25, py);
+            ctx.closePath();
+          } else if (pt.shape === "hex") {
+            const rHex = pt.anchorRole ? radius * 1.32 : radius * 1.18;
+            for (let k = 0; k < 6; k++) {
+              const ang = (Math.PI / 3) * k - Math.PI / 6;
+              const gx = px + rHex * Math.cos(ang);
+              const gy = py + rHex * Math.sin(ang);
+              if (k === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+            }
+            ctx.closePath();
+          } else {
+            ctx.arc(px, py, radius * 1.12, 0, Math.PI * 2);
+          }
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = pt.anchorRole ? 2.8 : 2.4;
+          ctx.strokeStyle = pt.color;
+          ctx.stroke();
+        } else if (pt.tier === "base") {
+          ctx.beginPath();
+          ctx.moveTo(px, py - radius * 1.22);
+          ctx.lineTo(px + radius * 1.15, py + radius * 0.95);
+          ctx.lineTo(px - radius * 1.15, py + radius * 0.95);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 2.0;
+          ctx.strokeStyle = pt.color;
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          if (pt.shape === "star") {
+            const spikes = 5, outerR = radius * 1.38, innerR = radius * 0.62;
+            for (let i = 0; i < spikes * 2; i++) {
+              const r = i % 2 === 0 ? outerR : innerR;
+              const ang = (i * Math.PI) / spikes - Math.PI / 2;
+              const gx = px + Math.cos(ang) * r;
+              const gy = py + Math.sin(ang) * r;
+              if (i === 0) ctx.moveTo(gx, gy); else ctx.lineTo(gx, gy);
+            }
+            ctx.closePath();
+          } else if (pt.shape === "cross") {
+            const w = radius * 0.48, l = radius * 1.28;
+            ctx.moveTo(px - w, py - l); ctx.lineTo(px + w, py - l);
+            ctx.lineTo(px + w, py - w); ctx.lineTo(px + l, py - w);
+            ctx.lineTo(px + l, py + w); ctx.lineTo(px + w, py + w);
+            ctx.lineTo(px + w, py + l); ctx.lineTo(px - w, py + l);
+            ctx.lineTo(px - w, py + w); ctx.lineTo(px - l, py + w);
+            ctx.lineTo(px - l, py - w); ctx.lineTo(px - w, py - w);
+            ctx.closePath();
+          } else if (pt.shape === "diamond") {
+            ctx.moveTo(px, py - radius * 1.2);
+            ctx.lineTo(px + radius * 1.2, py);
+            ctx.lineTo(px, py + radius * 1.2);
+            ctx.lineTo(px - radius * 1.2, py);
+            ctx.closePath();
+          } else {
+            ctx.arc(px, py, radius, 0, Math.PI * 2);
+          }
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = inFit ? 1.0 : 0.45;
+          ctx.fill();
+          ctx.lineWidth = 1.1;
+          ctx.strokeStyle = "#ffffff";
+          ctx.stroke();
+        }
+
+        if (isSelected) {
+          ctx.globalAlpha = 1.0;
+          ctx.beginPath();
+          ctx.arc(px, py, radius + 6, 0, Math.PI * 2);
+          ctx.strokeStyle = fgColor;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([3, 2]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // COMPONENT 1: 3D INTERACTIVE SURFACE & PLANE CANVAS
+      // =========================================================================
+      function Surface3DView({
+        visiblePoints, fitIdSet, showGhostTheorized, xMode, surfMode,
+        outlierBoost, balanceClusters, selectedPt, onSelectPt, cameraPreset, onMetricsUpdate
+      }) {
+        const canvasRef = useRef(null);
+        const rotRef = useRef({ yaw: -0.62, pitch: 0.38, zoom: 1.0 });
+        const dragRef = useRef({ active: false, x: 0, y: 0 });
+        const screenPtsRef = useRef([]);
+        const [, forceTick] = useState(0);
+
+        useEffect(() => {
+          if (!cameraPreset) return;
+          if (cameraPreset.key === "iso") rotRef.current = { yaw: -0.62, pitch: 0.38, zoom: 1.0 };
+          else if (cameraPreset.key === "north") rotRef.current = { yaw: 2.38, pitch: 0.42, zoom: 1.02 };
+          else if (cameraPreset.key === "ridge") rotRef.current = { yaw: -0.18, pitch: 0.24, zoom: 1.08 };
+          else if (cameraPreset.key === "top") rotRef.current = { yaw: 0.0, pitch: 1.18, zoom: 1.02 };
+          else if (cameraPreset.key === "side") rotRef.current = { yaw: -1.42, pitch: 0.16, zoom: 1.04 };
+          forceTick(t => t + 1);
+        }, [cameraPreset]);
+
+        const drawScene = useCallback(() => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          const dpr = window.devicePixelRatio || 1;
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) return;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          const W = rect.width, H = rect.height;
+          const styles = getComputedStyle(document.documentElement);
+          const fg = styles.getPropertyValue("--foreground").trim() || "#1c1917";
+          const muted = styles.getPropertyValue("--muted-foreground").trim() || "#57534e";
+          const border = styles.getPropertyValue("--border").trim() || "#d6d3cd";
+
+          ctx.clearRect(0, 0, W, H);
+
+          const Z_MIN = 5.8, Z_SPAN = 8.0; // log10 ops: 5.8 .. 13.8
+          const mapX = c => Math.max(0, Math.min(1, transformX(c, xMode)));
+          const mapY = r => Math.max(0, Math.min(1, r / 650));
+          const mapZ = lo => Math.max(0, Math.min(1, (lo - Z_MIN) / Z_SPAN));
+
+          const plotted = visiblePoints.filter(p => {
+            if (xMode === "linear_zoom" && p.cfgs > 638) return false;
+            if (p.tier === "theorized" && !fitIdSet.has(p.id) && !showGhostTheorized) return false;
+            return true;
+          });
+
+          const allMapped = plotted.map(p => ({
+            nx: mapX(p.cfgs), uLog: logCoordC(p.cfgs), ny: mapY(p.parts), nz: mapZ(p.logOps),
+            inFit: fitIdSet.has(p.id), p
+          }));
+          const fitSamples = allMapped.filter(s => s.inFit);
+          const { zFn, sampleWeights, eqText } = fitSurfaceModel(
+            fitSamples, surfMode, xMode, outlierBoost, balanceClusters
+          );
+
+          const weightById = {};
+          fitSamples.forEach((s, idx) => { weightById[s.p.id] = sampleWeights[idx] || 1.0; });
+
+          // Compute Weighted Fit RMSE, R^2, Anchor Residual (Inoue/Steinberger), and Held-Out RMSE
+          let wsse = 0, wSum = 0, wMean = 0;
+          fitSamples.forEach((s, idx) => {
+            const wi = sampleWeights[idx] || 1.0;
+            wMean += wi * (s.nz * Z_SPAN);
+            wSum += wi;
+          });
+          wMean /= Math.max(wSum, 1e-9);
+          let wsst = 0;
+          fitSamples.forEach((s, idx) => {
+            const wi = sampleWeights[idx] || 1.0;
+            const err = (zFn(s.nx, s.ny) - s.nz) * Z_SPAN;
+            wsse += wi * err * err;
+            const dev = s.nz * Z_SPAN - wMean;
+            wsst += wi * dev * dev;
+          });
+          const fitRmse = Math.sqrt(wsse / Math.max(wSum, 1e-9));
+          const r2 = wsst > 1e-9 ? Math.max(-9.99, 1 - wsse / wsst) : 1.0;
+
+          // Specific range-outlier residual check on Inoue (2026) & Steinberger (2010)
+          const lowOpsAnchors = fitSamples.filter(
+            s => s.p.id === "lit_inoue_2026" || s.p.id === "lit_steinberger_2010"
+          );
+          let anchorRmse = null;
+          if (lowOpsAnchors.length) {
+            const asse = lowOpsAnchors.reduce((acc, s) => {
+              const e = (zFn(s.nx, s.ny) - s.nz) * Z_SPAN;
+              return acc + e * e;
+            }, 0);
+            anchorRmse = Math.sqrt(asse / lowOpsAnchors.length);
+          }
+
+          const heldOut = allMapped.filter(s => !s.inFit);
+          let sseOut = 0;
+          heldOut.forEach(s => {
+            const err = (zFn(s.nx, s.ny) - s.nz) * Z_SPAN;
+            sseOut += err * err;
+          });
+          const outRmse = heldOut.length ? Math.sqrt(sseOut / heldOut.length) : null;
+
+          // Selected point's live residual & fit weight
+          const selMapped = allMapped.find(s => selectedPt && s.p.id === selectedPt.id);
+          const selResidual = selMapped ? (s => (s.nz - zFn(s.nx, s.ny)) * Z_SPAN)(selMapped) : 0;
+          const selWeight = selectedPt && weightById[selectedPt.id] ? weightById[selectedPt.id] : 0;
+
+          if (onMetricsUpdate) {
+            onMetricsUpdate({
+              fitCount: fitSamples.length, fitRmse, r2, anchorRmse, outRmse,
+              heldOutCount: heldOut.length, eqText, selResidual, selWeight
+            });
+          }
+
+          const { yaw, pitch, zoom } = rotRef.current;
+          const project = (nx, ny, nz) => {
+            const x = nx - 0.5, y = ny - 0.5, z = nz - 0.5;
+            const cy = Math.cos(yaw), sy = Math.sin(yaw);
+            const cp = Math.cos(pitch), sp = Math.sin(pitch);
+            const x1 = x * cy - y * sy;
+            const y1 = x * sy + y * cy;
+            const y2 = y1 * cp - z * sp;
+            const z2 = y1 * sp + z * cp;
+            const scale = Math.min(W, H) * 0.72 * zoom;
+            const persp = 2.7 / (2.7 - y2 * 0.62);
+            return { px: W * 0.50 + x1 * scale * persp, py: H * 0.54 - z2 * scale * persp, depth: y2 };
+          };
+
+          // 1. Draw Bounding Box Back Edges
+          const corners = [
+            [0,0,0],[1,0,0],[1,1,0],[0,1,0],
+            [0,0,1],[1,0,1],[1,1,1],[0,1,1]
+          ].map(([x,y,z]) => project(x,y,z));
+          const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+          ctx.strokeStyle = border;
+          ctx.lineWidth = 0.85;
+          edges.forEach(([a, b]) => {
+            ctx.beginPath();
+            ctx.moveTo(corners[a].px, corners[a].py);
+            ctx.lineTo(corners[b].px, corners[b].py);
+            ctx.stroke();
+          });
+
+          // 2. Draw Fitted 3D Surface Mesh (painter's depth-sorted quads, 18x18 resolution!)
+          const gridN = 18;
+          const quads = [];
+          for (let i = 0; i < gridN; i++) {
+            for (let j = 0; j < gridN; j++) {
+              const u0 = i / gridN, u1 = (i + 1) / gridN;
+              const v0 = j / gridN, v1 = (j + 1) / gridN;
+              const z00 = zFn(u0, v0), z10 = zFn(u1, v0), z11 = zFn(u1, v1), z01 = zFn(u0, v1);
+              const c00 = project(u0, v0, z00);
+              const c10 = project(u1, v0, z10);
+              const c11 = project(u1, v1, z11);
+              const c01 = project(u0, v1, z01);
+              const avgDepth = (c00.depth + c10.depth + c11.depth + c01.depth) * 0.25;
+              const avgZ = (z00 + z10 + z11 + z01) * 0.25;
+              quads.push({ c00, c10, c11, c01, avgDepth, avgZ });
+            }
+          }
+          quads.sort((a, b) => b.avgDepth - a.avgDepth);
+          quads.forEach(q => {
+            ctx.beginPath();
+            ctx.moveTo(q.c00.px, q.c00.py);
+            ctx.lineTo(q.c10.px, q.c10.py);
+            ctx.lineTo(q.c11.px, q.c11.py);
+            ctx.lineTo(q.c01.px, q.c01.py);
+            ctx.closePath();
+            const t = Math.max(0, Math.min(1, q.avgZ));
+            const r = Math.round(22 + 108 * t);
+            const g = Math.round(122 - 48 * Math.abs(t - 0.50));
+            const b = Math.round(150 + 52 * (1 - t));
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, 0.145)`;
+            ctx.fill();
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, 0.30)`;
+            ctx.lineWidth = 0.68;
+            ctx.stroke();
+          });
+
+          // 3. Draw 3D Pareto Trajectories (Verified + BOTH Tentative '#' North Lines!)
+          const drawOrdered3DPath = (pts, stroke, dash, width, projectOntoSurface) => {
+            if (pts.length < 2) return;
+            ctx.save();
+            ctx.strokeStyle = stroke;
+            ctx.lineWidth = width;
+            ctx.setLineDash(dash);
+            ctx.beginPath();
+            pts.forEach((s, idx) => {
+              const zCoord = projectOntoSurface ? zFn(s.nx, s.ny) : s.nz;
+              const p = project(s.nx, s.ny, zCoord);
+              if (idx === 0) ctx.moveTo(p.px, p.py); else ctx.lineTo(p.px, p.py);
+            });
+            ctx.stroke();
+            ctx.restore();
+          };
+
+          // (a) RSST45 Benders Frontier (dashed navy)
+          const rsstPts = allMapped
+            .filter(s => s.p.curve === "rsst45" || s.p.id === "lit_rsst_1997")
+            .sort((a, b) => a.p.cfgs - b.p.cfgs);
+          drawOrdered3DPath(rsstPts, "#1d3557", [4, 3], 1.9, false);
+
+          // (b) Verified Enantiopure S^2 Frontier (solid emerald)
+          const enanPts = allMapped
+            .filter(s => s.p.curve === "enan")
+            .sort((a, b) => a.p.cfgs - b.p.cfgs);
+          drawOrdered3DPath(enanPts, "#087f5b", [], 2.2, false);
+
+          // (c) TENTATIVE NORTH LINE 1: '#' Oriented-+S^2 Chiral Pareto Line (588,238 -> ... -> 623,76 -> 633,64)
+          const chiralLinePts = [
+            ...allMapped.filter(s => s.p.curve === "chiral_d"),
+            ...allMapped.filter(s => s.p.id === "enan_k45")
+          ].sort((a, b) => a.p.cfgs - b.p.cfgs);
+          if (chiralLinePts.length >= 3) {
+            drawOrdered3DPath(chiralLinePts, "#9b2226", [5, 3], 2.15, false);
+          }
+
+          // (d) TENTATIVE NORTH LINE 2: '#' Deductive North-Mountain Pareto Ridge
+          // Connects the shelf end (633,64) & (588,238) northward up the mountain through Max-Flow, L·M^k·R, & Global Peak
+          const ridgeAnchors = [];
+          const p633 = allMapped.find(s => s.p.id === "enan_k45");
+          const p238 = allMapped.find(s => s.p.id === "theo_chiral_238");
+          const pFlow = allMapped.find(s => s.p.id === "theo_maxflow_3");
+          const pTang = allMapped.find(s => s.p.id === "theo_tangle_580");
+          const pLim = allMapped.find(s => s.p.id === "theo_deductive_limit");
+          if (p633) ridgeAnchors.push(p633);
+          else if (p238) ridgeAnchors.push(p238);
+          if (pFlow) ridgeAnchors.push(pFlow);
+          if (pTang) ridgeAnchors.push(pTang);
+          if (pLim) ridgeAnchors.push(pLim);
+          if (ridgeAnchors.length >= 2) {
+            // Faint surface-hugging ridge track + crisp 3D trajectory connecting the '#' deductive points
+            const denseRidge = [];
+            for (let k = 0; k < ridgeAnchors.length - 1; k++) {
+              const A = ridgeAnchors[k], B = ridgeAnchors[k + 1];
+              const steps = 10;
+              for (let m = 0; m < (k === ridgeAnchors.length - 2 ? steps + 1 : steps); m++) {
+                const t = m / steps;
+                denseRidge.push({
+                  nx: A.nx + (B.nx - A.nx) * t,
+                  ny: A.ny + (B.ny - A.ny) * t,
+                  nz: A.nz + (B.nz - A.nz) * t
+                });
+              }
+            }
+            drawOrdered3DPath(denseRidge, "rgba(217, 72, 15, 0.40)", [2, 3], 1.5, true);
+            drawOrdered3DPath(ridgeAnchors, "#d9480f", [6, 3], 2.2, false);
+          }
+
+          // (e) Fast Pure-D Canyon Trajectory: RSST (633) -> Outside (854) -> Steinberger (2822) -> Inoue (8202)
+          const fastPath = ["lit_rsst_1997", "base_854", "lit_steinberger_2010", "lit_inoue_2026"]
+            .map(id => allMapped.find(s => s.p.id === id))
+            .filter(Boolean);
+          if (fastPath.length >= 3) {
+            drawOrdered3DPath(fastPath, "rgba(181, 23, 158, 0.55)", [3, 3], 1.6, false);
+          }
+
+          // 4. Axis & Z-Regime Callouts
+          ctx.fillStyle = muted;
+          ctx.font = "11px sans-serif";
+          ctx.textAlign = "center";
+          const axX = project(0.5, -0.07, 0);
+          ctx.fillText(xMode === "linear_zoom" ? "Configs C (560 → 638)" : "Configs C (560 → 8202)", axX.px, axX.py + 10);
+          const axY = project(-0.08, 0.5, 0);
+          ctx.fillText("Rule Parts R (0 → 650)", axY.px, axY.py + 10);
+          const axZ = project(0, 0, 1.07);
+          ctx.fillText("log₁₀(ops / deductive Z)", axZ.px, axZ.py - 4);
+
+          ctx.font = "10px ui-monospace, monospace";
+          ctx.textAlign = "left";
+          const zFast = project(1.02, 0, mapZ(6.23));
+          ctx.fillStyle = "#b5179e";
+          ctx.fillText("O(n log n) ~10⁶", zFast.px + 4, zFast.py + 3);
+          const zQuad = project(1.02, 0, mapZ(10.0));
+          ctx.fillStyle = "#087f5b";
+          ctx.fillText("O(n²) ~10¹⁰", zQuad.px + 4, zQuad.py + 3);
+          const zDed = project(1.02, 0, mapZ(12.3));
+          ctx.fillStyle = "#e85d04";
+          ctx.fillText("Global Flow/LP ~10¹²⁺", zDed.px + 4, zDed.py + 3);
+
+          // 5. Depth-Sorted Points + Residual Stems to Fitted Surface
+          const items = allMapped.map(s => {
+            const pt3 = project(s.nx, s.ny, s.nz);
+            const surf3 = project(s.nx, s.ny, zFn(s.nx, s.ny));
+            return { ...s, pt3, surf3 };
+          }).sort((a, b) => b.pt3.depth - a.pt3.depth);
+
+          const nextScreenPts = [];
+          items.forEach(({ p, inFit, pt3, surf3 }) => {
+            nextScreenPts.push({ pt: p, x: pt3.px, y: pt3.py });
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(surf3.px, surf3.py);
+            ctx.lineTo(pt3.px, pt3.py);
+            if (inFit) {
+              ctx.strokeStyle = "rgba(214, 40, 40, 0.62)";
+              ctx.lineWidth = 1.25;
+            } else {
+              ctx.strokeStyle = "rgba(232, 93, 4, 0.75)";
+              ctx.lineWidth = 1.3;
+              ctx.setLineDash([2, 2]);
+            }
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(surf3.px, surf3.py, 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = inFit ? "rgba(15, 118, 110, 0.65)" : "rgba(232, 93, 4, 0.65)";
+            ctx.fill();
+            ctx.restore();
+
+            drawPointGlyph(ctx, pt3.px, pt3.py, p, 5.4, selectedPt && selectedPt.id === p.id, inFit, fg);
+          });
+          screenPtsRef.current = nextScreenPts;
+        }, [visiblePoints, fitIdSet, showGhostTheorized, xMode, surfMode, outlierBoost, balanceClusters, selectedPt]);
+
+        useEffect(() => {
+          drawScene();
+          const onResize = () => drawScene();
+          window.addEventListener("resize", onResize);
+          window.addEventListener("themechange", onResize);
+          return () => {
+            window.removeEventListener("resize", onResize);
+            window.removeEventListener("themechange", onResize);
+          };
+        }, [drawScene]);
+
+        const pickNearest = (clientX, clientY) => {
+          const canvas = canvasRef.current;
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          const mx = clientX - rect.left, my = clientY - rect.top;
+          let best = null, bestD2 = 780;
+          screenPtsRef.current.forEach(sc => {
+            const d2 = (sc.x - mx) ** 2 + (sc.y - my) ** 2;
+            if (d2 < bestD2) { bestD2 = d2; best = sc.pt; }
+          });
+          if (best) onSelectPt(best);
+        };
+
+        return h("div", { className: "relative w-full" },
+          h("canvas", {
+            ref: canvasRef,
+            className: "w-full h-[440px] rounded-lg border border-[var(--card-border,#d6d3cd)] bg-[var(--card,#fcfbf7)] cursor-grab active:cursor-grabbing",
+            onMouseDown: e => { dragRef.current = { active: true, x: e.clientX, y: e.clientY, moved: false }; },
+            onMouseMove: e => {
+              if (dragRef.current.active) {
+                const dx = e.clientX - dragRef.current.x;
+                const dy = e.clientY - dragRef.current.y;
+                if (Math.abs(dx) + Math.abs(dy) > 2) dragRef.current.moved = true;
+                dragRef.current.x = e.clientX;
+                dragRef.current.y = e.clientY;
+                rotRef.current.yaw += dx * 0.011;
+                rotRef.current.pitch = Math.max(-1.25, Math.min(1.28, rotRef.current.pitch + dy * 0.011));
+                drawScene();
+              } else {
+                pickNearest(e.clientX, e.clientY);
+              }
+            },
+            onMouseUp: e => {
+              const wasClick = !dragRef.current.moved;
+              dragRef.current.active = false;
+              if (wasClick) pickNearest(e.clientX, e.clientY);
+            },
+            onMouseLeave: () => { dragRef.current.active = false; },
+            onWheel: e => {
+              e.preventDefault();
+              rotRef.current.zoom = Math.max(0.65, Math.min(1.65, rotRef.current.zoom * (e.deltaY < 0 ? 1.06 : 0.94)));
+              drawScene();
+            }
+          }),
+          h("div", { className: "absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px]" },
+            h("span", { className: "px-2 py-0.5 rounded bg-[var(--background,#f8f6f0)]/90 border border-[var(--card-border,#d6d3cd)] text-[var(--muted-foreground,#57534e)]" },
+              "Drag to rotate · Scroll to zoom · Dashed crimson & amber '#' curves trace tentative North Pareto lines"
+            )
+          )
+        );
+      }
+
+      // =========================================================================
+      // COMPONENT 2: 2D PARETO FRONTIER (POWERED BY CHART.JS 4)
+      // =========================================================================
+      function FrontierChartJS({ visiblePoints, fitIdSet, xMode, selectedPt, onSelectPt }) {
+        const canvasRef = useRef(null);
+        const chartRef = useRef(null);
+
+        useEffect(() => {
+          if (!canvasRef.current || typeof Chart === "undefined") return;
+          if (chartRef.current) {
+            chartRef.current.destroy();
+            chartRef.current = null;
+          }
+
+          const styles = getComputedStyle(document.documentElement);
+          const fg = styles.getPropertyValue("--foreground").trim() || "#1c1917";
+          const muted = styles.getPropertyValue("--muted-foreground").trim() || "#57534e";
+          const gridColor = "rgba(120, 113, 108, 0.18)";
+
+          const makeHashIcon = (color, inFit, small) => {
+            const c = document.createElement("canvas");
+            c.width = 24; c.height = 24;
+            const g = c.getContext("2d");
+            g.font = `bold ${small ? 13 : 16}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+            g.textAlign = "center"; g.textBaseline = "middle";
+            if (inFit) {
+              g.fillStyle = color;
+              g.globalAlpha = 0.16;
+              g.beginPath(); g.arc(12, 12, small ? 8 : 10, 0, Math.PI * 2); g.fill();
+              g.globalAlpha = 1.0;
+              g.strokeStyle = "#fff"; g.lineWidth = 2.4; g.strokeText("#", 12, 12.5);
+              g.fillStyle = color; g.fillText("#", 12, 12.5);
+            } else {
+              g.globalAlpha = 0.55;
+              g.strokeStyle = color; g.lineWidth = 1.3; g.strokeText("#", 12, 12.5);
+            }
+            return c;
+          };
+
+          const filtered = visiblePoints.filter(p => xMode !== "linear_zoom" || p.cfgs <= 638);
+          const toXY = p => ({ x: transformX(p.cfgs, xMode), y: p.parts, raw: p });
+
+          const chordPts = [];
+          const cStart = xMode === "linear_zoom" ? 560 : 562;
+          const cEnd = xMode === "linear_zoom" ? 638 : 639.11;
+          for (let i = 0; i <= 50; i++) {
+            const c = cStart + ((cEnd - cStart) * i) / 50;
+            chordPts.push({ x: transformX(c, xMode), y: Math.max(0, 594 - (523 / 45) * (c - 588)) });
+          }
+
+          const blowupPts = [];
+          for (let i = 0; i <= 35; i++) {
+            const c = 582.5 + ((588.0 - 582.5) * i) / 35;
+            const y = 20 + 574 * Math.pow((c - 550) / 38, -3.04);
+            if (y <= 1020) blowupPts.push({ x: transformX(c, xMode), y });
+          }
+
+          const rsstLine = filtered.filter(p => p.curve === "rsst45" || p.id === "lit_rsst_1997")
+            .sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const enanLine = filtered.filter(p => p.curve === "enan")
+            .sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const chiralDLine = [
+            ...filtered.filter(p => p.curve === "chiral_d"),
+            ...filtered.filter(p => p.id === "enan_k45")
+          ].sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const deductiveLine = ["enan_k45", "theo_tangle_580", "theo_maxflow_3", "theo_deductive_limit"]
+            .map(id => filtered.find(p => p.id === id))
+            .filter(Boolean)
+            .sort((a, b) => b.cfgs - a.cfgs)
+            .map(toXY);
+          const extLine = [
+            ...filtered.filter(p => p.id === "rsst_k0"),
+            ...filtered.filter(p => p.curve === "ext")
+          ].sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const swarmA1Line = filtered.filter(p => p.curve === "swarm_a1")
+            .sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const swarmA1McLine = filtered.filter(p => p.curve === "swarm_a1_mc")
+            .sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const swarmB4Line = filtered.filter(p => p.curve === "swarm_b4")
+            .sort((a, b) => a.parts - b.parts).map(toXY);
+          const swarmB2Line = filtered.filter(p => p.curve === "swarm_b2" || p.id === "ours_sub588_587")
+            .sort((a, b) => a.cfgs - b.cfgs).map(toXY);
+          const pbPlanLine = [
+            { x: transformX(586, xMode), y: 281 },
+            { x: transformX(585, xMode), y: 315 },
+            { x: transformX(584, xMode), y: 345 },
+            { x: transformX(583, xMode), y: 380 },
+            { x: transformX(578, xMode), y: 420 },
+            { x: transformX(573, xMode), y: 455 },
+            { x: transformX(568, xMode), y: 486 }
+          ];
+          const chPlanLine = [
+            { x: transformX(584, xMode), y: 670 },
+            { x: transformX(573, xMode), y: 756 },
+            { x: transformX(568, xMode), y: 486 }
+          ];
+
+          const litPts = filtered.filter(p => p.tier === "lit").map(toXY);
+          const basePts = filtered.filter(p => p.tier === "base").map(toXY);
+          const oursSinglePts = filtered.filter(p => p.tier === "ours_new" && !p.curve).map(toXY);
+          const theoSinglePts = filtered.filter(p => p.tier === "theorized" && p.curve !== "chiral_d").map(toXY);
+
+          const tickCfgs = xMode === "linear_zoom"
+            ? [562, 580, 588, 598, 608, 623, 633]
+            : xMode === "linlog580_600"
+              ? [568, 573, 580, 584, 588, 593, 598, 608, 633, 854, 1476, 2822, 8202]
+              : [562, 580, 588, 598, 608, 633, 854, 1476, 2822, 8202];
+          const tickLocs = tickCfgs.map(c => ({ u: transformX(c, xMode), c }));
+
+          chartRef.current = new Chart(canvasRef.current, {
+            type: "scatter",
+            data: {
+              datasets: [
+                {
+                  label: "Linear Trade-Off (−11.62 p/cfg)",
+                  data: chordPts, showLine: true, pointRadius: 0,
+                  borderColor: "#78716c", borderWidth: 1.4, borderDash: [6, 4], order: 11
+                },
+                {
+                  label: "Predicted 2-Ball Sub-588 Blowup",
+                  data: blowupPts, showLine: true, pointRadius: 0,
+                  borderColor: "#1d3557", borderWidth: 2.0, borderDash: [2, 3], order: 10
+                },
+                {
+                  label: "Ours: External [633:] Swap Curve",
+                  data: extLine, showLine: true, pointRadius: 4.5, pointStyle: "rect",
+                  backgroundColor: "#ffffff", borderColor: "#577590", borderWidth: 1.5, borderDash: [3, 3], order: 8
+                },
+                {
+                  label: "Ours [✓]: RSST45 Benders (588, 594 → 633, 71)",
+                  data: rsstLine, showLine: true, pointRadius: 5.2,
+                  backgroundColor: "#1d3557", borderColor: "#1d3557", borderWidth: 2.0, borderDash: [6, 3], order: 6
+                },
+                {
+                  label: "Ours [✓]: Enantiopure S² (588, 366 → 633, 64)",
+                  data: enanLine, showLine: true, pointRadius: 7.5, pointStyle: "star",
+                  backgroundColor: "#087f5b", borderColor: "#087f5b", borderWidth: 2.3, order: 4
+                },
+                {
+                  label: "# Oriented-+S² Chiral Line (588, 238 → 633, 64)",
+                  data: chiralDLine, showLine: true, pointRadius: 8.5,
+                  pointStyle: chiralDLine.map(d =>
+                    d.raw.id === "enan_k45" ? "star" : makeHashIcon("#9b2226", fitIdSet.has(d.raw.id), d.raw.id !== "theo_chiral_238")
+                  ),
+                  borderColor: "#9b2226", borderWidth: 2.1, borderDash: [5, 3], order: 2
+                },
+                {
+                  label: "# Deductive North-Ridge Trajectory",
+                  data: deductiveLine, showLine: true, pointRadius: 0,
+                  borderColor: "#e85d04", borderWidth: 1.9, borderDash: [4, 3], order: 3
+                },
+                {
+                  label: "Ours [✓]: (587,604) / Kite (415) / 6+0 (371)",
+                  data: oursSinglePts, showLine: false, pointRadius: 7.5,
+                  pointStyle: oursSinglePts.map(d => d.raw.shape === "cross" ? "cross" : "rectRot"),
+                  backgroundColor: oursSinglePts.map(d => d.raw.color),
+                  borderColor: oursSinglePts.map(d => d.raw.color), borderWidth: 2.2, order: 3
+                },
+                {
+                  label: "Lit: Published Field Proofs (1976–2026)",
+                  data: litPts, showLine: false, pointRadius: 8.8,
+                  pointStyle: litPts.map(d => d.raw.shape === "square" ? "rect" : d.raw.shape === "diamond" ? "rectRot" : "circle"),
+                  backgroundColor: "#ffffff",
+                  borderColor: litPts.map(d => d.raw.color), borderWidth: 2.6, order: 5
+                },
+                {
+                  label: "Base: Repo Starting Baselines",
+                  data: basePts, showLine: false, pointRadius: 7.5, pointStyle: "triangle",
+                  backgroundColor: "#ffffff",
+                  borderColor: basePts.map(d => d.raw.color), borderWidth: 2.0, order: 7
+                },
+                {
+                  label: "Swarm A1: S² Pareto (627,94→602,147→587,254)",
+                  data: swarmA1Line, showLine: true, pointRadius: 6.0,
+                  backgroundColor: "#d97706", borderColor: "#d97706", borderWidth: 2.0, order: 3
+                },
+                {
+                  label: "Ours [✓]: A1 / PB-MC (587,259 → 586,281)",
+                  data: swarmA1McLine, showLine: true,
+                  pointRadius: swarmA1McLine.map(d => d.raw.id === "ours_pb_mc_586" ? 10.0 : 5.5),
+                  pointStyle: swarmA1McLine.map(d => d.raw.id === "ours_pb_mc_586" ? "star" : "circle"),
+                  backgroundColor: "#d97706", borderColor: "#d97706", borderWidth: 2.2, order: 2
+                },
+                {
+                  label: "Plan: PB-MC Ladder (586→568)",
+                  data: pbPlanLine, showLine: true, pointRadius: 3.8,
+                  backgroundColor: "#ffffff", borderColor: "#d97706", borderWidth: 1.6, borderDash: [3, 3], order: 7
+                },
+                {
+                  label: "Swarm B4: EV-ROBDD 3B (587, 306→1204)",
+                  data: swarmB4Line, showLine: true, pointRadius: 5.5,
+                  backgroundColor: "#ffffff", borderColor: "#008b8b", borderWidth: 2.0, order: 4
+                },
+                {
+                  label: "Swarm B2: Compiled 3B DAG (587→584, 670)",
+                  data: swarmB2Line, showLine: true, pointRadius: 5.5,
+                  backgroundColor: "#ffffff", borderColor: "#006d77", borderWidth: 2.0, order: 4
+                },
+                {
+                  label: "Plan: Track A / Chiral Sniper (584→573→568)",
+                  data: chPlanLine, showLine: true, pointRadius: 4.0, pointStyle: "rectRot",
+                  backgroundColor: "#ffffff", borderColor: "#006d77", borderWidth: 1.6, borderDash: [3, 3], order: 7
+                },
+                {
+                  label: "# Deductive & Sub-586 Targets",
+                  data: theoSinglePts, showLine: false, pointRadius: 10,
+                  pointStyle: theoSinglePts.map(d => makeHashIcon(d.raw.color, fitIdSet.has(d.raw.id), false)),
+                  order: 1
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: { duration: 220 },
+              onClick: (_evt, elements, chart) => {
+                if (!elements.length) return;
+                const el = elements[0];
+                const item = chart.data.datasets[el.datasetIndex].data[el.index];
+                if (item && item.raw) onSelectPt(item.raw);
+              },
+              plugins: {
+                legend: {
+                  position: "top",
+                  labels: { color: fg, boxWidth: 12, font: { size: 10.5 }, padding: 8, usePointStyle: true }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: ctx => {
+                      const r = ctx.raw && ctx.raw.raw;
+                      if (!r) return `Rule parts: ${Math.round(ctx.parsed.y)}`;
+                      return `${r.name} — C=${r.cfgs}, R=${r.parts} parts (${r.timeLabel})`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  min: -0.02, max: 1.03,
+                  grid: { color: gridColor },
+                  title: {
+                    display: true,
+                    text: xMode === "linlog580_600"
+                      ? "Active Reducible Configurations C — Linear High-Res [580, 600], Log-Compressed > 600"
+                      : xMode === "power"
+                        ? "Active Reducible Configurations C — Power Scale −(C − 550)^(−0.5)"
+                        : xMode === "shiftlog"
+                          ? "Active Reducible Configurations C — Shifted log₁₀(C − 555)"
+                          : "Active Reducible Configurations C (Linear Frontier Zoom)",
+                    color: fg, font: { size: 11.5, weight: "600" }
+                  },
+                  afterBuildTicks: axis => {
+                    axis.ticks = tickLocs.filter(t => t.u >= -0.02 && t.u <= 1.03).map(t => ({ value: t.u, label: String(t.c) }));
+                  },
+                  ticks: {
+                    color: muted,
+                    callback: (_val, idx, ticks) => ticks[idx] && ticks[idx].label ? ticks[idx].label : ""
+                  }
+                },
+                y: {
+                  min: -15, max: 1280,
+                  grid: { color: gridColor },
+                  title: { display: true, text: "Discharging Rule Parts R (or Published Rules)", color: fg, font: { size: 11.5, weight: "600" } },
+                  ticks: { color: muted }
+                }
+              }
+            }
+          });
+
+          return () => {
+            if (chartRef.current) { chartRef.current.destroy(); chartRef.current = null; }
+          };
+        }, [visiblePoints, fitIdSet, xMode, selectedPt]);
+
+        return h("div", { className: "w-full h-[440px] rounded-lg border border-[var(--card-border,#d6d3cd)] bg-[var(--card,#fcfbf7)] p-2.5" },
+          h("canvas", { ref: canvasRef })
+        );
+      }
+
+      // =========================================================================
+      // COMPONENT 3: RULE COMPOSITION BAR COMPARISON (POWERED BY CHART.JS 4)
+      // =========================================================================
+      function BreakdownChartJS({ onSelectPt }) {
+        const canvasRef = useRef(null);
+        const chartRef = useRef(null);
+
+        const COMPARE_IDS = [
+          "base_588", "ours_fable_497", "ours_kite_415", "ours_mc60_371",
+          "enan_k0", "theo_chiral_238", "rsst_k15", "enan_k15", "theo_chiral_138",
+          "lit_rsst_1997", "enan_k45", "theo_maxflow_3", "lit_steinberger_2010", "lit_inoue_2026"
+        ];
+
+        useEffect(() => {
+          if (!canvasRef.current || typeof Chart === "undefined") return;
+          if (chartRef.current) chartRef.current.destroy();
+          const pts = COMPARE_IDS.map(id => ALL_POINTS.find(p => p.id === id)).filter(Boolean);
+          const styles = getComputedStyle(document.documentElement);
+          const fg = styles.getPropertyValue("--foreground").trim() || "#1c1917";
+          const muted = styles.getPropertyValue("--muted-foreground").trim() || "#57534e";
+
+          chartRef.current = new Chart(canvasRef.current, {
+            type: "bar",
+            data: {
+              labels: pts.map(p => `${p.name.replace("Ours [✓]: ", "")} [C=${p.cfgs}]`),
+              datasets: [
+                { label: "Stage-1 (deg 5,6→≥7)", data: pts.map(p => p.stg1), backgroundColor: "#1d3557" },
+                { label: "Stage-2 RSST (drule8..32)", data: pts.map(p => p.stg2), backgroundColor: "#457b9d" },
+                { label: "Stage-2 SP_ Overflow", data: pts.map(p => p.sp), backgroundColor: "#74add1" },
+                { label: "ST_ Tunnel (deg 5,6)", data: pts.map(p => p.st), backgroundColor: "#f4a261" },
+                { label: "Stage-2 Pure-D (70) / N2 (8)", data: pts.map(p => p.other), backgroundColor: "#9e9ac8" }
+              ]
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              onClick: (_e, els) => {
+                if (els.length && pts[els[0].index]) onSelectPt(pts[els[0].index]);
+              },
+              plugins: {
+                legend: { position: "top", labels: { color: fg, font: { size: 11 }, boxWidth: 12 } }
+              },
+              scales: {
+                x: { stacked: true, ticks: { color: muted }, title: { display: true, text: "Total Discharging Rule Parts", color: fg } },
+                y: { stacked: true, ticks: { color: fg, font: { size: 10.5 } } }
+              }
+            }
+          });
+          return () => { if (chartRef.current) chartRef.current.destroy(); };
+        }, []);
+
+        return h("div", { className: "w-full h-[440px] rounded-lg border border-[var(--card-border,#d6d3cd)] bg-[var(--card,#fcfbf7)] p-3" },
+          h("canvas", { ref: canvasRef })
+        );
+      }
+
+      // =========================================================================
+      // MAIN MODERNIZED REACT APPLICATION
+      // =========================================================================
+      function App() {
+        const [activeTab, setActiveTab] = useState("plane3d");
+        const [xMode, setXMode] = useState("linlog580_600");
+        const [surfMode, setSurfMode] = useState("quad_rbf");
+        const [outlierBoost, setOutlierBoost] = useState(12);
+        const [balanceClusters, setBalanceClusters] = useState(true);
+        const [cameraPreset, setCameraPreset] = useState({ key: "north", ts: 0 });
+        const [selectedPt, setSelectedPt] = useState(() => ALL_POINTS.find(p => p.id === "lit_inoue_2026") || ALL_POINTS[0]);
+
+        const [fitLit, setFitLit] = useState(true);
+        const [fitBase, setFitBase] = useState(true);
+        const [fitOurs, setFitOurs] = useState(true);
+        const [fitTheoGroupMap, setFitTheoGroupMap] = useState(() => {
+          const m = {};
+          THEO_GROUPS.forEach(g => { m[g.groupId] = true; });
+          return m;
+        });
+        const [showGhostTheorized, setShowGhostTheorized] = useState(true);
+        const [metrics, setMetrics] = useState({
+          fitCount: 0, fitRmse: 0, r2: 1, anchorRmse: null, outRmse: null,
+          heldOutCount: 0, eqText: "", selResidual: 0, selWeight: 1
+        });
+
+        const fitIdSet = useMemo(() => {
+          const s = new Set();
+          ALL_POINTS.forEach(p => {
+            if (p.tier === "lit" && fitLit) s.add(p.id);
+            if (p.tier === "base" && fitBase) s.add(p.id);
+            if ((p.tier === "ours_frontier" || p.tier === "ours_ext" || p.tier === "ours_new") && fitOurs) s.add(p.id);
+            if (p.tier === "theorized" && fitTheoGroupMap[p.theoGroup]) s.add(p.id);
+          });
+          return s;
+        }, [fitLit, fitBase, fitOurs, fitTheoGroupMap]);
+
+        const allTheoOn = THEO_GROUPS.every(g => fitTheoGroupMap[g.groupId]);
+        const anyTheoOn = THEO_GROUPS.some(g => fitTheoGroupMap[g.groupId]);
+        const toggleAllTheo = val => {
+          const next = {};
+          THEO_GROUPS.forEach(g => { next[g.groupId] = val; });
+          setFitTheoGroupMap(next);
+        };
+
+        const totParts = Math.max(selectedPt.parts, 1);
+
+        return h("div", { className: "max-w-[1380px] mx-auto space-y-2.5" },
+          // Header + View Switcher
+          h("div", { className: "flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-[var(--card-border,#d6d3cd)]" },
+            h("div", null,
+              h("h1", { className: "text-base font-bold tracking-tight flex items-center gap-2" },
+                "Four Color Theorem — 3D Pareto & Deductive Proof Landscape",
+                h("span", { className: "text-[11px] font-mono font-normal px-2 py-0.5 rounded-full bg-emerald-600/15 text-emerald-800 border border-emerald-600/30" },
+                  "React 18 + Chart.js 4 · WLS Anchor Fit"
+                )
+              ),
+              h("p", { className: "text-xs text-[var(--muted-foreground,#57534e)]" },
+                "Hollow Bronze/Plum = Literature · Hollow Slate ▲ = Baselines · Solid Blue→Emerald ★ = Verified Ours · Bold # & Dashed North Curves = Tentative / Deductive"
+              )
+            ),
+            h("div", { className: "flex flex-wrap items-center gap-1.5" },
+              h("a", {
+                href: "./race_radar.html",
+                className: "px-3 py-1.5 rounded-md text-xs font-mono font-semibold transition border bg-[#06150a] text-[#39ff7a] border-[#1f8a42] hover:bg-[#0c2613] shadow-sm"
+              }, "◉ Live 70s Race Radar"),
+              [
+                { id: "plane3d", label: "3D Surface & Plane Fit" },
+                { id: "frontier2d", label: "2D Frontier (Chart.js)" },
+                { id: "breakdown", label: "Rule Breakdown (Chart.js)" }
+              ].map(tab =>
+                h("button", {
+                  key: tab.id,
+                  onClick: () => setActiveTab(tab.id),
+                  className: `px-3 py-1.5 rounded-md text-xs font-medium transition border ${
+                    activeTab === tab.id
+                      ? "bg-[#0f766e] text-white border-[#0f766e] shadow-sm"
+                      : "bg-[var(--card,#fcfbf7)] text-[var(--foreground,#1c1917)] border-[var(--border,#d6d3cd)] hover:opacity-85"
+                  }`
+                }, tab.label)
+              )
+            )
+          ),
+
+          // Control Strip 1: Scale, Surface Model, Range-Outlier Weighting Slider, & Camera Presets
+          h("div", { className: "flex flex-wrap items-center justify-between gap-2.5 bg-[var(--card,#fcfbf7)] border border-[var(--card-border,#d6d3cd)] rounded-lg px-3 py-2 text-xs" },
+            h("div", { className: "flex flex-wrap items-center gap-3" },
+              h("label", { className: "flex items-center gap-1.5 text-[var(--muted-foreground,#57534e)]" },
+                "X Scale:",
+                h("select", {
+                  value: xMode, onChange: e => setXMode(e.target.value),
+                  className: "bg-[var(--background,#f8f6f0)] text-[var(--foreground,#1c1917)] border border-[var(--border,#d6d3cd)] rounded px-2 py-1 text-xs"
+                },
+                  h("option", { value: "linlog580_600" }, "High-Res [580–600] + Log [>600]"),
+                  h("option", { value: "power" }, "Power −(C−550)^(−0.5) [560–8202]"),
+                  h("option", { value: "shiftlog" }, "Shifted log₁₀(C−555) [560–8202]"),
+                  h("option", { value: "linear_zoom" }, "Linear Frontier Zoom [560–638]")
+                )
+              ),
+              activeTab === "plane3d" && h("label", { className: "flex items-center gap-1.5 text-[var(--muted-foreground,#57534e)]" },
+                "3D Fit Model:",
+                h("select", {
+                  value: surfMode, onChange: e => setSurfMode(e.target.value),
+                  className: "bg-[var(--background,#f8f6f0)] text-[var(--foreground,#1c1917)] border border-[var(--border,#d6d3cd)] rounded px-2 py-1 text-xs font-medium"
+                },
+                  h("option", { value: "quad_rbf" }, "Quadratic Saddle + RBF (Hybrid)"),
+                  h("option", { value: "rbf" }, "Smooth Plane + RBF Surface"),
+                  h("option", { value: "quad" }, "Quadratic Saddle (6 params)"),
+                  h("option", { value: "plane" }, "Best-Fit Flat Plane (3 params)")
+                )
+              ),
+              activeTab === "plane3d" && h("div", {
+                className: "flex items-center gap-2 px-2.5 py-1 rounded border border-[#b5179e]/35 bg-[#b5179e]/5",
+                title: "Overweights Inoue (2026) O(n log n), Steinberger (2010) Pure-D, and boundary Z extrema so the dense 588..633 cluster does not pull the fit away from range outliers"
+              },
+                h("span", { className: "font-semibold text-[#8a1277]" }, "Range-Outlier Weight:"),
+                h("input", {
+                  type: "range", min: 1, max: 25, step: 1, value: outlierBoost,
+                  onChange: e => setOutlierBoost(Number(e.target.value)),
+                  className: "w-24 accent-[#b5179e] cursor-pointer"
+                }),
+                h("span", { className: "font-mono font-bold text-[#8a1277] w-8 text-right" }, `${outlierBoost}×`),
+                h("label", { className: "inline-flex items-center gap-1 text-[11px] text-[var(--muted-foreground,#57534e)] cursor-pointer pl-1 border-l border-[#b5179e]/25" },
+                  h("input", {
+                    type: "checkbox", checked: balanceClusters,
+                    onChange: e => setBalanceClusters(e.target.checked),
+                    className: "accent-[#b5179e]"
+                  }),
+                  "De-crowd 588–633"
+                )
+              )
+            ),
+
+            // Camera Presets + Master Tier Toggles
+            h("div", { className: "flex flex-wrap items-center gap-1.5" },
+              activeTab === "plane3d" && [
+                { key: "north", label: "North Mountain" },
+                { key: "iso", label: "3D Iso" },
+                { key: "ridge", label: "588 Ridge" },
+                { key: "top", label: "Top C×R" }
+              ].map(cam =>
+                h("button", {
+                  key: cam.key,
+                  onClick: () => setCameraPreset({ key: cam.key, ts: Date.now() }),
+                  className: "px-2 py-0.5 rounded border border-[var(--border,#d6d3cd)] bg-[var(--background,#f8f6f0)] hover:bg-black/5 text-[11px]"
+                }, cam.label)
+              ),
+              h("label", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded border border-[#9d6b53]/40 bg-[#9d6b53]/10 cursor-pointer" },
+                h("input", { type: "checkbox", checked: fitLit, onChange: e => setFitLit(e.target.checked), className: "accent-[#7b2cbf]" }),
+                h("span", null, "Lit (5)")
+              ),
+              h("label", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded border border-slate-400/40 bg-slate-500/10 cursor-pointer" },
+                h("input", { type: "checkbox", checked: fitBase, onChange: e => setFitBase(e.target.checked), className: "accent-slate-600" }),
+                h("span", null, "Base (3)")
+              ),
+              h("label", { className: "inline-flex items-center gap-1 px-2 py-0.5 rounded border border-emerald-600/40 bg-emerald-600/10 cursor-pointer" },
+                h("input", { type: "checkbox", checked: fitOurs, onChange: e => setFitOurs(e.target.checked), className: "accent-emerald-700" }),
+                h("span", null, "Ours [✓] (26)")
+              )
+            )
+          ),
+
+          // Granular '#' Theorized & Tentative North Pareto Lines Toggle Bar
+          h("div", { className: "bg-[var(--card,#fcfbf7)] border border-[var(--card-border,#d6d3cd)] rounded-lg px-3 py-2 space-y-1.5 text-xs" },
+            h("div", { className: "flex flex-wrap items-center justify-between gap-2" },
+              h("div", { className: "flex flex-wrap items-center gap-2" },
+                h("span", { className: "font-semibold flex items-center gap-1.5" },
+                  h("span", { className: "font-mono text-sm font-bold text-red-700" }, "#"),
+                  "Tentative North Pareto Lines & Deductive Positions — Toggle In/Out of 3D Fit:"
+                ),
+                h("button", {
+                  onClick: () => toggleAllTheo(!allTheoOn),
+                  className: `px-2 py-0.5 rounded border text-[11px] font-semibold transition ${
+                    anyTheoOn
+                      ? "border-red-600/50 bg-red-600/15 text-red-800"
+                      : "border-[var(--border,#d6d3cd)] bg-[var(--background,#f8f6f0)] text-[var(--muted-foreground,#57534e)]"
+                  }`
+                }, allTheoOn ? "All '#' IN FIT" : anyTheoOn ? "Partial '#' IN FIT" : "All '#' EXCLUDED")
+              ),
+              h("label", { className: "inline-flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground,#57534e)] cursor-pointer" },
+                h("input", {
+                  type: "checkbox", checked: showGhostTheorized,
+                  onChange: e => setShowGhostTheorized(e.target.checked),
+                  className: "accent-orange-600"
+                }),
+                "Show excluded '#' points as hollow ghosts + out-of-sample stems"
+              )
+            ),
+            h("div", { className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 pt-0.5" },
+              THEO_GROUPS.map(grp => {
+                const active = !!fitTheoGroupMap[grp.groupId];
+                const repPt = ALL_POINTS.find(p => p.id === grp.repId);
+                return h("div", {
+                  key: grp.groupId,
+                  className: `flex items-center justify-between gap-2 px-2.5 py-1 rounded border transition ${
+                    active
+                      ? "border-red-600/40 bg-red-500/10"
+                      : "border-[var(--border,#d6d3cd)] bg-[var(--background,#f8f6f0)] opacity-75"
+                  }`
+                },
+                  h("label", { className: "flex items-center gap-2 cursor-pointer truncate flex-1" },
+                    h("input", {
+                      type: "checkbox",
+                      checked: active,
+                      onChange: e => setFitTheoGroupMap(prev => ({ ...prev, [grp.groupId]: e.target.checked })),
+                      className: "accent-red-700"
+                    }),
+                    h("span", { className: "font-mono font-bold", style: { color: grp.color } }, "#"),
+                    h("span", { className: "truncate font-medium" }, grp.label)
+                  ),
+                  repPt && h("button", {
+                    onClick: () => setSelectedPt(repPt),
+                    className: "text-[10.5px] font-mono px-1.5 py-0.5 rounded bg-black/5 hover:bg-black/10 shrink-0"
+                  }, grp.badgeZ)
+                );
+              })
+            )
+          ),
+
+          // Live Weighted Least-Squares Fit Equation & Anchor Error Banner
+          activeTab === "plane3d" && h("div", { className: "flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-[#0f766e]/10 border border-[#0f766e]/30 text-xs" },
+            h("span", { className: "font-mono text-[11.5px] truncate" }, metrics.eqText),
+            h("div", { className: "flex flex-wrap items-center gap-3 font-mono text-[11.5px]" },
+              h("span", null, `Fit N=${metrics.fitCount}`),
+              h("span", { className: "font-semibold text-[#0f766e]" }, `WLS RMSE: ${metrics.fitRmse.toFixed(2)}`),
+              metrics.anchorRmse !== null && h("span", { className: "font-semibold text-[#8a1277]" },
+                `Inoue/Steinberger Anchor Err: ${metrics.anchorRmse.toFixed(2)} log₁₀ ops`
+              ),
+              h("span", null, `R²: ${metrics.r2.toFixed(3)}`),
+              metrics.outRmse !== null && h("span", { className: "text-orange-700 font-semibold" },
+                `Held-Out '#' RMSE (${metrics.heldOutCount}): ${metrics.outRmse.toFixed(2)}`
+              )
+            )
+          ),
+
+          // Main Visualization + Right Inspector Panel
+          h("div", { className: "grid grid-cols-1 lg:grid-cols-12 gap-3 items-start" },
+            h("div", { className: "lg:col-span-8" },
+              activeTab === "plane3d"
+                ? h(Surface3DView, {
+                    visiblePoints: ALL_POINTS,
+                    fitIdSet,
+                    showGhostTheorized,
+                    xMode,
+                    surfMode,
+                    outlierBoost,
+                    balanceClusters,
+                    selectedPt,
+                    onSelectPt: setSelectedPt,
+                    cameraPreset,
+                    onMetricsUpdate: setMetrics
+                  })
+                : activeTab === "frontier2d"
+                  ? h(FrontierChartJS, {
+                      visiblePoints: ALL_POINTS,
+                      fitIdSet,
+                      xMode,
+                      selectedPt,
+                      onSelectPt: setSelectedPt
+                    })
+                  : h(BreakdownChartJS, { onSelectPt: setSelectedPt })
+            ),
+
+            // Right-Hand Point Inspector Card
+            h("div", { className: "lg:col-span-4 bg-[var(--card,#fcfbf7)] border border-[var(--card-border,#d6d3cd)] rounded-lg p-3.5 text-xs space-y-3 min-h-[440px] flex flex-col justify-between" },
+              h("div", { className: "space-y-2.5" },
+                h("div", { className: "flex items-start justify-between gap-2 border-b border-[var(--card-border,#d6d3cd)] pb-2" },
+                  h("div", null,
+                    h("div", { className: "text-sm font-bold leading-snug", style: { color: selectedPt.color } }, selectedPt.name),
+                    h("div", { className: "text-[11px] text-[var(--muted-foreground,#57534e)]" }, selectedPt.status)
+                  ),
+                  h("span", { className: "px-2 py-0.5 rounded font-mono text-[11px] bg-black/5 border border-[var(--border,#d6d3cd)] shrink-0" },
+                    selectedPt.regime
+                  )
+                ),
+
+                h("div", { className: "grid grid-cols-2 gap-x-2 gap-y-1.5 pt-0.5" },
+                  h("div", { className: "text-[var(--muted-foreground,#57534e)]" }, "Active Configs (C):"),
+                  h("div", { className: "font-mono font-semibold text-right" }, `${selectedPt.cfgs} (ring ≤ ${selectedPt.ring})`),
+                  h("div", { className: "text-[var(--muted-foreground,#57534e)]" }, "Rule Parts (R):"),
+                  h("div", { className: "font-mono font-semibold text-right" }, `${selectedPt.parts} (${selectedPt.orbits} orbits)`),
+                  h("div", { className: "text-[var(--muted-foreground,#57534e)]" }, "3D Z / Speed:"),
+                  h("div", { className: "font-mono text-right" }, `${selectedPt.timeLabel}`),
+                  h("div", { className: "text-[var(--muted-foreground,#57534e)]" }, "WLS Fit Weight / Residual:"),
+                  h("div", { className: "font-mono text-right font-semibold" },
+                    fitIdSet.has(selectedPt.id)
+                      ? `w=${metrics.selWeight.toFixed(2)}× · ΔZ=${metrics.selResidual >= 0 ? "+" : ""}${metrics.selResidual.toFixed(2)}`
+                      : `Excluded · ΔZ=${metrics.selResidual >= 0 ? "+" : ""}${metrics.selResidual.toFixed(2)}`
+                  )
+                ),
+
+                // Stacked Rule-Part Proportion Bar
+                h("div", { className: "pt-1.5 space-y-1.5" },
+                  h("div", { className: "flex justify-between text-[11px] text-[var(--muted-foreground,#57534e)]" },
+                    h("span", null, "Stage-1 / Stage-2 Rule Composition"),
+                    h("span", { className: "font-mono text-[var(--foreground,#1c1917)]" },
+                      selectedPt.other > 0
+                        ? `${selectedPt.stg1} s1 · ${selectedPt.stg2} s2 · ${selectedPt.other} pD`
+                        : `${selectedPt.stg1} s1 · ${selectedPt.stg2} s2 · ${selectedPt.sp} SP · ${selectedPt.st} ST`
+                    )
+                  ),
+                  h("div", { className: "w-full h-3.5 rounded overflow-hidden flex bg-black/5 border border-[var(--border,#d6d3cd)]" },
+                    h("div", { style: { width: `${(100 * selectedPt.stg1) / totParts}%`, background: "#1d3557" }, title: "Stage-1" }),
+                    h("div", { style: { width: `${(100 * selectedPt.stg2) / totParts}%`, background: "#457b9d" }, title: "Stage-2 RSST" }),
+                    h("div", { style: { width: `${(100 * selectedPt.sp) / totParts}%`, background: "#74add1" }, title: "SP_ Overflow" }),
+                    h("div", { style: { width: `${(100 * selectedPt.st) / totParts}%`, background: "#f4a261" }, title: "ST_ Tunnel" }),
+                    h("div", { style: { width: `${(100 * selectedPt.other) / totParts}%`, background: "#9e9ac8" }, title: "Pure-D / N2" })
+                  ),
+                  h("div", { className: "flex flex-wrap gap-x-2.5 gap-y-1 text-[10.5px] text-[var(--muted-foreground,#57534e)]" },
+                    [
+                      ["#1d3557", "Stg1"], ["#457b9d", "Stg2 drule"], ["#74add1", "SP_"],
+                      ["#f4a261", "ST_"], ["#9e9ac8", "Pure-D/N2"]
+                    ].map(([col, lbl]) =>
+                      h("span", { key: lbl, className: "inline-flex items-center gap-1" },
+                        h("span", { className: "w-2.5 h-2.5 rounded-sm inline-block", style: { background: col } }),
+                        lbl
+                      )
+                    )
+                  )
+                ),
+
+                // Quick-Jump Landmark Pills
+                h("div", { className: "pt-2 border-t border-[var(--card-border,#d6d3cd)] space-y-1.5" },
+                  h("div", { className: "text-[11px] font-semibold text-[var(--muted-foreground,#57534e)]" }, "Quick-Inspect Key Landmarks & Range Outliers:"),
+                  h("div", { className: "flex flex-wrap gap-1" },
+                    [
+                      ["lit_inoue_2026", "Lit: Inoue 2026 (8202,84)"],
+                      ["lit_steinberger_2010", "Lit: Steinberger (2822,84)"],
+                      ["ours_sub588_587", "✓ Drop 619 (587,604)"],
+                      ["ours_kite_415", "✓ Kite (588,415)"],
+                      ["enan_k0", "✓ Enan (588,366)"],
+                      ["theo_chiral_238", "# Chiral Line (588,238)"],
+                      ["theo_maxflow_3", "# MaxFlow (588,3)"],
+                      ["theo_tangle_580", "# Tangle (580,20)"]
+                    ].map(([id, lbl]) => {
+                      const pt = ALL_POINTS.find(p => p.id === id);
+                      if (!pt) return null;
+                      return h("button", {
+                        key: id,
+                        onClick: () => setSelectedPt(pt),
+                        className: `px-2 py-0.5 rounded text-[10.5px] border transition ${
+                          selectedPt.id === id
+                            ? "bg-[#0f766e] text-white border-[#0f766e]"
+                            : "bg-[var(--background,#f8f6f0)] border-[var(--border,#d6d3cd)] hover:bg-black/5"
+                        }`
+                      }, lbl);
+                    })
+                  )
+                )
+              ),
+
+              h("div", { className: "text-[11.5px] text-[var(--muted-foreground,#57534e)] border-t border-[var(--card-border,#d6d3cd)] pt-2 leading-relaxed" },
+                selectedPt.note
+              )
+            )
+          )
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(h(App));
+    })();
+  </script>
+</body>
+</html>

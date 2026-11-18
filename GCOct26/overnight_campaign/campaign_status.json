@@ -1,0 +1,100 @@
+{
+  "started_at": "2026-11-15T02:32:30.483755",
+  "current_stage": "stage4_c573",
+  "results": {
+    "stage1_c584_drop3_from_mc259": {
+      "C": 584,
+      "rc": 2,
+      "elapsed_s": 27305.54,
+      "out_rules": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage1_c584_drop3_from_mc259.txt",
+      "log": "/Users/fulkanjou/GCOct26/overnight_campaign/stage1_c584_drop3_from_mc259.log",
+      "verified_json": null
+    },
+    "stage2_c584_sk2457_from_mc259": {
+      "C": 584,
+      "rc": 1,
+      "elapsed_s": 551.61,
+      "out_rules": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage2_c584_sk2457_from_mc259.txt",
+      "log": "/Users/fulkanjou/GCOct26/overnight_campaign/stage2_c584_sk2457_from_mc259.log",
+      "verified_json": null
+    }
+  },
+  "campaign_started_at": "2026-11-15T14:22:35.296679",
+  "patched_relaunch_at": "2026-11-15T14:22:35.296686",
+  "best_verified_by_C": {},
+  "stages": [
+    {
+      "stage": "stage2a_c584_sk2457_resume_r603",
+      "rc": -15,
+      "elapsed_s": 137.71,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage2a_c584_sk2457_resume_r603.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/sub586/active_584_sk2457.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage2a_c584_sk2457_resume_r603.log",
+      "completed_at": "2026-11-15T14:24:53.009457",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage2b_c584_sk2457_from_mc259",
+      "rc": 2,
+      "elapsed_s": 776.84,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage2b_c584_sk2457_from_mc259.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/sub586/active_584_sk2457.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage2b_c584_sk2457_from_mc259.log",
+      "completed_at": "2026-11-15T14:37:49.852549",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage1b_c584_drop3_from_mc259",
+      "rc": 1,
+      "elapsed_s": 0.27,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage1b_c584_drop3_from_mc259.txt",
+      "active_path": "/Users/fulkanjou/GCOct26/overnight_campaign/active_584_drop593_627_604.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage1b_c584_drop3_from_mc259.log",
+      "completed_at": "2026-11-15T14:37:50.121153",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage4_c573",
+      "rc": 1,
+      "elapsed_s": 0.25,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage4_c573.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/pure529/active_573.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage4_c573.log",
+      "completed_at": "2026-11-15T14:37:50.374026",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage5_c568",
+      "rc": 1,
+      "elapsed_s": 0.27,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage5_c568.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/pure529/active_568.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage5_c568.log",
+      "completed_at": "2026-11-15T14:37:50.643829",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage2c_c584_sk2457_from_mc259",
+      "rc": 2,
+      "elapsed_s": 35.37,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage2c_c584_sk2457_from_mc259.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/sub586/active_584_sk2457.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage2c_c584_sk2457_from_mc259.log",
+      "completed_at": "2026-11-15T19:07:05.877338",
+      "verified_pass": false
+    },
+    {
+      "stage": "stage1b_c584_drop3_from_mc259",
+      "rc": 1,
+      "elapsed_s": 5448.35,
+      "rules_out": "/Users/fulkanjou/GCOct26/overnight_campaign/rules_stage1b_c584_drop3_from_mc259.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_valley/sub586/active_584_drop593_627_604.txt",
+      "log_path": "/Users/fulkanjou/GCOct26/overnight_campaign/stage1b_c584_drop3_from_mc259.log",
+      "completed_at": "2026-11-15T20:37:54.225793",
+      "verified_pass": false
+    }
+  ],
+  "updated_at": "2026-11-15T20:37:54.227206",
+  "completed_at": "2026-11-15T14:37:50.644349",
+  "patched_v3_relaunch_at": "2026-11-15T19:06:30.509576"
+}

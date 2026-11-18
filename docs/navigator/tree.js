@@ -7,10 +7,11 @@ const Tree = (() => {
   let onChangeCallback = null;
   const WORKING = new Set([
     't8-rsst-seed',
-    't8-seed-configs',
-    't8-b5',
     't8-seed-compress',
-    't8-own-lp'
+    't8-surface-sub587',
+    't8-sub586-frontiers',
+    't8-own-lp',
+    'dissemination'
   ]);
 
   function setCallbacks(onSelect, onChange) {

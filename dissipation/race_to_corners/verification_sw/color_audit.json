@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "label": "audit_c587_r5004_n5k",
+      "n": 5000,
+      "seed": 77777,
+      "tri_mode": 0,
+      "cfgs_C": 587,
+      "c_reducible_in_bank": 359,
+      "ring_merge_in_bank": 50,
+      "parts_R": 5004,
+      "mode": "INCREMENTAL_DYNAMIC",
+      "discharge_engine": "D2D_AUTOMATON_BYTECODE",
+      "valid_4coloring": true,
+      "monochromatic_edges": 0,
+      "discharge_ops": 1515752,
+      "rotocc_ops": 529415,
+      "reduce_graph_ops": 178037,
+      "kempe_ops": 210968,
+      "c_contraction_checks": 10841,
+      "total_ops": 2445013,
+      "log10_ops": 6.38828,
+      "deg3_steps": 710,
+      "deg4_steps": 3724,
+      "deg5_config_steps": 562,
+      "c_reducible_hits": 118,
+      "d_reducible_hits": 444,
+      "kempe_chains_flipped": 2585,
+      "kempe_vertices_flipped": 12993,
+      "hw_instructions": 228417048,
+      "hw_cycles": 96937088,
+      "elapsed_ms": 188.342
+    }
+  ]
+}

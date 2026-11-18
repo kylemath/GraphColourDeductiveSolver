@@ -1,0 +1,100 @@
+{
+  "pyramid_hierarchy": {
+    "tier_0_seed_k3": 1,
+    "tier_1_wheel_cores": 9,
+    "tier_2_closed_skeletons": 25,
+    "tier_3_prime_atoms": 91,
+    "tier_3_breakdown": {
+      "L": 6,
+      "M": 37,
+      "R": 29,
+      "P": 19
+    },
+    "tier_4_unavoidable_configs": 586,
+    "tier_4_breakdown": {
+      "Pure_D": 227,
+      "C": 309,
+      "C_merge": 50
+    }
+  },
+  "zero_table_verification": {
+    "pre_stored_lookup_tables": 0,
+    "cores_edge_exact_replay": "9/9",
+    "skeletons_edge_exact_replay": "25/25 (+3 alt bowtie isomers)",
+    "atoms_edge_exact_replay": "91/91",
+    "canonical_tangle_tables_synthesized_bit_exact": "72/72",
+    "canonical_tangle_entries_synthesized_bit_exact": "15557/15557",
+    "prime_configs_synthesized_bit_exact": "19/19",
+    "all_586_configs_tl_closure_vs_dfast": "586/586 (0 mismatches)",
+    "pure_python_vs_ctypes_tl_r_le_11": "125/125 (0 mismatches)",
+    "all_359_c_quotients_k3prog_16bit_verified": "359/359 (309 C + 50 C_merge, leftover == 0 on all 359)",
+    "max_atom_frontier_width": 15,
+    "max_atom_frontier_states_mod_S4": 54940
+  },
+  "compression_cascade": {
+    "monolithic_586_ring_classes_sum": 38909206,
+    "monolithic_586_canonical_ext_entries": 4186449,
+    "monolithic_567_composites_canonical_ext_entries": 4120397,
+    "prime_72_tangle_canonical_entries": 15557,
+    "zero_table_lookup_entries_stored": 0,
+    "hierarchical_delta_ops_breakdown": {
+      "tier_0_seed_ops": 1,
+      "tier_1_core_delta_ops": 61,
+      "tier_2_skeleton_ear_delta_ops": 90,
+      "tier_3_atom_ring_fan_delta_ops": 1156,
+      "total_pyramid_k3_ops_for_91_atoms": 1308,
+      "total_bounded_frontier_ops_with_forget_hub": 2194,
+      "tier_4_gluing_word_tokens_586": 2749
+    },
+    "monolithic_flat_586_k3_steps": 15857,
+    "pyramid_91_atom_k3_ops_compression_vs_flat_15857": 12.12,
+    "pure_compact_k3_certificate_bytes": 96361,
+    "pure_compact_k3_certificate_zlib_bytes": 8696,
+    "full_annotated_k3_pyramid_bytecode_json_bytes": 796450
+  },
+  "performance": {
+    "max_workers_used": 4,
+    "tier_0_to_3_compile_and_synthesize_sec": 2.188,
+    "verify_72_tables_bit_exact_sec": 7.587,
+    "certify_586_uncontracted_tl_sec": 369.709,
+    "certify_359_c_quotients_k3prog_sec": 31.977,
+    "dfast_ground_truth_586_sec": 164.878,
+    "total_wall_sec": 578.504,
+    "peak_rss_mb": 1964.44
+  },
+  "lean4_formalization_audit": {
+    "file": "SingleRuleK3.lean",
+    "toolchain": "leanprover/lean4:v4.35.0-rc3",
+    "exit_code": 0,
+    "warnings": 0,
+    "sorry_count": 0,
+    "custom_axiom_count": 0,
+    "native_decide_compiler_trust_axioms": 0,
+    "compile_wall_sec": 300.63,
+    "standard_lean_axioms_only": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "kernel_verified_theorems": [
+      "SingleRuleK3.oneSwap_forcedColor_unique",
+      "SingleRuleK3.fourthColor_avoids",
+      "SingleRuleK3.exists_color_avoiding_three",
+      "SingleRuleK3.validProgColoring_iff_allTriangles",
+      "SingleRuleK3.validProgColoring_mapVerts_iff",
+      "SingleRuleK3.spokeGadget_iff",
+      "SingleRuleK3.forgetVertex_sound_complete",
+      "SingleRuleK3.evalK3Prog_iff_validColoring",
+      "SingleRuleK3.evalK3Prog_quotient_iff",
+      "SingleRuleK3.evalK3ProgCanon_iff_validColoring",
+      "SingleRuleK3.matchTableSmall_eq",
+      "SingleRuleK3.cert_C01_seedK3",
+      "SingleRuleK3.cert_C02_wheel5",
+      "SingleRuleK3.cert_Birkhoff_ext_exact",
+      "SingleRuleK3.cert_Birkhoff_dReducible",
+      "SingleRuleK3.cert_P00_dReducible",
+      "SingleRuleK3.cert_L00_M00_R00_counts",
+      "SingleRuleK3.cert_L00_R00_glued_dReducible"
+    ]
+  }
+}

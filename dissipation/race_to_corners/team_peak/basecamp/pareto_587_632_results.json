@@ -1,0 +1,844 @@
+{
+  "profile_633_under_drule64": {
+    "zero_forced_configs": null,
+    "lowest_10_forced": []
+  },
+  "pareto_587_to_632_drop619": [
+    {
+      "label": "pareto_drop619_k0",
+      "k_budget": 0,
+      "k_used": 0,
+      "active_cfgs": 587,
+      "added_cfgs": [],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k0_active.txt",
+      "s2_benders_parts": 256,
+      "s2_fable_u_parts": 254,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k0_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 254,
+        "mirror_classes": 133,
+        "self_mirror_parts": 5,
+        "mirror_mismatches": 7,
+        "non_wildcard_literals": 2834,
+        "sp_literals": 1642,
+        "hat_literals": 715,
+        "fan_literals": 477,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 168,
+          "8": 43
+        },
+        "by_weight": {
+          "-6": 18,
+          "3": 4,
+          "6": 231,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 52.2,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 36.01,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 259,
+      "mc_fable_parts": 259,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k0_mc_fable.txt",
+      "mc_stats": {
+        "parts": 259,
+        "mirror_classes": 133,
+        "self_mirror_parts": 7,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 2891,
+        "sp_literals": 1677,
+        "hat_literals": 730,
+        "fan_literals": 484,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 171,
+          "8": 45
+        },
+        "by_weight": {
+          "-6": 18,
+          "3": 10,
+          "6": 230,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 61.17,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k5",
+      "k_budget": 5,
+      "k_used": 5,
+      "active_cfgs": 592,
+      "added_cfgs": [
+        77,
+        161,
+        214,
+        265,
+        266
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k5_active.txt",
+      "s2_benders_parts": 203,
+      "s2_fable_u_parts": 201,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k5_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 201,
+        "mirror_classes": 106,
+        "self_mirror_parts": 5,
+        "mirror_mismatches": 6,
+        "non_wildcard_literals": 2064,
+        "sp_literals": 1271,
+        "hat_literals": 523,
+        "fan_literals": 270,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 115,
+          "8": 43
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 182,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 40.11,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 55.47,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 205,
+      "mc_fable_parts": 205,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k5_mc_fable.txt",
+      "mc_stats": {
+        "parts": 205,
+        "mirror_classes": 106,
+        "self_mirror_parts": 7,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 2105,
+        "sp_literals": 1299,
+        "hat_literals": 534,
+        "fan_literals": 272,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 117,
+          "8": 45
+        },
+        "by_weight": {
+          "-6": 18,
+          "3": 4,
+          "6": 182,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 47.71,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k10",
+      "k_budget": 10,
+      "k_used": 10,
+      "active_cfgs": 597,
+      "added_cfgs": [
+        19,
+        77,
+        93,
+        161,
+        214,
+        265,
+        266,
+        317,
+        471,
+        513
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k10_active.txt",
+      "s2_benders_parts": 172,
+      "s2_fable_u_parts": 170,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k10_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 170,
+        "mirror_classes": 90,
+        "self_mirror_parts": 4,
+        "mirror_mismatches": 6,
+        "non_wildcard_literals": 1661,
+        "sp_literals": 1048,
+        "hat_literals": 421,
+        "fan_literals": 192,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 90,
+          "8": 37
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 151,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 39.87,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 26.79,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 174,
+      "mc_fable_parts": 174,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k10_mc_fable.txt",
+      "mc_stats": {
+        "parts": 174,
+        "mirror_classes": 90,
+        "self_mirror_parts": 6,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 1702,
+        "sp_literals": 1076,
+        "hat_literals": 432,
+        "fan_literals": 194,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 92,
+          "8": 39
+        },
+        "by_weight": {
+          "-6": 18,
+          "3": 4,
+          "6": 151,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 38.96,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k15",
+      "k_budget": 15,
+      "k_used": 15,
+      "active_cfgs": 602,
+      "added_cfgs": [
+        19,
+        77,
+        93,
+        161,
+        182,
+        214,
+        265,
+        266,
+        302,
+        317,
+        471,
+        513,
+        516,
+        534,
+        547
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k15_active.txt",
+      "s2_benders_parts": 149,
+      "s2_fable_u_parts": 147,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k15_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 147,
+        "mirror_classes": 77,
+        "self_mirror_parts": 2,
+        "mirror_mismatches": 5,
+        "non_wildcard_literals": 1351,
+        "sp_literals": 879,
+        "hat_literals": 337,
+        "fan_literals": 135,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 75,
+          "8": 29
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 128,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 38.04,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 31.45,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 150,
+      "mc_fable_parts": 150,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k15_mc_fable.txt",
+      "mc_stats": {
+        "parts": 150,
+        "mirror_classes": 77,
+        "self_mirror_parts": 4,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 1380,
+        "sp_literals": 900,
+        "hat_literals": 344,
+        "fan_literals": 136,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 76,
+          "8": 31
+        },
+        "by_weight": {
+          "-6": 18,
+          "3": 2,
+          "6": 129,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 40.92,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k20",
+      "k_budget": 20,
+      "k_used": 20,
+      "active_cfgs": 607,
+      "added_cfgs": [
+        19,
+        77,
+        93,
+        161,
+        182,
+        214,
+        225,
+        265,
+        266,
+        302,
+        305,
+        317,
+        378,
+        471,
+        505,
+        513,
+        516,
+        534,
+        545,
+        547
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k20_active.txt",
+      "s2_benders_parts": 132,
+      "s2_fable_u_parts": 130,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k20_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 130,
+        "mirror_classes": 68,
+        "self_mirror_parts": 2,
+        "mirror_mismatches": 4,
+        "non_wildcard_literals": 1112,
+        "sp_literals": 753,
+        "hat_literals": 271,
+        "fan_literals": 88,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 65,
+          "8": 22
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 111,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 42.09,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 37.4,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 132,
+      "mc_fable_parts": 132,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k20_mc_fable.txt",
+      "mc_stats": {
+        "parts": 132,
+        "mirror_classes": 68,
+        "self_mirror_parts": 4,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 1128,
+        "sp_literals": 766,
+        "hat_literals": 274,
+        "fan_literals": 88,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 66,
+          "8": 23
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 113,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 43.14,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k30",
+      "k_budget": 30,
+      "k_used": 30,
+      "active_cfgs": 617,
+      "added_cfgs": [
+        19,
+        77,
+        93,
+        161,
+        182,
+        197,
+        210,
+        214,
+        225,
+        226,
+        238,
+        265,
+        266,
+        298,
+        302,
+        305,
+        316,
+        317,
+        366,
+        378,
+        440,
+        471,
+        487,
+        505,
+        513,
+        515,
+        516,
+        534,
+        545,
+        547
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k30_active.txt",
+      "s2_benders_parts": 112,
+      "s2_fable_u_parts": 110,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k30_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 110,
+        "mirror_classes": 58,
+        "self_mirror_parts": 2,
+        "mirror_mismatches": 4,
+        "non_wildcard_literals": 838,
+        "sp_literals": 605,
+        "hat_literals": 197,
+        "fan_literals": 36,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 53,
+          "8": 14
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 91,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 27.86,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 23.89,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 112,
+      "mc_fable_parts": 112,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k30_mc_fable.txt",
+      "mc_stats": {
+        "parts": 112,
+        "mirror_classes": 58,
+        "self_mirror_parts": 4,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 854,
+        "sp_literals": 618,
+        "hat_literals": 200,
+        "fan_literals": 36,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 54,
+          "8": 15
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 93,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 35.24,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    },
+    {
+      "label": "pareto_drop619_k45",
+      "k_budget": 45,
+      "k_used": 40,
+      "active_cfgs": 627,
+      "added_cfgs": [
+        19,
+        77,
+        93,
+        107,
+        114,
+        161,
+        166,
+        182,
+        197,
+        210,
+        214,
+        225,
+        226,
+        238,
+        265,
+        266,
+        278,
+        298,
+        302,
+        305,
+        316,
+        317,
+        350,
+        366,
+        374,
+        378,
+        436,
+        440,
+        471,
+        485,
+        487,
+        505,
+        513,
+        515,
+        516,
+        530,
+        534,
+        545,
+        547,
+        552
+      ],
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k45_active.txt",
+      "s2_benders_parts": 96,
+      "s2_fable_u_parts": 94,
+      "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k45_s2_fable_u.txt",
+      "s2_stats": {
+        "parts": 94,
+        "mirror_classes": 50,
+        "self_mirror_parts": 2,
+        "mirror_mismatches": 4,
+        "non_wildcard_literals": 648,
+        "sp_literals": 489,
+        "hat_literals": 149,
+        "fan_literals": 10,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 41,
+          "8": 10
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 75,
+          "12": 1
+        }
+      },
+      "s2_sep": {
+        "rc": 0,
+        "elapsed_s": 25.4,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "s2_mirror_sep": {
+        "rc": 0,
+        "elapsed_s": 20.75,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      },
+      "mc_benders_parts": 96,
+      "mc_fable_parts": 96,
+      "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_drop619_k45_mc_fable.txt",
+      "mc_stats": {
+        "parts": 96,
+        "mirror_classes": 50,
+        "self_mirror_parts": 4,
+        "mirror_mismatches": 0,
+        "non_wildcard_literals": 664,
+        "sp_literals": 502,
+        "hat_literals": 152,
+        "fan_literals": 10,
+        "by_hub": {
+          "5": 17,
+          "6": 26,
+          "7": 42,
+          "8": 11
+        },
+        "by_weight": {
+          "-6": 18,
+          "6": 77,
+          "12": 1
+        }
+      },
+      "mc_sep": {
+        "rc": 0,
+        "elapsed_s": 22.74,
+        "max_cp": 36,
+        "lambda_star": "36/1",
+        "tail_d0": 15,
+        "violated": 0,
+        "thin": 0
+      }
+    }
+  ],
+  "optimal_632_over_rsst46": {
+    "label": "pareto_opt632_k45",
+    "k_budget": 45,
+    "k_used": 40,
+    "active_cfgs": 627,
+    "added_cfgs": [
+      19,
+      77,
+      93,
+      107,
+      114,
+      161,
+      166,
+      182,
+      197,
+      210,
+      214,
+      225,
+      226,
+      238,
+      265,
+      266,
+      278,
+      298,
+      302,
+      305,
+      316,
+      317,
+      350,
+      366,
+      374,
+      378,
+      436,
+      440,
+      471,
+      485,
+      487,
+      505,
+      513,
+      515,
+      516,
+      530,
+      534,
+      545,
+      547,
+      552
+    ],
+    "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_opt632_k45_active.txt",
+    "s2_benders_parts": 96,
+    "s2_fable_u_parts": 94,
+    "s2_fable_u_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_opt632_k45_s2_fable_u.txt",
+    "s2_stats": {
+      "parts": 94,
+      "mirror_classes": 50,
+      "self_mirror_parts": 2,
+      "mirror_mismatches": 4,
+      "non_wildcard_literals": 648,
+      "sp_literals": 489,
+      "hat_literals": 149,
+      "fan_literals": 10,
+      "by_hub": {
+        "5": 17,
+        "6": 26,
+        "7": 41,
+        "8": 10
+      },
+      "by_weight": {
+        "-6": 18,
+        "6": 75,
+        "12": 1
+      }
+    },
+    "s2_sep": {
+      "rc": 0,
+      "elapsed_s": 29.26,
+      "max_cp": 36,
+      "lambda_star": "36/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    "s2_mirror_sep": {
+      "rc": 0,
+      "elapsed_s": 21.08,
+      "max_cp": 36,
+      "lambda_star": "36/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    "mc_benders_parts": 96,
+    "mc_fable_parts": 96,
+    "mc_fable_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/basecamp/pareto_points/pareto_opt632_k45_mc_fable.txt",
+    "mc_stats": {
+      "parts": 96,
+      "mirror_classes": 50,
+      "self_mirror_parts": 4,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 664,
+      "sp_literals": 502,
+      "hat_literals": 152,
+      "fan_literals": 10,
+      "by_hub": {
+        "5": 17,
+        "6": 26,
+        "7": 42,
+        "8": 11
+      },
+      "by_weight": {
+        "-6": 18,
+        "6": 77,
+        "12": 1
+      }
+    },
+    "mc_sep": {
+      "rc": 0,
+      "elapsed_s": 32.23,
+      "max_cp": 36,
+      "lambda_star": "36/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    }
+  }
+}

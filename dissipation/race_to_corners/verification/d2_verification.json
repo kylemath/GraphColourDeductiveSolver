@@ -1,0 +1,114 @@
+{
+  "rules_check": {
+    "scale_M": 420,
+    "parts": 604,
+    "mirror_closed": true,
+    "spheres": {
+      "ico": "PASS (+5040)",
+      "mixed": "PASS (+5040)",
+      "deg9": "PASS (+5040)"
+    }
+  },
+  "kc_active_1400": [
+    767,
+    767
+  ],
+  "sep_all_degs": [
+    {
+      "label": "1400",
+      "rc": 0,
+      "elapsed_s": 1148.69,
+      "parts": 604,
+      "active_cfgs": 1400,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "1200",
+      "rc": 0,
+      "elapsed_s": 569.72,
+      "parts": 604,
+      "active_cfgs": 1200,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "1000",
+      "rc": 0,
+      "elapsed_s": 692.07,
+      "parts": 604,
+      "active_cfgs": 1000,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "900",
+      "rc": 0,
+      "elapsed_s": 625.52,
+      "parts": 604,
+      "active_cfgs": 900,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "750",
+      "rc": 0,
+      "elapsed_s": 520.97,
+      "parts": 604,
+      "active_cfgs": 750,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "700",
+      "rc": 0,
+      "elapsed_s": 485.99,
+      "parts": 604,
+      "active_cfgs": 700,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "633",
+      "rc": 0,
+      "elapsed_s": 314.74,
+      "parts": 604,
+      "active_cfgs": 633,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 0,
+      "thin": 0
+    },
+    {
+      "label": "588_neg",
+      "rc": 1,
+      "elapsed_s": 290.19,
+      "parts": 604,
+      "active_cfgs": 588,
+      "max_cp": 252,
+      "lambda_star": "252/1",
+      "tail_d0": 15,
+      "violated": 7488,
+      "thin": 0
+    }
+  ]
+}

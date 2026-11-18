@@ -1,0 +1,102 @@
+{
+  "pos_587_604": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/data/synth_rules_588.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_587_drop619.txt --mode sep --degs 5,6,7,8,9,10,11,12,13,14,15,16,17 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/sep_587_verified.jsonl",
+    "rc": 0,
+    "elapsed_s": 72.23,
+    "summary": {
+      "violated": 0,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 0,
+    "stdout_tail": "  d=11 | words=   990 | violated=     0 | thin=      0 | 4.65s\n  d=12 | words=   267 | violated=     0 | thin=      0 | 1.18s\n  d=13 | words=    30 | violated=     0 | thin=      0 | 0.32s\n  d=14 | words=     2 | violated=     0 | thin=      0 | 0.49s\n  d=15 | words=     0 | violated=     0 | thin=      0 | 0.00s\n  d=16 | words=     0 | violated=     0 | thin=      0 | 0.00s\n  d=17 | words=     0 | violated=     0 | thin=      0 | 0.00s\n[DONE] mode=sep violated=0 thin=0 total_secs=72.22s",
+    "stderr": ""
+  },
+  "nc1_drop315_d7": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/data/synth_rules_588.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_586_drop315.txt --mode sep --degs 7 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/nc1_drop315_d7.jsonl",
+    "rc": 1,
+    "elapsed_s": 2.68,
+    "summary": {
+      "violated": 10,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 10,
+    "stdout_tail": "[KARP-3B] scale_M=60 parts=604 active_cfgs=586 max_cp=36 lambda*=36/1 tail_d0=15 chiral=0\n  d= 7 | words=  5895 | violated=    10 | thin=      0 | 2.48s\n[DONE] mode=sep violated=10 thin=0 total_secs=2.67s",
+    "stderr": ""
+  },
+  "nc2_drop_sp11508_d7": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/rules_588_drop_sp11508.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_587_drop619.txt --mode sep --degs 7 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/nc2_drop_sp11508_d7.jsonl",
+    "rc": 1,
+    "elapsed_s": 3.14,
+    "summary": {
+      "violated": 32,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 32,
+    "stdout_tail": "[KARP-3B] scale_M=60 parts=602 active_cfgs=587 max_cp=36 lambda*=36/1 tail_d0=15 chiral=0\n  d= 7 | words=  5895 | violated=    32 | thin=      0 | 2.93s\n[DONE] mode=sep violated=32 thin=0 total_secs=3.13s",
+    "stderr": "",
+    "dropped_rules": [
+      "SP_11508",
+      "SP_11508m"
+    ]
+  },
+  "nc3a_pass_swaps_d5_8": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/data/synth_rules_588.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_pass_swaps.txt --mode sep --degs 5,6,7,8 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/nc3a_pass_swaps_d5_8.jsonl",
+    "rc": 0,
+    "elapsed_s": 17.61,
+    "summary": {
+      "violated": 0,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 0,
+    "stdout_tail": "[KARP-3B] scale_M=60 parts=604 active_cfgs=573 max_cp=36 lambda*=36/1 tail_d0=15 chiral=0\n  d= 5 | words=   377 | violated=     0 | thin=      0 | 0.01s\n  d= 6 | words=  1505 | violated=     0 | thin=      0 | 0.13s\n  d= 7 | words=  5895 | violated=     0 | thin=      0 | 2.65s\n  d= 8 | words= 25395 | violated=     0 | thin=      0 | 14.62s\n[DONE] mode=sep violated=0 thin=0 total_secs=17.60s",
+    "stderr": ""
+  },
+  "nc3b_pass_swaps_d9_10": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/data/synth_rules_588.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_pass_swaps.txt --mode sep --degs 9,10 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/nc3b_pass_swaps_d9_10.jsonl",
+    "rc": 1,
+    "elapsed_s": 95.54,
+    "summary": {
+      "violated": 4544,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 4544,
+    "stdout_tail": "[KARP-3B] scale_M=60 parts=604 active_cfgs=573 max_cp=36 lambda*=36/1 tail_d0=15 chiral=0\n  d= 9 | words=  3110 | violated=  4032 | thin=      0 | 73.70s\n  d=10 | words=  2098 | violated=   512 | thin=      0 | 21.60s\n[DONE] mode=sep violated=4544 thin=0 total_secs=95.53s",
+    "stderr": ""
+  },
+  "nc4_sk2359_d8": {
+    "cmd": "/Users/fulkanjou/GraphColour/dissipation/swarm_3ball/engine/fast_compress_3b --pool /Users/fulkanjou/GraphColour/backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_OUTSIDE2/beat_633/data/pool_input.txt --rules /Users/fulkanjou/GraphColour/dissipation/data/synth_rules_588.txt --active /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/active_586_sk2359.txt --mode sep --degs 8 --threads 10 --out /Users/fulkanjou/GraphColour/dissipation/swarm_3ball/frontier/nc4_sk2359_d8.jsonl",
+    "rc": 1,
+    "elapsed_s": 13.07,
+    "summary": {
+      "violated": 128,
+      "thin": 0,
+      "max_cp": 36,
+      "tail_d0": 15,
+      "chiral": 0,
+      "lambda_star": "36/1"
+    },
+    "out_lines": 128,
+    "stdout_tail": "[KARP-3B] scale_M=60 parts=604 active_cfgs=586 max_cp=36 lambda*=36/1 tail_d0=15 chiral=0\n  d= 8 | words= 25395 | violated=   128 | thin=      0 | 12.87s\n[DONE] mode=sep violated=128 thin=0 total_secs=13.07s",
+    "stderr": ""
+  }
+}

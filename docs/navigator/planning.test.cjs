@@ -338,9 +338,26 @@ if (integrationPath) {
     Tree.findNode(root, 'structural-wp21').title,
     'WP21: D1 and P on order 26 (phases A and B produced on the Studio and checked once there; not cross-checked)'
   );
-  assert.equal(Tree.isWorking('structural-wp20'), true);
-  assert.equal(Tree.isWorking('structural-math-horizon'), true);
+  assert.equal(Tree.isWorking('t8-rsst-seed'), true);
+  assert.equal(Tree.isWorking('t8-surface-sub587'), true);
   assert.equal(Tree.isWorking('structural-vhe-potential'), false);
+  assert.equal(Tree.findParent(root, 't8-surface-expeditions').id, 't8-seed-compress');
+  assert.equal(Tree.findNode(root, 't8-c586-verified').status, 'computed');
+  assert.equal(Tree.findNode(root, 't8-surface-southwest-pured').status, 'killed');
+  assert.equal(Tree.findNode(root, 't8-sub586-frontiers').status, 'in-progress');
+  assert.equal(Tree.findParent(root, 't8-k3-lean-unconditional').id, 'track8');
+  for (const id of [
+    '4ct', 'track8', 't8-k3-lean-unconditional', 't8-config-to-tangle-genesis',
+    't8-atomic-91-to-74', 't8-seed-k3-pyramid', 't8-fast-tangle-registry586',
+    't8-lean-tangle-metatheorem', 't8-immersion-rigidity-586',
+    't8-kirchhoff-karp-discharging-586', 't8-kirchhoff-karp-lean',
+    't8-discharging-pure-walk-lean', 't8-unconditional-four-color',
+    't8-seed-configs', 't8-b5', 't8-b6', 't8-assembly'
+  ]) {
+    assert.equal(Tree.findNode(root, id).status, 'compiled', 'rev147 compiled: ' + id);
+  }
+  assert.equal(Tree.findNode(root, 't8-exp2-pured-r18-killed').status, 'killed');
+  assert.equal(Tree.findNode(root, 't8-exp3-zero-charge-crystal').status, 'computed');
   assert.equal(Tree.isClosedEnd(Tree.findNode(root, 'f5-lean')), true);
   assert.equal(Tree.isOpenPath(Tree.findNode(root, 'f5-lean')), false);
   assert.equal(Tree.isClosedEnd(Tree.findNode(root, 'structural-contact')), false);

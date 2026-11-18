@@ -1,0 +1,111 @@
+{
+  "subs0_pure_d_pool_count": 1037,
+  "tangle_subs0_pool_ids": [
+    1555,
+    1706,
+    2565,
+    3365,
+    3472
+  ],
+  "subs0_2ball_barrier_note": "At R=61 (rules_c633_61.txt) and R=52 (rules_plus_s2_c633_52.txt), 0/1037 external subs=0 Pure-D configs cover any 1-step rule drop/hull/consolidation because spoke-aligned 6+0 / Closed-Kite rules leave hat/fan rel_vars nearly empty on violated wheels, restricting the 2-ball host graph to the 1-ball wheel {u, w_1..w_d} where every reducible configuration already lies in RSST_633 or contains an RSST_633 subconfiguration.",
+  "verified_points": [
+    {
+      "mode": "full_s2",
+      "cfgs": 623,
+      "parts": 82,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/rules_c623_82.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_c623.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 621,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": 0,
+      "cyclic_allow_chiral_violated": 0,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "full_s2",
+      "cfgs": 628,
+      "parts": 71,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/rules_c628_71.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_c628.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 468,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": 0,
+      "cyclic_allow_chiral_violated": 0,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "full_s2",
+      "cfgs": 632,
+      "parts": 65,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/rules_c632_65.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_c632.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 392,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": 0,
+      "cyclic_allow_chiral_violated": 0,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "full_s2",
+      "cfgs": 633,
+      "parts": 61,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/rules_c633_61.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_c633.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 362,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": 0,
+      "cyclic_allow_chiral_violated": 0,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "plus_s2",
+      "cfgs": 623,
+      "parts": 62,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/plus_s2/rules_plus_s2_c623_62.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_plus_s2_c623.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 409,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": null,
+      "cyclic_allow_chiral_violated": 994,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "plus_s2",
+      "cfgs": 632,
+      "parts": 55,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/plus_s2/rules_plus_s2_c632_55.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_plus_s2_c632.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 320,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": null,
+      "cyclic_allow_chiral_violated": 862,
+      "sphere_euler_charge_scale60": 720
+    },
+    {
+      "mode": "plus_s2",
+      "cfgs": 633,
+      "parts": 52,
+      "scale_M": 60,
+      "rules_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/plus_s2/rules_plus_s2_c633_52.txt",
+      "active_path": "/Users/fulkanjou/GraphColour/dissipation/race_to_corners/team_peak/chiral_dual/banks/active_plus_s2_c633.txt",
+      "weighted_mirror_closed": false,
+      "non_wildcard_literals": 297,
+      "dihedral_violated": 0,
+      "mirror_dihedral_violated": null,
+      "cyclic_allow_chiral_violated": 860,
+      "sphere_euler_charge_scale60": 720
+    }
+  ]
+}

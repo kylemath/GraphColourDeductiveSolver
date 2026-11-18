@@ -1,0 +1,217 @@
+{
+  "template_positions_max_n8": {
+    "closed_positions": 22,
+    "closed_breakdown": {
+      "hub": 1,
+      "sp_all_8": 8,
+      "central_diamond_hats_j1234": 4,
+      "triangle_spoke_fans_j123_max3": 9
+    },
+    "outer_open_positions": 19,
+    "outer_breakdown": {
+      "outer_hats_j0567": 4,
+      "outer_fans_j04567_max3": 15
+    },
+    "total_positions": 41,
+    "matching_helper": "fit_part"
+  },
+  "dropped_duplicate_sp_tags_on_projection": [
+    "SP_11311",
+    "SP_11311m",
+    "SP_12301",
+    "SP_12301m",
+    "SP_42028",
+    "SP_42028m",
+    "SP_42240",
+    "SP_42240m",
+    "SP_53312",
+    "SP_53312m",
+    "SP_66609",
+    "SP_66609m"
+  ],
+  "rulesets": {
+    "orig_604": {
+      "parts": 604,
+      "mirror_classes": 306,
+      "self_mirror_parts": 8,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 9908,
+      "sp_literals": 4162,
+      "hat_literals": 3316,
+      "fan_literals": 2430,
+      "by_hub": {
+        "5": 26,
+        "6": 30,
+        "7": 395,
+        "8": 153
+      },
+      "by_weight": {
+        "-6": 20,
+        "3": 300,
+        "6": 284
+      },
+      "prefix_counts": {
+        "drule": 71,
+        "SP": 493,
+        "ST": 40
+      },
+      "parts_with_outer_open_slots": 513,
+      "d7_total_plus_terms": 82671,
+      "d7_total_minus_terms": 7712,
+      "d7_open_plus_terms": 9214,
+      "d7_open_minus_terms": 0
+    },
+    "mc_499": {
+      "parts": 499,
+      "mirror_classes": 253,
+      "self_mirror_parts": 7,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 8141,
+      "sp_literals": 3419,
+      "hat_literals": 2708,
+      "fan_literals": 2014,
+      "by_hub": {
+        "5": 25,
+        "6": 28,
+        "7": 321,
+        "8": 125
+      },
+      "by_weight": {
+        "-6": 20,
+        "3": 214,
+        "6": 264,
+        "12": 1
+      },
+      "prefix_counts": {
+        "SP": 499
+      },
+      "parts_with_outer_open_slots": 413,
+      "d7_total_plus_terms": 73828,
+      "d7_total_minus_terms": 7688,
+      "d7_open_plus_terms": 8624,
+      "d7_open_minus_terms": 0
+    },
+    "closed_dedup_592": {
+      "parts": 592,
+      "mirror_classes": 300,
+      "self_mirror_parts": 8,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 7318,
+      "sp_literals": 4078,
+      "hat_literals": 1856,
+      "fan_literals": 1384,
+      "by_hub": {
+        "5": 26,
+        "6": 30,
+        "7": 383,
+        "8": 153
+      },
+      "by_weight": {
+        "-6": 20,
+        "3": 288,
+        "6": 284
+      },
+      "prefix_counts": {
+        "drule": 71,
+        "SP": 481,
+        "ST": 40
+      },
+      "parts_with_outer_open_slots": 0,
+      "d7_total_plus_terms": 82565,
+      "d7_total_minus_terms": 7704,
+      "d7_open_plus_terms": 0,
+      "d7_open_minus_terms": 0
+    },
+    "closed_mc_431": {
+      "parts": 431,
+      "mirror_classes": 219,
+      "self_mirror_parts": 7,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 5233,
+      "sp_literals": 2909,
+      "hat_literals": 1336,
+      "fan_literals": 988,
+      "by_hub": {
+        "5": 25,
+        "6": 28,
+        "7": 287,
+        "8": 91
+      },
+      "by_weight": {
+        "-6": 20,
+        "3": 160,
+        "6": 250,
+        "12": 1
+      },
+      "prefix_counts": {
+        "SP": 431
+      },
+      "parts_with_outer_open_slots": 0,
+      "d7_total_plus_terms": 72943,
+      "d7_total_minus_terms": 7676,
+      "d7_open_plus_terms": 0,
+      "d7_open_minus_terms": 0
+    },
+    "closed_benders_415": {
+      "parts": 415,
+      "mirror_classes": 211,
+      "self_mirror_parts": 7,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 5007,
+      "sp_literals": 2793,
+      "hat_literals": 1280,
+      "fan_literals": 934,
+      "by_hub": {
+        "5": 25,
+        "6": 28,
+        "7": 275,
+        "8": 87
+      },
+      "by_weight": {
+        "-6": 20,
+        "3": 148,
+        "6": 246,
+        "12": 1
+      },
+      "prefix_counts": {
+        "SP": 375,
+        "ST": 40
+      },
+      "parts_with_outer_open_slots": 0,
+      "d7_total_plus_terms": 72463,
+      "d7_total_minus_terms": 7668,
+      "d7_open_plus_terms": 0,
+      "d7_open_minus_terms": 0
+    },
+    "fwd_498_closed_mc_487": {
+      "parts": 487,
+      "mirror_classes": 246,
+      "self_mirror_parts": 5,
+      "mirror_mismatches": 0,
+      "non_wildcard_literals": 6355,
+      "sp_literals": 3323,
+      "hat_literals": 1636,
+      "fan_literals": 1396,
+      "by_hub": {
+        "5": 26,
+        "6": 30,
+        "7": 298,
+        "8": 133
+      },
+      "by_weight": {
+        "-6": 20,
+        "6": 467
+      },
+      "prefix_counts": {
+        "drule": 71,
+        "ST": 40,
+        "F498": 376
+      },
+      "parts_with_outer_open_slots": 20,
+      "d7_total_plus_terms": 80395,
+      "d7_total_minus_terms": 7698,
+      "d7_open_plus_terms": 2970,
+      "d7_open_minus_terms": 0
+    }
+  }
+}

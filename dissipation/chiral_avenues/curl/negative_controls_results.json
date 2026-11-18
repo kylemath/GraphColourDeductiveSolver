@@ -1,0 +1,60 @@
+{
+  "open_slot_audit": {
+    "orig_604": {
+      "parts_with_outer_open_slots": 513,
+      "d7_total_plus_terms": 82671,
+      "d7_total_minus_terms": 7712,
+      "d7_open_plus_terms": 9214,
+      "d7_open_minus_terms": 0
+    },
+    "closed_mc_431": {
+      "parts_with_outer_open_slots": 0,
+      "d7_total_plus_terms": 72943,
+      "d7_total_minus_terms": 7676,
+      "d7_open_plus_terms": 0,
+      "d7_open_minus_terms": 0
+    },
+    "closed_benders_415": {
+      "parts_with_outer_open_slots": 0,
+      "d7_total_plus_terms": 72463,
+      "d7_total_minus_terms": 7668,
+      "d7_open_plus_terms": 0,
+      "d7_open_minus_terms": 0
+    }
+  },
+  "NC1_drop_closed_unit": {
+    "dropped_rule_ids": [
+      "SP_h7_0123a",
+      "SP_h7_0123b"
+    ],
+    "remaining_parts": 413,
+    "phase1_mirror_closed": true,
+    "rc": 1,
+    "violated_d7": 8,
+    "passed_negative_control": true
+  },
+  "NC2_unpaired_chiral_curl": {
+    "added_rule_id": "CHIRAL_1RING_567_CCW",
+    "parts": 416,
+    "phase1_error": "AssertionError('Weighted mirror involution failed on part CHIRAL_1RING_567_CCW')",
+    "passed_negative_control": true
+  },
+  "NC3_1ring_diamond_only_on_rsst71": {
+    "parts": 73,
+    "phase1_mirror_closed": true,
+    "rc": 1,
+    "violated_d7": 7209,
+    "passed_negative_control": true
+  },
+  "NC4_corrupt_closed_weight": {
+    "perturbed_rule_ids": [
+      "SP_h7_0123a",
+      "SP_h7_0123b"
+    ],
+    "parts": 415,
+    "phase1_mirror_closed": true,
+    "rc": 1,
+    "violated_d7": 8,
+    "passed_negative_control": true
+  }
+}

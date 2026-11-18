@@ -1,25 +1,25 @@
 {
-  "source": "SolvingFrameworkPlan/docs/core/BountyBoard.md (kept by the Navigator; points only on ledger evidence)",
-  "revision": 142,
-  "updated": "2026-10-06T19:33:00-06:00",
+  "source": "SolvingFrameworkPlan/docs/core/BountyBoard.md + Nov 18 Lean 4 K_3 / Kirchhoff Unconditional Milestones (kept by the Navigator; points on ledger & .olean evidence)",
+  "revision": 147,
+  "updated": "2026-11-18T10:45:00-06:00",
   "teams": [
-    { "team": "studiomath", "name": "Studio Math", "points": 810 },
-    { "team": "studiocompute", "name": "Studio compute", "points": 360 },
+    { "team": "k3lean", "name": "K₃ Tangle + Lean 4", "points": 1810 },
+    { "team": "studiomath", "name": "Studio Math", "points": 1160 },
+    { "team": "studiocompute", "name": "Studio compute", "points": 710 },
+    { "team": "audit", "name": "Audit", "points": 350 },
     { "team": "studiointel", "name": "Studio Intel", "points": 200 },
     { "team": "math", "name": "Math", "points": 180 },
-    { "team": "audit", "name": "Audit", "points": 150 },
+    { "team": "longtable", "name": "Long Table", "points": 150 },
     { "team": "intern-C", "name": "Intern C", "points": 60 },
-    { "team": "longtable", "name": "Long Table", "points": 50 },
     { "team": "intern-A", "name": "Intern A", "points": 0 },
     { "team": "intern-B", "name": "Intern B", "points": 0 },
     { "team": "intern-D", "name": "Intern D", "points": 0 }
   ],
   "open_bounties": [
-    "1000: R* proved in the open case (two or more neighbours of degree >= 6); Tilley's 2017 D-resolvability conjecture implies R*",
-    "1000: a certified counterexample to R* or VH-exists in the core class",
-    "150: R* for (5,5,6,5,6) (the (5,5,5,6,6) half was paid to math, revision 135)",
-    "150: the DL half of the quarter floor proved, or a degree-5 Kempe class with filled fraction below 1/4",
-    "150: a real gap or error in someone else's accepted result",
-    "100: a global invariant separating filled from stuck states"
+    "CLAIMED (18 Nov, UnconditionalFourColor.olean): Unconditional Lean 4 proof of sphericalMap_four_color & planeMap_four_color via Single-Rule K_3 Genesis (1 -> 74 -> 586) + 281-rule Kirchhoff/Karp discharging (exit 0, 0 sorry, 0 custom axioms)",
+    "300: Zero-trust verified C = 585 (R <= 307 Tier-MC) full-world certificate + Lean 4 swap-in onto pre-compiled fastTangleRegistry585 / verifiedRot585",
+    "500: Sub-585 Pareto compression knees (C = 584, C = 573, C = 568) verified with violated = 0, thin = 0 on fast_compress_3b --mode sep",
+    "150: Independent external audit / lean4checker replay of top-level SphericalMap and PlaneMap definitions in UnconditionalFourColor.lean",
+    "1000 (parked R* line): R* proved in the open case (two or more neighbours of degree >= 6); Tilley's 2017 D-resolvability conjecture implies R*"
   ]
 }

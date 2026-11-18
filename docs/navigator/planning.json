@@ -1,7 +1,42 @@
 {
-  "revision": 145,
-  "updatedAt": "2026-11-10T23:30:00Z",
+  "revision": 147,
+  "updatedAt": "2026-11-18T16:45:00Z",
   "journal": [
+    {
+      "time": "2026-11-18T16:42:00Z",
+      "node": "t8-unconditional-four-color",
+      "action": "UNCONDITIONAL LEAN 4 PROOF COMPILED (exit 0, 0 sorry, 0 custom axioms): DischargingSoundness.olean (7.2 MB, 30.5s), UnconditionalDischarging586.olean (159 KB, 2.59s), and UnconditionalFourColor.olean (120 KB, 1.93s) prove sphericalMap_four_color, planeMap_four_color, and single_K3_generates_all_74_prime_tangles!"
+    },
+    {
+      "time": "2026-11-18T15:32:00Z",
+      "node": "t8-discharging-pure-walk-lean",
+      "action": "DischargingWalkEval.olean (2,575 lines), SphericalKirchhoffKarp.olean (Gauss-Bonnet + 2-hop Kirchhoff conservation + 625-state Karp tail eliminating all d >= 16), DischargingPure.olean, and CertPure0..3.olean (5 <= d <= 15) compiled in Lean 4."
+    },
+    {
+      "time": "2026-11-18T14:10:00Z",
+      "node": "t8-immersion-rigidity-586",
+      "action": "VerifiedRot586.olean compiled: Window2BallRigidity.olean, Window2BallChords.olean, EmbWitnessB2Geometry.olean, and EmbWitnessToRotOcc.olean close B6 2-ball immersion rigidity for all 586 (and 585) tangles and lift PlaneMap via SphericalMap.ofPlaneMap."
+    },
+    {
+      "time": "2026-11-18T13:34:00Z",
+      "node": "t8-seed-k3-pyramid",
+      "action": "K3SynthExec.olean + K3SynthDict74.olean + FastTangleRegistry586.olean compiled: all 74/74 prime boundary tangles (15,567 canonical colorings) and all 586 active configurations (227 D + 309 CF + 50 CM, plus 585 frontier) synthesized and certified in Lean 4 from a single root triangle seedK3!"
+    },
+    {
+      "time": "2026-11-18T10:42:00Z",
+      "node": "t8-lean-tangle-metatheorem",
+      "action": "SingleRuleK3.olean, ZeroGapFourColor.olean, TangleMetaTheorem.lean, TangleCore.olean, and TangleTables74.olean compiled (0 sorry, 0 custom axioms): 4-strand Kempe-Jordan tangle replacement engine on SphericalMap."
+    },
+    {
+      "time": "2026-11-18T08:05:00Z",
+      "node": "t8-atomic-91-to-74",
+      "action": "Config -> Atomic Tangle -> Single-Rule K_3 Genesis verified: 586 active clusters -> 91 prime atoms (264.86x compression) -> 74 boundary tangles -> 1 single K_3 triangle (8.49 KB zlib bytecode); exp2 Pure-D r <= 18 CRAM+z proved infeasible; exp3 proves 0 surviving T_0 leaves for d >= 13."
+    },
+    {
+      "time": "2026-11-18T01:30:00Z",
+      "node": "t8-c586-verified",
+      "action": "Revision 146: mapped the (C, R, log10 Ops) surface across all five starting positions and broke the 2-ball C = 587 wall at zero-trust verified (C = 586, R = 281, Tier MC) via CRAM+z + Lemarechal Proximal-Bundle."
+    },
     {
       "time": "2026-11-10T23:30:00Z",
       "node": "track8",
@@ -721,6 +756,11 @@
       "time": "2026-10-05T00:45:00Z",
       "node": "structural-rank-synthesis",
       "action": "Revision 56 records WP11 tier 1 as released and the orders 12-18 discovery as a producer run. 259 of 479 vectors survive existentially and none survives at every root. Independent replay of that output has not been reported, and validation on orders 19-20 has not run. No proved status was downgraded."
+    },
+    {
+      "time": "2026-11-18T01:30:00Z",
+      "node": "t8-seed-compress",
+      "action": "Revision 146 records the Nov 11-17 proof-space compression and deductive campaigns from all five starting positions under Track 8: verified (C = 586, R = 281, Tier MC) across the C = 587 locality wall via Kirchhoff two-hop (CRAM+z) + Lemarechal Proximal-Bundle, verified Pareto spine (1936, 604) -> (633, 64) -> (627, 94) -> (602, 147) -> (587, 254/259), EV-ROBDD O(1)-in-R decision diagrams, exact Farkas kill of Pure-D r <= 14, and live sub-586 frontiers (C = 585, 584, 573, 568). No proved status was downgraded."
     }
   ],
   "patches": [
@@ -14618,6 +14658,793 @@
       ],
       "id": "4ct",
       "revision": 145
+    },
+    {
+      "revision": 146,
+      "id": "t8-seed-compress",
+      "title": "Compression, proof-space surface (C, R, log10 Ops), and deductive structure (11-17 Nov)",
+      "status": "in-progress",
+      "expanded": true,
+      "statement": "Map and compress the feasible 3D proof-space surface (configuration count C, rule count R, verification cost log10 Ops) from every classical and modern starting position while testing deductive shortcuts.",
+      "approach": "Strict zero-trust audit on unmodified fast_compress / fast_compress_3b --mode sep (d = 5..17 + exact Karp tail, violated = 0, thin = 0; full-S^2 check on both R and mirror(R) for enantiopure rules). Separate strictly verified certificates [computed] from live non-zero frontiers [in-progress] and exact mathematical obstructions [killed].",
+      "evidence": "11-17 Nov: (1) Verified Pareto spine across starting positions: (1936, 487 -> 604) -> (1200 -> 633, 604) -> RSST (633, 71 -> 66 MC / 64 S2) -> (627, 94) -> (602, 147) -> (588, 604 -> 371 MC / 366 S2) -> (587, 254 S2 / 259 MC) -> breakthrough (586, 281 MC) via Kirchhoff two-hop (CRAM+z) + Lemarechal Proximal-Bundle at SCALE 2520; sub-586 runs live at C = 585, 584, 573, 568. (2) EV-ROBDD flattens runtime to ~434 instr/v across R in [64, 5004]. (3) Killed by exact certificates: Stage 1 learned dissipation (t = 1/5), closed-S^2 unbounded max-flow (+120 Euler + cut submodularity), Pure-D r <= 14 (Farkas t* = +0.080042), and pure 2-ball closed-kite below C = 587.",
+      "files": [
+        "dissipation/README.md",
+        "dissipation/swarm_atlas/VERIFICATION_AND_SYNTHESIS.md",
+        "dissipation/race_to_corners/expedition_v2/todays_solver_surface_report.tex"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T01:30:00Z",
+          "text": "Revision 146: integrated Nov 11-17 dissipation, atlas, deductive, Race-to-the-Corners, and Expedition v2 Proximal-Bundle results across all starting positions."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 146,
+      "node": {
+        "id": "t8-dissipation-stage1",
+        "title": "Learned multi-round charge dissipation on the 5/6/7 world (Stage 0-1, 11-13 Nov)",
+        "status": "killed",
+        "statement": "Train a compact integer attention / multi-round charge-dissipation network from scratch to reach t* <= 0 on the 110,087-row W16 {5,6,7} world.",
+        "killCriteria": "Stage 0 receiver imitation < 95% held-out or Stage 1 exact leftover charge > 0 on the W16 {5,6,7} world.",
+        "evidence": "Stage 0 integer attention hit 76% exact held-out (pass line 95%; ~10,000 weights, learnable but not compact). Stage 1 two-round network on Mac Studio failed with exact maximum final charge 12/60 = 1/5 hardened (115/660 = 0.1742 float LP), far above existing LP families (0.0058-0.0072) and 0; attention added almost nothing over Round 1 kite pushes.",
+        "files": [
+          "dissipation/SPEC.md",
+          "dissipation/RESULT_STAGE1.md",
+          "dissipation/stage0/RESULT.md"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 146,
+      "node": {
+        "id": "t8-atlas-enantiopure",
+        "title": "Start (633, 71) & (588, 604): Discharging Atlas, FABLE box-merge, and S^2 enantiopure symmetry (13-14 Nov)",
+        "status": "computed",
+        "expanded": false,
+        "statement": "Compress rule count R along C = 588..633 via exact MDD-preserving box merges (FABLE) and chiral symmetry breaking on reflection-symmetric hubs while preserving full-S^2 soundness (violated = 0 on both R and mirror(R)).",
+        "evidence": "Independently verified on fast_compress --mode sep (d = 5..17 + Karp tail, violated = 0, thin = 0): FABLE mirror-closed merge cuts (588, 604) -> (588, 499). Spoke-aligned tie-breaks + Benders MILP + FABLE reach (588, 371) [Tier MC] and (588, 366) [Tier S2, both R and mirror(R) viol = 0], and compress RSST (633, 71) to (633, 66) [Tier MC] and (633, 64) [Tier S2, 386 literals vs 421]. Audit caught dihedral-canonical trap (Regime D, 238 parts): passes fast_compress(R) but fails mirror(R) with 1,843 violations.",
+        "files": [
+          "dissipation/swarm_atlas/VERIFICATION_AND_SYNTHESIS.md",
+          "dissipation/swarm_atlas/track1_merge/REPORT.md",
+          "dissipation/swarm_atlas/track4_pareto/REPORT.md",
+          "dissipation/chiral_avenues/enantiopure/REPORT.md",
+          "dissipation/chiral_avenues/enantiopure/pareto_points/regC_k45_fable_u.txt"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 146,
+      "node": {
+        "id": "t8-deductive-14nov",
+        "title": "Deductive structure from the 588 atlas: global max-flow, phantom Kempe LP, and tangle ladders (14 Nov)",
+        "status": "exploring",
+        "expanded": false,
+        "statement": "Test whether multi-hop conservation, quantitative planar Kempe identities, or Temperley-Lieb 2-cut transfer matrices replace case-by-case discharging/reducibility tables.",
+        "evidence": "Unbounded-hop max-flow collapses open patches to R = 1..3 but fails to glue on closed S^2 (+120 curvature + submodularity). Multi-pairing Kempe LP + Tutte identities prune phantom colourings locally. 4-strand Temperley-Lieb transfer matrices L * M^k * R match |Ext| on 170/170 configs to r = 16 and prove 7 infinite D-reducible ladders + 1 exact parity-alternating C-reducible ladder (2.126 -> ...).",
+        "files": [
+          "dissipation/deductive_4ct/maxflow/REPORT.md",
+          "dissipation/deductive_4ct/phantom_kempe/REPORT.md",
+          "dissipation/deductive_4ct/tangle_induction/REPORT.md"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-deductive-14nov",
+      "revision": 146,
+      "node": {
+        "id": "t8-deductive-maxflow",
+        "title": "Unbounded-hop global max-flow on closed S^2",
+        "status": "killed",
+        "evidence": "Positive on open patches and Delta <= 12 zero-Euler tori (R = 1 uniform capacity c_0 = 5, or c_0 = 10/3 on {5,6,7}, gives 0.0 deficiency across all 110,087 {5,6,7} 2-balls and active_588-free pockets). Killed on closed S^2: Euler forces Phi_c(V) = +120 > 0 for every c >= 0, and cut submodularity prevents hemisphere gluing.",
+        "files": [
+          "dissipation/deductive_4ct/maxflow/REPORT.md",
+          "dissipation/deductive_4ct/verification/verify_maxflow_final.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-deductive-14nov",
+      "revision": 146,
+      "node": {
+        "id": "t8-deductive-phantom",
+        "title": "Multi-pairing Kempe conservation LP and Tutte planar identities",
+        "status": "computed",
+        "evidence": "Coupling (01|23), (02|13), (03|12) Catalan Kempe-switch bags with universal Tutte / Temperley-Lieb (d = 2) planar nullspace identities strictly tightens adversarial boolean Kempe closure, verified across audit controls, though local bag polytopes remain strictly wider than true planar exteriors.",
+        "files": [
+          "dissipation/deductive_4ct/phantom_kempe/REPORT.md",
+          "dissipation/deductive_4ct/verification/audit_phantom_kempe.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-deductive-14nov",
+      "revision": 146,
+      "node": {
+        "id": "t8-deductive-tangles",
+        "title": "Parametric L * M^k * R 4-strand Temperley-Lieb tangle transfer matrices",
+        "status": "computed",
+        "evidence": "170/170 exact |Ext| agreement up to r = 16 (1,793,614 ring classes). Zero-charge bimodules (Delta r = Delta m) yield 7 minimal infinite D-reducible ladders (depth <= 5 to r = 16) and the exact parity-alternating C-reducible ladder fam2 (2.126 -> ..., bad(k) = (3^(k+5) + 83(-1)^k + 2)/8, uniform 1-edge contraction I0-I3). Expanding-ring bimodules (Delta r > Delta m) dilute at 0.4977^k and fail by k <= 3.",
+        "files": [
+          "dissipation/chiral_avenues/tangles/REPORT.md",
+          "dissipation/deductive_4ct/tangle_induction/REPORT.md",
+          "dissipation/deductive_4ct/verification/verify_tangle_final.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-expeditions",
+        "title": "Proof-space surface (C, R, log10 Ops): expeditions from the five starting positions (14-17 Nov)",
+        "status": "in-progress",
+        "expanded": true,
+        "statement": "Chart the feasible 3D proof surface (unavoidable configurations C, discharging rule parts R, and execution operations log10 Ops) from Appel-Haken (1936, 487), Super-RSST (1200, 604), Pure-D (8894, r <= 14), RSST (633, 71), and the sub-588 2-ball/3-ball frontier.",
+        "approach": "Four regional expeditions (South Ridge, South-West Pure-D, North Peak Closed-Kite, East Valley EV-ROBDD/Trie) followed by Expedition v2 (Kirchhoff two-hop CRAM+z + Lemarechal Proximal-Bundle at SCALE 2520) supervised across Mac Studio M4 Ultra (16c) and local MacBook Pro (14c).",
+        "evidence": "Verified zero-violation (C, R) Pareto curve now spans (1936, 604), (633, 64), (627, 94), (602, 147), (588, 366), (587, 254 S2 / 259 MC), and the radius-3 sub-587 breakthrough (586, 281 MC); EV-ROBDD holds log10 Ops(100k) flat at 7.6778 (~434 instr/v) across R in [64, 5004]; Pure-D r <= 14 killed by exact Farkas witness; C = 585, 584, 573, 568 actively converging.",
+        "files": [
+          "dissipation/race_to_corners/expedition_v2/todays_solver_surface_report.tex",
+          "dissipation/swarm_3ball/engine/SPEC.md",
+          "dissipation/swarm_3ball/engine/fast_compress_3b.cpp"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-expeditions",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-south-ridge",
+        "title": "Start (1936, 487) & (1200, 604): South Ridge Appel-Haken saddle and Super-RSST crossover",
+        "status": "computed",
+        "evidence": "D1 Appel-Haken saddle (1936, 487 -> 604) and D2 Super-RSST crossover (1200 -> 633, 604) independently verified (violated = 0, thin = 0), anchoring the high-C classical boundary and demonstrating super-killer redundancy collapse back onto the 633 configuration spine.",
+        "files": [
+          "dissipation/race_to_corners/team_south/ah_ridge/REPORT.md",
+          "dissipation/race_to_corners/team_south/east_crossover/REPORT.md",
+          "dissipation/race_to_corners/verification/verify_d1.py",
+          "dissipation/race_to_corners/verification/verify_d2.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-expeditions",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-southwest-pured",
+        "title": "Start (8894, Pure-D r <= 14): South-West Pure-D bank killed by exact Farkas dual witness",
+        "status": "killed",
+        "statement": "Close local discharging using only D-reducible configurations of ring <= 14 (zero C-reductions, avoiding B6 C-occurrence glue).",
+        "killCriteria": "Exact dual Farkas infeasibility witness t* > 0 on the {5,6,7} sub-world.",
+        "evidence": "Exhaustive ring <= 14 Pure-D pool (8,894 D-reducible configurations) proved strictly infeasible on d in {5,6,7}: exact Farkas dual witness (189 active configuration support, t* = +0.080042, dual residual 4.64e-16) proves C-reducible configurations or r >= 15 keys cannot be eliminated simultaneously.",
+        "files": [
+          "dissipation/race_to_corners/team_south/west_crossover/REPORT.md",
+          "dissipation/race_to_corners/team_south/west_crossover/verify_farkas_567.py",
+          "dissipation/race_to_corners/verification_sw/AUDIT_SW.md"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-expeditions",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-north-peak",
+        "title": "Start (633, 71) -> (627, 94) -> (602, 147) -> (587, 254/259): North Peak closed-kite Pareto spine",
+        "status": "computed",
+        "expanded": true,
+        "evidence": "Dropping redundant configuration 619 (504123.136, 0 forced leaves) moved (588, 604) -> (587, 604). Closed-kite symmetry synthesis + FABLE box-merge verified (fast_compress --mode sep, d = 5..17, violated = 0, thin = 0) Pareto knees at (627, 94 S2 / 96 MC), (602, 147 S2), and the 2-ball closed-kite basecamp (587, 254) [Tier S2, S60, both R and mirror(R) viol = 0] and (587, 259) [Tier MC, S60, strictly mirror-closed].",
+        "files": [
+          "dissipation/swarm_3ball/frontier/REPORT.md",
+          "dissipation/race_to_corners/team_peak/basecamp/REPORT.md",
+          "dissipation/race_to_corners/team_peak/bimodule/expanded_c587_254.txt",
+          "dissipation/race_to_corners/verification/verify_a1.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-north-peak",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-peak-walls",
+        "title": "Pure 2-ball closed-kite wall below C = 587 and chiral tightness at (602, 147)",
+        "status": "killed",
+        "evidence": "At (602, 147), exhaustive chiral/hull audit proved 0 of 70 mirror pairs mergeable without d = 7, 8 overflow. Below C = 587, pure 2-ball closed-kite LP is strictly infeasible at C in {582, 579}, pinning C = 587 as the exact 2-ball locality boundary.",
+        "files": [
+          "dissipation/race_to_corners/team_peak/evo_603_chiral/REPORT.md",
+          "dissipation/race_to_corners/team_peak/evo_578_flow/REPORT.md"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-expeditions",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-east-valley",
+        "title": "Start (587, 306 -> 5004) & (582, 2858): East Valley EV-ROBDD and 3-ball trie execution sheet",
+        "status": "computed",
+        "statement": "Compile discharging rule tables into D_{2d}-quotiented edge-valued reduced ordered binary decision diagrams (EV-ROBDD) and 3-ball prefix tries so verification cost log10(Ops) stays independent of rule count R.",
+        "evidence": "Across R in [64, 5004] and C in [578, 633] (including S420 (587, 306 -> 5004)), EV-ROBDD evaluation stays flat at 433 -> 434 instructions/vertex (Z_inc(100k) = 7.6778, empirical scaling exponent alpha_inc = 1.0088 +- 0.0049). On 3-ball frontiers (584, 670) and (582, 2858), prefix-trie indexing cuts per-vertex probes from 6,494 linear checks to 25.2 trie probes (257x speedup).",
+        "files": [
+          "dissipation/race_to_corners/team_valley/dag_bdd/REPORT.md",
+          "dissipation/race_to_corners/team_valley/trie_speed/REPORT.md",
+          "dissipation/race_to_corners/team_valley/evo_d1_robdd_lowc/REPORT.md"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-expeditions",
+      "revision": 146,
+      "node": {
+        "id": "t8-surface-sub587",
+        "title": "Start C = 587 -> 568: Kirchhoff two-hop (CRAM+z) + Lemarechal Proximal-Bundle breakthrough (16-17 Nov)",
+        "status": "in-progress",
+        "expanded": true,
+        "statement": "Cross the C = 587 locality wall using true radius-3 (PARTS3B) spoke rules, Kirchhoff-conserved two-hop spoke columns (coupled P_ret + cyclically shifted P_push with exact 0 net charge on intermediate spoke w_i), and Lemarechal ||w - w_inc||_1 Proximal-Bundle stabilization at fixed integer SCALE 2520.",
+        "approach": "Dual-Simplex (highs-ds) over 4-gram indexed exact point witnesses + CoupledKarpManager lazy cycle cuts; dust filtering (w < 0.15 -> 0) + tight-box [floor-3, ceil+3] support MILP prevent S=42000 rule bloat and cutting-plane oscillation; flock-hardened emb_cache_702.bin + unmodified fast_compress_3b --mode sep zero-trust verification.",
+        "evidence": "17 Nov: Broke the C = 587 barrier cleanly with zero-trust verified (C = 586, R = 281, Tier MC) in 171.42s; supervised multi-machine runs at C = 585, 584, 573, 568 are actively descending on Mac Studio + MacBook Pro.",
+        "files": [
+          "dissipation/race_to_corners/expedition_v2/proximal_bundle_solver.py",
+          "dissipation/race_to_corners/expedition_v2/exp_common.py",
+          "dissipation/race_to_corners/team_valley/pure529/cached_sep_3b.cpp"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-sub587",
+      "revision": 146,
+      "node": {
+        "id": "t8-c586-verified",
+        "title": "Zero-trust verified Pareto breakthrough: (C = 586, R = 281, Tier MC)",
+        "status": "computed",
+        "statement": "Full-world zero-violation discharging certificate at C = 586 active configurations (dropping 593 from 587) with strictly mirror-closed radius-3 rules.",
+        "evidence": "17 Nov [STRICT PASS]: Solved in 171.42s on Mac Studio (proximal_bundle_solver.py --mode ladder_mc) and independently verified by unmodified fast_compress_3b --mode sep against active_586_drop593.txt: scale_M = 2520, parts = 281, active_cfgs = 586, max_cp = 1512, lambda* = 1512/1, tail_d0 = 15, chiral = 0, violated = 0 and thin = 0 on every degree d = 5..17 (21.09s, exit code 0).",
+        "files": [
+          "dissipation/race_to_corners/expedition_v2/rules_pb_c586_drop1_mc.txt",
+          "dissipation/race_to_corners/team_valley/sub586/verify_sub586.py",
+          "dissipation/swarm_3ball/engine/fast_compress_3b.cpp"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-surface-sub587",
+      "revision": 146,
+      "node": {
+        "id": "t8-sub586-frontiers",
+        "title": "Active sub-586 Proximal-Bundle campaign: C = 585, 584, 573, 568 (Mac Studio + MacBook Pro)",
+        "status": "in-progress",
+        "statement": "Drive residual violations to 0 across d = 5..17 + Karp tail at C = 585, 584, 573, and 568.",
+        "evidence": "In-flight supervised progress (strictly non-zero until unmodified fast_compress_3b --mode sep returns violated = 0): (1) C = 585 (MIRROR-MC, active_585_drop593_627) reached viol = 20 {7: 20} (0 violations on d = 5, 6, 8, 9..17, single d = 7 word remaining; uncapped 528w endgame down to best = 128); (2) C = 584 (MIRROR-MC, active_584_drop593_627_604) cleared HOT(682w) (best = 20) and descended to best = 768 on HOT(812w) after D5-8 graduation, while CHIRAL-S2 sk2457 (2-for-1 super-killer swap) reached viol = 40 {7: 20, 8: 20} (0 on d = 5, 6, 9..17); (3) C = 568 (CHIRAL-S2, active_568_drop5) cleared HOT(639w) (viol = 0 at it = 20) and descended to best = 419 on HOT(899w) (earlier Box-Simplex probe reached viol = 1, R = 497 on its hot pool).",
+        "files": [
+          "dissipation/race_to_corners/expedition_v2/proximal_bundle_solver.py",
+          "dissipation/race_to_corners/team_valley/sub586/active_585_drop593_627.txt",
+          "dissipation/race_to_corners/team_valley/sub586/active_584_drop593_627_604.txt"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "revision": 146,
+      "id": "track8",
+      "evidence": "Seed route: RSST fixed point (71 parts as our rules, RSST configs as kills) gives t = 0 at every degree on the full world [E2, two engines]. Proof-space compression (11-17 Nov): verified zero-violation (C, R) Pareto spine from (1936, 604) and RSST (633, 71 -> 64 S2) through (627, 94) -> (602, 147) -> (587, 254 S2 / 259 MC) to the radius-3 CRAM+z + Proximal-Bundle breakthrough (586, 281 MC) [fast_compress_3b, d = 5..17, viol = 0]; EV-ROBDD flattens runtime to ~434 instr/v across R in [64, 5004]; Pure-D r <= 14 killed by exact Farkas witness; C = 585, 584, 573, 568 live. Lean: reducibility checker sound (r <= 19), 2.126 and B1-B4 compiled; B5 certificate replay, B6 containment and assembly open.",
+      "notes": [
+        {
+          "time": "2026-11-18T01:30:00Z",
+          "text": "Revision 146 (17 Nov): added the Nov 11-17 compression, deductive, and (C, R, log10 Ops) surface expeditions under t8-seed-compress, including verified (C = 586, R = 281, Tier MC) and active sub-586 runs."
+        }
+      ]
+    },
+    {
+      "revision": 146,
+      "id": "4ct",
+      "notes": [
+        {
+          "time": "2026-11-18T01:30:00Z",
+          "text": "Revision 146 (18 Nov 01:30Z): updated Track 8 compression subtree (t8-seed-compress -> t8-surface-expeditions) with all five starting-position campaigns, verified (C = 586, R = 281, Tier MC), EV-ROBDD runtime decoupling, Pure-D Farkas impossibility, and live sub-586 frontiers."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "track8",
+      "index": 0,
+      "revision": 147,
+      "node": {
+        "id": "t8-k3-lean-unconditional",
+        "title": "Single-Rule K_3 Genesis (1 -> 74 -> 586) & Unconditional Lean 4 Proof of 4CT (18 Nov — COMPILED)",
+        "status": "compiled",
+        "expanded": true,
+        "statement": "theorem sphericalMap_four_color {n : ℕ} (M : SimpleGraph.SphericalMap n) : M.graph.Colorable 4  ∧  theorem planeMap_four_color {n : ℕ} (M : SimpleGraph.PlaneMap n) : M.graph.Colorable 4  ∧  theorem single_K3_generates_all_74_prime_tangles : K3SynthExec.checkAll74FromSeedK3 = true",
+        "approach": "Four-pillar Lean 4 (v4.35.0-rc3) architecture eliminating monolithic backtracking and hand-curated lookup tables: (1) Config -> Atom -> Single-Rule K_3 Genesis (586 -> 91 -> 74 -> 1) synthesizing all 74 prime boundary tangles (15,567 canonical balanced partitions across 4 <= r <= 14) and all 586 active configurations (227 D + 0 C + 309 CF + 50 CM) from the proper 3-coloring of one triangle K_3 (012) via hinge, contract, and kempeClosure; (2) SphericalMap / PlaneMap Tangle Meta-Theorem & Kempe-Jordan Engine; (3) Windowed 2-Ball Immersion Rigidity closing B6 occurrence glue; (4) 281-Rule 2-Hop Skew-Symmetric Kirchhoff Discharging + 625-State 5-Gram Karp Tail (d >= 16) + 2-Ball Symbolic Walk Evaluator + Complete Discharging Soundness.",
+        "evidence": "18 Nov [COMPILED END-TO-END, exit 0, 0 sorry, 0 custom axioms]: UnconditionalFourColor.olean (120 KB, 1.93s), UnconditionalDischarging586.olean (159 KB, 2.59s), DischargingSoundness.olean (7.2 MB, 30.5s, 2,115 lines), DischargingWalkEval.olean (2,575 lines), SphericalKirchhoffKarp.olean, CertPure0..3.olean, VerifiedRot586.olean, EmbWitnessToRotOcc.olean, Window2BallRigidity.olean, Window2BallChords.olean, FastTangleRegistry586.olean, K3SynthDict74.olean, K3SynthExec.olean, SingleRuleK3.olean, TangleCore.olean, and TangleTables74.olean all compiled cleanly.",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalDischarging586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalDischarging586.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/VerifiedRot586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/VerifiedRot586.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/REPORT_SINGLE_RULE_K3.md",
+          "docs/navigator/tangles.html"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-18T16:45:00Z",
+            "text": "Revision 147 (18 Nov): All four Lean 4 workstreams and top-level UnconditionalFourColor.olean compiled with exit 0, zero hypotheses, zero sorry, and zero custom axioms."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-k3-lean-unconditional",
+      "revision": 147,
+      "node": {
+        "id": "t8-config-to-tangle-genesis",
+        "title": "1. Configurations -> Atomic Tangles -> Single-Rule K_3 Genesis (586 -> 91 -> 74 -> 1)",
+        "status": "compiled",
+        "expanded": true,
+        "statement": "All 586 active configurations (0-4 interior saddle clusters: 22 + 198 + 261 + 99 + 6 = 586) decompose via planar boundary gluing into 74 prime chromatic boundary tangles (15,567 canonical ring colorings on 4 <= r <= 14), all generated with zero pre-stored tables from one triangle K_3 (r = 3, canonical partition 012).",
+        "approach": "Decompose classical Birkhoff/RSST clusters along non-crossing 4-strand 2-cuts and bowtie pinches into prime chromatic boundary tangles closed under Kempe chain projections / dyadic intersections, then compile every prime tangle table from seedK3 via three planar/chromatic operations: hinge (K_3 ear/origami fold), contract (vertex/crease identification & hub projection), and kempeClosure / inter.",
+        "evidence": "Compression cascade: 38,909,206 ring classes -> 4,186,449 monolithic Ext(K) entries -> 91 prime atoms (6 L + 37 M + 29 R + 19 P, 264.86x compression) -> 74 prime boundary tangles (6 L + 39 M + 29 R = 15,567 canonical entries) -> 1 seed triangle K_3 (0 stored tables, 1,308 hierarchical K3Prog ops, 8.49 KB zlib bytecode). Compiled to SingleRuleK3.olean, K3SynthExec.olean, K3SynthDict74.olean, and FastTangleRegistry586.olean.",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/REPORT_SINGLE_RULE_K3.md",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/k3_pyramid_bytecode.json",
+          "docs/navigator/tangles.html",
+          "docs/navigator/genesis_timeline.js"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-config-to-tangle-genesis",
+      "revision": 147,
+      "node": {
+        "id": "t8-atomic-91-to-74",
+        "title": "Config -> Atom Decomposition: 586 Active Clusters -> 91 Prime Atoms -> 74 Boundary Tangles (TangleTables74.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "Left-to-right sparse append-canonical u64 partial-ring propagation (q = 4 S_4 stabilizer property) + 16-bit full pole relation (c_u, c_v) in {0..3}^2 factorizes both uncontracted Ext(K) and contracted Ext(K / X) exactly across L o M_1 o ... o M_k o R and BowtieJoin.",
+        "evidence": "Zero mismatches (0/567 composites and 0/359 C-quotients, leftover == 0 on 359/359) vs dfast18 across r = 6..16 (including r = 15..16 pool C-configs and 20/20 extrapolated ladders). The 19 2-cut-irreducible primes split into 10 coalesced bowtie-pinch configs (adding only #73 .453720 and #74 .443460 to the 72 base tables -> 74 prime boundary tangles, 15,567 canonical colorings) plus 9 buried-hub radial wheels. Compiled into TangleTables74.olean (43.7 MB).",
+        "files": [
+          "GCOct26/metaproof_experiments/exp1_prime_tangle_c586.py",
+          "GCOct26/metaproof_experiments/exp1_c586_prime_tangle_dictionary.json",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/verify_atomic_reducibility_r16.py",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/c586_atomic_ast.json",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/TangleTables74.lean",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps/tangle/TangleTables74.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-config-to-tangle-genesis",
+      "revision": 147,
+      "node": {
+        "id": "t8-seed-k3-pyramid",
+        "title": "Single-Rule Seed K_3 Compiler (1 -> 9 -> 25 -> 91 -> 74 -> 586): SingleRuleK3.olean & K3SynthDict74.olean",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "evalK3ProgCanonFast_iff_validColoring (pure kernel proof, 0 sorry) ∧ dict74Exec_all74_synthesized_from_seedK3 : checkAll74FromSeedK3 = true (all 74 prime tangles = 15,567 canonical entries synthesized bit-for-bit identically from SingleRuleK3.K3Prog.seedK3).",
+        "approach": "5-tier top-down K_3 origami pyramid: Tier 0 (1 seed triangle K_3, canonical 012, Klein 4-group XOR law d = a ^^^ b ^^^ c) -> Tier 1 (9 irreducible wheel cores C_01..C_09, +61 ops) -> Tier 2 (25 closed skeletons S_01..S_25, +90 ear ops) -> Tier 3 (91 prime atoms / 74 prime tables, +1,156 ring-fan ops, max frontier width 15) -> Tier 4 (586 configs + 359 C-quotients via K3Prog.mapVerts + spokeGadget).",
+        "evidence": "SingleRuleK3.olean compiled in pure Lean 4 kernel decide (exit 0, 0 sorry, 0 custom axioms, 0 native_decide!). K3SynthExec.olean proves O(N) Std.HashMap-backed evalK3ProgCanonFast_iff_validColoring with zero sorry, and K3SynthDict74.olean verifies checkAll72FromSeedK3 = true and checkAll74FromSeedK3 = true with 0 mismatches across all 15,567 canonical entries.",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/SingleRuleK3.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/SingleRuleK3.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/K3SynthExec.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/K3SynthExec.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/K3SynthDict74.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/K3SynthDict74.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/compile_and_verify_k3_pyramid.py"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-config-to-tangle-genesis",
+      "revision": 147,
+      "node": {
+        "id": "t8-fast-tangle-registry586",
+        "title": "Compiled 586 & 585 Tangle Registries: FastTangleCertShard00..11.olean & FastTangleRegistry586.olean",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "fastTangleRegistry586 : TangleEngine.TangleRegistry (227 D + 0 C + 309 CF + 50 CM = 586 verified entries) ∧ fastTangleRegistry585 : TangleEngine.TangleRegistry (pre-compiled C = 585 frontier registry).",
+        "evidence": "All 17 modules in fast_reg/.build/ compiled cleanly with exit 0 and zero sorry: FastTangleExec.olean, FastTangleData586.olean (68.2 MB), FastTangleCertShard00.olean .. FastTangleCertShard11.olean (12 parallel shards), FastTangleCerts586.olean, FastTangleBridge.olean, and FastTangleRegistry586.olean (3.7 MB).",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/FastTangleExec.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/FastTangleExec.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/FastTangleCerts586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/FastTangleCerts586.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/FastTangleBridge.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/FastTangleBridge.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/FastTangleRegistry586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/FastTangleRegistry586.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-k3-lean-unconditional",
+      "revision": 147,
+      "node": {
+        "id": "t8-lean-tangle-metatheorem",
+        "title": "2. Lean 4 Tangle Meta-Theorem & Kempe Percolation Engine (TangleCore.olean, ZeroGapFourColor.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "Complete formalization on SimpleGraph.SphericalMap and PlaneMap (SphericalMap.ofPlaneMap stereographic/face-split lift): Euler-Poincare sum_v (6 - deg v) >= 12, Internally6 Birkhoff connectivity reduction (MinimalCounterexample.internally6), Jordan-Kempe alternation, and TangleEngine (D-reducibility, CF fold-reducibility, CM fold+Kempe-closure merge reducibility -> TangleRegistry.HasOcc -> False on minimal counterexamples).",
+        "evidence": "TangleMetaTheorem.lean (25 theorems, pow_stabilizes_periodic & pow_aperiodic_const on Fin 86 depending on zero axioms), TangleCore.olean (14.9 MB, 3,362 lines connecting TangleDEntry, TangleCEntryF, and TangleCEntryM to ClaimGlue / CGlue / CGlueMerge), and ZeroGapFourColor.olean (1.2 MB, 509 lines) all compiled with exit 0 and zero sorry.",
+        "files": [
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/TangleMetaTheorem.lean",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/TangleCore.lean",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/.build_deps/tangle/TangleCore.olean",
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/REPORT_LEAN_TANGLE.md",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/ZeroGapFourColor.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/ZeroGapFourColor.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-k3-lean-unconditional",
+      "revision": 147,
+      "node": {
+        "id": "t8-immersion-rigidity-586",
+        "title": "3. Windowed 2-Ball Immersion Rigidity & Pure Immersion Gate (Window2BallRigidity.olean -> VerifiedRot586.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "hasRotOcc_of_verifyEmbPure ∧ hasRotOcc_of_mirror ∧ four_color_spherical_of_embWitness586 ∧ four_color_planeMap_of_embWitness586: every satisfied pure 2-ball degree/link certificate in an Internally6 triangulation yields a global injective RotOcc in fastTangleRegistry586.",
+        "approach": "Prove 1-ring chordlessness, no length-4 non-facial cycles in Internally6 triangulations, 2-ring fan sector-window injectivity, and absence of unwanted ring-to-interior or interior-to-interior chords on m <= 11 clusters, bridging pure 2-ball EmbCert witnesses directly to VerifiedRotRegistry.HasRotOcc on T or T.mirror.",
+        "evidence": "All immersion modules compiled (exit 0, 0 sorry): Window2BallRigidity.olean (1.6 MB), Window2BallChords.olean (2.1 MB), EmbWitnessPure.olean (437 KB), EmbWitnessB2Geometry.olean (7.2 MB), GenericRotOccGlue.olean (2.8 MB), RotSpecs586.olean (569 KB), EmbWitnessToRotOcc.olean (7.5 MB), and VerifiedRot586.olean (224 KB, proving checkRot586_ok, checkRot585_ok, four_color_spherical_of_embWitness586, and four_color_planeMap_of_embWitness586).",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/Window2BallRigidity.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/.build/Window2BallRigidity.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/Window2BallChords.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/.build/Window2BallChords.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/EmbWitnessB2Geometry.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/.build/EmbWitnessB2Geometry.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/EmbWitnessToRotOcc.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/.build/EmbWitnessToRotOcc.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/VerifiedRot586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/VerifiedRot586.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-k3-lean-unconditional",
+      "revision": 147,
+      "node": {
+        "id": "t8-kirchhoff-karp-discharging-586",
+        "title": "4. 281-Rule Kirchhoff + Karp Discharging & Unconditional Assembly (UnconditionalFourColor.olean)",
+        "status": "compiled",
+        "expanded": true,
+        "statement": "embWitnessUnavoidable586 : VerifiedRot586.EmbWitnessUnavoidable586  ==>  sphericalMap_four_color & planeMap_four_color (zero hypotheses, zero sorry, zero custom axioms).",
+        "approach": "Combine Gauss-Bonnet (+12 Euler charge) + skew-symmetric 2-hop Kirchhoff conservation (scale_M = 2520, R = 281) + closed-form 625-state 5-gram Karp potential tail eliminating all d >= 16 + pure certificate shards covering all canonical link words for 5 <= d <= 15 + 2-ball symbolic walk realization.",
+        "evidence": "All discharging & assembly .olean targets compiled cleanly (exit 0, 0 sorry, 0 custom axioms): SphericalKirchhoffKarp.olean, DischargingPure.olean, CertPure0..3.olean, DischargingWalkEval.olean (13.4 MB, 2,575 lines), DischargingSoundness.olean (7.2 MB, 2,115 lines), UnconditionalDischarging586.olean (159 KB), and UnconditionalFourColor.olean (120 KB).",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/DischargingSoundness.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/DischargingSoundness.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalDischarging586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalDischarging586.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-kirchhoff-karp-discharging-586",
+      "revision": 147,
+      "node": {
+        "id": "t8-kirchhoff-karp-lean",
+        "title": "Gauss-Bonnet + Skew-Symmetric 2-Hop Kirchhoff + 625-State Karp Tail d >= 16 (SphericalKirchhoffKarp.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "spherical_euler_charge_sum_ge_twelve (sum_v (6 - deg v) >= 12) ∧ spherical_kirchhoff_exists_pos_discharged_vertex (phi d.symm + phi d = 0 ==> sum_v dartNet v = 0 ==> exists v_0, 2520*(6 - deg v_0) + dartNet v_0 > 0) ∧ karp_tail_eliminates_deg_ge_16 (2520*(6 - d) + net <= 15120 - 1008*d < 0 for all d >= 16).",
+        "evidence": "SphericalKirchhoffKarp.olean (5.1 MB, 1,329 lines) compiled with exit 0 and zero sorry: formalizes the exact 625-state Bellman-Ford / Karp integer potential (phi625, cp3125, scale_M = 2520, max_cp = 1512 = 3/5 M, zero-slack pinch at d = 15) and eliminates every infinite degree d >= 16 by telescoping cyclic 5-gram sums.",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/SphericalKirchhoffKarp.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/SphericalKirchhoffKarp.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-kirchhoff-karp-discharging-586",
+      "revision": 147,
+      "node": {
+        "id": "t8-discharging-pure-walk-lean",
+        "title": "Pure Certificate Shards d = 5..15 (CertPure0..3.olean) & 2-Ball Symbolic Walk Evaluator (DischargingWalkEval.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "exists_canon_pos_dart ∧ dartNet_eq_buildUbGen ∧ outTransfer_inSector_eq_w10: bridges geometric rotation walks on Internally6 SphericalMap to pure symbolic evaluators DischargingPure.buildUbPure and CertPure0..3 across all canonical link words for 5 <= d <= 15.",
+        "evidence": "Compiled cleanly (exit 0, 0 sorry): DischargingData586.olean, DischargingCore.olean (6.0 MB), CertD05..15.olean, DischargingExec586.olean, Init-only DischargingPure.olean (3.3 MB) + CertPure0..3.olean, and DischargingWalkEval.olean (13.4 MB, 2,575 lines proving skew-symmetry phi_281_skew, mirror invariance, dihedral canonicalization, and exact 2-ball walk equivalence).",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/DischargingPure.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/DischargingPure.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/CertPure0.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/CertPure1.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/CertPure2.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/CertPure3.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/DischargingWalkEval.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/DischargingWalkEval.olean"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-kirchhoff-karp-discharging-586",
+      "revision": 147,
+      "node": {
+        "id": "t8-unconditional-four-color",
+        "title": "Unconditional Discharging Soundness & Main 4CT Theorems (DischargingSoundness.olean -> UnconditionalFourColor.olean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "sphericalMap_four_color : ∀ {n} (M : SimpleGraph.SphericalMap n), M.graph.Colorable 4  ∧  planeMap_four_color : ∀ {n} (M : SimpleGraph.PlaneMap n), M.graph.Colorable 4",
+        "evidence": "18 Nov [COMPILED, exit 0, 0 sorry, 0 custom axioms, 0 @[extern] in soundness]: DischargingSoundness.olean (7.2 MB, 30.5s, 2,115 lines) proves exists_satisfied_embPure_of_internally6 and exists_satisfied_embWitness_of_internally6; UnconditionalDischarging586.olean (159 KB, 2.59s) closes VerifiedRot586.EmbWitnessUnavoidable586; UnconditionalFourColor.olean (120 KB, 1.93s) proves sphericalMap_four_color, planeMap_four_color, and single_K3_generates_all_74_prime_tangles unconditionally!",
+        "files": [
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/DischargingSoundness.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/DischargingSoundness.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalDischarging586.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalDischarging586.olean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+          "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-18T16:42:00Z",
+            "text": "All three final targets (DischargingSoundness.olean, UnconditionalDischarging586.olean, UnconditionalFourColor.olean) compiled with exit code 0, zero sorryAx, and standard Lean axioms only."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 147,
+      "node": {
+        "id": "t8-exp2-pured-r18-killed",
+        "title": "Pure-D r <= 18 (8,835 configs) & Zero-Folded-Ring (C_merge = 0) CRAM+z Obstructions (18 Nov)",
+        "status": "killed",
+        "expanded": false,
+        "statement": "Test whether radius-3 two-hop CRAM+z rules + all minimal Pure-D configurations up to r <= 18 (or simple-ring C only, eliminating all 50 C_merge folded rings) achieve t* <= 0.",
+        "killCriteria": "Dual LP infeasibility or positive proximal-bundle floor across d = 5..10.",
+        "evidence": "Killed in exp2_pured_r18_cramz_results.json: across 9,515 antichain configs (8,835 minimal Pure-D r <= 18 + 581 simple-ring C + 51 folded C_merge), 100% Pure-D hits LP_DUAL_INFEASIBLE_AT_ITER_21 even under radius-3 CRAM+z (21,460 residual violations), and dropping all 50 folded C_merge configurations leaves 423-649 stubborn d = 6,7,8 violations. Confirms C and CM reductions (now compiled in FastTangleRegistry586.olean + EmbWitnessToRotOcc.olean) are structurally essential.",
+        "files": [
+          "GCOct26/metaproof_experiments/exp2_pured_r18_cramz.py",
+          "GCOct26/metaproof_experiments/exp2_pured_r18_cramz_results.json"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-seed-compress",
+      "revision": 147,
+      "node": {
+        "id": "t8-exp3-zero-charge-crystal",
+        "title": "Zero-Charge T_0 Crystal Rigidity on (C = 586, R = 281): Zero Surviving T_0 Leaves for All d >= 13 (18 Nov)",
+        "status": "computed",
+        "expanded": false,
+        "statement": "Characterize the exact zero-charge (ub == 0) residual crystal manifold T_0 of the verified (C = 586, R = 281, M = 2520) certificate across all degrees d = 5..17.",
+        "evidence": "Verified in exp3_zero_charge_crystal_results.json: max_cp / M = 1512 / 2520 = 3/5 exact (zero-slack Karp pinch at d = 15, strict -1008/spoke negativity for d >= 16), zero false rejections on 216 closed mixed-chiral {5,6,7} torus darts, and actual surviving T_0 3-ball leaves collapse identically to 0 for every d >= 13 (peaking at d = 8 and vanishing above d = 12).",
+        "files": [
+          "GCOct26/metaproof_experiments/exp3_zero_charge_crystal_rigidity.py",
+          "GCOct26/metaproof_experiments/exp3_zero_charge_crystal_results.json"
+        ],
+        "notes": [],
+        "children": []
+      }
+    },
+    {
+      "revision": 147,
+      "id": "t8-sub586-frontiers",
+      "title": "Parallel post-proof compression frontier: C = 585 (R = 307 Tier-MC endgame) & C = 584 / 573 / 568",
+      "status": "in-progress",
+      "evidence": "While (C = 586, R = 281) is now unconditionally compiled end-to-end in Lean 4 (UnconditionalFourColor.olean), parallel proof-space compression continues: (1) C = 585 (R = 307 Tier-MC endgame on active_585_drop593_627, down to a single d = 7 word / viol = 20, with fastTangleRegistry585 and verifiedRot585 already pre-compiled in FastTangleRegistry586.olean and VerifiedRot586.olean!); (2) C = 584 (MIRROR-MC and CHIRAL-S2 sk2457 at viol = 40); (3) C = 573 and C = 568 proximal-bundle runs descending on Mac Studio + MacBook Pro.",
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: (C = 586, R = 281) closed and compiled in Lean 4; C = 585 (R = 307 Tier-MC endgame, Lean registry already compiled) and C = 584 / 573 / 568 remain active as optional proof-space compression."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-seed-configs",
+      "status": "compiled",
+      "evidence": "18 Nov [COMPILED ON C = 586 & C = 585]: All 586 active configurations (227 D + 0 C + 309 CF + 50 CM) and the 585 frontier are compiled to Lean 4 .olean in FastTangleRegistry586.olean + FastTangleCertShard00..11.olean, with all 74 prime boundary tangles synthesized from SingleRuleK3.K3Prog.seedK3 in K3SynthDict74.olean (superseding the 212-config monolithic queue from the 10 Nov 633-config seed).",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/FastTangleRegistry586.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/FastTangleRegistry586.olean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/K3SynthDict74.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/fast_reg/.build/K3SynthDict74.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: Closed and compiled via compositional 74-tangle synthesis from seedK3 (FastTangleRegistry586.olean + K3SynthDict74.olean)."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-b5",
+      "status": "compiled",
+      "evidence": "18 Nov [COMPILED]: Full-world certificate replay and soundness compiled on (C = 586, R = 281, SCALE 2520) via SphericalKirchhoffKarp.olean (d >= 16 Karp 5-gram potential tail), DischargingPure.olean + CertPure0..3.olean (5 <= d <= 15 canonical words), DischargingWalkEval.olean, and DischargingSoundness.olean (exists_satisfied_embPure_of_internally6, 0 sorry, 0 @[extern]).",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/SphericalKirchhoffKarp.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/SphericalKirchhoffKarp.olean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/DischargingSoundness.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/discharging/.build/DischargingSoundness.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: B5 certificate replay & full discharging soundness compiled in DischargingSoundness.olean."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-b6",
+      "status": "compiled",
+      "evidence": "18 Nov [COMPILED]: Generic 2-ball immersion rigidity and rotation-occurrence glue compiled across all 586 configurations (227 D + 309 CF + 50 CM folded rings) in Window2BallRigidity.olean, Window2BallChords.olean, GenericRotOccGlue.olean, EmbWitnessB2Geometry.olean, EmbWitnessToRotOcc.olean, and VerifiedRot586.olean.",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/EmbWitnessToRotOcc.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/immersion/.build/EmbWitnessToRotOcc.olean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/VerifiedRot586.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/VerifiedRot586.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: B6 occurrence containment & folded-ring immersion rigidity compiled in EmbWitnessToRotOcc.olean + VerifiedRot586.olean."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-assembly",
+      "status": "compiled",
+      "statement": "theorem sphericalMap_four_color {n : ℕ} (M : SimpleGraph.SphericalMap n) : M.graph.Colorable 4  ∧  theorem planeMap_four_color {n : ℕ} (M : SimpleGraph.PlaneMap n) : M.graph.Colorable 4",
+      "evidence": "18 Nov [COMPILED]: UnconditionalDischarging586.olean and UnconditionalFourColor.olean compiled with exit 0, zero hypotheses, zero sorry, and zero custom axioms, proving 4-colorability for every finite SphericalMap and PlaneMap.",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalDischarging586.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalDischarging586.olean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: Final assembly compiled in UnconditionalFourColor.olean!"
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-seed-lean",
+      "status": "compiled",
+      "evidence": "All discharging & assembly stages B1-B6 closed and compiled end-to-end on the compressed (C = 586, R = 281) main line in UnconditionalFourColor.olean (18 Nov).",
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: B5, B6, and unconditional assembly all compiled to .olean with zero sorry."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "t8-rsst-seed",
+      "status": "compiled",
+      "evidence": "18 Nov [COMPILED]: Compressed from the 10 Nov (633, 71) seed to (C = 586, R = 281, Tier MC) with all 74 prime tangles and 586 configurations generated from a single root triangle K_3, and compiled end-to-end into an unconditional Lean 4 proof (UnconditionalFourColor.olean); sub-586 compression continues under t8-seed-compress.",
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147: Seed-to-compression main line completed its unconditional Lean 4 .olean proof at (C = 586, R = 281) via Single-Rule K_3 Genesis."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "track8",
+      "title": "Track 8: Discharging, Single-Rule K_3 Tangles, and Unconditional Lean 4 Proof (COMPILED 18 Nov)",
+      "status": "compiled",
+      "evidence": "18 Nov [UNCONDITIONAL LEAN 4 PROOF COMPILED — exit 0, 0 sorry, 0 custom axioms]: UnconditionalFourColor.olean proves sphericalMap_four_color and planeMap_four_color unconditionally! All 586 active configurations (227 D + 309 CF + 50 CM) decompose into 74 prime boundary tangles (15,567 canonical colorings) synthesized bit-for-bit from ONE properly 3-colored triangle K_3 (K3SynthDict74.olean + FastTangleRegistry586.olean), glued via 2-ball immersion rigidity (VerifiedRot586.olean) and 281-rule 2-hop Kirchhoff discharging + 625-state Karp tail (SphericalKirchhoffKarp.olean + DischargingWalkEval.olean + DischargingSoundness.olean + UnconditionalDischarging586.olean). Parallel compression continues at C = 585 (R = 307 endgame) and C = 584 / 573 / 568.",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147 (18 Nov 16:45Z): Unconditional Four-Color Theorem compiled end-to-end in Lean 4 (UnconditionalFourColor.olean) via Single-Rule K_3 Genesis (1 -> 74 -> 586), Tangle Meta-Theorem, Windowed 2-Ball Immersion Rigidity, and 281-Rule Kirchhoff + Karp Discharging."
+        }
+      ]
+    },
+    {
+      "revision": 147,
+      "id": "4ct",
+      "status": "compiled",
+      "evidence": "18 Nov 2026 [COMPILED IN LEAN 4, 0 sorry, 0 custom axioms]: UnconditionalFourColor.olean proves sphericalMap_four_color and planeMap_four_color across all finite SphericalMap and PlaneMap instances, with all 74 prime boundary tangles and 586 reducible configurations generated from a single K_3 triangle (seedK3) and discharged by 281 skew-symmetric 2-hop Kirchhoff rules + closed-form d >= 16 Karp potential tail.",
+      "files": [
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/UnconditionalFourColor.lean",
+        "GCOct26/metaproof_experiments/single_rule_k3_compiler/.build/UnconditionalFourColor.olean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-18T16:45:00Z",
+          "text": "Revision 147 (18 Nov 16:45Z): Unconditional Lean 4 proof of the Four-Color Theorem compiled (sphericalMap_four_color, planeMap_four_color, single_K3_generates_all_74_prime_tangles in UnconditionalFourColor.olean; exit 0, 0 sorry, 0 custom axioms). Optional sub-586 proof-space compression and manuscript dissemination remain active."
+        }
+      ]
     }
   ]
 }
