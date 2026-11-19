@@ -22,40 +22,10 @@ if [[ ! -d "$MATHLIB_BUILD/.lake/packages" ]]; then
   exit 1
 fi
 
-echo "=== [1/4] Checking / Building Upstream & Layer-4 .olean Caches ==="
-if [[ ! -f "$TDEPS/dc/CGlueMerge.olean" ]]; then
-  "$TDIR/build_upstream_deps.sh"
-fi
+echo "=== [1/4] Checking / Incrementally Rebuilding Layers 1-4 .olean Caches ==="
+python3 "$REPO_ROOT/referee_kit/build_incremental.py"
 
 LP="$BASE/.build:$IDIR/.build:$DDIR/.build:$FDIR/.build:$TDEPS/tangle:$TDEPS:$TDEPS/dc:$(ls -d "$MATHLIB_BUILD"/.lake/packages/*/.lake/build/lib/lean | tr '\n' ':')"
-
-if [[ ! -f "$TDEPS/tangle/TangleTables74.olean" ]]; then
-  mkdir -p "$TDEPS/tangle"
-  LEAN_PATH="$LP" "$TC/bin/lean" -R "$TDIR" -o "$TDEPS/tangle/TangleCore.olean" -i "$TDEPS/tangle/TangleCore.ilean" "$TDIR/TangleCore.lean"
-  LEAN_PATH="$LP" "$TC/bin/lean" -R "$TDIR" -o "$TDEPS/tangle/TangleTables74.olean" -i "$TDEPS/tangle/TangleTables74.ilean" "$TDIR/TangleTables74.lean"
-fi
-
-if [[ ! -f "$FDIR/.build/FastTangleRegistry586.olean" ]]; then
-  "$FDIR/build_all_fast586.sh"
-fi
-
-if [[ ! -f "$BASE/.build/UnconditionalFourColor.olean" || "$BASE/UnconditionalFourColor.lean" -nt "$BASE/.build/UnconditionalFourColor.olean" ]]; then
-  echo "  Compiling VerifiedRot586 + UnconditionalDischarging586 + UnconditionalFourColor..."
-  LEAN_PATH="$LP" "$TC/bin/lean" -R "$BASE" \
-    -o "$BASE/.build/UnconditionalDischarging586.olean" \
-    -i "$BASE/.build/UnconditionalDischarging586.ilean" \
-    "$BASE/UnconditionalDischarging586.lean"
-  LEAN_PATH="$LP" "$TC/bin/lean" -R "$BASE" \
-    --load-dynlib="$FDIR/.build/libfast_tangle.dylib" \
-    --load-dynlib="$DDIR/.build/libDischargingData586.dylib" \
-    -o "$BASE/.build/VerifiedRot586.olean" \
-    -i "$BASE/.build/VerifiedRot586.ilean" \
-    "$BASE/VerifiedRot586.lean"
-  LEAN_PATH="$LP" "$TC/bin/lean" -R "$BASE" \
-    -o "$BASE/.build/UnconditionalFourColor.olean" \
-    -i "$BASE/.build/UnconditionalFourColor.ilean" \
-    "$BASE/UnconditionalFourColor.lean"
-fi
 
 echo "=== [2/4] Running First-Principles Kernel Audit (referee_kit/SkepticalAudit.lean) ==="
 AUDIT_OUT=$(LEAN_PATH="$LP" "$TC/bin/lean" "$REPO_ROOT/referee_kit/SkepticalAudit.lean" 2>&1)
@@ -119,7 +89,7 @@ print(f"  [PASS] sphericalMap_four_color: {len(std_sfc)} standard axioms + {len(
 print(f"  [PASS] Deductive seedK3 weld verified in sphericalMap_four_color: {[a for a in native_sfc if 'seedK3' in a][0]}")
 PY
 
-echo "=== [4/4] Checking Forbidden Construct Hygiene Across Active 141-Module Cone ==="
+echo "=== [4/4] Checking Forbidden Construct Hygiene Across Active Import Cone ==="
 python3 "$REPO_ROOT/referee_kit/verify_standalone.py"
 
 echo "=== ALL KERNEL + STANDALONE AUDIT GATES PASSED (EXIT 0) ==="

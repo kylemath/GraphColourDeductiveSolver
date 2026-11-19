@@ -2598,8 +2598,7 @@
         "killCriteria": "A generated PlaneMap with an even edge set not in the face-boundary span, or a cross edge between the defined sum-sides.",
         "files": [
           "SimpleGraph/PlaneMap/JordanEven.lean",
-          "SimpleGraph/PlaneMap/JordanCycle.lean",
-          "SimpleGraph/PlaneMap/JordanTwoSides.lean"
+          "SimpleGraph/PlaneMap/JordanCycle.lean"
         ],
         "notes": [
           {
@@ -2624,8 +2623,7 @@
         "approach": "Construct ConnectedCycleCut from Walk.IsCycle, relate opposite rotation sectors to opposite face-sum coefficients, then rule out an avoiding bichromatic path.",
         "killCriteria": "A valid degree-five plane-map configuration satisfying the hypotheses but admitting both opposite bichromatic connections.",
         "files": [
-          "SimpleGraph/PlaneMap/JordanCycle.lean",
-          "SimpleGraph/PlaneMap/JordanTwoSides.lean"
+          "SimpleGraph/PlaneMap/JordanCycle.lean"
         ],
         "notes": [
           {
@@ -2700,10 +2698,7 @@
       "id": "foundation",
       "status": "in-progress",
       "approach": "The local topological and Kempe extension stack is complete on current Mathlib. Finish the global theorem by reconstructing generated PlaneMaps for deleted components, transporting colourability across finite relabelings, and proving a hereditary recursive degree-at-most-five interface. Keep the five-to-four problem separate.",
-      "files": [
-        "SimpleGraph/PlaneMap/FiveColor.lean",
-        "SimpleGraph/PlaneMap/DeleteVertex.lean"
-      ],
+      "files": [],
       "notes": [
         {
           "time": "2026-10-03T23:32:00Z",
@@ -2747,9 +2742,7 @@
       "status": "proved",
       "approach": "Constructor induction proves even_is_face_sum. JordanWalkParity applies it to the mod-two edge multiplicity of arbitrary closed walks, enabling direct local separation without a global cycle partition.",
       "files": [
-        "SimpleGraph/PlaneMap/JordanEven.lean",
-        "SimpleGraph/PlaneMap/JordanWalkParity.lean",
-        "SimpleGraph/PlaneMap/FiveColorSeparation.lean"
+        "SimpleGraph/PlaneMap/JordanEven.lean"
       ],
       "notes": [
         {
@@ -2766,11 +2759,7 @@
       "statement": "For cyclically ordered, distinctly coloured neighbours of a degree-five vertex, bichromatic reachability for the first alternating pair excludes reachability for the second pair after deleting the centre.",
       "status": "proved",
       "approach": "Close the first bichromatic walk through the centre, express its mod-two edge multiplicity as a face sum, and propagate face coefficients along any disjoint second walk. The odd middle boundary edge gives a contradiction.",
-      "files": [
-        "SimpleGraph/PlaneMap/JordanWalkParity.lean",
-        "SimpleGraph/PlaneMap/FiveColorSeparation.lean",
-        "SimpleGraph/PlaneMap/FiveColor.lean"
-      ],
+      "files": [],
       "notes": [
         {
           "time": "2026-10-03T23:32:00Z",
@@ -2786,9 +2775,7 @@
       "statement": "After deleting a vertex, every connected component is strictly smaller and colourings assemble; the remaining task is to represent each component, up to finite relabeling, by a generated PlaneMap suitable for strong induction.",
       "status": "in-progress",
       "approach": "Reuse the proved graph-level deletion API. Construct rotation restrictions and Fin m relabelings componentwise, then prove Generated from construction history or adopt a carrier redesign with a proved equivalence.",
-      "files": [
-        "SimpleGraph/PlaneMap/DeleteVertex.lean"
-      ],
+      "files": [],
       "notes": [
         {
           "time": "2026-10-03T23:32:00Z",
@@ -2807,11 +2794,7 @@
       "statement": "Every generated PlaneMap has a proper Fin 5 vertex colouring.",
       "status": "in-progress",
       "approach": "Use strong induction with five_color_extension and the proved component assembly. Supply generated component PlaneMaps and a recursive degree-at-most-five interface without assuming face-length preservation under deletion.",
-      "files": [
-        "SimpleGraph/PlaneMap/FiveColor.lean",
-        "SimpleGraph/PlaneMap/DeleteVertex.lean",
-        "SimpleGraph/PlaneMap/FiveColorExamples.lean"
-      ],
+      "files": [],
       "notes": [
         {
           "time": "2026-10-03T23:32:00Z",
@@ -2829,7 +2812,6 @@
       "status": "in-progress",
       "approach": "The PlaneMap Five Colour application is complete. A proved spherical carrier supplies deletion closure and the unconditional recursive degree bound; strong induction on edges proves the general theorem. Mathlib contribution cleanup and the separate four-colour boundary remain.",
       "files": [
-        "SimpleGraph/PlaneMap/FiveColorTheorem.lean",
         "SimpleGraph/PlaneMap/SphericalMap.lean",
         "SimpleGraph/PlaneMap/SphericalDelete.lean",
         "SimpleGraph/PlaneMap/SphericalDegree.lean"
@@ -2889,11 +2871,9 @@
       "status": "proved",
       "approach": "Convert to the proved spherical carrier, select a positive low-degree vertex, isolate it with strict edge-count decrease, invoke strong induction, restrict the colouring away from that vertex, and apply the proved local Kempe extension.",
       "files": [
-        "SimpleGraph/PlaneMap/FiveColorTheorem.lean",
         "SimpleGraph/PlaneMap/SphericalFiveColor.lean",
         "SimpleGraph/PlaneMap/SphericalDegree.lean",
-        "SimpleGraph/PlaneMap/SphericalDelete.lean",
-        "SimpleGraph/MathlibTest/PlaneMapFiveColor.lean"
+        "SimpleGraph/PlaneMap/SphericalDelete.lean"
       ],
       "notes": [
         {
@@ -2946,12 +2926,7 @@
             "status": "proved",
             "statement": "Spherical elimination certificates imply four-colourability; every spherical map with at most eleven labels has such a certificate.",
             "approach": "Sharpen incidence rank by one; minimum positive degree five forces at least twelve nonisolated vertices; induct on edges.",
-            "files": [
-              "SimpleGraph/PlaneMap/SphericalSmallOrder.lean",
-              "SimpleGraph/PlaneMap/FourColorSmallOrder.lean",
-              "SimpleGraph/PlaneMap/FourEliminationOrder.lean",
-              "SimpleGraph/MathlibTest/PlaneMapFourColor.lean"
-            ],
+            "files": [],
             "evidence": "Compiled sharper Euler bound, twelve-vertex threshold, small-order theorem, certificate soundness and length bound. K4 and disconnected surviving-edge tests pass. Witness existence is not an executable solver.",
             "killCriteria": "",
             "notes": [],
@@ -3029,10 +3004,7 @@
                 "status": "proved",
                 "statement": "Finite component extraction agrees with reachability; executable component swap preserves proper colouring.",
                 "approach": "Expand a finite frontier for card(V) rounds and prove equality to reachability.",
-                "files": [
-                  "SimpleGraph/Coloring/FiniteReachability.lean",
-                  "SimpleGraph/MathlibTest/PlaneMapFiniteReachability.lean"
-                ],
+                "files": [],
                 "evidence": "Build, guarded evaluations, kernel decide checks, and axiom audits pass. n³ is an abstract full-scan adjacency-slot charge, not a whole-solver runtime bound.",
                 "killCriteria": "",
                 "notes": [],
@@ -3249,9 +3221,7 @@
       "title": "Spherical rank and degree bounds",
       "status": "proved",
       "statement": "The spherical rank inequalities imply positive degree at most five; the sharpened bound forces twelve nonisolated vertices when all positive degrees are at least five.",
-      "files": [
-        "SimpleGraph/PlaneMap/SphericalSmallOrder.lean"
-      ],
+      "files": [],
       "revision": 34
     },
     {
@@ -3271,9 +3241,7 @@
       "status": "proved",
       "statement": "SphericalMap.five_color_theorem and PlaneMap.five_color_theorem hold without extra connectedness or face-length premises.",
       "evidence": "Compiled and standard-three axiom audited; source baseline committed and hash-recorded.",
-      "files": [
-        "SimpleGraph/PlaneMap/FiveColorTheorem.lean"
-      ],
+      "files": [],
       "revision": 34
     },
     {
@@ -3322,8 +3290,7 @@
         "statement": "SphericalMap.four_color_extension: a proper Fin 4 colouring of M minus x extends when degree(x) ≤ 4.",
         "approach": "Missing neighbour colour extends directly. Four distinct neighbour colours use one Kempe swap; four_colour_hopposite blocks both opposite connections.",
         "files": [
-          "SimpleGraph/PlaneMap/FourColorExtension.lean",
-          "SimpleGraph/MathlibTest/PlaneMapFourColor.lean"
+          "SimpleGraph/PlaneMap/FourColorExtension.lean"
         ],
         "evidence": "Compiled. MathlibTest/PlaneMapFourColor.lean guards axioms propext, Classical.choice, and Quot.sound. This is not a theorem about abstract 4-degenerate graphs.",
         "killCriteria": "",
@@ -3343,9 +3310,7 @@
         "status": "proved",
         "statement": "For an edge-containing spherical map, edges + 2 ≤ support size + faces.",
         "approach": "Incidence image misses a coordinate because incidence sums to zero; the constant face function lies in the boundary kernel.",
-        "files": [
-          "SimpleGraph/PlaneMap/SphericalSmallOrder.lean"
-        ],
+        "files": [],
         "evidence": "edge_card_bound_two compiles and is axiom-guarded. The older edge_card_bound remains the five-colour e+1 inequality.",
         "killCriteria": "",
         "notes": [],
@@ -3364,9 +3329,7 @@
         "status": "proved",
         "statement": "If every nonisolated vertex has degree at least 5, the support has at least 12 vertices.",
         "approach": "Combine e+2 ≤ s+f with 2e ≥ 5s and 2e ≥ 3f. Short faces are excluded from the degree hypothesis, not assumed.",
-        "files": [
-          "SimpleGraph/PlaneMap/SphericalSmallOrder.lean"
-        ],
+        "files": [],
         "evidence": "twelve_le_support_of_min_degree_five compiles. No connectedness or triangulation premise.",
         "killCriteria": "",
         "notes": [],
@@ -3385,10 +3348,7 @@
         "status": "proved",
         "statement": "Every SphericalMap and generated PlaneMap on at most 11 labels is 4-colourable.",
         "approach": "Every edge-containing spanning subgraph has a positive-degree vertex of degree at most 4; induct by isolate_closed.",
-        "files": [
-          "SimpleGraph/PlaneMap/FourColorSmallOrder.lean",
-          "SimpleGraph/MathlibTest/PlaneMapFourColor.lean"
-        ],
+        "files": [],
         "evidence": "four_color_of_order_le_eleven compiles for both carriers. Tests cover the tetrahedron, symbolic paths, and a five-vertex path whose centre deletion keeps two disconnected edges.",
         "killCriteria": "",
         "notes": [],
@@ -3407,9 +3367,7 @@
         "status": "proved",
         "statement": "A FourEliminationOrder colours the map, and its length is at most the initial edge count.",
         "approach": "Each step isolates a degree-at-most-four vertex and applies four_color_extension. exists_fourEliminationOrder is classical existence, not a search procedure.",
-        "files": [
-          "SimpleGraph/PlaneMap/FourEliminationOrder.lean"
-        ],
+        "files": [],
         "evidence": "colorable, length_le_edges, and exists_fourEliminationOrder_of_order_le_eleven are axiom-guarded. Executable reconstruction is structural-reconstruct.",
         "killCriteria": "",
         "notes": [],
@@ -3870,8 +3828,7 @@
       "statement": "Icosahedron.sphericalMap is a SphericalMap 12 with 30 edges, 20 triangular faces, support size 12, and degree five at every vertex.",
       "evidence": "Built and standard-three axiom guarded. Filling follows from a kernel-checked finite linear coefficient certificate, not a planarity oracle or enumeration of edge combinations.",
       "files": [
-        "SimpleGraph/PlaneMap/Icosahedron.lean",
-        "SimpleGraph/MathlibTest/PlaneMapIcosahedron.lean"
+        "SimpleGraph/PlaneMap/Icosahedron.lean"
       ]
     },
     {
@@ -3909,10 +3866,7 @@
         "status": "proved",
         "statement": "finiteFourColorExtend computes a proper Fin 4 colouring from a spherical map with executable adjacency, a degree-at-most-four vertex, and its proper deletion colouring. No supplied neighbour enumeration is required.",
         "evidence": "Finite tuple search computes the cyclic enumeration and its inverse. Correctness is proved. Guarded evaluation checks singleton extension, positive four-neighbour rotation search, and a nontrivial component swap. A complete degree-four spherical swap execution fixture remains outstanding.",
-        "files": [
-          "SimpleGraph/PlaneMap/FiniteFourExtension.lean",
-          "SimpleGraph/MathlibTest/PlaneMapFiniteFourColor.lean"
-        ],
+        "files": [],
         "notes": [],
         "children": [],
         "expanded": true,
@@ -4031,10 +3985,7 @@
         "statement": "In a spherical map of minimum positive degree five, every nonisolated anchor has at least six degree-five vertices outside its closed neighbourhood.",
         "approach": "Combine spherical sparsity with the degree sum outside the anchor’s closed star.",
         "evidence": "six_le_degreeFiveOutside and exists_degree_five_outside compile with guarded standard-three axiom reports. This proves availability only; the first eligible-root robust rank rule fails independently.",
-        "files": [
-          "SimpleGraph/PlaneMap/DegreeFiveOutside.lean",
-          "SimpleGraph/MathlibTest/PlaneMapDegreeFiveOutside.lean"
-        ],
+        "files": [],
         "notes": [],
         "children": [],
         "active": true,
@@ -4966,10 +4917,7 @@
         "status": "proved",
         "statement": "On an arbitrary finite simple graph, swapping the bichromatic component of a boundary vertex whose colour appears once on the boundary, when that component meets the boundary only there, removes the colour, preserves a proper colouring, and leaves at most three colours on the boundary.",
         "approach": "No spherical hypothesis and no triangulation hypothesis. The boundary is an arbitrary finite set. This is the first compiled piece of the accepted chain-mass formalization. It does not by itself prove the rank decrease for every singleton, Lemma 7.2, or a warning bound.",
-        "files": [
-          "SimpleGraph/Coloring/KempeBoundary.lean",
-          "SimpleGraph/MathlibTest/PlaneMapKempeBoundary.lean"
-        ],
+        "files": [],
         "evidence": "lake build of KempeBoundary and MathlibTest.PlaneMapKempeBoundary completed successfully. singleton_chain_proper_target is the statement. The guarded axioms are propext, Classical.choice, and Quot.sound. The same module also builds the rank decrease and the one-vertex lock. KempeMass builds the integer four-mixed-term identity. The fixed mixed-graph re-partition, Lemma 7.2, is not that theorem.",
         "killCriteria": "",
         "notes": [],
@@ -4981,11 +4929,7 @@
     {
       "id": "structural-wp7-lean",
       "revision": 44,
-      "files": [
-        "SimpleGraph/Coloring/KempeBoundary.lean",
-        "SimpleGraph/Coloring/KempeMass.lean",
-        "SimpleGraph/MathlibTest/PlaneMapKempeBoundary.lean"
-      ],
+      "files": [],
       "notes": [
         {
           "time": "2026-10-04T21:40:00Z",
@@ -5024,9 +4968,7 @@
       "revision": 45,
       "status": "proved",
       "approach": "Compiled without a spherical or triangulation hypothesis. Mass is noncomputable. These lemmas do not bound warnings, select a root, or prove uniform breadcrumb descent.",
-      "files": [
-        "SimpleGraph/Coloring/KempeRepartition.lean"
-      ],
+      "files": [],
       "evidence": "The 51-module audit passed, with 532 cached custom artifacts excluded and the previous 45 source hashes unchanged. Twenty-five new axiom guards report only subsets of propext, Classical.choice, and Quot.sound. Locality is sixPairMass_swap_change. Re-partition is mixedFixedGraph_kempeSwap and bichromatic_kempeSwap_eq_repartition. The singleton target, rank decrease, and one-swap lock are singleton_chain_proper_target, singleton_chain_rank_decreases, and singleton_locked_of_no_rank_decrease.",
       "archivedFiles": [
         "SolvingFrameworkPlan/docs/reports/KempeWP7LeanReport.md",
@@ -5484,9 +5426,7 @@
       "status": "proved",
       "statement": "On a finite set of states with a rank, a target set, and a macro relation, every warning set reachable from empty by the frozen warning rule lies in the dead-end region, and its size is at most the size of that region.",
       "approach": "Abstract ranked move system. The frozen breadcrumb policy is an instance of the rule, but the Lean file does not yet identify the states with deletion-colouring orbits.",
-      "files": [
-        "SimpleGraph/PlaneMap/BreadcrumbWarning.lean"
-      ],
+      "files": [],
       "evidence": "Commit a3adbc3. The 69-module audit passed, with 680 cached custom artifacts excluded. not_good_of_warnStep, not_good_of_reachable, card_le_deadEnd, card_warnStep, and good_of_forall_descent compile. Guarded axioms are the standard three. This bounds warnings by the region. It does not bound the region.",
       "archivedFiles": [
         "backgroundMaterial/planemap-structural/breadcrumb-w-source-audit.json",
@@ -5503,9 +5443,7 @@
         "status": "unstarted",
         "statement": "Identify the abstract states with deletion-colouring orbits, the rank with R, and the macro relation with two-swap Kempe moves, so the compiled warning bound applies to breadcrumb runs.",
         "approach": "Definitional. Not written. It does not bound the dead-end region.",
-        "files": [
-          "SimpleGraph/PlaneMap/BreadcrumbWarning.lean"
-        ],
+        "files": [],
         "evidence": "Not started.",
         "killCriteria": "",
         "notes": [],
@@ -5578,7 +5516,6 @@
       "revision": 53,
       "status": "proved",
       "files": [
-        "SimpleGraph/PlaneMap/SharedHub.lean",
         "SimpleGraph/PlaneMap/RotationSystem.lean"
       ],
       "evidence": "Commit 556c13f. The 71-module audit passed, with 693 cached custom artifacts excluded. neighbor_rotation_adj supplies the triangular link cycle. two_mul_card_le_degree and singleton_colour_neighbour_unique compile. Guarded axioms are the standard three. This does not bound toggles at different hubs, larger components, or the dead-end region.",
@@ -5685,9 +5622,7 @@
       "id": "structural-contact",
       "revision": 54,
       "status": "proved",
-      "files": [
-        "SimpleGraph/PlaneMap/SphericalMassContact.lean"
-      ],
+      "files": [],
       "evidence": "Commits 1e4d990 and a4a95dd. The 75-module audit passed, with 693 cached custom artifacts excluded and the previous 71 source hashes unchanged. four_color_of_empty_mass_region and four_color_of_mass_macro_descent compile. In this model an empty dead-end region and universal two-swap descent are equivalent. The hypothesis is explicit and unproved. Bare Kempe reachability is a different statement. The local backup was synced; there was no remote push.",
       "archivedFiles": [
         "SolvingFrameworkPlan/docs/reports/MassContactReport.md",
@@ -5698,9 +5633,7 @@
       "id": "structural-stitch",
       "revision": 54,
       "status": "proved",
-      "files": [
-        "SimpleGraph/PlaneMap/SphericalMassContact.lean"
-      ],
+      "files": [],
       "evidence": "The contact proof composes support transport, minimum-degree-five completion, isolation, support-cardinality induction, degree-four extension, and colour restriction. No Kempe component crosses completion.",
       "archivedFiles": [
         "SolvingFrameworkPlan/docs/reports/MassContactReport.md"
@@ -5915,9 +5848,7 @@
         "status": "proved",
         "statement": "For a fixed natural-number rank family, universal two-swap descent at one degree-five root implies every spherical map is four-colourable. A target path uses at most the initial rank many macros.",
         "approach": "Compiled in SphericalRankedContact.lean. The universal descent premise stays explicit and unproved. Bounded scalarization gives 2B+1 macros for a binary primary coordinate. This does not prove a selector or a search-complexity bound.",
-        "files": [
-          "SimpleGraph/PlaneMap/SphericalRankedContact.lean"
-        ],
+        "files": [],
         "evidence": "Fresh audit passed 79/79, with 693 cached custom artifacts excluded. RankedRootReport records that the previous 75 source hashes are unchanged and that four new sources add fourteen axiom guards within the standard three axioms. No Four Colour theorem is claimed.",
         "killCriteria": "",
         "notes": [],
@@ -5940,9 +5871,7 @@
         "status": "proved",
         "statement": "A uniquely coloured boundary vertex, joined to another boundary colour with no boundary exit in that pair, forces two distinct exterior vertices in its bichromatic component.",
         "approach": "Carrier-independent. The proof uses the first two edges of a simple bichromatic path. A four-vertex path tests sharpness. This explains the WP7 prose correction and is not a good-root selector.",
-        "files": [
-          "SimpleGraph/PlaneMap/SingletonExterior.lean"
-        ],
+        "files": [],
         "evidence": "Included in the 79/79 ranked-root audit. On an induced five-cycle coloured A,B,A,C,D with a full singleton lock, the B-C and B-D chains each need exterior vertices. Zero minimum link mass does not mean every singleton link has zero mass. Conjecture 7.3 stays killed.",
         "killCriteria": "",
         "notes": [],
@@ -14849,7 +14778,6 @@
         "files": [
           "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/C66666.lean",
           "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/SepAll.lean",
-          "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/CGlueU.lean",
           "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/DCheckSound.lean"
         ],
         "notes": [],
@@ -15724,10 +15652,8 @@
         "statement": "Complete formalization on SimpleGraph.SphericalMap and PlaneMap (SphericalMap.ofPlaneMap stereographic/face-split lift): Euler-Poincare sum_v (6 - deg v) >= 12, Internally6 Birkhoff connectivity reduction (MinimalCounterexample.internally6), Jordan-Kempe alternation, and TangleEngine (D-reducibility, CF fold-reducibility, CM fold+Kempe-closure merge reducibility -> TangleRegistry.HasOcc -> False on minimal counterexamples).",
         "evidence": "TangleMetaTheorem.lean (25 theorems, pow_stabilizes_periodic & pow_aperiodic_const on Fin 86 depending on zero axioms), TangleCore.olean (14.9 MB, 3,362 lines connecting TangleDEntry, TangleCEntryF, and TangleCEntryM to ClaimGlue / CGlue / CGlueMerge), and ZeroGapFourColor.olean (1.2 MB, 509 lines) all compiled with exit 0 and zero sorry.",
         "files": [
-          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/TangleMetaTheorem.lean",
           "GCOct26/metaproof_experiments/lean_tangle_metatheorem/TangleCore.lean",
-          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/REPORT_LEAN_TANGLE.md",
-          "GCOct26/metaproof_experiments/single_rule_k3_compiler/ZeroGapFourColor.lean"
+          "GCOct26/metaproof_experiments/lean_tangle_metatheorem/REPORT_LEAN_TANGLE.md"
         ],
         "notes": [],
         "children": []
