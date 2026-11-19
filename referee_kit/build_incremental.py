@@ -127,6 +127,13 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
 
 def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
     valid_oleans = {info[2].resolve() for info in mods.values()}
+    # Purge stale mirrored sources in TDEPS/.l1_src if deleted from SimpleGraph/
+    l1_stage = TDEPS / ".l1_src/Mathlib/Combinatorics/SimpleGraph"
+    if l1_stage.exists():
+        for p in list(l1_stage.rglob("*.lean")):
+            orig = L1_DIR / p.relative_to(l1_stage)
+            if not orig.exists():
+                p.unlink(missing_ok=True)
     # Purge custom PlaneMap* and Kempe/FiveColor/FiniteReachability oleans in TDEPS/Mathlib if deleted from L1/L2
     sg_olean_dir = TDEPS / "Mathlib/Combinatorics/SimpleGraph"
     if sg_olean_dir.exists():
@@ -209,8 +216,7 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
     t0 = time.time()
     res = subprocess.run(cmd, env=env, capture_output=True, text=True)
     if res.returncode != 0:
-        print(f"FAIL compiling {mod} ({src}):\n{res.stdout}\n{res.stderr}", file=sys.stderr)
-        sys.exit(1)
+        raise RuntimeError(f"FAIL compiling {mod} ({src}):\n{res.stdout}\n{res.stderr}")
 
     if c_info is not None:
         obj_path, opt_flag = c_info
