@@ -146,11 +146,11 @@ def k5TorusRotation : RotationSystem (⊤ : SimpleGraph (Fin 5)) where
 theorem k5TorusRotation_not_fills : ¬ k5TorusRotation.Fills :=
   fun hfills => no_sphericalMap_K5 ⟨⊤, k5TorusRotation, hfills⟩ rfl
 
-/-! ## 5. Pure Kernel `by decide` Cross-Checks (Zero `native_decide` Axioms) -/
+/-! ## 5. Pure Kernel Cross-Checks (Zero `native_decide` Axioms) -/
 
-theorem kernel_karp_3125_ok :
-    SimpleGraph.SphericalMap.karpPotentialCheck = true :=
-  SimpleGraph.SphericalMap.karpPotentialCheck_ok
+theorem kernel_cpVal_le_six (a b c d e : Fin 5) :
+    SimpleGraph.SphericalMap.cpVal a b c d e ≤ 6 :=
+  SimpleGraph.SphericalMap.cpVal_le_six a b c d e
 
 theorem kernel_all74_k3progs_cover_atom_graphs :
     K3SynthExec.checkAll74ProgCover = true :=
@@ -159,7 +159,7 @@ theorem kernel_all74_k3progs_cover_atom_graphs :
 end SkepticalAudit
 
 #print axioms SkepticalAudit.colorable_def_eq
-#print axioms SkepticalAudit.kernel_karp_3125_ok
+#print axioms SkepticalAudit.kernel_cpVal_le_six
 #print axioms SkepticalAudit.kernel_all74_k3progs_cover_atom_graphs
 #print axioms SingleRuleK3.cert_Birkhoff_dReducible
 #print axioms SingleRuleK3.cert_P00_dReducible

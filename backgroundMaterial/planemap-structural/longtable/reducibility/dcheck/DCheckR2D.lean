@@ -1,8 +1,7 @@
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingChains
 import DCheckR2A
 import DCheckR2C
-import DCheckS1T
-import DCheckTEq
+import DCheckS1
 
 /-!
 # DCheckR2D: θ-chain / two-colour chain equivalence and ring colour sequence helpers

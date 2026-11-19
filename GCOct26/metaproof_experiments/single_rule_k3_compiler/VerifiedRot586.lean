@@ -5,17 +5,17 @@ import DischargingData586
 import EmbWitnessToRotOcc
 
 /-!
-# VerifiedRot586: Verified Rotation Registry & Pure Immersion Gate for All 586 Active Tangles
+# VerifiedRot586: Verified Rotation Registry & Forward Induction Gate for All 633 Configurations
 
 Connects:
-- **Workstream A**: `fastTangleRegistry586` (`227 D + 0 C + 309 CF + 50 CM = 586` configurations,
-  with all `74` prime tangle tables synthesized from `SingleRuleK3.K3Prog.seedK3` in `K3SynthDict74`),
+- **Workstream A**: `fastTangleRegistry586` (`249 D + 0 C + 333 CF + 51 CM = 633` RSST
+  configurations, with all `79` prime tangle tables synthesized from `SingleRuleK3.K3Prog.seedK3`
+  in `K3SynthDict74`),
 - **Polymorphic Glue**: `VerifiedRotRegistry fastTangleRegistry586` (`checkRotRegistry = true`),
 - **Workstream C**: `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure` + `hasRotOcc_of_mirror`,
+- **Forward Induction**: `four_color_of_smaller_gate` + `ClaimGlue.internally6_or_colorable`
+  + `VerifiedRotRegistry.colorable_of_hasRotOcc` (zero `MinimalCounterexample` or `by_contra`),
 - **PlaneMap Lift**: `SimpleGraph.SphericalMap.ofPlaneMap`.
-
-Reduces the entire unconditional Four-Color Theorem (`SphericalMap` and `PlaneMap`) to the single
-pure discharging existence statement `EmbWitnessUnavoidable586` proved in `DischargingSoundness.lean`.
 
 Zero `sorry`, zero custom axioms.
 -/
@@ -23,7 +23,7 @@ Zero `sorry`, zero custom axioms.
 namespace VerifiedRot586
 
 open SimpleGraph SimpleGraph.SphericalMap
-open SimpleGraph.SphericalMap.ClaimGlue (Internally6 MinimalCounterexample)
+open SimpleGraph.SphericalMap.ClaimGlue (Internally6)
 open Window2BallRigidity EmbWitnessPure EmbWitnessToRotOcc DischargingExec FastTangleRegistry586
 
 private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
@@ -33,18 +33,13 @@ private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := 
   cases a <;> cases b <;> cases h <;> rfl
 
 /-- Verified rotation specifications (`rotFullOK`, `coherB`, `foldSafeX`, `chordOrCycB`)
-for all `586` entries of `fastTangleRegistry586`. -/
+for all `633` entries of `fastTangleRegistry586`. -/
 def checkRot586 : Bool :=
   checkRotRegistry fastTangleRegistry586 rotSpecs586
 
-/-- Verified rotation specifications for all `585` entries of `fastTangleRegistry585`. -/
-def checkRot585 : Bool :=
-  checkRotRegistry fastTangleRegistry585 rotSpecs586
-
 theorem verifiedRot586_checks_ok :
     (checkRot586 &&
-      (checkRot585 &&
-        checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 rotSpecs586)) = true := by
+      checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 rotSpecs586) = true := by
   native_decide
 
 theorem checkRot586_ok : checkRot586 = true :=
@@ -53,16 +48,10 @@ theorem checkRot586_ok : checkRot586 = true :=
 def verifiedRot586 : VerifiedRotRegistry fastTangleRegistry586 :=
   ⟨rotSpecs586, checkRot586_ok⟩
 
-theorem checkRot585_ok : checkRot585 = true :=
-  bool_and_left (bool_and_right verifiedRot586_checks_ok)
-
-def verifiedRot585 : VerifiedRotRegistry fastTangleRegistry585 :=
-  ⟨rotSpecs586, checkRot585_ok⟩
-
 /-- Every active configuration in `activeCfgs586` matches `rotSpecs586` and `fastTangleRegistry586`. -/
 theorem activeCfgs586_match_rot586 :
     checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 verifiedRot586.specs = true :=
-  bool_and_right (bool_and_right verifiedRot586_checks_ok)
+  bool_and_right verifiedRot586_checks_ok
 
 /-- Pure 2-ball embedding unavoidability predicate for `activeCfgs586`:
 every `SphericalMap T` with `Internally6 T` and `Internally6 T.mirror` admits (on `T' = T` or
@@ -98,15 +87,9 @@ theorem hasRotOcc586_of_embWitness {m : ℕ} {T : SphericalMap m}
 
 theorem four_color_spherical_of_embWitness586
     (hU : EmbWitnessUnavoidable586) {n : ℕ} (M : SphericalMap n) :
-    M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun k T hk hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  have hTM : MinimalCounterexample T.mirror := ⟨hcol, IH⟩
-  have hI6 : Internally6 T := MinimalCounterexample.internally6 hT hk hconn htri hdeg
-  have htriM : T.mirror.Triangulated := mirror_triangulated htri
-  have hI6M : Internally6 T.mirror := MinimalCounterexample.internally6 hTM hk hconn htriM hdeg
-  exact verifiedRot586.false_of_hasRotOcc htri hT (hasRotOcc586_of_embWitness hI6 hI6M hU)
+    M.graph.Colorable 4 :=
+  verifiedRot586.four_color_of_rot_unavoidable
+    (fun _ _ hI6 hI6M => hasRotOcc586_of_embWitness hI6 hI6M hU) M
 
 theorem four_color_planeMap_of_embWitness586
     (hU : EmbWitnessUnavoidable586) {n : ℕ} (M : PlaneMap n) :

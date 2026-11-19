@@ -93,103 +93,29 @@ def ncm : Nat → List Nat → List (List (Nat × Nat))
           (ncm f (rest.drop (j + 1))).map fun m2 => (a, rest[j]!) :: m1 ++ m2
       else []
 
-def arcRegions (n : Nat) (M : List (Nat × Nat)) : Array Nat := Id.run do
-  let mut lab : Array Nat := Array.range n
-  for (s, t) in M do
-    let i := min s t
-    let j := max s t
-    for (x, y) in [((i + n - 1) % n, j), (i, (j + n - 1) % n)] do
-      let lx := lab[x]!
-      let ly := lab[y]!
-      lab := lab.map fun l => if l == ly then lx else l
-  let mut mp : Array Nat := Array.replicate n n
-  let mut nxt := 0
-  let mut out : Array Nat := #[]
-  for j in [0:n] do
-    let l := lab[j]!
-    if mp[l]! == n then
-      mp := mp.set! l nxt
-      nxt := nxt + 1
-    out := out.push mp[l]!
-  return out
+def sameFaceArcB (M : List (Nat × Nat)) (i j : Nat) : Bool :=
+  M.all fun st => decide (st.1 ≤ i ∧ i < st.2) == decide (st.1 ≤ j ∧ j < st.2)
+
+def faceIdx (M : List (Nat × Nat)) (j : Nat) : List Nat → Nat
+  | [] => 0
+  | r :: rs => if sameFaceArcB M r j then 0 else faceIdx M j rs + 1
+
+def faceReps (M : List (Nat × Nat)) : Nat → List Nat
+  | 0 => []
+  | k + 1 =>
+    let rs := faceReps M k
+    if rs.any (fun r => sameFaceArcB M r k) then rs else rs ++ [k]
+
+def arcRegions (n : Nat) (M : List (Nat × Nat)) : Array Nat :=
+  let rs := faceReps M n
+  (Array.range n).map fun j => faceIdx M j rs
 
 def matchTableN (N : Nat) : Array (Array (Array Nat)) :=
   (Array.range N).map fun p =>
     ((ncm (2 * p) (List.range (2 * p))).map (arcRegions (2 * p))).toArray
 
-structure Result where
-  classes : Nat
-  ext : Nat
-  reached : Nat
-  depth : Nat
-deriving Repr, DecidableEq
-
-def runT (mt : Array (Array (Array Nat))) (cf : Conf) : Result := Id.run do
-  let r := cf.r
-  let ks := ringColourings r
-  let N := ks.size
-  let mut index : Std.HashMap Nat Nat := {}
-  for i in [0:N] do
-    index := index.insert ks[i]! i
-  let mut good : Array Bool := ks.map (extendsQ cf)
-  let ext := (good.filter id).size
-  let mut reached := ext
-  let dead := 1000000
-  let mut prog : Array Nat := Array.replicate (3 * N) 0
-  let mut depth := 0
-  for _ in [0:N + 1] do
-    let mut new : Array Nat := #[]
-    for i in [0:N] do
-      if good[i]! then continue
-      let k := ks[i]!
-      let mut done := false
-      for th in [1:4] do
-        if done then break
-        let pi := prog[3 * i + th - 1]!
-        if pi == dead then continue
-        let mut T : Array Nat := #[]
-        for v in [0:r] do
-          let x := col k v ^^^ col k ((v + 1) % r)
-          if x != 0 && x != th then T := T.push v
-        let n := T.size
-        if n == 0 then
-          prog := prog.set! (3 * i + th - 1) dead
-          continue
-        let arcOf : Array Nat := (Array.range r).map fun v =>
-          ((T.filter (· < v)).size + n - 1) % n
-        let mats := mt[n / 2]!
-        let mut ptr := pi
-        let mut stuck := false
-        while ptr < mats.size && !stuck do
-          let lab := mats[ptr]!
-          let mut rm : Array Nat := Array.replicate (n / 2 + 1) 0
-          for v in [0:r] do
-            let g := lab[arcOf[v]!]!
-            rm := rm.set! g (rm[g]! ||| (th <<< (2 * v)))
-          let mut sat := false
-          for s in [1:(1 <<< (n / 2))] do
-            let mut k2 := k
-            for b in [0:n / 2] do
-              if (s >>> b) % 2 == 1 then k2 := k2 ^^^ rm[b + 1]!
-            match index[canon r k2]? with
-            | some j =>
-              if good[j]! then
-                sat := true
-                break
-            | none => pure ()
-          if sat then ptr := ptr + 1 else stuck := true
-        prog := prog.set! (3 * i + th - 1) ptr
-        if ptr == mats.size then done := true
-      if done then new := new.push i
-    if new.isEmpty then break
-    for i in new do good := good.set! i true
-    reached := reached + new.size
-    depth := depth + 1
-  return { classes := N, ext := ext, reached := reached, depth := depth }
-
-def dReducibleT (mt : Array (Array (Array Nat))) (cf : Conf) : Bool :=
-  let res := runT mt cf
-  res.reached == res.classes
+def matchTable10 : Array (Array (Array Nat)) :=
+  matchTableN 10
 
 namespace Ref
 
@@ -205,9 +131,6 @@ def mkT (r k th : Nat) : Array Nat := Id.run do
     let x := col k v ^^^ col k ((v + 1) % r)
     if x != 0 && x != th then T := T.push v
   return T
-
-def mkArc (r : Nat) (T : Array Nat) : Array Nat :=
-  (Array.range r).map fun v => ((T.filter (· < v)).size + T.size - 1) % T.size
 
 def mkRm (r n th : Nat) (arcOf lab : Array Nat) : Array Nat := Id.run do
   let mut rm : Array Nat := Array.replicate (n / 2 + 1) 0
@@ -245,45 +168,6 @@ def ptrLoop (r n k th : Nat) (index : Std.HashMap Nat Nat) (good : Array Bool)
     let sat := satLoop r n k index good rm
     if sat then ptr := ptr + 1 else stuck := true
   return ptr
-
-def thLoopT (mt : Array (Array (Array Nat))) (r i k : Nat) (index : Std.HashMap Nat Nat)
-    (good : Array Bool) (prog : Array Nat) : Array Nat × Bool := Id.run do
-  let dead := 1000000
-  let mut prog := prog
-  let mut done := false
-  for th in [1:4] do
-    if done then break
-    let pi := prog[3 * i + th - 1]!
-    if pi == dead then continue
-    let T := mkT r k th
-    let n := T.size
-    if n == 0 then
-      prog := prog.set! (3 * i + th - 1) dead
-      continue
-    let arcOf := (Array.range r).map fun v => ((T.filter (· < v)).size + n - 1) % n
-    let mats := mt[n / 2]!
-    let ptr := ptrLoop r n k th index good arcOf mats pi
-    prog := prog.set! (3 * i + th - 1) ptr
-    if ptr == mats.size then done := true
-  return (prog, done)
-
-def iLoopT (mt : Array (Array (Array Nat))) (r : Nat) (ks : Array Nat)
-    (index : Std.HashMap Nat Nat) (good : Array Bool) (prog : Array Nat) :
-    Array Nat × Array Nat := Id.run do
-  let mut prog := prog
-  let mut new : Array Nat := #[]
-  for i in [0:ks.size] do
-    if good[i]! then continue
-    let k := ks[i]!
-    let (prog', done) := thLoopT mt r i k index good prog
-    prog := prog'
-    if done then new := new.push i
-  return (prog, new)
-
-def setLoop (new : Array Nat) (good : Array Bool) : Array Bool := Id.run do
-  let mut good := good
-  for i in new do good := good.set! i true
-  return good
 
 end Ref
 
@@ -1367,46 +1251,28 @@ def runGoodSchedule (mt : Array (Array (Array Nat))) (r : Nat) (initGood : Array
   let sched := findKempeScheduleFast mt r initGood
   replaySchedule mt r ks index initGood sched
 
-def runGoodFromInit (mt : Array (Array (Array Nat))) (r : Nat) (initGood : Array Bool) : Array Bool := Id.run do
-  let ks := ringColourings r
-  let N := ks.size
-  let index := Ref.mkIndex ks
-  let mut good : Array Bool := initGood
-  let ext := (good.filter id).size
-  let mut reached := ext
-  let mut prog : Array Nat := Array.replicate (3 * N) 0
-  let mut depth := 0
-  for _ in [0:N + 1] do
-    let (prog', new) := Ref.iLoopT mt r ks index good prog
-    prog := prog'
-    if new.isEmpty then break
-    good := Ref.setLoop new good
-    reached := reached + new.size
-    depth := depth + 1
-  return good
-
 def tangleDReducible (dict : PrimeDict) (W : GluingWordSpec) (r : Nat) : Bool :=
   let ks := (getRingData r).1
   let initGood := ks.map (evalGluingWordVec dict W)
-  let good := runGoodSchedule (matchTableN 10) r initGood
+  let good := runGoodSchedule matchTable10 r initGood
   (List.range ks.size).all fun i => good[i]!
 
 def bowtieDReducible (dict : PrimeDict) (B : BowtieWordSpec) (r : Nat) : Bool :=
   let ks := (getRingData r).1
   let initGood := ks.map (evalBowtieWord dict B)
-  let good := runGoodSchedule (matchTableN 10) r initGood
+  let good := runGoodSchedule matchTable10 r initGood
   (List.range ks.size).all fun i => good[i]!
 
 def tangleCReducible (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs) (r : Nat) : Bool :=
   let ks := (getRingData r).1
   let initGood := ks.map (evalGluingWordVec dict W)
-  let good := runGoodSchedule (matchTableN 10) r initGood
+  let good := runGoodSchedule matchTable10 r initGood
   (List.range ks.size).all fun i => good[i]! || !(evalMarkedWord16Vec dict W ms ks[i]!)
 
 def wheelDReducible (cf : Conf) : Bool :=
   let ks := (getRingData cf.r).1
   let initGood := ks.map (extendsQ cf)
-  let good := runGoodSchedule (matchTableN 10) cf.r initGood
+  let good := runGoodSchedule matchTable10 cf.r initGood
   (List.range ks.size).all fun i => good[i]!
 
 /-! ## 4. Bundled Per-Configuration Certificate Checkers -/

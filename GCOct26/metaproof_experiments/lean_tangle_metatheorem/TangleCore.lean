@@ -22,8 +22,7 @@ namespace TangleEngine
 
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap
 open VacancySlide VacancyShortFill VacancyIcosahedral VacancyCliqueLift
-open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable MinimalCounterexample Internally6 OccursW)
-open SimpleGraph.SphericalMap.CGlue (CEntry CEntryF CEntryM OccursCX OccursCXF)
+open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable Internally6 OccursW)
 
 /-! ## 1. Finite `S₄` Permutations (`Perm4`) & First-Appearance Canonicalizer (`Map4`) -/
 
@@ -1987,7 +1986,7 @@ theorem evalGluingWord_imp_extendsQ (dict : PrimeDict) (W : GluingWordSpec) (cf 
   have hR_ring_lt := capOrient_ring_lt dict.capsR[W.rIdx]! hrValid W.rTau
   rw [DCheck.extendsQ18_eq]; dsimp only [DCheck.extendsQ]
   rw [← extCAux_nil_eq_extAux]
-  refine DCheck.CG.extCAux_complete (Conf.of18 cf) [] [] k lam hlam_lt ?_ ?_ cf.m #[] (by simp; rfl) (by simp)
+  refine DCheck.CG.extCAux_complete (Conf.of18 cf) [] [] k lam hlam_lt ?_ ?_ cf.m #[] (by simp) (by simp)
   · intro a ha t ht
     dsimp only [Conf.of18] at ha ht ⊢
     refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
@@ -2264,7 +2263,7 @@ theorem evalBowtieWord_imp_extendsQ (dict : PrimeDict) (B : BowtieWordSpec) (cf 
   have h2_ring_lt := capOrient_ring_lt dict.capsR[B.rIdx2]! hV2 B.tau2
   rw [DCheck.extendsQ18_eq]; dsimp only [DCheck.extendsQ]
   rw [← extCAux_nil_eq_extAux]
-  refine DCheck.CG.extCAux_complete (Conf.of18 cf) [] [] k lam hlam_lt ?_ ?_ cf.m #[] (by simp; rfl) (by simp)
+  refine DCheck.CG.extCAux_complete (Conf.of18 cf) [] [] k lam hlam_lt ?_ ?_ cf.m #[] (by simp) (by simp)
   · intro a ha t ht
     dsimp only [Conf.of18] at ha ht ⊢
     refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
@@ -2884,160 +2883,6 @@ theorem evalMarkedWord16Vec_eq (dict : PrimeDict) (W : GluingWordSpec) (ms : Mar
         rw [PoleVec16.get_step, hvm]
   exact hfold (List.range W.mids.size) _ _ (funext fun cu => funext fun cv => PoleVec16.get_ofMask _ cu cv)
 
-/-- Kempe closure loop starting from any verified `initGood` array (replacing `ks.map (extendsQ cf)`). -/
-def runGoodFromInit (mt : Array (Array (Array Nat))) (r : Nat) (initGood : Array Bool) : Array Bool := Id.run do
-  let ks := ringColourings r
-  let N := ks.size
-  let index := Ref.mkIndex ks
-  let mut good : Array Bool := initGood
-  let ext := (good.filter id).size
-  let mut reached := ext
-  let mut prog : Array Nat := Array.replicate (3 * N) 0
-  let mut depth := 0
-  for _ in [0:N + 1] do
-    let (prog', new) := Ref.iLoopT mt r ks index good prog
-    prog := prog'
-    if new.isEmpty then break
-    good := Ref.setLoop new good
-    reached := reached + new.size
-    depth := depth + 1
-  return good
-
-theorem runGoodFromInit_sound (mt : Array (Array (Array Nat))) (cf : DCheck.Conf)
-    (initGood : Array Bool) (hsz0 : initGood.size = (ringColourings cf.r).size)
-    (hInit : ∀ j : Nat, j < (ringColourings cf.r).size →
-      initGood[j]! = true → GoodT mt cf (ringColourings cf.r)[j]!) :
-    ∀ j : Nat, (runGoodFromInit mt cf.r initGood)[j]! = true →
-      GoodT mt cf (ringColourings cf.r)[j]! := by
-  have hI := S1.mkIndex_spec (ringColourings cf.r)
-  unfold runGoodFromInit
-  refine S1.forIn_range_bind 0 ((ringColourings cf.r).size + 1) _ _ _
-    (fun _ (st : Array Bool × Nat × Array Nat × Nat) =>
-      S1T.OuterInv mt cf (ringColourings cf.r) st.1 st.2.1 st.2.2.1)
-    (fun (res : Array Bool) => ∀ j : Nat, res[j]! = true → GoodT mt cf (ringColourings cf.r)[j]!)
-    ?_ (fun x hx => hx.2.1) ?_
-  · refine ⟨hsz0, fun j hj => ?_, Nat.le_refl _, ?_⟩
-    · dsimp only at hj
-      by_cases hjs : j < (ringColourings cf.r).size
-      · exact hInit j hjs hj
-      · rw [getElem!_neg _ j (by rw [hsz0]; omega)] at hj; cases hj
-    · intro i th _ _ _ q hq
-      rw [S1.replicate_zero_get] at hq; omega
-  · intro _ ⟨good, reached, prog, depth⟩ _ _ ⟨hsz, hG, hcnt, hP⟩
-    dsimp only at hsz hG hcnt hP ⊢
-    have hit := S1T.iLoop_spec cf (ringColourings cf.r) (Ref.mkIndex (ringColourings cf.r)) good prog hI hG hP
-    generalize Ref.iLoopT mt cf.r (ringColourings cf.r) (Ref.mkIndex (ringColourings cf.r)) good prog = res at hit ⊢
-    obtain ⟨p', new⟩ := res
-    obtain ⟨hP', hN, hPw⟩ := hit
-    dsimp only at hP' hN hPw ⊢
-    split
-    · simp only [S1.stepOK_done]; exact hG
-    · simp only [S1.stepOK_yield]
-      have hs := S1.setFold_spec new.toList good hPw
-        (fun j hj => ⟨by have := (hN j hj).1; omega, (hN j hj).2.1⟩)
-      rw [S1.setLoop_eq]
-      refine ⟨by rw [hs.1, hsz], fun j hj => ?_, ?_, hP'⟩
-      · rcases hs.2.2 j hj with h | h
-        · exact hG j h
-        · exact (hN j h).2.2
-      · show reached + new.size ≤ S1.countTrue (List.foldl (fun g i => g.set! i true) good new.toList)
-        rw [hs.2.1, Array.length_toList]
-        have hcnt' : reached ≤ S1.countTrue good := hcnt
-        omega
-
-/-- Top-level compositional `D`-reducibility checker for linear gluing words (`574` words). -/
-def tangleDReducible (dict : PrimeDict) (W : GluingWordSpec) (r : Nat) : Bool :=
-  let ks := ringColourings r
-  let initGood := ks.map (evalGluingWordVec dict W)
-  let good := runGoodFromInit (matchTableN 10) r initGood
-  (List.range ks.size).all fun i => good[i]!
-
-/-- Top-level compositional `D`-reducibility checker for `BowtieJoin` words (`6` words). -/
-def bowtieDReducible (dict : PrimeDict) (B : BowtieWordSpec) (r : Nat) : Bool :=
-  let ks := ringColourings r
-  let initGood := ks.map (evalBowtieWord dict B)
-  let good := runGoodFromInit (matchTableN 10) r initGood
-  (List.range ks.size).all fun i => good[i]!
-
-/-- Top-level compositional `C`-reducibility checker (`359` `C` & `C_merge` words). -/
-def tangleCReducible (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs) (r : Nat) : Bool :=
-  let ks := ringColourings r
-  let initGood := ks.map (evalGluingWordVec dict W)
-  let good := runGoodFromInit (matchTableN 10) r initGood
-  (List.range ks.size).all fun i => good[i]! || !(evalMarkedWord16Vec dict W ms ks[i]!)
-
-theorem tangleDReducible_good (dict : PrimeDict) (W : GluingWordSpec) (cf : DCheck18.Conf)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkWordEmbed dict W cf = true)
-    (hD : tangleDReducible dict W cf.r = true)
-    {k : Nat} (hk : k ∈ ringColourings cf.r) :
-    GoodT (matchTableN 10) (Conf.of18 cf) k := by
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
-  have e := getElem!_pos (ringColourings cf.r) i hi
-  rw [← e]
-  unfold tangleDReducible at hD
-  dsimp only at hD
-  rw [List.all_eq_true] at hD
-  have hgood := hD i (List.mem_range.2 hi)
-  apply runGoodFromInit_sound (matchTableN 10) (Conf.of18 cf) _ (by simp; rfl) _ i hgood
-  intro j hjs hj
-  dsimp only [Conf.of18] at hjs ⊢
-  have hjs' : j < ((ringColourings cf.r).map (evalGluingWordVec dict W)).size := by simpa using hjs
-  rw [getElem!_pos _ j hjs', Array.getElem_map, evalGluingWordVec_eq] at hj
-  have hext := evalGluingWord_imp_extendsQ dict W cf hValid hEmb _ hj
-  rw [DCheck.extendsQ18_eq] at hext
-  rw [getElem!_pos (ringColourings cf.r) j hjs]
-  exact GoodT.base _ hext
-
-theorem bowtieDReducible_good (dict : PrimeDict) (B : BowtieWordSpec) (cf : DCheck18.Conf)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkBowtieEmbed dict B cf = true)
-    (hD : bowtieDReducible dict B cf.r = true)
-    {k : Nat} (hk : k ∈ ringColourings cf.r) :
-    GoodT (matchTableN 10) (Conf.of18 cf) k := by
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
-  have e := getElem!_pos (ringColourings cf.r) i hi
-  rw [← e]
-  unfold bowtieDReducible at hD
-  dsimp only at hD
-  rw [List.all_eq_true] at hD
-  have hgood := hD i (List.mem_range.2 hi)
-  apply runGoodFromInit_sound (matchTableN 10) (Conf.of18 cf) _ (by simp; rfl) _ i hgood
-  intro j hjs hj
-  dsimp only [Conf.of18] at hjs ⊢
-  have hjs' : j < ((ringColourings cf.r).map (evalBowtieWord dict B)).size := by simpa using hjs
-  rw [getElem!_pos _ j hjs', Array.getElem_map] at hj
-  have hext := evalBowtieWord_imp_extendsQ dict B cf hValid hEmb _ hj
-  rw [DCheck.extendsQ18_eq] at hext
-  rw [getElem!_pos (ringColourings cf.r) j hjs]
-  exact GoodT.base _ hext
-
-theorem tangleCReducible_good (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs)
-    (cf : DCheck18.Conf)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkWordEmbed dict W cf = true)
-    (hC : tangleCReducible dict W ms cf.r = true)
-    {k : Nat} (hk : k ∈ ringColourings cf.r)
-    (hextX : evalMarkedWord16 dict W ms k = true) :
-    GoodT (matchTableN 10) (Conf.of18 cf) k := by
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
-  have e := getElem!_pos (ringColourings cf.r) i hi
-  rw [← e] at hextX ⊢
-  unfold tangleCReducible at hC
-  dsimp only at hC
-  rw [List.all_eq_true] at hC
-  have h := hC i (List.mem_range.2 hi)
-  rw [evalMarkedWord16Vec_eq, hextX, Bool.not_true, Bool.or_false] at h
-  apply runGoodFromInit_sound (matchTableN 10) (Conf.of18 cf) _ (by simp; rfl) _ i h
-  intro j hjs hj
-  dsimp only [Conf.of18] at hjs ⊢
-  have hjs' : j < ((ringColourings cf.r).map (evalGluingWordVec dict W)).size := by simpa using hjs
-  rw [getElem!_pos _ j hjs', Array.getElem_map, evalGluingWordVec_eq] at hj
-  have hext := evalGluingWord_imp_extendsQ dict W cf hValid hEmb _ hj
-  rw [DCheck.extendsQ18_eq] at hext
-  rw [getElem!_pos (ringColourings cf.r) j hjs]
-  exact GoodT.base _ hext
-
 /-! ## 10. End-to-End `SphericalMap` & `PlaneMap` 4-Colorability Bridge -/
 
 structure TangleDEntry where
@@ -3070,42 +2915,6 @@ theorem TangleDEntry.colorable {n : Nat} (e : TangleDEntry) {T : SphericalMap n}
     canon_mem e.cf.r _ e.hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
   exact ConfigOccW.colorable_of_goodT 10 (by decide) (Conf.of18 e.cf)
     (by show e.cf.r < 2 * 10; have := e.hr; omega) e.hsym e.hloop O hc (e.hGood _ hmem)
-
-/-- Checker for the 6 irreducible `Pure_D` buried-hub radial wheels (`11, 20, 99, 104, 108, 240`). -/
-def wheelDReducible (cf : DCheck18.Conf) : Bool :=
-  let ks := ringColourings cf.r
-  let initGood := ks.map (DCheck18.extendsQ cf)
-  let good := runGoodFromInit (matchTableN 10) cf.r initGood
-  (List.range ks.size).all fun i => good[i]!
-
-def mkWheelDEntry (poolId : Nat) (cf : DCheck18.Conf)
-    (hD : wheelDReducible cf = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false) : TangleDEntry where
-  poolId := poolId
-  cf := cf
-  hr2 := hr2
-  hr := hr
-  hsym := hsym
-  hloop := hloop
-  hGood := fun k hk => by
-    obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
-    have e := getElem!_pos (ringColourings cf.r) i hi
-    rw [← e]
-    unfold wheelDReducible at hD
-    dsimp only at hD
-    rw [List.all_eq_true] at hD
-    have hgood := hD i (List.mem_range.2 hi)
-    apply runGoodFromInit_sound (matchTableN 10) (Conf.of18 cf) _ (by simp; rfl) _ i hgood
-    intro j hjs hj
-    dsimp only [Conf.of18] at hjs ⊢
-    have hjs' : j < ((ringColourings cf.r).map (DCheck18.extendsQ cf)).size := by simpa using hjs
-    rw [getElem!_pos _ j hjs', Array.getElem_map] at hj
-    have hj' : DCheck.extendsQ (Conf.of18 cf) (ringColourings cf.r)[j] = true := by
-      rwa [← DCheck.extendsQ18_eq]
-    rw [getElem!_pos (ringColourings cf.r) j hjs]
-    exact GoodT.base _ hj'
 
 structure TangleCEntry where
   poolId : Nat
@@ -3171,12 +2980,14 @@ structure TangleCEntryF extends TangleCEntry where
 theorem TangleCEntryF.colorable {n : Nat} (e : TangleCEntryF) {T : SphericalMap n}
     (htri : T.Triangulated) (h : OccursTangleCXF e.toTangleCEntry T) (IH : SmallerColorable T) :
     T.graph.Colorable 4 := by
-  by_contra hcol
-  have hns : NoSep T := ClaimGlue.MinimalCounterexample.noSep ⟨hcol, IH⟩ htri
-  obtain ⟨G, ρ, ι, O, hex, hNI, hA⟩ := h
-  exact hcol (e.toTangleCEntry.colorable_of_loopFree O hex
-    (ConfigOccW.xGraph_labels_fold _ e.eqR e.eqI e.lbl e.hadm e.hfold e.hloop O hex hNI
-      (commonNbr_of_apex hns hex hA) htri (ClaimGlue.MinimalCounterexample.noShortSep ⟨hcol, IH⟩)) IH)
+  rcases ClaimGlue.noSep_or_colorable htri IH with hns | hcol
+  · rcases ClaimGlue.noShortSep_or_colorable IH with hNS | hcol
+    · obtain ⟨G, ρ, ι, O, hex, hNI, hA⟩ := h
+      exact e.toTangleCEntry.colorable_of_loopFree O hex
+        (ConfigOccW.xGraph_labels_fold _ e.eqR e.eqI e.lbl e.hadm e.hfold e.hloop O hex hNI
+          (commonNbr_of_apex hns hex hA) htri hNS) IH
+    · exact hcol
+  · exact hcol
 
 structure TangleCEntryM where
   poolId : Nat
@@ -3231,101 +3042,6 @@ theorem TangleCEntryM.colorable {n : Nat} (e : TangleCEntryM) {T : SphericalMap 
   exact e.colorable_of_loopFree O hex
     (ConfigOccW.xGraph_labels_merge _ e.eqR e.eqI e.lbl e.hadmM e.hloop O hcoh hD1 hch) IH
 
-/-- Smart constructors turning a verified tangle certificate into `TangleDEntry` / `TangleCEntry` / `TangleCEntryM`. -/
-def mkLinearDEntry (poolId : Nat) (dict : PrimeDict) (W : GluingWordSpec) (cf : DCheck18.Conf)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkWordEmbed dict W cf = true)
-    (hD : tangleDReducible dict W cf.r = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false) : TangleDEntry :=
-  ⟨poolId, cf, hr2, hr, hsym, hloop, fun _ hk => tangleDReducible_good dict W cf hValid hEmb hD hk⟩
-
-def mkBowtieDEntry (poolId : Nat) (dict : PrimeDict) (B : BowtieWordSpec) (cf : DCheck18.Conf)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkBowtieEmbed dict B cf = true)
-    (hD : bowtieDReducible dict B cf.r = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false) : TangleDEntry :=
-  ⟨poolId, cf, hr2, hr, hsym, hloop, fun _ hk => bowtieDReducible_good dict B cf hValid hEmb hD hk⟩
-
-def mkLinearCEntry (poolId : Nat) (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs)
-    (cf : DCheck18.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkWordEmbed dict W cf = true)
-    (hMEmb : checkMarkedWordEmbed dict W ms eqR eqI cf = true)
-    (hC : tangleCReducible dict W ms cf.r = true)
-    (hadm : admissibleX (Conf.of18 cf) eqR eqI lbl = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false)
-    (hrr : ∀ a, a < cf.m → ∀ t ∈ cf.ringAdj[a]!, t < cf.r) : TangleCEntry where
-  poolId := poolId
-  cf := cf
-  eqR := eqR
-  eqI := eqI
-  lbl := lbl
-  hadm := hadm
-  hr2 := hr2
-  hr := hr
-  hsym := hsym
-  hloop := hloop
-  hrr := hrr
-  hGoodX := fun {n T G ρ ι} O {c} hc lam hX => by
-    have hprop : ∀ i, i < cf.r →
-        col (code (ringSeq ρ c) cf.r) i ≠ col (code (ringSeq ρ c) cf.r) ((i + 1) % cf.r) := by
-      intro i hi
-      rw [col_code _ (ringSeq_lt ρ c) _ _ hi,
-          col_code _ (ringSeq_lt ρ c) _ _ (Nat.mod_lt _ (by omega))]
-      simp only [ringSeq]; intro heq
-      by_cases hi1 : i + 1 < cf.r
-      · rw [Nat.mod_eq_of_lt hi1] at heq; exact O.ring_proper hc i (Fin.ext heq)
-      · rw [show (i + 1) % cf.r = 0 by rw [show i + 1 = cf.r by omega, Nat.mod_self]] at heq
-        exact O.ring_proper_wrap hc i (by omega) (Fin.ext heq)
-    have hmem : canon cf.r (code (ringSeq ρ c) cf.r) ∈ ringColourings cf.r :=
-      canon_mem cf.r _ hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
-    have hextX := evalMarkedWord16_complete_XCompat dict W ms eqR eqI cf hr2 hValid hMEmb O hc lam hX
-    exact tangleCReducible_good dict W ms cf hValid hEmb hC hmem hextX
-
-def mkLinearCEntryM (poolId : Nat) (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs)
-    (cf : DCheck18.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (hValid : checkPrimeDictValid dict = true)
-    (hEmb : checkWordEmbed dict W cf = true)
-    (hMEmb : checkMarkedWordEmbed dict W ms eqR eqI cf = true)
-    (hC : tangleCReducible dict W ms cf.r = true)
-    (hadmM : admissibleXM (Conf.of18 cf) eqR eqI lbl = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false)
-    (hrr : ∀ a, a < cf.m → ∀ t ∈ cf.ringAdj[a]!, t < cf.r) : TangleCEntryM where
-  poolId := poolId
-  cf := cf
-  eqR := eqR
-  eqI := eqI
-  lbl := lbl
-  hadmM := hadmM
-  hr2 := hr2
-  hr := hr
-  hsym := hsym
-  hloop := hloop
-  hrr := hrr
-  hGoodX := fun {n T G ρ ι} O {c} hc lam hX => by
-    have hprop : ∀ i, i < cf.r →
-        col (code (ringSeq ρ c) cf.r) i ≠ col (code (ringSeq ρ c) cf.r) ((i + 1) % cf.r) := by
-      intro i hi
-      rw [col_code _ (ringSeq_lt ρ c) _ _ hi,
-          col_code _ (ringSeq_lt ρ c) _ _ (Nat.mod_lt _ (by omega))]
-      simp only [ringSeq]; intro heq
-      by_cases hi1 : i + 1 < cf.r
-      · rw [Nat.mod_eq_of_lt hi1] at heq; exact O.ring_proper hc i (Fin.ext heq)
-      · rw [show (i + 1) % cf.r = 0 by rw [show i + 1 = cf.r by omega, Nat.mod_self]] at heq
-        exact O.ring_proper_wrap hc i (by omega) (Fin.ext heq)
-    have hmem : canon cf.r (code (ringSeq ρ c) cf.r) ∈ ringColourings cf.r :=
-      canon_mem cf.r _ hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
-    have hextX := evalMarkedWord16_complete_XCompat dict W ms eqR eqI cf hr2 hValid hMEmb O hc lam hX
-    exact tangleCReducible_good dict W ms cf hValid hEmb hC hmem hextX
-
 /-- Complete unavoidable-set registry covering all four strata: `D`, simple-ring `C`, fold-safe `CF`,
     and merged-class `CM` (`C_merge`). -/
 structure TangleRegistry where
@@ -3339,24 +3055,5 @@ def TangleRegistry.Contains {n : Nat} (R : TangleRegistry) (T : SphericalMap n) 
   (∃ e ∈ R.C, OccursTangleCX e T) ∨
   (∃ e ∈ R.CF, OccursTangleCXF e.toTangleCEntry T) ∨
   (∃ e ∈ R.CM, OccursTangleCXM e T)
-
-def UnavoidableTangle (R : TangleRegistry) : Prop :=
-  ∀ (m : Nat) (T : SphericalMap m), Internally6 T → R.Contains T
-
-theorem four_color_of_unavoidable_tangle (R : TangleRegistry) (hU : UnavoidableTangle R)
-    {n : Nat} (M : SphericalMap n) : M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun m T hm hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  have hOcc := hU m T (ClaimGlue.MinimalCounterexample.internally6 hT hm hconn htri hdeg)
-  rcases hOcc with ⟨e, _, h⟩ | ⟨e, _, h⟩ | ⟨e, _, h⟩ | ⟨e, _, h⟩
-  · exact hcol (e.colorable h IH)
-  · exact hcol (e.colorable h IH)
-  · exact hcol (e.colorable htri h IH)
-  · exact hcol (e.colorable h IH)
-
-theorem four_color_of_unavoidable_tangle_planeMap (R : TangleRegistry) (hU : UnavoidableTangle R)
-    {n : Nat} (M : PlaneMap n) : M.graph.Colorable 4 :=
-  four_color_of_unavoidable_tangle R hU (SphericalMap.ofPlaneMap M)
 
 end TangleEngine

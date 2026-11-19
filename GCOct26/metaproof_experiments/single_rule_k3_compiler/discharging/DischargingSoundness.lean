@@ -113,7 +113,6 @@ attribute [local irreducible]
   DischargingExec.certHexD12
   DischargingExec.certHexD13
   DischargingExec.certHexD14
-  DischargingExec.certHexD15
 
 private theorem buildUbPure_eq_buildUbGen_of_mem_expected {d : ℕ} {w : List ℕ}
     (_hd5 : 5 ≤ d) (_hd15 : d ≤ 15) (_hw : w ∈ expectedWordsPure d) :
@@ -927,14 +926,14 @@ private theorem cycSum_ge_of_sector_le (cpArr : Array ℤ) (d : ℕ) (link : Lis
        (link.getD i 5 - 5) * 25 +
        (link.getD ((i + 1) % d) 5 - 5) * 5 +
        (link.getD ((i + 2) % d) 5 - 5)) 0) :
-    2520 * (6 - (d : ℤ)) + ∑ i ∈ Finset.range d, f i ≤
+    10 * (6 - (d : ℤ)) + ∑ i ∈ Finset.range d, f i ≤
       (List.range d).foldl (fun s i =>
         let idx := (link.getD ((i + d - 2) % d) 5 - 5) * 625 +
                    (link.getD ((i + d - 1) % d) 5 - 5) * 125 +
                    (link.getD i 5 - 5) * 25 +
                    (link.getD ((i + 1) % d) 5 - 5) * 5 +
                    (link.getD ((i + 2) % d) 5 - 5)
-        s + cpArr.getD idx 0) (2520 * (6 - (d : ℤ))) := by
+        s + cpArr.getD idx 0) (10 * (6 - (d : ℤ))) := by
   rw [foldl_add_range]
   have hs : ∑ i ∈ Finset.range d, f i ≤
       ∑ i ∈ Finset.range d, cpArr.getD
@@ -947,13 +946,13 @@ private theorem cycSum_ge_of_sector_le (cpArr : Array ℤ) (d : ℕ) (link : Lis
   omega
 
 /-- For any `d ≥ 9` on an `Internally6` map `T'`, `dartNet` is bounded above by the cyclic 5-gram
-`cpVal` sum AND `2520 * (6 - d) + dartNet ≤ cycSumPure d (linkListOf T' D0)`. -/
+`cpVal` sum AND `10 * (6 - d) + dartNet ≤ cycSumPure d (linkListOf T' D0)`. -/
 theorem dartNet_le_cycSum_and_deg_le_15 {m : ℕ} {T' : SphericalMap m}
     (hI6 : ClaimGlue.Internally6 T') (D0 : T'.Dart)
-    (hPos : 0 < 2520 * (6 - (T'.graph.degree D0.fst : ℤ)) + dartNet T' (φ_281 T') D0.fst) :
+    (hPos : 0 < 10 * (6 - (T'.graph.degree D0.fst : ℤ)) + dartNet T' (φ_281 T') D0.fst) :
     let d := T'.graph.degree D0.fst
     let linkL := linkListOf T' D0
-    (5 ≤ d ∧ d ≤ 15) ∧ (9 ≤ d → 0 ≤ cycSumPure d linkL) := by
+    (5 ≤ d ∧ d ≤ 15) ∧ (9 ≤ d → 0 < cycSumPure d linkL) := by
   dsimp only
   set d := T'.graph.degree D0.fst
   have hd5 : 5 ≤ d := hI6.minDeg D0.fst
@@ -995,7 +994,7 @@ theorem dartNet_le_cycSum_and_deg_le_15 {m : ℕ} {T' : SphericalMap m}
         simp [hu]
       rw [List.getElem?_eq_getElem hu']
       simp [lk]
-    have hCycBound : 2520 * (6 - (d : ℤ)) + dartNet T' (φ_281 T') D0.fst ≤
+    have hCycBound : 10 * (6 - (d : ℤ)) + dartNet T' (φ_281 T') D0.fst ≤
         cycSumPure d (linkListOf T' D0) := by
       rw [hNetIn]
       exact cycSum_ge_of_sector_le cp3125Data d (linkListOf T' D0)
@@ -1223,7 +1222,7 @@ theorem mem_genCplusWordsPure {d : ℕ} {w : List ℕ}
     (hd9 : 9 ≤ d) (hlen : w.length = d)
     (h59 : ∀ u < d, 5 ≤ w.getD u 0 ∧ w.getD u 0 ≤ 9)
     (hcan : isCanonLinkPure w = true)
-    (hcyc : 0 ≤ cycSumPure d w) :
+    (hcyc : 0 < cycSumPure d w) :
     w ∈ genCplusWordsPure d := by
   have h59_5 : ∀ u < d, 5 ≤ w.getD u 5 ∧ w.getD u 5 ≤ 9 := by
     intro u hu
@@ -1269,7 +1268,7 @@ theorem mem_genCplusWordsPure {d : ℕ} {w : List ℕ}
               simpa [hw] using hle
       · rw [← list_take_succ_getD w k (by omega)]
         have hpb := cycSumPure_le_partialBoundPure hd9 hlen h59_5 (show k + 1 ≤ d by omega)
-        have hpb0 : partialBoundPure d emaxC10 cpMaxGlobal (w.take (k + 1)) ≥ 0 := by omega
+        have hpb0 : partialBoundPure d emaxC10 cpMaxGlobal (w.take (k + 1)) > 0 := by omega
         simp only [hpb0, decide_true, ite_true]
         exact ih (k + 1) (by omega)
   delta genCplusWordsPure
@@ -1335,7 +1334,8 @@ theorem exists_embs_of_mem_expected {d : ℕ} {w : List ℕ}
   · exact extractShard_of_ok 12 certHexD12 hw certPure_d12_ok
   · exact extractShard_of_ok 13 certHexD13 hw certPure_d13_ok
   · exact extractShard_of_ok 14 certHexD14 hw certPure_d14_ok
-  · exact extractShard_of_ok 15 certHexD15 hw certPure_d15_ok
+  · unfold expectedWordsPure at hw
+    simp [List.isEmpty_iff.1 deg15_pure_empty] at hw
 
 /-! ## 5. `verifyWordPure_sound` (`dfsPure` Induction) & Main Theorems -/
 
@@ -1996,13 +1996,13 @@ theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
   rw [hGenPair] at hNonneg
   dsimp only at hNonneg
   set α := assignOf T' D0 linkL d id
-  have hPosEval : 0 < 2520 * (6 - (d : ℤ)) + evalInstList α plusL - evalInstList α minusL := by
+  have hPosEval : 0 < 10 * (6 - (d : ℤ)) + evalInstList α plusL - evalInstList α minusL := by
     omega
   -- Unfold verifyWordPure and rule out early exit
   delta verifyWordPure at hvWord
   rw [hUbPair] at hvWord
   dsimp only at hvWord
-  have hEarlyFalse : ¬ (2520 * (6 - (d : ℤ)) + sumIntList (plusL.map (·.weight)) -
+  have hEarlyFalse : ¬ (10 * (6 - (d : ℤ)) + sumIntList (plusL.map (·.weight)) -
       sumIntList ((minusL.filter (·.conds.isEmpty)).map (·.weight)) ≤ 0) := by
     have h1 := evalInstList_le_sumIntList α plusL hNonneg.1
     have h2 := sumIntList_filter_isEmpty_le_evalInstList α minusL hNonneg.2
@@ -2012,7 +2012,7 @@ theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
   obtain ⟨hSpec, hDfs⟩ := hvWord
   obtain ⟨ec, reqArr, reqPure, hwit, hpure, hsub1, hsub2, hαSat⟩ :=
     dfsPure_sound_of_spec d linkL plusL minusL embs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
-      (2520 * (6 - (d : ℤ))) α (assignOf_bounds hI6'.minDeg D0 linkL d id) hPosEval hSpec hDfs
+      (10 * (6 - (d : ℤ))) α (assignOf_bounds hI6'.minDeg D0 linkL d id) hPosEval hSpec hDfs
   have hSatPure : ∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T' D0 vc = degReq := by
     intro vc degReq hmemP
     have hmemA : (vc, degReq) ∈ reqArr.toList := hsub2 (vc, degReq) hmemP
@@ -2044,37 +2044,6 @@ theorem exists_satisfied_embPure_of_internally6 {m : ℕ} (T : SphericalMap m)
   obtain ⟨T', hChoice, hI6', D0, _, ec, _, reqPure, _, hd15, _, hpure, _, hSatPure⟩ :=
     exists_satisfied_both_of_internally6 T hInt6 hInt6M
   exact ⟨T', hChoice, hI6', D0, hd15, ec, reqPure, hpure, hSatPure⟩
-
-/-- **Main Imperative/Certificate Discharging Soundness Theorem (`verifyEmbWitness`)**:
-Directly matches the `Array.ofFn` + `verifyEmbWitness` specification! -/
-theorem exists_satisfied_embWitness_of_internally6 {m : ℕ} (T : SphericalMap m)
-    (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror) :
-    ∃ (T' : SphericalMap m), (T' = T ∨ T' = T.mirror) ∧
-      ∃ (_hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart)
-        (vars : Array ℕ) (ec : EmbCert) (req : Array (ℕ × ℕ)),
-        5 ≤ T'.graph.degree D0.fst ∧ T'.graph.degree D0.fst ≤ 15 ∧
-        verifyEmbWitness (T'.graph.degree D0.fst)
-          (Array.ofFn (n := T'.graph.degree D0.fst) fun i =>
-            min (T'.graph.degree (oneRing T' D0 i.val)) 9)
-          vars activeCfgs586 ec = some req ∧
-        ∀ vc degReq, (vc, degReq) ∈ req.toList → b2VarDeg T' D0 vc = degReq := by
-  obtain ⟨T', hChoice, hI6', D0, vars, ec, reqArr, _, hd5, hd15, hwit, _, hSatArr, _⟩ :=
-    exists_satisfied_both_of_internally6 T hInt6 hInt6M
-  have harrEq : (linkListOf T' D0).toArray =
-      Array.ofFn (n := T'.graph.degree D0.fst) (fun i =>
-        min (T'.graph.degree (oneRing T' D0 i.val)) 9) := by
-    have hlist : ∀ n (f : ℕ → ℕ),
-        (List.range n).map f = (Array.ofFn (n := n) (fun i => f i.val)).toList := by
-      intro n f
-      apply List.ext_getElem
-      · simp
-      · intro i hi1 hi2
-        simp
-    have h := congrArg List.toArray
-      (hlist (T'.graph.degree D0.fst) (fun j => min (T'.graph.degree (oneRing T' D0 j)) 9))
-    simpa [linkListOf, clampedDeg] using h
-  rw [harrEq] at hwit
-  exact ⟨T', hChoice, hI6', D0, vars, ec, reqArr, hd5, hd15, hwit, hSatArr⟩
 
 end SimpleGraph.SphericalMap
 

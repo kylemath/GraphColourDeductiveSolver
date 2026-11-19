@@ -1,5 +1,5 @@
 import DCheckR2B
-import DCheckR1T
+import DCheckR1
 
 /-! Job 19 piece (E), abstract part: from a ring colour sequence `f` and an equivalence `E` on ring
 positions ("same θ-Kempe chain") with the local properties of Kempe chains on a ring face, build a

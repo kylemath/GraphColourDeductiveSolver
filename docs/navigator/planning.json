@@ -14769,7 +14769,6 @@
         "statement": "colorable_of_dReducible (D) and the C-glue chain (CGlue, admissibleX/XU, foldSafeX) turn a native_decide certificate into 4-colourability of any map containing the configuration; Birkhoff separating 3-, 4- and 5-cycle reductions.",
         "evidence": "13 Oct: DCheck agrees with RSST on all 633 configurations (249 D, 384 not). 15 Oct (Job 19): soundness proved for r <= 15, B3 gate passed three weeks early; Job 23 extends to r <= 19; Birkhoff diamond end-to-end; Job 25 separating 4- and 5-cycles (SepAll). 14-15 Oct: w66666 C-reducible, Lean certificate (C66666.lean) and an independent Coq/Gonthier check (counts 3x ours exactly). 22 Oct admissibleXU (uncapped X). Thousands of hD/hC theorems since (kill families K3*/K5*, HDC502, CK108, R118). Open scope item: Job 26 'appears -> Occ' for folded rings (FaceGlue piece (i) proved; fallback by 20 Nov is a simple-ring hypothesis).",
         "files": [
-          "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/C66666.lean",
           "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/SepAll.lean",
           "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck/DCheckSound.lean"
         ],

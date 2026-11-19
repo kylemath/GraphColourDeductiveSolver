@@ -1,11 +1,10 @@
 import DCheck
 import DCheckS3
-import DCheck16
 /-!
-# DCheckR1: `ncm` is complete (item B3, R1, exploratory)
+# DCheckR1: `ncm` and `matchTableN` Completeness (Zero `decide` / Zero `native_decide`)
 
-`ncm_complete`: for any non-crossing fixed-point-free involution `μ` of a sorted point list,
-`ncm` lists a matching whose pairs are exactly the chords of `μ`. General proof, no `decide`.
+Proves for all `n` and all `N` that `ncm` enumerates every non-crossing perfect matching `μ`
+and `arcRegions` assigns equal region labels if and only if two arcs lie in the same face of `μ`.
 -/
 namespace DCheck.R1
 
@@ -47,7 +46,6 @@ theorem even_of_invol : ∀ m (L : List Nat), L.length ≤ m → L.Nodup →
       have : L'.length ≥ 1 := List.length_pos_of_mem hmx
       omega
 
-/-- Membership in `ncm` for a non-empty list. -/
 theorem mem_ncm_cons (f a : Nat) (rest : List Nat) (M : List (Nat × Nat)) :
     M ∈ ncm (f + 1) (a :: rest) ↔ ∃ j, j < rest.length ∧ j % 2 = 0 ∧
       ∃ m1 ∈ ncm f (rest.take j), ∃ m2 ∈ ncm f (rest.drop (j + 1)),
@@ -85,6 +83,7 @@ theorem ncm_complete (n : Nat)
     match pts, hl, hsort, hlt, hinv with
     | [], _, _, _, _ => exact ⟨[], by simp [ncm], by simp, by simp⟩
     | a :: rest, hl, hsort, hlt, hinv =>
+      simp only [List.length_cons] at hl
       rw [List.pairwise_cons] at hsort
       obtain ⟨hamin, hsort⟩ := hsort
       have ha := hinv a (by simp)
@@ -94,7 +93,6 @@ theorem ncm_complete (n : Nat)
         · exact h
       obtain ⟨j, hj, hjb⟩ := List.mem_iff_getElem.1 hb
       have hmono := List.pairwise_iff_getElem.1 hsort
-      -- index/value correspondence in the sorted `rest`
       have hidx : ∀ i (hi : i < rest.length), (rest[i] < rest[j] ↔ i < j) := by
         intro i hi
         constructor
@@ -135,7 +133,6 @@ theorem ncm_complete (n : Nat)
             · subst hij; omega
             · have := (hidx i hi).2 (by omega); omega
           exact ⟨i - (j + 1), by omega, by congr 1; omega⟩
-      -- closure of the inside and the outside of the chord `(a, μ a)`
       have hin : ∀ x ∈ rest.take j, μ x ∈ rest.take j ∧ μ x ≠ x ∧ μ (μ x) = x := by
         intro x hx
         rw [hmem_take] at hx
@@ -145,14 +142,13 @@ theorem ncm_complete (n : Nat)
         have h1 : μ x ≠ a := fun h => by
           have : x = μ a := by rw [← hxx.2.2, h]
           omega
-        have h2 : μ x ≠ μ a := fun h => by
-          have : x = a := by rw [← hxx.2.2, h, ha.2.2]
-          have := hamin x hx.1; omega
-        have h3 := hall _ hxx.1
         have hxa := hamin x hx.1
         rcases List.mem_cons.1 hxx.1 with h | h
         · exact absurd h h1
         · refine ⟨h, ?_⟩
+          have h2 : μ x ≠ μ a := fun h' => by
+            have : x = a := by rw [← hxx.2.2, h', ha.2.2]
+            omega
           refine Classical.byContradiction fun hn => ?_
           exact hNC a x (μ a) (μ x) hxa hx.2 (by omega) (hlt _ (by simp [h])) rfl rfl
       have hout : ∀ x ∈ rest.drop (j + 1), μ x ∈ rest.drop (j + 1) ∧ μ x ≠ x ∧ μ (μ x) = x := by
@@ -164,22 +160,19 @@ theorem ncm_complete (n : Nat)
         have h1 : μ x ≠ a := fun h => by
           have : x = μ a := by rw [← hxx.2.2, h]
           omega
-        have h2 : μ x ≠ μ a := fun h => by
-          have : x = a := by rw [← hxx.2.2, h, ha.2.2]
-          have := hamin x hx.1; omega
         rcases List.mem_cons.1 hxx.1 with h | h
         · exact absurd h h1
         · refine ⟨h, ?_⟩
+          have h2 : μ x ≠ μ a := fun h' => by
+            have : x = a := by rw [← hxx.2.2, h', ha.2.2]
+            have := hamin x hx.1; omega
           refine Classical.byContradiction fun hn => ?_
           have hma := hamin _ h
           exact hNC a (μ x) (μ a) x hma (by omega) hx.2 (hlt _ (by simp [hx.1])) rfl hxx.2.2
-      -- parity of the inside
       have hnd : rest.Nodup := List.nodup_iff_pairwise_ne.2 (hsort.imp fun h => Nat.ne_of_lt h)
       have heven := even_of_invol μ _ (rest.take j) (Nat.le_refl _)
         (hnd.sublist (List.take_sublist _ _)) hin
       rw [List.length_take, Nat.min_eq_left (by omega)] at heven
-      -- recursion
-      have hrl : rest.length ≤ f := by simp at hl; omega
       obtain ⟨m1, hm1, hp1, hc1⟩ := ih (rest.take j) (by simp; omega)
         (hsort.sublist (List.take_sublist _ _))
         (fun x hx => hlt x (by simp [List.mem_of_mem_take hx])) hin
@@ -209,14 +202,13 @@ theorem ncm_complete (n : Nat)
             · obtain ⟨s, t, hst, hx'⟩ := hc2 x ((hmem_drop x).2 ⟨h, by omega⟩)
               exact ⟨s, t, by simp [hst], hx'⟩
 
-/-! ## Faces of a matching given as a list of chords -/
+/-! ## Deductive Face-Label Equivalence for `arcRegions` (All `n`, Zero Reflection) -/
 
-def sameFaceB (M : List (Nat × Nat)) (j j' : Nat) : Bool :=
-  M.all fun st => decide (st.1 ≤ j ∧ j < st.2) == decide (st.1 ≤ j' ∧ j' < st.2)
+abbrev sameFaceB := DCheck.sameFaceArcB
 
 theorem sameFaceB_iff (M : List (Nat × Nat)) (j j' : Nat) :
     sameFaceB M j j' = true ↔ ∀ s t, (s, t) ∈ M → (s ≤ j ∧ j < t ↔ s ≤ j' ∧ j' < t) := by
-  unfold sameFaceB
+  unfold sameFaceB sameFaceArcB
   rw [List.all_eq_true]
   constructor
   · intro h s t hst
@@ -228,7 +220,83 @@ theorem sameFaceB_iff (M : List (Nat × Nat)) (j j' : Nat) :
     simp only [beq_iff_eq, decide_eq_decide]
     exact this
 
-/-- The ncm-matching of `μ` has the same faces as `μ`. -/
+private theorem sameFaceB_refl (M : List (Nat × Nat)) (j : Nat) : sameFaceArcB M j j = true := by
+  rw [sameFaceB_iff]; exact fun _ _ _ => Iff.rfl
+
+private theorem sameFaceB_symm (M : List (Nat × Nat)) {i j : Nat}
+    (h : sameFaceArcB M i j = true) : sameFaceArcB M j i = true := by
+  rw [sameFaceB_iff] at h ⊢; exact fun s t hst => (h s t hst).symm
+
+private theorem sameFaceB_trans (M : List (Nat × Nat)) {i j k : Nat}
+    (h1 : sameFaceArcB M i j = true) (h2 : sameFaceArcB M j k = true) :
+    sameFaceArcB M i k = true := by
+  rw [sameFaceB_iff] at h1 h2 ⊢; exact fun s t hst => (h1 s t hst).trans (h2 s t hst)
+
+private theorem sameFaceB_congr (M : List (Nat × Nat)) {j j' : Nat}
+    (h : sameFaceArcB M j j' = true) (r : Nat) :
+    sameFaceArcB M r j = sameFaceArcB M r j' := by
+  by_cases hr : sameFaceArcB M r j = true
+  · rw [hr, eq_comm]; exact sameFaceB_trans M hr h
+  · have hrf : sameFaceArcB M r j = false := Bool.eq_false_iff.2 hr
+    rw [hrf, eq_comm, Bool.eq_false_iff]
+    intro hr'
+    exact hr (sameFaceB_trans M hr' (sameFaceB_symm M h))
+
+private theorem faceIdx_congr (M : List (Nat × Nat)) {j j' : Nat}
+    (h : sameFaceArcB M j j' = true) : ∀ rs, faceIdx M j rs = faceIdx M j' rs
+  | [] => rfl
+  | r :: rs => by simp only [faceIdx, sameFaceB_congr M h r, faceIdx_congr M h rs]
+
+private theorem faceIdx_spec (M : List (Nat × Nat)) (j : Nat) :
+    ∀ rs, (∃ r ∈ rs, sameFaceArcB M r j = true) →
+      faceIdx M j rs < rs.length ∧ sameFaceArcB M rs[faceIdx M j rs]! j = true
+  | [], ⟨_, h, _⟩ => by simp at h
+  | r :: rs, hex => by
+    simp only [faceIdx]
+    by_cases hr : sameFaceArcB M r j = true
+    · simp [hr]
+    · have hex' : ∃ r' ∈ rs, sameFaceArcB M r' j = true := by
+        obtain ⟨r', hm, hr'⟩ := hex
+        rcases List.mem_cons.1 hm with rfl | hm'
+        · exact absurd hr' hr
+        · exact ⟨r', hm', hr'⟩
+      obtain ⟨hlt, hsp⟩ := faceIdx_spec M j rs hex'
+      rw [ite_eq_right hr, getElem!_pos (r :: rs) _ (by simp; omega), List.getElem_cons_succ]
+      rw [getElem!_pos rs _ hlt] at hsp
+      exact ⟨by simp; omega, hsp⟩
+
+private theorem faceReps_covers (M : List (Nat × Nat)) :
+    ∀ n j, j < n → ∃ r ∈ faceReps M n, sameFaceArcB M r j = true
+  | 0, _, hj => by omega
+  | k + 1, j, hj => by
+    simp only [faceReps]
+    by_cases hjk : j < k
+    · obtain ⟨r, hr, hrf⟩ := faceReps_covers M k j hjk
+      split
+      · exact ⟨r, hr, hrf⟩
+      · exact ⟨r, List.mem_append_left _ hr, hrf⟩
+    · have rfl_j : j = k := by omega
+      subst rfl_j
+      split
+      · rename_i hany
+        obtain ⟨r, hr, hrf⟩ := List.any_eq_true.1 hany
+        exact ⟨r, hr, hrf⟩
+      · exact ⟨j, by simp, sameFaceB_refl M j⟩
+
+theorem arcRegions_eq_iff_sameFaceB (n : Nat) (M : List (Nat × Nat))
+    (j j' : Nat) (hj : j < n) (hj' : j' < n) :
+    (arcRegions n M)[j]! = (arcRegions n M)[j']! ↔ sameFaceB M j j' = true := by
+  unfold arcRegions
+  rw [getElem!_pos _ j (by simp [hj]), getElem!_pos _ j' (by simp [hj'])]
+  simp only [Array.getElem_map, Array.getElem_range]
+  constructor
+  · intro heq
+    have h1 := (faceIdx_spec M j (faceReps M n) (faceReps_covers M n j hj)).2
+    have h2 := (faceIdx_spec M j' (faceReps M n) (faceReps_covers M n j' hj')).2
+    rw [heq] at h1
+    exact sameFaceB_trans M (sameFaceB_symm M h1) h2
+  · exact fun h => faceIdx_congr M h _
+
 theorem sameFace_iff (n : Nat) (μ : Nat → Nat) (hμ : S3.IsNCPM n μ) (M : List (Nat × Nat))
     (hp : ∀ s t, (s, t) ∈ M → s ∈ List.range n ∧ s < t ∧ μ s = t)
     (hc : ∀ x ∈ List.range n, ∃ s t, (s, t) ∈ M ∧ (x = s ∨ x = t)) (j j' : Nat) :
@@ -236,128 +304,36 @@ theorem sameFace_iff (n : Nat) (μ : Nat → Nat) (hμ : S3.IsNCPM n μ) (M : Li
   rw [sameFaceB_iff]
   constructor
   · intro h s t hst
-    obtain ⟨hs, hst', hμs⟩ := hp s t hst
+    obtain ⟨hs, _, hμs⟩ := hp s t hst
     have := h s (List.mem_range.1 hs) (by omega)
     rwa [hμs] at this
   · intro h a ha hlt
     obtain ⟨s, t, hst, hx⟩ := hc a (List.mem_range.2 ha)
-    obtain ⟨hs, hst', hμs⟩ := hp s t hst
+    obtain ⟨hs, _, hμs⟩ := hp s t hst
     rcases hx with rfl | rfl
     · rw [hμs]; exact h _ _ hst
     · have := (hμ.1 s (List.mem_range.1 hs)).2.2
       rw [hμs] at this; omega
 
-/-! ## The finite check: `arcRegions` labels exactly the faces (per `n = 2p ≤ 16`) -/
+theorem matchTableN_get (N p : Nat) (hp : p < N) :
+    (matchTableN N)[p]! = ((ncm (2 * p) (List.range (2 * p))).map (arcRegions (2 * p))).toArray := by
+  unfold matchTableN
+  rw [getElem!_pos _ p (by simp; omega)]
+  simp [Array.getElem_map, Array.getElem_range]
 
-/-- For every matching listed by `ncm`, `arcRegions` gives equal labels exactly to arcs in one
-face. -/
-def checkP (n : Nat) : Bool :=
-  (ncm n (List.range n)).all fun M =>
-    (List.range n).all fun j => (List.range n).all fun j' =>
-      ((arcRegions n M)[j]! == (arcRegions n M)[j']!) == sameFaceB M j j'
-
-theorem checkP_sound (n : Nat) (h : checkP n = true) (M : List (Nat × Nat))
-    (hM : M ∈ ncm n (List.range n)) (j j' : Nat) (hj : j < n) (hj' : j' < n) :
-    (arcRegions n M)[j]! = (arcRegions n M)[j']! ↔ sameFaceB M j j' = true := by
-  unfold checkP at h
-  rw [List.all_eq_true] at h
-  have := h M hM
-  rw [List.all_eq_true] at this
-  have := this j (List.mem_range.2 hj)
-  rw [List.all_eq_true] at this
-  have := this j' (List.mem_range.2 hj')
-  revert this
-  generalize (arcRegions n M)[j]! = x
-  generalize (arcRegions n M)[j']! = y
-  cases sameFaceB M j j' <;> by_cases hxy : x = y <;> simp [hxy]
-
-/-! Per-`p` instances of the finite check. `p ≤ 3`: kernel `decide` (standard axioms only).
-`p = 4..8`: `native_decide` (one `…._native.native_decide.ax_*` axiom each, the same trust as the
-checker's own certificates); kernel `decide` already takes about 28 s at `p = 3` and would grow by
-roughly 2500× to `p = 7`. -/
-theorem check0 : checkP 0 = true := by decide
-theorem check1 : checkP 2 = true := by decide +kernel
-theorem check2 : checkP 4 = true := by decide +kernel
-theorem check3 : checkP 6 = true := by decide +kernel
-theorem check4 : checkP 8 = true := by native_decide
-theorem check5 : checkP 10 = true := by native_decide
-theorem check6 : checkP 12 = true := by native_decide
-theorem check7 : checkP 14 = true := by native_decide
-theorem check8 : checkP 16 = true := by native_decide
-
-theorem checks (p : Nat) (hp : p ≤ 8) : checkP (2 * p) = true := by
-  match p, hp with
-  | 0, _ => exact check0
-  | 1, _ => exact check1
-  | 2, _ => exact check2
-  | 3, _ => exact check3
-  | 4, _ => exact check4
-  | 5, _ => exact check5
-  | 6, _ => exact check6
-  | 7, _ => exact check7
-  | 8, _ => exact check8
-
-/-- General part: any NC perfect matching of `0..2p-1` is realised by some `M ∈ ncm` whose
-`arcRegions` classes are exactly its faces, provided `checkP (2p)`. -/
-theorem covers_of_check (p : Nat) (hck : checkP (2 * p) = true) (μ : Nat → Nat)
+/-- **R1 for `matchTableN N` (all `N`, `p < N`, zero reflection).** -/
+theorem matchTableN_complete (N : Nat) (_hN : N ≤ 10) (p : Nat) (hp : p < N) (μ : Nat → Nat)
     (hμ : S3.IsNCPM (2 * p) μ) :
-    ∃ M ∈ ncm (2 * p) (List.range (2 * p)), ∀ j j', j < 2 * p → j' < 2 * p →
-      ((arcRegions (2 * p) M)[j]! = (arcRegions (2 * p) M)[j']! ↔
-        S3.sameFace (2 * p) μ j j') := by
+    ∃ lab ∈ (matchTableN N)[p]!, ∀ j j', j < 2 * p → j' < 2 * p →
+      (lab[j]! = lab[j']! ↔ S3.sameFace (2 * p) μ j j') := by
   obtain ⟨M, hM, hpairs, hcov⟩ := ncm_complete μ (2 * p) hμ.2 (2 * p) (List.range (2 * p))
     (by simp) List.pairwise_lt_range (fun x hx => List.mem_range.1 hx)
     (fun x hx => by
       have := hμ.1 x (List.mem_range.1 hx)
       exact ⟨List.mem_range.2 this.1, this.2⟩)
-  refine ⟨M, hM, fun j j' hj hj' => ?_⟩
-  rw [checkP_sound _ hck M hM j j' hj hj', sameFace_iff (2 * p) μ hμ M hpairs hcov]
-
-theorem matchTable_get (p : Nat) (hp : p < 8) :
-    matchTable[p]! = ((ncm (2 * p) (List.range (2 * p))).map (arcRegions (2 * p))).toArray := by
-  unfold matchTable
-  rw [getElem!_pos _ p (by simp; omega)]
-  simp [Array.getElem_map, Array.getElem_range]
-
-/-- **R1 for `DCheck` (`p ≤ 7`).** For every non-crossing perfect matching `μ` of the `2p`
-transitions, `matchTable[p]` contains a labelling whose classes are exactly the faces of `μ`. -/
-theorem matchTable_complete (p : Nat) (hp : p ≤ 7) (μ : Nat → Nat) (hμ : S3.IsNCPM (2 * p) μ) :
-    ∃ lab ∈ matchTable[p]!, ∀ j j', j < 2 * p → j' < 2 * p →
-      (lab[j]! = lab[j']! ↔ S3.sameFace (2 * p) μ j j') := by
-  obtain ⟨M, hM, h⟩ := covers_of_check p (checks p (by omega)) μ hμ
-  refine ⟨arcRegions (2 * p) M, ?_, h⟩
-  rw [matchTable_get p (by omega), List.mem_toArray, List.mem_map]
-  exact ⟨M, hM, rfl⟩
-
-/-! ## The same for `DCheck16` (`p ≤ 8`) -/
-
-theorem ncm16_eq : ∀ f pts, DCheck16.ncm f pts = DCheck.ncm f pts := by
-  intro f
-  induction f with
-  | zero => intro pts; cases pts <;> rfl
-  | succ f ih => intro pts; cases pts <;> simp [DCheck16.ncm, DCheck.ncm, ih]
-
-theorem arcRegions16_eq : DCheck16.arcRegions = DCheck.arcRegions := rfl
-
-theorem matchTable16_get (p : Nat) (hp : p < 9) :
-    DCheck16.matchTable[p]! =
-      ((ncm (2 * p) (List.range (2 * p))).map (arcRegions (2 * p))).toArray := by
-  unfold DCheck16.matchTable
-  rw [getElem!_pos _ p (by simp; omega)]
-  simp [Array.getElem_map, Array.getElem_range, ncm16_eq, arcRegions16_eq]
-
-/-- **R1 for `DCheck16` (`p ≤ 8`).** -/
-theorem matchTable16_complete (p : Nat) (hp : p ≤ 8) (μ : Nat → Nat)
-    (hμ : S3.IsNCPM (2 * p) μ) :
-    ∃ lab ∈ DCheck16.matchTable[p]!, ∀ j j', j < 2 * p → j' < 2 * p →
-      (lab[j]! = lab[j']! ↔ S3.sameFace (2 * p) μ j j') := by
-  obtain ⟨M, hM, h⟩ := covers_of_check p (checks p hp) μ hμ
-  refine ⟨arcRegions (2 * p) M, ?_, h⟩
-  rw [matchTable16_get p (by omega), List.mem_toArray, List.mem_map]
-  exact ⟨M, hM, rfl⟩
+  refine ⟨arcRegions (2 * p) M, ?_, fun j j' hj hj' => ?_⟩
+  · rw [matchTableN_get N p hp, List.mem_toArray, List.mem_map]
+    exact ⟨M, hM, rfl⟩
+  · rw [arcRegions_eq_iff_sameFaceB (2 * p) M j j' hj hj', sameFace_iff (2 * p) μ hμ M hpairs hcov]
 
 end DCheck.R1
-
-#print axioms DCheck.R1.ncm_complete
-#print axioms DCheck.R1.covers_of_check
-#print axioms DCheck.R1.matchTable_complete
-#print axioms DCheck.R1.matchTable16_complete

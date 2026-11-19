@@ -152,17 +152,17 @@ private theorem outTransferList_eq_sum_fin {m : ℕ} (T : SphericalMap m) (e : T
     rfl
 
 private theorem outTransferList_arr_eq_finSum {m : ℕ} (T : SphericalMap m) (e : T.Dart)
-    (arr : Array Part3B) (hszArr : arr.size = 281) :
-    outTransferList T e arr.toList = ∑ i : Fin 281, ruleTerm T e (arr.getD i.val default) := by
-  have hsz : arr.toList.length = 281 := by rw [Array.length_toList]; exact hszArr
+    (arr : Array Part3B) (hszArr : arr.size = 66) :
+    outTransferList T e arr.toList = ∑ i : Fin 66, ruleTerm T e (arr.getD i.val default) := by
+  have hsz : arr.toList.length = 66 := by rw [Array.length_toList]; exact hszArr
   rw [outTransferList_eq_sum_fin T e arr.toList]
   refine Fintype.sum_equiv (finCongr hsz) _ _ (fun i => ?_)
   have heq := array_getD_toList arr i.val default
   exact congrArg (ruleTerm T e) heq.symm
 
 theorem outTransfer_eq_finSum {m : ℕ} (T : SphericalMap m) (e : T.Dart) :
-    outTransfer T e = ∑ i : Fin 281, ruleTerm T e (rules281.getD i.val default) := by
-  have hszArr : rules281.size = 281 := by
+    outTransfer T e = ∑ i : Fin 66, ruleTerm T e (rules281.getD i.val default) := by
+  have hszArr : rules281.size = 66 := by
     have hv := rules281_valid_ok
     simp only [checkRulesValid281, Bool.and_eq_true, beq_iff_eq] at hv
     exact hv.1
@@ -408,13 +408,13 @@ theorem ruleFiresAtDart_mirror {m : ℕ} {T : SphericalMap m} (htri : T.Triangul
 private theorem finSum_ruleTerm_mirror {m : ℕ} {T : SphericalMap m} (htri : T.Triangulated)
     (hmin : ∀ v, 5 ≤ T.graph.degree v) (e : T.Dart)
     (arr : Array Part3B) (perm : Array ℕ)
-    (hinvSpec : ∀ x < 281,
-      (perm.getD x 999 < 281 ∧ perm.getD (perm.getD x 999) 999 = x) ∧
+    (hinvSpec : ∀ x < 66,
+      (perm.getD x 999 < 66 ∧ perm.getD (perm.getD x 999) 999 = x) ∧
       mirrorPart3B (arr.getD x default) = arr.getD (perm.getD x 999) default)
-    (hvalSpec : ∀ x < 281, validRulePure (arr.getD x default) = true) :
-    (∑ j : Fin 281, ruleTerm T.mirror (toMirrorDart T e) (arr.getD j.val default)) =
-      ∑ i : Fin 281, ruleTerm T e (arr.getD i.val default) := by
-  let σ : Fin 281 ≃ Fin 281 :=
+    (hvalSpec : ∀ x < 66, validRulePure (arr.getD x default) = true) :
+    (∑ j : Fin 66, ruleTerm T.mirror (toMirrorDart T e) (arr.getD j.val default)) =
+      ∑ i : Fin 66, ruleTerm T e (arr.getD i.val default) := by
+  let σ : Fin 66 ≃ Fin 66 :=
     { toFun := fun i => ⟨perm.getD i.val 999, (hinvSpec i.val i.isLt).1.1⟩
       invFun := fun i => ⟨perm.getD i.val 999, (hinvSpec i.val i.isLt).1.1⟩
       left_inv := fun i => Fin.ext (hinvSpec i.val i.isLt).1.2
@@ -513,15 +513,15 @@ noncomputable def linkListOf {m : ℕ} (T : SphericalMap m) (D : T.Dart) : List 
 
 /-- **Dihedral-Canonical Positive-Charge Vertex & Anchor Dart**:
     Produces `(T', D0)` with `T' = T ∨ T' = T.mirror`, `Internally6 T'`, `isCanonLinkPure = true`,
-    and `0 < 2520 * (6 - deg(D0.fst)) + dartNet T' (φ_281 T') D0.fst`. -/
+    and `0 < 10 * (6 - deg(D0.fst)) + dartNet T' (φ_281 T') D0.fst`. -/
 theorem exists_canon_pos_dart {m : ℕ} (T : SphericalMap m)
     (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror) :
     ∃ (T' : SphericalMap m), (T' = T ∨ T' = T.mirror) ∧
       ∃ (hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart),
         isCanonLinkPure (linkListOf T' D0) = true ∧
-        0 < 2520 * (6 - (T'.graph.degree D0.fst : ℤ)) + dartNet T' (φ_281 T') D0.fst := by
+        0 < 10 * (6 - (T'.graph.degree D0.fst : ℤ)) + dartNet T' (φ_281 T') D0.fst := by
   classical
-  obtain ⟨v0, hv0⟩ := spherical_kirchhoff_exists_pos_discharged_vertex T hInt6 2520
+  obtain ⟨v0, hv0⟩ := spherical_kirchhoff_exists_pos_discharged_vertex T hInt6 10
     (by decide) (φ_281 T) (φ_281_skew T)
   set d := T.graph.degree v0
   have hd5 : 5 ≤ d := hInt6.minDeg v0
@@ -2171,7 +2171,7 @@ theorem evalInstList_append (α : ℕ → ℕ) (l1 l2 : List InstPure) :
   | cons I rest ih => simp only [List.cons_append, evalInstList, ih]; omega
 
 private theorem arr_mem_valid (arr : Array Part3B)
-    (hsz : arr.size = 281) (hall : ∀ idx < 281, validRulePure (arr.getD idx default) = true) :
+    (hsz : arr.size = 66) (hall : ∀ idx < 66, validRulePure (arr.getD idx default) = true) :
     ∀ p ∈ arr.toList, validRulePure p = true := by
   intro p hp
   obtain ⟨idx, hidx, rfl⟩ := List.getElem_of_mem hp

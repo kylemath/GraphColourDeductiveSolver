@@ -180,7 +180,7 @@ theorem extAux_eq (cf : FastTangleExec.Conf) (k : Nat) :
     ∀ f cols, DCheck18.extAux cf.to18 k f cols = FastTangleExec.extAux cf k f cols
   | 0, _ => rfl
   | f + 1, cols => by
-      simp only [DCheck18.extAux, FastTangleExec.extAux, extAux_eq cf k f]
+      simp only [DCheck18.extAux, DCheck.extAux, FastTangleExec.extAux, extAux_eq cf k f]
       rfl
 
 theorem extendsQ_eq (cf : FastTangleExec.Conf) :
@@ -194,10 +194,24 @@ theorem ncm_eq : ∀ f pts, DCheck.ncm f pts = FastTangleExec.ncm f pts
   | f + 1, a :: rest => by
       simp only [DCheck.ncm, FastTangleExec.ncm, ncm_eq f]
 
+private theorem faceIdx_eq (M : List (Nat × Nat)) (j : Nat) :
+    ∀ rs, DCheck.faceIdx M j rs = FastTangleExec.faceIdx M j rs
+  | [] => rfl
+  | r :: rs => by simp only [DCheck.faceIdx, FastTangleExec.faceIdx, faceIdx_eq M j rs]; rfl
+
+private theorem faceReps_eq (M : List (Nat × Nat)) :
+    ∀ k, DCheck.faceReps M k = FastTangleExec.faceReps M k
+  | 0 => rfl
+  | k + 1 => by simp only [DCheck.faceReps, FastTangleExec.faceReps, faceReps_eq M k]; rfl
+
+private theorem arcRegions_eq (n : Nat) : DCheck.arcRegions n = FastTangleExec.arcRegions n := by
+  funext M; unfold DCheck.arcRegions FastTangleExec.arcRegions; dsimp only
+  rw [faceReps_eq]; congr 1; funext j; exact faceIdx_eq M j _
+
 theorem matchTableN_eq (N : Nat) :
     DCheck.matchTableN N = FastTangleExec.matchTableN N := by
   unfold DCheck.matchTableN FastTangleExec.matchTableN
-  congr 1; funext p; congr 2; exact ncm_eq _ _
+  congr 1; funext p; congr 1; rw [arcRegions_eq, ncm_eq]
 
 theorem admissibleX_eq (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) :
     SimpleGraph.SphericalMap.admissibleX (DCheck.Conf.of18 cf.to18) eqR eqI lbl =
@@ -860,7 +874,7 @@ theorem fast_tangleDReducible_good (dict : FastTangleExec.PrimeDict)
   obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
   have e := getElem!_pos (DCheck.ringColourings cf.to18.r) i hi
   rw [← e]
-  unfold FastTangleExec.tangleDReducible at hD
+  unfold FastTangleExec.tangleDReducible FastTangleExec.matchTable10 at hD
   rw [getRingData_eq, ← matchTableN_eq] at hD
   dsimp only [FastTangleExec.Conf.to18] at hi hD ⊢
   rw [List.all_eq_true] at hD
@@ -890,7 +904,7 @@ theorem fast_bowtieDReducible_good (dict : FastTangleExec.PrimeDict)
   obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
   have e := getElem!_pos (DCheck.ringColourings cf.to18.r) i hi
   rw [← e]
-  unfold FastTangleExec.bowtieDReducible at hD
+  unfold FastTangleExec.bowtieDReducible FastTangleExec.matchTable10 at hD
   rw [getRingData_eq, ← matchTableN_eq] at hD
   dsimp only [FastTangleExec.Conf.to18] at hi hD ⊢
   rw [List.all_eq_true] at hD
@@ -917,7 +931,7 @@ theorem fast_wheelDReducible_good (cf : FastTangleExec.Conf)
   obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
   have e := getElem!_pos (DCheck.ringColourings cf.to18.r) i hi
   rw [← e]
-  unfold FastTangleExec.wheelDReducible at hD
+  unfold FastTangleExec.wheelDReducible FastTangleExec.matchTable10 at hD
   rw [getRingData_eq, ← matchTableN_eq] at hD
   dsimp only [FastTangleExec.Conf.to18] at hi hD ⊢
   rw [List.all_eq_true] at hD
@@ -946,7 +960,7 @@ theorem fast_tangleCReducible_good (dict : FastTangleExec.PrimeDict)
   obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
   have e := getElem!_pos (DCheck.ringColourings cf.to18.r) i hi
   rw [← e] at hextX ⊢
-  unfold FastTangleExec.tangleCReducible at hC
+  unfold FastTangleExec.tangleCReducible FastTangleExec.matchTable10 at hC
   rw [getRingData_eq, ← matchTableN_eq] at hC
   dsimp only [FastTangleExec.Conf.to18] at hi hC hextX ⊢
   rw [List.all_eq_true] at hC

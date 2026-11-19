@@ -5,8 +5,9 @@ import DischargingSoundness
 # UnconditionalDischarging586: Closing `VerifiedRot586.EmbWitnessUnavoidable586`
 
 Instantiates `SimpleGraph.SphericalMap.exists_satisfied_embPure_of_internally6` from
-`DischargingSoundness` (`5 ≤ d ≤ 15` certificate shards + `d ≥ 16` Karp 5-gram potential tail
-elimination + 2-ball symbolic walk evaluation + skew-symmetric Kirchhoff conservation) to prove
+`DischargingSoundness` (`5 ≤ d ≤ 14` certificate shards + `d = 15` empty + `d ≥ 16` closed-form
+3-gram tail elimination + 2-ball symbolic walk evaluation + skew-symmetric Kirchhoff conservation
+over `66` oriented / `35` mirror-paired rules at `scale = 10`) to prove
 `embWitnessUnavoidable586 : VerifiedRot586.EmbWitnessUnavoidable586` with zero `sorry` and zero
 custom axioms.
 -/

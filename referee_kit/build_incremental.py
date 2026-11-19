@@ -164,7 +164,7 @@ C_OBJ_MODULES: dict[str, tuple[Path, str]] = {
     "DischargingData586": (DBUILD / "DischargingData586.o", "-O0"),
     "EmbWitnessPure": (IBUILD / "EmbWitnessPure.o", "-O2"),
     "DischargingPure": (DBUILD / "DischargingPure.o", "-O2"),
-    **{f"CertD{d:02d}": (DBUILD / f"CertD{d:02d}.o", "-O0") for d in range(5, 16)},
+    **{f"CertD{d:02d}": (DBUILD / f"CertD{d:02d}.o", "-O0") for d in range(5, 15)},
 }
 
 
@@ -224,7 +224,7 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
         subprocess.run(["clang", opt_flag, "-fPIC", "-c", f"-I{TC / 'include'}", str(c_path), "-o", str(obj_path)], check=True)
 
     dt = time.time() - t0
-    print(f"  [built] {mod} ({dt:.2f}s)")
+    print(f"  [built] {mod} ({dt:.2f}s)", flush=True)
 
 
 def main() -> None:
@@ -232,9 +232,12 @@ def main() -> None:
     mods = discover_modules()
     purge_deleted_oleans(mods)
 
-    # Trace import cone from UnconditionalFourColor + SkepticalAudit imports
-    sa_src = strip_comments((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
-    roots = ["UnconditionalFourColor"] + [m for m in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", sa_src, re.M) if m in mods]
+    # Trace import cone from CLI targets or UnconditionalFourColor + SkepticalAudit imports
+    if len(sys.argv) > 1:
+        roots = [m for m in sys.argv[1:] if m in mods]
+    else:
+        sa_src = strip_comments((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
+        roots = ["UnconditionalFourColor"] + [m for m in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", sa_src, re.M) if m in mods]
 
     deps: dict[str, list[str]] = {}
     stack = list(roots)
@@ -283,7 +286,7 @@ def main() -> None:
             if DBUILD / "libDischargingData586.dylib" in needed_dylibs:
                 ensure_dylib(DBUILD / "libDischargingData586.dylib", [DBUILD / "DischargingCore.o", DBUILD / "DischargingData586.o"])
             if DBUILD / "libDischargingAll.dylib" in needed_dylibs:
-                cert_objs = [DBUILD / f"CertD{d:02d}.o" for d in range(5, 16) if f"CertD{d:02d}" in deps]
+                cert_objs = [DBUILD / f"CertD{d:02d}.o" for d in range(5, 15) if f"CertD{d:02d}" in deps]
                 ensure_dylib(
                     DBUILD / "libDischargingAll.dylib",
                     [DBUILD / "DischargingCore.o", DBUILD / "DischargingData586.o", IBUILD / "EmbWitnessPure.o", DBUILD / "DischargingPure.o"] + cert_objs,

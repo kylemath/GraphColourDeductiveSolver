@@ -56,7 +56,7 @@ STD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 # 1. Pure-kernel theorems must have ZERO Lean.ofReduceBool / Lean.trustCompiler / ._native.
 for pure_thm in [
-    "SkepticalAudit.kernel_karp_3125_ok",
+    "SkepticalAudit.kernel_cpVal_le_six",
     "SkepticalAudit.kernel_all74_k3progs_cover_atom_graphs",
     "K3SynthExec.evalK3ProgCanonFast_iff_validColoring",
     "EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure",

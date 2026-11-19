@@ -16,9 +16,9 @@ polymorphic, kernel-checked theorems:
    triangulated `SphericalMap T` yields a deleted map `G` with `ConfigOccW T G cf.r cf.m ...` and
    `supportSize G < supportSize T`.
 3. `VerifiedRotRegistry`: packages the rotation specifications for a `TangleEngine.TangleRegistry`
-   with a single decidable check `checkRotRegistry` and proves that in any triangulated
-   `ClaimGlue.MinimalCounterexample T`, an oriented or mirrored `RotOcc` of any registered entry
-   implies `T.graph.Colorable 4` (hence `False`).
+   with a single decidable check `checkRotRegistry` and proves constructively that under
+   `SmallerColorable T`, `Internally6 T`, and `Internally6 T.mirror`, an oriented or mirrored
+   `RotOcc` of any registered entry lifts a smaller 4-colouring to `T.graph.Colorable 4`.
 
 Zero `sorry`, zero custom axioms.
 -/
@@ -850,44 +850,34 @@ theorem colorable_of_tangleContains {R : TangleRegistry} {T : SphericalMap n}
   · exact e.colorable htri h IH
   · exact e.colorable h IH
 
-/-- **Master Oriented/Mirrored Reducibility Theorem**:
-    In any triangulated `MinimalCounterexample T`, an oriented or mirrored `RotOcc`
+/-- **Master Oriented/Mirrored Reducibility Theorem (Forward Constructive Form)**:
+    For any `T` whose smaller maps are 4-colourable (`SmallerColorable T`) with
+    `Internally6 T` and `Internally6 T.mirror`, an oriented or mirrored `RotOcc`
     (`RotOcc T ρ ι rot ∨ RotOcc T.mirror ρ ι rot`) of any entry in a `VerifiedRotRegistry R`
-    forces `T.graph.Colorable 4` (contradicting `MinimalCounterexample T`). -/
+    constructively yields `T.graph.Colorable 4`. -/
 theorem VerifiedRotRegistry.colorable_of_hasRotOcc {R : TangleRegistry}
-    (V : VerifiedRotRegistry R) {T : SphericalMap n} (htri : T.Triangulated)
-    (hT : ClaimGlue.MinimalCounterexample T) (hOcc : V.HasRotOcc T) :
+    (V : VerifiedRotRegistry R) {T : SphericalMap n}
+    (hI6 : ClaimGlue.Internally6 T) (hI6M : ClaimGlue.Internally6 T.mirror)
+    (IH : ClaimGlue.SmallerColorable T) (hOcc : V.HasRotOcc T) :
     T.graph.Colorable 4 := by
   rcases hOcc with hOr | hMir
-  · have hns := ClaimGlue.MinimalCounterexample.noSep hT htri
-    have hNS := ClaimGlue.MinimalCounterexample.noShortSep hT
-    exact colorable_of_tangleContains htri hT.smaller (V.contains_of_oriented htri hns hNS hOr)
-  · have htriM : T.mirror.Triangulated := mirror_triangulated htri
-    have hTM : ClaimGlue.MinimalCounterexample T.mirror := ⟨hT.not_colorable, hT.smaller⟩
-    have hnsM := ClaimGlue.MinimalCounterexample.noSep hTM htriM
-    have hNSM := ClaimGlue.MinimalCounterexample.noShortSep hTM
-    exact colorable_of_tangleContains (T := T.mirror) htriM hTM.smaller
-      (V.contains_of_oriented htriM hnsM hNSM hMir)
+  · exact colorable_of_tangleContains hI6.triangulated IH
+      (V.contains_of_oriented hI6.triangulated hI6.noSep hI6.noShortSep hOr)
+  · exact colorable_of_tangleContains (T := T.mirror) hI6M.triangulated IH
+      (V.contains_of_oriented hI6M.triangulated hI6M.noSep hI6M.noShortSep hMir)
 
-theorem VerifiedRotRegistry.false_of_hasRotOcc {R : TangleRegistry}
-    (V : VerifiedRotRegistry R) {T : SphericalMap n} (htri : T.Triangulated)
-    (hT : ClaimGlue.MinimalCounterexample T) (hOcc : V.HasRotOcc T) : False :=
-  hT.not_colorable (V.colorable_of_hasRotOcc htri hT hOcc)
-
-/-- Direct four-color theorem for `SphericalMap` from unavoidability in `HasRotOcc` form! -/
+/-- Forward four-color theorem for `SphericalMap` from unavoidability in `HasRotOcc` form. -/
 theorem VerifiedRotRegistry.four_color_of_rot_unavoidable {R : TangleRegistry}
     (V : VerifiedRotRegistry R)
-    (hU : ∀ (m : ℕ) (T : SphericalMap m), ClaimGlue.Internally6 T → V.HasRotOcc T)
+    (hU : ∀ (m : ℕ) (T : SphericalMap m),
+      ClaimGlue.Internally6 T → ClaimGlue.Internally6 T.mirror → V.HasRotOcc T)
     {m : ℕ} (M : SphericalMap m) : M.graph.Colorable 4 := by
   refine four_color_of_smaller_gate (fun k T hk hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : ClaimGlue.MinimalCounterexample T := ⟨hcol, IH⟩
-  have hInt6 := ClaimGlue.MinimalCounterexample.internally6 hT hk hconn htri hdeg
-  exact V.false_of_hasRotOcc htri hT (hU k T hInt6)
+  rcases ClaimGlue.internally6_or_colorable hk hconn htri hdeg IH with hI6 | hcol
+  · rcases ClaimGlue.internally6_or_colorable (T := T.mirror) hk hconn (mirror_triangulated htri)
+      hdeg IH with hI6M | hcol
+    · exact V.colorable_of_hasRotOcc hI6 hI6M IH (hU k T hI6 hI6M)
+    · exact hcol
+  · exact hcol
 
 end SimpleGraph.SphericalMap
-
-#print axioms SimpleGraph.SphericalMap.noClassChord_of_chordOrCycB
-#print axioms SimpleGraph.SphericalMap.configOccW_of_rotFullOK
-#print axioms SimpleGraph.SphericalMap.VerifiedRotRegistry.colorable_of_hasRotOcc
-#print axioms SimpleGraph.SphericalMap.VerifiedRotRegistry.four_color_of_rot_unavoidable

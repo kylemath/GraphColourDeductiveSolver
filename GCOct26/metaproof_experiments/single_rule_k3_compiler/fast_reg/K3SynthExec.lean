@@ -1899,88 +1899,146 @@ def k3prog_R_28 : K3Prog :=
   SingleRuleK3.K3Prog.forgetVertex p35 5
 def ports_R_28 : Array Nat := #[0, 1, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
 
-def capsL_progs : Array (Array Nat × K3Prog) := #[
-  (ports_L_00, k3prog_L_00),
-  (ports_L_01, k3prog_L_01),
-  (ports_L_02, k3prog_L_02),
-  (ports_L_03, k3prog_L_03),
-  (ports_L_04, k3prog_L_04),
-  (ports_L_05, k3prog_L_05),
-]
+def k3prog_M_39 : K3Prog :=
+  let p0 := SingleRuleK3.K3Prog.seedK3 0 1 4
+  let p1 := SingleRuleK3.K3Prog.glueK3 p0 0 4 7
+  let p2 := SingleRuleK3.K3Prog.glueK3 p1 4 7 2
+  let p3 := SingleRuleK3.K3Prog.glueK3 p2 2 4 3
+  let p4 := SingleRuleK3.K3Prog.glueK3 p3 3 4 5
+  let p5 := SingleRuleK3.K3Prog.glueK3 p4 1 4 14
+  let p6 := SingleRuleK3.K3Prog.glueK3 p5 4 14 5
+  let p7 := SingleRuleK3.K3Prog.forgetVertex p6 4
+  let p8 := SingleRuleK3.K3Prog.glueK3 p7 3 5 6
+  let p9 := SingleRuleK3.K3Prog.glueK3 p8 2 7 8
+  let p10 := SingleRuleK3.K3Prog.glueK3 p9 2 8 9
+  let p11 := SingleRuleK3.K3Prog.glueK3 p10 3 6 10
+  let p12 := SingleRuleK3.K3Prog.glueK3 p11 6 10 11
+  let p13 := SingleRuleK3.K3Prog.glueK3 p12 5 6 12
+  let p14 := SingleRuleK3.K3Prog.glueK3 p13 6 12 11
+  let p15 := SingleRuleK3.K3Prog.forgetVertex p14 6
+  let p16 := SingleRuleK3.K3Prog.glueK3 p15 5 12 13
+  let p17 := SingleRuleK3.K3Prog.glueK3 p16 5 13 14
+  SingleRuleK3.K3Prog.forgetVertex p17 5
+def ports_M_39 : Array Nat := #[0, 1, 2, 3, 7, 8, 9, 10, 11, 12, 13, 14]
 
-def bimods74_progs : Array (Array Nat × K3Prog) := #[
-  (ports_M_00, k3prog_M_00),
-  (ports_M_01, k3prog_M_01),
-  (ports_M_02, k3prog_M_02),
-  (ports_M_03, k3prog_M_03),
-  (ports_M_04, k3prog_M_04),
-  (ports_M_05, k3prog_M_05),
-  (ports_M_06, k3prog_M_06),
-  (ports_M_07, k3prog_M_07),
-  (ports_M_08, k3prog_M_08),
-  (ports_M_09, k3prog_M_09),
-  (ports_M_10, k3prog_M_10),
-  (ports_M_11, k3prog_M_11),
-  (ports_M_12, k3prog_M_12),
-  (ports_M_13, k3prog_M_13),
-  (ports_M_14, k3prog_M_14),
-  (ports_M_15, k3prog_M_15),
-  (ports_M_16, k3prog_M_16),
-  (ports_M_17, k3prog_M_17),
-  (ports_M_18, k3prog_M_18),
-  (ports_M_19, k3prog_M_19),
-  (ports_M_20, k3prog_M_20),
-  (ports_M_21, k3prog_M_21),
-  (ports_M_22, k3prog_M_22),
-  (ports_M_23, k3prog_M_23),
-  (ports_M_24, k3prog_M_24),
-  (ports_M_25, k3prog_M_25),
-  (ports_M_26, k3prog_M_26),
-  (ports_M_27, k3prog_M_27),
-  (ports_M_28, k3prog_M_28),
-  (ports_M_29, k3prog_M_29),
-  (ports_M_30, k3prog_M_30),
-  (ports_M_31, k3prog_M_31),
-  (ports_M_32, k3prog_M_32),
-  (ports_M_33, k3prog_M_33),
-  (ports_M_34, k3prog_M_34),
-  (ports_M_35, k3prog_M_35),
-  (ports_M_36, k3prog_M_36),
-  (ports_M_37, k3prog_M_37),
-  (ports_M_38, k3prog_M_38),
-]
+def k3prog_M_40 : K3Prog :=
+  let p0 := SingleRuleK3.K3Prog.seedK3 0 1 3
+  let p1 := SingleRuleK3.K3Prog.glueK3 p0 0 3 2
+  let p2 := SingleRuleK3.K3Prog.glueK3 p1 2 3 10
+  let p3 := SingleRuleK3.K3Prog.glueK3 p2 3 10 4
+  let p4 := SingleRuleK3.K3Prog.glueK3 p3 3 4 5
+  let p5 := SingleRuleK3.K3Prog.glueK3 p4 3 5 6
+  let p6 := SingleRuleK3.K3Prog.glueK3 p5 1 3 15
+  let p7 := SingleRuleK3.K3Prog.glueK3 p6 3 15 6
+  let p8 := SingleRuleK3.K3Prog.forgetVertex p7 3
+  let p9 := SingleRuleK3.K3Prog.glueK3 p8 2 10 9
+  let p10 := SingleRuleK3.K3Prog.glueK3 p9 2 9 8
+  let p11 := SingleRuleK3.K3Prog.glueK3 p10 4 10 11
+  let p12 := SingleRuleK3.K3Prog.glueK3 p11 4 5 12
+  let p13 := SingleRuleK3.K3Prog.glueK3 p12 4 12 11
+  let p14 := SingleRuleK3.K3Prog.forgetVertex p13 4
+  let p15 := SingleRuleK3.K3Prog.glueK3 p14 5 6 13
+  let p16 := SingleRuleK3.K3Prog.glueK3 p15 5 13 12
+  let p17 := SingleRuleK3.K3Prog.forgetVertex p16 5
+  let p18 := SingleRuleK3.K3Prog.glueK3 p17 6 13 14
+  let p19 := SingleRuleK3.K3Prog.glueK3 p18 6 14 15
+  let p20 := SingleRuleK3.K3Prog.forgetVertex p19 6
+  let p21 := SingleRuleK3.K3Prog.glueK3 p20 0 1 1100
+  let p22 := SingleRuleK3.K3Prog.glueK3 p21 0 1100 7
+  SingleRuleK3.K3Prog.forgetVertex p22 1100
+def ports_M_40 : Array Nat := #[0, 1, 0, 2, 7, 8, 9, 10, 11, 12, 13, 14, 15]
 
-def capsR_progs : Array (Array Nat × K3Prog) := #[
-  (ports_R_00, k3prog_R_00),
-  (ports_R_01, k3prog_R_01),
-  (ports_R_02, k3prog_R_02),
-  (ports_R_03, k3prog_R_03),
-  (ports_R_04, k3prog_R_04),
-  (ports_R_05, k3prog_R_05),
-  (ports_R_06, k3prog_R_06),
-  (ports_R_07, k3prog_R_07),
-  (ports_R_08, k3prog_R_08),
-  (ports_R_09, k3prog_R_09),
-  (ports_R_10, k3prog_R_10),
-  (ports_R_11, k3prog_R_11),
-  (ports_R_12, k3prog_R_12),
-  (ports_R_13, k3prog_R_13),
-  (ports_R_14, k3prog_R_14),
-  (ports_R_15, k3prog_R_15),
-  (ports_R_16, k3prog_R_16),
-  (ports_R_17, k3prog_R_17),
-  (ports_R_18, k3prog_R_18),
-  (ports_R_19, k3prog_R_19),
-  (ports_R_20, k3prog_R_20),
-  (ports_R_21, k3prog_R_21),
-  (ports_R_22, k3prog_R_22),
-  (ports_R_23, k3prog_R_23),
-  (ports_R_24, k3prog_R_24),
-  (ports_R_25, k3prog_R_25),
-  (ports_R_26, k3prog_R_26),
-  (ports_R_27, k3prog_R_27),
-  (ports_R_28, k3prog_R_28),
-]
+def k3prog_M_41 : K3Prog :=
+  let p0 := SingleRuleK3.K3Prog.seedK3 0 1 3
+  let p1 := SingleRuleK3.K3Prog.glueK3 p0 0 3 2
+  let p2 := SingleRuleK3.K3Prog.glueK3 p1 1 3 4
+  let p3 := SingleRuleK3.K3Prog.glueK3 p2 2 3 5
+  let p4 := SingleRuleK3.K3Prog.glueK3 p3 3 5 4
+  let p5 := SingleRuleK3.K3Prog.forgetVertex p4 3
+  let p6 := SingleRuleK3.K3Prog.glueK3 p5 2 5 8
+  let p7 := SingleRuleK3.K3Prog.glueK3 p6 4 5 9
+  let p8 := SingleRuleK3.K3Prog.glueK3 p7 5 9 8
+  let p9 := SingleRuleK3.K3Prog.forgetVertex p8 5
+  let p10 := SingleRuleK3.K3Prog.glueK3 p9 1 4 10
+  let p11 := SingleRuleK3.K3Prog.glueK3 p10 4 10 9
+  let p12 := SingleRuleK3.K3Prog.forgetVertex p11 4
+  let p13 := SingleRuleK3.K3Prog.glueK3 p12 2 8 7
+  let p14 := SingleRuleK3.K3Prog.glueK3 p13 0 1 1100
+  let p15 := SingleRuleK3.K3Prog.glueK3 p14 0 1100 6
+  SingleRuleK3.K3Prog.forgetVertex p15 1100
+def ports_M_41 : Array Nat := #[0, 1, 0, 2, 6, 7, 8, 9, 10]
+
+def k3prog_R_29 : K3Prog :=
+  let p0 := SingleRuleK3.K3Prog.seedK3 0 1 2
+  let p1 := SingleRuleK3.K3Prog.glueK3 p0 1 2 3
+  let p2 := SingleRuleK3.K3Prog.glueK3 p1 0 2 9
+  let p3 := SingleRuleK3.K3Prog.glueK3 p2 2 9 4
+  let p4 := SingleRuleK3.K3Prog.glueK3 p3 2 4 5
+  let p5 := SingleRuleK3.K3Prog.glueK3 p4 2 5 6
+  let p6 := SingleRuleK3.K3Prog.glueK3 p5 2 3 15
+  let p7 := SingleRuleK3.K3Prog.glueK3 p6 2 15 6
+  let p8 := SingleRuleK3.K3Prog.forgetVertex p7 2
+  let p9 := SingleRuleK3.K3Prog.glueK3 p8 4 5 7
+  let p10 := SingleRuleK3.K3Prog.glueK3 p9 5 6 8
+  let p11 := SingleRuleK3.K3Prog.glueK3 p10 5 8 7
+  let p12 := SingleRuleK3.K3Prog.forgetVertex p11 5
+  let p13 := SingleRuleK3.K3Prog.glueK3 p12 4 9 10
+  let p14 := SingleRuleK3.K3Prog.glueK3 p13 4 7 11
+  let p15 := SingleRuleK3.K3Prog.glueK3 p14 4 11 10
+  let p16 := SingleRuleK3.K3Prog.forgetVertex p15 4
+  let p17 := SingleRuleK3.K3Prog.glueK3 p16 7 8 12
+  let p18 := SingleRuleK3.K3Prog.glueK3 p17 7 12 11
+  let p19 := SingleRuleK3.K3Prog.forgetVertex p18 7
+  let p20 := SingleRuleK3.K3Prog.glueK3 p19 6 8 13
+  let p21 := SingleRuleK3.K3Prog.glueK3 p20 8 13 12
+  let p22 := SingleRuleK3.K3Prog.forgetVertex p21 8
+  let p23 := SingleRuleK3.K3Prog.glueK3 p22 6 13 14
+  let p24 := SingleRuleK3.K3Prog.glueK3 p23 6 14 15
+  let p25 := SingleRuleK3.K3Prog.forgetVertex p24 6
+  let p26 := SingleRuleK3.K3Prog.glueK3 p25 3 15 16
+  let p27 := SingleRuleK3.K3Prog.glueK3 p26 1 3 17
+  let p28 := SingleRuleK3.K3Prog.glueK3 p27 3 17 16
+  SingleRuleK3.K3Prog.forgetVertex p28 3
+def ports_R_29 : Array Nat := #[0, 1, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+
+def k3prog_R_30 : K3Prog :=
+  let p0 := SingleRuleK3.K3Prog.seedK3 0 1 2
+  let p1 := SingleRuleK3.K3Prog.glueK3 p0 1 2 3
+  let p2 := SingleRuleK3.K3Prog.glueK3 p1 0 2 9
+  let p3 := SingleRuleK3.K3Prog.glueK3 p2 2 9 4
+  let p4 := SingleRuleK3.K3Prog.glueK3 p3 2 4 5
+  let p5 := SingleRuleK3.K3Prog.glueK3 p4 2 5 6
+  let p6 := SingleRuleK3.K3Prog.glueK3 p5 2 3 15
+  let p7 := SingleRuleK3.K3Prog.glueK3 p6 2 15 6
+  let p8 := SingleRuleK3.K3Prog.forgetVertex p7 2
+  let p9 := SingleRuleK3.K3Prog.glueK3 p8 4 5 7
+  let p10 := SingleRuleK3.K3Prog.glueK3 p9 5 6 8
+  let p11 := SingleRuleK3.K3Prog.glueK3 p10 5 8 7
+  let p12 := SingleRuleK3.K3Prog.forgetVertex p11 5
+  let p13 := SingleRuleK3.K3Prog.glueK3 p12 4 7 10
+  let p14 := SingleRuleK3.K3Prog.glueK3 p13 4 10 9
+  let p15 := SingleRuleK3.K3Prog.forgetVertex p14 4
+  let p16 := SingleRuleK3.K3Prog.glueK3 p15 7 8 11
+  let p17 := SingleRuleK3.K3Prog.glueK3 p16 7 11 10
+  let p18 := SingleRuleK3.K3Prog.forgetVertex p17 7
+  let p19 := SingleRuleK3.K3Prog.glueK3 p18 8 11 12
+  let p20 := SingleRuleK3.K3Prog.glueK3 p19 6 8 13
+  let p21 := SingleRuleK3.K3Prog.glueK3 p20 8 13 12
+  let p22 := SingleRuleK3.K3Prog.forgetVertex p21 8
+  let p23 := SingleRuleK3.K3Prog.glueK3 p22 6 13 14
+  let p24 := SingleRuleK3.K3Prog.glueK3 p23 6 14 15
+  let p25 := SingleRuleK3.K3Prog.forgetVertex p24 6
+  let p26 := SingleRuleK3.K3Prog.glueK3 p25 3 15 16
+  let p27 := SingleRuleK3.K3Prog.glueK3 p26 1 3 17
+  let p28 := SingleRuleK3.K3Prog.glueK3 p27 3 17 16
+  SingleRuleK3.K3Prog.forgetVertex p28 3
+def ports_R_30 : Array Nat := #[0, 1, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+
+def capsL_progs : Array (Array Nat × K3Prog) := #[(ports_L_00, k3prog_L_00), (ports_L_01, k3prog_L_01), (ports_L_02, k3prog_L_02), (ports_L_03, k3prog_L_03), (ports_L_04, k3prog_L_04), (ports_L_05, k3prog_L_05)]
+
+def bimods74_progs : Array (Array Nat × K3Prog) := #[(ports_M_00, k3prog_M_00), (ports_M_01, k3prog_M_01), (ports_M_02, k3prog_M_02), (ports_M_03, k3prog_M_03), (ports_M_04, k3prog_M_04), (ports_M_05, k3prog_M_05), (ports_M_06, k3prog_M_06), (ports_M_07, k3prog_M_07), (ports_M_08, k3prog_M_08), (ports_M_09, k3prog_M_09), (ports_M_10, k3prog_M_10), (ports_M_11, k3prog_M_11), (ports_M_12, k3prog_M_12), (ports_M_13, k3prog_M_13), (ports_M_14, k3prog_M_14), (ports_M_15, k3prog_M_15), (ports_M_16, k3prog_M_16), (ports_M_17, k3prog_M_17), (ports_M_18, k3prog_M_18), (ports_M_19, k3prog_M_19), (ports_M_20, k3prog_M_20), (ports_M_21, k3prog_M_21), (ports_M_22, k3prog_M_22), (ports_M_23, k3prog_M_23), (ports_M_24, k3prog_M_24), (ports_M_25, k3prog_M_25), (ports_M_26, k3prog_M_26), (ports_M_27, k3prog_M_27), (ports_M_28, k3prog_M_28), (ports_M_29, k3prog_M_29), (ports_M_30, k3prog_M_30), (ports_M_31, k3prog_M_31), (ports_M_32, k3prog_M_32), (ports_M_33, k3prog_M_33), (ports_M_34, k3prog_M_34), (ports_M_35, k3prog_M_35), (ports_M_36, k3prog_M_36), (ports_M_37, k3prog_M_37), (ports_M_38, k3prog_M_38), (ports_M_39, k3prog_M_39), (ports_M_40, k3prog_M_40), (ports_M_41, k3prog_M_41)]
+
+def capsR_progs : Array (Array Nat × K3Prog) := #[(ports_R_00, k3prog_R_00), (ports_R_01, k3prog_R_01), (ports_R_02, k3prog_R_02), (ports_R_03, k3prog_R_03), (ports_R_04, k3prog_R_04), (ports_R_05, k3prog_R_05), (ports_R_06, k3prog_R_06), (ports_R_07, k3prog_R_07), (ports_R_08, k3prog_R_08), (ports_R_09, k3prog_R_09), (ports_R_10, k3prog_R_10), (ports_R_11, k3prog_R_11), (ports_R_12, k3prog_R_12), (ports_R_13, k3prog_R_13), (ports_R_14, k3prog_R_14), (ports_R_15, k3prog_R_15), (ports_R_16, k3prog_R_16), (ports_R_17, k3prog_R_17), (ports_R_18, k3prog_R_18), (ports_R_19, k3prog_R_19), (ports_R_20, k3prog_R_20), (ports_R_21, k3prog_R_21), (ports_R_22, k3prog_R_22), (ports_R_23, k3prog_R_23), (ports_R_24, k3prog_R_24), (ports_R_25, k3prog_R_25), (ports_R_26, k3prog_R_26), (ports_R_27, k3prog_R_27), (ports_R_28, k3prog_R_28), (ports_R_29, k3prog_R_29), (ports_R_30, k3prog_R_30)]
 
 def checkCapsLSynth : Bool :=
   decide (capsL_progs.size = 6) && decide (dict74Exec.capsL.size = 6) &&
@@ -1989,34 +2047,24 @@ def checkCapsLSynth : Bool :=
     let C := dict74Exec.capsL[i]!
     startsFromSeedK3 p && (synthCapCanonTableExec C.nRing pts p == C.canonTable)
 
-def checkBimods37Synth : Bool :=
-  decide (bimods74_progs.size = 39) && decide (dict74Exec.bimods.size = 39) &&
-  (List.range 37).all fun i =>
-    let (pts, p) := bimods74_progs[i]!
-    let M := dict74Exec.bimods[i]!
-    startsFromSeedK3 p && (synthBimodCanonTableExec M.nTop M.nBot pts p == M.canonTable)
-
-def checkBimods39Synth : Bool :=
-  decide (bimods74_progs.size = 39) && decide (dict74Exec.bimods.size = 39) &&
-  (List.range 39).all fun i =>
+def checkBimods42Synth : Bool :=
+  decide (bimods74_progs.size = 42) && decide (dict74Exec.bimods.size = 42) &&
+  (List.range 42).all fun i =>
     let (pts, p) := bimods74_progs[i]!
     let M := dict74Exec.bimods[i]!
     startsFromSeedK3 p && (synthBimodCanonTableExec M.nTop M.nBot pts p == M.canonTable)
 
 def checkCapsRSynth : Bool :=
-  decide (capsR_progs.size = 29) && decide (dict74Exec.capsR.size = 29) &&
-  (List.range 29).all fun i =>
+  decide (capsR_progs.size = 31) && decide (dict74Exec.capsR.size = 31) &&
+  (List.range 31).all fun i =>
     let (pts, p) := capsR_progs[i]!
     let C := dict74Exec.capsR[i]!
     startsFromSeedK3 p && (synthCapCanonTableExec C.nRing pts p == C.canonTable)
 
-def checkAll72FromSeedK3 : Bool :=
-  checkCapsLSynth && checkBimods37Synth && checkCapsRSynth
-
 def checkAll74FromSeedK3 : Bool :=
-  checkCapsLSynth && checkBimods39Synth && checkCapsRSynth
+  checkCapsLSynth && checkBimods42Synth && checkCapsRSynth
 
-/-! ## 4. Structural Graph-Edge Soundness & Direct `seedK3`-Synthesized `PrimeDict` (`Upgrade A`) -/
+/-! ## 4. Structural Graph-Edge Soundness & Direct `seedK3`-Synthesized `PrimeDict` (`79` Atoms) -/
 
 deriving instance DecidableEq for FastTangleExec.CapAtomSpec, FastTangleExec.BimodAtomSpec, FastTangleExec.PrimeDict
 
@@ -2045,8 +2093,6 @@ private theorem neq_of_properTri_isTriEdge {u v w x y : Nat} {col : Nat → Colo
   · exact huw
   · exact huw.symm
 
-/-- **Pure-Kernel Edge Soundness**: every edge tracked by `progHasEdge` is properly colored in any
-`ValidProgColoring` (`0` `native_decide`, `0` custom axioms). -/
 theorem validProgColoring_neq_of_progHasEdge :
     ∀ (p : K3Prog) (col : Nat → Color4) (x y : Nat),
       ValidProgColoring p col → progHasEdge p x y = true → col x ≠ col y
@@ -2063,7 +2109,6 @@ theorem validProgColoring_neq_of_progHasEdge :
       have hNe := validProgColoring_neq_of_progHasEdge q (updateCol col h ch) x y hValQ hQ
       rwa [updateCol_ne col ch hxh, updateCol_ne col ch hyh] at hNe
 
-/-- Syntactic check that `(x, y)` appears as a triangle edge in `p` prior to hub projection. -/
 def progRawTriEdge : K3Prog → Nat → Nat → Bool
   | .seedK3 u v w, x, y => isTriEdge u v w x y
   | .glueK3 q a b w, x, y => progRawTriEdge q x y || isTriEdge a b w x y
@@ -2103,30 +2148,30 @@ def checkAll74ProgCover : Bool :=
   let capsRL := dict74Exec.capsR.toList
   let progsRL := capsR_progs.toList.map (fun (pts, p) => (pts.toList, p))
   (capsLL.length == 6) && (progsLL.length == 6) &&
-  (bimodsL.length == 39) && (progsML.length == 39) &&
-  (capsRL.length == 29) && (progsRL.length == 29) &&
+  (bimodsL.length == 42) && (progsML.length == 42) &&
+  (capsRL.length == 31) && (progsRL.length == 31) &&
   (List.range 6).all (fun i =>
     let (pts, p) := progsLL.getD i ([], .seedK3 0 0 0)
     checkCapProgCover (capsLL.getD i default) pts p) &&
-  (List.range 39).all (fun i =>
+  (List.range 42).all (fun i =>
     let (pts, p) := progsML.getD i ([], .seedK3 0 0 0)
     checkBimodProgCover (bimodsL.getD i default) pts p) &&
-  (List.range 29).all (fun i =>
+  (List.range 31).all (fun i =>
     let (pts, p) := progsRL.getD i ([], .seedK3 0 0 0)
     checkCapProgCover (capsRL.getD i default) pts p)
 
-/-- Prime tangle dictionary whose `74` canonical boundary tables (`15,567` entries) are constructed
-**directly** from `SingleRuleK3.K3Prog.seedK3` via `startsFromSeedK3` + `evalK3ProgCanonFast`! -/
+/-- Prime tangle dictionary whose `79` canonical boundary tables (`6 L + 42 M + 31 R`) are constructed
+directly from `SingleRuleK3.K3Prog.seedK3` via `startsFromSeedK3` + `evalK3ProgCanonFast`. -/
 def synthDict74FromSeedK3 : PrimeDict :=
   { capsL := (Array.range 6).map fun i =>
       let (pts, p) := capsL_progs[i]!
       let C := dict74Exec.capsL[i]!
       { C with canonTable := if startsFromSeedK3 p then synthCapCanonTableExec C.nRing pts p else #[] }
-    bimods := (Array.range 39).map fun i =>
+    bimods := (Array.range 42).map fun i =>
       let (pts, p) := bimods74_progs[i]!
       let M := dict74Exec.bimods[i]!
       { M with canonTable := if startsFromSeedK3 p then synthBimodCanonTableExec M.nTop M.nBot pts p else #[] }
-    capsR := (Array.range 29).map fun i =>
+    capsR := (Array.range 31).map fun i =>
       let (pts, p) := capsR_progs[i]!
       let C := dict74Exec.capsR[i]!
       { C with canonTable := if startsFromSeedK3 p then synthCapCanonTableExec C.nRing pts p else #[] } }

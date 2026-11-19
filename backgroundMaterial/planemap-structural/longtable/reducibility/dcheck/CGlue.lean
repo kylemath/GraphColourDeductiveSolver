@@ -1,154 +1,25 @@
 import ClaimGlue
-import C66666
 import CContract
 
 /-!
-# CGlue: soundness of C-reducibility (Long Table, 19 Oct 2026, draft)
-
-`ClaimGlue.lean` proves "reducible registry + `Unavoidable R` ⇒ 4-colourable" with the C entries
-behind an explicit hypothesis `CGlue R.C`. This file replaces that hypothesis by a theorem,
-`CEntry.colorable`, with no `sorry` (C4a, the contraction geometry, is in `CContract.lean`).
-Scope: `SolvingFrameworkPlan/docs/working/CGLUE-SCOPE.md`; write-up: `CGLUE-DRAFT.md`.
-
-**What a C entry certifies** (cfast / `C66666.lean`, `CWheels.lean`). For a contraction set
-`X = eqR ∪ eqI` (`eqR`: ring–interior edges `(t, a)`; `eqI`: interior edges `(b, a)`), every ring
-colouring that extends to the contracted configuration (`extCAux`) is in the good set of the
-D-closure. Here that closure is `Ref.runGoodRefT`, the loop of `Ref.runRefT` (Job 23) verbatim,
-returning the final `good` array; the verdict is `cReducible18 cf eqR eqI` (`native_decide`, per key).
-
-**Proof plan (pieces as in the scope).**
-* C1 `S1T.runGoodRefT_sound` [PROVED]: a good bit is `GoodT` (the `OuterInv` invariant of Job 23).
-* C2 `CG.extCAux_complete`, `CG.extCAux_canon` [PROVED]: an interior colouring meeting the X
-  constraints makes `extCAux` accept the canonical code of the ring colouring.
-* C3 `ConfigOccW.colorable_of_goodT`, `ConfigOccW.colorable_of_cReducible18` [PROVED]: the D tail
-  (`good_soundT` + `FaceWalk.kempeMatching` + `colorable_of_ext`) from a `GoodT` realised code.
-* C4 `ConfigOccW.contract_reducer` [PROVED from C4a]: contracting `X` in `T` gives a spherical map
-  `T'` of smaller support and a vertex map `π` that keeps every edge of the deleted map `G`,
-  identifies along `X`, and keeps every other listed configuration edge. It splits into
-  - C4a `contract_subgraph` [PROVED: `CContract.contract_subgraph_gen`]: contracting a subgraph of
-    a spherical map is a smaller spherical map (pure map geometry, no configuration data; any
-    spherical map, no triangulation needed);
-  - C4b `ConfigOccW.xGraph_labels` [PROVED]: the label argument (no kept edge inside an X-component).
-* C5 (global loop-freeness) is not a lemma here: it is the occurrence field `XRingSimple` (no ring
-  position touched by `X` is revisited by the face walk), proved for simple rings
-  (`occursCX_of_configOcc`). Local loop-freeness is `admissibleX` (decide, per key).
-* C6 `CEntry.colorable`, `four_color_of_unavoidableC` [PROVED from C1–C4].
-* C6, one interior edge (`CEntry1`: `eqR = []`, `eqI = [p0]`): `CEntry1.colorable`, `cGlueX1`,
-  `four_color_of_unavoidableC1` [PROVED; an earlier special case, now subsumed by C6].
-
-**Axioms.** No new `axiom`, no `sorry`. Inherits the `native_decide` axioms of the D chain;
-per-key `hC` adds one each.
+# CGlue: Soundness of C-Reducibility (`extCAux`, `colorable_of_goodT`, `admissibleX`, `foldSafeX`)
 -/
 
-/-! ## C1: the good bits of the D-closure are `GoodT` -/
-
 namespace DCheck
-namespace Ref
 
-/-- `runRefT`'s loop, verbatim, returning the final `good` array. Index `i` refers to
-`(ringColourings cf.r)[i]`. -/
-def runGoodRefT (mt : Array (Array (Array Nat))) (cf : Conf) : Array Bool := Id.run do
-  let r := cf.r
-  let ks := ringColourings r
-  let N := ks.size
-  let index := mkIndex ks
-  let mut good : Array Bool := ks.map (extendsQ cf)
-  let ext := (good.filter id).size
-  let mut reached := ext
-  let mut prog : Array Nat := Array.replicate (3 * N) 0
-  let mut depth := 0
-  for _ in [0:N + 1] do
-    let (prog', new) := iLoopT mt r ks index good prog
-    prog := prog'
-    if new.isEmpty then break
-    good := setLoop new good
-    reached := reached + new.size
-    depth := depth + 1
-  return good
-
-end Ref
-
-namespace S1T
-open DCheck.Ref DCheck.S1
-
-variable {mt : Array (Array (Array Nat))}
-
-/-- **C1.** Every good bit of `runGoodRefT` is a `GoodT` code (`runRef_sound`'s invariant, with the
-counting part dropped). -/
-theorem runGoodRefT_sound (cf : Conf) :
-    ∀ j : Nat, (runGoodRefT mt cf)[j]! = true → GoodT mt cf (ringColourings cf.r)[j]! := by
-  have hI := mkIndex_spec (ringColourings cf.r)
-  unfold runGoodRefT
-  refine forIn_range_bind 0 ((ringColourings cf.r).size + 1) _ _ _
-    (fun _ (st : Array Bool × Nat × Array Nat × Nat) =>
-      OuterInv mt cf (ringColourings cf.r) st.1 st.2.1 st.2.2.1)
-    (fun (res : Array Bool) => ∀ j : Nat, res[j]! = true → GoodT mt cf (ringColourings cf.r)[j]!)
-    ?_ (fun x hx => hx.2.1) ?_
-  · refine ⟨by simp, fun j hj => ?_, Nat.le_refl _, ?_⟩
-    · by_cases hjs : j < (ringColourings cf.r).size
-      · rw [getElem!_pos _ j (by simpa using hjs)] at hj
-        rw [getElem!_pos _ j hjs]
-        exact GoodT.base _ (by simpa using hj)
-      · rw [getElem!_neg _ j (by simpa using hjs)] at hj
-        cases hj
-    · intro i th _ _ _ q hq
-      rw [replicate_zero_get] at hq
-      omega
-  · intro _ ⟨good, reached, prog, depth⟩ _ _ ⟨hsz, hG, hcnt, hP⟩
-    dsimp only at hsz hG hcnt hP ⊢
-    have hit := iLoop_spec cf (ringColourings cf.r) (mkIndex (ringColourings cf.r)) good prog
-      hI hG hP
-    generalize iLoopT mt cf.r (ringColourings cf.r) (mkIndex (ringColourings cf.r)) good prog = res
-      at hit ⊢
-    obtain ⟨p', new⟩ := res
-    obtain ⟨hP', hN, hPw⟩ := hit
-    dsimp only at hP' hN hPw ⊢
-    split
-    · simp only [stepOK_done]
-      exact hG
-    · simp only [stepOK_yield]
-      have hs := setFold_spec new.toList good hPw
-        (fun j hj => ⟨by have := (hN j hj).1; omega, (hN j hj).2.1⟩)
-      rw [setLoop_eq]
-      refine ⟨by rw [hs.1, hsz], fun j hj => ?_, ?_, hP'⟩
-      · rcases hs.2.2 j hj with h | h
-        · exact hG j h
-        · exact (hN j h).2.2
-      · rw [hs.2.1, Array.length_toList]; omega
-
-end S1T
-
-/-! ## The C verdict -/
-
-/-- **The C verdict** (computational half, `native_decide` per key): every ring colouring that
-extends after contracting `X` is good in the D-closure for the table `mt`. Same shape as the
-`…_extX_reached` theorems of `C66666.lean`/`CWheels.lean`, with `runGoodRefT` for `runGood`. -/
-def cReducibleT (mt : Array (Array (Array Nat))) (cf : Conf) (eqR eqI : List (Nat × Nat)) : Bool :=
-  let ks := ringColourings cf.r
-  let good := Ref.runGoodRefT mt cf
-  (List.range ks.size).all fun i => !(extCAux cf eqR eqI ks[i]! cf.m #[]) || good[i]!
-
-theorem cReducibleT_spec (mt : Array (Array (Array Nat))) (cf : Conf) (eqR eqI : List (Nat × Nat)) :
-    cReducibleT mt cf eqR eqI = (List.range (ringColourings cf.r).size).all fun i =>
-      !(extCAux cf eqR eqI (ringColourings cf.r)[i]! cf.m #[]) || (Ref.runGoodRefT mt cf)[i]! :=
-  rfl
-
-/-- The verdict for rings `≤ 19` (`DCheck18` encoding, table 10, as `dReducible18`). -/
-def cReducible18 (cf : DCheck18.Conf) (eqR eqI : List (Nat × Nat)) : Bool :=
-  cReducibleT (matchTableN 10) (Conf.of18 cf) eqR eqI
-
-/-- C1 + verdict: a canonical ring colouring accepted by `extCAux` is `GoodT`. -/
-theorem cReducibleT_good (mt : Array (Array (Array Nat))) (cf : Conf) (eqR eqI : List (Nat × Nat))
-    (hC : cReducibleT mt cf eqR eqI = true) (k : Nat) (hk : k ∈ ringColourings cf.r)
-    (hext : extCAux cf eqR eqI k cf.m #[] = true) : GoodT mt cf k := by
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hk
-  have e := getElem!_pos (ringColourings cf.r) i hi
-  rw [cReducibleT_spec, List.all_eq_true] at hC
-  have h := hC i (List.mem_range.2 hi)
-  rw [← e] at hext
-  rw [hext, Bool.not_true, Bool.false_or] at h
-  have := S1T.runGoodRefT_sound (mt := mt) cf i h
-  rwa [e] at this
+/-- Extension after contraction: interior vertex `a` gets colour `x`; a contracted ring-interior
+edge `(t, a)` forces `x = col k t`, other ring edges force `x != col k t`; a contracted interior
+edge `(a, b)`, `b < a`, forces `x = cols[b]!`, other interior edges force difference. -/
+def extCAux (cf : Conf) (eqR : List (Nat × Nat)) (eqI : List (Nat × Nat)) (k : Nat) :
+    Nat → Array Nat → Bool
+  | 0, _ => true
+  | f + 1, cols =>
+    let a := cols.size
+    [0, 1, 2, 3].any fun x =>
+      (cf.ringAdj[a]!).all (fun t => if eqR.contains (t, a) then col k t == x else col k t != x) &&
+      (cf.intAdj[a]!).all (fun b => b >= a ||
+        (if eqI.contains (b, a) || eqI.contains (a, b) then cols[b]! == x else cols[b]! != x)) &&
+      extCAux cf eqR eqI k f (cols.push x)
 
 /-! ## C2: the X constraints make `extCAux` accept -/
 
@@ -220,19 +91,6 @@ theorem extCAux_complete (cf : Conf) (eqR eqI : List (Nat × Nat)) (k : Nat) (la
     simp only [extCAux, List.any_eq_true]
     exact ⟨lam cols.size, hx, by simp only [Bool.and_eq_true]; exact ⟨⟨hring, hint⟩, hpush⟩⟩
 
-/-- An interior colouring on `Fin m`, as a sequence (`0` past `m`). -/
-def lamN {m : Nat} (lam : Fin m → Fin 4) (a : Nat) : Nat :=
-  if h : a < m then (lam ⟨a, h⟩).val else 0
-
-theorem lamN_of_lt {m : Nat} (lam : Fin m → Fin 4) {a : Nat} (h : a < m) :
-    lamN lam a = (lam ⟨a, h⟩).val := dif_pos h
-
-theorem lamN_lt {m : Nat} (lam : Fin m → Fin 4) (a : Nat) : lamN lam a < 4 := by
-  unfold lamN
-  split
-  · exact (lam _).isLt
-  · decide
-
 end CG
 end DCheck
 
@@ -254,34 +112,6 @@ def XCompat (cf : Conf) (eqR eqI : List (ℕ × ℕ)) (ρ : ℕ → Fin n) (c : 
   (∀ a b : Fin cf.m, intAdjOf cf a b = true →
     ((eqI.contains (b.val, a.val) || eqI.contains (a.val, b.val)) = true → lam b = lam a) ∧
     ((eqI.contains (b.val, a.val) || eqI.contains (a.val, b.val)) = false → lam b ≠ lam a))
-
-/-- **C2, map form.** X-compatible colourings make `extCAux` accept the canonical ring code
-(the renaming of `canon_rename` is applied to `lam` too). -/
-theorem extCAux_canon (cf : Conf) (eqR eqI : List (ℕ × ℕ))
-    (hrr : ∀ a, a < cf.m → ∀ t ∈ cf.ringAdj[a]!, t < cf.r) (ρ : ℕ → Fin n) (c : Fin n → Fin 4)
-    (lam : Fin cf.m → Fin 4) (hX : XCompat cf eqR eqI ρ c lam) :
-    extCAux cf eqR eqI (canon cf.r (code (ringSeq ρ c) cf.r)) cf.m #[] = true := by
-  obtain ⟨g, hg, heq⟩ := canon_rename cf.r (ringSeq ρ c) (ringSeq_lt ρ c)
-  have hcol : ∀ t, t < cf.r →
-      col (canon cf.r (code (ringSeq ρ c) cf.r)) t = (g (c (ρ t))).val := by
-    intro t ht
-    have e1 : (⟨ringSeq ρ c t % 4, Nat.mod_lt _ (by decide)⟩ : Fin 4) = c (ρ t) :=
-      Fin.ext (Nat.mod_eq_of_lt (c (ρ t)).isLt)
-    rw [heq, col_code (fun t => (g ⟨ringSeq ρ c t % 4, Nat.mod_lt _ (by decide)⟩).val)
-      (fun _ => Fin.isLt _) cf.r t ht]
-    exact congrArg (fun x => (g x).val) e1
-  refine CG.extCAux_complete cf eqR eqI _ (CG.lamN fun a => g (lam a)) (CG.lamN_lt _) ?_ ?_
-    cf.m #[] (by simp) (by simp)
-  · intro a ha t ht
-    have hx := hX.1 ⟨a, ha⟩ t (decide_eq_true ht)
-    rw [hcol t (hrr a ha t ht), CG.lamN_of_lt _ ha]
-    exact ⟨fun h => congrArg (fun x => (g x).val) (hx.1 h),
-      fun h e => hx.2 h (hg (Fin.ext e))⟩
-  · intro a ha b hb hba
-    have hx := hX.2 ⟨a, ha⟩ ⟨b, by omega⟩ (decide_eq_true hb)
-    rw [CG.lamN_of_lt _ ha, CG.lamN_of_lt _ (show b < cf.m by omega)]
-    exact ⟨fun h => congrArg (fun x => (g x).val) (hx.1 h),
-      fun h e => hx.2 h (hg (Fin.ext e))⟩
 
 variable {m : ℕ}
 
@@ -328,37 +158,6 @@ theorem ConfigOccW.colorable_of_goodT (N : ℕ) (hN : N ≤ 10) (cf : Conf) (hrN
     rw [col_code _ (ringSeq_lt ρ c') _ _ ht]
     simp only [ringSeq]
     exact (congrArg Fin.val heq).symm
-
-/-- **C1–C3 assembled (rings `2 ≤ r ≤ 19`).** A C-reducible configuration occurring with face-walk
-ring, plus a colouring `c` of `G` (proper off the hole) and an interior colouring `lam` that meet
-the X constraints, make `T` 4-colourable. The pair `(c, lam)` is what a colouring of the
-contracted map gives (C4). -/
-theorem ConfigOccW.colorable_of_cReducible18 (cf : DCheck18.Conf) (eqR eqI : List (ℕ × ℕ))
-    (hC : cReducible18 cf eqR eqI = true) (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false)
-    (hrr : ∀ a, a < cf.m → ∀ t ∈ cf.ringAdj[a]!, t < cf.r)
-    {ι : Fin cf.m → Fin n}
-    (O : ConfigOccW T G cf.r cf.m ρ ι (intAdjOf (Conf.of18 cf)) (ringAdjOf (Conf.of18 cf)))
-    {c : Fin n → Fin 4} (hc : ProperOff G.graph O.hole c) (lam : Fin cf.m → Fin 4)
-    (hX : XCompat (Conf.of18 cf) eqR eqI ρ c lam) : T.graph.Colorable 4 := by
-  have hext := extCAux_canon (Conf.of18 cf) eqR eqI hrr ρ c lam hX
-  have hprop : ∀ i, i < cf.r →
-      col (code (ringSeq ρ c) cf.r) i ≠ col (code (ringSeq ρ c) cf.r) ((i + 1) % cf.r) := by
-    intro i hi
-    rw [col_code _ (ringSeq_lt ρ c) _ _ hi,
-      col_code _ (ringSeq_lt ρ c) _ _ (Nat.mod_lt _ (by omega))]
-    simp only [ringSeq]
-    intro h
-    by_cases hi1 : i + 1 < cf.r
-    · rw [Nat.mod_eq_of_lt hi1] at h; exact O.ring_proper hc i (Fin.ext h)
-    · rw [show (i + 1) % cf.r = 0 by rw [show i + 1 = cf.r by omega, Nat.mod_self]] at h
-      exact O.ring_proper_wrap hc i (by omega) (Fin.ext h)
-  have hmem : canon cf.r (code (ringSeq ρ c) cf.r) ∈ ringColourings cf.r :=
-    canon_mem cf.r _ hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
-  have hgood := cReducibleT_good (matchTableN 10) (Conf.of18 cf) eqR eqI hC _ hmem hext
-  exact ConfigOccW.colorable_of_goodT 10 (by decide) (Conf.of18 cf)
-    (by show cf.r < 2 * 10; omega) hsym hloop O hc hgood
 
 /-! ## Admissibility (local, decidable) and the occurrence conditions (global) -/
 
@@ -1311,87 +1110,4 @@ theorem ConfigOccW.xGraph_labels_fold (cf : Conf) (eqR eqI : List (ℕ × ℕ)) 
     · exact Sum.inr_ne_inl e
     · exact hne (Sum.inr_injective (Sum.inr_injective e))
 
-/-! ## C6: registry entries, soundness, claim -/
-
-namespace CGlue
-open ClaimGlue (SmallerColorable MinimalCounterexample Internally6 OccursW)
-
-/-- **A C-reducible registry entry.** The configuration, its contraction set `X = eqR ∪ eqI`, the
-admissibility labelling, the C verdict and the side facts, each closed per key by
-`native_decide` (`hC`) or `decide` (the rest). -/
-structure CEntry where
-  cf : DCheck18.Conf
-  /-- contracted ring–interior edges `(t, a)` -/
-  eqR : List (ℕ × ℕ)
-  /-- contracted interior edges `(b, a)` -/
-  eqI : List (ℕ × ℕ)
-  /-- admissibility certificate: a label per interior vertex, then per ring position -/
-  lbl : List ℕ
-  hC : cReducible18 cf eqR eqI = true
-  hadm : admissibleX (Conf.of18 cf) eqR eqI lbl = true
-  hr2 : 2 ≤ cf.r
-  hr : cf.r ≤ 19
-  hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true
-  hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false
-  hrr : ∀ a, a < cf.m → ∀ t ∈ cf.ringAdj[a]!, t < cf.r
-
-/-- **C occurrence.** A face-walk occurrence (`ConfigOccW`, folds and pinches allowed) that is
-exact and simple at the ring positions `X` touches. -/
-def OccursCX (e : CEntry) (T : SphericalMap n) : Prop :=
-  ∃ (G : SphericalMap n) (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n),
-    ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
-    OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
-    XRingSimple e.eqR e.cf.r ρ
-
-theorem CEntry.colorable_of_contract (e : CEntry) {T G : SphericalMap n} {ρ : ℕ → Fin n}
-    {ι : Fin e.cf.m → Fin n}
-    (O : ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)))
-    (hex : OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)))
-    (hlab : XLoopFree (Conf.of18 e.cf) e.eqR e.eqI ρ ι G) (IH : SmallerColorable T)
-    (hcon : ∀ H : SimpleGraph (Fin n), H = xGraph (Conf.of18 e.cf) e.eqR e.eqI ρ ι →
-      H ≤ T.graph → (∃ x y, H.Adj x y) → ∃ (T' : SphericalMap n) (π : Fin n → Fin n),
-        Nat.card T'.graph.support < Nat.card T.graph.support ∧
-        (∀ x y, H.Reachable x y → π x = π y) ∧
-        (∀ x y, T.Adj x y → ¬ H.Reachable x y → T'.Adj (π x) (π y))) :
-    T.graph.Colorable 4 := by
-  obtain ⟨T', π, hcard, hGe, hR, hI⟩ :=
-    ConfigOccW.contract_reducer_of (Conf.of18 e.cf) e.eqR e.eqI e.lbl e.hadm e.hloop e.hrr O hex
-      hlab hcon
-  obtain ⟨col⟩ := IH n T' hcard
-  refine ConfigOccW.colorable_of_cReducible18 e.cf e.eqR e.eqI e.hC e.hr2 e.hr e.hsym e.hloop
-    e.hrr O (c := fun x => col (π x)) (fun _ _ huv _ _ => col.valid (hGe _ _ huv))
-    (fun a => col (π (ι a))) ⟨fun a t hat => ?_, fun a b hab => ?_⟩
-  · exact ⟨fun h => congrArg col ((hR a t hat).1 h).symm,
-      fun h => (col.valid ((hR a t hat).2 h)).symm⟩
-  · exact ⟨fun h => congrArg col ((hI a b hab).1 h),
-      fun h => col.valid ((hI a b hab).2 h)⟩
-
-theorem CEntry.colorable (e : CEntry) {T : SphericalMap n} (h : OccursCX e T)
-    (IH : SmallerColorable T) : T.graph.Colorable 4 := by
-  obtain ⟨G, ρ, ι, O, hex, hs⟩ := h
-  exact e.colorable_of_contract O hex
-    (ConfigOccW.xGraph_labels _ e.eqR e.eqI e.lbl e.hadm e.hloop O hs) IH
-    (fun H _ hle hne => contract_subgraph T H hle hne)
-
-structure CEntryF extends CEntry where
-  hfold : foldSafeX (Conf.of18 cf) eqR eqI lbl = true
-
-def OccursCXF (e : CEntry) (T : SphericalMap n) : Prop :=
-  ∃ (G : SphericalMap n) (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n),
-    ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
-    OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
-    NbrInj e.cf.r ρ (ringAdjOf (Conf.of18 e.cf)) ∧
-    ApexFacts T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf))
-
-theorem CEntryF.colorable (e : CEntryF) {T : SphericalMap n} (htri : T.Triangulated)
-    (h : OccursCXF e.toCEntry T) (IH : SmallerColorable T) : T.graph.Colorable 4 := by
-  by_contra hcol
-  have hns : NoSep T := MinimalCounterexample.noSep ⟨hcol, IH⟩ htri
-  obtain ⟨G, ρ, ι, O, hex, hNI, hA⟩ := h
-  exact hcol (e.toCEntry.colorable_of_contract O hex
-    (ConfigOccW.xGraph_labels_fold _ e.eqR e.eqI e.lbl e.hadm e.hfold e.hloop O hex hNI
-      (commonNbr_of_apex hns hex hA) htri (MinimalCounterexample.noShortSep ⟨hcol, IH⟩)) IH
-    (fun H _ hle hne => contract_subgraph T H hle hne))
-
-end CGlue
 end SimpleGraph.SphericalMap

@@ -18,7 +18,7 @@ open DischargingExec EmbWitnessPure
 
 /-! ## 1. Structural Facts on `rules281`, `mirrorPerm281`, and `phi625Data` -/
 
-def mirrorPerm281 : Array Nat := #[1, 0, 3, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 14, 13, 16, 15, 18, 17, 20, 19, 22, 21, 24, 23, 26, 25, 28, 27, 30, 29, 32, 31, 34, 33, 36, 35, 38, 37, 40, 39, 42, 41, 44, 43, 45, 47, 46, 49, 48, 51, 50, 53, 52, 54, 56, 55, 58, 57, 60, 59, 62, 61, 64, 63, 66, 65, 68, 67, 70, 69, 72, 71, 74, 73, 76, 75, 78, 77, 80, 79, 82, 81, 84, 83, 86, 85, 88, 87, 90, 89, 92, 91, 94, 93, 96, 95, 98, 97, 100, 99, 102, 101, 104, 103, 106, 105, 108, 107, 110, 109, 112, 111, 114, 113, 116, 115, 118, 117, 120, 119, 122, 121, 124, 123, 125, 127, 126, 129, 128, 131, 130, 133, 132, 135, 134, 137, 136, 139, 138, 141, 140, 143, 142, 145, 144, 147, 146, 149, 148, 151, 150, 153, 152, 155, 154, 157, 156, 159, 158, 161, 160, 163, 162, 164, 166, 165, 168, 167, 170, 169, 171, 173, 172, 175, 174, 177, 176, 179, 178, 181, 180, 183, 182, 185, 184, 187, 186, 189, 188, 191, 190, 193, 192, 195, 194, 197, 196, 199, 198, 201, 200, 203, 202, 205, 204, 207, 206, 209, 208, 211, 210, 213, 212, 215, 214, 216, 218, 217, 220, 219, 222, 221, 224, 223, 226, 225, 228, 227, 230, 229, 232, 231, 234, 233, 236, 235, 238, 237, 240, 239, 242, 241, 244, 243, 246, 245, 248, 247, 250, 249, 252, 251, 254, 253, 256, 255, 258, 257, 260, 259, 262, 261, 264, 263, 266, 265, 268, 267, 270, 269, 272, 271, 274, 273, 276, 275, 278, 277, 280, 279]
+def mirrorPerm281 : Array Nat := #[1, 0, 3, 2, 4, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15, 17, 19, 18, 20, 22, 21, 24, 23, 26, 25, 28, 27, 30, 29, 32, 31, 34, 33, 36, 35, 38, 37, 40, 39, 42, 41, 44, 43, 46, 45, 48, 47, 50, 49, 52, 51, 54, 53, 55, 57, 56, 59, 58, 61, 60, 63, 62, 65, 64]
 
 def validRulePure (p : Part3B) : Bool :=
   (p.nV == 0) &&
@@ -35,17 +35,17 @@ def validRulePure (p : Part3B) : Bool :=
        (sb.fans.size == sb.sp.lo - 5)))
 
 def checkMirrorInv281 : Bool :=
-  (rules281.size == 281) &&
-  (mirrorPerm281.size == 281) &&
-  (List.range 281).all fun i =>
+  (rules281.size == 66) &&
+  (mirrorPerm281.size == 66) &&
+  (List.range 66).all fun i =>
     let j := mirrorPerm281.getD i 999
-    decide (j < 281) &&
+    decide (j < 66) &&
     (mirrorPerm281.getD j 999 == i) &&
     (mirrorPart3B (rules281.getD i default) == rules281.getD j default)
 
 def checkRulesValid281 : Bool :=
-  (rules281.size == 281) &&
-  (List.range 281).all fun i => validRulePure (rules281.getD i default)
+  (rules281.size == 66) &&
+  (List.range 66).all fun i => validRulePure (rules281.getD i default)
 
 /-! ## 2. Direct Symbolic Walk Translator (`WalkStep` -> `SymDeg`) & Pure Rule Fitting -/
 
@@ -528,7 +528,7 @@ def cpMaxGlobal : Int :=
 
 def partialBoundPure (d : Nat) (emaxC : Array Int) (emaxAll : Int) (pref : List Nat) : Int :=
   let k := pref.length
-  let baseQ : Int := 2520 * (6 - (d : Int))
+  let baseQ : Int := 10 * (6 - (d : Int))
   (List.range d).foldl (fun s i =>
     let term :=
       if 2 ≤ i && i + 2 < k then
@@ -551,7 +551,7 @@ def cycSumPure (d : Nat) (L : List Nat) : Int :=
                (L.getD i 5 - 5) * 25 +
                (L.getD ((i + 1) % d) 5 - 5) * 5 +
                (L.getD ((i + 2) % d) 5 - 5)
-    s + cp3125Data.getD idx 0) (2520 * (6 - (d : Int)))
+    s + cp3125Data.getD idx 0) (10 * (6 - (d : Int)))
 
 def genCplusWordsPure (d : Nat) : List (List Nat) :=
   let emaxC := Array.ofFn (n := 10) fun ⟨c, _⟩ => if 5 ≤ c && c ≤ 9 then cpMaxAtCenter c else 0
@@ -559,12 +559,12 @@ def genCplusWordsPure (d : Nat) : List (List Nat) :=
   let rec go (rem : Nat) (pref : List Nat) : List (List Nat) :=
     match rem with
     | 0 =>
-      if isCanonLinkPure pref && decide (cycSumPure d pref ≥ 0) then [pref] else []
+      if isCanonLinkPure pref && decide (cycSumPure d pref > 0) then [pref] else []
     | rem' + 1 =>
       let lo := match pref.head? with | none => 5 | some v0 => v0
       ([5, 6, 7, 8, 9].filter (fun v => decide (lo ≤ v))).flatMap fun v =>
         let pref' := pref ++ [v]
-        if decide (partialBoundPure d emaxC emaxAll pref' ≥ 0) then go rem' pref' else []
+        if decide (partialBoundPure d emaxC emaxAll pref' > 0) then go rem' pref' else []
   go d []
 
 /-! ## 6. Pure `dfsPure` + Explicit `checkWordMasksSpec` + Hex Shard Verifier -/
@@ -700,7 +700,7 @@ def checkWordMasksSpec (d : Nat) (link : List Nat) (plusL minusL : List InstPure
 
 def verifyWordPure (d : Nat) (link : List Nat) (embs : List EmbCert) : Bool :=
   let (plusL, minusL) := buildUbPure d link
-  let base : Int := 2520 * (6 - (d : Int))
+  let base : Int := 10 * (6 - (d : Int))
   let initPlusSum := sumIntList (plusL.map (·.weight))
   let initSureMinus := sumIntList ((minusL.filter (·.conds.isEmpty)).map (·.weight))
   if base + initPlusSum - initSureMinus ≤ 0 then true
