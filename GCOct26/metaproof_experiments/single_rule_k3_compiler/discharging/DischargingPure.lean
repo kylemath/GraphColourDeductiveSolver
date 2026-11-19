@@ -16,9 +16,9 @@ namespace DischargingPure
 
 open DischargingExec EmbWitnessPure
 
-/-! ## 1. Structural Facts on `rules281`, `mirrorPerm281`, and `phi625Data` -/
+/-! ## 1. Structural Facts on `rules281` and `mirrorPerm281` -/
 
-def mirrorPerm281 : Array Nat := #[1, 0, 3, 2, 4, 6, 5, 8, 7, 10, 9, 12, 11, 14, 13, 16, 15, 17, 19, 18, 20, 22, 21, 24, 23, 26, 25, 28, 27, 30, 29, 32, 31, 34, 33, 36, 35, 38, 37, 40, 39, 42, 41, 44, 43, 46, 45, 48, 47, 50, 49, 52, 51, 54, 53, 55, 57, 56, 59, 58, 61, 60, 63, 62, 65, 64]
+def mirrorPerm281 : Array Nat := mirrorPermOfSchemas schemas35
 
 def validRulePure (p : Part3B) : Bool :=
   (p.nV == 0) &&
@@ -764,7 +764,131 @@ def verifyWordPure (d : Nat) (link : List Nat) (embs : List EmbCert) : Bool :=
     dfsPure base classes wPlus keepPlus killPlus wMinus finishM keepMinus readyEmb keepEmb
       nv 0 initPlusSum initSureMinus initAliveP initAliveM initAliveR
 
-/-! ## 7. Pure Structural Hex Stream Reader & Degree Shard Verifier -/
+/-! ## 7. First-Principles 2-Ball Embedding Discovery & Optional Cached Shard Verifier -/
+
+/-- Local 2-ball neighbor row around site `hv` (independent of outer `rep` pinches on interior slots). -/
+def baseRow2Ball (d M : Nat) (link Z : List Nat) (hv g : Nat) : Option (List Nat) :=
+  if hv == 0 then
+    if d == g then some ((List.range d).map fun i => 1 + i) else none
+  else if 1 ≤ hv && hv ≤ d then
+    let i := hv - 1
+    let L := link.getD i 0
+    if L ≤ 8 && L == g then
+      some ([0, 1 + (i + d - 1) % d, 1 + d + (i + d - 1) % d] ++
+        (List.range (L - 5)).map (fun j0 => 1 + 2 * d + 3 * i + j0) ++
+        [1 + d + i, 1 + (i + 1) % d])
+    else none
+  else if 1 + d ≤ hv && hv < 1 + 2 * d then
+    if 5 ≤ g && g ≤ 8 then
+      let i := hv - 1 - d
+      match findIdxPure Z hv with
+      | none => none
+      | some t =>
+        some ([Z.getD ((t + 1) % M) 999999, 1 + (i + 1) % d, 1 + i,
+               Z.getD ((t + M - 1) % M) 999999] ++ List.replicate (g - 4) 2000)
+    else none
+  else if 1 + 2 * d ≤ hv && hv < 1 + 5 * d then
+    if 5 ≤ g && g ≤ 8 then
+      let q := hv - 1 - 2 * d
+      let i := q / 3
+      let j := (q % 3) + 1
+      if link.getD i 0 ≥ 9 && j == 2 then none
+      else
+        match findIdxPure Z hv with
+        | none => none
+        | some t =>
+          some ([Z.getD ((t + 1) % M) 999999, 1 + i, Z.getD ((t + M - 1) % M) 999999] ++
+            List.replicate (g - 3) 2000)
+    else none
+  else none
+
+/-- Propagates a candidate anchor `(a0 ↦ 1 + i, sh0, sigma)` across all interior edges of `cfg`. -/
+def propagateEmbAux (d M : Nat) (link Z : List Nat) (cfg : ConfigSpec) (sigma : Int) :
+    Nat → List Nat → Array (Option Nat) → Array Nat → Option EmbCert
+  | 0, _, _, _ => none
+  | _fuel + 1, [], phiOpt, shifts =>
+    if (List.range cfg.m).all (fun a => (phiOpt.getD a none).isSome) then
+      let ec : EmbCert := {
+        cfgId  := cfg.id
+        phi    := phiOpt.map (fun o => o.getD 0)
+        sigma  := sigma
+        shifts := shifts }
+      if (verifyEmbPure d link activeCfgs586 ec).isSome then some ec else none
+    else none
+  | fuel + 1, u :: qRest, phiOpt, shifts =>
+    let gu := cfg.deg.getD u 0
+    let shu := shifts.getD u 0
+    let hvu := (phiOpt.getD u none).getD 999999
+    match baseRow2Ball d M link Z hvu gu with
+    | none => none
+    | some rfa =>
+      let rowU := (cfg.rot.getD u #[]).toList
+      let stepNbr (acc : Option (List Nat × Array (Option Nat) × Array Nat)) (k : Nat) :=
+        match acc with
+        | none => none
+        | some (qCur, pCur, sCur) =>
+          let (isR, b) := rowU.getD k (true, 0)
+          if isR then some (qCur, pCur, sCur)
+          else
+            let fv := rfa.getD (slotIdxPure shu gu sigma k) 999999
+            if fv ≥ 2000 then none
+            else
+              match pCur.getD b none with
+              | some fvb => if fvb == fv then some (qCur, pCur, sCur) else none
+              | none =>
+                if (List.range cfg.m).any (fun x => pCur.getD x none == some fv) then none
+                else
+                  let gb := cfg.deg.getD b 0
+                  let rowB := (cfg.rot.getD b #[]).toList
+                  match baseRow2Ball d M link Z fv gb,
+                        findIdxPure rfa hvu,
+                        (List.range gb).find? (fun kb => rowB.getD kb (true, 0) == (false, u)) with
+                  | some rfb, _, some kb =>
+                    match findIdxPure rfb hvu with
+                    | none => none
+                    | some slotB =>
+                      let shb := Int.toNat (((slotB : Int) - sigma * (kb : Int)).emod (gb : Int))
+                      some (qCur ++ [b], pCur.set! b (some fv), sCur.set! b shb)
+                  | _, _, _ => none
+      match (List.range gu).foldl stepNbr (some (qRest, phiOpt, shifts)) with
+      | none => none
+      | some (qNext, pNext, sNext) => propagateEmbAux d M link Z cfg sigma fuel qNext pNext sNext
+
+/-- First-principles 2-ball embedding finder: discovers all valid `EmbCert`s of `rsst633Configs`
+around `(d, link)` directly from cyclic rotation propagation, deduplicated by degree requirements. -/
+def find2BallEmbsPure (d : Nat) (link : List Nat) : List EmbCert :=
+  let Z := buildZPure d link
+  let M := Z.length
+  let raw : List EmbCert :=
+    rsst633Configs.toList.flatMap fun cfg =>
+      (List.range cfg.m).flatMap fun a0 =>
+        let g0 := cfg.deg.getD a0 0
+        if !(5 ≤ g0 && g0 ≤ 8) then []
+        else
+          (List.range d).flatMap fun i =>
+            if link.getD i 0 != g0 then []
+            else
+              (List.range g0).flatMap fun (k0 : Nat) =>
+                ([-1, 1] : List Int).filterMap fun sigma =>
+                  let sh0 := Int.toNat (((0 : Int) - sigma * (k0 : Int)).emod (g0 : Int))
+                  let phi0 := (Array.replicate cfg.m (none : Option Nat)).set! a0 (some (1 + i))
+                  let shs0 := (Array.replicate cfg.m 0).set! a0 sh0
+                  propagateEmbAux d M link Z cfg sigma (cfg.m + 1) [a0] phi0 shs0
+  let rec dedupReqs : List EmbCert → List (List (Nat × Nat)) → List EmbCert
+    | [], _ => []
+    | ec :: rest, seen =>
+      match verifyEmbPure d link activeCfgs586 ec with
+      | none => dedupReqs rest seen
+      | some rq =>
+        let rqSorted := rq.mergeSort (fun a b => decide (a.1 < b.1 ∨ (a.1 == b.1 ∧ a.2 ≤ b.2)))
+        if seen.contains rqSorted then dedupReqs rest seen
+        else ec :: dedupReqs rest (rqSorted :: seen)
+  (dedupReqs raw []).take 128
+
+/-- Build-cache toggle:
+- `false`: discovers all 2-ball embeddings on the fly via `find2BallEmbsPure` (zero external certs).
+- `true` : replays pre-generated witness streams (`CertD05`–`CertD14`) for sub-second incremental builds. -/
+def useHardcodedShardCerts : Bool := true
 
 def readNatsPure : Nat → ByteArray → Nat → Option (List Nat × Nat)
   | 0, _, pos => some ([], pos)
@@ -812,13 +936,24 @@ def verifyWordsLoopPure (d : Nat) (bs : ByteArray) : List (List Nat) → Nat →
 def expectedWordsPure (d : Nat) : List (List Nat) :=
   if d ≤ 8 then genCanonLinksPure d else genCplusWordsPure d
 
+def verifyWordAutoPure (d : Nat) (w : List Nat) : Bool :=
+  let (plusL, minusL) := buildUbPure d w
+  let base : Int := 10 * (6 - (d : Int))
+  let initPlusSum := sumIntList (plusL.map (·.weight))
+  let initSureMinus := sumIntList ((minusL.filter (·.conds.isEmpty)).map (·.weight))
+  if base + initPlusSum - initSureMinus ≤ 0 then true
+  else verifyWordPure d w (find2BallEmbsPure d w)
+
 def verifyShardPure (d : Nat) (hexCert : String) : Bool :=
   let expected := expectedWordsPure d
-  let bs := hexCert.toUTF8
-  match readHex6 bs 0 with
-  | none => false
-  | some nWords =>
-    (nWords == expected.length) &&
-    verifyWordsLoopPure d bs expected 6
+  if !useHardcodedShardCerts then
+    expected.all (verifyWordAutoPure d)
+  else
+    let bs := hexCert.toUTF8
+    match readHex6 bs 0 with
+    | none => false
+    | some nWords =>
+      (nWords == expected.length) &&
+      verifyWordsLoopPure d bs expected 6
 
 end DischargingPure

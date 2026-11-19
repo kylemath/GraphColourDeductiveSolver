@@ -42,6 +42,11 @@ theorem verifiedRot586_checks_ok :
       checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 rotSpecs586) = true := by
   native_decide
 
+set_option allowUnsafeReducibility true in
+attribute [local irreducible]
+  DischargingExec.rsst633Configs DischargingExec.activeCfgs586
+  SimpleGraph.SphericalMap.rotSpecs586 checkActiveCfgsMatch
+
 theorem checkRot586_ok : checkRot586 = true :=
   bool_and_left verifiedRot586_checks_ok
 

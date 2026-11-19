@@ -142,7 +142,73 @@ def siteKeyLt (a b : Nat) : Bool :=
   else if a1 != b1 then a1 < b1
   else a2 < b2
 
-/-! ## Compact 3-Hex-Digit Stream Readers & Decoders -/
+/-! ## Clean First-Principles 2-Ball Rule Schemas & RSST Configuration Builders -/
+
+/-- Human-readable degree interval constraint on a 2-ball rule sector `k ∈ 0..nU-1` around sender `u`
+(where sector `k = 2` is the outgoing dart `u → v`):
+- `.sp k lo hi`     constrains 1-ring spoke `k` to clamped degree `[lo..hi]`
+- `.hat k lo hi`    constrains shared facial hat `k` to clamped degree `[lo..hi]`
+- `.fan k fi lo hi` constrains private 2-ring fan `fi` of spoke `k` to clamped degree `[lo..hi]` -/
+inductive RuleCond where
+  | sp  (sector lo hi : Nat)
+  | hat (sector lo hi : Nat)
+  | fan (sector fi lo hi : Nat)
+deriving DecidableEq, Repr, Inhabited
+
+/-- A mirror-grouped positive 2-ball discharging rule schema at `scale = 10`.
+Chiral schemas (`achiral = false`) automatically emit the pair `[p, mirrorPart3B p]`. -/
+structure RuleSchema where
+  achiral : Bool
+  nU      : Nat
+  weight  : Int
+  conds   : List RuleCond
+deriving DecidableEq, Repr, Inhabited
+
+def fullRange : Range := ⟨5, 9⟩
+def fullSub   : Sub   := ⟨fullRange, fullRange, #[]⟩
+
+def buildPart3B (rs : RuleSchema) : Part3B :=
+  let subs0 : Array Sub := Array.replicate rs.nU fullSub
+  let subs1 := rs.conds.foldl (fun acc c =>
+    match c with
+    | .sp k lo hi =>
+      let sb := acc.getD k fullSub
+      acc.set! k { sb with sp := ⟨lo, hi⟩ }
+    | .hat k lo hi =>
+      let sb := acc.getD k fullSub
+      acc.set! k { sb with hat := ⟨lo, hi⟩ }
+    | .fan _ _ _ _ => acc) subs0
+  let subs2 := rs.conds.foldl (fun acc c =>
+    match c with
+    | .fan k fi lo hi =>
+      let sb := acc.getD k fullSub
+      let nf := if sb.sp.lo ≥ 5 then sb.sp.lo - 5 else 0
+      let fans0 := if sb.fans.size == nf then sb.fans else Array.replicate nf fullRange
+      acc.set! k { sb with fans := fans0.set! fi ⟨lo, hi⟩ }
+    | _ => acc) subs1
+  { nU := rs.nU, nV := 0, weight := rs.weight, subsU := subs2, subsV := #[] }
+
+def expandSchemas (schemas : List RuleSchema) : Array Part3B :=
+  (schemas.flatMap fun rs =>
+    let p := buildPart3B rs
+    if rs.achiral then [p] else [p, mirrorPart3B p]).toArray
+
+def mirrorPermOfSchemas (schemas : List RuleSchema) : Array Nat :=
+  let rec go : List RuleSchema → Nat → List Nat
+    | [], _ => []
+    | rs :: rest, idx =>
+      if rs.achiral then idx :: go rest (idx + 1)
+      else (idx + 1) :: idx :: go rest (idx + 2)
+  (go schemas 0).toArray
+
+/-- Interior neighbor `(false, b)` and ring neighbor `(true, t)` constructors for `ConfigSpec`. -/
+def I (b : Nat) : Bool × Nat := (false, b)
+def R (t : Nat) : Bool × Nat := (true, t)
+
+def mkCfg (id ring : Nat) (rot : Array (Array (Bool × Nat))) : ConfigSpec :=
+  { id, ring, m := rot.size, deg := rot.map Array.size, rot }
+
+/-! ## Compact Hex Readers (Used Only When Replaying Optional Cached Witness Shards) -/
 
 @[inline] def hexNib (b : UInt8) : Option Nat :=
   if 48 ≤ b && b ≤ 57 then some (b.toNat - 48)
@@ -161,76 +227,5 @@ def siteKeyLt (a b : Nat) : Bool :=
   match readHex3 bs pos, readHex3 bs (pos + 3) with
   | some hi, some lo => some (hi * 4096 + lo)
   | _, _ => none
-
-def decodeSubsAux (bs : ByteArray) (pos0 n : Nat) : Option (Array Sub × Nat) := Id.run do
-  let mut pos := pos0
-  let mut subs : Array Sub := Array.mkEmpty n
-  for _ in [0:n] do
-    let some slo := readHex3 bs pos | return none
-    let some shi := readHex3 bs (pos + 3) | return none
-    let some hlo := readHex3 bs (pos + 6) | return none
-    let some hhi := readHex3 bs (pos + 9) | return none
-    let some nf  := readHex3 bs (pos + 12) | return none
-    pos := pos + 15
-    let mut fans : Array Range := Array.mkEmpty nf
-    for _ in [0:nf] do
-      let some flo := readHex3 bs pos | return none
-      let some fhi := readHex3 bs (pos + 3) | return none
-      pos := pos + 6
-      fans := fans.push ⟨flo, fhi⟩
-    subs := subs.push ⟨⟨slo, shi⟩, ⟨hlo, hhi⟩, fans⟩
-  return some (subs, pos)
-
-def decodeRulesHex (hexStr : String) : Array Part3B := Id.run do
-  let bs := hexStr.toUTF8
-  let some nParts := readHex3 bs 0 | return #[]
-  let mut pos := 3
-  let mut out : Array Part3B := Array.mkEmpty nParts
-  for _ in [0:nParts] do
-    let some nU := readHex3 bs pos | return #[]
-    let some nV := readHex3 bs (pos + 3) | return #[]
-    let some wCode := readHex6 bs (pos + 6) | return #[]
-    pos := pos + 12
-    let weight : Int := (wCode : Int) - 1000000
-    let some (su, pos1) := decodeSubsAux bs pos nU | return #[]
-    pos := pos1
-    let some (sv, pos2) := (if nV > 0 then decodeSubsAux bs pos nV else some (#[], pos)) | return #[]
-    pos := pos2
-    out := out.push { nU, nV, weight, subsU := su, subsV := sv }
-  if pos != bs.size then return #[]
-  return out
-
-def decodeCfgsHex (hexStr : String) : Array (Option ConfigSpec) := Id.run do
-  let bs := hexStr.toUTF8
-  let some nSlots := readHex3 bs 0 | return #[]
-  let mut pos := 3
-  let mut out : Array (Option ConfigSpec) := Array.mkEmpty nSlots
-  for cid in [0:nSlots] do
-    let some flag := readHex3 bs pos | return #[]
-    pos := pos + 3
-    if flag == 0 then
-      out := out.push none
-    else
-      let some ring := readHex3 bs pos | return #[]
-      let some m := readHex3 bs (pos + 3) | return #[]
-      pos := pos + 6
-      let mut deg : Array Nat := Array.mkEmpty m
-      for _ in [0:m] do
-        let some dg := readHex3 bs pos | return #[]
-        pos := pos + 3
-        deg := deg.push dg
-      let mut rot : Array (Array (Bool × Nat)) := Array.mkEmpty m
-      for a in [0:m] do
-        let g := deg[a]!
-        let mut row : Array (Bool × Nat) := Array.mkEmpty g
-        for _ in [0:g] do
-          let some rk := readHex3 bs pos | return #[]
-          let some rv := readHex3 bs (pos + 3) | return #[]
-          pos := pos + 6
-          row := row.push (rk == 1, rv)
-        rot := rot.push row
-      out := out.push (some { id := cid, ring, m, deg, rot })
-  if pos != bs.size then return #[]
-  return out
 
 end DischargingExec

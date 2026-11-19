@@ -1296,17 +1296,38 @@ theorem verifyWordsLoopPure_mem (d : ℕ) (bs : ByteArray) :
           · exact ⟨embs, hok2.1⟩
           · exact verifyWordsLoopPure_mem d bs rest pos2 hok2.2 w hrest
 
+private theorem verifyWordAutoPure_sound (d : ℕ) (w : List ℕ)
+    (h : verifyWordAutoPure d w = true) :
+    ∃ embs, verifyWordPure d w embs = true := by
+  delta verifyWordAutoPure at h
+  rcases hUb : buildUbPure d w with ⟨plusL, minusL⟩
+  rw [hUb] at h
+  dsimp only at h
+  by_cases hEarly : (10 * (6 - (d : ℤ)) + sumIntList (plusL.map (·.weight)) -
+      sumIntList ((minusL.filter (·.conds.isEmpty)).map (·.weight)) ≤ 0)
+  · refine ⟨[], ?_⟩
+    delta verifyWordPure
+    rw [hUb]
+    dsimp only
+    rw [if_pos hEarly]
+  · rw [if_neg hEarly] at h
+    exact ⟨find2BallEmbsPure d w, h⟩
+
 private theorem extractShard_of_ok (d : ℕ) (hex : String) {w : List ℕ}
     (hw : w ∈ expectedWordsPure d) (hsh : verifyShardPure d hex = true) :
     ∃ embs, verifyWordPure d w embs = true := by
   delta verifyShardPure at hsh
   dsimp only at hsh
-  cases hr : readHex6 hex.toUTF8 0 with
-  | none => rw [hr] at hsh; cases hsh
-  | some nWords =>
-    rw [hr] at hsh
-    simp only [Bool.and_eq_true] at hsh
-    exact verifyWordsLoopPure_mem d hex.toUTF8 (expectedWordsPure d) 6 hsh.2 w hw
+  by_cases hc : (!useHardcodedShardCerts) = true
+  · rw [if_pos hc] at hsh
+    exact verifyWordAutoPure_sound d w (List.all_eq_true.mp hsh w hw)
+  · rw [if_neg hc] at hsh
+    cases hr : readHex6 hex.toUTF8 0 with
+    | none => rw [hr] at hsh; cases hsh
+    | some nWords =>
+      rw [hr] at hsh
+      simp only [Bool.and_eq_true] at hsh
+      exact verifyWordsLoopPure_mem d hex.toUTF8 (expectedWordsPure d) 6 hsh.2 w hw
 
 theorem exists_embs_of_mem_expected {d : ℕ} {w : List ℕ}
     (hd5 : 5 ≤ d) (hd15 : d ≤ 15) (hw : w ∈ expectedWordsPure d) :

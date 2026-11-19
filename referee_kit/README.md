@@ -1,35 +1,37 @@
 # Referee Verification Kit (`referee_kit/`)
 
-This directory provides two independent, automated verification tracks for the deductive Lean 4 proof of the Four-Colour Theorem at frozen parameters $(C, R) = (586, 281)$.
+This directory provides two independent, automated verification tracks for the deductive Lean 4 proof of the Four-Colour Theorem at $(C, R) = (633, 66)$ (`35` mirror-paired positive schemas at `scale = 10`).
 
-## Track A: Zero-Dependency Python 3 Certificate Audit (~8 seconds)
+## Track A: Zero-Dependency Python 3 First-Principles Generator & Audit
 
-Recomputes every finite combinatorial certificate in the proof from scratch using **100% Python 3 standard library** (`0` third-party packages, `0` precompiled binaries):
+By default (`--from-scratch`), `verify_standalone.py` and `generate_from_first_principles.py` regenerate all finite combinatorial certificates from scratch using **100% Python 3 standard library** (`0` third-party packages, `0` precompiled binaries):
 
 ```bash
+# Default mode: full first-principles generation (used for paper reporting & referee verification)
 python3 referee_kit/verify_standalone.py
+
+# Fast cached mode: replay pre-generated witness tables after first generation
+python3 referee_kit/verify_standalone.py --use-cached
+
+# Standalone generator CLI (optional --emit-shards writes CertD05..14.lean)
+python3 referee_kit/generate_from_first_principles.py
 ```
 
 `verify_standalone.py` independently verifies:
-1. **Cone Hygiene (`141` active `.lean` modules)**: Scans the entire active dependency cone from `UnconditionalFourColor.lean` and confirms `0` `sorry`, `0` `axiom`, `0` `unsafe`, `0` `@[extern]`, and `0` `@[implemented_by]`.
-2. **Single-Rule $K_3$ Prime-Tangle Synthesis (`74/74` atoms)**: Executes all `74` `K3Prog` programs seeded solely by `seedK3 = [[0, 1, 2]]`, verifies `15,567` canonical colorings across `52` distinct boundary spoke gadgets, and checks exact 1-to-1 graph-edge correspondence with `dict74Exec` (`0` mismatches).
-3. **281-Rule Discharging Table & Karp 5-Gram Dominance (`3,125` directed transitions)**: Decodes `rules281Hex`, checks exact mirror-involution pairing across all `281` rules, verifies degree-16 and degree-17 $C^+$-word emptiness, and checks the 625-vertex zero potential across all `3,125` transitions ($\max c^+ = 1{,}512$, eliminating $d \ge 16$).
-4. **Degree-5..15 Unavoidability & 586-Configuration Registry**: Verifies all `42,328` canonical link words (`25,496` direct immersions + `16,832` branch-and-bound leaves) and checks all `586` reducible configurations (`227` `D` + `309` `CF` + `50` `CM`).
+1. **Cone Hygiene & 1-Module Classical Cut (`101` active `.lean` modules, `46,359` LOC)**: Confirms `0` `sorry`, `0` custom `axiom`, `0` `unsafe`, `0` `@[extern]`, `0` `MinimalCounterexample`, `0` hex obfuscation in `DischargingData586.lean` / `RotSpecs586.lean`, and verifies that `ClassicalPlanarInterface.lean` is a strict 1-module vertex cut separating the `2,824`-LOC novel proof core from the `18,035`-LOC classical planar-graph library.
+2. **First-Principles $K_3$ Prime-Tangle Compilation & Synthesis (`79/79` atoms)**: Compiles `K3Prog` triangle programs directly from raw atom subgraphs by triangle-ear peeling + 2-triangle `spokeGadget`, evaluates all `79` programs from `seedK3 = [(w,2),(v,1),(u,0)]`, and verifies `0` mismatches across all `17,620` canonical entries.
+3. **`35`-Schema Discharging Table & Closed-Form 3-Gram Tail**: Parses the `35` human-readable schemas (`schemas35`), expands them into `66` mirror-paired positive rules at `scale = 10` (`w ∈ {1, 2}`), and verifies the closed-form 3-gram ceiling `cpVal ≤ 6` (eliminating all $d \ge 15$ via $10(6 - d) + 6d = 60 - 4d \le 0$).
+4. **Degree-5..14 Unavoidability & `633`-Configuration Registry**: Discovers 2-ball configuration embeddings from `rsst633Configs` by cyclic rotation propagation (`find_2ball_embs`), closes all `39,235` canonical link words (`25,823` zero-witness + `13,412` 2-ball B&B words), and checks all `633` RSST configurations (`249 D + 333 CF + 51 CM`).
 
 ## Track B: First-Principles Lean 4 Kernel Audit (`SkepticalAudit.lean`)
 
-Runs the Lean 4 kernel (`leanprover/lean4:v4.35.0-rc3`) on `referee_kit/SkepticalAudit.lean` and parses the **complete, untruncated** `#print axioms` footprint of every top-level theorem:
+Runs the Lean 4 kernel on `referee_kit/SkepticalAudit.lean` and parses the **complete, untruncated** `#print axioms` footprint of every milestone and top-level theorem:
 
 ```bash
 zsh referee_kit/run_kernel_audit.sh
 ```
 
-`SkepticalAudit.lean` verifies:
-- Definitional identity `G.Colorable 4 = Nonempty (G →g (⊤ : SimpleGraph (Fin 4)))` (`rfl`) and explicit proper vertex-coloring extraction `∃ f : Fin n → Fin 4, ∀ u v, M.graph.Adj u v → f u ≠ f v`;
-- Universe-polymorphic `[Fintype V]` transfer (`spherical_four_color_fintype`);
-- Positive witnesses (`PlaneMap.tetrahedron` on $K_4$ and 5-regular `Icosahedron.sphericalMap` on `Fin 12` with `30` edges) and negative non-planarity exclusion ($K_5$ cannot inhabit `SphericalMap 5`, and an explicit genus-1 toroidal rotation system on $K_5$ with $V=5, E=10, F=5$ fails `.Fills`);
-- Pure-kernel (`0` `native_decide`) theorems `kernel_karp_3125_ok` and `kernel_all74_k3progs_cover_atom_graphs`;
-- Untruncated `#print axioms` verification confirming `0` `sorryAx`, `0` custom axioms, and deductive inclusion of `K3SynthDict74.seedK3_synthesizes_valid_dict74` inside `sphericalMap_four_color`.
+Inside Lean (`DischargingPure.lean`), `def useHardcodedShardCerts : Bool := true` uses the pre-generated shards (`CertD05..14`) for fast incremental rebuilds after first generation, while setting `useHardcodedShardCerts := false` routes Lean's own verifier directly through `find2BallEmbsPure`.
 
 ## Reproducible Container
 

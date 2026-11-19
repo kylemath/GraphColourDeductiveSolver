@@ -1,9 +1,17 @@
-.PHONY: verify verify-python verify-lean verify-navigator paper audit-paper
+.PHONY: verify verify-python verify-cached verify-lean verify-navigator generate-certs paper audit-paper
+
+VERIFY_FLAGS ?= $(if $(USE_CACHED),--use-cached,)
 
 verify: verify-python verify-lean verify-navigator
 
 verify-python:
-	python3 referee_kit/verify_standalone.py
+	python3 referee_kit/verify_standalone.py $(VERIFY_FLAGS)
+
+verify-cached:
+	python3 referee_kit/verify_standalone.py --use-cached
+
+generate-certs:
+	python3 referee_kit/generate_from_first_principles.py --emit-shards
 
 verify-lean:
 	zsh referee_kit/run_kernel_audit.sh

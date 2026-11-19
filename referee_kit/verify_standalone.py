@@ -344,109 +344,41 @@ def verify_seedk3_synthesis_all79() -> None:
     print(f"      PASS: All 79/79 prime tangles ({total_entries:,} canonical entries, {spoke_gadgets} spoke gadgets) synthesized with 0 mismatches!")
 
 
-def verify_rules_karp_and_shards() -> None:
-    print("[3/4] Cross-checking 66 positive 2-ball rules, closed-form 3-gram ceiling, & 39,235 link words...")
+def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
+    mode_s = "cached witness replay" if use_cached else "first-principles generation from schemas35 + rsst633Configs"
+    print(f"[3/4] Cross-checking 35 rule schemas (66 rules), 3-gram ceiling, & 39,235 link words [{mode_s}]...")
     ddata = (L4_SR / "discharging/DischargingData586.lean").read_text(encoding="utf-8")
-    dpure = (L4_SR / "discharging/DischargingPure.lean").read_text(encoding="utf-8")
+    rots_txt = (L4_SR / "discharging/RotSpecs586.lean").read_text(encoding="utf-8")
 
-    rhex = re.search(r'def rules281Hex : String := "([0-9a-fA-F]+)"', ddata).group(1)
-    pos = 0
-    n_rules = int(rhex[pos:pos + 3], 16)
-    pos += 3
-    assert n_rules == 66
+    # Enforce zero hex obfuscation in DischargingData586 and RotSpecs586
+    assert "rules281Hex" not in ddata and "activeCfgs586Hex" not in ddata
+    assert "rotSpecs586Hex" not in rots_txt and "decodeRotSpecsHex" not in rots_txt
 
-    rules = []
-    for _ in range(n_rules):
-        nU = int(rhex[pos:pos + 3], 16)
-        nV = int(rhex[pos + 3:pos + 6], 16)
-        w_raw = int(rhex[pos + 6:pos + 12], 16)
-        weight = w_raw - 1000000
-        pos += 12
-        assert weight in (1, 2)
-        subsU = []
-        for _ in range(nU):
-            sp = (int(rhex[pos:pos + 3], 16), int(rhex[pos + 3:pos + 6], 16))
-            hat = (int(rhex[pos + 6:pos + 9], 16), int(rhex[pos + 9:pos + 12], 16))
-            nf = int(rhex[pos + 12:pos + 15], 16)
-            pos += 15
-            fans = []
-            for _ in range(nf):
-                fans.append((int(rhex[pos:pos + 3], 16), int(rhex[pos + 3:pos + 6], 16)))
-                pos += 6
-            subsU.append((sp, hat, tuple(fans)))
-        assert nV == 0
-        rules.append((nU, weight, tuple(subsU)))
-    assert pos == len(rhex)
+    import generate_from_first_principles as gfp
 
-    # Check mirrorPerm281 involution & exact rule reflection
-    mperm_s = re.search(r"def mirrorPerm281 : Array Nat := #\[([^\]]+)\]", dpure).group(1)
-    mperm = [int(x.strip()) for x in mperm_s.split(",")]
-    assert len(mperm) == 66
+    schemas, cfgs = gfp.parse_schemas_and_configs(str(L4_SR / "discharging/DischargingData586.lean"))
+    rules, mperm = gfp.expand_schemas_to_rules(schemas)
+    assert len(schemas) == 35 and len(rules) == 66 and len(cfgs) == 633
     for i, j in enumerate(mperm):
         assert mperm[j] == i
         nU, w, subs = rules[i]
-        mir_subs = []
-        for k in range(nU):
-            isp = (4 + 2 * nU - k) % nU
-            ihat = (5 + 2 * nU - k) % nU
-            mir_subs.append((subs[isp][0], subs[ihat][1], tuple(reversed(subs[isp][2]))))
-        assert (nU, w, tuple(mir_subs)) == rules[j], f"Mirror mismatch at rule {i}"
+        assert w in (1, 2)
+        mir_subs = tuple(
+            (
+                subs[(4 + 2 * nU - k) % nU][0],
+                subs[(5 + 2 * nU - k) % nU][1],
+                tuple(reversed(subs[(4 + 2 * nU - k) % nU][2])),
+            )
+            for k in range(nU)
+        )
+        assert (nU, w, mir_subs) == rules[j], f"Mirror mismatch at rule {i}"
 
     # Verify closed-form 3-gram cpVal <= 6 (eliminating all d >= 15 via 10(6 - d) + 6 d <= 0)
     skk_txt = (L4_SR / "discharging/SphericalKirchhoffKarp.lean").read_text(encoding="utf-8")
     assert "theorem cpVal_le_six" in skk_txt and "theorem karp_tail_eliminates_deg_ge_16" in skk_txt
 
-    def cp3_val(b: int, c: int, d: int) -> int:
-        b5 = lambda x: 2 if x == 0 else (1 if x == 1 else 0)
-        b6 = lambda x: 3 if x == 0 else (2 if x == 1 else 0)
-        if c == 0:
-            return 2 + b5(b) + b5(d)
-        if c == 1:
-            return b6(b) + b6(d)
-        if c == 2:
-            if b <= 1 and d <= 1:
-                return b6(b) + b6(d)
-            if (b == 0 and d == 2) or (b == 2 and d == 0):
-                return 3
-            if b <= 1 or d <= 1:
-                return 2
-            return 0
-        if c == 3:
-            return 4 if (b == 0 and d == 0) else 0
-        return 0
-
-    cp_vals = [cp3_val(b, c, d) for _a in range(5) for b in range(5) for c in range(5) for d in range(5) for _e in range(5)]
-    assert len(cp_vals) == 3125
-    assert max(cp_vals) == 6
-    assert 10 * (6 - 15) + 15 * max(cp_vals) == 0
-    assert 10 * (6 - 16) + 16 * max(cp_vals) == -4 < 0
-
-    # Parse all 10 shards CertD05..CertD14 (d = 15..17 empty!)
+    stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True)
     assert not (L4_SR / "discharging/CertD15.lean").exists()
-    total_w = total_imm = total_emb = 0
-    for d in range(5, 15):
-        c_txt = (L4_SR / f"discharging/CertD{d:02d}.lean").read_text(encoding="utf-8")
-        chex = re.search(rf'def certHexD{d:02d} : String := "([0-9a-fA-F]+)"', c_txt).group(1)
-        nw = int(chex[:6], 16)
-        p = 6
-        imm = emb = 0
-        for _ in range(nw):
-            p += 3 * d
-            ne = int(chex[p:p + 3], 16)
-            p += 3
-            if ne == 0:
-                imm += 1
-            else:
-                emb += 1
-                for _ in range(ne):
-                    m_len = int(chex[p + 3:p + 6], 16)
-                    p += 6 + 3 * m_len + 3 + 3 * m_len
-        assert p == len(chex), f"Incomplete parse on CertD{d:02d}"
-        total_w += nw
-        total_imm += imm
-        total_emb += emb
-
-    assert (total_w, total_imm, total_emb) == (39235, 25823, 13412)
 
     # Verify 633 RSST registry stratum counts
     reg_txt = (L4_SR / "fast_reg/FastTangleRegistry586.lean").read_text(encoding="utf-8")
@@ -455,15 +387,36 @@ def verify_rules_karp_and_shards() -> None:
     n_cf = len(re.findall(r"fastEntry_\d+", sec633.split("CF :=")[1].split("CM :=")[0]))
     n_cm = len(re.findall(r"fastEntry_\d+", sec633.split("CM :=")[1]))
     assert (n_d, n_cf, n_cm, n_d + n_cf + n_cm) == (249, 333, 51, 633)
-    print(f"      PASS: 66 mirror-paired positive rules (scale 10), max 3-gram = 6 (d>=16 -> <= -4 < 0), 39,235 words ({total_imm:,} imm + {total_emb:,} B&B), 633 configs ({n_d} D + {n_cf} CF + {n_cm} CM).")
+    print(
+        f"      PASS: 35 schemas -> 66 mirror-paired positive rules (scale 10), max 3-gram = 6 (d>=15 -> <= 0), "
+        f"{stats['total_words']:,} words ({stats['imm_words']:,} imm + {stats['emb_words']:,} B&B), "
+        f"633 configs ({n_d} D + {n_cf} CF + {n_cm} CM)."
+    )
 
 
 def main() -> None:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument(
+        "--use-cached",
+        action="store_true",
+        help="Replay pre-generated witness shards instead of generating 2-ball embeddings & K3Progs from scratch.",
+    )
+    ap.add_argument(
+        "--cone-only",
+        action="store_true",
+        help="Run only Step [1/4] (transitive import cone, ClassicalPlanarInterface cut, and zero-trust static scan).",
+    )
+    args = ap.parse_args()
     t0 = time.time()
     print("=== Standalone First-Principles Referee Cross-Verification ===")
     verify_import_cone_and_trust()
+    if args.cone_only:
+        print(f"[cone-only] Static cone & ClassicalPlanarInterface cut verified in {time.time() - t0:.2f}s (exit 0)!")
+        return
     verify_seedk3_synthesis_all79()
-    verify_rules_karp_and_shards()
+    verify_rules_karp_and_shards(use_cached=args.use_cached)
     print(f"[4/4] ALL CHECKS PASSED CLEANLY in {time.time() - t0:.2f}s (exit 0)!")
 
 

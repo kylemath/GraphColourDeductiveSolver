@@ -281,9 +281,11 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         tier_files[tier] += 1
         tier_loc[tier] += loc
 
-    # Decode DischargingData586 & closed-form 3-gram cpVal & CertD05..14
+    # Decode human-readable `schemas35` & closed-form 3-gram cpVal & CertD05..14
     ddata_txt = visited["DischargingData586"][1].read_text()
-    rules_hex = re.search(r'def rules281Hex : String := "([0-9a-fA-F]+)"', ddata_txt)
+    schema_matches = re.findall(
+        r"⟨(true|false)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*\[([^\]]*)\]⟩", ddata_txt
+    )
     scale_m_match = re.search(r"def scaleM586 : Int := (\d+)", ddata_txt)
     scale_M = int(scale_m_match.group(1)) if scale_m_match else 10
 
@@ -312,27 +314,14 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     def h3(s: str, p: int) -> tuple[int, int]:
         return int(s[p : p + 3], 16), p + 3
 
-    if rules_hex:
-        rhex = rules_hex.group(1)
-        pos = 0
-        n_rules, pos = h3(rhex, pos)
-        rule_nU_counts: collections.Counter[int] = collections.Counter()
-        for _ in range(n_rules):
-            nU, pos = h3(rhex, pos)
-            nV, pos = h3(rhex, pos)
-            pos += 6
-            for _ in range(nU):
-                pos += 12
-                nf, pos = h3(rhex, pos)
-                pos += 6 * nf
-            for _ in range(nV):
-                pos += 12
-                nf, pos = h3(rhex, pos)
-                pos += 6 * nf
-            rule_nU_counts[nU] += 1
-    else:
-        n_rules = 281
-        rule_nU_counts = collections.Counter({5: 33, 6: 32, 7: 171, 8: 45})
+    assert len(schema_matches) == 35, f"Expected 35 schemas, got {len(schema_matches)}"
+    n_schemas = len(schema_matches)
+    rule_nU_counts: collections.Counter[int] = collections.Counter()
+    n_rules = 0
+    for ach_s, nu_s, _w_s, _ in schema_matches:
+        mult = 1 if ach_s == "true" else 2
+        rule_nU_counts[int(nu_s)] += mult
+        n_rules += mult
 
     dis_dir = visited["DischargingData586"][1].parent
     shard_stats: dict[int, tuple[int, int, int]] = {}

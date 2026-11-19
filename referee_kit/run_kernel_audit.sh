@@ -90,6 +90,6 @@ print(f"  [PASS] Deductive seedK3 weld verified in sphericalMap_four_color: {[a 
 PY
 
 echo "=== [4/4] Checking Forbidden Construct Hygiene Across Active Import Cone ==="
-python3 "$REPO_ROOT/referee_kit/verify_standalone.py"
+python3 "$REPO_ROOT/referee_kit/verify_standalone.py" --cone-only
 
 echo "=== ALL KERNEL + STANDALONE AUDIT GATES PASSED (EXIT 0) ==="
