@@ -1,11 +1,25 @@
 {
-  "id": "GraphColouring",
-  "title": "GraphColouring",
-  "oneLiner": "Investigations into graph colouring solutions",
-  "demoUrl": "https://kylemath.github.io/GraphColourDeductiveSolver",
+  "id": "GraphColourDeductiveSolver",
+  "title": "Deductive Lean 4 Proof of the Four-Colour Theorem",
+  "oneLiner": "Kernel-verified Lean 4 formalization of the Four-Colour Theorem via single-rule K3 prime-tangle synthesis (586 configurations, 281 discharging rules) and an interactive proof blueprint",
+  "demoUrl": "https://github.com/kylemath/GraphColourDeductiveSolver",
   "screenshot": "https://raw.githubusercontent.com/kylemath/GraphColourDeductiveSolver/main/screenshot.png",
   "kind": "project",
-  "categories": [],
-  "tags": [],
+  "categories": [
+    "lean4",
+    "four-colour-theorem",
+    "formal-verification",
+    "graph-theory",
+    "combinatorics",
+    "interactive-theorem-proving"
+  ],
+  "tags": [
+    "lean4",
+    "four-colour-theorem",
+    "formal-verification",
+    "graph-theory",
+    "combinatorics",
+    "interactive-theorem-proving"
+  ],
   "status": "published"
 }

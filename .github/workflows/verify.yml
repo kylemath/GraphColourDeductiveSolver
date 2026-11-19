@@ -1,0 +1,31 @@
+name: Independent Verification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-python-standalone:
+    name: "Track A: Standalone Python Certificate Audit (0 deps)"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run zero-dependency Python 3 referee audit
+        run: python3 referee_kit/verify_standalone.py
+
+  verify-navigator-integrity:
+    name: "Interactive Proof Blueprint Path & Schema Audit"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Check repository paths & planning schema
+        working-directory: docs/navigator
+        run: |
+          node check-paths.cjs
+          node planning.test.cjs

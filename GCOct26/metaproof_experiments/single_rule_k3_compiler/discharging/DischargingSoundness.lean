@@ -33,6 +33,12 @@ def emaxC10 : Array ℤ :=
   Array.ofFn (n := 10) fun ⟨c, _⟩ =>
     if 5 ≤ c && c ≤ 9 then DischargingPure.cpMaxAtCenter c else 0
 
+private theorem bool_and_left_aux {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a <;> cases b <;> cases h <;> rfl
+
+private theorem bool_and_right_aux {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a <;> cases b <;> cases h <;> rfl
+
 def checkCp3125MatchAt (cpArr : Array ℤ) : Bool :=
   (cpArr.size == 3125) &&
   (List.finRange 5).all fun a =>
@@ -42,9 +48,6 @@ def checkCp3125MatchAt (cpArr : Array ℤ) : Bool :=
   (List.finRange 5).all fun e =>
     let idx := a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val
     cpArr.getD idx (-999999) == cpVal a b c dd e
-
-theorem cp3125MatchCpVal_ok :
-    checkCp3125MatchAt DischargingExec.cp3125Data = true := by native_decide
 
 def checkCpMaxBoundsAt (cpArr emaxArr : Array ℤ) (gmax : ℤ) : Bool :=
   (List.range 5).all fun a =>
@@ -56,10 +59,6 @@ def checkCpMaxBoundsAt (cpArr emaxArr : Array ℤ) (gmax : ℤ) : Bool :=
     let v := cpArr.getD idx 0
     let ec := emaxArr.getD (c + 5) 0
     decide (v ≤ ec ∧ ec ≤ gmax)
-
-theorem cpMaxBounds_ok :
-    checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal = true := by
-  native_decide
 
 def buildInAllSoundGen (ps : List Part3B) (d : Nat) (link : List Nat) :
     List Nat → List InstPure × List InstPure
@@ -81,9 +80,6 @@ def checkBuildUbEqExpectedAt
     (expectedWordsPure d).all fun w =>
       decide (f d w = buildUbSoundGen ps d w)
 
-theorem buildUbEqExpected_ok :
-    checkBuildUbEqExpectedAt buildUbPure rules281.toList = true := by native_decide
-
 def checkKarpAt (cpArr : Array ℤ) (ps : List Part3B) : Bool :=
   (cpArr.size == 3125) &&
   (List.range 5).all fun a =>
@@ -102,9 +98,28 @@ def checkKarpAt (cpArr : Array ℤ) (ps : List Part3B) : Bool :=
     else
       decide (0 ≤ cp)
 
-theorem karpAt_ok :
-    checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList = true := by
+theorem discharging_aux_checks_ok :
+    (checkCp3125MatchAt DischargingExec.cp3125Data &&
+      (checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal &&
+        (checkBuildUbEqExpectedAt buildUbPure rules281.toList &&
+          checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList))) = true := by
   native_decide
+
+theorem cp3125MatchCpVal_ok :
+    checkCp3125MatchAt DischargingExec.cp3125Data = true :=
+  bool_and_left_aux discharging_aux_checks_ok
+
+theorem cpMaxBounds_ok :
+    checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal = true :=
+  bool_and_left_aux (bool_and_right_aux discharging_aux_checks_ok)
+
+theorem buildUbEqExpected_ok :
+    checkBuildUbEqExpectedAt buildUbPure rules281.toList = true :=
+  bool_and_left_aux (bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok))
+
+theorem karpAt_ok :
+    checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList = true :=
+  bool_and_right_aux (bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok))
 
 attribute [local irreducible]
   DischargingExec.rules281

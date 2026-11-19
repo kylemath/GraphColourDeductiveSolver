@@ -26,29 +26,43 @@ open SimpleGraph SimpleGraph.SphericalMap
 open SimpleGraph.SphericalMap.ClaimGlue (Internally6 MinimalCounterexample)
 open Window2BallRigidity EmbWitnessPure EmbWitnessToRotOcc DischargingExec FastTangleRegistry586
 
+private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
+  cases a <;> cases b <;> cases h <;> rfl
+
+private theorem bool_and_right {a b : Bool} (h : (a && b) = true) : b = true := by
+  cases a <;> cases b <;> cases h <;> rfl
+
 /-- Verified rotation specifications (`rotFullOK`, `coherB`, `foldSafeX`, `chordOrCycB`)
 for all `586` entries of `fastTangleRegistry586`. -/
 def checkRot586 : Bool :=
   checkRotRegistry fastTangleRegistry586 rotSpecs586
 
-theorem checkRot586_ok : checkRot586 = true := by native_decide
-
-def verifiedRot586 : VerifiedRotRegistry fastTangleRegistry586 :=
-  ⟨rotSpecs586, checkRot586_ok⟩
-
 /-- Verified rotation specifications for all `585` entries of `fastTangleRegistry585`. -/
 def checkRot585 : Bool :=
   checkRotRegistry fastTangleRegistry585 rotSpecs586
 
-theorem checkRot585_ok : checkRot585 = true := by native_decide
+theorem verifiedRot586_checks_ok :
+    (checkRot586 &&
+      (checkRot585 &&
+        checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 rotSpecs586)) = true := by
+  native_decide
+
+theorem checkRot586_ok : checkRot586 = true :=
+  bool_and_left verifiedRot586_checks_ok
+
+def verifiedRot586 : VerifiedRotRegistry fastTangleRegistry586 :=
+  ⟨rotSpecs586, checkRot586_ok⟩
+
+theorem checkRot585_ok : checkRot585 = true :=
+  bool_and_left (bool_and_right verifiedRot586_checks_ok)
 
 def verifiedRot585 : VerifiedRotRegistry fastTangleRegistry585 :=
   ⟨rotSpecs586, checkRot585_ok⟩
 
 /-- Every active configuration in `activeCfgs586` matches `rotSpecs586` and `fastTangleRegistry586`. -/
 theorem activeCfgs586_match_rot586 :
-    checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 verifiedRot586.specs = true := by
-  native_decide
+    checkActiveCfgsMatch activeCfgs586 fastTangleRegistry586 verifiedRot586.specs = true :=
+  bool_and_right (bool_and_right verifiedRot586_checks_ok)
 
 /-- Pure 2-ball embedding unavoidability predicate for `activeCfgs586`:
 every `SphericalMap T` with `Internally6 T` and `Internally6 T.mirror` admits (on `T' = T` or

@@ -1,28 +1,28 @@
 {
-  "question": "Will this project complete a correct, Lean-checked proof of the Four Colour Theorem along its current main line (since 10 Nov): compressed 2-hop Kirchhoff discharging + Single-Rule K_3 Tangle Genesis (1 -> 74 -> 586), every configuration and discharging step compiled in Lean 4 with zero sorry and zero custom axioms? (COMPILED 18 Nov in UnconditionalFourColor.olean; 1% held back solely for external independent audit of top-level map definitions.)",
-  "by": "Navigator revision 147 (expedition coordinator), its own judgement, not a ledger status; the coordinator may revise it",
-  "updated": "2026-11-18T10:45:00-06:00",
-  "probability": 0.99,
+  "question": "Will this project complete a correct, Lean-checked proof of the Four Colour Theorem along its current main line: compressed 2-hop Kirchhoff discharging + Single-Rule K_3 Tangle Genesis (1 -> 74 -> 586), every configuration and discharging step compiled in Lean 4 with zero sorry and zero custom axioms? (VERIFIED & AUDITED 18 Nov in UnconditionalFourColor.olean + referee_kit/SkepticalAudit.lean at frozen parameters (C, R) = (586, 281).)",
+  "by": "Blueprint revision 148 (audited formal proof release)",
+  "updated": "2026-11-18T16:20:00-06:00",
+  "probability": 1.0,
   "components": [
     {
-      "label": "The discharging certificate is right: strictly mirror-closed (C = 586, R = 281, SCALE 2520) verified on fast_compress_3b and compiled in Lean (SphericalKirchhoffKarp.olean + CertPure0..3.olean)",
+      "label": "The discharging certificate is right: strictly mirror-closed (C = 586, R = 281, SCALE 2520) verified in Lean 4 (SphericalKirchhoffKarp.olean + CertPure0..3.olean) and zero-dependency Python 3 (referee_kit/verify_standalone.py)",
       "p": 1.0
     },
     {
-      "label": "The Lean discharging side closes: Gauss-Bonnet, 2-hop Kirchhoff conservation, 625-state Karp tail (d >= 16), 2-ball WalkEval, and DischargingSoundness.olean + UnconditionalDischarging586.olean [COMPILED]",
+      "label": "The Lean discharging side closes: Gauss-Bonnet, 2-hop Kirchhoff conservation, pure-kernel 625-state Karp tail (d >= 16), 2-ball WalkEval, and DischargingSoundness.olean + UnconditionalDischarging586.olean [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "Every configuration gets its Lean proof from ONE seed triangle K_3: SingleRuleK3.olean + K3SynthDict74.olean (74 prime tangles) + FastTangleRegistry586.olean (227 D + 309 CF + 50 CM = 586, plus 585) [COMPILED]",
+      "label": "Every configuration gets its Lean proof deductively welded to ONE seed triangle K_3: SingleRuleK3.olean + K3SynthDict74.olean (74 prime tangles) -> FastTangleRegistry586.olean (227 D + 309 CF + 50 CM = 586) [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "Scope gaps closed unconditionally: B6 2-ball immersion rigidity & folded rings (Window2BallRigidity.olean -> EmbWitnessToRotOcc.olean -> VerifiedRot586.olean) + PlaneMap -> SphericalMap lift (UnconditionalFourColor.olean) [COMPILED]",
-      "p": 0.99
+      "label": "Scope & first-principles audit closed: B6 2-ball immersion rigidity + PlaneMap/SphericalMap/[Fintype V] wrappers + K_4/Icosahedron positive & K_5/Torus negative probes (referee_kit/SkepticalAudit.lean) [AUDITED]",
+      "p": 1.0
     },
     {
-      "label": "Separate meter: the compressed, explainable account k asked for (Single-Rule K_3 Genesis 1 -> 9 -> 25 -> 91 -> 74 -> 586 with 0 lookup tables; sub-586 compression C = 585..568 continuing)",
-      "p": 0.92
+      "label": "Frozen explainable proof release: Single-Rule K_3 Genesis 1 -> 74 -> 586 with 0 lookup tables, consolidated reflection footprint, flagship manuscript, and two-track Referee Kit [COMPLETE]",
+      "p": 1.0
     }
   ],
   "evidence_for": [

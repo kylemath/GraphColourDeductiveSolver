@@ -2016,4 +2016,119 @@ def checkAll72FromSeedK3 : Bool :=
 def checkAll74FromSeedK3 : Bool :=
   checkCapsLSynth && checkBimods39Synth && checkCapsRSynth
 
+/-! ## 4. Structural Graph-Edge Soundness & Direct `seedK3`-Synthesized `PrimeDict` (`Upgrade A`) -/
+
+deriving instance DecidableEq for FastTangleExec.CapAtomSpec, FastTangleExec.BimodAtomSpec, FastTangleExec.PrimeDict
+
+def isTriEdge (u v w x y : Nat) : Bool :=
+  ((u == x && v == y) || (v == x && u == y)) ||
+  ((v == x && w == y) || (w == x && v == y)) ||
+  ((u == x && w == y) || (w == x && u == y))
+
+/-- Syntactic check that `(x, y)` is forced distinct on unforgotten vertices of `p`. -/
+def progHasEdge : K3Prog → Nat → Nat → Bool
+  | .seedK3 u v w, x, y => isTriEdge u v w x y
+  | .glueK3 q a b w, x, y => progHasEdge q x y || isTriEdge a b w x y
+  | .forgetVertex q h, x, y => (x != h) && (y != h) && progHasEdge q x y
+
+private theorem neq_of_properTri_isTriEdge {u v w x y : Nat} {col : Nat → Color4}
+    (htri : properTri (col u) (col v) (col w) = true)
+    (he : isTriEdge u v w x y = true) : col x ≠ col y := by
+  simp only [properTri, Bool.and_eq_true, bne_iff_ne] at htri
+  rcases htri with ⟨⟨huv, hvw⟩, huw⟩
+  simp only [isTriEdge, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at he
+  rcases he with ((⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)) | (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
+  · exact huv
+  · exact huv.symm
+  · exact hvw
+  · exact hvw.symm
+  · exact huw
+  · exact huw.symm
+
+/-- **Pure-Kernel Edge Soundness**: every edge tracked by `progHasEdge` is properly colored in any
+`ValidProgColoring` (`0` `native_decide`, `0` custom axioms). -/
+theorem validProgColoring_neq_of_progHasEdge :
+    ∀ (p : K3Prog) (col : Nat → Color4) (x y : Nat),
+      ValidProgColoring p col → progHasEdge p x y = true → col x ≠ col y
+  | .seedK3 u v w, col, x, y, hVal, hE =>
+      neq_of_properTri_isTriEdge hVal hE
+  | .glueK3 q a b w, col, x, y, ⟨hValQ, hTri⟩, hE => by
+      simp only [progHasEdge, Bool.or_eq_true] at hE
+      rcases hE with hQ | hT
+      · exact validProgColoring_neq_of_progHasEdge q col x y hValQ hQ
+      · exact neq_of_properTri_isTriEdge hTri hT
+  | .forgetVertex q h, col, x, y, ⟨ch, hValQ⟩, hE => by
+      simp only [progHasEdge, Bool.and_eq_true, bne_iff_ne] at hE
+      rcases hE with ⟨⟨hxh, hyh⟩, hQ⟩
+      have hNe := validProgColoring_neq_of_progHasEdge q (updateCol col h ch) x y hValQ hQ
+      rwa [updateCol_ne col ch hxh, updateCol_ne col ch hyh] at hNe
+
+/-- Syntactic check that `(x, y)` appears as a triangle edge in `p` prior to hub projection. -/
+def progRawTriEdge : K3Prog → Nat → Nat → Bool
+  | .seedK3 u v w, x, y => isTriEdge u v w x y
+  | .glueK3 q a b w, x, y => progRawTriEdge q x y || isTriEdge a b w x y
+  | .forgetVertex q _, x, y => progRawTriEdge q x y
+
+def checkCapProgCover (C : CapAtomSpec) (pts : List Nat) (p : K3Prog) : Bool :=
+  startsFromSeedK3 p &&
+  (pts.length == 2 + C.nRing) &&
+  (pts.getD 0 9999 == C.poleU) &&
+  (pts.getD 1 9999 == C.poleV) &&
+  (List.range C.mLocal).all fun a =>
+    ((C.ringAdj.toList.getD a #[]).toList.all fun t =>
+      progRawTriEdge p a (pts.getD (2 + t) 9999)) &&
+    ((C.intAdj.toList.getD a #[]).toList.all fun b =>
+      progRawTriEdge p a b)
+
+def checkBimodProgCover (M : BimodAtomSpec) (pts : List Nat) (p : K3Prog) : Bool :=
+  startsFromSeedK3 p &&
+  (pts.length == 4 + M.nTop + M.nBot) &&
+  (pts.getD 0 9999 == M.lu1) &&
+  (pts.getD 1 9999 == M.lv1) &&
+  (pts.getD 2 9999 == M.lu2) &&
+  (pts.getD 3 9999 == M.lv2) &&
+  (List.range M.mLocal).all fun a =>
+    ((M.topAdj.toList.getD a #[]).toList.all fun t =>
+      progRawTriEdge p a (pts.getD (4 + t) 9999)) &&
+    ((M.botAdj.toList.getD a #[]).toList.all fun t =>
+      progRawTriEdge p a (pts.getD (4 + M.nTop + t) 9999)) &&
+    ((M.intAdj.toList.getD a #[]).toList.all fun b =>
+      progRawTriEdge p a b)
+
+def checkAll74ProgCover : Bool :=
+  let capsLL := dict74Exec.capsL.toList
+  let progsLL := capsL_progs.toList.map (fun (pts, p) => (pts.toList, p))
+  let bimodsL := dict74Exec.bimods.toList
+  let progsML := bimods74_progs.toList.map (fun (pts, p) => (pts.toList, p))
+  let capsRL := dict74Exec.capsR.toList
+  let progsRL := capsR_progs.toList.map (fun (pts, p) => (pts.toList, p))
+  (capsLL.length == 6) && (progsLL.length == 6) &&
+  (bimodsL.length == 39) && (progsML.length == 39) &&
+  (capsRL.length == 29) && (progsRL.length == 29) &&
+  (List.range 6).all (fun i =>
+    let (pts, p) := progsLL.getD i ([], .seedK3 0 0 0)
+    checkCapProgCover (capsLL.getD i default) pts p) &&
+  (List.range 39).all (fun i =>
+    let (pts, p) := progsML.getD i ([], .seedK3 0 0 0)
+    checkBimodProgCover (bimodsL.getD i default) pts p) &&
+  (List.range 29).all (fun i =>
+    let (pts, p) := progsRL.getD i ([], .seedK3 0 0 0)
+    checkCapProgCover (capsRL.getD i default) pts p)
+
+/-- Prime tangle dictionary whose `74` canonical boundary tables (`15,567` entries) are constructed
+**directly** from `SingleRuleK3.K3Prog.seedK3` via `startsFromSeedK3` + `evalK3ProgCanonFast`! -/
+def synthDict74FromSeedK3 : PrimeDict :=
+  { capsL := (Array.range 6).map fun i =>
+      let (pts, p) := capsL_progs[i]!
+      let C := dict74Exec.capsL[i]!
+      { C with canonTable := if startsFromSeedK3 p then synthCapCanonTableExec C.nRing pts p else #[] }
+    bimods := (Array.range 39).map fun i =>
+      let (pts, p) := bimods74_progs[i]!
+      let M := dict74Exec.bimods[i]!
+      { M with canonTable := if startsFromSeedK3 p then synthBimodCanonTableExec M.nTop M.nBot pts p else #[] }
+    capsR := (Array.range 29).map fun i =>
+      let (pts, p) := capsR_progs[i]!
+      let C := dict74Exec.capsR[i]!
+      { C with canonTable := if startsFromSeedK3 p then synthCapCanonTableExec C.nRing pts p else #[] } }
+
 end K3SynthExec
