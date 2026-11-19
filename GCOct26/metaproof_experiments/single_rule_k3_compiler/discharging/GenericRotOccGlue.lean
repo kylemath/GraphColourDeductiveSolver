@@ -1,6 +1,4 @@
 import TangleCore
-import COccBridge
-import DCheckMirror
 
 /-!
 # GenericRotOccGlue: Polymorphic Rotation-Occurrence Glue for All 586 Configurations

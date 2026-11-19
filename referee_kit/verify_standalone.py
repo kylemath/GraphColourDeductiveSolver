@@ -76,6 +76,7 @@ def verify_import_cone_and_trust() -> int:
             mod_map[p.stem] = p
 
     visited = set()
+    adj = {}
     stack = ["UnconditionalFourColor"]
     while stack:
         m = stack.pop()
@@ -83,9 +84,42 @@ def verify_import_cone_and_trust() -> int:
             continue
         visited.add(m)
         code = strip_lean_comments(mod_map[m].read_text(encoding="utf-8"))
-        for imp in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", code, re.M):
-            if imp in mod_map and imp not in visited:
+        imps = [imp for imp in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", code, re.M) if imp in mod_map]
+        adj[m] = imps
+        for imp in imps:
+            if imp not in visited:
                 stack.append(imp)
+
+    # Verify ClassicalPlanarInterface is a strict 1-module vertex cut between Layer 4 and Classical Layers 1-3
+    assert "ClassicalPlanarInterface" in visited, "Missing ClassicalPlanarInterface boundary module!"
+    classical_roots = (L1_DIR, L2_DIR, L3_DC, L3_ST)
+    is_classical = {m: any(mod_map[m].is_relative_to(r) for r in classical_roots) for m in visited}
+    for m in visited:
+        if not is_classical[m] and m != "ClassicalPlanarInterface":
+            leaks = [imp for imp in adj[m] if is_classical[imp]]
+            assert not leaks, f"Layer-4 module {m} bypassed ClassicalPlanarInterface to import {leaks}!"
+
+    novel_core_mods = {
+        "SingleRuleK3",
+        "K3SynthDict74",
+        "SphericalKirchhoffKarp",
+        "EmbWitnessPure",
+        "Window2BallRigidity",
+        "Window2BallChords",
+        "VerifiedRot586",
+        "UnconditionalDischarging586",
+        "UnconditionalFourColor",
+    }
+    cert_data_mods = {
+        "FastTangleData586",
+        "FastTangleCerts586",
+        "FastTangleRegistry586",
+        "K3SynthExec",
+        "DischargingData586",
+        "RotSpecs586",
+        *(f"CertD{d:02d}" for d in range(5, 15)),
+        *(f"CertPure{i}" for i in range(4)),
+    }
 
     forbidden = [
         ("custom axiom", re.compile(r"(?m)^\s*(?:private\s+|protected\s+|noncomputable\s+)*axiom\b")),
@@ -99,16 +133,31 @@ def verify_import_cone_and_trust() -> int:
         ("MinimalCounterexample", re.compile(r"\bMinimalCounterexample\b")),
     ]
     total_loc = 0
+    buckets = {"novel": [0, 0], "data": [0, 0], "bridge": [0, 0], "classical": [0, 0]}
     for m in sorted(visited):
         fp = mod_map[m]
         raw = fp.read_text(encoding="utf-8")
-        total_loc += len(raw.splitlines())
+        loc = len(raw.splitlines())
+        total_loc += loc
+        bkey = (
+            "classical" if is_classical[m]
+            else "novel" if m in novel_core_mods
+            else "data" if m in cert_data_mods
+            else "bridge"
+        )
+        buckets[bkey][0] += 1
+        buckets[bkey][1] += loc
         clean = strip_lean_comments(raw)
         for label, pat in forbidden:
             if pat.search(clean):
                 raise AssertionError(f"Forbidden {label} found in {fp}!")
 
     print(f"      PASS: {len(visited)} active modules ({total_loc:,} LOC), 0 forbidden constructs, 0 MinimalCounterexample.")
+    print(f"            Strict 1-module cut verified at ClassicalPlanarInterface.lean:")
+    print(f"            • Novel Mathematical Core        : {buckets['novel'][0]:2d} modules ({buckets['novel'][1]:6,d} LOC, {100*buckets['novel'][1]/total_loc:4.1f}%)")
+    print(f"            • Certificate Data & Projections : {buckets['data'][0]:2d} modules ({buckets['data'][1]:6,d} LOC, {100*buckets['data'][1]/total_loc:4.1f}%)")
+    print(f"            • Kernel Verifiers & Bridges     : {buckets['bridge'][0]:2d} modules ({buckets['bridge'][1]:6,d} LOC, {100*buckets['bridge'][1]/total_loc:4.1f}%)")
+    print(f"            • Classical Planar Graph Library : {buckets['classical'][0]:2d} modules ({buckets['classical'][1]:6,d} LOC, {100*buckets['classical'][1]/total_loc:4.1f}%)")
     return len(visited)
 
 

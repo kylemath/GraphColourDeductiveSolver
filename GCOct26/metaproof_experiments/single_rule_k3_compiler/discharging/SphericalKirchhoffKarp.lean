@@ -1,21 +1,17 @@
-import Mathlib.Combinatorics.SimpleGraph.PlaneMap.EulerSharp
-import TangleCore
+import ClassicalPlanarInterface
 
 /-!
-# SphericalKirchhoffKarp: Gauss–Bonnet + Skew-Symmetric Kirchhoff Discharging + 3-Gram Tail Bound
+# SphericalKirchhoffKarp: Skew-Symmetric Kirchhoff Conservation & Closed-Form 3-Gram Tail Bound
 
-Proves directly on `SimpleGraph.SphericalMap m`:
-1. `spherical_euler_charge_sum_ge_twelve`: Discrete Gauss–Bonnet (`∑ v, (6 - deg v) ≥ 12`) for any
-   `Internally6` spherical triangulation, derived from `EulerSharp.twice_edges_add_twelve_le` and
-   `SimpleGraph.sum_degrees_eq_twice_card_edges`.
-2. `spherical_kirchhoff_exists_pos_discharged_vertex`: For any dart transfer `φ : T.Dart → ℤ`
+Contains the two core discharging theorems above `ClassicalPlanarInterface`:
+1. `spherical_kirchhoff_exists_pos_discharged_vertex`: For any dart transfer `φ : T.Dart → ℤ`
    satisfying `∀ d, φ d.symm + φ d = 0` and any `scale_M > 0`, total net transfer vanishes
    (`∑ v, dartNet T φ v = 0`), forcing at least one vertex `v₀ : Fin m` with strictly positive
    discharged charge `scale_M * (6 - deg v₀) + dartNet T φ v₀ > 0`.
-3. `karp_tail_eliminates_deg_ge_16`: Under the 66-rule (`35` mirror-paired) RSST-633 discharging
+2. `karp_tail_eliminates_deg_ge_16`: Under the 66-rule (`35` mirror-paired) RSST-633 discharging
    system at `scale = 10`, the sector transfer upper bound `cpVal` is a closed-form 3-gram function
-   bounded pointwise by `6` (with identically zero potential `φ ≡ 0`), so every hub of degree
-   `d ≥ 16` has discharged upper bound `≤ 10 * (6 - d) + 6 * d = 60 - 4 * d < 0`.
+   bounded pointwise by `6` (`φ ≡ 0`), so every hub of degree `d ≥ 16` satisfies
+   `10 * (6 - d) + net ≤ 60 - 4 * d < 0`.
 
 Zero `sorry`, zero custom axioms, zero `decide` / `native_decide`.
 -/
@@ -25,43 +21,7 @@ namespace SimpleGraph.SphericalMap
 open scoped BigOperators
 open Finset
 
-/-! ## 1. Global Gauss–Bonnet Charge Sum (`∑ (6 - deg v) ≥ 12`) -/
-
-theorem spherical_euler_charge_sum_ge_twelve_of_dart {m : ℕ} (T : SphericalMap m)
-    (d : T.Dart) (htri : T.Triangulated) :
-    (12 : ℤ) ≤ ∑ v : Fin m, (6 - (T.graph.degree v : ℤ)) := by
-  classical
-  have htriF : ∀ f : T.Face, T.rotation.faceLength f = 3 := by
-    intro f
-    rcases f with q | ⟨_, hEmpty⟩
-    · exact Quotient.inductionOn q (fun e => htri e)
-    · exact (hEmpty.false d).elim
-  have hE : 2 * T.graph.edgeFinset.card + 12 ≤ 6 * m :=
-    T.twice_edges_add_twelve_le d htriF
-  have hdeg : ∑ v : Fin m, T.graph.degree v = 2 * T.graph.edgeFinset.card :=
-    T.graph.sum_degrees_eq_twice_card_edges
-  have hcast : ∑ v : Fin m, (T.graph.degree v : ℤ) = 2 * (T.graph.edgeFinset.card : ℤ) := by
-    have h1 : ((∑ v : Fin m, T.graph.degree v : ℕ) : ℤ) = ∑ v : Fin m, (T.graph.degree v : ℤ) := by
-      push_cast; rfl
-    rw [← h1, hdeg]; push_cast; rfl
-  have hsub : ∑ v : Fin m, (6 - (T.graph.degree v : ℤ)) =
-      6 * (m : ℤ) - ∑ v : Fin m, (T.graph.degree v : ℤ) := by
-    rw [Finset.sum_sub_distrib]
-    simp [mul_comm]
-  have hE' : 2 * (T.graph.edgeFinset.card : ℤ) + 12 ≤ 6 * (m : ℤ) := by exact_mod_cast hE
-  rw [hsub, hcast]
-  omega
-
-theorem spherical_euler_charge_sum_ge_twelve {m : ℕ} (T : SphericalMap m)
-    (hInt6 : ClaimGlue.Internally6 T) :
-    (12 : ℤ) ≤ ∑ v : Fin m, (6 - (T.graph.degree v : ℤ)) := by
-  let v0 : Fin m := ⟨0, hInt6.pos⟩
-  have hd0 : 0 < T.graph.degree v0 := by
-    have := hInt6.minDeg v0; omega
-  obtain ⟨w, hw⟩ := (T.graph.degree_pos_iff_exists_adj v0).mp hd0
-  exact spherical_euler_charge_sum_ge_twelve_of_dart T ⟨(v0, w), hw⟩ hInt6.triangulated
-
-/-! ## 2. Skew-Symmetric Kirchhoff Conservation on `T.Dart` -/
+/-! ## 1. Skew-Symmetric Kirchhoff Conservation on `T.Dart` -/
 
 /-- Net transfer at vertex `v` from all darts leaving `v` (`d.fst = v`). -/
 noncomputable def dartNet {m : ℕ} (T : SphericalMap m) (φ : T.Dart → ℤ) (v : Fin m) : ℤ :=
@@ -114,10 +74,9 @@ theorem spherical_kirchhoff_exists_pos_discharged_vertex {m : ℕ} (T : Spherica
     Finset.sum_nonpos (fun v _ => hAll' v)
   omega
 
-/-! ## 3. Closed-Form 3-Gram Sector Transfer Upper Bound (`scale = 10`, `max = 6`) -/
+/-! ## 2. Closed-Form 3-Gram Sector Transfer Upper Bound (`scale = 10`, `max = 6`) -/
 
 def scaleM586 : ℤ := 10
-def karpLambda586 : ℤ := 6
 
 /-- Shared-hat transfer bonus at `scale = 10` on a degree-5 rim neighbor. -/
 def beta5 (x : Fin 5) : ℤ :=

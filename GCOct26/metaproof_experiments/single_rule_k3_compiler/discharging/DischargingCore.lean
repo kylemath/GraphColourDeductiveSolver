@@ -1,9 +1,9 @@
 /-!
-# DischargingCore: Shared Discharging Data Structures, Hex Decoders, & `B_2` Embedding Checker
+# DischargingCore: Shared Discharging Data Structures & Hex Stream Decoders
 
 Provides the shared `Init`-only data structures (`Range`, `Sub`, `Part3B`, `Cond`, `Mask128`,
-`Mask256`, `ConfigSpec`, `EmbCert`), rule mirror reflection (`mirrorPart3B`), compact hex-stream
-decoders (`decodeRulesHex`, `decodeCfgsHex`), and `verifyEmbWitness` on `B_2(0)`.
+`Mask256`, `ConfigSpec`, `EmbCert`), rule mirror reflection (`mirrorPart3B`), variable site
+ordering (`siteKeyLt`), and compact hex-stream decoders (`decodeRulesHex`, `decodeCfgsHex`).
 
 Zero `sorry`, zero `@[extern]`, zero custom axioms.
 -/
@@ -69,11 +69,6 @@ def mirrorPart3B (p : Part3B) : Part3B :=
   else if L ≥ 9 then 3
   else L - 5
 
-def findInArray (xs : Array Nat) (target : Nat) : Option Nat := Id.run do
-  for k in [0:xs.size] do
-    if xs[k]! == target then return some k
-  return none
-
 structure Cond where
   varCode : Nat
   lo      : Nat
@@ -116,7 +111,7 @@ def Mask256.setBit (m : Mask256) (idx : Nat) : Mask256 :=
   else if idx < 192 then ⟨m.w0, m.w1, m.w2 ||| ((1 : UInt64) <<< (idx - 128).toUInt64), m.w3⟩
   else ⟨m.w0, m.w1, m.w2, m.w3 ||| ((1 : UInt64) <<< (idx - 192).toUInt64)⟩
 
-/-! ## `RotOcc` Embedding Verifier on `B_2(0)` & Variable Ordering -/
+/-! ## Configuration Specs, Witness Certificates, & Variable Ordering -/
 
 structure ConfigSpec where
   id   : Nat
@@ -133,150 +128,6 @@ structure EmbCert where
   sigma  : Int
   shifts : Array Nat
 deriving Inhabited
-
-def ufFindAux : Nat → Array Nat → Nat → Nat
-  | 0, _, x => x
-  | fuel + 1, uf, x =>
-    let p := uf[x]!
-    if p == x then x else ufFindAux fuel uf p
-
-@[inline] def ufFind (uf : Array Nat) (x : Nat) : Nat :=
-  ufFindAux uf.size uf x
-
-def allDistinctNat (xs : Array Nat) : Bool := Id.run do
-  for i in [0:xs.size] do
-    for j in [i + 1 : xs.size] do
-      if xs[i]! == xs[j]! then return false
-  return true
-
-/-- Verifies that `ec` is a valid RSST configuration embedding passing `check_rot_ok` on `(d, link)`
-    and returns its sorted `(varCode, degReq)` requirement array `req`. -/
-def verifyEmbWitness (d : Nat) (link : Array Nat) (relVars : Array Nat)
-    (cfgsById : Array (Option ConfigSpec)) (ec : EmbCert) : Option (Array (Nat × Nat)) := Id.run do
-  if ec.cfgId ≥ cfgsById.size then return none
-  let some cfg := cfgsById[ec.cfgId]! | return none
-  let m := cfg.m
-  if ec.phi.size != m || ec.shifts.size != m then return none
-  if !(ec.sigma == 1 || ec.sigma == -1) then return none
-  if !allDistinctNat ec.phi then return none
-
-  let mut Z : Array Nat := #[]
-  for i in [0:d] do
-    let L := link[i]!
-    if L == 9 then
-      Z := Z.push (1 + 2 * d + 3 * i + 0)
-      Z := Z.push (1000 + 2 * i + 0)
-      Z := Z.push (1000 + 2 * i + 1)
-      Z := Z.push (1 + 2 * d + 3 * i + 2)
-      Z := Z.push (1 + d + i)
-    else
-      for j in [1 : L - 5 + 1] do
-        Z := Z.push (1 + 2 * d + 3 * i + (j - 1))
-      Z := Z.push (1 + d + i)
-  let M := Z.size
-  if M == 0 then return none
-
-  let mut uf := Array.ofFn (n := M) fun ⟨i, _⟩ => i
-  for a in [0:m] do
-    let h := ec.phi[a]!
-    if 1 + d ≤ h && h < 1 + 2 * d && cfg.deg[a]! == 5 then
-      let some t := findInArray Z h | return none
-      let ra := ufFind uf ((t + M - 1) % M)
-      let rb := ufFind uf t
-      if ra != rb then uf := uf.set! rb ra
-
-  let mut nextFresh : Nat := 3000
-  let mut rf : Array (Array Nat) := Array.mkEmpty m
-  let mut req : Array (Nat × Nat) := #[]
-
-  for a in [0:m] do
-    let h := ec.phi[a]!
-    let g := cfg.deg[a]!
-    let mut r : Array Nat := #[]
-    if h == 0 then
-      if d != g then return none
-      for i in [0:d] do r := r.push (1 + i)
-    else if 1 ≤ h && h ≤ d then
-      let i := h - 1
-      if link[i]! > 8 || link[i]! != g then return none
-      r := r.push 0
-      r := r.push (1 + ((i + d - 1) % d))
-      r := r.push (1 + d + ((i + d - 1) % d))
-      for j in [1 : link[i]! - 5 + 1] do
-        r := r.push (1 + 2 * d + 3 * i + (j - 1))
-      r := r.push (1 + d + i)
-      r := r.push (1 + ((i + 1) % d))
-    else if 1 + d ≤ h && h < 1 + 2 * d then
-      if g < 5 || g > 8 then return none
-      let i := h - 1 - d
-      let vc := 100 + i
-      if (findInArray relVars vc).isNone then return none
-      req := req.push (vc, g)
-      let some t := findInArray Z h | return none
-      r := r.push Z[(t + 1) % M]!
-      r := r.push (1 + ((i + 1) % d))
-      r := r.push (1 + i)
-      r := r.push Z[(t + M - 1) % M]!
-      if g == 5 then
-        r := r.push (2000 + ufFind uf ((t + M - 1) % M))
-      else
-        r := r.push (2000 + ufFind uf ((t + M - 1) % M))
-        for _ in [0 : g - 6] do
-          r := r.push nextFresh
-          nextFresh := nextFresh + 1
-        r := r.push (2000 + ufFind uf t)
-    else if 1 + 2 * d ≤ h && h < 1 + 5 * d then
-      if g < 5 || g > 8 then return none
-      let q := h - 1 - 2 * d
-      let i := q / 3
-      let j := (q % 3) + 1
-      if link[i]! ≥ 9 && j == 2 then return none
-      let vc := 200 + q
-      if (findInArray relVars vc).isNone then return none
-      req := req.push (vc, g)
-      let some t := findInArray Z h | return none
-      r := r.push Z[(t + 1) % M]!
-      r := r.push (1 + i)
-      r := r.push Z[(t + M - 1) % M]!
-      r := r.push (2000 + ufFind uf ((t + M - 1) % M))
-      for _ in [0 : g - 5] do
-        r := r.push nextFresh
-        nextFresh := nextFresh + 1
-      r := r.push (2000 + ufFind uf t)
-    else
-      return none
-
-    if r.size != g || !allDistinctNat r then return none
-    rf := rf.push r
-
-  let mut rho : Array Int := Array.replicate cfg.ring (-1)
-  for a in [0:m] do
-    let g := cfg.deg[a]!
-    let sh := ec.shifts[a]!
-    if sh ≥ g then return none
-    let rc := cfg.rot[a]!
-    if rc.size != g then return none
-    let rfa := rf[a]!
-    for k in [0:g] do
-      let idx := Int.toNat (((sh : Int) + ec.sigma * (k : Int)).emod (g : Int))
-      let fv := rfa[idx]!
-      let (isRing, val) := rc[k]!
-      if !isRing then
-        if val ≥ m || fv != ec.phi[val]! then return none
-      else
-        if (findInArray ec.phi fv).isSome then return none
-        if val ≥ cfg.ring then return none
-        let curRho := rho[val]!
-        if curRho == -1 then
-          rho := rho.set! val (fv : Int)
-        else if curRho != (fv : Int) then
-          return none
-
-  let reqSorted := req.qsort (fun a b =>
-    if a.1 != b.1 then a.1 < b.1 else a.2 < b.2)
-  for i in [1:reqSorted.size] do
-    if reqSorted[i]!.1 == reqSorted[i - 1]!.1 then return none
-  return some reqSorted
 
 def siteKey (c : Nat) : Nat × Nat × Nat :=
   if c < 200 then (c - 100, 0, 0)

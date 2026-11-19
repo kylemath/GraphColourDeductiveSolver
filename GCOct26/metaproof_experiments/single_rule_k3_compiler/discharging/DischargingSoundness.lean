@@ -100,7 +100,6 @@ attribute [local irreducible]
   DischargingPure.mirrorPerm281
   DischargingExec.activeCfgs586
   DischargingExec.cp3125Data
-  DischargingExec.phi625Data
   DischargingPure.cpMaxAtCenter
   DischargingPure.cpMaxGlobal
   DischargingExec.certHexD05
@@ -124,15 +123,6 @@ attribute [local irreducible] DischargingPure.buildUbPure
 private theorem array_getD_congr_default {α : Type*} (arr : Array α) {i : ℕ}
     (hi : i < arr.size) (d1 d2 : α) : arr.getD i d1 = arr.getD i d2 := by
   unfold Array.getD; simp [hi]
-
-private theorem array_getD_toList_eq {α : Type*} (xs : Array α) (i : ℕ) (d : α) :
-    xs.getD i d = xs.toList.getD i d := by
-  unfold Array.getD List.getD
-  by_cases h : i < xs.size
-  · have h' : i < xs.toList.length := by simpa using h
-    simp [h]
-  · have h' : ¬ i < xs.toList.length := by simpa using h
-    simp [h]
 
 private theorem cp3125_eq_cpVal_aux (cpArr : Array ℤ)
     (h : checkCp3125MatchAt cpArr = true) (a b c dd e : Fin 5) :
@@ -1540,12 +1530,9 @@ theorem dfsPure_sound_of_spec
       initAliveR readyEmb keepEmb = true)
     (hDfs : dfsPure base classes wPlus keepPlus killPlus wMinus finishM keepMinus readyEmb keepEmb
       vars.size 0 initPlusSum initSureMinus initAliveP initAliveM initAliveR = true) :
-    ∃ (ec : EmbCert) (reqArr : Array (ℕ × ℕ)) (reqPure : List (ℕ × ℕ)),
-      verifyEmbWitness d linkL.toArray vars activeCfgs586 ec = some reqArr ∧
+    ∃ (ec : EmbCert) (reqPure : List (ℕ × ℕ)),
       verifyEmbPure d linkL activeCfgs586 ec = some reqPure ∧
-      (∀ p ∈ reqArr.toList, p ∈ reqPure) ∧
-      (∀ p ∈ reqPure, p ∈ reqArr.toList) ∧
-      (∀ vc degReq, (vc, degReq) ∈ reqArr.toList → α vc = degReq) := by
+      (∀ vc degReq, (vc, degReq) ∈ reqPure → α vc = degReq) := by
   have hS := hSpec
   unfold checkWordMasksSpec at hS
   have h19 := (Bool.and_eq_true _ _).mp hS
@@ -1917,52 +1904,41 @@ theorem dfsPure_sound_of_spec
     rw [hrdy_dep]; rfl
   rw [if_neg (by rw [hcondF]; decide)] at hr2
   have hr3 := (Bool.and_eq_true _ _).mp hr2 |>.2
-  cases hwit : verifyEmbWitness d linkL.toArray vars activeCfgs586 (embs.getD r default) with
-  | none => rw [hwit] at hr3; cases hr3
-  | some reqArr =>
-    cases hpure : verifyEmbPure d linkL activeCfgs586 (embs.getD r default) with
-    | none => rw [hwit, hpure] at hr3; cases hr3
-    | some reqPure =>
-      rw [hwit, hpure] at hr3
-      dsimp only at hr3
-      have hp1 := (Bool.and_eq_true _ _).mp hr3
-      have hp2 := (Bool.and_eq_true _ _).mp hp1.1
-      have hsub1 : ∀ p ∈ reqArr.toList, p ∈ reqPure :=
-        fun p hp => of_decide_eq_true ((List.all_eq_true.mp hp2.1) p hp)
-      have hsub2 : ∀ p ∈ reqPure, p ∈ reqArr.toList :=
-        fun p hp => of_decide_eq_true ((List.all_eq_true.mp hp2.2) p hp)
-      refine ⟨embs.getD r default, reqArr, reqPure, hwit, hpure, hsub1, hsub2, ?_⟩
-      intro vc degReq hmem
-      have hrq := (List.all_eq_true.mp hp1.2) (vc, degReq) hmem
-      dsimp only at hrq
-      simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
-        List.all_eq_true] at hrq
-      obtain ⟨k, hk_dep, hvc_eq, hbAll⟩ := hrq
-      have hk_nv : k < nv := by omega
-      obtain ⟨hbk_lt, _, hval_mem⟩ := hbranch k hk_nv
-      have hkeepK := haliveR_keep dep k r hk_dep haliveR_dep
-      have hclsEq := hbAll (branchAt k) hbk_lt
-      rw [hkeepK] at hclsEq
-      simp only [Bool.not_true, Bool.false_or, beq_iff_eq] at hclsEq
-      rw [hclsEq] at hval_mem
-      have hval_eq : α (vars.getD k 999999) = degReq := List.mem_singleton.mp hval_mem
-      rwa [hvc_eq] at hval_eq
+  cases hpure : verifyEmbPure d linkL activeCfgs586 (embs.getD r default) with
+  | none => rw [hpure] at hr3; cases hr3
+  | some reqPure =>
+    rw [hpure] at hr3
+    dsimp only at hr3
+    refine ⟨embs.getD r default, reqPure, hpure, ?_⟩
+    intro vc degReq hmem
+    have hrq := (List.all_eq_true.mp hr3) (vc, degReq) hmem
+    dsimp only at hrq
+    simp only [List.any_eq_true, List.mem_range, Bool.and_eq_true, beq_iff_eq,
+      List.all_eq_true] at hrq
+    obtain ⟨k, hk_dep, hvc_eq, hbAll⟩ := hrq
+    have hk_nv : k < nv := by omega
+    obtain ⟨hbk_lt, _, hval_mem⟩ := hbranch k hk_nv
+    have hkeepK := haliveR_keep dep k r hk_dep haliveR_dep
+    have hclsEq := hbAll (branchAt k) hbk_lt
+    rw [hkeepK] at hclsEq
+    simp only [Bool.not_true, Bool.false_or, beq_iff_eq] at hclsEq
+    rw [hclsEq] at hval_mem
+    have hval_eq : α (vars.getD k 999999) = degReq := List.mem_singleton.mp hval_mem
+    rwa [hvc_eq] at hval_eq
 
-/-- **Core Unified Discharging Soundness Theorem**:
-Produces `(T', D0, vars, ec, reqArr, reqPure)` satisfying BOTH `verifyEmbPure` and
-`verifyEmbWitness` with all 2-ball degree requirements satisfied in `T'`. -/
-theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
+/-- **Main Pure 2-Ball Discharging Soundness Theorem (`verifyEmbPure`)**:
+Directly matches `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure`! -/
+theorem exists_satisfied_embPure_of_internally6 {m : ℕ} (T : SphericalMap m)
     (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror) :
     ∃ (T' : SphericalMap m), (T' = T ∨ T' = T.mirror) ∧
-      ∃ (_hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart)
-        (vars : Array ℕ) (ec : EmbCert) (reqArr : Array (ℕ × ℕ)) (reqPure : List (ℕ × ℕ)),
-        5 ≤ T'.graph.degree D0.fst ∧ T'.graph.degree D0.fst ≤ 15 ∧
-        verifyEmbWitness (T'.graph.degree D0.fst) (linkListOf T' D0).toArray
-          vars activeCfgs586 ec = some reqArr ∧
-        verifyEmbPure (T'.graph.degree D0.fst) (linkListOf T' D0)
-          activeCfgs586 ec = some reqPure ∧
-        (∀ vc degReq, (vc, degReq) ∈ reqArr.toList → b2VarDeg T' D0 vc = degReq) ∧
-        (∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T' D0 vc = degReq) := by
+      ∃ (_hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart),
+        T'.graph.degree D0.fst ≤ 15 ∧
+        ∃ (ec : EmbCert) (reqs : List (ℕ × ℕ)),
+          verifyEmbPure (T'.graph.degree D0.fst)
+            ((List.range (T'.graph.degree D0.fst)).map fun j =>
+              min (T'.graph.degree (oneRing T' D0 j)) 9)
+            activeCfgs586 ec = some reqs ∧
+          ∀ vc gr, (vc, gr) ∈ reqs → b2VarDeg T' D0 vc = gr := by
   obtain ⟨T', hT'Choice, hI6', D0, hCanon, hPos⟩ := exists_canon_pos_dart T hInt6 hInt6M
   obtain ⟨⟨hd5, hd15⟩, hCyc9⟩ := dartNet_le_cycSum_and_deg_le_15 hI6' D0 hPos
   set d := T'.graph.degree D0.fst
@@ -1982,7 +1958,6 @@ theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
     · rw [if_pos hd8]; exact mem_genCanonLinksPure (by omega) hlen h59 hCanon
     · rw [if_neg hd8]; exact mem_genCplusWordsPure (by omega) hlen h59 hCanon (hCyc9 (by omega))
   obtain ⟨embs, hvWord⟩ := exists_embs_of_mem_expected hd5 hd15 hMemExp
-  -- Relate dartNet to buildUbPure d linkL
   have hUbEqGen := buildUbPure_eq_buildUbGen_of_mem_expected hd5 hd15 hMemExp
   have hNetUbGen := dartNet_eq_buildUbGen hI6'.triangulated hI6'.minDeg D0
     (by show T'.graph.degree D0.fst ≤ 20; omega)
@@ -1998,7 +1973,6 @@ theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
   set α := assignOf T' D0 linkL d id
   have hPosEval : 0 < 10 * (6 - (d : ℤ)) + evalInstList α plusL - evalInstList α minusL := by
     omega
-  -- Unfold verifyWordPure and rule out early exit
   delta verifyWordPure at hvWord
   rw [hUbPair] at hvWord
   dsimp only at hvWord
@@ -2010,40 +1984,19 @@ theorem exists_satisfied_both_of_internally6 {m : ℕ} (T : SphericalMap m)
   rw [if_neg hEarlyFalse] at hvWord
   simp only [Bool.and_eq_true] at hvWord
   obtain ⟨hSpec, hDfs⟩ := hvWord
-  obtain ⟨ec, reqArr, reqPure, hwit, hpure, hsub1, hsub2, hαSat⟩ :=
+  obtain ⟨ec, reqPure, hpure, hαSat⟩ :=
     dfsPure_sound_of_spec d linkL plusL minusL embs _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       (10 * (6 - (d : ℤ))) α (assignOf_bounds hI6'.minDeg D0 linkL d id) hPosEval hSpec hDfs
   have hSatPure : ∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T' D0 vc = degReq := by
     intro vc degReq hmemP
-    have hmemA : (vc, degReq) ∈ reqArr.toList := hsub2 (vc, degReq) hmemP
-    have hαEq : α vc = degReq := hαSat vc degReq hmemA
+    have hαEq : α vc = degReq := hαSat vc degReq hmemP
     obtain ⟨hvcRange, _, hdeg8⟩ := verifyEmbPure_req_bounds hd15 hpure hmemP
     have hminEq : α vc = min (walkB2VarDeg T' D0 vc) 9 :=
       assignOf_id_eq_walkB2VarDeg T' D0 linkL d hvcRange
     have hwEq : walkB2VarDeg T' D0 vc = b2VarDeg T' D0 vc := rfl
     rw [hminEq, hwEq] at hαEq
     omega
-  have hSatArr : ∀ vc degReq, (vc, degReq) ∈ reqArr.toList → b2VarDeg T' D0 vc = degReq :=
-    fun vc degReq hm => hSatPure vc degReq (hsub1 (vc, degReq) hm)
-  exact ⟨T', hT'Choice, hI6', D0, _, ec, reqArr, reqPure,
-    hd5, hd15, hwit, hpure, hSatArr, hSatPure⟩
-
-/-- **Main Pure 2-Ball Discharging Soundness Theorem (`verifyEmbPure`)**:
-Directly matches `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure`! -/
-theorem exists_satisfied_embPure_of_internally6 {m : ℕ} (T : SphericalMap m)
-    (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror) :
-    ∃ (T' : SphericalMap m), (T' = T ∨ T' = T.mirror) ∧
-      ∃ (_hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart),
-        T'.graph.degree D0.fst ≤ 15 ∧
-        ∃ (ec : EmbCert) (reqs : List (ℕ × ℕ)),
-          verifyEmbPure (T'.graph.degree D0.fst)
-            ((List.range (T'.graph.degree D0.fst)).map fun j =>
-              min (T'.graph.degree (oneRing T' D0 j)) 9)
-            activeCfgs586 ec = some reqs ∧
-          ∀ vc gr, (vc, gr) ∈ reqs → b2VarDeg T' D0 vc = gr := by
-  obtain ⟨T', hChoice, hI6', D0, _, ec, _, reqPure, _, hd15, _, hpure, _, hSatPure⟩ :=
-    exists_satisfied_both_of_internally6 T hInt6 hInt6M
-  exact ⟨T', hChoice, hI6', D0, hd15, ec, reqPure, hpure, hSatPure⟩
+  exact ⟨T', hT'Choice, hI6', D0, hd15, ec, reqPure, hpure, hSatPure⟩
 
 end SimpleGraph.SphericalMap
 

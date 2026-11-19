@@ -466,24 +466,6 @@ def evalMaxsatChecked (pw2 mw2 : List InstPure) : Option Int :=
       names.size 0 initP initSureM initAliveP initAliveM sentinel
     some (if ans == sentinel then 0 else ans)
 
-def checkKarpPure : Bool :=
-  (cp3125Data.size == 3125) &&
-  (List.range 5).all fun a =>
-  (List.range 5).all fun b =>
-  (List.range 5).all fun c =>
-  (List.range 5).all fun dd =>
-  (List.range 5).all fun e =>
-    let idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-    let cp := cp3125Data.getD idx (-1)
-    if c + 5 ≤ 8 then
-      let (_, mAll) := buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 rules281.toList
-      let (pAll, _) := buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 rules281.toList
-      match evalMaxsatChecked pAll mAll with
-      | none => false
-      | some v => decide (v ≤ cp)
-    else
-      decide (0 ≤ cp)
-
 /-! ## 5. Pure Canonical Word Generators (`d = 5..8` and `d = 9..17`) -/
 
 def cmpLexList : List Nat → List Nat → Ordering
@@ -685,18 +667,15 @@ def checkWordMasksSpec (d : Nat) (link : List Nat) (plusL minusL : List InstPure
       else
         decide (r < nR) &&
         testBit128 initAliveR r &&
-        match verifyEmbWitness d link.toArray vars activeCfgs586 (embs.getD r default),
-              verifyEmbPure d link activeCfgs586 (embs.getD r default) with
-        | some reqArr, some reqPure =>
-          reqArr.toList.all (fun p => decide (p ∈ reqPure)) &&
-          reqPure.all (fun p => decide (p ∈ reqArr.toList)) &&
-          reqArr.toList.all fun (vc, degReq) =>
+        match verifyEmbPure d link activeCfgs586 (embs.getD r default) with
+        | some reqPure =>
+          reqPure.all fun (vc, degReq) =>
             (List.range dep).any fun k =>
               vars.getD k 999999 == vc &&
               (List.range (classes.getD k #[]).size).all fun b =>
                 !testBit128 ((keepEmb.getD k #[]).getD b Mask128.zero) r ||
                 ((classes.getD k #[]).getD b #[] == #[degReq])
-        | _, _ => false)
+        | none => false)
 
 def verifyWordPure (d : Nat) (link : List Nat) (embs : List EmbCert) : Bool :=
   let (plusL, minusL) := buildUbPure d link
@@ -750,19 +729,19 @@ def verifyWordPure (d : Nat) (link : List Nat) (embs : List EmbCert) : Bool :=
           let ks := I.conds.filterMap fun cd => findIdxPure vars.toList cd.varCode
           let maxK := ks.foldl max 0
           if maxK == k then m ||| ((1 : UInt64) <<< t.toUInt64) else m) (0 : UInt64)
-    let reqOpts := embs.map fun ec => verifyEmbWitness d link.toArray vars activeCfgs586 ec
+    let reqOpts := embs.map fun ec => verifyEmbPure d link activeCfgs586 ec
     let initAliveR := (List.range embs.length).foldl (fun m r =>
       match reqOpts.getD r none with
       | none => m
       | some rq =>
-        if rq.toList.all (fun p => (findIdxPure vars.toList p.1).isSome) then m.setBit r
+        if rq.all (fun p => (findIdxPure vars.toList p.1).isSome) then m.setBit r
         else m) Mask128.zero
     let readyEmb := Array.ofFn (n := nv + 1) fun ⟨dep, _⟩ =>
       (List.range embs.length).foldl (fun m r =>
         match reqOpts.getD r none with
         | none => m
         | some rq =>
-          if rq.toList.all (fun p =>
+          if rq.all (fun p =>
               match findIdxPure vars.toList p.1 with
               | some k => decide (k < dep)
               | none => false) then m.setBit r
@@ -776,7 +755,7 @@ def verifyWordPure (d : Nat) (link : List Nat) (embs : List EmbCert) : Bool :=
           match reqOpts.getD r none with
           | none => m
           | some rq =>
-            if rq.toList.any (fun p => p.1 == vc && !(S.size == 1 && S.getD 0 0 == p.2)) then m
+            if rq.any (fun p => p.1 == vc && !(S.size == 1 && S.getD 0 0 == p.2)) then m
             else m.setBit r) Mask128.zero
     checkWordMasksSpec d link plusL minusL embs vars classes
       wPlus initPlusSum initAliveP keepPlus killPlus

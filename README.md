@@ -4,7 +4,12 @@
   <img src="screenshot.png" alt="Deductive Lean 4 Proof of the Four-Colour Theorem" width="720" />
 </p>
 
-An unconditional, end-to-end Lean 4 formalization of the Four-Colour Theorem on finite combinatorial spherical and planar maps, featuring **single-rule $K_3$ prime-tangle synthesis**, **586 reducible configurations**, **281 mirror-paired discharging rules**, **pure-kernel Karp 5-gram tail elimination**, and an **interactive Proof Blueprint**.
+An unconditional, constructive-induction Lean 4 proof of the Four-Colour Theorem directly over `Mathlib.Combinatorics.SimpleGraph` (`0` `sorry`, `0` custom axioms, `0` `MinimalCounterexample`), separating **textbook planar-graph foundations** cleanly from a **`2,819`-line novel mathematical proof core**:
+
+1. **Single-Triangle (`seedK3`) Tangle Algebra (`~1,350` LOC):** All `633` RSST reducible configurations (`249 D + 333 CF + 51 CM`) factor over `79` prime 4-strand boundary tangles (`17,620` canonical entries) synthesized deductively inside the proof term from a single triangle $K_3$.
+2. **Positive 2-Ball Kirchhoff Discharging & 48-Line Closed-Form 3-Gram Tail (`121` LOC):** Just `35` mirror-paired (`66` oriented) positive rules (`w ∈ {1, 2}` at `scale = 10`, zero potential `φ ≡ 0`) yield a 10-line closed-form 3-gram bound `cpVal ≤ 6` that eliminates every degree $d \ge 15$ hub algebraically (`10(6 - d) + 6d = 60 - 4d \le 0`) and closes $5 \le d \le 14$ across `39,235` canonical link words.
+3. **2-Ball Pinch-Resolved Immersion Rigidity (`~1,140` LOC):** Proves local 2-ball degree patterns (`walkRightPure`) embed rigidly into global spherical triangulations.
+4. **Strict 1-Module Classical Boundary (`ClassicalPlanarInterface.lean`):** Isolates all `61` classical planar-graph modules (`18,035` LOC—Euler 1752, Kempe 1879, Heawood 1890, Birkhoff 1913, Mac Lane 1937, Tutte 1963—present locally only because `Mathlib4` does not yet include planar maps) behind a single verified vertex cut.
 
 > **Repository Visibility Note:** This repository (`kylemath/GraphColourDeductiveSolver`) is currently **private** during manuscript preparation and submission.
 
@@ -30,42 +35,31 @@ theorem single_K3_generates_all_74_prime_tangles :
     K3SynthExec.checkAll74FromSeedK3 = true
 ```
 
-Every `74`-atom prime tangle dictionary (`dict74Exec`, `15,567` canonical colorings across `52` spoke gadgets) is deductively welded to `SingleRuleK3.seedK3 = [[0, 1, 2]]` inside `sphericalMap_four_color` (`0` `sorryAx`, `0` custom axioms, `0` `@[extern]`, `0` `@[implemented_by]`).
+---
+
+## Codebase Decomposition: Novel Mathematics vs. Data vs. Classical Backfill
+
+`referee_kit/verify_standalone.py` enforces that [`ClassicalPlanarInterface.lean`](GCOct26/metaproof_experiments/single_rule_k3_compiler/ClassicalPlanarInterface.lean) is a strict 1-module vertex cut in the import DAG and partitions the `101`-module active cone into four transparent buckets:
+
+| Tier | Modules | LOC | Share | Role |
+| :--- | :---: | ---: | :---: | :--- |
+| **1. Novel Mathematical Proof Core** | **`9`** | **`2,819`** | **`6.2%`** | `SingleRuleK3`, `K3SynthDict74` (`seedK3` tangle compiler + 2-triangle spoke gadget); `SphericalKirchhoffKarp` (Kirchhoff + 48-line 3-gram tail); `EmbWitnessPure`, `Window2BallRigidity`, `Window2BallChords` (2-ball rigidity); `VerifiedRot586`, `UnconditionalDischarging586`, `UnconditionalFourColor` (forward induction weld) |
+| **2. Certificate Data & Projections** | `20` | `9,619` | `21.1%` | Generated tangle/config specs (`FastTangleData586`, `K3SynthExec`, `FastTangleCerts586`, `FastTangleRegistry586`) and `66`-rule / `10`-shard discharging strings (`DischargingData586`, `CertD05..14`, `CertPure0..3`, `RotSpecs586`) |
+| **3. Kernel Verifiers & Bridges** | `11` | `15,025` | `33.0%` | `Array`/`List`/`Dart` translation bridges (`TangleCore`, `FastTangleExec`, `FastTangleBridge`, `GenericRotOccGlue`, `DischargingCore`, `DischargingPure`, `DischargingWalkEval`, `DischargingSoundness`, `EmbWitnessB2Geometry`, `EmbWitnessToRotOcc`) + `ClassicalPlanarInterface` |
+| **4. Classical Planar-Graph Library** | `61` | `18,035` | `39.6%` | General-purpose planar map theory not yet in `Mathlib4` (`SimpleGraph/`, `StudioMathLean/`, `dcheck/`, `CGlueMerge`: Euler's formula, Mac Lane $\mathbb{F}_2$ homology, Kempe chains, Birkhoff 3/4/5-ring separation, Catalan Kempe closure) |
+| **Total Active Cone** | **`101`** | **`45,498`** | **`100%`** | **`0` `sorry`, `0` custom axioms, `3` standard Lean axioms + `8` consolidated reflection certs** |
 
 ---
 
 ## Two-Command Independent Verification
 
-### Track A: Zero-Dependency Python 3 Certificate Audit (~8 seconds)
-Recomputes all `74` $K_3$-synthesized prime tangles, all `281` discharging rules, the `3,125`-edge Karp potential check, all `42,328` canonical link words (`d = 5..15`), and all `586` reducible configurations using only the Python 3 standard library:
-
 ```bash
+# Track A: Zero-dependency Python 3 certificate & DAG cut audit (~6 seconds)
 python3 referee_kit/verify_standalone.py
-```
 
-### Track B: First-Principles Lean 4 Kernel Audit (`leanprover/lean4:v4.35.0-rc3`)
-Compiles [`referee_kit/SkepticalAudit.lean`](referee_kit/SkepticalAudit.lean) and parses the full untruncated `#print axioms` footprint across all layers of the proof:
-
-```bash
+# Track B: First-principles Lean 4 kernel + #print axioms audit
 zsh referee_kit/run_kernel_audit.sh
-```
 
-Or run all verification suites (`verify-python`, `verify-lean`, `verify-navigator`) via `make`:
-
-```bash
+# Full suite (Track A + Track B + Navigator regression tests)
 make verify
 ```
-
----
-
-## Repository Structure
-
-| Path | Role |
-| :--- | :--- |
-| [`SimpleGraph/`](SimpleGraph/) | Layer 1: Combinatorial `RotationSystem`, Euler characteristic (`Fills`), `SphericalMap`, `PlaneMap`, Kempe chains (`37` modules) |
-| [`SolvingFrameworkPlan/docs/working/StudioMathLean/`](SolvingFrameworkPlan/docs/working/StudioMathLean/) | Layer 2: Birkhoff minimal counterexample, $R^*$-admissibility, Jordan ring separation (`12` modules) |
-| [`backgroundMaterial/planemap-structural/`](backgroundMaterial/planemap-structural/) | Layer 3: Glued multi-hub / wheel reducibility (`DCheck` / `CGlueMerge`, `41` modules) |
-| [`GCOct26/metaproof_experiments/single_rule_k3_compiler/`](GCOct26/metaproof_experiments/single_rule_k3_compiler/) | Layer 4: Single-rule $K_3$ compiler (`seedK3` $\to$ `74` atoms $\to$ `586` configs), `281`-rule discharging, `UnconditionalFourColor.lean` |
-| [`referee_kit/`](referee_kit/) | Standalone Python 3 verifier, `SkepticalAudit.lean`, kernel audit runner, and reproducible `Dockerfile` |
-| [`Papers/four_colour_formal_2026/`](Papers/four_colour_formal_2026/) | Flagship formalization manuscript and Mathlib upstreaming playbook |
-| [`docs/navigator/`](docs/navigator/) | Interactive Proof Blueprint, 74-atom Prime Tangle Atlas, and 3D tree explorer (view locally by serving `docs/`) |

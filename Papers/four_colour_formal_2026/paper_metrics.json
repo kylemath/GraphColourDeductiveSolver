@@ -2,100 +2,112 @@
   "repo_lean_files_scanned": 6148,
   "repo_lean_lines_scanned": 2893095,
   "cone_files_by_layer": {
-    "1": 37,
-    "2": 10,
-    "3": 40,
-    "4": 54
+    "1": 25,
+    "2": 6,
+    "3": 30,
+    "4": 40
   },
   "cone_loc_by_layer": {
-    "1": 11564,
-    "2": 4376,
-    "3": 12392,
-    "4": 37410
+    "1": 7270,
+    "2": 1508,
+    "3": 9257,
+    "4": 27463
   },
-  "cone_files_total": 141,
-  "cone_loc_total": 65742,
-  "rules_count": 281,
+  "cone_files_by_tier": {
+    "novel": 9,
+    "data": 20,
+    "bridge": 11,
+    "classical": 61
+  },
+  "cone_loc_by_tier": {
+    "novel": 2819,
+    "data": 9619,
+    "bridge": 15025,
+    "classical": 18035
+  },
+  "cone_files_total": 101,
+  "cone_loc_total": 45498,
+  "rules_count": 66,
   "rule_nU_counts": {
-    "5": 33,
-    "6": 32,
-    "7": 171,
-    "8": 45
+    "5": 5,
+    "6": 12,
+    "7": 38,
+    "8": 11
   },
-  "scale_M": 2520,
-  "karp_lambda": 1512,
-  "cp3125_max": 1512,
+  "scale_M": 10,
+  "karp_lambda": 6,
+  "cp3125_max": 6,
   "cp3125_min": 0,
-  "cp3125_zero_cnt": 1615,
+  "cp3125_zero_cnt": 1675,
   "cp3125_1512_cnt": 75,
   "shard_stats": {
     "5": [
       377,
-      343,
-      34
+      348,
+      29
     ],
     "6": [
       1505,
-      1000,
-      505
+      1003,
+      502
     ],
     "7": [
       5895,
-      3576,
-      2319
+      3611,
+      2284
     ],
     "8": [
       25395,
-      20540,
-      4855
+      20861,
+      4534
     ],
     "9": [
-      4077,
-      32,
-      4045
+      2905,
+      0,
+      2905
     ],
     "10": [
-      2965,
-      4,
-      2961
+      1911,
+      0,
+      1911
     ],
     "11": [
-      1474,
+      949,
       0,
-      1474
+      949
     ],
     "12": [
-      529,
-      1,
-      528
+      266,
+      0,
+      266
     ],
     "13": [
-      100,
+      30,
       0,
-      100
+      30
     ],
     "14": [
-      10,
+      2,
       0,
-      10
+      2
     ],
     "15": [
-      1,
       0,
-      1
+      0,
+      0
     ]
   },
-  "total_words": 42328,
+  "total_words": 39235,
   "words_5_8": 33172,
-  "words_9_15": 9156,
-  "total_imm_nonpos": 25496,
-  "total_emb_words": 16832,
-  "active_cfgs": 586,
+  "words_9_15": 6063,
+  "total_imm_nonpos": 25823,
+  "total_emb_words": 13412,
+  "active_cfgs": 633,
   "strata": {
-    "D": 227,
-    "CF": 309,
-    "CM": 50,
-    "linear_D": 215,
+    "D": 249,
+    "CF": 333,
+    "CM": 51,
+    "linear_D": 237,
     "bowtie_D": 6,
     "wheel_D": 6
   },
@@ -113,10 +125,10 @@
     "8": 4,
     "9": 7,
     "10": 21,
-    "11": 42,
-    "12": 89,
-    "13": 44,
-    "14": 18
+    "11": 44,
+    "12": 93,
+    "13": 52,
+    "14": 26
   },
   "ring_cf": {
     "6": 0,
@@ -126,8 +138,8 @@
     "10": 8,
     "11": 32,
     "12": 65,
-    "13": 117,
-    "14": 86
+    "13": 126,
+    "14": 101
   },
   "ring_cm": {
     "6": 0,
@@ -136,24 +148,23 @@
     "9": 0,
     "10": 2,
     "11": 5,
-    "12": 16,
+    "12": 17,
     "13": 16,
     "14": 10
   },
   "axioms": {
     "source": "/Users/kylemathewson/GraphColourDeductiveSolver/referee_kit/skeptical_audit_out.txt",
-    "total": 34,
+    "total": 11,
     "std": 3,
-    "native_decide": 31,
+    "native_decide": 8,
     "other": 0,
-    "layer3_nd": 10,
-    "layer4_nd": 21,
+    "layer3_nd": 0,
+    "layer4_nd": 8,
     "by_ns": {
-      "DischargingPure": 6,
-      "FastTangleCerts586": 12,
+      "DischargingPure": 4,
+      "FastTangleCerts586": 1,
       "K3SynthDict74": 1,
       "VerifiedRot586": 1,
-      "DCheck": 10,
       "SimpleGraph": 1
     }
   }

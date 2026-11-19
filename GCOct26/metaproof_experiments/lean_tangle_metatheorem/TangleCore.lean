@@ -1,4 +1,4 @@
-import CGlueMerge
+import ClassicalPlanarInterface
 
 /-!
 # TangleCore: Verified 4-Strand Tangle Engine & Compositional `DCheck18` / `CGlue` Replacement
