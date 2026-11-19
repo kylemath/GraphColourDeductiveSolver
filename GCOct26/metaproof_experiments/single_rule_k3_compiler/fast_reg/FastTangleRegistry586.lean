@@ -1,5 +1,4 @@
 import TangleCore
-import TangleTables74
 import FastTangleCerts586
 import K3SynthDict74
 import FastTangleBridge

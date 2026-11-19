@@ -78,20 +78,17 @@ theorem four_colour_hopposite {α : Type*} (c : Fin n → α) (x : Fin n)
     obtain ⟨a, _, ha⟩ := hz
     change a.val = z at ha
     exact ha ▸ a.property
-  have hv02 : v 0 ≠ v 2 := by
-    intro hh
-    have := hcolors (congrArg c hh)
-    norm_num at this
+  have hv02 : v 0 ≠ v 2 := fun hh => absurd (hcolors (congrArg c hh)) (by decide)
   obtain ⟨z, hpz, hqz⟩ := alternating_walks_intersect
     (hadj 0) (hadj 1) (hadj 2) (hadj 3) hv02
     (by simpa using hrot 1) (by simpa using hrot 2)
     p' (fun hh => (hp' x hh).1 rfl) q' (fun hh => (hq' x hh).1 rfl)
   rcases (hp' z hpz).2 with h0 | h2 <;>
     rcases (hq' z hqz).2 with h1 | h3
-  · have := hcolors (h0.symm.trans h1); norm_num at this
-  · have := hcolors (h0.symm.trans h3); norm_num at this
-  · have := hcolors (h2.symm.trans h1); norm_num at this
-  · have := hcolors (h2.symm.trans h3); norm_num at this
+  · exact absurd (hcolors (h0.symm.trans h1)) (by decide)
+  · exact absurd (hcolors (h0.symm.trans h3)) (by decide)
+  · exact absurd (hcolors (h2.symm.trans h1)) (by decide)
+  · exact absurd (hcolors (h2.symm.trans h3)) (by decide)
 
 private theorem kempe_reachable_away (x : Fin n) (c : Fin n → Fin 4) (a b : Fin 4)
     {u v : {z : Fin n // z ≠ x}}

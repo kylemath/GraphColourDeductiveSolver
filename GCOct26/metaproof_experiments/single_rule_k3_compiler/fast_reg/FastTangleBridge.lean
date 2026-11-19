@@ -1,5 +1,4 @@
 import TangleCore
-import TangleTables74
 import FastTangleExec
 
 /-!

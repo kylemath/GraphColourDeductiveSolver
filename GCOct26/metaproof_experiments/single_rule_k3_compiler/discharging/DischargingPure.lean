@@ -255,18 +255,24 @@ def buildInSectorPure (d : Nat) (link : List Nat) (i : Nat) :
       if p.weight > 0 then ({ conds := cs, hubW := (i : Int), weight := p.weight } :: pl, ml)
       else (pl, { conds := cs, hubW := (i : Int), weight := -p.weight } :: ml)
 
-def buildInAllPure (d : Nat) (link : List Nat) :
+def buildInAllGen (ps : List Part3B) (d : Nat) (link : List Nat) :
     List Nat → List InstPure × List InstPure
   | [] => ([], [])
   | i :: is =>
-    let (p1, m1) := buildInSectorPure d link i rules281.toList
-    let (p2, m2) := buildInAllPure d link is
+    let (p1, m1) := buildInSectorPure d link i ps
+    let (p2, m2) := buildInAllGen ps d link is
     (p1 ++ p2, m1 ++ m2)
 
-def buildUbPure (d : Nat) (link : List Nat) : List InstPure × List InstPure :=
-  let (po, mo) := if 5 ≤ d && d ≤ 8 then buildOutAllPure d link rules281.toList else ([], [])
-  let (pi, mi) := buildInAllPure d link (List.range d)
+def buildUbGen (ps : List Part3B) (d : Nat) (link : List Nat) : List InstPure × List InstPure :=
+  let (po, mo) := if 5 ≤ d && d ≤ 8 then buildOutAllPure d link ps else ([], [])
+  let (pi, mi) := buildInAllGen ps d link (List.range d)
   (po ++ pi, mo ++ mi)
+
+def buildInAllPure (d : Nat) (link : List Nat) (is : List Nat) : List InstPure × List InstPure :=
+  buildInAllGen rules281.toList d link is
+
+def buildUbPure (d : Nat) (link : List Nat) : List InstPure × List InstPure :=
+  buildUbGen rules281.toList d link
 
 /-! ## 3. Bitmask Accessors, Simple 1-Bit Shift Sum, and Explicit Mask-Soundness Specs -/
 

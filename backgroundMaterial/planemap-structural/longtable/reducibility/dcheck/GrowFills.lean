@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingReduce
+import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingChains
 
 /-! Job 25 (star surgery, library gap): adding a leaf at a nonempty corner (`growBefore`) preserves
 `Fills`. An even edge combination vanishes on the new pendant edge (the leaf's incidence is that

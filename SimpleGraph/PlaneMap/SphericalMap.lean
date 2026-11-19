@@ -5,22 +5,39 @@ Authors: Kyle Mathewson
 -/
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.PlaneMap.JordanCycle
+public import Mathlib.Combinatorics.SimpleGraph.PlaneMap.JordanEven
 
 /-!
 # An algebraic spherical-map carrier
 
-A finite rotation system is spherical for this development when every even
-edge combination is a sum of face boundaries over `ZMod 2`. Generated plane
-maps satisfy this property by the proved JordanEven theorem. Connectedness
-and construction history are not part of this carrier, so edge deletion can
-be handled directly.
+A finite rotation system is spherical when every even edge combination is a sum
+of face boundaries over `ZMod 2`. Generated plane maps satisfy this property by
+`PlaneMap.even_is_face_sum`.
 -/
 
 @[expose] public section
 namespace SimpleGraph
 
 open scoped BigOperators
+
+theorem PlaneMap.mem_edgeOfDart_iff {n : ℕ} {G : SimpleGraph (Fin n)} (d : G.Dart) (x : Fin n) :
+    x ∈ (RotationSystem.edgeOfDart d).val ↔ d.fst = x ∨ d.snd = x := by
+  change x ∈ d.edge ↔ d.fst = x ∨ d.snd = x
+  simp [Dart.edge, Sym2.mem_iff, eq_comm]
+
+theorem PlaneMap.cycle_faceSum_edgeOfDart {n : ℕ} (M : PlaneMap n)
+    (c : M.Face → ZMod 2) (d : M.Dart) :
+    PlaneMap.faceSum M c (RotationSystem.edgeOfDart d) =
+      c (M.faceOf d) + c (M.faceOf d.symm) := by
+  rw [PlaneMap.faceSum_eq_dart_sum]
+  let E := RotationSystem.edgeFiberBoolEquiv (RotationSystem.edgeOfDart d) d rfl
+  rw [Fintype.sum_equiv E (fun x => c (M.faceOf x.val)) (fun b => c (M.faceOf (E.symm b).val))
+    (fun x => congrArg (fun y => c (M.faceOf y.val)) (E.symm_apply_apply x).symm)]
+  change (∑ b : Bool, c (M.faceOf ((if b = true then
+    (⟨d, rfl⟩ : {x : M.Dart // RotationSystem.edgeOfDart x = RotationSystem.edgeOfDart d})
+    else ⟨d.symm, RotationSystem.edge_of_dart_symm d⟩)).val)) =
+    c (M.faceOf d) + c (M.faceOf d.symm)
+  simp
 
 /-- The mod-two incidence boundary of an edge combination. -/
 noncomputable def edgeIncidence {n : ℕ} (G : SimpleGraph (Fin n))
@@ -77,12 +94,11 @@ theorem cycle_faceSum_edgeOfDart (M : SphericalMap n)
 theorem even_is_face_sum (M : SphericalMap n) (φ : M.graph.edgeSet → ZMod 2)
     (hφ : IsEven M φ) : ∃ c : M.Face → ZMod 2, ∀ e, φ e = faceSum M c e := by
   obtain ⟨c, hc⟩ := M.fills φ hφ
-  refine ⟨c, fun e => ?_⟩
-  simpa only [edgeDart_spec, faceSum] using hc (edgeDart M.graph e)
+  exact ⟨c, fun e => by simpa only [edgeDart_spec, faceSum] using hc (edgeDart M.graph e)⟩
 
 alias mem_edgeOfDart_iff := PlaneMap.mem_edgeOfDart_iff
 
-/-- The previously proved PlaneMap theory supplies the algebraic carrier. -/
+/-- The PlaneMap theory supplies the algebraic carrier. -/
 def ofPlaneMap (M : PlaneMap n) : SphericalMap n where
   graph := M.graph
   rotation := M.rotation

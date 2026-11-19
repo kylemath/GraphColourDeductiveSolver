@@ -1,6 +1,5 @@
 import Window2BallRigidity
 import SphericalKirchhoffKarp
-import DischargingExec586
 import EmbWitnessB2Geometry
 import DischargingWalkEval
 import CertPure0
@@ -60,26 +59,6 @@ def checkCpMaxBoundsAt (cpArr emaxArr : Array ℤ) (gmax : ℤ) : Bool :=
     let ec := emaxArr.getD (c + 5) 0
     decide (v ≤ ec ∧ ec ≤ gmax)
 
-def buildInAllSoundGen (ps : List Part3B) (d : Nat) (link : List Nat) :
-    List Nat → List InstPure × List InstPure
-  | [] => ([], [])
-  | i :: is =>
-    let (p1, m1) := buildInSectorPure d link i ps
-    let (p2, m2) := buildInAllSoundGen ps d link is
-    (p1 ++ p2, m1 ++ m2)
-
-def buildUbSoundGen (ps : List Part3B) (d : Nat) (link : List Nat) :
-    List InstPure × List InstPure :=
-  let (po, mo) := if 5 ≤ d && d ≤ 8 then buildOutAllPure d link ps else ([], [])
-  let (pi, mi) := buildInAllSoundGen ps d link (List.range d)
-  (po ++ pi, mo ++ mi)
-
-def checkBuildUbEqExpectedAt
-    (f : Nat → List Nat → List InstPure × List InstPure) (ps : List Part3B) : Bool :=
-  ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] : List Nat).all fun d =>
-    (expectedWordsPure d).all fun w =>
-      decide (f d w = buildUbSoundGen ps d w)
-
 def checkKarpAt (cpArr : Array ℤ) (ps : List Part3B) : Bool :=
   (cpArr.size == 3125) &&
   (List.range 5).all fun a =>
@@ -101,8 +80,7 @@ def checkKarpAt (cpArr : Array ℤ) (ps : List Part3B) : Bool :=
 theorem discharging_aux_checks_ok :
     (checkCp3125MatchAt DischargingExec.cp3125Data &&
       (checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal &&
-        (checkBuildUbEqExpectedAt buildUbPure rules281.toList &&
-          checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList))) = true := by
+        checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList)) = true := by
   native_decide
 
 theorem cp3125MatchCpVal_ok :
@@ -113,13 +91,9 @@ theorem cpMaxBounds_ok :
     checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal = true :=
   bool_and_left_aux (bool_and_right_aux discharging_aux_checks_ok)
 
-theorem buildUbEqExpected_ok :
-    checkBuildUbEqExpectedAt buildUbPure rules281.toList = true :=
-  bool_and_left_aux (bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok))
-
 theorem karpAt_ok :
     checkKarpAt DischargingExec.cp3125Data DischargingExec.rules281.toList = true :=
-  bool_and_right_aux (bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok))
+  bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok)
 
 attribute [local irreducible]
   DischargingExec.rules281
@@ -129,7 +103,6 @@ attribute [local irreducible]
   DischargingExec.phi625Data
   DischargingPure.cpMaxAtCenter
   DischargingPure.cpMaxGlobal
-  DischargingPure.buildUbPure
   DischargingExec.certHexD05
   DischargingExec.certHexD06
   DischargingExec.certHexD07
@@ -142,34 +115,12 @@ attribute [local irreducible]
   DischargingExec.certHexD14
   DischargingExec.certHexD15
 
-private theorem buildInAllSoundGen_eq (ps : List Part3B) (d : Nat) (link : List Nat) :
-    ∀ is, buildInAllSoundGen ps d link is = buildInAllGen ps d link is
-  | [] => rfl
-  | i :: is => by
-    unfold buildInAllSoundGen buildInAllGen
-    rw [buildInAllSoundGen_eq ps d link is]
-
-private theorem buildUbSoundGen_eq (ps : List Part3B) (d : Nat) (link : List Nat) :
-    buildUbSoundGen ps d link = buildUbGen ps d link := by
-  unfold buildUbSoundGen buildUbGen
-  rw [buildInAllSoundGen_eq]
-
-private theorem buildUbEqExpected_aux
-    (f : ℕ → List ℕ → List InstPure × List InstPure) (ps : List Part3B)
-    (hok : checkBuildUbEqExpectedAt f ps = true)
-    {d : ℕ} {w : List ℕ} (hd5 : 5 ≤ d) (hd15 : d ≤ 15) (hw : w ∈ expectedWordsPure d) :
-    f d w = buildUbGen ps d w := by
-  simp only [checkBuildUbEqExpectedAt, List.all_eq_true, decide_eq_true_eq] at hok
-  have hd_mem : d ∈ ([5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] : List ℕ) := by
-    rcases (show d = 5 ∨ d = 6 ∨ d = 7 ∨ d = 8 ∨ d = 9 ∨ d = 10 ∨
-            d = 11 ∨ d = 12 ∨ d = 13 ∨ d = 14 ∨ d = 15 by omega) with
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp
-  rw [hok d hd_mem w hw, buildUbSoundGen_eq]
-
 private theorem buildUbPure_eq_buildUbGen_of_mem_expected {d : ℕ} {w : List ℕ}
-    (hd5 : 5 ≤ d) (hd15 : d ≤ 15) (hw : w ∈ expectedWordsPure d) :
+    (_hd5 : 5 ≤ d) (_hd15 : d ≤ 15) (_hw : w ∈ expectedWordsPure d) :
     buildUbPure d w = buildUbGen rules281.toList d w :=
-  buildUbEqExpected_aux buildUbPure rules281.toList buildUbEqExpected_ok hd5 hd15 hw
+  rfl
+
+attribute [local irreducible] DischargingPure.buildUbPure
 
 private theorem array_getD_congr_default {α : Type*} (arr : Array α) {i : ℕ}
     (hi : i < arr.size) (d1 d2 : α) : arr.getD i d1 = arr.getD i d2 := by

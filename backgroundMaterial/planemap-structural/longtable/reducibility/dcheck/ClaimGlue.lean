@@ -92,100 +92,11 @@ theorem MinimalCounterexample.noShortSep {T : SphericalMap n} (hT : MinimalCount
 
 /-! ## Registry entries and their soundness -/
 
-/-- Reduction-ready occurrence of a `DCheck.Conf` in `T`: deleting the interior `ι` gives a map
-`G` of strictly smaller support whose face walk `ρ` is the configuration's ring. -/
-def OccursC (cf : DCheck.Conf) (T : SphericalMap n) : Prop :=
-  ∃ (G : SphericalMap n) (ρ : ℕ → Fin n) (ι : Fin cf.m → Fin n),
-    ConfigOccW T G cf.r cf.m ρ ι (intAdjOf cf) (ringAdjOf cf) ∧ supportSize G < supportSize T
-
-/-- The same for a `DCheck18.Conf` (the checker used for rings up to 19). -/
+/-- Reduction-ready occurrence of a `DCheck18.Conf` in `T`. -/
 def OccursW (cf : DCheck18.Conf) (T : SphericalMap n) : Prop :=
   ∃ (G : SphericalMap n) (ρ : ℕ → Fin n) (ι : Fin cf.m → Fin n),
     ConfigOccW T G cf.r cf.m ρ ι (intAdjOf (Conf.of18 cf)) (ringAdjOf (Conf.of18 cf)) ∧
       supportSize G < supportSize T
-
-/-- A simple-ring occurrence (`ConfigOcc`, as produced by the per-key `configOcc`) is a
-reduction-ready one. -/
-theorem occursW_of_configOcc (cf : DCheck18.Conf) {T G : SphericalMap n} {ρ : ℕ → Fin n}
-    {ι : Fin cf.m → Fin n}
-    (O : ConfigOcc T G cf.r cf.m ρ ι (intAdjOf (Conf.of18 cf)) (ringAdjOf (Conf.of18 cf)))
-    (hlt : supportSize G < supportSize T) : OccursW cf T :=
-  ⟨G, ρ, ι, O.toW, hlt⟩
-
-/-- A D-reducible registry entry: the configuration with its checker verdict and the side
-facts the soundness theorem needs (each closed by `decide`/`native_decide` per key). -/
-structure DEntry where
-  cf : DCheck18.Conf
-  hD : DCheck18.dReducible cf = true
-  hr2 : 2 ≤ cf.r
-  hr : cf.r ≤ 19
-  hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true
-  hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false
-
-/-- **D-soundness, per entry.** An occurrence of a D entry in a map whose smaller maps are all
-colourable makes it colourable. -/
-theorem DEntry.colorable (e : DEntry) {T : SphericalMap n} (h : OccursW e.cf T)
-    (IH : SmallerColorable T) : T.graph.Colorable 4 := by
-  obtain ⟨G, ρ, ι, O, hlt⟩ := h
-  obtain ⟨cG⟩ := IH n G (by rw [natCard_support_eq, natCard_support_eq]; exact hlt)
-  exact ConfigOccW.colorable_of_dReducible18 (T := T) (G := G) e.cf e.hD e.hr2 e.hr e.hsym
-    e.hloop O (c := fun x => cG x) (fun _ _ huv _ _ => cG.valid huv)
-
-/-- A C-reducible registry entry. Only the configuration is recorded here; its C certificate is
-a `native_decide` fact in `C66666.lean`/`CWheels.lean` style, which `CGlue` would consume.
-
-**Superseded** by `CGlue.CEntry` in `CGlue.lean` (it records X, the labels and the C certificate). -/
-structure CEntry where
-  cf : DCheck.Conf
-
-/-- **Open link: C-glue.** Soundness of C-reducibility for the listed entries. Not formalized.
-
-**Superseded** by `CGlue.CGlueX` in `CGlue.lean`, which is proved there (`CGlue.cGlueX`, no `sorry`). -/
-def CGlue (Cs : List CEntry) : Prop :=
-  ∀ e ∈ Cs, ∀ (n : ℕ) (T : SphericalMap n), T.Triangulated → OccursC e.cf T →
-    SmallerColorable T → T.graph.Colorable 4
-
-/-- With no C entries there is nothing to assume. -/
-theorem cGlue_nil : CGlue [] := by
-  intro e he
-  simp at he
-
-/-- The registry `R`: D-reducible and C-reducible configurations.
-
-**Superseded** by `CGlue.Registry` in `CGlue.lean` (C entries with `OccursCX`). -/
-structure Registry where
-  D : List DEntry
-  C : List CEntry
-
-/-- `T` contains an occurrence of some configuration of `R`. -/
-def Registry.Contains (R : Registry) (T : SphericalMap n) : Prop :=
-  (∃ e ∈ R.D, OccursW e.cf T) ∨ (∃ e ∈ R.C, OccursC e.cf T)
-
-/-- **Unavoidability of `R`** (to be supplied by the discharging LP at `t* ≤ 0`): every
-internally 6-connected triangulation contains a configuration of `R`.
-
-**Superseded** by `CGlue.Unavoidable` in `CGlue.lean` (C entries with `OccursCX`). -/
-def Unavoidable (R : Registry) : Prop :=
-  ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → R.Contains T
-
-/-- How `Unavoidable` splits: the LP gives "some key of `R` appears" (`Appears`, the census
-notion), and the appearance → occurrence bridge (Job 26 step (iii)) gives the occurrence. -/
-theorem unavoidable_of_appears (R : Registry) (Appears : ∀ {m : ℕ}, SphericalMap m → Prop)
-    (hLP : ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → Appears T)
-    (hBridge : ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → Appears T → R.Contains T) :
-    Unavoidable R := by
-  intro m T hT
-  exact hBridge m T hT (hLP m T hT)
-
-/-! ## The claim -/
-
-/-- **A minimal counterexample contains no configuration of `R`.** D entries by the compiled
-D-soundness; C entries by `CGlue`. -/
-theorem MinimalCounterexample.avoids (R : Registry) (hC : CGlue R.C) {T : SphericalMap n}
-    (hT : MinimalCounterexample T) (htri : T.Triangulated) : ¬ R.Contains T := by
-  rintro (⟨e, -, h⟩ | ⟨e, he, h⟩)
-  · exact hT.not_colorable (e.colorable h hT.smaller)
-  · exact hT.not_colorable (hC e he n T htri h hT.smaller)
 
 /-- A minimal counterexample that is a connected triangulation of minimum degree five is
 internally 6-connected. -/
@@ -194,27 +105,4 @@ theorem MinimalCounterexample.internally6 {T : SphericalMap n} (hT : MinimalCoun
     (hdeg : ∀ x, 5 ≤ T.graph.degree x) : Internally6 T :=
   ⟨hn, hconn, htri, hdeg, hT.noSep htri, hT.noShortSep⟩
 
-/-- **Claim glue.** If `R` is unavoidable and its C entries are sound, every spherical map is
-four-colourable. -/
-theorem four_color_of_unavoidable (R : Registry) (hU : Unavoidable R) (hC : CGlue R.C)
-    {n : ℕ} (M : SphericalMap n) : M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun m T hm hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  exact hT.avoids R hC htri (hU m T (hT.internally6 hm hconn htri hdeg))
-
-/-- **Claim glue, D-only registry**: no C-glue hypothesis. -/
-theorem four_color_of_unavoidable_D (Ds : List DEntry) (hU : Unavoidable ⟨Ds, []⟩)
-    {n : ℕ} (M : SphericalMap n) : M.graph.Colorable 4 :=
-  four_color_of_unavoidable ⟨Ds, []⟩ hU cGlue_nil M
-
-/-- The same for the library's plane maps. -/
-theorem four_color_of_unavoidable_planeMap (R : Registry) (hU : Unavoidable R)
-    (hC : CGlue R.C) {n : ℕ} (M : PlaneMap n) : M.graph.Colorable 4 :=
-  four_color_of_unavoidable R hU hC (SphericalMap.ofPlaneMap M)
-
 end SimpleGraph.SphericalMap.ClaimGlue
-
-#print axioms SimpleGraph.SphericalMap.ClaimGlue.four_color_of_unavoidable
-#print axioms SimpleGraph.SphericalMap.ClaimGlue.four_color_of_unavoidable_D
-#print axioms SimpleGraph.SphericalMap.ClaimGlue.MinimalCounterexample.avoids

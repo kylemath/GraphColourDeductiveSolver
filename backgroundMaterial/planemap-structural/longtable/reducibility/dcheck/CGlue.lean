@@ -1314,7 +1314,7 @@ theorem ConfigOccW.xGraph_labels_fold (cf : Conf) (eqR eqI : List (ℕ × ℕ)) 
 /-! ## C6: registry entries, soundness, claim -/
 
 namespace CGlue
-open ClaimGlue (SmallerColorable MinimalCounterexample Internally6 DEntry OccursW)
+open ClaimGlue (SmallerColorable MinimalCounterexample Internally6 OccursW)
 
 /-- **A C-reducible registry entry.** The configuration, its contraction set `X = eqR ∪ eqI`, the
 admissibility labelling, the C verdict and the side facts, each closed per key by
@@ -1343,27 +1343,6 @@ def OccursCX (e : CEntry) (T : SphericalMap n) : Prop :=
     OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
     XRingSimple e.eqR e.cf.r ρ
 
-/-- A simple-ring occurrence (`ConfigOcc`, as the per-key `configOcc` of occ24 produces) that is
-exact is a C occurrence: `XRingSimple` is ring injectivity. -/
-theorem occursCX_of_configOcc (e : CEntry) {T G : SphericalMap n} {ρ : ℕ → Fin n}
-    {ι : Fin e.cf.m → Fin n}
-    (O : ConfigOcc T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)))
-    (hex : OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf))) :
-    OccursCX e T :=
-  ⟨G, ρ, ι, O.toW, hex, fun _ _ _ ht s hs e => O.ring.inj s _ hs ht e⟩
-
-/-- **Interior-only X: folds allowed.** For an entry with `eqR = []`, a C occurrence is just a D-style
-face-walk occurrence (`ConfigOccW`: folded and pinched rings allowed) that is exact. -/
-theorem occursCX_of_interior (e : CEntry) (hR : e.eqR = []) {T G : SphericalMap n}
-    {ρ : ℕ → Fin n} {ι : Fin e.cf.m → Fin n}
-    (O : ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)))
-    (hex : OccExact T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf))) :
-    OccursCX e T :=
-  ⟨G, ρ, ι, O, hex, by rw [hR]; exact xRingSimple_nil _ _⟩
-
-/-- **C-soundness, per entry.** An occurrence of a C entry in a map whose smaller maps are all
-colourable makes it colourable: colour the contracted map `T'` (smaller, C4), pull the colouring
-back along `π` (it meets the X constraints), and run the D tail on its ring code (C1–C3). -/
 theorem CEntry.colorable_of_contract (e : CEntry) {T G : SphericalMap n} {ρ : ℕ → Fin n}
     {ι : Fin e.cf.m → Fin n}
     (O : ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)))
@@ -1387,7 +1366,6 @@ theorem CEntry.colorable_of_contract (e : CEntry) {T G : SphericalMap n} {ρ : �
   · exact ⟨fun h => congrArg col ((hI a b hab).1 h),
       fun h => col.valid ((hI a b hab).2 h)⟩
 
-/-- **C-soundness, per entry** (uses C4a `contract_subgraph`). -/
 theorem CEntry.colorable (e : CEntry) {T : SphericalMap n} (h : OccursCX e T)
     (IH : SmallerColorable T) : T.graph.Colorable 4 := by
   obtain ⟨G, ρ, ι, O, hex, hs⟩ := h
@@ -1395,67 +1373,9 @@ theorem CEntry.colorable (e : CEntry) {T : SphericalMap n} (h : OccursCX e T)
     (ConfigOccW.xGraph_labels _ e.eqR e.eqI e.lbl e.hadm e.hloop O hs) IH
     (fun H _ hle hne => contract_subgraph T H hle hne)
 
-/-- **CGlue in ClaimGlue's form**, for this file's entries and occurrences. -/
-def CGlueX (Cs : List CEntry) : Prop :=
-  ∀ e ∈ Cs, ∀ (n : ℕ) (T : SphericalMap n), OccursCX e T → SmallerColorable T →
-    T.graph.Colorable 4
-
-/-- **The hypothesis is a theorem.** -/
-theorem cGlueX (Cs : List CEntry) : CGlueX Cs :=
-  fun e _ _ _ h IH => e.colorable h IH
-
-/-! ### Single-interior-edge entries (special case, kept; subsumed by `CEntry.colorable`)
-
-When `X` is one interior edge (`eqR = []`, `eqI = [p0]`), C4a is `contract_subgraph1`
-(`CContract.lean`), proved for triangulations without separating triangles. A minimal
-counterexample has none (`MinimalCounterexample.noSep`), so the soundness below needs only
-`T.Triangulated`. -/
-
-/-- A C entry whose contraction set is one interior edge. -/
-structure CEntry1 extends CEntry where
-  /-- the contracted interior edge `(b, a)` -/
-  p0 : ℕ × ℕ
-  hR : eqR = []
-  hI : eqI = [p0]
-
-/-- **C-soundness for a single-interior-edge entry** (no `sorry`). -/
-theorem CEntry1.colorable (e : CEntry1) {T : SphericalMap n} (htri : T.Triangulated)
-    (h : OccursCX e.toCEntry T) (IH : SmallerColorable T) : T.graph.Colorable 4 := by
-  by_contra hcol
-  have hns : NoSep T := MinimalCounterexample.noSep ⟨hcol, IH⟩ htri
-  obtain ⟨G, ρ, ι, O, hex, hs⟩ := h
-  refine hcol (e.toCEntry.colorable_of_contract O hex
-    (ConfigOccW.xGraph_labels _ e.eqR e.eqI e.lbl e.hadm e.hloop O hs) IH (fun H hHx hle hne => ?_))
-  obtain ⟨x, y, hxy⟩ := hne
-  rw [e.hR, e.hI] at hHx
-  subst hHx
-  exact contract_subgraph1 T htri hns _ hle
-    (fun p q hpq => xGraph_one (Conf.of18 e.cf) e.p0 ρ ι hpq hxy) ⟨x, y, hxy⟩
-
-/-- **CGlue for single-interior-edge entries**, on triangulations. -/
-def CGlueX1 (Cs : List CEntry1) : Prop :=
-  ∀ e ∈ Cs, ∀ (n : ℕ) (T : SphericalMap n), T.Triangulated → OccursCX e.toCEntry T →
-    SmallerColorable T → T.graph.Colorable 4
-
-/-- **The hypothesis is a theorem** (no `sorry`). -/
-theorem cGlueX1 (Cs : List CEntry1) : CGlueX1 Cs :=
-  fun e _ _ _ htri h IH => e.colorable htri h IH
-
-/-! ### Fold-safe entries (folded rings allowed; `XRingSimple` replaced by local facts)
-
-`OccursCXF` drops `XRingSimple`. In its place it asks for `NbrInj` and `ApexFacts`, which are facts about
-the configuration's own vertices and their listed neighbours. Soundness then needs a per-key check,
-`foldSafeX` (decidable), and `T.Triangulated`, which gives `NoSep` and `NoShortSepCycle` for a minimal
-counterexample. -/
-
-/-- A C entry whose X-graph is fold-safe: every D1 and D2 fold is excluded, either by a length-3
-cycle argument (`exclB`, using `NoSep`) or by a short cycle of length 4 or 5 whose sides are both
-non-empty (`cycEx`, using `NoShortSepCycle`). -/
 structure CEntryF extends CEntry where
   hfold : foldSafeX (Conf.of18 cf) eqR eqI lbl = true
 
-/-- **C occurrence with folds allowed.** A face-walk occurrence that is exact, with distinct listed
-ring neighbours and the configuration's own triangles on its interior edges. -/
 def OccursCXF (e : CEntry) (T : SphericalMap n) : Prop :=
   ∃ (G : SphericalMap n) (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n),
     ConfigOccW T G e.cf.r e.cf.m ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf)) ∧
@@ -1463,7 +1383,6 @@ def OccursCXF (e : CEntry) (T : SphericalMap n) : Prop :=
     NbrInj e.cf.r ρ (ringAdjOf (Conf.of18 e.cf)) ∧
     ApexFacts T e.cf.r ρ ι (intAdjOf (Conf.of18 e.cf)) (ringAdjOf (Conf.of18 e.cf))
 
-/-- **C-soundness for fold-safe entries** (no `XRingSimple`, no `sorry`). -/
 theorem CEntryF.colorable (e : CEntryF) {T : SphericalMap n} (htri : T.Triangulated)
     (h : OccursCXF e.toCEntry T) (IH : SmallerColorable T) : T.graph.Colorable 4 := by
   by_contra hcol
@@ -1474,181 +1393,5 @@ theorem CEntryF.colorable (e : CEntryF) {T : SphericalMap n} (htri : T.Triangula
       (commonNbr_of_apex hns hex hA) htri (MinimalCounterexample.noShortSep ⟨hcol, IH⟩)) IH
     (fun H _ hle hne => contract_subgraph T H hle hne))
 
-/-- **CGlue for fold-safe entries**, on triangulations. -/
-def CGlueXF (Cs : List CEntryF) : Prop :=
-  ∀ e ∈ Cs, ∀ (n : ℕ) (T : SphericalMap n), T.Triangulated → OccursCXF e.toCEntry T →
-    SmallerColorable T → T.graph.Colorable 4
-
-/-- **The hypothesis is a theorem** (no `sorry`). -/
-theorem cGlueXF (Cs : List CEntryF) : CGlueXF Cs :=
-  fun e _ _ _ htri h IH => e.colorable htri h IH
-
-/-- A registry of D entries and fold-safe C entries. -/
-structure RegistryF where
-  D : List DEntry
-  CF : List CEntryF
-
-def RegistryF.Contains (R : RegistryF) (T : SphericalMap n) : Prop :=
-  (∃ e ∈ R.D, OccursW e.cf T) ∨ (∃ e ∈ R.CF, OccursCXF e.toCEntry T)
-
-def UnavoidableF (R : RegistryF) : Prop :=
-  ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → R.Contains T
-
-/-- **Claim glue for D + fold-safe C registries, with no `sorry`.** The one open link is
-`UnavoidableF R`. -/
-theorem four_color_of_unavoidableCF (R : RegistryF) (hU : UnavoidableF R) {n : ℕ}
-    (M : SphericalMap n) : M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun m T hm hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  rcases hU m T (hT.internally6 hm hconn htri hdeg) with ⟨e, -, h⟩ | ⟨e, -, h⟩
-  · exact hT.not_colorable (e.colorable h hT.smaller)
-  · exact hT.not_colorable (e.colorable htri h hT.smaller)
-
-/-- A registry of D entries and single-interior-edge C entries. -/
-structure Registry1 where
-  D : List DEntry
-  C1 : List CEntry1
-
-def Registry1.Contains (R : Registry1) (T : SphericalMap n) : Prop :=
-  (∃ e ∈ R.D, OccursW e.cf T) ∨ (∃ e ∈ R.C1, OccursCX e.toCEntry T)
-
-def Unavoidable1 (R : Registry1) : Prop :=
-  ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → R.Contains T
-
-theorem MinimalCounterexample.avoids1 (R : Registry1) {T : SphericalMap n}
-    (hT : MinimalCounterexample T) (htri : T.Triangulated) : ¬ R.Contains T := by
-  rintro (⟨e, -, h⟩ | ⟨e, -, h⟩)
-  · exact hT.not_colorable (e.colorable h hT.smaller)
-  · exact hT.not_colorable (e.colorable htri h hT.smaller)
-
-/-- **Claim glue for D + single-edge C registries, with no `sorry`.** The one open link is
-`Unavoidable1 R`. -/
-theorem four_color_of_unavoidableC1 (R : Registry1) (hU : Unavoidable1 R) {n : ℕ}
-    (M : SphericalMap n) : M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun m T hm hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  exact MinimalCounterexample.avoids1 R hT htri (hU m T (hT.internally6 hm hconn htri hdeg))
-
-/-- A registry of D entries (`ClaimGlue.DEntry`) and C entries (this file). -/
-structure Registry where
-  D : List DEntry
-  C : List CEntry
-
-/-- `T` contains an occurrence of some configuration of `R`. -/
-def Registry.Contains (R : Registry) (T : SphericalMap n) : Prop :=
-  (∃ e ∈ R.D, OccursW e.cf T) ∨ (∃ e ∈ R.C, OccursCX e T)
-
-/-- **Unavoidability of `R`** (the discharging LP at `t* ≤ 0` plus the appearance → occurrence
-bridge, which for C entries must also give `OccExact` and `XRingSimple`). -/
-def Unavoidable (R : Registry) : Prop :=
-  ∀ (m : ℕ) (T : SphericalMap m), Internally6 T → R.Contains T
-
-/-- **A minimal counterexample contains no configuration of `R`** (no `CGlue` hypothesis). -/
-theorem MinimalCounterexample.avoids (R : Registry) {T : SphericalMap n}
-    (hT : MinimalCounterexample T) : ¬ R.Contains T := by
-  rintro (⟨e, -, h⟩ | ⟨e, -, h⟩)
-  · exact hT.not_colorable (e.colorable h hT.smaller)
-  · exact hT.not_colorable (e.colorable h hT.smaller)
-
-/-- **Claim glue with C entries discharged.** If `R` is unavoidable, every spherical map is
-four-colourable. The one open link is `Unavoidable R`. -/
-theorem four_color_of_unavoidableC (R : Registry) (hU : Unavoidable R) {n : ℕ}
-    (M : SphericalMap n) : M.graph.Colorable 4 := by
-  refine four_color_of_smaller_gate (fun m T hm hconn htri hdeg IH => ?_) M
-  by_contra hcol
-  have hT : MinimalCounterexample T := ⟨hcol, IH⟩
-  exact MinimalCounterexample.avoids R hT (hU m T (hT.internally6 hm hconn htri hdeg))
-
-/-- The same for the library's plane maps. -/
-theorem four_color_of_unavoidableC_planeMap (R : Registry) (hU : Unavoidable R) {n : ℕ}
-    (M : PlaneMap n) : M.graph.Colorable 4 :=
-  four_color_of_unavoidableC R hU (SphericalMap.ofPlaneMap M)
-
-/-! ## Sanity instance: the 66666 wheel with Job 16's X = {R0-I1, I2-I3, I3-I4, I4-I5} -/
-
-/-- `DCheck.w66666` in the `DCheck18` encoding. -/
-def cf66666 : DCheck18.Conf :=
-  { name := "66666", r := 10, m := 6,
-    ringAdj := #[#[], #[9, 0, 1], #[1, 2, 3], #[3, 4, 5], #[5, 6, 7], #[7, 8, 9]],
-    intAdj := #[#[1, 2, 3, 4, 5], #[0, 2, 5], #[0, 3, 1], #[0, 4, 2], #[0, 5, 3], #[0, 1, 4]] }
-
-theorem cf66666_hC : cReducible18 cf66666 [(0, 1)] [(2, 3), (3, 4), (4, 5)] = true := by
-  native_decide
-
-/-- Labels: `I0` ↦ 100, `I1` ↦ 0 (= `R0`), `I2..I5` ↦ 101, `R t` ↦ `t`. -/
-theorem cf66666_hadm : admissibleX (Conf.of18 cf66666) [(0, 1)] [(2, 3), (3, 4), (4, 5)]
-    [100, 0, 101, 101, 101, 101, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] = true := by
-  native_decide
-
-/-- Sabotage: the single contraction `X = {I0-I1}` is not certified for the 66666 wheel. -/
-theorem cf66666_not_I0I1 : cReducible18 cf66666 [] [(0, 1)] = false := by
-  native_decide
-
-/-- The 66666 wheel as a C entry. -/
-def e66666 : CEntry where
-  cf := cf66666
-  eqR := [(0, 1)]
-  eqI := [(2, 3), (3, 4), (4, 5)]
-  lbl := [100, 0, 101, 101, 101, 101, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
-  hC := cf66666_hC
-  hadm := cf66666_hadm
-  hr2 := by decide
-  hr := by decide
-  hsym := by native_decide
-  hloop := by native_decide
-  hrr := by native_decide
-
-/-- The 66666 wheel's X is fold-safe. -/
-theorem cf66666_fold : foldSafeX (Conf.of18 cf66666) [(0, 1)] [(2, 3), (3, 4), (4, 5)]
-    [100, 0, 101, 101, 101, 101, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9] = true := by
-  native_decide
-
-/-- The 66666 wheel as a fold-safe C entry. -/
-def e66666F : CEntryF := { e66666 with hfold := cf66666_fold }
-
-/-- A ring-X entry whose folds need cycles of length 4 and 5: `f9_..5565675_......5..` with
-X = {I0-I1, I0-I5, I1-I8, R4-I5}. -/
-def cfF9 : DCheck18.Conf :=
-  { name := "f9_..5565675_......5..", r := 14, m := 9,
-    ringAdj := #[#[0, 1], #[7, 8], #[10, 11, 12], #[0, 12, 13], #[1, 2, 3], #[3, 4], #[4, 5, 6],
-      #[6, 7], #[8, 9, 10]],
-    intAdj := #[#[1, 2, 3, 4, 5, 6, 7], #[0, 2, 7, 8], #[0, 1, 3, 8], #[0, 2], #[0, 5], #[0, 4, 6],
-      #[0, 5, 7], #[0, 1, 6], #[1, 2]] }
-
-/-- The fold `ρ 8 = ρ 4` is not excluded by a triangle, but it is excluded by a short cycle (here
-`ρ 4, I5, I0, I1, I8`, length 5, apexes on the edge `I0-I1`). -/
-theorem cfF9_needs_cycle : exclB (Conf.of18 cfF9) 8 4 = false ∧ cycEx (Conf.of18 cfF9) 8 4 = true := by
-  native_decide
-
-/-- With the short-cycle rule the entry is fold-safe (labels: one per X-component). -/
-theorem cfF9_fold : foldSafeX (Conf.of18 cfF9) [(4, 5)] [(1, 0), (5, 0), (8, 1)]
-    [0, 0, 1, 2, 3, 0, 4, 5, 0, 6, 7, 8, 9, 0, 10, 11, 12, 13, 14, 15, 16, 17, 18] = true := by
-  native_decide
-
 end CGlue
 end SimpleGraph.SphericalMap
-
-#print axioms DCheck.S1T.runGoodRefT_sound
-#print axioms DCheck.CG.extCAux_complete
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.colorable_of_cReducible18
-#print axioms SimpleGraph.SphericalMap.CGlue.CEntry.colorable
-#print axioms SimpleGraph.SphericalMap.CGlue.four_color_of_unavoidableC
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.xGraph_labels
-#print axioms SimpleGraph.SphericalMap.CGlue.e66666
-#print axioms SimpleGraph.SphericalMap.contract_subgraph1
-#print axioms SimpleGraph.SphericalMap.CGlue.CEntry1.colorable
-#print axioms SimpleGraph.SphericalMap.CGlue.cGlueX1
-#print axioms SimpleGraph.SphericalMap.CGlue.four_color_of_unavoidableC1
-#print axioms SimpleGraph.SphericalMap.contract_subgraph
-#print axioms SimpleGraph.SphericalMap.CGlue.cGlueX
-#print axioms SimpleGraph.SphericalMap.CGlue.occursCX_of_interior
-#print axioms SimpleGraph.SphericalMap.occExact_of_nx
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.xGraph_labels_fold
-#print axioms SimpleGraph.SphericalMap.CGlue.CEntryF.colorable
-#print axioms SimpleGraph.SphericalMap.CGlue.cGlueXF
-#print axioms SimpleGraph.SphericalMap.CGlue.four_color_of_unavoidableCF
-#print axioms SimpleGraph.SphericalMap.CGlue.e66666F
-#print axioms SimpleGraph.SphericalMap.cyc_sound
-#print axioms SimpleGraph.SphericalMap.CGlue.cfF9_fold

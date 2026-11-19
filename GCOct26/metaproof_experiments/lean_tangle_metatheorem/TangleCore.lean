@@ -22,7 +22,7 @@ namespace TangleEngine
 
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap
 open VacancySlide VacancyShortFill VacancyIcosahedral VacancyCliqueLift
-open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable MinimalCounterexample Internally6 DEntry OccursW)
+open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable MinimalCounterexample Internally6 OccursW)
 open SimpleGraph.SphericalMap.CGlue (CEntry CEntryF CEntryM OccursCX OccursCXF)
 
 /-! ## 1. Finite `S₄` Permutations (`Perm4`) & First-Appearance Canonicalizer (`Map4`) -/

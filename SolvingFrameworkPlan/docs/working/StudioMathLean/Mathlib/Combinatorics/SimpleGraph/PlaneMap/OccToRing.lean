@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingReduce
+public import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingChains
 
 /-!
 # From a configuration occurrence to a ring face (step C)

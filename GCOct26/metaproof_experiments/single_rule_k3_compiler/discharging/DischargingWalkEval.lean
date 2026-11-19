@@ -2279,20 +2279,6 @@ private theorem evalInstList_eq_of_pair_eq (α : ℕ → ℕ)
   rw [evalInstList_append, evalInstList_append]
   omega
 
-def buildInAllGen (ps : List Part3B) (d : Nat) (link : List Nat) :
-    List Nat → List InstPure × List InstPure
-  | [] => ([], [])
-  | i :: is =>
-    let (p1, m1) := buildInSectorPure d link i ps
-    let (p2, m2) := buildInAllGen ps d link is
-    (p1 ++ p2, m1 ++ m2)
-
-def buildUbGen (ps : List Part3B) (d : Nat) (link : List Nat) :
-    List InstPure × List InstPure :=
-  let (po, mo) := if 5 ≤ d && d ≤ 8 then buildOutAllPure d link ps else ([], [])
-  let (pi, mi) := buildInAllGen ps d link (List.range d)
-  (po ++ pi, mo ++ mi)
-
 private theorem outTransferList_eq_zero_of_deg_gt_8 {m : ℕ} (T' : SphericalMap m) (e : T'.Dart)
     (hgt : 8 < T'.graph.degree e.fst) (ps : List Part3B) (hps : ∀ p ∈ ps, validRulePure p = true) :
     outTransferList T' e ps = 0 := by

@@ -1,4 +1,6 @@
 import Sep5
+import Mathlib.Data.Fin.VecNotation
+import Mathlib.Tactic.LinearCombination
 
 /-! Job 25 follow-ups: (i) separating triangles in the same framework (side maps + gluing by a
 colour permutation; no Kempe chains), (ii) cycles with chords reduce to shorter separating cycles

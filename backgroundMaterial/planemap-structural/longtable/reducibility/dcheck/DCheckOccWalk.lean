@@ -87,10 +87,6 @@ theorem chain_inj {M : SphericalMap n} {v : Fin n} {d : ℕ} (hd : M.graph.degre
   exact Function.iterate_injOn_Iio_minimalPeriod (by rw [hp]; exact hi) (by rw [hp]; exact hj)
     (M.graph.dartOfNeighborSet_injective _ hij)
 
-/-- Every `ConfigOcc` is a `ConfigOccW`. -/
-theorem ConfigOcc.toW (O : ConfigOcc T G r m ρ ι intAdj ringAdj) : ConfigOccW T G r m ρ ι intAdj ringAdj :=
-  ⟨O.ring.toFaceWalk, O.ιinj, O.ringOff, O.hG, O.nbr, O.pos⟩
-
 def ConfigOccW.hole (_O : ConfigOccW T G r m ρ ι intAdj ringAdj) : Fin n := ι ⟨0, _O.pos⟩
 
 theorem ConfigOccW.ring_ne_hole (O : ConfigOccW T G r m ρ ι intAdj ringAdj) (t : ℕ) : ρ t ≠ O.hole :=
@@ -145,70 +141,4 @@ theorem ConfigOccW.colorable_of_ext (O : ConfigOccW T G r m ρ ι intAdj ringAdj
       rw [col_out x hx', col_out y hy']
       exact hc ((O.hG x y).2 ⟨hxy, hx', hy'⟩) (hx' _) (hy' _)
 
-/-- **D-reducibility glue for a face-walk ring** (as `ConfigOcc.colorable_of_dReducibleT`, with
-`FaceWalk.kempeMatching`). -/
-theorem ConfigOccW.colorable_of_dReducibleT (N : ℕ) (hN : N ≤ 10) (cf : Conf)
-    (hD : dReducibleT (matchTableN N) cf = true) (hr2 : 2 ≤ cf.r) (hrN : cf.r < 2 * N)
-    (hsym : ∀ a b, intAdjOf cf a b = true → intAdjOf cf b a = true)
-    (hloop : ∀ a, intAdjOf cf a a = false)
-    {ρ : ℕ → Fin n} {ι : Fin cf.m → Fin n}
-    (O : ConfigOccW T G cf.r cf.m ρ ι (intAdjOf cf) (ringAdjOf cf))
-    {c : Fin n → Fin 4} (hc : ProperOff G.graph O.hole c) : T.graph.Colorable 4 := by
-  classical
-  let P : ℕ → Prop := fun k => ∃ c : Fin n → Fin 4, ProperOff G.graph O.hole c ∧
-    k = code (ringSeq ρ c) cf.r
-  have hcanon : ∀ k, P k → P (canon cf.r k) := by
-    rintro k ⟨c1, hc1, rfl⟩
-    obtain ⟨g, hg, heq⟩ := canon_rename cf.r (ringSeq ρ c1) (ringSeq_lt ρ c1)
-    refine ⟨fun v => g (c1 v), fun u v huv hu hv h => hc1 huv hu hv (hg h), ?_⟩
-    rw [heq]
-    apply code_congr
-    intro t _
-    simp only [ringSeq]
-    congr 3
-    exact Nat.mod_eq_of_lt (c1 (ρ t)).isLt
-  have hprop : ∀ k, P k → (∀ i, i < cf.r → col k i ≠ col k ((i + 1) % cf.r)) ∧ k < 4 ^ cf.r := by
-    rintro k ⟨c1, hc1, rfl⟩
-    refine ⟨fun i hi => ?_, code_lt _ (ringSeq_lt ρ c1) _⟩
-    rw [col_code _ (ringSeq_lt ρ c1) _ _ hi, col_code _ (ringSeq_lt ρ c1) _ _ (Nat.mod_lt _ (by omega))]
-    simp only [ringSeq]
-    intro h
-    by_cases hi1 : i + 1 < cf.r
-    · rw [Nat.mod_eq_of_lt hi1] at h; exact O.ring_proper hc1 i (Fin.ext h)
-    · rw [show (i + 1) % cf.r = 0 by rw [show i + 1 = cf.r by omega, Nat.mod_self]] at h
-      exact O.ring_proper_wrap hc1 i (by omega) (Fin.ext h)
-  have hKM := FaceWalk.kempeMatching O.ring O.hole O.ring_ne_hole cf N hN rfl hrN
-  obtain ⟨k', ⟨c', hc', rfl⟩, hext⟩ := dReducible_soundT (matchTableN N) cf hD hr2 P hcanon
-    hKM hprop _ ⟨c, hc, rfl⟩
-  obtain ⟨out, hsz, hlo, hok⟩ := extendsQ_sound cf _ hext
-  let lam : Fin cf.m → Fin 4 := fun a => ⟨out[a.val]!, hlo a.val (by rw [hsz]; exact a.isLt)⟩
-  refine O.colorable_of_ext hc' 1 (fun t => c' (ρ t)) (fun t _ => rfl) lam ?_ ?_ hsym
-  · intro a b hab heq
-    have hlam : out[a.val]! = out[b.val]! := congrArg Fin.val heq
-    rcases Nat.lt_trichotomy b.val a.val with hlt | heq' | hgt
-    · exact (hok a.val a.isLt).2 b.val (by simpa [intAdjOf] using hab) hlt hlam.symm
-    · have : a = b := Fin.ext heq'.symm
-      subst this; rw [hloop] at hab; exact Bool.false_ne_true hab
-    · exact (hok b.val b.isLt).2 a.val (by simpa [intAdjOf] using hsym a b hab) hgt hlam
-  · intro a t ht hat heq
-    have := (hok a.val a.isLt).1 t (by simpa [ringAdjOf] using hat)
-    apply this
-    rw [col_code _ (ringSeq_lt ρ c') _ _ ht]
-    simp only [ringSeq]
-    exact (congrArg Fin.val heq).symm
-
-/-- **(F) for `DCheck18`, face-walk ring** (rings `2 ≤ r ≤ 19`). -/
-theorem ConfigOccW.colorable_of_dReducible18 (cf : DCheck18.Conf) (hD : DCheck18.dReducible cf = true)
-    (hr2 : 2 ≤ cf.r) (hr : cf.r ≤ 19)
-    (hsym : ∀ a b, intAdjOf (Conf.of18 cf) a b = true → intAdjOf (Conf.of18 cf) b a = true)
-    (hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false)
-    {ρ : ℕ → Fin n} {ι : Fin cf.m → Fin n}
-    (O : ConfigOccW T G cf.r cf.m ρ ι (intAdjOf (Conf.of18 cf)) (ringAdjOf (Conf.of18 cf)))
-    {c : Fin n → Fin 4} (hc : ProperOff G.graph O.hole c) : T.graph.Colorable 4 :=
-  ConfigOccW.colorable_of_dReducibleT (cf := Conf.of18 cf) 10 (by decide)
-    (by rw [← dReducible18_eq_T]; exact hD) hr2 (by show cf.r < 2 * 10; omega) hsym hloop O hc
-
 end SimpleGraph.SphericalMap
-
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.colorable_of_dReducibleT
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.colorable_of_dReducible18

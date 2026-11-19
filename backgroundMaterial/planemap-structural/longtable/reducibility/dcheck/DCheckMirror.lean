@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingReduce
+import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingChains
 
 /-! Job 24 follow-up (Studio, exploratory): the mirror spherical map. Reversing every vertex's
 rotation (`next ↦ next⁻¹`) keeps the graph; its faces are the original faces with every dart

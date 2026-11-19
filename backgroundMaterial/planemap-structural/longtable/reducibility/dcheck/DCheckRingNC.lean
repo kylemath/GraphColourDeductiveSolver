@@ -56,8 +56,7 @@ theorem revR_rpos (hr : 2 ≤ r) (hper : ∀ t, ρ (t + r) = ρ t) (p : ℕ) (hp
     have hq : q + 2 - 1 = q + 1 := by omega
     rw [hq, hu]
     have : (q + 1) * (u + 1) = (p' + 1) + (q + 2) * u := by
-      have hpu : p' + u + 1 = q + 2 - 1 := by omega
-      nlinarith [hpu]
+      rw [show q + 1 = p' + u + 1 by omega, show q + 2 = p' + u + 2 by omega]; ring
     rw [this, per_mul hper]
 
 /-- A ring face of the reversed ring gives the ring data of `ρ` (rings `r ≥ 2`). -/
