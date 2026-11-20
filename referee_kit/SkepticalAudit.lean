@@ -156,11 +156,29 @@ theorem kernel_all74_k3progs_cover_atom_graphs :
     K3SynthExec.checkAll74ProgCover = true :=
   all_74_k3progs_cover_atom_graphs
 
+/-- Pure-kernel quantized sixth-turn curvature census across all `633` RSST configurations:
+every configuration `K` satisfies `0 ≤ ∑ (6 - d_i) ≤ 6` (zero net-saddle configurations and at
+most one `6/6` hemisphere turn), with exact band counts `[6, 249, 223, 81, 59, 14, 1]`. -/
+def checkRsst633TurnBands : Bool :=
+  let qs : List ℤ := DischargingExec.rsst633Configs.toList.map fun c =>
+    c.deg.toList.foldl (fun (s : ℤ) (d : ℕ) => s + 6 - (d : ℤ)) 0
+  (qs.length == 633) &&
+  qs.all (fun q => decide (0 ≤ q ∧ q ≤ 6)) &&
+  (([0, 1, 2, 3, 4, 5, 6] : List ℤ).map (fun k => qs.countP (fun q => q == k)) ==
+    [6, 249, 223, 81, 59, 14, 1])
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 4000000 in
+theorem kernel_rsst633_turn_band_histogram :
+    checkRsst633TurnBands = true := by
+  decide +kernel
+
 end SkepticalAudit
 
 #print axioms SkepticalAudit.colorable_def_eq
 #print axioms SkepticalAudit.kernel_cpVal_le_six
 #print axioms SkepticalAudit.kernel_all74_k3progs_cover_atom_graphs
+#print axioms SkepticalAudit.kernel_rsst633_turn_band_histogram
 #print axioms SingleRuleK3.cert_Birkhoff_dReducible
 #print axioms SingleRuleK3.cert_P00_dReducible
 #print axioms SingleRuleK3.cert_L00_R00_glued_dReducible

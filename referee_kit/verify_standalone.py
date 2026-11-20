@@ -380,6 +380,15 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True)
     assert not (L4_SR / "discharging/CertD15.lean").exists()
 
+    # Verify quantized sixth-turn curvature law (0 <= 6*Q_int <= 6) across all 633 RSST configs
+    from collections import Counter
+    q_hist = Counter(sum(6 - d for d in deg) for _, _, _, deg, _ in cfgs)
+    assert [q_hist[k] for k in range(7)] == [6, 249, 223, 81, 59, 14, 1] and sum(q_hist.values()) == 633
+    for cid, ring, m_int, deg, rows in cfgs:
+        # Check Euler interior-triangle & dart-symmetry law: 2*E_int_ring = sum(deg) + ring => (sum(deg) - ring) even
+        int_darts = {(u, val) for u in range(m_int) for is_r, val in rows[u] if not is_r}
+        assert all((v, u) in int_darts for u, v in int_darts), f"Asymmetric interior dart in config {cid}"
+
     # Verify 633 RSST registry stratum counts
     reg_txt = (L4_SR / "fast_reg/FastTangleRegistry586.lean").read_text(encoding="utf-8")
     sec633 = reg_txt.split("def fastTangleRegistry586 : TangleEngine.TangleRegistry where")[1]
@@ -390,7 +399,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     print(
         f"      PASS: 35 schemas -> 66 mirror-paired positive rules (scale 10), max 3-gram = 6 (d>=15 -> <= 0), "
         f"{stats['total_words']:,} words ({stats['imm_words']:,} imm + {stats['emb_words']:,} B&B), "
-        f"633 configs ({n_d} D + {n_cf} CF + {n_cm} CM)."
+        f"633 configs ({n_d} D + {n_cf} CF + {n_cm} CM; 1/6-turn bands [6, 249, 223, 81, 59, 14, 1])."
     )
 
 

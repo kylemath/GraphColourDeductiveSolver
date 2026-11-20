@@ -58,6 +58,7 @@ STD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 for pure_thm in [
     "SkepticalAudit.kernel_cpVal_le_six",
     "SkepticalAudit.kernel_all74_k3progs_cover_atom_graphs",
+    "SkepticalAudit.kernel_rsst633_turn_band_histogram",
     "K3SynthExec.evalK3ProgCanonFast_iff_validColoring",
     "EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure",
     "SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_16",
