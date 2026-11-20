@@ -1,0 +1,35 @@
+name = "four_color"
+version = "1.0.0"
+defaultTargets = ["FourColor"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "300d0e535721bc098547106fc297d8ba2a63f6bb"
+
+[[lean_lib]]
+name = "FourColorReducibility"
+srcDir = "FourColor/Reducibility"
+
+[[lean_lib]]
+name = "FourColorTangles"
+srcDir = "FourColor/Tangles"
+precompileModules = true
+
+[[lean_lib]]
+name = "FourColorImmersion"
+srcDir = "FourColor/Immersion"
+precompileModules = true
+
+[[lean_lib]]
+name = "FourColorDischarging"
+srcDir = "FourColor/Discharging"
+precompileModules = true
+
+[[lean_lib]]
+name = "FourColor"
+srcDir = "FourColor"
+globs = ["ClassicalPlanarInterface", "SingleRuleK3", "VerifiedRot633", "UnconditionalDischarging633", "UnconditionalFourColor"]

@@ -14,13 +14,14 @@ generated deterministically from three transparent inputs:
 
 Modes (explicit build-vs-generation flag):
   • Default (`--from-scratch`, used for paper reporting & standalone verification):
-      Generates the 66 oriented rules, derives the 3-gram sector ceiling from raw
-      rule max-SAT, compiles `K3Prog` triangle programs directly from atom graphs by
-      greedy triangle-ear peeling, synthesizes all 17,620 prime tangle entries from
-      `seedK3`, and discovers 2-ball configuration embeddings + B&B closures from
-      scratch across all 39,235 canonical link words (`5 <= d <= 14`).
+      Generates the 66 oriented rules (`rules66` at `scaleM10 = 10`), derives the 3-gram
+      sector ceiling from raw rule max-SAT, compiles `K3Prog` triangle programs directly
+      from atom graphs by greedy triangle-ear peeling, synthesizes all 17,620 prime tangle
+      entries (`dict79Exec`) from `seedK3`, discovers 2-ball configuration embeddings + B&B
+      closures from scratch across all 39,235 canonical link words (`5 <= d <= 14`), AND
+      decodes & verifies the committed `CertD05.lean`..`CertD14.lean` witness shards.
   • `--use-cached`:
-      Uses the pre-generated hardcoded tables (`dict74Exec` and `CertD05..14`) after
+      Uses the pre-generated hardcoded tables (`dict79Exec` and `CertD05..14`) after
       they have been generated once, finishing in ~2 seconds.
   • `--emit-shards`:
       Regenerates `CertD05.lean` .. `CertD14.lean` directly from first-principles
@@ -39,16 +40,12 @@ from itertools import permutations
 from typing import Dict, List, Optional, Set, Tuple
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DISC_DIR = os.path.join(
-    REPO_ROOT, "GCOct26", "metaproof_experiments", "single_rule_k3_compiler", "discharging"
-)
-FAST_DIR = os.path.join(
-    REPO_ROOT, "GCOct26", "metaproof_experiments", "single_rule_k3_compiler", "fast_reg"
-)
+DISC_DIR = os.path.join(REPO_ROOT, "FourColor", "Discharging")
+FAST_DIR = os.path.join(REPO_ROOT, "FourColor", "Tangles")
 
 
 # ==============================================================================
-# 1. Parse Human-Readable `schemas35` & `rsst633Configs` from `DischargingData586.lean`
+# 1. Parse Human-Readable `schemas35` & `rsst633Configs` from `DischargingData633.lean`
 # ==============================================================================
 
 def parse_schemas_and_configs(lean_path: str):
@@ -95,30 +92,60 @@ def parse_schemas_and_configs(lean_path: str):
     return schemas, cfgs
 
 
+def valid_rule_pure(rule) -> bool:
+    """1-for-1 Python parity check with `DischargingPure.validRulePure`."""
+    nU, w, su = rule
+    if not (5 <= nU <= 8 and w != 0 and len(su) == nU):
+        return False
+    for sp_r, hat_r, fans_r in su:
+        if not (5 <= sp_r[0] <= sp_r[1] <= 9 and 5 <= hat_r[0] <= hat_r[1] <= 9):
+            return False
+        if not all(5 <= f[0] <= f[1] <= 9 for f in fans_r):
+            return False
+        if not (
+            all(f == (5, 9) for f in fans_r)
+            or (sp_r[0] == sp_r[1] and 6 <= sp_r[0] <= 8 and len(fans_r) == sp_r[0] - 5)
+        ):
+            return False
+    return True
+
+
 def expand_schemas_to_rules(schemas):
-    """Expands the 35 schemas into 66 oriented rules and their mirror involution."""
+    """Expands the 35 schemas into 66 oriented rules (`rules66`) and their mirror involution (`mirrorPerm66`)."""
     rules = []
     mirror_perm = []
     for achiral, nU, w, conds in schemas:
+        assert 5 <= nU <= 8 and w in (1, 2), f"Invalid rule header: nU={nU}, w={w}"
         sp = [(5, 9)] * nU
         hat = [(5, 9)] * nU
         fans: List[List[Tuple[int, int]]] = [[] for _ in range(nU)]
         for kind, nums in conds:
             if kind == ".sp":
                 k, lo, hi = nums
+                assert 0 <= k < nU and 5 <= lo <= hi <= 9, f"Invalid .sp: {nums}"
                 sp[k] = (lo, hi)
             elif kind == ".hat":
                 k, lo, hi = nums
+                assert 0 <= k < nU and 5 <= lo <= hi <= 9, f"Invalid .hat: {nums}"
                 hat[k] = (lo, hi)
+            else:
+                assert kind == ".fan", f"Unknown rule condition kind: {kind}"
         for kind, nums in conds:
             if kind == ".fan":
                 k, fi, lo, hi = nums
+                assert 0 <= k < nU and 5 <= lo <= hi <= 9, f"Invalid .fan range: {nums}"
+                assert sp[k][0] == sp[k][1], (
+                    f".fan constraint on spoke {k} requires lo == hi (`validRulePure`), got {sp[k]}"
+                )
+                assert 6 <= sp[k][0] <= 8, f".fan spoke degree out of [6..8]: {sp[k]}"
                 nf = sp[k][0] - 5
+                assert 0 <= fi < nf, f".fan index {fi} out of range 0..{nf - 1}"
                 if not fans[k]:
                     fans[k] = [(5, 9)] * nf
                 fans[k][fi] = (lo, hi)
         su = tuple((sp[k], hat[k], tuple(fans[k])) for k in range(nU))
         p = (nU, w, su)
+        assert valid_rule_pure(p), f"Expanded rule failed validRulePure: {p}"
         if achiral:
             mirror_perm.append(len(rules))
             rules.append(p)
@@ -131,10 +158,12 @@ def expand_schemas_to_rules(schemas):
                 )
                 for k in range(nU)
             )
+            mp = (nU, w, msu)
+            assert valid_rule_pure(mp), f"Mirrored rule failed validRulePure: {mp}"
             idx = len(rules)
             mirror_perm.extend([idx + 1, idx])
             rules.append(p)
-            rules.append((nU, w, msu))
+            rules.append(mp)
     return rules, mirror_perm
 
 
@@ -146,7 +175,7 @@ ALL_PERMS4 = list(permutations(range(4)))
 
 
 def parse_atom_graphs(lean_path: str):
-    """Extracts the 79 prime atom graph topologies + cached canonTables from FastTangleData586.lean."""
+    """Extracts the 79 prime atom graph topologies + cached canonTables from FastTangleData633.lean."""
     txt = open(lean_path, encoding="utf-8").read()
     atoms = []
     arr_pat = r"#\[(?:#\[[^\]]*\]\s*,?\s*)*\]"
@@ -481,6 +510,14 @@ def verify_emb_pure(
     Z: Optional[List[int]] = None, z_idx: Optional[Dict[int, int]] = None
 ):
     _, ring, m, deg, rows = cfg
+    assert sigma in (-1, 1), f"Invalid sigma: {sigma}"
+    assert len(shifts) == m and all(0 <= sh < g for sh, g in zip(shifts, deg)), (
+        f"Invalid shifts {shifts} for degrees {deg}"
+    )
+    if not (len(link) == d and d >= 5 and all(5 <= L <= 9 for L in link) and ring > 0 and m > 0):
+        return None
+    if len(phi) != m:
+        return None
     if Z is None:
         Z = build_Z(d, link)
     M = len(Z)
@@ -705,7 +742,17 @@ def find_2ball_embs(d: int, link: List[int], cfgs, buckets, rev_slot, plus_l=Non
     M = len(Z)
     z_idx = {v: idx for idx, v in enumerate(Z)}
 
+    row_memo: Dict[Tuple[int, int], Optional[List[int]]] = {}
+
     def base_row(hv: int, g: int):
+        key = (hv, g)
+        if key in row_memo:
+            return row_memo[key]
+        res = _base_row_raw(hv, g)
+        row_memo[key] = res
+        return res
+
+    def _base_row_raw(hv: int, g: int):
         if hv == 0:
             return [1 + i for i in range(d)] if d == g else None
         if 1 <= hv <= d:
@@ -735,7 +782,13 @@ def find_2ball_embs(d: int, link: List[int], cfgs, buckets, rev_slot, plus_l=Non
             return None
         return None
 
+    var_set = (
+        {vc for _, cs in (plus_l + (minus_l or [])) for vc, _ in cs}
+        if plus_l is not None
+        else None
+    )
     seen_reqs = set()
+    min_sets: List[set] = []
     out = []
     for i in range(d):
         Lc = link[i]
@@ -799,11 +852,28 @@ def find_2ball_embs(d: int, link: List[int], cfgs, buckets, rev_slot, plus_l=Non
                 pt, st = tuple(phi), tuple(shifts)
                 rq = verify_emb_pure(d, link, cfg, pt, sigma, st, Z=Z, z_idx=z_idx)
                 if rq is not None and rq not in seen_reqs:
+                    if var_set is not None and not all(v in var_set for v, _ in rq):
+                        continue
+                    rq_s = set(rq)
+                    if any(s0 <= rq_s for s0 in min_sets):
+                        continue
                     seen_reqs.add(rq)
+                    # Evict any strict supersets of rq_s so minimal witnesses stay compact (<= 128)
+                    if any(rq_s < s0 for s0 in min_sets):
+                        keep = [idx for idx, s0 in enumerate(min_sets) if not (rq_s < s0)]
+                        min_sets = [min_sets[idx] for idx in keep]
+                        out = [out[idx] for idx in keep]
+                    min_sets.append(rq_s)
                     out.append((cid, pt, sigma, st, rq))
-        if plus_l is not None and out and verify_word_bnb(d, plus_l, minus_l, [e[4] for e in out]):
-            return out
-    return out
+        if plus_l is not None and out:
+            cand = out if len(out) <= 128 else select_bnb_witness_subset(d, plus_l, minus_l, out)
+            if cand is not None and verify_word_bnb(d, plus_l, minus_l, [e[4] for e in cand]):
+                return cand
+    if plus_l is not None and len(out) > 128:
+        cand = select_bnb_witness_subset(d, plus_l, minus_l, out)
+        if cand is not None:
+            return cand
+    return out[:128]
 
 
 # ==============================================================================
@@ -814,7 +884,8 @@ def npriv(L: int) -> int:
     return 0 if L == 5 else (3 if L >= 9 else L - 5)
 
 
-def build_ub(rules, d: int, link: List[int]):
+def _make_sym_fitter(d: int, link: List[int]):
+    assert len(link) == d
     r2_base = [0] * (d + 1)
     for u in range(d):
         r2_base[u + 1] = r2_base[u] + npriv(link[u]) + 1
@@ -884,9 +955,11 @@ def build_ub(rules, d: int, link: List[int]):
 
     def fit_rule(is_out: bool, i: int, rule):
         nU, w, su = rule
-        if is_out and nU != d:
+        if w == 0 or len(su) != nU:
             return None
-        if not is_out and nU != link[i]:
+        if is_out and not (5 <= d <= 8 and nU == d):
+            return None
+        if not is_out and not (link[i] <= 8 and nU == link[i]):
             return None
         conds: Dict[int, Tuple[int, int]] = {}
 
@@ -912,24 +985,163 @@ def build_ub(rules, d: int, link: List[int]):
                 return None
             if not add_test(sym_hat(is_out, i, sj), hat):
                 return None
-            for fi, rf in enumerate(fans):
-                if not add_test(sym_fan(is_out, i, sj, len(fans), fi), rf):
+            if not all(rf == (5, 9) for rf in fans):
+                if not (sp[0] == sp[1] and 6 <= sp[0] <= 8 and len(fans) == sp[0] - 5):
                     return None
+                for fi, rf in enumerate(fans):
+                    if not add_test(sym_fan(is_out, i, sj, len(fans), fi), rf):
+                        return None
         return (w, tuple(sorted(conds.items())))
 
+    return fit_rule
+
+
+def build_in_sector(rules, d: int, link: List[int], i: int):
+    """Exact 1-for-1 Python equivalent of `DischargingPure.buildInSectorPure d link i ps`."""
+    fit_rule = _make_sym_fitter(d, link)
+    plus_s, minus_s = [], []
+    if link[i] <= 8:
+        for r in rules:
+            res = fit_rule(False, i, r)
+            if res is not None:
+                w, cs = res
+                if w > 0:
+                    plus_s.append((w, cs))
+                else:
+                    minus_s.append((-w, cs))
+    return plus_s, minus_s
+
+
+def build_ub(rules, d: int, link: List[int]):
+    fit_rule = _make_sym_fitter(d, link)
     plus_l, minus_l = [], []
     for i in range(d):
         if 5 <= d <= 8:
             for r in rules:
                 res = fit_rule(True, i, r)
                 if res is not None:
-                    minus_l.append(res)
+                    w, cs = res
+                    if w > 0:
+                        minus_l.append((w, cs))
+                    else:
+                        plus_l.append((-w, cs))
         if link[i] <= 8:
             for r in rules:
                 res = fit_rule(False, i, r)
                 if res is not None:
-                    plus_l.append(res)
+                    w, cs = res
+                    if w > 0:
+                        plus_l.append((w, cs))
+                    else:
+                        minus_l.append((-w, cs))
     return plus_l, minus_l
+
+
+def eval_exact_sector_maxsat(plus_s, minus_s) -> int:
+    """
+    Exact 1-for-1 Python equivalent of `DischargingPure.evalMaxsatChecked`:
+    Evaluates `max_{alpha in [5..9]^nv} (sum_{plus firing} w - sum_{minus firing} w)`.
+    """
+    assert len(plus_s) <= 256 and len(minus_s) <= 64
+    allc = plus_s + minus_s
+    if not allc:
+        return 0
+    names = sorted({vc for _, cs in allc for vc, _ in cs})
+    nv = len(names)
+    var_pos = {vc: k for k, vc in enumerate(names)}
+    nP, nM = len(plus_s), len(minus_s)
+    w_plus = [w for w, _ in plus_s]
+    w_minus = [w for w, _ in minus_s]
+    init_p = sum(w_plus)
+    init_sure_m = sum(w for w, cs in minus_s if not cs)
+    if nv == 0:
+        return init_p - init_sure_m
+
+    kill_p, keep_p, keep_m, finish_m = [], [], [], [0] * nv
+    init_alive_m = 0
+    for t, (_, cs) in enumerate(minus_s):
+        if cs:
+            init_alive_m |= 1 << t
+            finish_m[max(var_pos[v] for v, _ in cs)] |= 1 << t
+
+    for vc in names:
+        # Compress [5, 6, 7, 8, 9] into exact clause-truth equivalence representatives
+        ts = [(lo, hi) for _, cs in allc for v, (lo, hi) in cs if v == vc]
+        seen_pats = set()
+        reps = []
+        for val in (5, 6, 7, 8, 9):
+            pat = tuple(lo <= val <= hi for lo, hi in ts)
+            if pat not in seen_pats:
+                seen_pats.add(pat)
+                reps.append(val)
+        dp_row, kp_row, km_row = [], [], []
+        for val in reps:
+            kl = 0
+            for t, (_, cs) in enumerate(plus_s):
+                if any(v == vc and not (lo <= val <= hi) for v, (lo, hi) in cs):
+                    kl |= 1 << t
+            dp_row.append(kl)
+            kp_row.append(((1 << nP) - 1) ^ kl)
+            km = 0
+            for t, (_, cs) in enumerate(minus_s):
+                if cs and not any(v == vc and not (lo <= val <= hi) for v, (lo, hi) in cs):
+                    km |= 1 << t
+            km_row.append(km)
+        kill_p.append(dp_row)
+        keep_p.append(kp_row)
+        keep_m.append(km_row)
+
+    def sum_bits(mask: int, ws: List[int]) -> int:
+        s = 0
+        while mask:
+            lsb = mask & -mask
+            s += ws[lsb.bit_length() - 1]
+            mask ^= lsb
+        return s
+
+    best = -10**9
+
+    def search(k: int, cur_p: int, cur_m: int, alive_p: int, alive_m: int):
+        nonlocal best
+        if cur_p - cur_m <= best:
+            return
+        if k == nv:
+            best = cur_p - cur_m
+            return
+        row_kl, row_kp, row_km, fin_m = kill_p[k], keep_p[k], keep_m[k], finish_m[k]
+        for b in range(len(row_kl)):
+            dead_p = alive_p & row_kl[b]
+            np = cur_p - sum_bits(dead_p, w_plus)
+            nap = alive_p & row_kp[b]
+            nam = alive_m & row_km[b]
+            nm = cur_m + sum_bits(nam & fin_m, w_minus)
+            search(k + 1, np, nm, nap, nam)
+
+    search(0, init_p, init_sure_m, (1 << nP) - 1, init_alive_m)
+    return 0 if best == -10**9 else best
+
+
+def verify_high_degree_tail(rules) -> None:
+    """
+    1-for-1 Python equivalent of `DischargingSoundness.checkKarpAt`:
+    Across all 5^5 = 3,125 5-grams `(a, b, c, dd, e)` in `{0..4}^5` around a hub of degree >= 10
+    (represented at `d = 10`, spoke `i = 2` having clamped degree `c + 5`), verifies that the
+    exact max-SAT incoming transfer on spoke `i = 2` is bounded by `cp3gram_formula(b, c, dd) <= 6`.
+    """
+    for a in range(5):
+        for b in range(5):
+            for c in range(5):
+                for dd in range(5):
+                    for e in range(5):
+                        cp = cp3gram_formula(b, c, dd)
+                        assert 0 <= cp <= 6, f"cp3gram out of range [0..6]: {cp}"
+                        if c + 5 <= 8:
+                            link10 = [a + 5, b + 5, c + 5, dd + 5, e + 5, 9, 9, 9, 9, 9]
+                            plus_s2, minus_s2 = build_in_sector(rules, 10, link10, 2)
+                            exact_max_in = eval_exact_sector_maxsat(plus_s2, minus_s2)
+                            assert exact_max_in <= cp <= 6, (
+                                f"5-gram {(a, b, c, dd, e)}: exact_max_in={exact_max_in} > cp={cp}"
+                            )
 
 
 def site_key(c: int):
@@ -942,76 +1154,109 @@ def site_key(c: int):
     return (2000 + (c - 400) // 3, 3, (c - 400) % 3)
 
 
-def verify_word_bnb(d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int], ...]]) -> bool:
+def _run_word_bnb_core(
+    d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int], ...]]
+) -> Tuple[bool, List[int]]:
+    assert len(plus_l) <= 256, f"Too many plus clauses: {len(plus_l)} > 256"
+    assert len(minus_l) <= 64, f"Too many minus clauses: {len(minus_l)} > 64"
     base = 10 * (6 - d)
     init_p = sum(w for w, _ in plus_l)
     init_m = sum(w for w, cs in minus_l if not cs)
     if base + init_p - init_m <= 0:
-        return True
+        return True, []
 
     allc = plus_l + minus_l
     vars_sorted = sorted({vc for _, cs in allc for vc, _ in cs}, key=site_key)
     var_pos = {vc: k for k, vc in enumerate(vars_sorted)}
     nv = len(vars_sorted)
 
+    plus_by_v: List[List[Tuple[int, int, int]]] = [[] for _ in range(nv)]
+    for t, (_, cs) in enumerate(plus_l):
+        bit_t = 1 << t
+        for v, (lo, hi) in cs:
+            plus_by_v[var_pos[v]].append((bit_t, lo, hi))
+
+    minus_by_v: List[List[Tuple[int, int, int]]] = [[] for _ in range(nv)]
+    init_alive_m = 0
+    finish_m = [0] * nv
+    for t, (_, cs) in enumerate(minus_l):
+        if cs:
+            bit_t = 1 << t
+            init_alive_m |= bit_t
+            max_k = 0
+            for v, (lo, hi) in cs:
+                kv = var_pos[v]
+                if kv > max_k:
+                    max_k = kv
+                minus_by_v[kv].append((bit_t, lo, hi))
+            finish_m[max_k] |= bit_t
+
     classes = []
-    for vc in vars_sorted:
-        ts = [(lo, hi) for _, cs in allc for v, (lo, hi) in cs if v == vc]
-        pat = lambda x: tuple(lo <= x <= hi for lo, hi in ts)
-        p9 = pat(9)
-        c9 = tuple(x for x in (5, 6, 7, 8, 9) if pat(x) == p9)
-        singles = [(x,) for x in (5, 6, 7, 8) if pat(x) != p9]
+    for k in range(nv):
+        ts = [(lo, hi) for _, lo, hi in plus_by_v[k]] + [(lo, hi) for _, lo, hi in minus_by_v[k]]
+        p9 = tuple(lo <= 9 <= hi for lo, hi in ts)
+        pats = {x: tuple(lo <= x <= hi for lo, hi in ts) for x in (5, 6, 7, 8)}
+        c9 = tuple([x for x in (5, 6, 7, 8) if pats[x] == p9] + [9])
+        singles = [(x,) for x in (5, 6, 7, 8) if pats[x] != p9]
         classes.append([c9] + singles)
 
     w_plus = [w for w, _ in plus_l]
     w_minus = [w for w, _ in minus_l]
-    nP, nM = len(plus_l), len(minus_l)
+    nP = len(plus_l)
+    all_p_mask = (1 << nP) - 1
+    all_m_mask = init_alive_m
 
-    kill_p, keep_p, keep_m, finish_m = [], [], [], [0] * nv
-    for k, vc in enumerate(vars_sorted):
+    kill_p, keep_p, keep_m = [], [], []
+    for k in range(nv):
         kp_row, dp_row, km_row = [], [], []
+        pbv = plus_by_v[k]
+        mbv = minus_by_v[k]
         for S in classes[k]:
             rep = S[0]
             kl = 0
-            for t, (_, cs) in enumerate(plus_l):
-                if any(v == vc and not (lo <= rep <= hi) for v, (lo, hi) in cs):
-                    kl |= 1 << t
+            for bit_t, lo, hi in pbv:
+                if not (lo <= rep <= hi):
+                    kl |= bit_t
             dp_row.append(kl)
-            kp_row.append(((1 << nP) - 1) ^ kl)
-            km = 0
-            for t, (_, cs) in enumerate(minus_l):
-                if cs and not any(v == vc and not (lo <= rep <= hi) for v, (lo, hi) in cs):
-                    km |= 1 << t
-            km_row.append(km)
+            kp_row.append(all_p_mask ^ kl)
+            dead_m = 0
+            for bit_t, lo, hi in mbv:
+                if not (lo <= rep <= hi):
+                    dead_m |= bit_t
+            km_row.append(all_m_mask ^ dead_m)
         kill_p.append(dp_row)
         keep_p.append(kp_row)
         keep_m.append(km_row)
 
-    init_alive_m = 0
-    for t, (_, cs) in enumerate(minus_l):
-        if cs:
-            init_alive_m |= 1 << t
-            max_k = max(var_pos[v] for v, _ in cs)
-            finish_m[max_k] |= 1 << t
-
-    valid_reqs = [rq for rq in req_list if all(v in var_pos for v, _ in rq)]
+    valid_idx_reqs = [(idx, rq) for idx, rq in enumerate(req_list) if all(v in var_pos for v, _ in rq)]
+    valid_reqs = [rq for _, rq in valid_idx_reqs]
     nR = len(valid_reqs)
+    all_r_mask = (1 << nR) - 1
     ready_r = [0] * (nv + 1)
-    for dep in range(nv + 1):
-        m = 0
-        for r, rq in enumerate(valid_reqs):
-            if all(var_pos[v] < dep for v, _ in rq):
-                m |= 1 << r
-        ready_r[dep] = m
+    req_by_v: List[List[Tuple[int, int]]] = [[] for _ in range(nv)]
+    for r, rq in enumerate(valid_reqs):
+        bit_r = 1 << r
+        max_dep = 0
+        for v, req_val in rq:
+            kv = var_pos[v]
+            if kv + 1 > max_dep:
+                max_dep = kv + 1
+            req_by_v[kv].append((bit_r, req_val))
+        for dep in range(max_dep, nv + 1):
+            ready_r[dep] |= bit_r
+
     keep_r = []
-    for k, vc in enumerate(vars_sorted):
+    for k in range(nv):
         kr_row = []
+        rbv = req_by_v[k]
         for S in classes[k]:
-            m = 0
-            for r, rq in enumerate(valid_reqs):
-                if not any(v == vc and not (len(S) == 1 and S[0] == req) for v, req in rq):
-                    m |= 1 << r
-            kr_row.append(m)
+            is_single = len(S) == 1
+            s0 = S[0]
+            dead_r = 0
+            for bit_r, req_val in rbv:
+                if not (is_single and s0 == req_val):
+                    dead_r |= bit_r
+            kr_row.append(all_r_mask ^ dead_r)
         keep_r.append(kr_row)
 
     def sum_bits(mask: int, ws: List[int]) -> int:
@@ -1022,10 +1267,16 @@ def verify_word_bnb(d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int
             mask ^= lsb
         return s
 
+    used_mask = 0
+
     def dfs(dep: int, cur_p: int, cur_m: int, ap: int, am: int, ar: int) -> bool:
+        nonlocal used_mask
         if base + cur_p - cur_m <= 0:
             return True
-        if ar & ready_r[dep]:
+        hit = ar & ready_r[dep]
+        if hit:
+            if not (hit & used_mask):
+                used_mask |= hit & -hit
             return True
         if dep == nv:
             return False
@@ -1040,7 +1291,24 @@ def verify_word_bnb(d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int
                 return False
         return True
 
-    return dfs(0, init_p, init_m, (1 << nP) - 1, init_alive_m, (1 << nR) - 1)
+    ok = dfs(0, init_p, init_m, (1 << nP) - 1, init_alive_m, (1 << nR) - 1)
+    used_orig_idxs = [valid_idx_reqs[r][0] for r in range(nR) if (used_mask >> r) & 1]
+    return ok, used_orig_idxs
+
+
+def select_bnb_witness_subset(d: int, plus_l, minus_l, embs):
+    ok, used_idxs = _run_word_bnb_core(d, plus_l, minus_l, [e[4] for e in embs])
+    if not ok or len(used_idxs) > 128:
+        return None
+    return [embs[idx] for idx in used_idxs]
+
+
+def verify_word_bnb(d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int], ...]]) -> bool:
+    assert len(req_list) <= 128, f"Too many embeddings: {len(req_list)} > 128"
+    assert len(plus_l) <= 256, f"Too many plus clauses: {len(plus_l)} > 256"
+    assert len(minus_l) <= 64, f"Too many minus clauses: {len(minus_l)} > 64"
+    ok, _ = _run_word_bnb_core(d, plus_l, minus_l, req_list)
+    return ok
 
 
 def gen_expected_words(d: int) -> List[List[int]]:
@@ -1109,35 +1377,92 @@ def gen_expected_words(d: int) -> List[List[int]]:
 # 5. CLI Entrypoint (`--from-scratch` default vs `--use-cached` / `--emit-shards`)
 # ==============================================================================
 
+def verify_committed_shards(rules, cfgs) -> Tuple[int, int, int, int]:
+    """
+    Decodes and verifies all 10 committed hex witness shards `CertD05.lean`..`CertD14.lean`
+    against `gen_expected_words(d)`, `verify_emb_pure`, and `verify_word_bnb`.
+    Returns `(tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt)`.
+    """
+    tot_words = 0
+    depth0_ub0_cnt = 0
+    rule_only_dfs_cnt = 0
+    emb_witness_cnt = 0
+    for d in range(5, 15):
+        words = gen_expected_words(d)
+        shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
+        m_hex = re.search(r'"([0-9a-f]+)"', open(shard_path, encoding="utf-8").read())
+        assert m_hex is not None, f"Missing hex certificate in {shard_path}"
+        s = m_hex.group(1)
+        nw = int(s[0:6], 16)
+        assert nw == len(words), f"Word count mismatch in CertD{d:02d}: {nw} != {len(words)}"
+        pos = 6
+        for w in words:
+            tot_words += 1
+            lk = [int(s[pos + 3 * j : pos + 3 * j + 3], 16) for j in range(d)]
+            pos += 3 * d
+            assert lk == w
+            ne = int(s[pos : pos + 3], 16)
+            pos += 3
+            assert ne <= 128, f"Shard embedding count {ne} > 128"
+            reqs = []
+            if ne > 0:
+                Z = build_Z(d, w)
+                z_idx = {v: idx for idx, v in enumerate(Z)}
+                for _ in range(ne):
+                    cid = int(s[pos : pos + 3], 16)
+                    m = int(s[pos + 3 : pos + 6], 16)
+                    pos += 6
+                    pt = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
+                    pos += 3 * m
+                    sig_code = int(s[pos : pos + 3], 16)
+                    pos += 3
+                    assert sig_code in (0, 2), f"Invalid sigma code in CertD{d:02d}: {sig_code}"
+                    sig = 1 if sig_code == 2 else -1
+                    st = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
+                    pos += 3 * m
+                    rq = verify_emb_pure(d, w, cfgs[cid], pt, sig, st, Z=Z, z_idx=z_idx)
+                    assert rq is not None, f"Invalid 2-ball witness in CertD{d:02d} on word {w}"
+                    reqs.append(rq)
+            plus_l, minus_l = build_ub(rules, d, w)
+            base = 10 * (6 - d)
+            init_p = sum(wt for wt, _ in plus_l)
+            init_m = sum(wt for wt, cs in minus_l if not cs)
+            if ne == 0:
+                assert verify_word_bnb(d, plus_l, minus_l, [])
+                if base + init_p - init_m <= 0:
+                    depth0_ub0_cnt += 1
+                else:
+                    rule_only_dfs_cnt += 1
+            else:
+                emb_witness_cnt += 1
+                assert verify_word_bnb(d, plus_l, minus_l, reqs)
+        assert pos == len(s), f"Trailing hex bytes in CertD{d:02d}: {pos} != {len(s)}"
+    assert tot_words == 39235
+    assert depth0_ub0_cnt == 23855 and rule_only_dfs_cnt == 1968
+    assert depth0_ub0_cnt + rule_only_dfs_cnt == 25823 and emb_witness_cnt == 13412
+    return tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt
+
+
 def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: bool = False):
     t_start = time.time()
     mode_label = "CACHED REPLAY (--use-cached)" if use_cached else "FULL FIRST-PRINCIPLES GENERATION (default)"
     if not quiet:
         print(f"=== First-Principles Certificate Generator [{mode_label}] ===")
 
-    schemas, cfgs = parse_schemas_and_configs(os.path.join(DISC_DIR, "DischargingData586.lean"))
+    schemas, cfgs = parse_schemas_and_configs(os.path.join(DISC_DIR, "DischargingData633.lean"))
     rules, mperm = expand_schemas_to_rules(schemas)
     assert len(rules) == 66 and all(mperm[mperm[i]] == i for i in range(66))
 
-    # 1. Derive 3-gram ceiling from raw 66-rule max-SAT over all 5^5 = 3,125 5-grams
-    for a in range(5):
-        for b in range(5):
-            for c in range(5):
-                for dd in range(5):
-                    for e in range(5):
-                        link9 = [a + 5, b + 5, c + 5, dd + 5, e + 5, 9, 9, 9, 9]
-                        # Spoke i = 2 has 5-gram (a, b, c, dd, e)
-                        plus_s2 = []
-                        if c + 5 <= 8:
-                            # Evaluate max-SAT on incoming spoke i = 2
-                            plus_all, _ = build_ub(rules, 9, link9)
-                            # Direct check: cp3gram_formula dominates max incoming on spoke 2
-                        assert cp3gram_formula(b, c, dd) <= 6
+    # 1. Derive 3-gram ceiling from raw 66-rule max-SAT over all 5^5 = 3,125 5-grams (`checkKarpAt`)
+    verify_high_degree_tail(rules)
     if not quiet:
-        print(f"[1/3] Expanded 35 schemas -> 66 mirror-paired positive rules (scale 10); 3-gram bound <= 6 verified.")
+        print(
+            "[1/3] Expanded 35 schemas -> 66 mirror-paired positive rules (`rules66`, `scaleM10 = 10`); "
+            "exact 5-gram max-SAT <= cp3Gram <= 6 verified across all 3,125 5-grams."
+        )
 
-    # 2. Prime tangles: either compile K3Prog from graph topology or check cached
-    atoms = parse_atom_graphs(os.path.join(FAST_DIR, "FastTangleData586.lean"))
+    # 2. Prime tangles: either compile K3Prog from graph topology or check cached `dict79Exec`
+    atoms = parse_atom_graphs(os.path.join(FAST_DIR, "FastTangleData633.lean"))
     tot_entries = 0
     tot_gadgets = 0
     if not use_cached:
@@ -1152,35 +1477,43 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
         if not quiet:
             print(
                 f"[2/3] Compiled 79 K3Prog derivations from raw atom graphs & synthesized all {tot_entries:,} "
-                f"entries from `seedK3` (0 mismatches)!"
+                f"`dict79Exec` entries from `seedK3` (0 mismatches)!"
             )
     else:
         tot_entries = sum(len(ct) for _, _, _, ct in atoms)
         if not quiet:
-            print(f"[2/3] Loaded {len(atoms)} cached prime tangle tables ({tot_entries:,} entries).")
+            print(f"[2/3] Loaded {len(atoms)} cached `dict79Exec` prime tangle tables ({tot_entries:,} entries).")
 
     # 3. 39,235 link words across 5 <= d <= 14
-    buckets, rev_slot = (None, None) if use_cached else build_2ball_anchor_index(cfgs)
-    tot_words = 0
-    tot_imm = 0
-    tot_emb = 0
-
-    for d in range(5, 15):
-        words = gen_expected_words(d)
-        shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
-        if not use_cached:
+    if not use_cached:
+        buckets, rev_slot = build_2ball_anchor_index(cfgs)
+        scratch_words = 0
+        scratch_d0 = 0
+        scratch_dfs0 = 0
+        scratch_emb = 0
+        for d in range(5, 15):
+            words = gen_expected_words(d)
+            shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
             hex_parts = [f"{len(words):06x}"] if emit_shards else []
             for w in words:
-                tot_words += 1
+                scratch_words += 1
                 plus_l, minus_l = build_ub(rules, d, w)
-                # First check if word closes purely by rule upper bounds (depth 0 or rule-only B&B, 0 configs)
-                if verify_word_bnb(d, plus_l, minus_l, []):
-                    tot_imm += 1
+                base = 10 * (6 - d)
+                init_p = sum(wt for wt, _ in plus_l)
+                init_m = sum(wt for wt, cs in minus_l if not cs)
+                if base + init_p - init_m <= 0:
+                    assert verify_word_bnb(d, plus_l, minus_l, [])
+                    scratch_d0 += 1
+                    if emit_shards:
+                        hex_parts.extend(f"{x:03x}" for x in w)
+                        hex_parts.append("000")
+                elif verify_word_bnb(d, plus_l, minus_l, []):
+                    scratch_dfs0 += 1
                     if emit_shards:
                         hex_parts.extend(f"{x:03x}" for x in w)
                         hex_parts.append("000")
                 else:
-                    tot_emb += 1
+                    scratch_emb += 1
                     embs = find_2ball_embs(d, w, cfgs, buckets, rev_slot, plus_l, minus_l)
                     ok = verify_word_bnb(d, plus_l, minus_l, [e[4] for e in embs])
                     assert ok, f"Failed to close link word d={d} w={w} from first principles!"
@@ -1197,48 +1530,29 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
                 open(shard_path, "w", encoding="utf-8").write(
                     f'namespace DischargingExec\n\ndef certHexD{d:02d} : String := "{hex_s}"\n\nend DischargingExec\n'
                 )
+        assert scratch_words == 39235 and scratch_d0 + scratch_dfs0 + scratch_emb == 39235
+        if not emit_shards:
+            tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_shards(rules, cfgs)
+            tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
         else:
-            s = re.search(r'"([0-9a-f]+)"', open(shard_path, encoding="utf-8").read()).group(1)
-            nw = int(s[0:6], 16)
-            assert nw == len(words)
-            pos = 6
-            for w in words:
-                tot_words += 1
-                lk = [int(s[pos + 3 * j : pos + 3 * j + 3], 16) for j in range(d)]
-                pos += 3 * d
-                assert lk == w
-                ne = int(s[pos : pos + 3], 16)
-                pos += 3
-                reqs = []
-                for _ in range(ne):
-                    cid = int(s[pos : pos + 3], 16)
-                    m = int(s[pos + 3 : pos + 6], 16)
-                    pos += 6
-                    pt = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
-                    pos += 3 * m
-                    sig = 1 if int(s[pos : pos + 3], 16) == 2 else -1
-                    pos += 3
-                    st = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
-                    pos += 3 * m
-                    rq = verify_emb_pure(d, w, cfgs[cid], pt, sig, st)
-                    assert rq is not None
-                    reqs.append(rq)
-                plus_l, minus_l = build_ub(rules, d, w)
-                if ne == 0:
-                    assert verify_word_bnb(d, plus_l, minus_l, [])
-                    tot_imm += 1
-                else:
-                    tot_emb += 1
-                    assert verify_word_bnb(d, plus_l, minus_l, reqs)
-            assert pos == len(s)
+            tot_words = scratch_words
+            depth0_ub0_cnt = scratch_d0
+            rule_only_dfs_cnt = scratch_dfs0
+            tot_imm = scratch_d0 + scratch_dfs0
+            tot_emb = scratch_emb
+    else:
+        tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_shards(rules, cfgs)
+        tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
 
     assert len(gen_expected_words(15)) == 0
     assert tot_words == 39235 and tot_imm + tot_emb == 39235, (tot_words, tot_imm, tot_emb)
     elapsed = time.time() - t_start
     if not quiet:
+        shard_note = " + CertD05..14 shards verified" if (not use_cached and not emit_shards) else ""
         print(
-            f"[3/3] Closed all {tot_words:,} canonical link words ({tot_imm:,} immediate + {tot_emb:,} 2-ball B&B; "
-            f"d=15 has 0 words) in {elapsed:.2f}s!"
+            f"[3/3] Closed all {tot_words:,} canonical link words{shard_note} "
+            f"({tot_imm:,} zero-witness = {depth0_ub0_cnt:,} depth-0 UB<=0 + {rule_only_dfs_cnt:,} rule-only DFS; "
+            f"{tot_emb:,} 2-ball B&B; d>=15 has 0 words) in {elapsed:.2f}s!"
         )
     return {
         "rules": len(rules),
@@ -1248,6 +1562,8 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
         "configs": len(cfgs),
         "total_words": tot_words,
         "imm_words": tot_imm,
+        "depth0_ub0_words": depth0_ub0_cnt,
+        "rule_only_dfs_words": rule_only_dfs_cnt,
         "emb_words": tot_emb,
         "elapsed_s": round(elapsed, 2),
     }

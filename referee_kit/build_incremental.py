@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-Exact Incremental Lean 4 DAG Builder Across Layers 1–4
-======================================================
-1. Maps every repository `.lean` module across Layers 1–4 to its exact `.olean` target.
-2. Purges stale `.olean`s for any deleted repository `.lean` module (preventing ghost imports).
+Cross-Platform Incremental Lean 4 DAG Builder (`SimpleGraph/` + `FourColor/`)
+=============================================================================
+1. Maps every repository `.lean` module across `SimpleGraph/` and `FourColor/` to its `.olean` target.
+2. Purges stale `.olean`s for any deleted or renamed repository `.lean` module.
 3. Topologically sorts the live import cone of `UnconditionalFourColor` + `SkepticalAudit`
    and incrementally recompiles any module whose `.lean` source or upstream `.olean` changed,
-   automatically rebuilding C objects / shared libraries needed by `native_decide` shards.
+   automatically rebuilding C objects / native shared libraries (`.dylib` on macOS, `.so` on Linux)
+   needed by `native_decide` shards.
 """
 
 from __future__ import annotations
@@ -15,71 +16,176 @@ import concurrent.futures
 import glob
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-TC = Path(os.environ.get("LEAN_TOOLCHAIN_DIR", os.path.expanduser("~/.elan/toolchains/leanprover--lean4---v4.35.0-rc3")))
-MATHLIB_BUILD = Path(os.environ.get("MATHLIB_PLANEMAP_BUILD", os.path.expanduser("~/GraphColouringAssorted/mathlib4-planemap-build")))
-
-L1_DIR = REPO_ROOT / "SimpleGraph"
-L2_ROOT = REPO_ROOT / "SolvingFrameworkPlan/docs/working/StudioMathLean"
-L2_DIR = L2_ROOT / "Mathlib/Combinatorics/SimpleGraph/PlaneMap"
-L3_DC = REPO_ROOT / "backgroundMaterial/planemap-structural/longtable/reducibility/dcheck"
-L3_ST = REPO_ROOT / "backgroundMaterial/planemap-structural/longtable/reducibility/discharge/wheeldis/out/job_ST123/lean"
-L4_TM = REPO_ROOT / "GCOct26/metaproof_experiments/lean_tangle_metatheorem"
-L4_SR = REPO_ROOT / "GCOct26/metaproof_experiments/single_rule_k3_compiler"
-
-TDEPS = L4_TM / ".build_deps"
-FBUILD = L4_SR / "fast_reg/.build"
-DBUILD = L4_SR / "discharging/.build"
-IBUILD = L4_SR / "immersion/.build"
-BBUILD = L4_SR / ".build"
-TBUILD = TDEPS / "tangle"
 
 
-def strip_comments(src: str) -> str:
-    out = []
-    i, n, depth, in_str = 0, len(src), 0, False
+def resolve_toolchain() -> Path:
+    if "LEAN_TOOLCHAIN_DIR" in os.environ:
+        return Path(os.environ["LEAN_TOOLCHAIN_DIR"])
+    tc_raw = (REPO_ROOT / "lean-toolchain").read_text(encoding="utf-8").strip()
+    slug = tc_raw.replace("/", "--").replace(":", "---")
+    cand = Path.home() / ".elan/toolchains" / slug
+    if (cand / "bin/lean").exists():
+        return cand
+    lean_bin = shutil.which("lean")
+    if lean_bin:
+        return Path(lean_bin).resolve().parent.parent
+    return cand
+
+
+def resolve_mathlib_root() -> Path:
+    candidates = []
+    if "MATHLIB_PLANEMAP_BUILD" in os.environ:
+        candidates.append(Path(os.environ["MATHLIB_PLANEMAP_BUILD"]))
+    candidates.extend([
+        REPO_ROOT,
+        REPO_ROOT / ".lake/packages/mathlib",
+        Path.home() / "mathlib4-planemap",
+        Path.home() / "GraphColouringAssorted/mathlib4-planemap-build",
+    ])
+    for c in candidates:
+        if (c / ".lake/packages").is_dir():
+            return c
+    return REPO_ROOT
+
+
+TC = resolve_toolchain()
+MATHLIB_BUILD = resolve_mathlib_root()
+SHLIB_EXT = ".dylib" if sys.platform == "darwin" else ".so"
+
+SG_DIR = REPO_ROOT / "SimpleGraph"
+FC_DIR = REPO_ROOT / "FourColor"
+RED_DIR = FC_DIR / "Reducibility"
+TAN_DIR = FC_DIR / "Tangles"
+IMM_DIR = FC_DIR / "Immersion"
+DIS_DIR = FC_DIR / "Discharging"
+
+TDEPS = FC_DIR / ".build_deps"
+BBUILD = FC_DIR / ".build"
+RBUILD = TDEPS / "dc"
+TBUILD = TAN_DIR / ".build"
+IBUILD = IMM_DIR / ".build"
+DBUILD = DIS_DIR / ".build"
+
+
+def strip_lean_comments_and_strings(src: str) -> str:
+    """Lexically strips Lean line comments, nested block comments, char literals, and string literals."""
+    out: list[str] = []
+    i, n, depth = 0, len(src), 0
     while i < n:
-        if depth == 0 and not in_str and src[i:i + 2] == "--":
-            while i < n and src[i] != "\n":
+        if depth > 0:
+            if src[i:i + 2] == "/-":
+                depth += 1
+                out.append("  ")
+                i += 2
+            elif src[i:i + 2] == "-/":
+                depth -= 1
+                out.append("  ")
+                i += 2
+            else:
+                out.append("\n" if src[i] == "\n" else " ")
                 i += 1
             continue
-        if not in_str and src[i:i + 2] == "/-":
-            depth += 1
+        if src[i:i + 2] == "--":
+            while i < n and src[i] != "\n":
+                out.append(" ")
+                i += 1
+            continue
+        if src[i:i + 2] == "/-":
+            depth = 1
+            out.append("  ")
             i += 2
             continue
-        if depth > 0 and src[i:i + 2] == "-/":
-            depth -= 1
-            i += 2
+        if src[i] == "'" and i + 2 < n:
+            if src[i + 1] == "\\" and i + 3 < n and src[i + 3] == "'":
+                out.append("    ")
+                i += 4
+                continue
+            if src[i + 2] == "'":
+                out.append("   ")
+                i += 3
+                continue
+        if src[i] == '"':
+            out.append(" ")
+            i += 1
+            while i < n:
+                if src[i] == "\\":
+                    out.append("  ")
+                    i += 2
+                    continue
+                if src[i] == '"':
+                    out.append(" ")
+                    i += 1
+                    break
+                out.append("\n" if src[i] == "\n" else " ")
+                i += 1
             continue
-        if depth == 0:
-            if src[i] == '"' and (i == 0 or src[i - 1] != "\\"):
-                in_str = not in_str
-            out.append(" " if in_str else src[i])
+        out.append(src[i])
         i += 1
     return "".join(out)
 
 
+def parse_imports(clean_src: str) -> list[str]:
+    imps: list[str] = []
+    for m in re.finditer(r"(?m)^\s*(?:public\s+)?import\s+([^\n]+)", clean_src):
+        for tok in m.group(1).split():
+            if tok and tok not in ("public", "all"):
+                imps.append(tok.strip("«»"))
+    return imps
+
+
 def ensure_dirs_and_mathlib() -> str:
-    for d in [TDEPS / "dc", TBUILD, FBUILD, DBUILD, IBUILD, BBUILD]:
+    for d in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD, TDEPS / "tangle"]:
         d.mkdir(parents=True, exist_ok=True)
 
-    if not (TDEPS / "Mathlib").exists():
-        print("  [init] Cloning Mathlib oleans copy-on-write...")
-        subprocess.run(["cp", "-c", "-R", str(MATHLIB_BUILD / ".lake/build/lib/lean/Mathlib"), str(TDEPS / "Mathlib")], check=True)
+    # Preserve previously built TangleCore.olean if migrated from TDEPS/tangle
+    old_tc = TDEPS / "tangle/TangleCore.olean"
+    if old_tc.exists() and not (TBUILD / "TangleCore.olean").exists():
+        for ext in [".olean", ".ilean"]:
+            s = old_tc.with_suffix(ext)
+            if s.exists():
+                shutil.copy2(s, (TBUILD / "TangleCore").with_suffix(ext))
 
-    # Mirror SimpleGraph/*.lean into TDEPS/.l1_src/Mathlib/Combinatorics/SimpleGraph when needed
+    if not (TDEPS / "Mathlib").exists():
+        candidates = [
+            MATHLIB_BUILD / ".lake/packages/mathlib/.lake/build/lib/lean/Mathlib",
+            MATHLIB_BUILD / ".lake/build/lib/lean/Mathlib",
+        ]
+        src_ml = next((c for c in candidates if c.is_dir()), None)
+        if src_ml is None:
+            raise RuntimeError(
+                f"Prebuilt Mathlib oleans not found under {MATHLIB_BUILD}. "
+                "Run `lake exe cache get` first or set MATHLIB_PLANEMAP_BUILD."
+            )
+        print(f"  [init] Staging Mathlib oleans from {src_ml}...")
+        if sys.platform == "darwin":
+            subprocess.run(["cp", "-c", "-R", str(src_ml), str(TDEPS / "Mathlib")], check=True)
+        else:
+            shutil.copytree(src_ml, TDEPS / "Mathlib", dirs_exist_ok=True)
+
     l1_stage = TDEPS / ".l1_src/Mathlib/Combinatorics/SimpleGraph"
     if l1_stage.is_symlink():
         l1_stage.unlink()
     l1_stage.mkdir(parents=True, exist_ok=True)
 
-    pkgs = sorted(glob.glob(str(MATHLIB_BUILD / ".lake/packages/*/.lake/build/lib/lean")))
-    lp_dirs = [str(BBUILD), str(IBUILD), str(DBUILD), str(FBUILD), str(TBUILD), str(TDEPS), str(TDEPS / "dc")] + pkgs
+    pkg_roots = [REPO_ROOT / ".lake/packages", MATHLIB_BUILD / ".lake/packages"]
+    pkgs: list[str] = []
+    seen_pkg_names: set[str] = set()
+    for pr in pkg_roots:
+        if pr.is_dir():
+            for lib in sorted(glob.glob(str(pr / "*/.lake/build/lib/lean"))):
+                pname = Path(lib).parents[3].name
+                if pname not in seen_pkg_names:
+                    seen_pkg_names.add(pname)
+                    pkgs.append(lib)
+
+    lp_dirs = [str(BBUILD), str(IBUILD), str(DBUILD), str(TBUILD), str(RBUILD), str(TDEPS)] + pkgs
     return ":".join(lp_dirs)
 
 
@@ -88,35 +194,21 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
     mods: dict[str, tuple[Path, Path, Path]] = {}
     l1_src_root = TDEPS / ".l1_src"
 
-    if L1_DIR.exists():
-        for p in L1_DIR.rglob("*.lean"):
+    if SG_DIR.exists():
+        for p in SG_DIR.rglob("*.lean"):
             if "MathlibTest" in p.parts:
                 continue
-            rel = p.relative_to(L1_DIR).with_suffix("")
+            rel = p.relative_to(SG_DIR).with_suffix("")
             mod = "Mathlib.Combinatorics.SimpleGraph." + ".".join(rel.parts)
             olean = TDEPS / "Mathlib/Combinatorics/SimpleGraph" / rel.with_suffix(".olean")
             mods[mod] = (p, l1_src_root, olean)
 
-    if L2_DIR.exists():
-        for p in L2_DIR.glob("*.lean"):
-            mod = f"Mathlib.Combinatorics.SimpleGraph.PlaneMap.{p.stem}"
-            olean = TDEPS / "Mathlib/Combinatorics/SimpleGraph/PlaneMap" / f"{p.stem}.olean"
-            mods[mod] = (p, L2_ROOT, olean)
-
-    for d in [L3_DC, L3_ST]:
-        if d.exists():
-            for p in d.glob("*.lean"):
-                mods[p.stem] = (p, d, TDEPS / "dc" / f"{p.stem}.olean")
-
-    if L4_TM.exists():
-        for p in L4_TM.glob("*.lean"):
-            mods[p.stem] = (p, L4_TM, TBUILD / f"{p.stem}.olean")
-
     for d, bdir in [
-        (L4_SR, BBUILD),
-        (L4_SR / "fast_reg", FBUILD),
-        (L4_SR / "discharging", DBUILD),
-        (L4_SR / "immersion", IBUILD),
+        (RED_DIR, RBUILD),
+        (TAN_DIR, TBUILD),
+        (IMM_DIR, IBUILD),
+        (DIS_DIR, DBUILD),
+        (FC_DIR, BBUILD),
     ]:
         if d.exists():
             for p in d.glob("*.lean"):
@@ -127,28 +219,33 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
 
 def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
     valid_oleans = {info[2].resolve() for info in mods.values()}
-    # Purge stale mirrored sources in TDEPS/.l1_src if deleted from SimpleGraph/
     l1_stage = TDEPS / ".l1_src/Mathlib/Combinatorics/SimpleGraph"
     if l1_stage.exists():
         for p in list(l1_stage.rglob("*.lean")):
-            orig = L1_DIR / p.relative_to(l1_stage)
+            orig = SG_DIR / p.relative_to(l1_stage)
             if not orig.exists():
                 p.unlink(missing_ok=True)
-    # Purge custom PlaneMap* and Kempe/FiveColor/FiniteReachability oleans in TDEPS/Mathlib if deleted from L1/L2
+                # Also purge any corresponding .olean from TDEPS/Mathlib/Combinatorics/SimpleGraph
+                rel_o = (TDEPS / "Mathlib/Combinatorics/SimpleGraph" / p.relative_to(l1_stage)).with_suffix(".olean")
+                for ext in [".olean", ".olean.server", ".olean.private", ".ilean", ".ir", ".trace"]:
+                    rel_o.with_suffix(ext).unlink(missing_ok=True)
+
     sg_olean_dir = TDEPS / "Mathlib/Combinatorics/SimpleGraph"
     if sg_olean_dir.exists():
-        for p in list((sg_olean_dir / "PlaneMap").glob("*.olean")) if (sg_olean_dir / "PlaneMap").exists() else []:
-            if p.resolve() not in valid_oleans:
-                for ext in [".olean", ".olean.server", ".olean.private", ".ilean", ".ir", ".trace"]:
-                    p.with_suffix(ext).unlink(missing_ok=True)
-        col_dir = sg_olean_dir / "Coloring"
-        if col_dir.exists():
-            for stem in ["Kempe", "KempeBoundary", "KempeMass", "KempeRepartition", "FiveColorExtension", "FiniteReachability"]:
-                p = col_dir / f"{stem}.olean"
-                if p.exists() and p.resolve() not in valid_oleans:
-                    for ext in [".olean", ".olean.server", ".olean.private", ".ilean", ".ir", ".trace"]:
-                        p.with_suffix(ext).unlink(missing_ok=True)
-    for bdir in [TDEPS / "dc", TBUILD, FBUILD, DBUILD, IBUILD, BBUILD]:
+        for sub in ["PlaneMap", "Coloring"]:
+            sdir = sg_olean_dir / sub
+            if sdir.exists():
+                for p in list(sdir.glob("*.olean")):
+                    # Keep upstream Mathlib Coloring.lean / Coloring/*.olean that are not local overrides
+                    if sub == "Coloring" and p.stem not in {
+                        "Kempe", "KempeBoundary", "KempeMass", "KempeRepartition", "FiveColorExtension", "FiniteReachability"
+                    }:
+                        continue
+                    if p.resolve() not in valid_oleans:
+                        for ext in [".olean", ".olean.server", ".olean.private", ".ilean", ".ir", ".trace"]:
+                            p.with_suffix(ext).unlink(missing_ok=True)
+
+    for bdir in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD]:
         for p in bdir.glob("*.olean"):
             if p.resolve() not in valid_oleans:
                 p.unlink(missing_ok=True)
@@ -157,11 +254,11 @@ def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
 
 C_OBJ_MODULES: dict[str, tuple[Path, str]] = {
     "SingleRuleK3": (BBUILD / "SingleRuleK3.o", "-O2"),
-    "FastTangleExec": (FBUILD / "FastTangleExec.o", "-O2"),
-    "FastTangleData586": (FBUILD / "FastTangleData586.o", "-O0"),
-    "K3SynthExec": (FBUILD / "K3SynthExec.o", "-O2"),
+    "FastTangleExec": (TBUILD / "FastTangleExec.o", "-O2"),
+    "FastTangleData633": (TBUILD / "FastTangleData633.o", "-O0"),
+    "K3SynthExec": (TBUILD / "K3SynthExec.o", "-O2"),
     "DischargingCore": (DBUILD / "DischargingCore.o", "-O2"),
-    "DischargingData586": (DBUILD / "DischargingData586.o", "-O0"),
+    "DischargingData633": (DBUILD / "DischargingData633.o", "-O0"),
     "EmbWitnessPure": (IBUILD / "EmbWitnessPure.o", "-O2"),
     "DischargingPure": (DBUILD / "DischargingPure.o", "-O2"),
     **{f"CertD{d:02d}": (DBUILD / f"CertD{d:02d}.o", "-O0") for d in range(5, 15)},
@@ -169,22 +266,28 @@ C_OBJ_MODULES: dict[str, tuple[Path, str]] = {
 
 
 def dynlibs_for_module(mod: str) -> list[Path]:
-    if mod == "K3SynthDict74":
-        return [FBUILD / "libk3_synth.dylib"]
-    if mod.startswith("FastTangleCertShard") or mod == "FastTangleCerts586":
-        return [FBUILD / "libfast_tangle.dylib"]
+    if mod == "K3SynthDict79":
+        return [TBUILD / f"libk3_synth{SHLIB_EXT}"]
+    if mod.startswith("FastTangleCertShard") or mod == "FastTangleCerts633":
+        return [TBUILD / f"libfast_tangle{SHLIB_EXT}"]
     if mod.startswith("CertPure") or mod == "DischargingSoundness":
-        return [DBUILD / "libDischargingAll.dylib"]
-    if mod == "VerifiedRot586":
-        return [FBUILD / "libfast_tangle.dylib", DBUILD / "libDischargingData586.dylib"]
+        return [DBUILD / f"libDischargingAll{SHLIB_EXT}"]
+    if mod == "VerifiedRot633":
+        return [TBUILD / f"libfast_tangle{SHLIB_EXT}", DBUILD / f"libDischargingData633{SHLIB_EXT}"]
     return []
 
 
-def ensure_dylib(dylib: Path, objs: list[Path]) -> None:
-    existing_objs = [o for o in objs if o.exists()]
-    if dylib.exists() and all(dylib.stat().st_mtime >= o.stat().st_mtime for o in existing_objs):
+def ensure_shlib(shlib: Path, objs: list[Path]) -> None:
+    missing = [o for o in objs if not o.exists()]
+    if missing:
+        raise RuntimeError(f"Missing required C object(s) when linking {shlib}: {missing}")
+    if shlib.exists() and all(shlib.stat().st_mtime >= o.stat().st_mtime for o in objs):
         return
-    cmd = ["clang", "-O2", "-shared", "-fPIC", f"-L{TC / 'lib/lean'}", "-lleanshared"] + [str(o) for o in existing_objs] + ["-o", str(dylib)]
+    cc = os.environ.get("CC", "clang" if shutil.which("clang") else "cc")
+    cmd = [cc, "-O2", "-shared", "-fPIC", f"-L{TC / 'lib/lean'}", "-lleanshared"]
+    if sys.platform != "darwin":
+        cmd.append(f"-Wl,-rpath,{TC / 'lib/lean'}")
+    cmd += [str(o) for o in objs] + ["-o", str(shlib)]
     subprocess.run(cmd, check=True)
 
 
@@ -197,7 +300,7 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
 
     compile_src = src
     if root_dir == TDEPS / ".l1_src":
-        compile_src = root_dir / "Mathlib/Combinatorics/SimpleGraph" / src.relative_to(L1_DIR)
+        compile_src = root_dir / "Mathlib/Combinatorics/SimpleGraph" / src.relative_to(SG_DIR)
         compile_src.parent.mkdir(parents=True, exist_ok=True)
         compile_src.write_bytes(src.read_bytes())
 
@@ -208,7 +311,7 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
 
     c_info = C_OBJ_MODULES.get(mod)
     if c_info is not None:
-        obj_path, opt_flag = c_info
+        obj_path, _ = c_info
         c_path = obj_path.with_suffix(".c")
         cmd += ["-c", str(c_path)]
     cmd.append(str(compile_src))
@@ -221,7 +324,8 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
     if c_info is not None:
         obj_path, opt_flag = c_info
         c_path = obj_path.with_suffix(".c")
-        subprocess.run(["clang", opt_flag, "-fPIC", "-c", f"-I{TC / 'include'}", str(c_path), "-o", str(obj_path)], check=True)
+        cc = os.environ.get("CC", "clang" if shutil.which("clang") else "cc")
+        subprocess.run([cc, opt_flag, "-fPIC", "-c", f"-I{TC / 'include'}", str(c_path), "-o", str(obj_path)], check=True)
 
     dt = time.time() - t0
     print(f"  [built] {mod} ({dt:.2f}s)", flush=True)
@@ -232,27 +336,31 @@ def main() -> None:
     mods = discover_modules()
     purge_deleted_oleans(mods)
 
-    # Trace import cone from CLI targets or UnconditionalFourColor + SkepticalAudit imports
     if len(sys.argv) > 1:
         roots = [m for m in sys.argv[1:] if m in mods]
     else:
-        sa_src = strip_comments((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
-        roots = ["UnconditionalFourColor"] + [m for m in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", sa_src, re.M) if m in mods]
+        sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
+        roots = ["UnconditionalFourColor"] + [m for m in parse_imports(sa_src) if m in mods]
 
+    # Always pull all CertD05..14 into deps whenever any target needs libDischargingAll
     deps: dict[str, list[str]] = {}
     stack = list(roots)
     while stack:
         m = stack.pop()
         if m in deps or m not in mods:
             continue
-        code = strip_comments(mods[m][0].read_text(encoding="utf-8"))
-        imps = [imp for imp in re.findall(r"^(?:public\s+)?import\s+([A-Za-z0-9_.]+)", code, re.M) if imp in mods]
+        code = strip_lean_comments_and_strings(mods[m][0].read_text(encoding="utf-8"))
+        imps = [imp for imp in parse_imports(code) if imp in mods]
+        if any(dl.name.startswith("libDischargingAll") for dl in dynlibs_for_module(m)):
+            for d in range(5, 15):
+                cd = f"CertD{d:02d}"
+                if cd in mods and cd not in imps:
+                    imps.append(cd)
         deps[m] = imps
         for imp in imps:
             if imp not in deps:
                 stack.append(imp)
 
-    # Topological levels
     built: set[str] = set()
     rebuilt_count = 0
     while len(built) < len(deps):
@@ -277,19 +385,23 @@ def main() -> None:
                 to_compile.append(m)
 
         if to_compile:
-            # Refresh shared libraries if any ready target needs them
-            needed_dylibs = {dl for m in to_compile for dl in dynlibs_for_module(m)}
-            if FBUILD / "libfast_tangle.dylib" in needed_dylibs:
-                ensure_dylib(FBUILD / "libfast_tangle.dylib", [FBUILD / "FastTangleExec.o", FBUILD / "FastTangleData586.o"])
-            if FBUILD / "libk3_synth.dylib" in needed_dylibs:
-                ensure_dylib(FBUILD / "libk3_synth.dylib", [BBUILD / "SingleRuleK3.o", FBUILD / "FastTangleExec.o", FBUILD / "FastTangleData586.o", FBUILD / "K3SynthExec.o"])
-            if DBUILD / "libDischargingData586.dylib" in needed_dylibs:
-                ensure_dylib(DBUILD / "libDischargingData586.dylib", [DBUILD / "DischargingCore.o", DBUILD / "DischargingData586.o"])
-            if DBUILD / "libDischargingAll.dylib" in needed_dylibs:
-                cert_objs = [DBUILD / f"CertD{d:02d}.o" for d in range(5, 15) if f"CertD{d:02d}" in deps]
-                ensure_dylib(
-                    DBUILD / "libDischargingAll.dylib",
-                    [DBUILD / "DischargingCore.o", DBUILD / "DischargingData586.o", IBUILD / "EmbWitnessPure.o", DBUILD / "DischargingPure.o"] + cert_objs,
+            needed_shlibs = {dl for m in to_compile for dl in dynlibs_for_module(m)}
+            ft_lib = TBUILD / f"libfast_tangle{SHLIB_EXT}"
+            k3_lib = TBUILD / f"libk3_synth{SHLIB_EXT}"
+            dd_lib = DBUILD / f"libDischargingData633{SHLIB_EXT}"
+            da_lib = DBUILD / f"libDischargingAll{SHLIB_EXT}"
+
+            if ft_lib in needed_shlibs:
+                ensure_shlib(ft_lib, [TBUILD / "FastTangleExec.o", TBUILD / "FastTangleData633.o"])
+            if k3_lib in needed_shlibs:
+                ensure_shlib(k3_lib, [BBUILD / "SingleRuleK3.o", TBUILD / "FastTangleExec.o", TBUILD / "FastTangleData633.o", TBUILD / "K3SynthExec.o"])
+            if dd_lib in needed_shlibs:
+                ensure_shlib(dd_lib, [DBUILD / "DischargingCore.o", DBUILD / "DischargingData633.o"])
+            if da_lib in needed_shlibs:
+                all_cert_objs = [DBUILD / f"CertD{d:02d}.o" for d in range(5, 15)]
+                ensure_shlib(
+                    da_lib,
+                    [DBUILD / "DischargingCore.o", DBUILD / "DischargingData633.o", IBUILD / "EmbWitnessPure.o", DBUILD / "DischargingPure.o"] + all_cert_objs,
                 )
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:

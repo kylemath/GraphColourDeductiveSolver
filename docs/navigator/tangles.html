@@ -593,9 +593,9 @@
         <h3 style="color:var(--accent-teal);">Lean 4 Forward-Inductive Proof (2,819-LOC Novel Core)</h3>
         <p style="font-size:11.5px;color:var(--text-dim);line-height:1.48;">
           <strong style="color:#00e396;">19 Nov Forward-Induction &amp; Novel-Core Architecture:</strong> Every layer in this 3D explorer is machine-checked in Lean 4 (<code>exit 0</code>, zero <code>sorry</code>, zero custom axioms, zero <code>MinimalCounterexample</code>):<br>
-          &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict74.olean</code>: synthesizes all <strong>79 prime tangles</strong> (17,620 canonical entries; <code>6L + 40M + 31R + 2 Bowties</code>) from one seed triangle <code>K₃ (012)</code>.<br>
-          &bull; <code>FastTangleRegistry586.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>633 RSST configurations</strong> (<code>249 D + 333 CF + 51 CM</code>; <code>42/47</code> restored configs need <code>0</code> new tangles, and all <code>5</code> new tangles collapse onto <code>K₃</code> &amp; <code>W₅</code>!).<br>
-          &bull; <code>ClassicalPlanarInterface.olean</code> + <code>VerifiedRot586.olean</code>: isolates the 9-module novel core from classical planar graph theory.<br>
+          &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict79.olean</code>: synthesizes all <strong>79 prime tangles</strong> (17,620 canonical entries; <code>6L + 40M + 31R + 2 Bowties</code>) from one seed triangle <code>K₃ (012)</code>.<br>
+          &bull; <code>FastTangleRegistry633.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>633 RSST configurations</strong> (<code>249 D + 333 CF + 51 CM</code>; <code>42/47</code> restored configs need <code>0</code> new tangles, and all <code>5</code> new tangles collapse onto <code>K₃</code> &amp; <code>W₅</code>!).<br>
+          &bull; <code>ClassicalPlanarInterface.olean</code> + <code>VerifiedRot633.olean</code>: isolates the 9-module novel core from classical planar graph theory.<br>
           &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>35</code> schemas, <code>scale = 10</code>, closed-form 3-gram <code>d &ge; 15</code> cutoff, <code>39,235</code> link words)!<br>
           &bull; <a href="magnetic_k3_tile.scad" download style="color:#ffd24d;font-weight:700;text-decoration:underline;">&#128424; Download 3D-Printable Two-Piece M2 Magnetic K₃ Proof Tile (.scad)</a>.
         </p>
@@ -2079,7 +2079,7 @@
         {
           id: 'P_bow',
           title: 'Section 3D. 10 Coalesced Bowtie-Pinch Configs (P_09..P_18) — 🟢 FOLD TERMINATES HERE (Already Complete 586 Configs!)',
-          sub: '⊥ ORTHOGONAL 72 + 2 = 74 QUOTIENT: Under the diagonal pinch relation (u = v = 0, c_u = c_v), 8 of these factor into the 72 2-Cut Tangles above—only P_09 (#73 .453720) and P_10 (#74 .443460) add +2 New Prime Tangles (72 + 2 = 74 in K3SynthDict74.olean)!',
+          sub: '⊥ ORTHOGONAL 72 + 2 = 74 QUOTIENT: Under the diagonal pinch relation (u = v = 0, c_u = c_v), 8 of these factor into the 72 2-Cut Tangles above—only P_09 (#73 .453720) and P_10 (#74 .443460) add +2 New Prime Tangles (72 + 2 = 74 in K3SynthDict79.olean)!',
           col: '#ffd24d',
           atoms: DATA.atoms.filter(a => a.category === 'P_bowtie'),
         },
@@ -3176,7 +3176,7 @@
                 </div>
                 <div style="font-size:11px;color:#00e396;border-top:1px solid #16233d;padding-top:6px;font-weight:700;">
                   🟢 ABSORBING STOP &isin; 586!<br>
-                  <span style="color:#9bb0d1;font-weight:400;">Certified in <code>FastTangleRegistry586.olean</code>.</span>
+                  <span style="color:#9bb0d1;font-weight:400;">Certified in <code>FastTangleRegistry633.olean</code>.</span>
                 </div>
               </div>
             </div>
@@ -3219,7 +3219,7 @@
 
               <!-- Tier 3 & Orthogonal 91 -> 72 + 2 = 74 Category Breakdown -->
               <div style="font-size:11.5px;color:#00e396;font-weight:700;margin-bottom:6px;">
-                Tier 3 (91 Prime Atoms) &amp; Orthogonal Reduction to 72 + 2 = 74 Prime Boundary Tangles (<code>K3SynthDict74.olean</code>):
+                Tier 3 (91 Prime Atoms) &amp; Orthogonal Reduction to 72 + 2 = 74 Prime Boundary Tangles (<code>K3SynthDict79.olean</code>):
               </div>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;">
                 ${[
@@ -4058,7 +4058,7 @@
         document.getElementById('tab-collapse').classList.add('active');
         document.getElementById('hud-title').textContent = '4. 3D Surgical Reduction Funnel: 96 Atoms / 79 Prime Tangles → 25 Skeletons → 9 Cores → 1 Seed (K₃)';
         document.getElementById('hud-desc').textContent =
-          'Every node is a real 3D crystal! Apex (Gold): Root Seed Triangle K₃ (1 seed, 0 lookup tables — compiled in SingleRuleK3.olean + K3SynthDict74.olean → UnconditionalFourColor.olean!) → 9 Wheel Cores → 25 Skeletons (+Gold Ear Snips) → 96 Atoms / 79 Prime Boundary Tangles!';
+          'Every node is a real 3D crystal! Apex (Gold): Root Seed Triangle K₃ (1 seed, 0 lookup tables — compiled in SingleRuleK3.olean + K3SynthDict79.olean → UnconditionalFourColor.olean!) → 9 Wheel Cores → 25 Skeletons (+Gold Ear Snips) → 96 Atoms / 79 Prime Boundary Tangles!';
         camera.position.set(0, 4, 66);
         controls.target.set(0, 1.5, 0);
       } else if (mode === 'blog') {

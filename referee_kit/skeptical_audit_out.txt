@@ -1,18 +1,19 @@
 'SkepticalAudit.colorable_def_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.kernel_cpVal_le_six' depends on axioms: [propext, Quot.sound]
-'SkepticalAudit.kernel_all74_k3progs_cover_atom_graphs' depends on axioms: [propext]
+'SkepticalAudit.kernel_all79_k3progs_cover_atom_graphs' depends on axioms: [propext]
+'SkepticalAudit.kernel_synth_dict79_valid_from_seedK3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.kernel_rsst633_turn_band_histogram' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SingleRuleK3.cert_Birkhoff_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SingleRuleK3.cert_P00_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SingleRuleK3.cert_L00_R00_glued_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'K3SynthExec.evalK3ProgCanonFast_iff_validColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_16' depends on axioms: [propext, Classical.choice, Quot.sound]
-'single_K3_generates_all_74_prime_tangles' depends on axioms: [propext,
+'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'single_K3_generates_all_79_prime_tangles' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1]
-'UnconditionalDischarging586.embWitnessUnavoidable586' depends on axioms: [propext,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1]
+'UnconditionalDischarging633.embWitnessUnavoidable633' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
  DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
@@ -27,9 +28,9 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
 'planeMap_four_color' depends on axioms: [propext,
  Classical.choice,
@@ -38,9 +39,9 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
 'spherical_four_color_fintype' depends on axioms: [propext,
  Classical.choice,
@@ -49,9 +50,53 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
+ SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+'SkepticalAudit.empty_sphericalMap_four_color' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
+ SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+'SkepticalAudit.isolated5_sphericalMap_four_color' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
+ SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+'SkepticalAudit.bool_prod_bool_fintype_four_color' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
+ SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+'SkepticalAudit.disconnected_K4_disjUnion_K4_four_color' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
+ DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.tetrahedron_planeMap_four_color' depends on axioms: [propext,
  Classical.choice,
@@ -60,9 +105,9 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.icosahedron_5regular_sphericalMap_four_color' depends on axioms: [propext,
  Classical.choice,
@@ -71,9 +116,9 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.no_sphericalMap_K5' depends on axioms: [propext,
  Classical.choice,
@@ -82,18 +127,9 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
+ K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
+ VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
  SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.k5TorusRotation_not_fills' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
- DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
- DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
- DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts586.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict74.seedK3_synthesizes_valid_dict74._native.native_decide.ax_1_1,
- VerifiedRot586.verifiedRot586_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+'SkepticalAudit.no_sphericalMap_K33' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.k5TorusRotation_not_fills' depends on axioms: [propext, Classical.choice, Quot.sound]
