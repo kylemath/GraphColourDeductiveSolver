@@ -199,8 +199,16 @@ def mergeSortedConds : List Cond → Option (List Cond)
   | [] => some []
   | c :: rest => mergeSortedCondsAux c rest
 
+def insertCondSorted (c : Cond) : List Cond → List Cond
+  | [] => [c]
+  | x :: xs => if Nat.ble c.varCode x.varCode then c :: x :: xs else x :: insertCondSorted c xs
+
+def sortCondsPure : List Cond → List Cond
+  | [] => []
+  | c :: cs => insertCondSorted c (sortCondsPure cs)
+
 def mergeCondsPure (raw : List Cond) : Option (List Cond) :=
-  mergeSortedConds (raw.mergeSort (fun a b => decide (a.varCode ≤ b.varCode)))
+  mergeSortedConds (sortCondsPure raw)
 
 def fitRulePure (d : Nat) (link : List Nat) (isOut : Bool) (i : Nat)
     (p : Part3B) : Option (List Cond) :=

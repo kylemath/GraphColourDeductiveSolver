@@ -196,6 +196,9 @@ def verify_import_cone_and_trust() -> int:
         "FastTangleCerts633",
         "FastTangleRegistry633",
         "K3SynthExec",
+        "K3SynthPure79",
+        "VerifiedRotPure633",
+        "KarpPure66",
         "DischargingData633",
         "RotSpecs633",
         *(f"CertD{d:02d}" for d in range(5, 15)),
@@ -269,7 +272,7 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (101, 20, 20, 61)
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (104, 20, 23, 61)
     assert precut_tactic_macros <= 1
 
     print(

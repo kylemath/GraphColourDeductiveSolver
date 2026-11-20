@@ -153,8 +153,8 @@
   <header class="nav-bar">
     <div class="brand">
       <span class="brand-diamond">&#9670;</span>
-      <h1>Summative Proof Walkthrough — Part II: Tight Cores &amp; 633 Scan</h1>
-      <span class="subtitle">Scale-10 Kirchhoff Flow, 35 Rule Schemas &amp; Inductive Tangle Splice (960 Frames)</span>
+      <h1>Summative Proof Walkthrough — Part II: Tight Cores, Bracelets &amp; Genesis</h1>
+      <span class="subtitle">Whole-Graph Charge &rarr; Wildcard Bracelet Search &rarr; 633 Configs &rarr; First-Principles Origins (2,400 Frames)</span>
     </div>
     <nav class="nav-links">
       <a href="index.html" class="nav-pill">&larr; Proof Blueprint</a>
@@ -162,6 +162,7 @@
       <a href="step1_3b1b_player.html" class="nav-pill">&#9654; Part I: Easy Maps</a>
       <a href="step2_3b1b_player.html" class="nav-pill active">&#9654; Part II: Tight Cores &amp; 633 Scan</a>
       <a href="v4_klein_tetrahedron_3d.html" class="nav-pill">&#9672; 3D V₄ Disphenoid</a>
+      <a href="bracelets.html" class="nav-pill">&#9678; Bracelets</a>
     </nav>
   </header>
 
@@ -170,31 +171,37 @@
     <div class="controls-row">
       <div class="btn-group">
         <button id="playBtn">Pause</button>
-        <button data-f="0" class="chap">05 Euler Banks (+120)</button>
-        <button data-f="220" class="chap">06 35 Coin Schemas</button>
-        <button data-f="460" class="chap">07 633 Kernel Scan</button>
-        <button data-f="720" class="chap">08 Splice &amp; Loop</button>
+        <button id="pauseToggle" class="chap" style="border-color:var(--primary);color:var(--primary);" title="Automatically pause at each main teaching point">Auto-Pause: ON</button>
+        <button id="nextBeatBtn" class="chap" title="Jump to next key teaching point">Next Beat &rarr;</button>
+        <button data-f="0" class="chap">05 Euler Banks</button>
+        <button data-f="280" class="chap">06 Charge Flow</button>
+        <button data-f="600" class="chap" style="border-color:#00e396;color:#00e396;">07 Bracelet Search</button>
+        <button data-f="1000" class="chap">08 633 Config Lock</button>
+        <button data-f="1320" class="chap">09 Splice &amp; Lift</button>
+        <button data-f="1680" class="chap" style="border-color:#c77dff;color:#c77dff;">10 First-Principles Origins</button>
       </div>
       <div class="scrubber-group">
         <select id="speed">
+          <option value="0.35">0.35&times;</option>
           <option value="0.5">0.5&times;</option>
-          <option value="1" selected>1&times;</option>
+          <option value="0.75" selected>0.75&times;</option>
+          <option value="1">1&times;</option>
           <option value="1.5">1.5&times;</option>
         </select>
-        <input id="scrubber" type="range" min="0" max="959" value="0" />
-        <span id="readout">000/960</span>
+        <input id="scrubber" type="range" min="0" max="2399" value="0" />
+        <span id="readout">0000/2400</span>
       </div>
     </div>
     <div class="caption-box">
-      <strong>Part II (2,819-LOC Novel Proof Core):</strong>
-      Euler's polyhedral formula seeds every vertex with <code>10(6 &minus; deg v)</code> coins summing globally to <strong>+120</strong> (<strong>05</strong>). After <strong>35 mirror-symmetric 2-ball schemas</strong> (66 oriented rules, weights <code>1, 2</code>) route charge conservatively without changing the +120 sum, at least one vertex <code>v₀</code> (<code>5 &le; deg v₀ &le; 14</code>) retains <code>c₁(v₀) &gt; 0</code> (<strong>06</strong>), forcing one of our <strong>633 K₃-synthesized configurations</strong> inside <code>B₂(v₀)</code> (<strong>07</strong>), which contracts to a strictly smaller map and lifts a valid 4-colouring back across the ring (<strong>08</strong>).
+      <strong>Part II (Whole-Graph Discharging, Bracelet Search &amp; First-Principles Origins):</strong>
+      Continuing from Part I's whole-graph tight core, every vertex starts with <code>10(6 &minus; d)</code> coins summing globally to <strong>+120</strong> (<strong>05</strong>). After <strong>35 mirror-symmetric positive schemas</strong> redistribute charge conservatively, every surviving <code>&gt; 0</code> vertex becomes a search spot (<strong>06</strong>). Zooming into a <code>&gt; 0</code> spot, we match its 1-ring against <strong>6,376 dihedral wildcard hyperbracelets</strong> (<strong>07</strong>), which immediately points to one of the <strong>633 K&#8323;-synthesized configurations</strong> inside <code>B&#8322;(v&#8320;)</code> (<strong>08</strong>) so we can splice, shrink, and lift a 4-colouring (<strong>09</strong>). Finally, Act <strong>10</strong> explains from first principles where the <strong>35 rules</strong>, <strong>6,376 wildcard bracelets</strong>, and <strong>633 config templates</strong> come from.
     </div>
   </main>
 
   <script>
-    const TOTAL = 960, W = 960, H = 540, CX = 605, CY = 275;
+    const TOTAL = 2400, W = 960, H = 540, CX = 605, CY = 275;
     const BG_DARK = "#0b0f17", BG_GLOW = "#131b2b", HUD_LINE = "#1e293b", HUD_DIM = "#475569";
-    const CYAN = "#58c4dd", BLUE = "#3b82f6", GOLD = "#f4d03f", RED = "#fc6255", GREEN = "#83c167", WHITE = "#eceff4", MUTED = "#64748b";
+    const CYAN = "#58c4dd", BLUE = "#3b82f6", GOLD = "#f4d03f", RED = "#fc6255", GREEN = "#83c167", TEAL = "#00e396", PURPLE = "#c77dff", WHITE = "#eceff4", MUTED = "#64748b";
 
     const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
     const lerp = (a, b, t) => a + (b - a) * t;
@@ -232,24 +239,33 @@
       <rect width="${W}" height="${H}" fill="url(#bgGrad)"/><rect width="${W}" height="${H}" fill="url(#dotGrid)"/>`;
 
     function hud(actIdx, actProg, f) {
-      const items = [["05","PIGGY BANKS","10(6-d) · ∑ = +120"],["06","COIN FLOW","35 symmetric rules"],["07","TEMPLATE SCAN","633 kernel matches"],["08","SPLICE & LOOP","shrink → step 1"]];
+      const items = [
+        ["05","EULER BANKS","whole graph · ∑=+120"],
+        ["06","CHARGE FLOW","35 rules · >0 spots"],
+        ["07","BRACELET SEARCH","6,376 wildcards"],
+        ["08","633 CONFIG LOCK","matched witness"],
+        ["09","SPLICE & LIFT","shrink → 4-color"],
+        ["10","FIRST PRINCIPLES","rules · wild · K₃"]
+      ];
       let s = `<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
-        <line x1="218" y1="24" x2="218" y2="516" stroke="${HUD_LINE}" stroke-width="1"/>
-        <text x="22" y="34" font-size="9.5" letter-spacing="1.8" fill="${HUD_DIM}">PART II // TIGHT CORES</text>
-        <rect x="22" y="44" width="176" height="30" rx="5" fill="none" stroke="${GREEN}" stroke-width="0.8" opacity="0.45"/>
-        <text x="32" y="63" font-size="9.5" fill="${GREEN}" opacity="0.72">✓ 01–03 EASY CASES DONE</text>
-        <line x1="218" y1="24" x2="218" y2="${(24+492*f/(TOTAL-1)).toFixed(1)}" stroke="${GOLD}" stroke-width="1.6" opacity="0.6"/>`;
+        <line x1="218" y1="20" x2="218" y2="520" stroke="${HUD_LINE}" stroke-width="1"/>
+        <text x="22" y="30" font-size="9.5" letter-spacing="1.8" fill="${HUD_DIM}">PART II // TIGHT CORES</text>
+        <rect x="22" y="38" width="176" height="24" rx="5" fill="none" stroke="${GREEN}" stroke-width="0.8" opacity="0.48"/>
+        <text x="31" y="54" font-size="9" fill="${GREEN}" opacity="0.78">✓ 01–04 WHOLE CORE δ≥5</text>
+        <line x1="218" y1="20" x2="218" y2="${(20+500*f/(TOTAL-1)).toFixed(1)}" stroke="${GOLD}" stroke-width="1.6" opacity="0.65"/>`;
       items.forEach(([num, title, sub], i) => {
-        const y = 114 + i * 96, isAct = i === actIdx, isDone = i < actIdx;
-        const stroke = isAct ? GOLD : (isDone ? GREEN : HUD_LINE), op = isAct ? 0.94 : (isDone ? 0.58 : 0.36);
-        s += `<rect x="22" y="${y-22}" width="176" height="62" rx="6" fill="${isAct?'#101a2c':'none'}" fill-opacity="0.7" stroke="${stroke}" stroke-width="${isAct?1.5:0.9}" opacity="${op}"/>
-          <text x="34" y="${y-1}" font-size="10.5" font-weight="700" fill="${stroke}" opacity="${op}">${isDone?'✓':num}</text>
-          <text x="56" y="${y-1}" font-size="11" font-weight="600" letter-spacing="0.8" fill="${isAct?WHITE:HUD_DIM}" opacity="${op}">${title}</text>
-          <text x="56" y="${y+18}" font-size="9.5" fill="${HUD_DIM}" opacity="${op}">${sub}</text>`;
-        if (isAct) s += `<line x1="34" y1="${y+30}" x2="186" y2="${y+30}" stroke="${HUD_LINE}" stroke-width="1.5"/><line x1="34" y1="${y+30}" x2="${(34+152*actProg).toFixed(1)}" y2="${y+30}" stroke="${stroke}" stroke-width="1.5"/>`;
+        const y = 94 + i * 71, isAct = i === actIdx, isDone = i < actIdx;
+        const accent = i === 2 ? TEAL : (i === 5 ? PURPLE : GOLD);
+        const stroke = isAct ? accent : (isDone ? GREEN : HUD_LINE);
+        const op = isAct ? 0.96 : (isDone ? 0.58 : 0.38);
+        s += `<rect x="22" y="${y-20}" width="176" height="54" rx="6" fill="${isAct?'#101a2c':'none'}" fill-opacity="0.75" stroke="${stroke}" stroke-width="${isAct?1.5:0.9}" opacity="${op}"/>
+          <text x="32" y="${y-2}" font-size="10" font-weight="700" fill="${stroke}" opacity="${op}">${isDone?'✓':num}</text>
+          <text x="52" y="${y-2}" font-size="10.2" font-weight="600" letter-spacing="0.6" fill="${isAct?WHITE:HUD_DIM}" opacity="${op}">${title}</text>
+          <text x="52" y="${y+15}" font-size="9" fill="${HUD_DIM}" opacity="${op}">${sub}</text>`;
+        if (isAct) s += `<line x1="32" y1="${y+25}" x2="186" y2="${y+25}" stroke="${HUD_LINE}" stroke-width="1.5"/><line x1="32" y1="${y+25}" x2="${(32+154*actProg).toFixed(1)}" y2="${y+25}" stroke="${stroke}" stroke-width="1.6"/>`;
       });
-      s += `<path d="M 235 28 L 235 18 L 245 18 M 932 18 L 942 18 L 942 28 M 235 512 L 235 522 L 245 522 M 932 522 L 942 522 L 942 512" fill="none" stroke="${HUD_LINE}" stroke-width="1.2"/>
-        <text x="932" y="514" text-anchor="end" font-size="9.5" fill="${HUD_DIM}" opacity="0.6">F:${String(f).padStart(3,'0')}/${TOTAL}</text></g>`;
+      s += `<path d="M 235 26 L 235 16 L 245 16 M 932 16 L 942 16 L 942 26 M 235 514 L 235 524 L 245 524 M 932 524 L 942 524 L 942 514" fill="none" stroke="${HUD_LINE}" stroke-width="1.2"/>
+        <text x="932" y="514" text-anchor="end" font-size="9.2" fill="${HUD_DIM}" opacity="0.65">F:${String(f).padStart(4,'0')}/${TOTAL}</text></g>`;
       return s;
     }
 
@@ -258,7 +274,7 @@
       <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*0.28}" fill="none" stroke="${CYAN}" stroke-width="0.7" stroke-dasharray="3 6"/></g>`;
 
     const vtx = (x, y, r, fill, stroke=WHITE, lbl="", op=1, glow=false, fs=10) => {
-      const tc = [GOLD, WHITE, CYAN, GREEN].includes(fill) ? BG_DARK : WHITE;
+      const tc = [GOLD, WHITE, CYAN, GREEN, TEAL].includes(fill) ? BG_DARK : WHITE;
       return `<g opacity="${op.toFixed(3)}"${glow?' filter="url(#glow)"':''}>
         <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="2.1"/>
         ${lbl?`<text x="${x.toFixed(1)}" y="${(y+fs*0.36).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${fs}" font-weight="700" fill="${tc}">${lbl}</text>`:''}</g>`;
@@ -271,42 +287,149 @@
       return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" opacity="${(eo*op).toFixed(3)}"/>`;
     }).join("");
 
+    // ACT 05 (0..279): Whole-Graph Euler Piggy Banks
     function act5(f) {
-      const op = ease(seg(f,0,16))*(1-ease(seg(f,210,219))), tdeg = ease(seg(f,24,58)), tcoin = ease(seg(f,82,128)), tsum = ease(seg(f,144,180));
+      const op = ease(seg(f,0,18))*(1-ease(seg(f,266,279)));
+      const tcoin = ease(seg(f,90,150)), tsum = ease(seg(f,165,205));
       let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op);
-      const lbl = f<82?"EVERY DOT GETS A PIGGY BANK: 10 × (6 − DEG)":(f<144?"DEG 5 = +10 · DEG 6 = 0 · DEG 7 = −10 · DEG 8 = −20":"EULER'S LAW: GLOBE TOTAL IS ALWAYS +120 COINS");
-      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${tsum>0.3?GOLD:WHITE}" opacity="0.92">${lbl}</text>`;
-      if (tsum>0) s += `<g opacity="${tsum.toFixed(2)}"><rect x="762" y="68" width="166" height="44" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.6" filter="url(#glow)"/><text x="845" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">GLOBAL CHARGE SUM</text><text x="845" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ = +120</text></g>`;
+      const lbl = f<90 ? "WHOLE TIGHT GRAPH FROM PART I: EVERY VERTEX HAS DEG ≥ 5"
+        : (f<165 ? "ASSIGN EVERY VERTEX A PIGGY BANK: q₀ = 10 × (6 − deg)"
+        : "EULER'S LAW: SUM ACROSS THE WHOLE SPHERE IS ALWAYS +120");
+      s += `<text x="${CX}" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.2" fill="${tsum>0.3?GOLD:WHITE}" opacity="0.94">${lbl}</text>`;
+      if (tsum>0) s += `<g opacity="${tsum.toFixed(2)}"><rect x="756" y="64" width="172" height="48" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.6" filter="url(#glow)"/><text x="842" y="83" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">WHOLE-GRAPH SUM</text><text x="842" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ q₀ = +120</text></g>`;
       s += `</g>`;
       CORE_NODES.forEach(([x,y,d],i) => {
         const coin = 10*(6-d), cc = coin>0?GREEN:(coin===0?MUTED:RED);
-        const l = tcoin>0.45 ? (coin>0?`+${coin}`:`${coin}`) : (tdeg>0.3?`d${d}`:"");
-        s += vtx(x, y, i<10?15.5:12.5, lerpCol("#101a2c",cc,tcoin), tcoin<0.5?WHITE:cc, l, op, tcoin>0.5&&coin>0, 10);
+        const l = tcoin>0.48 ? (coin>0?`+${coin}`:`${coin}`) : `d${d}`;
+        s += vtx(x, y, i<10?15.5:13, lerpCol("#101a2c",cc,tcoin), tcoin<0.5?(d===5?GREEN:(d===6?MUTED:RED)):cc, l, op, tcoin>0.5&&coin>0, 10);
       });
       return s;
     }
 
+    // ACT 06 (280..599): Whole-Graph Charge Flow -> Highlight ALL Surviving >0 Spots
     function act6(f) {
-      const op = ease(seg(f,220,232))*(1-ease(seg(f,450,459))), tf1 = ease(seg(f,244,304)), tf2 = ease(seg(f,314,374)), tb = ease(seg(f,386,424));
+      const op = ease(seg(f,280,296))*(1-ease(seg(f,586,599)));
+      const tf1 = ease(seg(f,310,390)), tf2 = ease(seg(f,400,480)), tb = ease(seg(f,492,540));
       const tr1 = [[0,4,2],[1,4,2],[9,4,2],[10,4,2]], tr2 = [[3,6,2],[7,6,2],[12,6,2],[13,6,2]];
       const coins = CORE_NODES.map(([,,d]) => 10*(6-d));
       tr1.forEach(([u,v,w]) => { const d=Math.round(w*tf1); coins[u]-=d; coins[v]+=d; });
       tr2.forEach(([u,v,w]) => { const d=Math.round(w*tf2); coins[u]-=d; coins[v]+=d; });
       let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op);
-      s += `<rect x="762" y="68" width="166" height="44" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.5"/><text x="845" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">CONSERVED TOTAL</text><text x="845" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ = +120</text>`;
+      s += `<rect x="756" y="64" width="172" height="48" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.5"/><text x="842" y="83" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">CONSERVED TOTAL</text><text x="842" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ q₁ = +120</text>`;
       [[tr1,tf1],[tr2,tf2]].forEach(([lst,tf]) => {
         if (0<tf && tf<1) lst.forEach(([u,v,w]) => {
           const [x1,y1]=CORE_NODES[u], [x2,y2]=CORE_NODES[v], px=lerp(x1,x2,tf), py=lerp(y1,y2,tf);
-          s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="2.5" opacity="0.55"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.5" fill="${GOLD}" filter="url(#glow)"/><text x="${px.toFixed(1)}" y="${(py+3).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${BG_DARK}">+${w}</text>`;
+          s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="2.5" opacity="0.55"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.8" fill="${GOLD}" filter="url(#glow)"/><text x="${px.toFixed(1)}" y="${(py+3).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${BG_DARK}">+${w}</text>`;
         });
       });
+      // Highlight EVERY surviving >0 vertex across the whole graph as a bracelet search spot!
       if (tb>0) {
-        const [bx,by]=CORE_NODES[0], pulse=22+12*Math.sin((f-386)*0.22);
-        s += `<circle cx="${bx}" cy="${by}" r="${pulse.toFixed(1)}" fill="none" stroke="${GOLD}" stroke-width="2.6" opacity="${(tb*0.9).toFixed(2)}" filter="url(#glow)"/><text x="${bx}" y="${by-34}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${GOLD}" opacity="${tb.toFixed(2)}">STILL &gt; 0!</text>`;
+        const pulse = 20 + 7*Math.sin((f-492)*0.16);
+        CORE_NODES.forEach(([x,y],i) => {
+          if (coins[i] > 0) {
+            s += `<circle cx="${x}" cy="${y}" r="${pulse.toFixed(1)}" fill="none" stroke="${TEAL}" stroke-width="2.2" stroke-dasharray="4 3" opacity="${(tb*0.85).toFixed(2)}" filter="url(#glow)"/>`;
+          }
+        });
+        s += `<rect x="242" y="64" width="212" height="48" rx="7" fill="#101a2c" stroke="${TEAL}" stroke-width="1.4" opacity="${tb.toFixed(2)}"/>
+          <text x="348" y="83" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${TEAL}">EVERY &gt; 0 SPOT SURVIVING</text>
+          <text x="348" y="100" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${WHITE}">is a Bracelet Search Site!</text>`;
       }
-      const lbl = f<314?"35 SYMMETRIC RULES: RICH 5s SEND COINS TO 7s & 8s":(f<386?"PASSING COINS NEVER CHANGES THE +120 TOTAL":"SO AT LEAST ONE DOT MUST END WITH > 0 COINS!");
-      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${tb>0.3?GOLD:WHITE}" opacity="0.92">${lbl}</text></g>`;
-      CORE_NODES.forEach(([x,y],i) => { const c=coins[i], cc=c>0?GREEN:(c===0?MUTED:RED); s += vtx(x,y,i<10?15.5:12.5,cc,(i===0&&tb>0.3)?GOLD:WHITE,c>0?`+${c}`:`${c}`,op,i===0&&tb>0.3,9.8); });
+      const lbl = f<400 ? "35 SYMMETRIC RULES: RICH d=5 NODES SEND COINS TO d≥7"
+        : (f<492 ? "KIRCHHOFF CONSERVATION: TOTAL CHARGE REMAINS +120"
+        : "ALL SURVIVING > 0 POSITIONS ARE BRACELET SEARCH SPOTS!");
+      s += `<text x="${CX}" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.2" fill="${tb>0.3?TEAL:WHITE}" opacity="0.94">${lbl}</text></g>`;
+      CORE_NODES.forEach(([x,y],i) => {
+        const c=coins[i], isPos=c>0, cc=isPos?GREEN:(c===0?MUTED:RED);
+        const nodeOp = op * (tb>0.2 && !isPos ? lerp(1, 0.35, tb) : 1);
+        s += vtx(x,y,i<10?15.5:13,cc,(isPos&&tb>0.3)?TEAL:WHITE,c>0?`+${c}`:`${c}`,nodeOp,isPos&&tb>0.3,9.8);
+      });
+      return s;
+    }
+
+    // ACT 07 (600..999): NEW Dedicated Wildcard Bracelet Search at a >0 Spot
+    function act7_bracelets(f) {
+      const op = ease(seg(f,600,618))*(1-ease(seg(f,984,999)));
+      const tzoom = ease(seg(f,618,680));
+      const tscan = ease(seg(f,710,805)); // dihedral rotation + wildcard overlay
+      const tmatch = ease(seg(f,815,875));
+      const bx = 465, by = 278, rSpoke = 88, rHat = 128;
+      // Actual 1-ring around >0 hub v0 (d=5): [5, 5, 5, 6, 7] -> matches wildcard [5, 5, 5, *, *]
+      const actualDegs = [5, 5, 5, 6, 7];
+      const wildLabels = ["5", "5", "5", "*", "*"];
+      const rotAngle = (1 - ease(seg(f,720,790))) * (-2 * Math.PI / 5);
+
+      let s = `<g opacity="${op.toFixed(3)}">`;
+      const lbl = f<700 ? "PICK ANY > 0 SPOT v₀: INSPECT ITS 1-RING BRACELET + 2-RING HATS"
+        : (f<815 ? "ROTATE & MIRROR TO MATCH A WILDCARD HYPERBRACELET TEMPLATE"
+        : "✓ MATCHED [5, 5, 5, *, *] → FORCES REDUCIBLE WITNESS conf_0!");
+      s += `<text x="${CX}" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.8" letter-spacing="1.1" fill="${tmatch>0.4?TEAL:WHITE}" opacity="0.95">${lbl}</text>`;
+
+      // Left/Center: Zoomed 1-ring bracelet wheel + 2-ring facial hats
+      s += `<circle cx="${bx}" cy="${by}" r="${rHat}" fill="none" stroke="${HUD_LINE}" stroke-width="1.2" stroke-dasharray="4 4" opacity="${tzoom.toFixed(2)}"/>`;
+      const pts = [];
+      for (let i=0; i<5; i++) {
+        const a = -Math.PI/2 + rotAngle + i*2*Math.PI/5;
+        pts.push([bx + rSpoke*tzoom*Math.cos(a), by + rSpoke*tzoom*Math.sin(a), a]);
+      }
+      // 2-ring hats
+      for (let i=0; i<5; i++) {
+        const [x1,y1,a1] = pts[i], [x2,y2] = pts[(i+1)%5], am = a1 + Math.PI/5;
+        const hx = bx + rHat*tzoom*Math.cos(am), hy = by + rHat*tzoom*Math.sin(am);
+        s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${MUTED}" stroke-width="1.1" opacity="${(0.45*tzoom).toFixed(2)}"/>
+          <line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${MUTED}" stroke-width="1.1" opacity="${(0.45*tzoom).toFixed(2)}"/>
+          <polygon points="${hx.toFixed(1)},${(hy-5).toFixed(1)} ${(hx+5).toFixed(1)},${hy.toFixed(1)} ${hx.toFixed(1)},${(hy+5).toFixed(1)} ${(hx-5).toFixed(1)},${hy.toFixed(1)}" fill="#101a2c" stroke="${MUTED}" stroke-width="1.3" opacity="${tzoom.toFixed(2)}"/>`;
+      }
+      // 1-ring edges & spokes
+      for (let i=0; i<5; i++) {
+        const [x1,y1] = pts[i], [x2,y2] = pts[(i+1)%5];
+        const hi = tmatch > 0.3 && i < 2;
+        const shi = tmatch > 0.3 && i < 3;
+        s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${hi?TEAL:MUTED}" stroke-width="${hi?3:1.8}" opacity="${(0.8*tzoom).toFixed(2)}"/>
+          <line x1="${bx}" y1="${by}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${shi?TEAL:WHITE}" stroke-width="${shi?2.4:1.6}" opacity="${(0.8*tzoom).toFixed(2)}"/>`;
+      }
+      // Spoke vertices (showing concrete degree, then wildcard interval ring on spokes 3 & 4)
+      for (let i=0; i<5; i++) {
+        const [x,y] = pts[i], d = actualDegs[i], isWild = (i >= 3);
+        const col = d===5 ? BLUE : (d===6 ? TEAL : PURPLE);
+        s += vtx(x, y, 18*tzoom, col, (tmatch>0.3 && !isWild)?TEAL:WHITE, `d${d}`, op*tzoom, tmatch>0.4 && !isWild, 10.5);
+        if (isWild && tscan > 0.4) {
+          const wop = ease(seg(f,750,810));
+          s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="25" fill="none" stroke="${GOLD}" stroke-width="2.2" stroke-dasharray="4 3" opacity="${wop.toFixed(2)}"/>
+            <text x="${x.toFixed(1)}" y="${(y+36).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${GOLD}" opacity="${wop.toFixed(2)}">wildcard * (5..9)</text>`;
+        }
+      }
+      // Center >0 hub v0
+      s += `<circle cx="${bx}" cy="${by}" r="25" fill="#101a2c" stroke="${TEAL}" stroke-width="2.8" filter="url(#glow)"/>
+        <text x="${bx}" y="${by-3}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${WHITE}">v₀ d=5</text>
+        <text x="${bx}" y="${by+12}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${TEAL}">q₁ = +8</text>`;
+
+      // Right-hand structured Bracelet Lookup Card
+      const rx = 646;
+      s += `<rect x="${rx}" y="82" width="282" height="92" rx="8" fill="#101a2c" stroke="${CYAN}" stroke-width="1.2"/>
+        <text x="${rx+14}" y="102" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${CYAN}">1. HIGH-DEGREE TAIL (KARP 3-GRAM)</text>
+        <text x="${rx+14}" y="122" font-family="ui-monospace, monospace" font-size="10" fill="${WHITE}">Any hub with d ≥ 15 satisfies:</text>
+        <text x="${rx+14}" y="140" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${GREEN}">q₁(v₀) ≤ 6 − 0.4d ≤ 0  (eliminated!)</text>
+        <text x="${rx+14}" y="160" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">Only 5 ≤ d ≤ 14 can stay &gt; 0.</text>`;
+
+      const c2op = ease(seg(f,695,745));
+      s += `<g opacity="${c2op.toFixed(2)}">
+        <rect x="${rx}" y="190" width="282" height="114" rx="8" fill="#101a2c" stroke="${GOLD}" stroke-width="1.3"/>
+        <text x="${rx+14}" y="210" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${GOLD}">2. DIHEDRAL WILDCARD LOOKUP (6,376)</text>
+        <text x="${rx+14}" y="232" font-family="ui-monospace, monospace" font-size="10" fill="${MUTED}">Observed 1-ring: <tspan fill="${WHITE}">[5, 5, 5, 6, 7]</tspan></text>
+        <text x="${rx+14}" y="252" font-family="ui-monospace, monospace" font-size="10" fill="${MUTED}">Wildcard pattern: <tspan fill="${GOLD}" font-weight="700">[5, 5, 5, *, *]</tspan></text>
+        <text x="${rx+14}" y="274" font-family="ui-monospace, monospace" font-size="9.5" fill="${CYAN}">Range intervals only (0 bitmasks):</text>
+        <text x="${rx+14}" y="291" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">39,235 concrete → 6,376 templates (6.15×)</text>
+      </g>`;
+
+      s += `<g opacity="${tmatch.toFixed(2)}">
+        <rect x="${rx}" y="320" width="282" height="114" rx="8" fill="#0d1e26" stroke="${TEAL}" stroke-width="1.8" filter="url(#glow)"/>
+        <text x="${rx+14}" y="341" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="${TEAL}">3. WITNESS POINTER LOCKED ✓</text>
+        <text x="${rx+14}" y="362" font-family="ui-monospace, monospace" font-size="10" fill="${WHITE}">• 247 templates close by rules alone</text>
+        <text x="${rx+14}" y="381" font-family="ui-monospace, monospace" font-size="10" fill="${TEAL}" font-weight="700">• H0 points directly to: conf_0</text>
+        <text x="${rx+14}" y="400" font-family="ui-monospace, monospace" font-size="9.8" fill="${WHITE}">  (Birkhoff Diamond on spokes 0–1–2)</text>
+        <text x="${rx+14}" y="420" font-family="ui-monospace, monospace" font-size="9.5" fill="${GOLD}">Next → snap conf_0 onto the 2-ball!</text>
+      </g>`;
+      s += `</g>`;
       return s;
     }
 
@@ -319,21 +442,27 @@
       return s + `</g>`;
     }
 
-    function act7(f) {
-      const op = ease(seg(f,460,474))*(1-ease(seg(f,710,719))), p1=[CX-95,CY-58], p2=[CX+86,CY+54], p3=[CX,CY];
-      let sx, sy, col, slbl, matched = false;
-      if (f<530) { const t=ease(seg(f,474,500)); sx=lerp(CX-170,p1[0],t)+(504<=f&&f<=526?6*Math.sin(seg(f,504,526)*4*Math.PI):0); sy=lerp(CY-90,p1[1],t); col=f>=502?RED:CYAN; slbl=f>=502?"NO MATCH":"SCANNING KERNEL..."; }
-      else if (f<605) { const t=ease(seg(f,530,566)); sx=lerp(p1[0],p2[0],t)+(572<=f&&f<=596?6*Math.sin(seg(f,572,596)*4*Math.PI):0); sy=lerp(p1[1],p2[1],t); col=f>=570?RED:CYAN; slbl=f>=570?"NO MATCH":"SCANNING KERNEL..."; }
-      else { const t=ease(seg(f,605,646)); sx=lerp(p2[0],p3[0],t); sy=lerp(p2[1],p3[1],t); matched=(f>=648); col=matched?GREEN:CYAN; slbl=matched?"✓ MATCH! TEMPLATE #1 OF 633":"ALIGNING..."; }
+    // ACT 08 (1000..1319): Directed 633 Config Lock-On from the Matched Bracelet
+    function act8_configLock(f) {
+      const op = ease(seg(f,1000,1018))*(1-ease(seg(f,1305,1319)));
+      const talign = ease(seg(f,1035,1145));
+      const matched = f >= 1155;
+      const sx = lerp(CX-110, CX, talign), sy = lerp(CY-62, CY, talign);
+      const col = matched ? GREEN : CYAN;
+      const slbl = matched ? "✓ LOCKED: conf_0 (#1 OF 633)" : "ALIGNING BRACELET WITNESS conf_0...";
       let s = sphere(CX, CY, 215, 0.20*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op, false, matched?1:0);
-      s += `<rect x="760" y="68" width="168" height="46" rx="7" fill="#101a2c" stroke="${col}" stroke-width="1.4"/><text x="844" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">633 KERNEL TEMPLATES</text><text x="844" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${col}">${matched?"LOCKED ON!":"TESTING..."}</text>`;
-      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${matched?GREEN:WHITE}" opacity="0.92">${matched?"REDUCIBLE PATCH FOUND INSIDE 6-RING!":"COMPARE KERNEL TEMPLATES AGAINST POSITIVE REGION"}</text></g>`;
-      CORE_NODES.forEach(([x,y,d],i) => { s += vtx(x,y,i<10?13.5:11,(matched&&i<4)?"#15253d":"#101a2c",(matched&&i<4)?GREEN:WHITE,i<10?`d${d}`:"",op,false,9.5); });
-      return s + stencil(sx, sy, col, op*0.92, slbl);
+      s += `<rect x="752" y="64" width="176" height="52" rx="7" fill="#101a2c" stroke="${col}" stroke-width="1.5"/>
+        <text x="840" y="83" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">BRACELET → 633 TABLE</text>
+        <text x="840" y="102" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${col}">${matched?"conf_0 VERIFIED!":"EMBEDDING..."}</text>`;
+      s += `<text x="${CX}" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.2" fill="${matched?GREEN:WHITE}" opacity="0.94">${matched?"REDUCIBLE PATCH LOCKED INSIDE 6-RING AROUND v₀!":"BRACELET H0 GUIDES EXACT 2-BALL EMBEDDING OF conf_0"}</text></g>`;
+      CORE_NODES.forEach(([x,y,d],i) => { s += vtx(x,y,i<10?14:11.5,(matched&&i<4)?"#15253d":"#101a2c",(matched&&i<4)?GREEN:(i===0?TEAL:WHITE),i<10?`d${d}`:"",op,i===0&&!matched,9.5); });
+      return s + stencil(sx, sy, col, op*0.94, slbl);
     }
 
-    function act8(f) {
-      const op = ease(seg(f,720,732)), tsp = ease(seg(f,736,774)), tlp = ease(seg(f,782,818)), tcr = ease(seg(f,822,858)), tre = ease(seg(f,872,904)), tci = ease(seg(f,908,932)), tw = seg(f,932,959);
+    // ACT 09 (1320..1679): Splice, Contract & Lift 4-Coloring
+    function act9_splice(f) {
+      const op = ease(seg(f,1320,1338))*(1-ease(seg(f,1664,1679)));
+      const tsp = ease(seg(f,1348,1408)), tlp = ease(seg(f,1418,1468)), tcr = ease(seg(f,1475,1528)), tre = ease(seg(f,1545,1590)), tci = ease(seg(f,1595,1630)), tw = seg(f,1630,1670);
       const cols = [RED,BLUE,GREEN,GOLD, GREEN,RED,BLUE,RED,BLUE,GOLD, BLUE,GOLD,GREEN,GOLD,GREEN,RED];
       const lx = 225*(tsp-tre), ly = -110*(tsp-tre), sc = 1 - 0.32*(tsp-tre);
       let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op, true, 1-0.6*tci);
@@ -344,7 +473,7 @@
       }
       if (tlp>0 && tre<0.3) {
         const lop = tlp*(1-tre/0.3);
-        s += `<g opacity="${lop.toFixed(2)}"><rect x="242" y="72" width="196" height="58" rx="7" fill="#101a2c" stroke="${CYAN}" stroke-width="1.4"/><text x="340" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${CYAN}">SOLVE SMALLER MAP:</text><text x="340" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${WHITE}">→ Step 01/02 OR another</text><text x="340" y="122" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${GOLD}">   07 template!</text></g>`;
+        s += `<g opacity="${lop.toFixed(2)}"><rect x="242" y="68" width="206" height="58" rx="7" fill="#101a2c" stroke="${CYAN}" stroke-width="1.4"/><text x="345" y="88" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${CYAN}">INDUCTION ON SMALLER MAP:</text><text x="345" y="105" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${WHITE}">→ Part I easy cut OR another</text><text x="345" y="118" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${GOLD}">   Part II bracelet match!</text></g>`;
       }
       const sop = clamp(1-tsp+tre)*0.85;
       if (sop>0.05) [[0,4],[0,9],[1,4],[1,5],[2,9],[2,8],[2,7],[3,5],[3,6],[3,7]].forEach(([u,v]) => { s += `<line x1="${CORE_NODES[u][0]}" y1="${CORE_NODES[u][1]}" x2="${CORE_NODES[v][0]}" y2="${CORE_NODES[v][1]}" stroke="${WHITE}" stroke-width="1.8" opacity="${sop.toFixed(3)}"/>`; });
@@ -353,31 +482,253 @@
         s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${(tsp>0.2&&tre<0.8)?GOLD:WHITE}" stroke-width="2.2"/>`;
       });
       if (tw>0) s += `<circle cx="${CX}" cy="${CY}" r="${(60+130*ease(tw)).toFixed(1)}" fill="none" stroke="${GREEN}" stroke-width="3" opacity="${((1-tw)*0.85).toFixed(3)}" filter="url(#glow)"/>`;
-      const lbl = f<780?"SPLICE OUT THE MATCHED 4-DOT PATCH":(f<822?"REMAINING MAP IS SMALLER → RE-ENTER STEP 1 OR 2!":(f<872?"SMALLER MAP 4-COLORED (6-RING FIXED)":(f<908?"DROP PATCH BACK IN...":"✓ INTERIOR 4-COLORED — WHOLE TIGHT CORE SOLVED!")));
-      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.4" fill="${tci>0.5?GREEN:WHITE}" opacity="0.92">${lbl}</text></g>`;
+      const lbl = f<1412 ? "SPLICE OUT THE MATCHED 4-VERTEX INTERIOR PATCH"
+        : (f<1475 ? "SMALLER MAP (n − 4) IS 4-COLORED BY STRONG INDUCTION"
+        : (f<1545 ? "6-RING COLORS ARE NOW FIXED ON THE SMALLER MAP"
+        : (f<1595 ? "DROP PATCH BACK IN & EXTEND COLORING ACROSS RING..."
+        : "✓ WHOLE TIGHT CORE 4-COLORED! NOW: WHERE DO THE TABLES COME FROM?")));
+      s += `<text x="${CX}" y="44" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.6" letter-spacing="1.1" fill="${tci>0.5?GREEN:WHITE}" opacity="0.94">${lbl}</text></g>`;
       for (let i=4;i<CORE_NODES.length;i++) s += vtx(CORE_NODES[i][0], CORE_NODES[i][1], i<10?14:11.5, lerpCol("#101a2c",cols[i],tcr), i<10?CYAN:WHITE, "", op, tcr>0.5&&i<10);
       for (let i=0;i<4;i++) s += vtx(CX+(CORE_NODES[i][0]-CX)*sc+lx, CY+(CORE_NODES[i][1]-CY)*sc+ly, 14*sc, lerpCol("#15253d",cols[i],tci), (tsp>0.2&&tre<0.8)?GOLD:WHITE, "", op, tci>0.5);
       return s;
     }
 
-    function render(f) {
-      const act = f<220?0:(f<460?1:(f<720?2:3));
-      const prog = act===0?f/219:(act===1?(f-220)/239:(act===2?(f-460)/259:(f-720)/239));
-      const body = act===0?act5(f):(act===1?act6(f):(act===2?act7(f):act8(f)));
-      return header() + hud(act, prog, f) + body + "</svg>";
+    // ACT 10 (1680..2399): NEW First-Principles Construction (Rules -> Bracelets -> K3 Configs)
+    function act10_origins(f) {
+      let s = "";
+      // Sub-act 10A (1680..1919): How the 35 Coin Rules are made
+      if (f < 1920) {
+        const op = ease(seg(f,1680,1700))*(1-ease(seg(f,1905,1919)));
+        const t1 = ease(seg(f,1705,1750)), t2 = ease(seg(f,1765,1815)), t3 = ease(seg(f,1825,1870));
+        s += `<g opacity="${op.toFixed(3)}">
+          <text x="${CX}" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.2" fill="${GOLD}">ORIGIN 1 OF 3: HOW THE 35 COIN RULES ARE CONSTRUCTED</text>`;
+        // Left diagram: donor d=5 -> receiver d=7/8 inside 2-ball with mirror pair
+        const dx = 405, dy = 265;
+        s += `<rect x="248" y="74" width="320" height="368" rx="10" fill="#101a2c" stroke="${GOLD}" stroke-width="1.3"/>
+          <text x="408" y="100" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.5" font-weight="700" fill="${GOLD}">LOCAL 2-BALL SCHEMA DESIGN</text>`;
+        // Donor & receiver vertices
+        const ux = dx-75, uy = dy, vx = dx+75, vy = dy, hx1 = dx, hy1 = dy-72, hx2 = dx, hy2 = dy+72;
+        s += `<line x1="${ux}" y1="${uy}" x2="${vx}" y2="${vy}" stroke="${GOLD}" stroke-width="3" opacity="${t1.toFixed(2)}"/>
+          <line x1="${ux}" y1="${uy}" x2="${hx1}" y2="${hy1}" stroke="${MUTED}" stroke-width="1.8"/>
+          <line x1="${vx}" y1="${vy}" x2="${hx1}" y2="${hy1}" stroke="${MUTED}" stroke-width="1.8"/>
+          <line x1="${ux}" y1="${uy}" x2="${hx2}" y2="${hy2}" stroke="${MUTED}" stroke-width="1.8"/>
+          <line x1="${vx}" y1="${vy}" x2="${hx2}" y2="${hy2}" stroke="${MUTED}" stroke-width="1.8"/>`;
+        if (t1 > 0.2) {
+          const px = lerp(ux+22, vx-22, (f%50)/50);
+          s += `<circle cx="${px.toFixed(1)}" cy="${uy}" r="7.5" fill="${GOLD}" filter="url(#glow)"/><text x="${px.toFixed(1)}" y="${uy+3}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${BG_DARK}">+2</text>`;
+        }
+        s += vtx(ux, uy, 22, GREEN, WHITE, "d=5", op, true, 10.5);
+        s += vtx(vx, vy, 22, RED, WHITE, "d≥7", op, false, 10.5);
+        s += vtx(hx1, hy1, 16, "#131c31", CYAN, "h₁", op, false, 9.5);
+        s += vtx(hx2, hy2, 16, "#131c31", CYAN, "h₂", op, false, 9.5);
+        s += `<text x="408" y="388" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${WHITE}">Condition: interval on (u, v, hats)</text>
+          <text x="408" y="408" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${TEAL}">Mirror image included automatically</text>`;
+
+        // Right: 3 construction rules
+        const rx = 594;
+        const card = (y, active, col, title, l1, l2) => `<g opacity="${active.toFixed(2)}">
+          <rect x="${rx}" y="${y}" width="332" height="106" rx="8" fill="#101a2c" stroke="${col}" stroke-width="1.4"/>
+          <text x="${rx+14}" y="${y+24}" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="${col}">${title}</text>
+          <text x="${rx+14}" y="${y+50}" font-family="ui-monospace, monospace" font-size="10" fill="${WHITE}">${l1}</text>
+          <text x="${rx+14}" y="${y+72}" font-family="ui-monospace, monospace" font-size="10" fill="${MUTED}">${l2}</text>
+        </g>`;
+        s += card(74, t1, GOLD, "RULE 1: KIRCHHOFF CONSERVATION", "Every +w sent from u to v subtracts −w from u.", "Guarantees global sum ∑ q₁ = ∑ q₀ = +120.");
+        s += card(198, t2, CYAN, "RULE 2: POSITIVE & MIRROR-SYMMETRIC", "Only positive integer weights w ∈ {1, 2} (scale 10).", "35 symmetric schemas → 66 oriented rules.");
+        s += card(322, t3, GREEN, "RULE 3: KARP 3-GRAM CEILING (≤ 6)", "Cap max incoming charge per spoke at 6 tenths.", "Proves q₁ ≤ 6 − 0.4d ≤ 0 for all d ≥ 15!");
+        s += `</g>`;
+        return s;
+      }
+
+      // Sub-act 10B (1920..2159): How the 6,376 Wildcard Bracelets are made
+      if (f < 2160) {
+        const op = ease(seg(f,1920,1940))*(1-ease(seg(f,2145,2159)));
+        const t1 = ease(seg(f,1945,1995)), t2 = ease(seg(f,2010,2065)), t3 = ease(seg(f,2075,2120));
+        s += `<g opacity="${op.toFixed(3)}">
+          <text x="${CX}" y="42" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" letter-spacing="1.2" fill="${TEAL}">ORIGIN 2 OF 3: HOW THE 6,376 WILDCARD BRACELETS ARE MADE</text>`;
+
+        // Visual funnel: Concrete Tuples -> Dihedral Fold -> Interval Wildcards
+        s += `<rect x="248" y="76" width="678" height="104" rx="9" fill="#101a2c" stroke="${CYAN}" stroke-width="1.2" opacity="${t1.toFixed(2)}"/>
+          <text x="268" y="100" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="${CYAN}">STEP 1: ENUMERATE 1-RING DEGREE TUPLES ON 5 ≤ d ≤ 14 (DEGREE CLAMPED AT 9+)</text>
+          <text x="268" y="128" font-family="ui-monospace, monospace" font-size="11.5" fill="${WHITE}">[5, 5, 5, 5, 5]   [5, 5, 5, 5, 6]   [5, 5, 5, 6, 7]   [5, 5, 5, 7, 9]   ...</text>
+          <text x="268" y="156" font-family="ui-monospace, monospace" font-size="10" fill="${MUTED}">Fold rotations &amp; reflections (dihedral symmetry) → 39,235 canonical concrete bracelets</text>`;
+
+        s += `<g opacity="${t2.toFixed(2)}">
+          <text x="${CX}" y="206" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="${GOLD}">▼  MERGE REDUNDANT SPOKES INTO CONTIGUOUS INTERVALS  ▼</text>
+          <rect x="248" y="218" width="678" height="106" rx="9" fill="#101a2c" stroke="${GOLD}" stroke-width="1.4"/>
+          <text x="268" y="242" font-family="ui-monospace, monospace" font-size="10.2" font-weight="700" fill="${GOLD}">STEP 2: REPLACE IRRELEVANT SPOKES WITH WILDCARD RANGES Range ⟨lo, hi⟩</text>
+          <text x="268" y="270" font-family="ui-monospace, monospace" font-size="12" fill="${WHITE}">25 concrete words [5, 5, 5, a, b]  <tspan fill="${GOLD}" font-weight="700">⟹  ONE TEMPLATE [5, 5, 5, *, *]</tspan></text>
+          <text x="268" y="298" font-family="ui-monospace, monospace" font-size="10" fill="${TEAL}">100% contiguous intervals (5, 5..6, 6+, *) — ZERO opaque bitmasks anywhere!</text>
+        </g>`;
+
+        s += `<g opacity="${t3.toFixed(2)}">
+          <text x="${CX}" y="350" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" fill="${TEAL}">▼  ATTACH PROOF OUTCOME TO EACH HYPERBRACELET  ▼</text>
+          <rect x="248" y="362" width="678" height="96" rx="9" fill="#0d1e26" stroke="${TEAL}" stroke-width="1.6" filter="url(#glow)"/>
+          <text x="268" y="388" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${TEAL}">RESULT: 39,235 → 6,376 WILDCARD HYPERBRACELETS (6.15× COMPRESSION)</text>
+          <text x="268" y="414" font-family="ui-monospace, monospace" font-size="10.2" fill="${WHITE}">• 247 rule-only templates close with q₁ ≤ 0 (0 configurations needed)</text>
+          <text x="268" y="436" font-family="ui-monospace, monospace" font-size="10.2" fill="${WHITE}">• 6,129 templates carry a 2-ball embedding witness into one of the 633 configs</text>
+        </g></g>`;
+        return s;
+      }
+
+      // Sub-act 10C (2160..2399): How the 633 Config Templates unfold: 1 K3 -> 9 Cores -> 25 Skeletons -> 79 Prime Tangles -> 633 Configs
+      const op = ease(seg(f,2160,2180));
+      const t1 = ease(seg(f,2180,2222)), t2 = ease(seg(f,2226,2268)), t3 = ease(seg(f,2272,2314)), t4 = ease(seg(f,2318,2356));
+      s += `<g opacity="${op.toFixed(3)}">
+        <text x="${CX}" y="40" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.6" letter-spacing="1.1" fill="${PURPLE}">ORIGIN 3 OF 3: UNFOLDING ALL 633 CONFIGS (1 K₃ → 9 → 25 → 79 → 633)</text>`;
+
+      // 5-stage horizontal unfolding ladder across y = 74..304
+      const boxY = 74, boxH = 228;
+      // Stage 1: 1 K3 seed
+      s += `<g opacity="${t1.toFixed(2)}">
+        <rect x="242" y="${boxY}" width="126" height="${boxH}" rx="8" fill="#101a2c" stroke="${PURPLE}" stroke-width="1.4"/>
+        <text x="305" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${PURPLE}">1. ONE SEED</text>
+        <polygon points="305,120 270,180 340,180" fill="${PURPLE}" fill-opacity="0.16" stroke="${WHITE}" stroke-width="2"/>
+        ${vtx(305,120,11,RED,WHITE,"0",op*t1,false,9)}${vtx(270,180,11,BLUE,WHITE,"1",op*t1,false,9)}${vtx(340,180,11,GREEN,WHITE,"2",op*t1,false,9)}
+        <text x="305" y="214" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" font-weight="700" fill="${WHITE}">1 K₃</text>
+        <text x="305" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${CYAN}">glueK3 +</text>
+        <text x="305" y="252" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${GOLD}">forgetVertex</text>
+        <text x="305" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" fill="${MUTED}">+ spokeGadget</text>
+      </g>`;
+
+      // Stage 2: 9 Wheel Cores
+      s += `<g opacity="${t2.toFixed(2)}">
+        <text x="376" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="${CYAN}">→</text>
+        <rect x="384" y="${boxY}" width="120" height="${boxH}" rx="8" fill="#101a2c" stroke="${CYAN}" stroke-width="1.3"/>
+        <text x="444" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${CYAN}">2. CORES</text>
+        <circle cx="444" cy="152" r="24" fill="none" stroke="${CYAN}" stroke-width="1.6" stroke-dasharray="3 2"/>
+        <circle cx="444" cy="152" r="6" fill="${GOLD}"/>
+        <text x="444" y="214" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="${WHITE}">9</text>
+        <text x="444" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${CYAN}">hexagon-bounded</text>
+        <text x="444" y="252" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${WHITE}">wheel cores</text>
+        <text x="444" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" fill="${MUTED}">curvature bands</text>
+      </g>`;
+
+      // Stage 3: 25 Closed Skeletons
+      s += `<g opacity="${t2.toFixed(2)}">
+        <text x="512" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="${GOLD}">→</text>
+        <rect x="520" y="${boxY}" width="122" height="${boxH}" rx="8" fill="#101a2c" stroke="${GOLD}" stroke-width="1.3"/>
+        <text x="581" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${GOLD}">3. SKELETONS</text>
+        <polygon points="581,124 606,142 598,174 564,174 556,142" fill="${GOLD}" fill-opacity="0.12" stroke="${GOLD}" stroke-width="1.6"/>
+        <line x1="581" y1="124" x2="581" y2="174" stroke="${WHITE}" stroke-width="1.2" opacity="0.7"/>
+        <text x="581" y="214" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="${WHITE}">25</text>
+        <text x="581" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${GOLD}">closed interior</text>
+        <text x="581" y="252" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${WHITE}">skeletons</text>
+        <text x="581" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" fill="${MUTED}">shared families</text>
+      </g>`;
+
+      // Stage 4: 79 Prime Tangles (96 atoms)
+      s += `<g opacity="${t3.toFixed(2)}">
+        <text x="650" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="${TEAL}">→</text>
+        <rect x="658" y="${boxY}" width="126" height="${boxH}" rx="8" fill="#101a2c" stroke="${TEAL}" stroke-width="1.4"/>
+        <text x="721" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${TEAL}">4. TANGLES</text>
+        <rect x="670" y="128" width="30" height="44" rx="4" fill="#16233b" stroke="${GREEN}" stroke-width="1.2"/>
+        <text x="685" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="${GREEN}">L</text>
+        <rect x="706" y="128" width="30" height="44" rx="4" fill="#16233b" stroke="${GOLD}" stroke-width="1.2"/>
+        <text x="721" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="${GOLD}">M</text>
+        <rect x="742" y="128" width="30" height="44" rx="4" fill="#16233b" stroke="${CYAN}" stroke-width="1.2"/>
+        <text x="757" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8" font-weight="700" fill="${CYAN}">R</text>
+        <text x="721" y="214" text-anchor="middle" font-family="ui-monospace, monospace" font-size="15" font-weight="700" fill="${WHITE}">79</text>
+        <text x="721" y="236" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${TEAL}">prime tangles</text>
+        <text x="721" y="252" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${WHITE}">(96 atoms · 17,620)</text>
+        <text x="721" y="274" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.2" fill="${MUTED}">pure Lean kernel</text>
+      </g>`;
+
+      // Stage 5: All 633 Configurations
+      s += `<g opacity="${t4.toFixed(2)}">
+        <text x="792" y="190" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" fill="${GREEN}">→</text>
+        <rect x="800" y="${boxY}" width="128" height="${boxH}" rx="8" fill="#0d1f22" stroke="${GREEN}" stroke-width="1.6" filter="url(#glow)"/>
+        <text x="864" y="96" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" font-weight="700" fill="${GREEN}">5. CONFIGS</text>
+        <text x="864" y="154" text-anchor="middle" font-family="ui-monospace, monospace" font-size="24" font-weight="700" fill="${WHITE}">633</text>
+        <text x="864" y="182" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.8" fill="${TEAL}">249 D-reducible</text>
+        <text x="864" y="199" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.8" fill="${CYAN}">333 CF-reducible</text>
+        <text x="864" y="216" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.8" fill="${GOLD}">51 CM-reducible</text>
+        <text x="864" y="246" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.6" fill="${WHITE}">4-pole gluing</text>
+        <text x="864" y="268" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.4" fill="${GREEN}">VerifiedRot633 ✓</text>
+      </g>`;
+
+      // Bottom synthesis bar tying all 3 first-principles pieces together
+      s += `<g opacity="${t4.toFixed(2)}">
+        <rect x="242" y="328" width="686" height="126" rx="10" fill="#101a2c" stroke="${GOLD}" stroke-width="1.5"/>
+        <text x="585" y="356" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${GOLD}">COMPLETE FIRST-PRINCIPLES PROOF OF THE FOUR-COLOUR THEOREM</text>
+        <text x="585" y="384" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10.2" fill="${WHITE}">35 Positive Coin Rules  +  6,376 Interval Wildcard Bracelets  +  633 Configs (1 → 9 → 25 → 79 → 633)</text>
+        <text x="585" y="410" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="${TEAL}">⇒ Every spherical map has a constructive 4-colouring (verified unconditionally in Lean 4)</text>
+        <text x="585" y="434" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.4" fill="${MUTED}">Explore interactively:  ◎ Bracelets tab  ·  ◆ 3D Tangles (633) tab  ·  ◈ 3D V₄ Disphenoid</text>
+      </g></g>`;
+      return s;
     }
 
-    let frame = 0, playing = true, last = 0;
+    const KEY_BEATS = [
+      { f: 225, msg: "PAUSE 1/8 (Act 05): Whole graph seeded with 10(6−d) coins; ∑ = +120 — Space/Play" },
+      { f: 545, msg: "PAUSE 2/8 (Act 06): Conserved ∑ = +120; every surviving >0 spot is a bracelet site — Space/Play" },
+      { f: 915, msg: "PAUSE 3/8 (Act 07): >0 hub matches wildcard [5,5,5,*,*] → points to conf_0 — Space/Play" },
+      { f: 1245, msg: "PAUSE 4/8 (Act 08): Witness conf_0 (#1 of 633) locked inside 6-ring — Space/Play" },
+      { f: 1625, msg: "PAUSE 5/8 (Act 09): Patch spliced, shrunk, colored & lifted! Next: Origins — Space/Play" },
+      { f: 1885, msg: "PAUSE 6/8 (Act 10A): Origin of the 35 mirror-symmetric positive coin rules — Space/Play" },
+      { f: 2125, msg: "PAUSE 7/8 (Act 10B): Origin of the 6,376 interval-only wildcard bracelets — Space/Play" },
+      { f: 2365, msg: "PAUSE 8/8 (Act 10C): Origin of all 633 configs from one triangle K₃ — Space/Play" }
+    ];
+
+    function pauseBanner(msg) {
+      return `<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+        <rect x="236" y="484" width="690" height="30" rx="6" fill="#0d1524" fill-opacity="0.95" stroke="${GOLD}" stroke-width="1.3"/>
+        <text x="581" y="503" text-anchor="middle" font-size="10" font-weight="700" fill="${GOLD}">⏸ ${msg}</text>
+      </g>`;
+    }
+
+    function render(f) {
+      let act = 0, prog = 0, body = "";
+      if (f < 280) { act = 0; prog = f/279; body = act5(f); }
+      else if (f < 600) { act = 1; prog = (f-280)/319; body = act6(f); }
+      else if (f < 1000) { act = 2; prog = (f-600)/399; body = act7_bracelets(f); }
+      else if (f < 1320) { act = 3; prog = (f-1000)/319; body = act8_configLock(f); }
+      else if (f < 1680) { act = 4; prog = (f-1320)/359; body = act9_splice(f); }
+      else { act = 5; prog = (f-1680)/719; body = act10_origins(f); }
+      const beat = (!playing && activeBeatMsg) ? pauseBanner(activeBeatMsg) : "";
+      return header() + hud(act, prog, f) + body + beat + "</svg>";
+    }
+
+    let frame = 0, playing = true, last = 0, autoPause = true, activeBeatMsg = "";
     const stage = document.getElementById("stage"), scrubber = document.getElementById("scrubber");
     const readout = document.getElementById("readout"), playBtn = document.getElementById("playBtn"), speedEl = document.getElementById("speed");
-    function draw() { stage.innerHTML = render(frame); scrubber.value = frame; readout.textContent = `${String(frame).padStart(3,'0')}/${TOTAL}`; }
+    const pauseToggle = document.getElementById("pauseToggle"), nextBeatBtn = document.getElementById("nextBeatBtn");
+
+    function draw() { stage.innerHTML = render(frame); scrubber.value = frame; readout.textContent = `${String(frame).padStart(4,'0')}/${TOTAL}`; }
+    function togglePlay() {
+      playing = !playing;
+      if (playing) activeBeatMsg = "";
+      playBtn.textContent = playing ? "Pause" : "Play";
+      draw();
+    }
     function loop(ts) {
-      if (playing && ts - last >= 1000 / (24 * parseFloat(speedEl.value))) { last = ts; frame = (frame + 1) % TOTAL; draw(); }
+      if (playing && ts - last >= 1000 / (20 * parseFloat(speedEl.value))) {
+        last = ts;
+        frame = (frame + 1) % TOTAL;
+        if (autoPause) {
+          const hit = KEY_BEATS.find(b => b.f === frame);
+          if (hit) {
+            playing = false;
+            activeBeatMsg = hit.msg;
+            playBtn.textContent = "Play";
+          }
+        }
+        draw();
+      }
       requestAnimationFrame(loop);
     }
-    playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
-    scrubber.oninput = (e) => { frame = +e.target.value; playing = false; playBtn.textContent = "Play"; draw(); };
-    document.querySelectorAll(".chap").forEach(b => b.onclick = () => { frame = +b.dataset.f; draw(); });
+    playBtn.onclick = togglePlay;
+    pauseToggle.onclick = () => {
+      autoPause = !autoPause;
+      pauseToggle.textContent = autoPause ? "Auto-Pause: ON" : "Auto-Pause: OFF";
+      pauseToggle.style.borderColor = autoPause ? "var(--primary)" : "var(--card-border)";
+      pauseToggle.style.color = autoPause ? "var(--primary)" : "var(--muted-foreground)";
+    };
+    nextBeatBtn.onclick = () => {
+      const nxt = KEY_BEATS.find(b => b.f > frame) || KEY_BEATS[0];
+      frame = nxt.f; playing = false; activeBeatMsg = nxt.msg; playBtn.textContent = "Play"; draw();
+    };
+    window.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "SELECT") { e.preventDefault(); togglePlay(); } });
+    scrubber.oninput = (e) => { frame = +e.target.value; playing = false; activeBeatMsg = ""; playBtn.textContent = "Play"; draw(); };
+    document.querySelectorAll(".chap[data-f]").forEach(b => b.onclick = () => { frame = +b.dataset.f; activeBeatMsg = ""; draw(); });
     draw();
     requestAnimationFrame(loop);
   </script>

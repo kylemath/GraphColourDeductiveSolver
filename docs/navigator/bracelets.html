@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dihedral Wildcard Hyperbracelets — Four Colour Theorem (Lean 4)</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: rgba(14, 20, 34, 0.94);
+      --bg-card: rgba(22, 32, 52, 0.88);
+      --border: rgba(99, 130, 190, 0.28);
+      --text-main: #e8eef9;
+      --text-dim: #92a4c4;
+      --accent-cyan: #00d2ff;
+      --accent-teal: #00e396;
+      --accent-purple: #b57cff;
+      --accent-gold: #ffb800;
+      --accent-coral: #ff6b6b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar matching Navigator & Part I/II Players */
+    header.nav-bar {
+      min-height: 54px;
+      background: rgba(10, 15, 26, 0.96);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 18px;
+      z-index: 20;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-diamond {
+      color: var(--accent-teal);
+      font-size: 19px;
+    }
+    .brand h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand .subtitle {
+      font-size: 12px;
+      color: var(--text-dim);
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nav-pill {
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(25, 36, 60, 0.65);
+      transition: all 0.15s ease;
+    }
+    .nav-pill:hover {
+      color: var(--text-main);
+      border-color: var(--accent-cyan);
+      background: rgba(0, 210, 255, 0.12);
+    }
+    .nav-pill.active {
+      color: #fff;
+      border-color: var(--accent-teal);
+      background: rgba(0, 227, 150, 0.18);
+      box-shadow: 0 0 10px rgba(0, 227, 150, 0.22);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Pipeline context ribbon */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .flow-step {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text-dim);
+    }
+    .flow-step strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+    .flow-step.current {
+      border-color: var(--accent-teal);
+      background: linear-gradient(135deg, rgba(0, 227, 150, 0.12), rgba(0, 210, 255, 0.08));
+    }
+    .flow-step.current strong { color: var(--accent-teal); }
+
+    /* Main interactive grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 1.15fr) minmax(320px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 16px;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .btn {
+      background: rgba(25, 36, 60, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover {
+      color: var(--text-main);
+      border-color: var(--accent-cyan);
+    }
+    .btn.active {
+      background: rgba(0, 210, 255, 0.2);
+      color: #fff;
+      border-color: var(--accent-cyan);
+    }
+    .btn-action {
+      color: var(--text-main);
+      border-color: rgba(255, 184, 0, 0.45);
+      background: rgba(255, 184, 0, 0.1);
+    }
+    .btn-action:hover {
+      border-color: var(--accent-gold);
+      background: rgba(255, 184, 0, 0.22);
+    }
+
+    .svg-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at center, rgba(22, 34, 58, 0.72) 0%, rgba(9, 13, 22, 0.4) 72%);
+      border: 1px solid rgba(99, 130, 190, 0.18);
+      border-radius: 9px;
+      padding: 10px;
+    }
+    svg#wheel {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      user-select: none;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .swatch.deg5 { background: #3b82f6; border: 1.5px solid #e8eef9; }
+    .swatch.deg6 { background: #10b981; border: 1.5px solid #e8eef9; }
+    .swatch.deg7 { background: #a855f7; border: 1.5px solid #e8eef9; }
+    .swatch.wild { background: #131c31; border: 2px dashed #ffb800; }
+    .swatch.hat {
+      width: 9px;
+      height: 9px;
+      border-radius: 1px;
+      transform: rotate(45deg);
+      background: #131c31;
+      border: 1.5px solid #92a4c4;
+    }
+
+    /* Inspector panel */
+    .info-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .info-sub {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+    .block {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .block-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    .mono-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+      color: var(--accent-cyan);
+      word-break: break-word;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 7px 12px;
+      font-size: 12.5px;
+    }
+    .kv-grid .k { color: var(--text-dim); }
+    .kv-grid .v {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 600;
+      text-align: right;
+    }
+
+    /* Compression census table */
+    .table-card h2 {
+      font-size: 14.5px;
+      margin-bottom: 4px;
+    }
+    .table-card p.desc {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-bottom: 12px;
+      line-height: 1.45;
+    }
+    .census-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .census-table th, .census-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(99, 130, 190, 0.18);
+      text-align: right;
+    }
+    .census-table th:first-child, .census-table td:first-child { text-align: left; }
+    .census-table th {
+      color: var(--text-dim);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .census-table tr.total-row td {
+      border-top: 1.5px solid var(--accent-cyan);
+      color: #fff;
+      font-weight: 700;
+      background: rgba(0, 210, 255, 0.07);
+    }
+    .pill-badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(0, 227, 150, 0.16);
+      color: var(--accent-teal);
+    }
+
+    @media (max-width: 900px) {
+      .flow-strip { grid-template-columns: 1fr 1fr; }
+      .stage-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .flow-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-diamond">&#9678;</span>
+      <h1>Dihedral Wildcard Hyperbracelets</h1>
+      <span class="subtitle">100% Interval-Only Degree Templates (5 &le; d &le; 14) &bull; 39,235 &rarr; 6,376 (6.15&times;)</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-pill">&larr; Proof Blueprint</a>
+      <a href="tangles.html" class="nav-pill">&#9670; 3D Tangles (633)</a>
+      <a href="step1_3b1b_player.html" class="nav-pill">&#9654; Part I: Easy Maps</a>
+      <a href="step2_3b1b_player.html" class="nav-pill">&#9654; Part II: Tight Cores</a>
+      <a href="v4_klein_tetrahedron_3d.html" class="nav-pill">&#9672; 3D V&#8324;</a>
+      <a href="bracelets.html" class="nav-pill active">&#9678; Bracelets</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Where bracelets sit in the proof flow -->
+    <section class="flow-strip" aria-label="Proof Pipeline Context">
+      <div class="flow-step">
+        <strong>1. Part I &bull; Tight Reduction</strong>
+        Faces &ge; 4, degree &le; 4 Kempe swaps, and separating 2&ndash;5 cycles reduce to internally 6-connected triangulations (&delta; &ge; 5).
+      </div>
+      <div class="flow-step">
+        <strong>2. Part II Act 06 &bull; 35 Coin Schemas</strong>
+        66 oriented positive rules redistribute initial Euler charge q&#8320; = 10(6 &minus; d); the 3-gram ceiling kills all d &ge; 15 immediately.
+      </div>
+      <div class="flow-step current">
+        <strong>3. Bracelet Templates (d = 5..14)</strong>
+        Any surviving hub with final charge &gt; 0 matches one of 6,376 dihedral wildcard hyperbracelets (interval degree patterns [lo..hi]).
+      </div>
+      <div class="flow-step">
+        <strong>4. Part II Act 07 &bull; 633 Config Scan</strong>
+        Each non-rule-only hyperbracelet forces a 2-ball embedding of one of the 633 K&#8323;-synthesized reducible configurations.
+      </div>
+    </section>
+
+    <!-- Main Interactive Stage -->
+    <section class="stage-grid">
+      <div class="card">
+        <div class="controls-bar">
+          <div id="tabs" class="tabs"></div>
+          <div style="display:flex;gap:6px;">
+            <button id="rotBtn" class="btn btn-action" title="Rotate 1-ring clockwise by one spoke">&#8635; Rotate</button>
+            <button id="flipBtn" class="btn btn-action" title="Mirror 1-ring across spoke 0">&#8644; Mirror</button>
+          </div>
+        </div>
+
+        <div class="svg-wrap">
+          <svg id="wheel" viewBox="0 0 340 290" aria-label="Interactive hyperbracelet diagram"></svg>
+        </div>
+
+        <div class="legend-row">
+          <span class="leg-item"><span class="swatch deg5"></span>deg 5 (donor)</span>
+          <span class="leg-item"><span class="swatch deg6"></span>deg 6 / 5..6</span>
+          <span class="leg-item"><span class="swatch deg7"></span>deg 6+ / 7+</span>
+          <span class="leg-item"><span class="swatch wild"></span>wildcard * (5..9)</span>
+          <span class="leg-item"><span class="swatch hat"></span>2-ring facial hat</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="title" class="info-title"></div>
+        <div id="subtitle" class="info-sub"></div>
+
+        <div class="block">
+          <div class="block-label">1-Ring Interval Tuple (Dihedral Pattern)</div>
+          <div id="tupleBox" class="mono-box"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Lean 4 Interval Representation</div>
+          <div id="leanBox" class="mono-box" style="color:#b57cff;font-size:11.5px;"></div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Verification Summary</div>
+          <div class="kv-grid">
+            <span class="k">Certificate Outcome</span>
+            <span id="outcome" class="v"></span>
+            <span class="k">Concrete Tuples Covered</span>
+            <span id="covCount" class="v"></span>
+            <span class="k">Dihedral Orientation</span>
+            <span id="orientLbl" class="v" style="color:var(--text-dim);"></span>
+            <span class="k">Non-contiguous Bitmasks</span>
+            <span class="v" style="color:var(--accent-teal);">0 (100% intervals)</span>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">Why Intervals Instead of Bitmasks?</div>
+          <p class="info-sub" style="margin-top:0;font-size:12px;">
+            Every condition in our 35 discharging schemas and every wildcard spoke constraint is a contiguous degree interval
+            <code>Range &langle;lo, hi&rangle; &sube; [5..9]</code>. Grouping concrete 1-ring link words into dihedral wildcard hyperbracelets shrinks the
+            discharging table by <strong>6.15&times;</strong> while keeping every template directly human-readable from first principles.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compression Census Table -->
+    <section class="card table-card">
+      <h2>Wildcard Hyperbracelet Compression Census (5 &le; d &le; 14)</h2>
+      <p class="desc">
+        Every concrete 1-ring degree sequence around a hub of degree <em>d</em> (modulo cyclic rotation and reflection) is covered either by the 35 discharging rules alone or by one of the 6,376 interval-only wildcard hyperbracelets below. Click any example above to rotate or mirror its 1-ring spokes and 2-ring facial hats.
+      </p>
+      <div style="overflow-x:auto;">
+        <table class="census-table">
+          <thead>
+            <tr>
+              <th>Hub Degree d</th>
+              <th>Initial Charge q&#8320;</th>
+              <th>Concrete Bracelets</th>
+              <th>Wildcard Hyperbracelets</th>
+              <th>Compression</th>
+              <th>Highlighted Example</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>d = 5</td><td>+10</td><td>377</td><td>6</td><td><span class="pill-badge">62.8&times;</span></td><td>H0 Birkhoff (conf_0) &amp; H2 Rule-Only</td></tr>
+            <tr><td>d = 6</td><td>0</td><td>1,505</td><td>107</td><td><span class="pill-badge">14.1&times;</span></td><td>H0 Neutral Hub (conf_1)</td></tr>
+            <tr><td>d = 7</td><td>&minus;10</td><td>5,895</td><td>1,073</td><td><span class="pill-badge">5.5&times;</span></td><td>4 consecutive deg-5 donors</td></tr>
+            <tr><td>d = 8</td><td>&minus;20</td><td>25,395</td><td>1,860</td><td><span class="pill-badge">13.7&times;</span></td><td>Peak savings (&minus;23,535 cases)</td></tr>
+            <tr><td>d = 9</td><td>&minus;30</td><td>2,905</td><td>1,418</td><td>2.0&times;</td><td>H0 Six deg-5 donors (conf_566)</td></tr>
+            <tr><td>d = 10</td><td>&minus;40</td><td>1,911</td><td>1,144</td><td>1.7&times;</td><td>High-donor wheel rim</td></tr>
+            <tr><td>d = 11</td><td>&minus;50</td><td>949</td><td>582</td><td>1.6&times;</td><td>Donor-saturated rim</td></tr>
+            <tr><td>d = 12</td><td>&minus;60</td><td>266</td><td>165</td><td>1.6&times;</td><td>Near-ceiling rim</td></tr>
+            <tr><td>d = 13</td><td>&minus;70</td><td>30</td><td>20</td><td>1.5&times;</td><td>Almost all spokes deg 5</td></tr>
+            <tr><td>d = 14</td><td>&minus;80</td><td>2</td><td>1</td><td><span class="pill-badge">2.0&times;</span></td><td>Sole surviving hyperbracelet (conf_0)</td></tr>
+            <tr class="total-row">
+              <td>Total (5 &le; d &le; 14)</td>
+              <td>&mdash;</td>
+              <td>39,235</td>
+              <td>6,376</td>
+              <td>6.15&times;</td>
+              <td>247 rule-only &bull; 4,941 unique 2-ball embeddings</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const EXAMPLES = [
+      {
+        id: "d5_birkhoff",
+        tab: "d=5 · Birkhoff",
+        d: 5,
+        title: "Degree-5 Hub · Wildcard H0 (Birkhoff Diamond)",
+        subtitle: "Three consecutive degree-5 spokes around a +10 hub force the Birkhoff diamond (conf_0) across all 25 choices of the two wildcard spokes.",
+        spokes: [[5,5],[5,5],[5,5],[5,9],[5,9]],
+        outcome: "Reducible: conf_0",
+        outcomeColor: "#00e396",
+        covered: "25 tuples (×10 dihedral)",
+        highlightSpokes: [0, 1, 2]
+      },
+      {
+        id: "d5_rule",
+        tab: "d=5 · Rule-Only",
+        d: 5,
+        title: "Degree-5 Hub · Rule-Only H2 (Zero Configs)",
+        subtitle: "Three consecutive ≥6 spokes drain all +10 initial charge via the 35 positive schemas alone — no reducible configuration is needed.",
+        spokes: [[5,9],[5,9],[6,9],[6,9],[6,6]],
+        outcome: "Charge ≤ 0 (0 configs)",
+        outcomeColor: "#00d2ff",
+        covered: "225 tuples (×10 dihedral)",
+        highlightSpokes: [2, 3, 4]
+      },
+      {
+        id: "d6_h0",
+        tab: "d=6 · Conf #1",
+        d: 6,
+        title: "Degree-6 Hub · Wildcard H0",
+        subtitle: "Three consecutive degree-5 spokes around a neutral (0-coin) hub force RSST conf_1 regardless of the remaining 125 wildcard triples.",
+        spokes: [[5,5],[5,5],[5,5],[5,9],[5,9],[5,9]],
+        outcome: "Reducible: conf_1",
+        outcomeColor: "#00e396",
+        covered: "125 tuples (×12 dihedral)",
+        highlightSpokes: [0, 1, 2]
+      },
+      {
+        id: "d8_peak",
+        tab: "d=8 · Peak 13.7×",
+        d: 8,
+        title: "Degree-8 Hub · Peak Wildcard Compression",
+        subtitle: "Degree 8 holds 65% of all concrete link words (25,395). Interval wildcards collapse it to 1,860 hyperbracelets — eliminating 23,535 redundant words.",
+        spokes: [[5,5],[5,5],[5,5],[5,5],[5,5],[5,9],[5,9],[5,9]],
+        outcome: "Reducible: conf_0 / 2-ball",
+        outcomeColor: "#00e396",
+        covered: "125 tuples (×16 dihedral)",
+        highlightSpokes: [0, 1, 2, 3, 4]
+      },
+      {
+        id: "d9_h0",
+        tab: "d=9 · Conf #566",
+        d: 9,
+        title: "Degree-9 Hub · Wildcard H0",
+        subtitle: "Starts at −30 coins; to remain positive it needs at least six degree-5 donors, immediately forcing RSST conf_566.",
+        spokes: [[5,5],[5,5],[5,5],[5,5],[5,5],[5,5],[5,9],[5,9],[5,9]],
+        outcome: "Reducible: conf_566",
+        outcomeColor: "#00e396",
+        covered: "125 tuples (×18 dihedral)",
+        highlightSpokes: [0, 1, 2, 3, 4, 5]
+      },
+      {
+        id: "d14_h0",
+        tab: "d=14 · Sole Case",
+        d: 14,
+        title: "Degree-14 Hub · Sole Surviving Hyperbracelet",
+        subtitle: "Out of 5¹⁴ = 6.1 billion 1-ring degree tuples, only this single hyperbracelet can finish with charge > 0, and every instance embeds conf_0.",
+        spokes: [[5,5],[5,5],[5,5],[5,5],[5,5],[5,9],[5,6],[5,5],[5,5],[5,5],[5,5],[5,5],[5,5],[5,5]],
+        outcome: "Reducible: conf_0 (3 embs)",
+        outcomeColor: "#00e396",
+        covered: "10 positive tuples (all d=14)",
+        highlightSpokes: [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13]
+      }
+    ];
+
+    let curIdx = 0, rot = 0, mirrored = false;
+
+    function fmtIv([lo, hi]) {
+      if (lo === 5 && hi === 9) return "*";
+      if (lo === hi) return `${lo}`;
+      if (hi === 9) return `${lo}+`;
+      return `${lo}..${hi}`;
+    }
+
+    function fmtLeanIv([lo, hi]) {
+      if (lo === 5 && hi === 9) return "any";
+      if (lo === hi) return `eq ${lo}`;
+      return `⟨${lo}, ${hi}⟩`;
+    }
+
+    function spokeStyle([lo, hi]) {
+      if (lo === 5 && hi === 9) return { fill: "#131c31", stroke: "#ffb800", dash: "3.5 2.5", text: "#ffb800" };
+      if (lo === 5 && hi === 5) return { fill: "#3b82f6", stroke: "#e8eef9", dash: "", text: "#ffffff" };
+      if (hi <= 6) return { fill: "#10b981", stroke: "#e8eef9", dash: "", text: "#ffffff" };
+      return { fill: "#a855f7", stroke: "#e8eef9", dash: "", text: "#ffffff" };
+    }
+
+    function render() {
+      const ex = EXAMPLES[curIdx];
+      const d = ex.d;
+      const cx = 170, cy = 145;
+      const rSpoke = d >= 12 ? 92 : 82;
+      const rHat = d >= 12 ? 124 : 118;
+      const nodeR = d >= 12 ? 13 : (d >= 9 ? 15.5 : 18);
+
+      const mapped = [];
+      for (let i = 0; i < d; i++) {
+        const srcIdx = mirrored ? ((rot + d - i) % d) : ((rot + i) % d);
+        mapped.push({ iv: ex.spokes[srcIdx], hi: ex.highlightSpokes.includes(srcIdx), orig: srcIdx });
+      }
+
+      let svg = "";
+      svg += `<circle cx="${cx}" cy="${cy}" r="${rHat}" fill="none" stroke="rgba(99,130,190,0.28)" stroke-width="1" stroke-dasharray="3 4"/>`;
+
+      const pts = [];
+      for (let i = 0; i < d; i++) {
+        const ang = -Math.PI / 2 + (2 * Math.PI * i) / d;
+        pts.push([cx + rSpoke * Math.cos(ang), cy + rSpoke * Math.sin(ang), ang]);
+      }
+
+      // 2-ring facial hats
+      for (let i = 0; i < d; i++) {
+        const [x1, y1, a1] = pts[i];
+        const [x2, y2] = pts[(i + 1) % d];
+        const amid = a1 + Math.PI / d;
+        const hx = cx + rHat * Math.cos(amid);
+        const hy = cy + rHat * Math.sin(amid);
+        svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="rgba(146,164,196,0.35)" stroke-width="1"/>`;
+        svg += `<line x1="${x2.toFixed(1)}" y1="${y2.toFixed(1)}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="rgba(146,164,196,0.35)" stroke-width="1"/>`;
+        const s = d >= 12 ? 3.8 : 4.8;
+        svg += `<polygon points="${hx.toFixed(1)},${(hy-s).toFixed(1)} ${(hx+s).toFixed(1)},${hy.toFixed(1)} ${hx.toFixed(1)},${(hy+s).toFixed(1)} ${(hx-s).toFixed(1)},${hy.toFixed(1)}" fill="#131c31" stroke="#92a4c4" stroke-width="1.2"/>`;
+      }
+
+      // 1-ring cycle & radial spokes
+      for (let i = 0; i < d; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[(i + 1) % d];
+        const bothHi = mapped[i].hi && mapped[(i + 1) % d].hi;
+        svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${bothHi ? '#00d2ff' : 'rgba(146,164,196,0.48)'}" stroke-width="${bothHi ? 2.5 : 1.5}"/>`;
+        svg += `<line x1="${cx}" y1="${cy}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="${mapped[i].hi ? '#00d2ff' : 'rgba(99,130,190,0.45)'}" stroke-width="${mapped[i].hi ? 2.1 : 1.4}"/>`;
+      }
+
+      // Anchor dart marker on spoke 0
+      const [ax0, ay0] = pts[0];
+      const mx = cx + (ax0 - cx) * 0.56, my = cy + (ay0 - cy) * 0.56;
+      svg += `<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="3.6" fill="#ffb800"/>`;
+
+      // Spoke vertices
+      for (let i = 0; i < d; i++) {
+        const [x, y] = pts[i];
+        const st = spokeStyle(mapped[i].iv);
+        const lbl = fmtIv(mapped[i].iv);
+        const fs = lbl.length >= 3 ? (d >= 12 ? 8.5 : 10) : (d >= 12 ? 10 : 12);
+        svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${nodeR}" fill="${st.fill}" stroke="${st.stroke}" stroke-width="2" ${st.dash ? `stroke-dasharray="${st.dash}"` : ""}/>`;
+        svg += `<text x="${x.toFixed(1)}" y="${(y + fs * 0.36).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${fs}" font-weight="700" fill="${st.text}">${lbl}</text>`;
+      }
+
+      // Center hub
+      const q0 = 10 * (6 - d);
+      const qStr = q0 > 0 ? `+${q0}` : `${q0}`;
+      svg += `<circle cx="${cx}" cy="${cy}" r="24" fill="#131c31" stroke="#00d2ff" stroke-width="2.5"/>`;
+      svg += `<text x="${cx}" y="${cy - 2}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12" font-weight="700" fill="#e8eef9">d=${d}</text>`;
+      svg += `<text x="${cx}" y="${cy + 12}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" fill="#92a4c4">q₀=${qStr}</text>`;
+
+      document.getElementById("wheel").innerHTML = svg;
+      document.getElementById("title").textContent = ex.title;
+      document.getElementById("subtitle").textContent = ex.subtitle;
+      document.getElementById("tupleBox").textContent = `[${mapped.map(m => fmtIv(m.iv)).join(", ")}]`;
+      document.getElementById("leanBox").textContent = `#[${mapped.map(m => fmtLeanIv(m.iv)).join(", ")}]`;
+
+      const outEl = document.getElementById("outcome");
+      outEl.textContent = ex.outcome;
+      outEl.style.color = ex.outcomeColor;
+      document.getElementById("covCount").textContent = ex.covered;
+      document.getElementById("orientLbl").textContent = `rot ${rot} · ${mirrored ? "mirror" : "cw"}`;
+
+      document.querySelectorAll("#tabs button").forEach((b, i) => {
+        b.className = i === curIdx ? "btn active" : "btn";
+      });
+    }
+
+    const tabsEl = document.getElementById("tabs");
+    EXAMPLES.forEach((ex, i) => {
+      const btn = document.createElement("button");
+      btn.textContent = ex.tab;
+      btn.onclick = () => { curIdx = i; rot = 0; mirrored = false; render(); };
+      tabsEl.appendChild(btn);
+    });
+    document.getElementById("rotBtn").onclick = () => { rot = (rot + 1) % EXAMPLES[curIdx].d; render(); };
+    document.getElementById("flipBtn").onclick = () => { mirrored = !mirrored; render(); };
+    render();
+  </script>
+</body>
+</html>

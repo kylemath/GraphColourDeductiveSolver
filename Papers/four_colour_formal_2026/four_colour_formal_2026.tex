@@ -141,18 +141,24 @@ Achieving zero custom axioms on \code{SimpleGraph} in a proof assistant whose st
 
 \begin{table}[t!]
 \centering
-\caption{\textbf{Architectural decomposition of the \ConeTotalFiles{}-module transitive dependency cone of \code{UnconditionalFourColor.lean}.} A strict one-module import cut (\code{ClassicalPlanarInterface.lean}, $0$~\code{native\_decide}) separates the \ClassicalLOC{}-line zero-reflection classical foundation from the \LayerFourProofLOC{}-line Layer-4 proof architecture (\NovelCoreLOC{} LOC top-level specs/algebra + \BridgeLOC{} LOC soundness proofs/bridges) and \CertDataLOC{} LOC of generated certificate data.}
+\caption{\textbf{Architectural decomposition of the \ConeTotalFiles{}-module transitive dependency cone of \code{UnconditionalFourColor.lean}.} A strict one-module import cut (\code{ClassicalPlanarInterface.lean}, $0$~\code{native\_decide}) separates the \ClassicalLOC{}-line zero-reflection classical foundation from Layer~4's deductive proof architecture (\NovelCoreLOC{} LOC top-level specs/algebra, broken down by functional role below, plus \BridgeLOC{} LOC soundness proofs/bridges) and \CertDataLOC{} LOC of generated certificate data.}
 \label{tab:layers}
 \vspace{0.4em}
 \scriptsize
-\setlength{\tabcolsep}{3.8pt}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xrrrl@{}}
 \toprule
-\textbf{Architectural Tier} & \textbf{Mathematical Role \& Key Modules} & \textbf{Modules} & \textbf{LOC} & \textbf{\code{native\_decide}} & \textbf{Section} \\
+\textbf{Architectural Tier / Component} & \textbf{Mathematical Role \& Key Modules} & \textbf{Modules} & \textbf{LOC} & \textbf{\code{native\_decide}} & \textbf{Section} \\
 \midrule
-\textbf{1a. Top-Level Specs \& Algebra} & \code{SingleRuleK3}, \code{SphericalKirchhoffKarp} (3-gram tail), \code{Window2Ball*} rigidity, top-level assembly & \textbf{\NovelCoreFiles{}} & \textbf{\NovelCoreLOC{}} & $2$ & Sections~\ref{sec:tangles}--\ref{sec:rigidity} \\
-\textbf{1b. Soundness Proofs \& Bridges} & \code{TangleCore}, \code{FastTangleBridge}, \code{DischargingWalkEval}, \code{DischargingSoundness}, \code{EmbWitnessToRotOcc} & \textbf{\BridgeFiles{}} & \textbf{\BridgeLOC{}} & $1$ & Sections~\ref{sec:tangles}--\ref{sec:rigidity} \\
-2. Certificate Data & Generated specs for \PrimeTables{} tangles, \ActiveConfigs{} RSST configs, \NumRules{} rules, and $10$ degree shards ($5 \le d \le 14$) & \CertDataFiles{} & \CertDataLOC{} & $5$ & Sections~\ref{sec:tangles}--\ref{sec:discharging} \\
+\textbf{1a. Top-Level Specs \& Algebra} & \textbf{Functional breakdown of the \NovelCoreFiles{} top-level modules:} & \textbf{\NovelCoreFiles{}} & \textbf{\NovelCoreLOC{}} & \textbf{$0$} & Sections~\ref{sec:tangles}--\ref{sec:rigidity} \\
+\quad\emph{Novel conceptual core} & \code{SingleRuleK3} (\code{K3Prog} grammar, ${\sim}100$), \code{SphericalKirchhoffKarp} ($137$), \code{EmbWitnessPure} ($166$), \code{UnconditionalDischarging633} ($28$), \code{UnconditionalFourColor} ($85$) & $4{+}$ & ${\sim}516$ & $0$ & Sections~\ref{sec:tangles}--\ref{sec:rigidity} \\
+\quad\emph{2-ball immersion rigidity} & \code{Window2BallRigidity} ($477$) + \code{Window2BallChords} ($500$) & $2$ & $977$ & $0$ & Section~\ref{sec:rigidity} \\
+\quad\emph{Tangle soundness proof} & \code{SingleRuleK3} soundness \& two-triangle \code{spokeGadget} proof body & --- & ${\sim}1{,}191$ & $0$ & Section~\ref{sec:tangles} \\
+\quad\emph{Single-$K_3$ synthesis bridge} & \code{K3SynthDict79} ($1 \to 9 \to 25 \to 79 \to 633$ pure-kernel bridge) & $1$ & $4{,}339$ & $0$ & Section~\ref{sec:tangles} \\
+\quad\emph{633-config rotation bridge} & \code{VerifiedRot633} (rotation-system \& curvature-band bridge) & $1$ & $423$ & $0$ & Section~\ref{sec:tangles} \\
+\midrule
+\textbf{1b. Soundness Proofs \& Bridges} & \code{TangleCore}, \code{FastTangleBridge}, \code{DischargingWalkEval}, \code{DischargingSoundness} (pure-kernel Karp), \code{EmbWitnessToRotOcc} & \textbf{\BridgeFiles{}} & \textbf{\BridgeLOC{}} & \textbf{$0$} & Sections~\ref{sec:tangles}--\ref{sec:rigidity} \\
+2. Certificate Data & Generated specs for \PrimeTables{} tangles (\code{K3SynthPure79}), \ActiveConfigs{} configs (\code{VerifiedRotPure633}, \code{FastTangleCerts633}), \NumRules{} rules (\code{KarpPure66}), and $10$ degree shards ($5 \le d \le 14$) & \CertDataFiles{} & \CertDataLOC{} & $5$ & Sections~\ref{sec:tangles}--\ref{sec:discharging} \\
 3. Classical Backfill & \code{SimpleGraph/} planar-map library ($31$ files, $8{,}778$ LOC) + \code{FourColor/Reducibility/} ($30$ files, $9{,}257$ LOC) & \ClassicalFiles{} & \ClassicalLOC{} & $0$ & Sections~\ref{sec:layer1}--\ref{sec:layer2} \\
 \midrule
 \textbf{Total Active Cone} & \textbf{Complete unconditional cone over \code{SimpleGraph}} & \textbf{\ConeTotalFiles{}} & \textbf{\ConeTotalLOC{}} & \textbf{\NativeDecideAxioms{}} & \textbf{All \code{exit 0}} \\
@@ -436,37 +442,40 @@ Historically, discharging rule tables were crafted around fixed configuration li
 
 \begin{table}[htbp]
 \centering
-\caption{\textbf{Offline $(C, R)$ exploration checkpoints alongside classical and Lean-verified discharging systems.} Except for the highlighted row $(\ActiveConfigs{}, \NumRules{})$ verified in Lean~4, intermediate checkpoints ($k$ = number of pruned RSST configurations; ``2-hop kite'' = union of two adjacent facial diamonds around $u \to v$) come from offline Benders LP experiments motivating the operating-point choice.}
+\caption{\textbf{Published historical solutions, verified offline $(C, R)$ solving combinations, and searched/blocked trajectories.} Except for the highlighted row $(\ActiveConfigs{}, \NumRules{})$ verified unconditionally in Lean~4, intermediate checkpoints distinguish verified zero-violation offline combinations (\code{violated = 0} in independent discharging checks) from searched trajectories that hit locality or pure-D barriers.}
 \label{tab:phase}
 \vspace{0.4em}
 \scriptsize
-\setlength{\tabcolsep}{4.0pt}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabularx}{\textwidth}{@{}lrrl>{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Regime / Checkpoint} & \textbf{$C$} & \textbf{$R$} & \textbf{Rule Scope} & \textbf{Verification / Exploration Status} \\
+\textbf{Category / Operating Point} & \textbf{$C$} & \textbf{$R$} & \textbf{Rule Scope} & \textbf{Status (Published / Verified / Blocked)} \\
 \midrule
-Appel--Haken (1977)~\cite{appel1977part1} & $1{,}936$ & $487$ & 2-ball manual & Classical unavoidable proof \\
-RSST (1997)~\cite{robertson1997four} & $633$ & $32\;(71)$ & 2-ball ($M = 10$) & Classical hypermap baseline \\
-\textbf{Present formal proof} & \textbf{\ActiveConfigs{}} & \textbf{$\NumRules{}\;(35)$} & \textbf{Positive 2-ball ($M = \ScaleM{}$)} & \textbf{Lean~4 kernel-verified ($35$ schemas)} \\
-Offline Pareto ($k = 6$ pruned) & $627$ & $94$ & Mirror 2-hop kite & Offline LP feasibility checkpoint \\
-Offline Pareto ($k = 31$ pruned) & $602$ & $147$ & Mirror 2-hop kite & Offline LP feasibility checkpoint \\
-Offline pre-wall ($k = 47$ pruned) & $586$ & $281$ & Signed 2-hop ($M = 2{,}520$) & Lowest offline radius-2 config count \\
+Published: Appel--Haken (1977)~\cite{appel1977part1} & $1{,}936$ & $487$ & 2-ball manual & Classical unavoidable proof \\
+Published: Appel--Haken (1989)~\cite{appel1989every} & $1{,}476$ & $487$ & 2-ball manual & Streamlined Appel--Haken proof \\
+Published: Steinberger (2010)~\cite{steinberger2010unavoidable} & $2{,}822$ & $42$ & D-only ($r \le 16$) & Avoids C-configs via larger rings \\
+Published: RSST (1997)~\cite{robertson1997four} & $633$ & $32\;(71)$ & 2-ball ($M = 10$) & Classical hypermap baseline \\
 \midrule
-Offline post-knee inflation & $584$ & $670$ & 3-ball spoke DAG & $2.4\times$ offline rule jump ($\Delta C = -2$) \\
-Offline locality wall & $582$ & $2{,}858$ & 3-ball hub patches & $10.2\times$ offline rule jump ($\Delta C = -4$) \\
-Offline pure-D ($r \le 14$) LP & $\le 8{,}894$ & Infeas. & D-only ($r \le 14$) & Offline LP Farkas dual ($t^* \approx +0.080$) \\
+\textbf{Lean~4 formal proof (this work)} & \textbf{\ActiveConfigs{}} & \textbf{$\NumRules{}\;(35)$} & \textbf{Positive 2-ball ($M = \ScaleM{}$)} & \textbf{Lean~4 verified ($35$ symmetric schemas)} \\
+Verified solver: large-$C$ ridge & $1{,}100$--$2{,}400$ & $604$ & 2-ball positive & Verified offline (\code{violated = 0}) \\
+Verified solver: 2-hop corridor & $627 \to 602 \to 586$ & $94 \to 147 \to 281$ & Mirror 2-hop kite & Verified offline (\code{violated = 0}) \\
+Verified solver: 3-ball wall & $584 \to 582$ & $670 \to 2{,}858$ & 3-ball hub patches & Verified offline (\code{violated = 0}, $10\times$ jump) \\
+\midrule
+Searched trajectory (blocked) & $588$ & $260$ & Compact 2-ball & Blocked: non-zero surviving cuts \\
+Searched trajectory (blocked) & $579$ & $3{,}200$ & 3-ball sub-582 & Blocked: non-zero surviving cuts \\
+Searched trajectory (blocked) & $3{,}463$ ($\le 8{,}894$) & Infeas. & Pure-D ($r \le 14$) & Blocked: LP Farkas dual ($t^* \approx +0.080$) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Those offline LP experiments highlighted three qualitative design lessons (Table~\ref{tab:phase}; Figure~\ref{fig:karp}A). First, on the candidate bank of $8{,}894$ strictly D-reducible configurations of ring length $r \le 14$, our offline two-ball LP was dual-infeasible ($t^* \approx +0.08004$ supported on degrees $d \in \{5, 6, 7\}$; compare Steinberger's D-only unavoidable construction once ring sizes are relaxed up to $r \le 16$~\cite{steinberger2010unavoidable}), motivating inclusion of the \CountC{} C-reducible configurations at $r \le 14$. Second, pruning configurations from $C = 633$ down to $C = 586$ inflated the offline rule table from $66$ to $281$ signed rules at denominator $M = 2{,}520$, and pruning below $C = 586$ triggered a steep radius-two locality jump ($R = 670$ at $C = 584$; $R = 2{,}858$ at $C = 582$). Third, and most importantly for formalization, retaining all $C = \ActiveConfigs{}$ RSST configurations (already synthesized uniformly from \code{seedK3}) allowed us to adopt RSST's clean integer denominator $M = \ScaleM{}$, positive weights $w \in \{1, 2\}$, and sender cutoff $n_U \le 8$~\cite{robertson1997four} in a symmetric $35$-schema (\NumRules{}-part) table that eliminates negative rule weights, eliminates degree-$15$ branch-and-bound entirely, and admits a zero-potential closed-form three-gram tail bound.
+Mapping this broader $(C, R)$ metaset across published benchmarks, verified offline combinations, and blocked search trajectories (Table~\ref{tab:phase}; Figure~\ref{fig:karp}A) proved essential to understanding the problem from first principles rather than merely optimizing a single parameter. Seeing the reciprocal trade-off between discharging rules and reducible configurations across regimes directly motivated two structural insights that govern our formal proof: first, grouping configurations by shared interior wheel and four-pole tangle symmetries ($1 \to 9 \to 25 \to 79 \to 633$) so that retaining all $C = \ActiveConfigs{}$ configurations carries negligible algebraic cost; and second, pairing the remaining discharging transfers into $35$ mirror-symmetric positive two-ball schemas ($R = \NumRules{}$ oriented rules at integer scale $M = \ScaleM{}$, weights $w \in \{1, 2\}$, sender cutoff $n_U \le 8$) that eliminate negative rule weights, eliminate degree-$15$ branch-and-bound entirely, and admit a zero-potential closed-form three-gram tail bound. Specifically, the blocked trajectories confirm both boundaries of this design space: pure-D catalogues at $r \le 14$ remain dual-infeasible ($t^* \approx +0.08004$ on degrees $d \in \{5, 6, 7\}$, explaining why Steinberger's D-only proof relaxes ring length to $r \le 16$~\cite{steinberger2010unavoidable}), while pruning below $C = 586$ triggers a steep radius-two locality jump ($R = 670$ at $C = 584$; $R = 2{,}858$ at $C = 582$) and stalls below $C = 582$.
 
 Complementing these empirical trade-offs, classical polyhedral constructions illustrate three geometric constraints on local discharging rules: Goldberg fullerene triangulations~\cite{goldberg1937class} separate twelve degree-five cones by arbitrarily wide sheets of flat hexagons ($c_0 = 0$), requiring positive edge transfers ($R > 0$); alternating $[5^7]$ neighbourhoods ($c_0 = -10$) defeat purely single-edge degree-five transfers ($7 \times 2 = +14 > 10$), requiring multi-spoke angular context; and icosahedral configuration-avoiding triangulations force reducible rings up to $r = 14$ under standard two-ball rules.
 
 \begin{figure}[t!]
 \centering
 \includegraphics[width=\textwidth]{figures/fig3_locality_karp_census.pdf}
-\caption{\textbf{Quantitative synthesis of the offline $(C, R)$ locality phase diagram, closed-form three-gram tail ceiling, link-word census, and registry strata.} \textbf{(A)}~Discharging rule-part count $R$ (logarithmic vertical axis) versus unavoidable configuration count $C$ across Appel--Haken $(1936, 487)$, RSST $(633, 71)$, the present Lean-verified operating point $(\ActiveConfigs{}, \NumRules{})$, and offline Benders exploration checkpoints $(627, 94) \to (602, 147) \to (586, 281)$ above the radius-two locality jump at $(584, 670)$ and $(582, 2858)$. \textbf{(B)}~Initial Euler charge $6 - d$ versus the post-discharging three-gram ceiling $(10(6 - d) + 6d)/10 = 6 - 0.4d$ across vertex degrees $5 \le d \le 20$; the ceiling reaches zero at $d = 15$ ($c_1(v_0) \le 0$) and satisfies $c_1(v_0) \le -0.4 < 0$ for every $d \ge 16$ (\code{cpVal\_le\_six} and \code{karp\_tail\_eliminates\_deg\_ge\_15}). \textbf{(C)}~Distribution of all \TotalLinkWords{} dihedral-canonical clamped 1-ring link words verified across degrees $5 \le d \le 14$, split into \TotalImmWords{} rule-only words closed with zero configuration witnesses ($23{,}855$ at depth~$0$ via $\mathrm{ub}_0 \le 0$ plus $1{,}968$ via rule-only DFS) and \TotalEmbWords{} witness-bearing branch-and-bound trees. \textbf{(D)}~Ring-length distribution ($6 \le r \le 14$) of the \ActiveConfigs{} active configurations across D-reducible ($n = \CountD{}$), fold-safe C-reducible ($n = \CountCF{}$), and merged-ring C-reducible ($n = \CountCM{}$) strata.}
+\caption{\textbf{Quantitative synthesis of the $(C, R)$ locality phase diagram, closed-form three-gram tail ceiling, link-word census, and registry strata.} \textbf{(A)}~Discharging rule-part count $R$ (logarithmic vertical axis) versus unavoidable configuration count $C$, separating published historical proofs (Appel--Haken 1977/1989, Steinberger 2010 D-only at $r \le 16$, RSST 1997), verified offline solving combinations (large-$C$ ridge, mirror-closed 2-hop corridor, 3-ball wall, and the Lean~4 operating point $(\ActiveConfigs{}, \NumRules{})$), and searched trajectories that hit pure-D or locality barriers (crosses). \textbf{(B)}~Initial Euler charge $6 - d$ versus the post-discharging three-gram ceiling $(10(6 - d) + 6d)/10 = 6 - 0.4d$ across vertex degrees $5 \le d \le 20$; the ceiling reaches zero at $d = 15$ ($c_1(v_0) \le 0$) and satisfies $c_1(v_0) \le -0.4 < 0$ for every $d \ge 16$ (\code{cpVal\_le\_six} and \code{karp\_tail\_eliminates\_deg\_ge\_15}). \textbf{(C)}~Distribution of all \TotalLinkWords{} dihedral-canonical clamped 1-ring link words verified across degrees $5 \le d \le 14$, split into \TotalImmWords{} rule-only words closed with zero configuration witnesses ($23{,}855$ at depth~$0$ via $\mathrm{ub}_0 \le 0$ plus $1{,}968$ via rule-only DFS) and \TotalEmbWords{} witness-bearing branch-and-bound trees. \textbf{(D)}~Ring-length distribution ($6 \le r \le 14$) of the \ActiveConfigs{} active configurations across D-reducible ($n = \CountD{}$), fold-safe C-reducible ($n = \CountCF{}$), and merged-ring C-reducible ($n = \CountCM{}$) strata.}
 \label{fig:karp}
 \end{figure}
 

@@ -168,25 +168,30 @@ def fullRange : Range := ⟨5, 9⟩
 def fullSub   : Sub   := ⟨fullRange, fullRange, #[]⟩
 
 def buildPart3B (rs : RuleSchema) : Part3B :=
-  let subs0 : Array Sub := Array.replicate rs.nU fullSub
-  let subs1 := rs.conds.foldl (fun acc c =>
-    match c with
-    | .sp k lo hi =>
-      let sb := acc.getD k fullSub
-      acc.set! k { sb with sp := ⟨lo, hi⟩ }
-    | .hat k lo hi =>
-      let sb := acc.getD k fullSub
-      acc.set! k { sb with hat := ⟨lo, hi⟩ }
-    | .fan _ _ _ _ => acc) subs0
-  let subs2 := rs.conds.foldl (fun acc c =>
-    match c with
-    | .fan k fi lo hi =>
-      let sb := acc.getD k fullSub
-      let nf := if sb.sp.lo ≥ 5 then sb.sp.lo - 5 else 0
-      let fans0 := if sb.fans.size == nf then sb.fans else Array.replicate nf fullRange
-      acc.set! k { sb with fans := fans0.set! fi ⟨lo, hi⟩ }
-    | _ => acc) subs1
-  { nU := rs.nU, nV := 0, weight := rs.weight, subsU := subs2, subsV := #[] }
+  let subsL := (List.range rs.nU).map fun k =>
+    let spR := rs.conds.foldl (fun cur c =>
+      match c with
+      | .sp j lo hi => if Nat.beq j k then ⟨lo, hi⟩ else cur
+      | _ => cur) fullRange
+    let hatR := rs.conds.foldl (fun cur c =>
+      match c with
+      | .hat j lo hi => if Nat.beq j k then ⟨lo, hi⟩ else cur
+      | _ => cur) fullRange
+    let hasFan := rs.conds.any fun c =>
+      match c with
+      | .fan j _ _ _ => Nat.beq j k
+      | _ => false
+    let nf := if Nat.ble 5 spR.lo then spR.lo - 5 else 0
+    let fansA :=
+      if !hasFan then #[]
+      else
+        ((List.range nf).map fun fi =>
+          rs.conds.foldl (fun cur c =>
+            match c with
+            | .fan j f lo hi => if Nat.beq j k && Nat.beq f fi then ⟨lo, hi⟩ else cur
+            | _ => cur) fullRange).toArray
+    { sp := spR, hat := hatR, fans := fansA : Sub }
+  { nU := rs.nU, nV := 0, weight := rs.weight, subsU := subsL.toArray, subsV := #[] }
 
 def expandSchemas (schemas : List RuleSchema) : Array Part3B :=
   (schemas.flatMap fun rs =>

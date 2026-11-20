@@ -161,6 +161,7 @@
       <a href="step1_3b1b_player.html" class="nav-pill active">&#9654; Part I: Easy Maps</a>
       <a href="step2_3b1b_player.html" class="nav-pill">&#9654; Part II: Tight Cores &amp; 633 Scan</a>
       <a href="v4_klein_tetrahedron_3d.html" class="nav-pill">&#9672; 3D V₄ Disphenoid</a>
+      <a href="bracelets.html" class="nav-pill">&#9678; Bracelets</a>
     </nav>
   </header>
 
@@ -169,16 +170,20 @@
     <div class="controls-row">
       <div class="btn-group">
         <button id="playBtn">Pause</button>
+        <button id="pauseToggle" class="chap" style="border-color:var(--primary);color:var(--primary);" title="Automatically pause at each main teaching point">Auto-Pause: ON</button>
+        <button id="nextBeatBtn" class="chap" title="Jump to next key teaching point">Next Beat &rarr;</button>
         <button data-f="0" class="chap">01 Faces &ge; 4</button>
         <button data-f="220" class="chap">02 Degree &le; 4 Kempe</button>
         <button data-f="475" class="chap">03 3-Ring Split</button>
         <button data-f="632" class="chap">03 5-Ring Split</button>
-        <button data-f="762" class="chap">04 Tight Cores</button>
+        <button data-f="762" class="chap">04 Whole Tight Core</button>
       </div>
       <div class="scrubber-group">
         <select id="speed">
+          <option value="0.35">0.35&times;</option>
           <option value="0.5">0.5&times;</option>
-          <option value="1" selected>1&times;</option>
+          <option value="0.75" selected>0.75&times;</option>
+          <option value="1">1&times;</option>
           <option value="1.5">1.5&times;</option>
         </select>
         <input id="scrubber" type="range" min="0" max="911" value="0" />
@@ -187,7 +192,7 @@
     </div>
     <div class="caption-box">
       <strong>Part I (Classical Planar Reductions, <code>ClassicalPlanarInterface.lean</code>):</strong>
-      Every spherical map either reduces immediately to smaller maps—by triangulating non-triangular faces (<strong>01</strong>), plucking a vertex of degree &le; 4 with a Kempe chain swap (<strong>02</strong>), or splitting along a separating 2–5 cycle (<strong>03</strong>)—or is an <strong>internally 6-connected tight triangulation</strong> with minimum degree &delta; &ge; 5 (<strong>04</strong>, handled in <a href="step2_3b1b_player.html" style="color:var(--primary);">Part II</a>).
+      Every spherical map either reduces immediately to smaller maps—by triangulating non-triangular faces (<strong>01</strong>), plucking a vertex of degree &le; 4 with a Kempe chain swap (<strong>02</strong>), or splitting along a separating 2–5 cycle (<strong>03</strong>)—or is an <strong>internally 6-connected tight triangulation</strong> where <em>every vertex across the whole graph</em> has degree &ge; 5 (<strong>04</strong>), requiring the global Euler charge flow in <a href="step2_3b1b_player.html" style="color:var(--primary);">Part II</a>.
     </div>
   </main>
 
@@ -371,12 +376,16 @@
 
     function act4(f) {
       let stage = f<812?0:(f<862?1:2), f0 = stage===0?762:(stage===1?812:862), f1 = stage===0?812:(stage===1?862:912);
-      const lbl = stage===0?"REMAINING: SIMPLEST TIGHT CORE (ALL DEG = 5)":(stage===1?"HARDER: MIXED DEG 5 & 6 NEIGHBORHOODS":"COMPLEX: UNEVEN ASYMMETRIC CORE (STEP 2)");
+      const lbl = stage===0?"WHOLE-GRAPH VIEW: EVERY VERTEX HAS DEG ≥ 5 (ALL DEG 5)":(stage===1?"WHOLE GRAPH: MIXED DEG 5 & 6 — NO SINGLE VERTEX ISOLATES":"WHOLE TIGHT CORE: DEG 5, 6, 7+ EVERYWHERE → PART II GLOBAL CHARGE");
       const op = f>=904 ? ease(seg(f,f0,f0+10)) : ease(seg(f,f0,f0+10))*(1-ease(seg(f,f1-8,f1)));
-      const ang = (f-762)*0.018;
-      let pts = [], edges = [];
+      const ang = (f-762)*0.012;
+      let pts = [], edges = [], degs = [];
       if (stage === 2) {
         [pts, edges] = makeAsymMesh(ang);
+        // Compute realistic tight-core degrees (>= 5) across the whole mesh
+        const adjCount = new Array(pts.length).fill(0);
+        edges.forEach(([u,v]) => { adjCount[u]++; adjCount[v]++; });
+        degs = adjCount.map((c, i) => i===0 ? 9 : Math.max(5, Math.min(8, c + (i>=19 ? 2 : 0))));
       } else {
         const rings = stage===0?[[5,76,0],[5,148,Math.PI/5]]:[[6,62,0],[12,122,Math.PI/12],[12,178,0]];
         pts = [[CX, CY]]; const starts = [1]; let idx = 1;
@@ -392,40 +401,98 @@
             if(a2!==a1) edges.push([sb+i, sa+(a2%na)]);
           }
         }
+        degs = pts.map((_, i) => stage===0 ? 5 : (i===0 ? 6 : (i%3===0 ? 5 : (i%5===0 ? 7 : 6))));
       }
       let s = sphere(CX, CY, 206, 0.30*op) + `<g opacity="${op.toFixed(3)}">`;
-      edges.forEach(([u,v]) => { s += `<line x1="${pts[u][0].toFixed(1)}" y1="${pts[u][1].toFixed(1)}" x2="${pts[v][0].toFixed(1)}" y2="${pts[v][1].toFixed(1)}" stroke="${stage===0?CYAN:GOLD}" stroke-width="1.5" opacity="0.58"/>`; });
-      s += `<text x="${CX}" y="54" text-anchor="middle" font-family="ui-monospace, monospace" font-size="13" letter-spacing="1.6" fill="${GOLD}" opacity="0.92">${lbl}</text></g>`;
-      pts.forEach(([px,py],i) => { s += vtx(px, py, i===0?15:(stage===0?9:(stage===1?7.5:6)), "#101a2c", i===0?GOLD:WHITE, i===0?(stage===0?"5":(stage===1?"6":"9+")):"", op, i===0); });
+      edges.forEach(([u,v]) => { s += `<line x1="${pts[u][0].toFixed(1)}" y1="${pts[u][1].toFixed(1)}" x2="${pts[v][0].toFixed(1)}" y2="${pts[v][1].toFixed(1)}" stroke="${stage===0?CYAN:GOLD}" stroke-width="1.4" opacity="0.52"/>`; });
+      s += `<text x="${CX}" y="48" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.8" letter-spacing="1.2" fill="${GOLD}" opacity="0.95">${lbl}</text>`;
+      // Whole-graph degree legend + Part II handoff pill
+      s += `<rect x="742" y="66" width="188" height="58" rx="7" fill="#101a2c" fill-opacity="0.92" stroke="${GOLD}" stroke-width="1.3"/>
+        <text x="836" y="83" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.2" font-weight="700" fill="${GOLD}">WHOLE-GRAPH PERSPECTIVE</text>
+        <text x="836" y="99" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9" fill="${GREEN}">d=5 (+10)  <tspan fill="${MUTED}">d=6 (0)</tspan>  <tspan fill="${RED}">d≥7 (−)</tspan></text>
+        <text x="836" y="114" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.8" fill="${CYAN}">NEXT: PART II GLOBAL ∑=+120</text></g>`;
+      pts.forEach(([px,py],i) => {
+        const d = degs[i];
+        const col = d===5 ? GREEN : (d===6 ? "#475569" : RED);
+        const rad = stage===0 ? 12.5 : (stage===1 ? 10.5 : 10);
+        const fs = stage===0 ? 10.5 : 9;
+        s += `<g opacity="${op.toFixed(3)}"${d===5?' filter="url(#glow)"':''}>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${rad}" fill="#101a2c" stroke="${col}" stroke-width="2"/>
+          <text x="${px.toFixed(1)}" y="${(py+fs*0.35).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${fs}" font-weight="700" fill="${col}">${d}</text></g>`;
+      });
       return s;
+    }
+
+    const KEY_BEATS = [
+      { f: 196, msg: "KEY POINT: Non-triangular faces triangulate cleanly — press Space or Play" },
+      { f: 446, msg: "KEY POINT: Degree ≤ 4 vertices pluck & Kempe-swap cleanly — press Space or Play" },
+      { f: 616, msg: "KEY POINT: Separating 3-rings split & glue cleanly — press Space or Play" },
+      { f: 744, msg: "KEY POINT: Separating 5-rings split & recombine — press Space or Play" },
+      { f: 904, msg: "KEY POINT: Whole tight core (all deg ≥ 5) → continue to Part II global charge!" }
+    ];
+
+    function pauseBanner(msg) {
+      return `<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+        <rect x="242" y="484" width="668" height="30" rx="6" fill="#0d1524" fill-opacity="0.94" stroke="${GOLD}" stroke-width="1.3"/>
+        <text x="576" y="503" text-anchor="middle" font-size="10.5" font-weight="700" fill="${GOLD}">⏸ ${msg}</text>
+      </g>`;
     }
 
     function render(f) {
       const act = f<220?0:(f<475?1:(f<762?2:3));
       const prog = act===0?f/219:(act===1?(f-220)/254:(act===2?(f-475)/286:(f-762)/149));
       const body = act===0?act1(f):(act===1?act2(f):(act===2?act3(f):act4(f)));
-      return header() + hud(act, prog, f) + body + "</svg>";
+      const beat = (!playing && activeBeatMsg) ? pauseBanner(activeBeatMsg) : "";
+      return header() + hud(act, prog, f) + body + beat + "</svg>";
     }
 
-    let frame = 0, playing = true, last = 0;
+    let frame = 0, playing = true, last = 0, autoPause = true, activeBeatMsg = "";
     const stage = document.getElementById("stage"), scrubber = document.getElementById("scrubber");
     const readout = document.getElementById("readout"), playBtn = document.getElementById("playBtn"), speedEl = document.getElementById("speed");
+    const pauseToggle = document.getElementById("pauseToggle"), nextBeatBtn = document.getElementById("nextBeatBtn");
 
     function draw() {
       stage.innerHTML = render(frame);
       scrubber.value = frame;
       readout.textContent = `${String(frame).padStart(3,'0')}/${TOTAL}`;
     }
+    function togglePlay() {
+      playing = !playing;
+      if (playing) activeBeatMsg = "";
+      playBtn.textContent = playing ? "Pause" : "Play";
+      draw();
+    }
     function loop(ts) {
-      const fps = 24 * parseFloat(speedEl.value);
+      const fps = 20 * parseFloat(speedEl.value);
       if (playing && ts - last >= 1000 / fps) {
-        last = ts; frame = (frame + 1) % TOTAL; draw();
+        last = ts;
+        frame = (frame + 1) % TOTAL;
+        if (autoPause) {
+          const hit = KEY_BEATS.find(b => b.f === frame);
+          if (hit) {
+            playing = false;
+            activeBeatMsg = hit.msg;
+            playBtn.textContent = "Play";
+          }
+        }
+        draw();
       }
       requestAnimationFrame(loop);
     }
-    playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
-    scrubber.oninput = (e) => { frame = +e.target.value; playing = false; playBtn.textContent = "Play"; draw(); };
-    document.querySelectorAll(".chap").forEach(b => b.onclick = () => { frame = +b.dataset.f; draw(); });
+    playBtn.onclick = togglePlay;
+    pauseToggle.onclick = () => {
+      autoPause = !autoPause;
+      pauseToggle.textContent = autoPause ? "Auto-Pause: ON" : "Auto-Pause: OFF";
+      pauseToggle.style.borderColor = autoPause ? "var(--primary)" : "var(--card-border)";
+      pauseToggle.style.color = autoPause ? "var(--primary)" : "var(--muted-foreground)";
+    };
+    nextBeatBtn.onclick = () => {
+      const nxt = KEY_BEATS.find(b => b.f > frame) || KEY_BEATS[0];
+      frame = nxt.f; playing = false; activeBeatMsg = nxt.msg; playBtn.textContent = "Play"; draw();
+    };
+    window.addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "BUTTON" && e.target.tagName !== "SELECT") { e.preventDefault(); togglePlay(); } });
+    scrubber.oninput = (e) => { frame = +e.target.value; playing = false; activeBeatMsg = ""; playBtn.textContent = "Play"; draw(); };
+    document.querySelectorAll(".chap[data-f]").forEach(b => b.onclick = () => { frame = +b.dataset.f; activeBeatMsg = ""; draw(); });
     draw();
     requestAnimationFrame(loop);
   </script>

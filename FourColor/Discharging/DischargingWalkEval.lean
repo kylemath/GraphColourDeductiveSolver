@@ -993,18 +993,33 @@ theorem mergeSortedCondsAux_iff (α : ℕ → ℕ) :
           simp only [Option.map_some, condsSatPure, List.all_cons] at ih ⊢
           rw [ih]
 
+private theorem mem_insertCondSorted (c : Cond) :
+    ∀ (xs : List Cond) (y : Cond), y ∈ insertCondSorted c xs ↔ y = c ∨ y ∈ xs
+  | [], y => by simp [insertCondSorted]
+  | x :: xs, y => by
+      unfold insertCondSorted
+      by_cases h : Nat.ble c.varCode x.varCode = true
+      · rw [ite_eq_left h]; simp
+      · rw [ite_eq_right h, List.mem_cons, mem_insertCondSorted c xs y, List.mem_cons]
+        tauto
+
+private theorem mem_sortCondsPure :
+    ∀ (raw : List Cond) (y : Cond), y ∈ sortCondsPure raw ↔ y ∈ raw
+  | [], y => by simp [sortCondsPure]
+  | c :: cs, y => by
+      simp only [sortCondsPure, mem_insertCondSorted, mem_sortCondsPure, List.mem_cons]
+
 theorem mergeCondsPure_iff (α : ℕ → ℕ) (raw : List Cond) :
     (match mergeCondsPure raw with
      | some cs => condsSatPure α cs
      | none => false) = condsSatPure α raw := by
   unfold mergeCondsPure
-  set srt := raw.mergeSort (fun a b => decide (a.varCode ≤ b.varCode))
+  set srt := sortCondsPure raw
   have hperm : condsSatPure α srt = condsSatPure α raw := by
     apply Bool.eq_iff_iff.mpr
     simp only [condsSatPure, List.all_eq_true]
-    constructor <;> intro h x hx
-    · exact h x ((List.mem_mergeSort (le := _)).mpr hx)
-    · exact h x ((List.mem_mergeSort (le := _)).mp hx)
+    exact ⟨fun h x hx => h x ((mem_sortCondsPure raw x).2 hx),
+           fun h x hx => h x ((mem_sortCondsPure raw x).1 hx)⟩
   rw [← hperm]
   cases srt with
   | nil => rfl

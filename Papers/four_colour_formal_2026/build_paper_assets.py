@@ -772,6 +772,9 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         "FastTangleRegistry633",
         "FastTangleRegistry586",
         "K3SynthExec",
+        "K3SynthPure79",
+        "VerifiedRotPure633",
+        "KarpPure66",
         "DischargingData633",
         "DischargingData586",
         "RotSpecs633",
@@ -1325,12 +1328,11 @@ def make_fig1(metrics: dict) -> None:
         "#f8fafc", "#64748b",
     )
 
-    # Row 5: Top-Level Proof Specs & Algebra (9 modules, incl. UnconditionalFourColor)
-    # Visible module counts: 31 + 30 + 20 + 11 + 9 = 101 modules!
+    # Row 5: Top-Level Proof Specs & Algebra (keep clean; full per-module breakdown in Table 1)
     add_dag_box(
         0.08, 6.08, 9.84, 1.24,
-        f"Top-Level Proof Specs & Algebra ({t_files['novel']} modules, incl. UnconditionalFourColor)",
-        f"{t_loc['novel']:,} LOC  |  seedK3, 3-gram tail, 2-ball rigidity $\\Rightarrow$ sphericalMap_four_color",
+        f"Top-Level Proof Specs & Algebra ({t_files['novel']} modules; breakdown in Table 1)",
+        f"{t_loc['novel']:,} LOC  |  ~516-LOC novel core + rigidity, K$_3$ & Rot633 $\\Rightarrow$ sphericalMap_four_color",
         "#ecfdf5", "#15803d", lw=1.2, title_fs=6.85,
     )
 
@@ -1546,57 +1548,69 @@ def make_fig3(metrics: dict) -> None:
     fig, axes = plt.subplots(2, 2, figsize=(6.5, 4.40), dpi=300)
     plt.subplots_adjust(left=0.095, right=0.985, top=0.935, bottom=0.095, wspace=0.29, hspace=0.39)
 
-    # --- Panel A: (C, R) Locality Frontier (exact Table 5 points, C = 586 threshold, like-for-like R) ---
+    # --- Panel A: (C, R) Locality Frontier (Published vs. Verified Solvers vs. Searched Trajectories) ---
     ax = axes[0, 0]
 
     def tx(c_arr):
         return np.log10(np.asarray(c_arr, dtype=float) - 575.0)
 
-    # Vertical dashed radius-2 threshold at C = 586 (NOT 588!)
+    # Vertical dashed radius-2 threshold at C = 586
     ax.axvline(tx(586), color="#94a3b8", linestyle="--", linewidth=0.95, zorder=1)
 
-    # Appel-Haken (1977): (1936, 487)
-    ax.scatter(tx([1936]), [487], marker="D", s=28, color="#64748b", zorder=4, label="Appel–Haken (1936, 487)")
+    # 1. Published historical benchmarks (muted slate / teal)
+    ax.scatter(tx([1936, 1476]), [487, 487], marker="D", s=24, color="#64748b", zorder=4,
+               label="Published: Appel–Haken ('77, '89)")
+    ax.scatter(tx([2822]), [42], marker="D", s=24, facecolors="white", edgecolors="#64748b", linewidths=1.0, zorder=4,
+               label="Published: Steinberger ('10, D-only $r \\leq 16$)")
 
     # Slight horizontal visual dodge at C = 633 so RSST (71 / 32) and This work (66) do not occlude each other
-    x633_rsst = tx(633) - 0.042
-    x633_ours = tx(633) + 0.042
+    x633_rsst = tx(633) - 0.045
+    x633_ours = tx(633) + 0.045
     ax.plot([x633_rsst, x633_rsst], [32, 71], color="#0d9488", linewidth=0.95, linestyle=":", zorder=3)
-    ax.scatter([x633_rsst], [32], marker="^", s=30, facecolors="white", edgecolors="#0d9488", linewidths=1.1, zorder=4)
-    ax.scatter([x633_rsst], [71], marker="^", s=34, color="#0d9488", zorder=5,
-               label="RSST (71 oriented / 32 schemas)")
+    ax.scatter([x633_rsst], [32], marker="^", s=26, facecolors="white", edgecolors="#0d9488", linewidths=1.05, zorder=4)
+    ax.scatter([x633_rsst], [71], marker="^", s=30, color="#0d9488", zorder=5,
+               label="Published: RSST ('97, 71 / 32)")
 
-    # Mirror-closed 2-hop corridor matching Table 5: (627, 94), (602, 147), (586, 281)
+    # 2. Searched / blocked trajectories (hollow x markers & faint dotted paths)
+    ax.plot(tx([579, 588]), [3200, 260], linestyle=":", linewidth=0.85, color="#94a3b8", zorder=2)
+    ax.scatter(tx([579, 588, 3463]), [3200, 260, 604], marker="x", s=26, color="#94a3b8", linewidths=1.1, zorder=3,
+               label="Searched trajectories (blocked)")
+
+    # 3. Verified / verifiable solving (C, R) combos (solid filled markers, violated = 0)
+    # Large-C verified AH-ridge combos: (1100, 604), (2400, 604)
+    ax.scatter(tx([1100, 2400]), [604, 604], marker="v", s=24, color="#6366f1", zorder=4,
+               label="Verified solvers: large-$C$ ridge")
+    # Mirror-closed 2-hop corridor: (627, 94), (602, 147), (586, 281)
     pareto_c = [627, 602, 586]
     pareto_r = [94, 147, 281]
-    ax.plot(tx(pareto_c), pareto_r, marker="o", markersize=3.8, linewidth=1.35, color="#2563eb", zorder=4,
-            label="2-hop Pareto corridor")
+    ax.plot(tx(pareto_c), pareto_r, marker="o", markersize=3.6, linewidth=1.35, color="#2563eb", zorder=5,
+            label="Verified solvers: 2-hop corridor")
 
     # Radius-2 locality wall below C = 586: (586, 281) -> (584, 670) -> (582, 2858)
     wall_c = [586, 584, 582]
     wall_r = [281, 670, 2858]
-    ax.plot(tx(wall_c), wall_r, marker="s", markersize=3.8, linewidth=1.4, linestyle="--", color="#dc2626", zorder=4,
-            label="3-ball wall ($C < 586$)")
+    ax.plot(tx(wall_c), wall_r, marker="s", markersize=3.5, linewidth=1.35, linestyle="--", color="#dc2626", zorder=5,
+            label="Verified solvers: 3-ball wall ($C{<}586$)")
 
-    # Present formal proof: (633, 66) star
+    # Present Lean 4 formal proof: (633, 66) star
     ax.scatter([x633_ours], [66], marker="*", s=82, color="#f59e0b", edgecolors="#78350f", linewidths=0.75, zorder=7,
-               label="This work (66 oriented / 35 schemas)")
+               label="Lean 4 proof (633, 66 / 35)")
 
     ax.set_yscale("log")
-    tick_c = [582, 586, 602, 633, 1936]
+    tick_c = [582, 586, 602, 633, 1476, 2822]
     ax.set_xticks(tx(tick_c))
-    ax.set_xticklabels([str(c) for c in tick_c], fontsize=7.0)
+    ax.set_xticklabels([str(c) for c in tick_c], fontsize=6.6)
     ax.minorticks_off()
     ax.set_yticks([30, 100, 300, 1000, 3000])
     ax.set_yticklabels(["30", "100", "300", "1,000", "3,000"])
-    ax.set_xlim(tx(580.0), tx(2650))
-    ax.set_ylim(20, 48000)
+    ax.set_xlim(tx(578.0), tx(4400))
+    ax.set_ylim(20, 140000)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.set_xlabel(r"Unavoidable configurations $C$ (shifted log: $C - 575$)")
     ax.set_ylabel(r"Oriented rule parts $R$ (log)")
     ax.set_title(r"$\mathbf{A}$   $(C, R)$ locality frontier", loc="left", pad=5, fontsize=8.6)
-    ax.legend(loc="upper right", frameon=False, handletextpad=0.35, labelspacing=0.22, fontsize=6.75)
+    ax.legend(loc="upper right", frameon=False, handletextpad=0.30, labelspacing=0.18, fontsize=5.85)
 
     # --- Panel B: High-Degree 3-Gram Ceiling (6 - 0.4d ONLY on d >= 9 + empirical max c1 on 5 <= d <= 14) ---
     ax = axes[0, 1]

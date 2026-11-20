@@ -2,6 +2,7 @@ import Window2BallRigidity
 import SphericalKirchhoffKarp
 import EmbWitnessB2Geometry
 import DischargingWalkEval
+import KarpPure66
 import CertPure0
 import CertPure1
 import CertPure2
@@ -26,74 +27,139 @@ namespace SimpleGraph.SphericalMap
 open scoped BigOperators
 open Finset Window2BallRigidity DischargingExec DischargingPure EmbWitnessPure
 
-/-! ## 1. Finite Computational Reflection Helpers (Before `[local irreducible]`) -/
+/-! ## 1. Pure-Kernel Karp 3-Gram & Analytical `cp3125Data` Lemmas (Before `[local irreducible]`) -/
 
 def emaxC10 : Array ℤ :=
   Array.ofFn (n := 10) fun ⟨c, _⟩ =>
     if 5 ≤ c && c ≤ 9 then DischargingPure.cpMaxAtCenter c else 0
 
-private theorem bool_and_left_aux {a b : Bool} (h : (a && b) = true) : a = true := by
-  cases a <;> cases b <;> cases h <;> rfl
+private theorem cp3Nat_eq_cpVal (b c dd : Fin 5) (a e : Fin 5) :
+    (KarpPure66.cp3Nat b.val c.val dd.val : ℤ) = cpVal a b c dd e := by
+  unfold cpVal
+  fin_cases b <;> fin_cases c <;> fin_cases dd <;> decide
 
-private theorem bool_and_right_aux {a b : Bool} (h : (a && b) = true) : b = true := by
-  cases a <;> cases b <;> cases h <;> rfl
+private theorem cpVal_nonneg (b c dd : Fin 5) (a e : Fin 5) :
+    0 ≤ cpVal a b c dd e := by
+  unfold cpVal
+  fin_cases b <;> fin_cases c <;> fin_cases dd <;> decide
 
-def checkCp3125MatchAt (cpArr : Array ℤ) : Bool :=
-  (cpArr.size == 3125) &&
-  (List.finRange 5).all fun a =>
-  (List.finRange 5).all fun b =>
-  (List.finRange 5).all fun c =>
-  (List.finRange 5).all fun dd =>
-  (List.finRange 5).all fun e =>
-    let idx := a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val
-    cpArr.getD idx (-999999) == cpVal a b c dd e
+private theorem cp3125_eq_cpVal (a b c dd e : Fin 5) :
+    DischargingExec.cp3125Data.size = 3125 ∧
+    DischargingExec.cp3125Data.getD
+      (a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val) (-999999) =
+      cpVal a b c dd e := by
+  have hsz : DischargingExec.cp3125Data.size = 3125 := by simp [DischargingExec.cp3125Data]
+  refine ⟨hsz, ?_⟩
+  have ha := a.isLt; have hb := b.isLt; have hc := c.isLt; have hdd := dd.isLt; have he := e.isLt
+  set idx := a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val
+  have hidx : idx < 3125 := by omega
+  have hget : DischargingExec.cp3125Data.getD idx (-999999) =
+      DischargingExec.cp3125Data[idx]'(by omega) := by
+    unfold Array.getD; simp [hsz, hidx]
+  rw [hget]
+  simp only [DischargingExec.cp3125Data, Array.getElem_ofFn]
+  have hb' : (idx / 125) % 5 = b.val := by omega
+  have hc' : (idx / 25) % 5 = c.val := by omega
+  have hdd' : (idx / 5) % 5 = dd.val := by omega
+  rw [hb', hc', hdd']
+  unfold cpVal
+  fin_cases b <;> fin_cases c <;> fin_cases dd <;> decide
 
-def checkCpMaxBoundsAt (cpArr emaxArr : Array ℤ) (gmax : ℤ) : Bool :=
-  (List.range 5).all fun a =>
-  (List.range 5).all fun b =>
-  (List.range 5).all fun c =>
-  (List.range 5).all fun dd =>
-  (List.range 5).all fun e =>
+private theorem foldl_max_ge_init {α : Type*} (f : α → ℤ) (l : List α) (acc : ℤ) :
+    acc ≤ l.foldl (fun a x => if f x > a then f x else a) acc := by
+  induction l generalizing acc with
+  | nil => exact le_refl _
+  | cons x rest ih =>
+    simp only [List.foldl_cons]
+    have h1 : acc ≤ if f x > acc then f x else acc := by split_ifs <;> omega
+    exact le_trans h1 (ih _)
+
+private theorem foldl_max_ge_mem {α : Type*} (f : α → ℤ) (l : List α) (acc : ℤ)
+    {x : α} (hx : x ∈ l) :
+    f x ≤ l.foldl (fun a y => if f y > a then f y else a) acc := by
+  induction l generalizing acc with
+  | nil => cases hx
+  | cons y rest ih =>
+    simp only [List.foldl_cons]
+    rcases List.mem_cons.mp hx with rfl | hrest
+    · have h1 : f x ≤ if f x > acc then f x else acc := by split_ifs <;> omega
+      exact le_trans h1 (foldl_max_ge_init f rest _)
+    · exact ih _ hrest
+
+private theorem foldl_max_mono {α : Type*} (f : α → ℤ) (l : List α) {a b : ℤ} (hab : a ≤ b) :
+    l.foldl (fun acc x => if f x > acc then f x else acc) a ≤
+    l.foldl (fun acc x => if f x > acc then f x else acc) b := by
+  induction l generalizing a b with
+  | nil => exact hab
+  | cons x rest ih =>
+    simp only [List.foldl_cons]
+    exact ih (by split_ifs <;> omega)
+
+private theorem foldl_nested_max_ge {α : Type*} (step : ℤ → α → ℤ)
+    (hinit : ∀ a x, a ≤ step a x) (l : List α) (acc : ℤ) :
+    acc ≤ l.foldl step acc := by
+  induction l generalizing acc with
+  | nil => exact le_refl _
+  | cons x rest ih =>
+    simp only [List.foldl_cons]
+    exact le_trans (hinit acc x) (ih _)
+
+private theorem foldl_nested_mono {α : Type*} (step : ℤ → α → ℤ)
+    (hmono : ∀ {a b} x, a ≤ b → step a x ≤ step b x)
+    (l : List α) {a b : ℤ} (hab : a ≤ b) :
+    l.foldl step a ≤ l.foldl step b := by
+  induction l generalizing a b with
+  | nil => exact hab
+  | cons x rest ih =>
+    simp only [List.foldl_cons]
+    exact ih (hmono x hab)
+
+private theorem foldl_nested_mem {α : Type*} (step : ℤ → α → ℤ)
+    (hinit : ∀ a x, a ≤ step a x)
+    (l : List α) (acc : ℤ) {x : α} (hx : x ∈ l) {v : ℤ} (hv : ∀ a, v ≤ step a x) :
+    v ≤ l.foldl step acc := by
+  induction l generalizing acc with
+  | nil => cases hx
+  | cons y rest ih =>
+    simp only [List.foldl_cons]
+    rcases List.mem_cons.mp hx with rfl | hrest
+    · exact le_trans (hv acc) (foldl_nested_max_ge step hinit rest _)
+    · exact ih _ hrest
+
+private theorem cpMax_bounds {a b c dd e : ℕ}
+    (ha : a < 5) (hb : b < 5) (hc : c < 5) (hdd : dd < 5) (he : e < 5) :
     let idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-    let v := cpArr.getD idx 0
-    let ec := emaxArr.getD (c + 5) 0
-    decide (v ≤ ec ∧ ec ≤ gmax)
-
-def checkKarpAt (cpArr : Array ℤ) (ps : List Part3B) : Bool :=
-  (cpArr.size == 3125) &&
-  (List.range 5).all fun a =>
-  (List.range 5).all fun b =>
-  (List.range 5).all fun c =>
-  (List.range 5).all fun dd =>
-  (List.range 5).all fun e =>
-    let idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-    let cp := cpArr.getD idx (-1)
-    if c + 5 ≤ 8 then
-      let (_, mAll) := buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 ps
-      let (pAll, _) := buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 ps
-      match evalMaxsatChecked pAll mAll with
-      | none => false
-      | some v => decide (v ≤ cp)
-    else
-      decide (0 ≤ cp)
-
-theorem discharging_aux_checks_ok :
-    (checkCp3125MatchAt DischargingExec.cp3125Data &&
-      (checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal &&
-        checkKarpAt DischargingExec.cp3125Data DischargingExec.rules66.toList)) = true := by
-  native_decide
-
-theorem cp3125MatchCpVal_ok :
-    checkCp3125MatchAt DischargingExec.cp3125Data = true :=
-  bool_and_left_aux discharging_aux_checks_ok
-
-theorem cpMaxBounds_ok :
-    checkCpMaxBoundsAt DischargingExec.cp3125Data emaxC10 DischargingPure.cpMaxGlobal = true :=
-  bool_and_left_aux (bool_and_right_aux discharging_aux_checks_ok)
-
-theorem karpAt_ok :
-    checkKarpAt DischargingExec.cp3125Data DischargingExec.rules66.toList = true :=
-  bool_and_right_aux (bool_and_right_aux discharging_aux_checks_ok)
+    DischargingExec.cp3125Data.getD idx 0 ≤ emaxC10.getD (c + 5) 0 ∧
+    emaxC10.getD (c + 5) 0 ≤ cpMaxGlobal := by
+  dsimp only
+  have hem : emaxC10.getD (c + 5) 0 = DischargingPure.cpMaxAtCenter (c + 5) := by
+    unfold Array.getD emaxC10
+    have hc10 : c + 5 < 10 := by omega
+    have hc5 : 5 ≤ c + 5 ∧ c + 5 ≤ 9 := by omega
+    simp [hc10, hc5.1, hc5.2]
+  rw [hem]
+  refine ⟨?_, ?_⟩
+  · unfold DischargingPure.cpMaxAtCenter
+    simp only [show c + 5 - 5 = c by omega]
+    let f4 (a' b' dd' e' : ℕ) : ℤ :=
+      DischargingExec.cp3125Data.getD (a' * 625 + b' * 125 + c * 25 + dd' * 5 + e') 0
+    let s3 (a' b' : ℕ) (acc : ℤ) (dd' : ℕ) : ℤ :=
+      (List.range 5).foldl (fun acc e' => if f4 a' b' dd' e' > acc then f4 a' b' dd' e' else acc) acc
+    let s2 (a' : ℕ) (acc : ℤ) (b' : ℕ) : ℤ := (List.range 5).foldl (s3 a' b') acc
+    let s1 (acc : ℤ) (a' : ℕ) : ℤ := (List.range 5).foldl (s2 a') acc
+    have hs3_init : ∀ a' b' acc dd', acc ≤ s3 a' b' acc dd' :=
+      fun a' b' acc dd' => foldl_max_ge_init (f4 a' b' dd') (List.range 5) acc
+    have hs2_init : ∀ a' acc b', acc ≤ s2 a' acc b' :=
+      fun a' acc b' => foldl_nested_max_ge (s3 a' b') (hs3_init a' b') (List.range 5) acc
+    have hs1_init : ∀ acc a', acc ≤ s1 acc a' :=
+      fun acc a' => foldl_nested_max_ge (s2 a') (hs2_init a') (List.range 5) acc
+    exact foldl_nested_mem s1 hs1_init (List.range 5) _ (List.mem_range.mpr ha) fun acc1 =>
+      foldl_nested_mem (s2 a) (hs2_init a) (List.range 5) acc1 (List.mem_range.mpr hb) fun acc2 =>
+      foldl_nested_mem (s3 a b) (hs3_init a b) (List.range 5) acc2 (List.mem_range.mpr hdd) fun acc3 =>
+      foldl_max_ge_mem (f4 a b dd) (List.range 5) acc3 (List.mem_range.mpr he)
+  · unfold DischargingPure.cpMaxGlobal
+    have hcM : c + 5 ∈ ([5, 6, 7, 8, 9] : List ℕ) := by simp; omega
+    exact foldl_max_ge_mem DischargingPure.cpMaxAtCenter [5, 6, 7, 8, 9] (-1000000000) hcM
 
 attribute [local irreducible]
   DischargingExec.rules66
@@ -123,38 +189,6 @@ attribute [local irreducible] DischargingPure.buildUbPure
 private theorem array_getD_congr_default {α : Type*} (arr : Array α) {i : ℕ}
     (hi : i < arr.size) (d1 d2 : α) : arr.getD i d1 = arr.getD i d2 := by
   unfold Array.getD; simp [hi]
-
-private theorem cp3125_eq_cpVal_aux (cpArr : Array ℤ)
-    (h : checkCp3125MatchAt cpArr = true) (a b c dd e : Fin 5) :
-    cpArr.size = 3125 ∧
-    cpArr.getD (a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val) (-999999) =
-      cpVal a b c dd e := by
-  simp only [checkCp3125MatchAt, Bool.and_eq_true, beq_iff_eq,
-    List.all_eq_true, List.mem_finRange, true_implies] at h
-  exact ⟨h.1, h.2 a b c dd e⟩
-
-private theorem cp3125_eq_cpVal (a b c dd e : Fin 5) :
-    DischargingExec.cp3125Data.size = 3125 ∧
-    DischargingExec.cp3125Data.getD
-      (a.val * 625 + b.val * 125 + c.val * 25 + dd.val * 5 + e.val) (-999999) =
-      cpVal a b c dd e :=
-  cp3125_eq_cpVal_aux DischargingExec.cp3125Data cp3125MatchCpVal_ok a b c dd e
-
-private theorem cpMax_bounds_aux (cpArr emaxArr : Array ℤ) (gmax : ℤ)
-    (h : checkCpMaxBoundsAt cpArr emaxArr gmax = true)
-    {a b c dd e : ℕ} (ha : a < 5) (hb : b < 5) (hc : c < 5) (hdd : dd < 5) (he : e < 5) :
-    let idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-    cpArr.getD idx 0 ≤ emaxArr.getD (c + 5) 0 ∧
-    emaxArr.getD (c + 5) 0 ≤ gmax := by
-  simp only [checkCpMaxBoundsAt, List.all_eq_true, List.mem_range, decide_eq_true_eq] at h
-  exact h a ha b hb c hc dd hdd e he
-
-private theorem cpMax_bounds {a b c dd e : ℕ}
-    (ha : a < 5) (hb : b < 5) (hc : c < 5) (hdd : dd < 5) (he : e < 5) :
-    let idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-    DischargingExec.cp3125Data.getD idx 0 ≤ emaxC10.getD (c + 5) 0 ∧
-    emaxC10.getD (c + 5) 0 ≤ cpMaxGlobal :=
-  cpMax_bounds_aux DischargingExec.cp3125Data emaxC10 cpMaxGlobal cpMaxBounds_ok ha hb hc hdd he
 
 /-! ## 2. Bitmask Algebra (`UInt64`, `Mask128`, `Mask256`, `sumBits64`, `sumMask256Pure`) -/
 
@@ -433,402 +467,108 @@ private theorem cred_step_eq (w : ℤ) (c s : Bool) (hdisj : s = true → c = fa
       if (c || s) = true then w else 0 := by
   cases c <;> cases s <;> simp_all
 
-theorem maxsatSearchPure_ge_best (wPlus : Array ℤ) (keepP killP : Array (Array Mask256))
-    (wMinus : Array ℤ) (finishM : Array UInt64) (keepM : Array (Array UInt64)) :
-    ∀ (rem k : ℕ) (curP curM : ℤ) (aliveP : Mask256) (aliveM : UInt64) (best : ℤ),
-      best ≤ maxsatSearchPure wPlus keepP killP wMinus finishM keepM
-        rem k curP curM aliveP aliveM best
-  | 0, _, curP, curM, _, _, best => by
-    unfold maxsatSearchPure; split_ifs <;> omega
-  | rem + 1, k, curP, curM, aliveP, aliveM, best => by
-    unfold maxsatSearchPure
-    by_cases h : curP - curM ≤ best
-    · rw [if_pos h]
-    · rw [if_neg h]
-      dsimp only
-      exact le_trans (maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _)
-        (le_trans (maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _)
-          (le_trans (maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _)
-            (le_trans (maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _)
-              (maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _))))
+/-! ### Pure-Kernel Karp 3-Gram Soundness (via `KarpPure66`) -/
 
-theorem evalMaxsatChecked_sound {pw2 mw2 : List InstPure} {ubVal : ℤ}
-    (heval : evalMaxsatChecked pw2 mw2 = some ubVal)
-    (α : ℕ → ℕ) (hα : ∀ vc, 5 ≤ α vc ∧ α vc ≤ 9) :
-    evalInstList α pw2 - evalInstList α mw2 ≤ ubVal := by
-  delta evalMaxsatChecked at heval
-  rcases htbl : buildMaxsatTables pw2 mw2 with
-    ⟨names, wPlus, initP, initAliveP, keepP, killP, wMinus, initSureM, initAliveM, finishM, keepM⟩
-  rw [htbl] at heval
-  dsimp only at heval
-  by_cases hSpec : checkMaxsatSpec pw2 mw2 names wPlus initP initAliveP keepP killP
-      wMinus initSureM initAliveM finishM keepM = true
-  swap
-  · simp [hSpec] at heval
-  rw [hSpec] at heval
-  simp only [Bool.not_true, Bool.false_eq_true, ite_false, Option.some.injEq] at heval
-  -- Unpack checkMaxsatSpec
-  have hS := hSpec
-  unfold checkMaxsatSpec at hS
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq, List.all_eq_true,
-    List.mem_range] at hS
-  obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hnP256, hnM64⟩, hwPsz⟩, hwMsz⟩, hkpSz⟩, hklSz⟩, hfinSz⟩, hkmSz⟩,
-    hinitP⟩, hinitM⟩, hinitAliveP⟩, hwPlusSpec⟩, hStepP⟩, hStepM⟩ := hS
-  set nv := names.size
-  set nP := pw2.length
-  set nM := mw2.length
-  let viAt (k : ℕ) : ℕ := α (names.getD k 999999) - 5
-  have hvi_lt : ∀ k, viAt k < 5 := fun k => by
-    dsimp only [viAt]; have := hα (names.getD k 999999); omega
-  have hvi_val : ∀ k, 5 + viAt k = α (names.getD k 999999) := fun k => by
-    dsimp only [viAt]; have := hα (names.getD k 999999); omega
-  let alivePAt := trajAliveP initAliveP keepP viAt
-  let aliveMAt := trajAliveM initAliveM keepM viAt
-  let credMAt := trajCredM mw2 initAliveM keepM finishM viAt
-  -- Basic bit propagation facts along alivePAt and aliveMAt
-  have haliveP_oob : ∀ k t, nP ≤ t → t < 256 → testBit256 (alivePAt k) t = false := by
-    intro k
-    induction k with
-    | zero =>
-      intro t hge hlt
-      have h := hinitAliveP t hlt
-      simp [show ¬ t < nP by omega] at h
-      exact h
-    | succ k ih =>
-      intro t hge hlt
-      dsimp only [alivePAt, trajAliveP]
-      rw [testBit256_and, ih t hge hlt, Bool.false_and]
-  have haliveP_sat : ∀ k ≤ nv, ∀ t < nP,
-      condsSatPure α (pw2.getD t default).conds = true →
-      testBit256 (alivePAt k) t = true := by
-    intro k
-    induction k with
-    | zero =>
-      intro _ t ht _
-      have h := hinitAliveP t (by omega)
-      simp only [alivePAt, trajAliveP]
-      simpa [ht] using h
-    | succ k ih =>
-      intro hk t ht hsat
-      have hk_lt : k < nv := by omega
-      have hprev := ih (by omega) t ht hsat
-      dsimp only [alivePAt, trajAliveP]
-      rw [testBit256_and, hprev, Bool.true_and]
-      have hrow := (hStepP k hk_lt).2 (viAt k) (hvi_lt k) t ht
-      rcases hrow with ⟨⟨_, hOr⟩, hKillSound⟩
-      cases hdt : testBit256 ((killP.getD k #[]).getD (viAt k) Mask256.zero) t
-      · rw [hdt, Bool.or_false] at hOr; exact hOr
-      · rw [hdt] at hKillSound
-        simp only [Bool.not_true, Bool.false_or, List.any_eq_true, Bool.and_eq_true,
-          beq_iff_eq] at hKillSound
-        obtain ⟨cd, hcd_mem, hvc_eq, hbad⟩ := hKillSound
-        simp only [condsSatPure, List.all_eq_true, decide_eq_true_eq] at hsat
-        have hgood := hsat cd hcd_mem
-        rw [hvc_eq, ← hvi_val k] at hgood
-        simp [hgood.1, hgood.2] at hbad
-  have haliveM_init : ∀ k t, testBit64 (aliveMAt k) t = true → testBit64 initAliveM t = true := by
-    intro k
-    induction k with
-    | zero => intro _ h; exact h
-    | succ k ih =>
-      intro t h
-      dsimp only [aliveMAt, trajAliveM] at h
-      rw [testBit64_and, Bool.and_eq_true] at h
-      exact ih t h.1
-  have haliveM_keep : ∀ k j t, j < k →
-      testBit64 (aliveMAt k) t = true →
-      testBit64 ((keepM.getD j #[]).getD (viAt j) 0) t = true := by
-    intro k
-    induction k with
-    | zero => intro _ _ hj; omega
-    | succ k ih =>
-      intro j t hj h
-      dsimp only [aliveMAt, trajAliveM] at h
-      rw [testBit64_and, Bool.and_eq_true] at h
-      by_cases hjk : j = k
-      · subst hjk; exact h.2
-      · exact ih j t (by omega) h.1
-  have haliveM_oob : ∀ k t, nM ≤ t → t < 64 → testBit64 (aliveMAt k) t = false := by
-    intro k t hge hlt
-    cases hb : testBit64 (aliveMAt k) t
-    · rfl
-    · have h0 := haliveM_init k t hb
-      have hm := hStepM t hlt
-      rw [if_pos hge] at hm
-      simp [h0] at hm
-  -- Credited minus invariants
-  have hcred_sat : ∀ k ≤ nv, ∀ t < nM,
-      credMAt k t = true → condsSatPure α (mw2.getD t default).conds = true := by
-    intro k
-    induction k with
-    | zero =>
-      intro _ t _ h
-      dsimp only [credMAt, trajCredM] at h
-      rw [List.isEmpty_iff] at h
-      unfold condsSatPure; rw [h]; rfl
-    | succ k ih =>
-      intro hk t ht h
-      have hk_lt : k < nv := by omega
-      dsimp only [credMAt, trajCredM] at h
-      rw [Bool.or_eq_true, testBit64_and, Bool.and_eq_true] at h
-      rcases h with hprev | ⟨haliveNext, hfinK⟩
-      · exact ih (by omega) t ht hprev
-      · have h0 := haliveM_init (k + 1) t haliveNext
-        have hm := hStepM t (by omega)
-        rw [if_neg (by omega)] at hm
-        simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hm
-        have hmBranch := hm.2
-        by_cases hemp : (mw2.getD t default).conds.isEmpty = true
-        · rw [if_pos hemp] at hmBranch
-          simp [h0] at hmBranch
-        · rw [if_neg hemp] at hmBranch
-          simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-            List.mem_filter, List.mem_range, List.any_eq_true, beq_iff_eq] at hmBranch
-          have hfinSpec := hmBranch.2 k ⟨hk_lt, hfinK⟩
-          simp only [condsSatPure, List.all_eq_true, decide_eq_true_eq]
-          intro cd hcd
-          obtain ⟨j, hj_lt, hvc_eq, hviSpec⟩ := hfinSpec.2 cd hcd
-          have hkeepJ : testBit64 ((keepM.getD j #[]).getD (viAt j) 0) t = true :=
-            haliveM_keep (k + 1) j t hj_lt haliveNext
-          have hv := hviSpec (viAt j) (hvi_lt j)
-          rw [hkeepJ] at hv
-          simp only [Bool.not_true, Bool.false_or, decide_eq_true_eq] at hv
-          rwa [hvc_eq, ← hvi_val j]
-  have hcred_fin_Witness : ∀ k t,
-      credMAt k t = true →
-      (mw2.getD t default).conds.isEmpty = true ∨
-      ∃ j < k, testBit64 (finishM.getD j 0) t = true := by
-    intro k
-    induction k with
-    | zero => intro t h; exact Or.inl h
-    | succ k ih =>
-      intro t h
-      dsimp only [credMAt, trajCredM] at h
-      rw [Bool.or_eq_true, testBit64_and, Bool.and_eq_true] at h
-      rcases h with hp | ⟨_, hfk⟩
-      · rcases ih t hp with hemp | ⟨j, hj, hfj⟩
-        · exact Or.inl hemp
-        · exact Or.inr ⟨j, by omega, hfj⟩
-      · exact Or.inr ⟨k, by omega, hfk⟩
-  -- Weight sums curPAt and curMAt
-  let curPAt (k : ℕ) : ℤ :=
-    ∑ t ∈ Finset.range nP, if testBit256 (alivePAt k) t then (pw2.getD t default).weight else 0
-  let curMAt (k : ℕ) : ℤ :=
-    ∑ t ∈ Finset.range nM, if credMAt k t then (mw2.getD t default).weight else 0
-  have hcurP_zero : initP = curPAt 0 := by
-    rw [hinitP, sumIntList_map_weight_eq]
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht' : t < nP := Finset.mem_range.mp ht
-    have hb : testBit256 initAliveP t = true := by
-      simpa [ht'] using hinitAliveP t (by omega)
-    simp only [alivePAt, trajAliveP, hb, ite_true]
-  have hcurM_zero : initSureM = curMAt 0 := by
-    rw [hinitM, sumIntList_filter_isEmpty_eq]
-    rfl
-  have hcurP_step : ∀ k < nv,
-      curPAt k - sumMask256Pure ((alivePAt k).and ((killP.getD k #[]).getD (viAt k) Mask256.zero)) wPlus =
-        curPAt (k + 1) := by
-    intro k hk
-    rw [sumMask256Pure_eq, show (256 : ℕ) = nP + (256 - nP) by omega, Finset.sum_range_add]
-    have htail : (∑ x ∈ Finset.range (256 - nP),
-        if testBit256 ((alivePAt k).and ((killP.getD k #[]).getD (viAt k) Mask256.zero)) (nP + x)
-        then wPlus.getD (nP + x) 0 else 0) = 0 := by
-      apply Finset.sum_eq_zero; intro x hx
-      have hxlt : nP + x < 256 := by have := Finset.mem_range.mp hx; omega
-      rw [testBit256_and, haliveP_oob k (nP + x) (by omega) hxlt, Bool.false_and, if_neg (by decide)]
-    rw [htail, add_zero]
-    have hhead : (∑ t ∈ Finset.range nP,
-        if testBit256 ((alivePAt k).and ((killP.getD k #[]).getD (viAt k) Mask256.zero)) t
-        then wPlus.getD t 0 else 0) =
-        ∑ t ∈ Finset.range nP,
-          if (testBit256 (alivePAt k) t && testBit256 ((killP.getD k #[]).getD (viAt k) Mask256.zero) t)
-          then (pw2.getD t default).weight else 0 := by
-      refine Finset.sum_congr rfl fun t ht => ?_
-      have ht' : t < nP := Finset.mem_range.mp ht
-      have hw : wPlus.getD t 0 = (pw2.getD t default).weight := by
-        rw [array_getD_congr_default wPlus (by omega) 0 (-1)]
-        exact (hwPlusSpec t ht').2
-      rw [testBit256_and, hw]
-    rw [hhead]
-    simp only [curPAt, alivePAt, trajAliveP, testBit256_and]
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht' : t < nP := Finset.mem_range.mp ht
-    exact keep_kill_step_eq _ _ _ _ ((hStepP k hk).2 (viAt k) (hvi_lt k) t ht').1
-  have hcurM_step : ∀ k < nv,
-      curMAt k + sumMask64Pure (aliveMAt (k + 1) &&& finishM.getD k 0) wMinus 0 =
-        curMAt (k + 1) := by
-    intro k hk
-    rw [sumMask64Pure_eq, show (64 : ℕ) = nM + (64 - nM) by omega, Finset.sum_range_add]
-    have htail : (∑ x ∈ Finset.range (64 - nM),
-        if testBit64 (aliveMAt (k + 1) &&& finishM.getD k 0) (nM + x)
-        then wMinus.getD (0 + (nM + x)) 0 else 0) = 0 := by
-      apply Finset.sum_eq_zero; intro x hx
-      have hxlt : nM + x < 64 := by have := Finset.mem_range.mp hx; omega
-      rw [testBit64_and, haliveM_oob (k + 1) (nM + x) (by omega) hxlt, Bool.false_and, if_neg (by decide)]
-    rw [htail, add_zero]
-    have hhead : (∑ t ∈ Finset.range nM,
-        if testBit64 (aliveMAt (k + 1) &&& finishM.getD k 0) t
-        then wMinus.getD (0 + t) 0 else 0) =
-        ∑ t ∈ Finset.range nM,
-          if testBit64 (aliveMAt (k + 1) &&& finishM.getD k 0) t
-          then (mw2.getD t default).weight else 0 := by
-      refine Finset.sum_congr rfl fun t ht => ?_
-      have ht' : t < nM := Finset.mem_range.mp ht
-      have hm := hStepM t (by omega)
-      rw [if_neg (by omega)] at hm
-      simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hm
-      rw [Nat.zero_add, array_getD_congr_default wMinus (by omega) 0 (-1), hm.1.2]
-    rw [hhead]
-    simp only [curMAt, credMAt, aliveMAt, trajCredM]
-    rw [← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun t ht => ?_
-    have ht' : t < nM := Finset.mem_range.mp ht
-    refine cred_step_eq _ _ _ fun hsatNow => ?_
-    cases hc : trajCredM mw2 initAliveM keepM finishM viAt k t
-    · rfl
-    · rw [testBit64_and, Bool.and_eq_true] at hsatNow
-      have h0 := haliveM_init (k + 1) t hsatNow.1
-      have hm := hStepM t (by omega)
-      rw [if_neg (by omega)] at hm
-      simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hm
-      rcases hcred_fin_Witness k t hc with hemp | ⟨j, hj_lt, hfj⟩
-      · have hmB := hm.2; rw [if_pos hemp] at hmB; simp [h0] at hmB
-      · by_cases hemp : (mw2.getD t default).conds.isEmpty = true
-        · have hmB := hm.2; rw [if_pos hemp] at hmB; simp [h0] at hmB
-        · have hmB := hm.2; rw [if_neg hemp] at hmB
-          have hlen1 : ((List.range nv).filter (fun u => testBit64 (finishM.getD u 0) t)).length ≤ 1 := by
-            simp only [Bool.and_eq_true, decide_eq_true_eq] at hmB; exact hmB.1
-          have hmemJ : j ∈ (List.range nv).filter (fun u => testBit64 (finishM.getD u 0) t) :=
-            List.mem_filter.mpr ⟨List.mem_range.mpr (by omega), hfj⟩
-          have hmemK : k ∈ (List.range nv).filter (fun u => testBit64 (finishM.getD u 0) t) :=
-            List.mem_filter.mpr ⟨List.mem_range.mpr hk, hsatNow.2⟩
-          have heqJK := eq_of_mem_length_le_one hlen1 hmemJ hmemK
-          omega
-  -- At every depth k ≤ nv, evalPlus - evalMinus ≤ curPAt k - curMAt k
-  have hBoundAt : ∀ k ≤ nv, evalInstList α pw2 - evalInstList α mw2 ≤ curPAt k - curMAt k := by
-    intro k hk
-    have hleP : evalInstList α pw2 ≤ curPAt k := by
-      rw [evalInstList_eq_finSum]
-      refine Finset.sum_le_sum fun t ht => ?_
-      have ht' : t < nP := Finset.mem_range.mp ht
-      have hw0 : 0 ≤ (pw2.getD t default).weight := (hwPlusSpec t ht').1
-      by_cases hs : condsSatPure α (pw2.getD t default).conds = true
-      · rw [if_pos hs, if_pos (haliveP_sat k hk t ht' hs)]
-      · rw [if_neg hs]; split_ifs <;> omega
-    have hleM : curMAt k ≤ evalInstList α mw2 := by
-      rw [evalInstList_eq_finSum]
-      refine Finset.sum_le_sum fun t ht => ?_
-      have ht' : t < nM := Finset.mem_range.mp ht
-      have hm := hStepM t (by omega); rw [if_neg (by omega)] at hm
-      simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hm
-      have hw0 : 0 ≤ (mw2.getD t default).weight := hm.1.1
-      by_cases hc : credMAt k t = true
-      · rw [if_pos hc, if_pos (hcred_sat k hk t ht' hc)]
-      · rw [if_neg hc]; split_ifs <;> omega
+private theorem sumWeightsNat_add (ps : List (Nat × List Cond)) (acc : Nat) :
+    KarpPure66.sumWeightsNat ps acc = acc + KarpPure66.sumWeightsNat ps 0 := by
+  induction ps generalizing acc with
+  | nil => simp [KarpPure66.sumWeightsNat]
+  | cons p rest ih =>
+    simp only [KarpPure66.sumWeightsNat, Nat.zero_add]
+    rw [ih (acc + p.1), ih p.1]
     omega
-  -- Induction on rem (k + rem = nv)
-  have hSearch : ∀ rem k, k + rem = nv → ∀ best,
-      evalInstList α pw2 - evalInstList α mw2 ≤
-        maxsatSearchPure wPlus keepP killP wMinus finishM keepM
-          rem k (curPAt k) (curMAt k) (alivePAt k) (aliveMAt k) best := by
-    intro rem
-    induction rem with
-    | zero =>
-      intro k hk best
-      unfold maxsatSearchPure
-      have hb := hBoundAt k (by omega)
+
+private def evalPosFast (α : Nat → Nat) : List (Nat × List Cond) → Nat
+  | [] => 0
+  | (w, cs) :: rest => (if condsSatPure α cs then w else 0) + evalPosFast α rest
+
+private theorem evalPosFast_le_sum (α : Nat → Nat) (ps : List (Nat × List Cond)) :
+    evalPosFast α ps ≤ KarpPure66.sumWeightsNat ps 0 := by
+  induction ps with
+  | nil => simp [evalPosFast, KarpPure66.sumWeightsNat]
+  | cons p rest ih =>
+    simp only [evalPosFast, KarpPure66.sumWeightsNat, Nat.zero_add]
+    rw [sumWeightsNat_add rest p.1]
+    split <;> omega
+
+private theorem condAllowsVal_of_sat (α : Nat → Nat) (vc : Nat) (cs : List Cond)
+    (hsat : condsSatPure α cs = true) :
+    KarpPure66.condAllowsVal vc (α vc) cs = true := by
+  induction cs with
+  | nil => rfl
+  | cons cd rest ih =>
+    simp only [condsSatPure, List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hsat
+    simp only [KarpPure66.condAllowsVal]
+    by_cases h : Nat.beq cd.varCode vc = true
+    · have heq : cd.varCode = vc := Nat.eq_of_beq_eq_true h
+      simp only [h, ite_true]
+      subst heq
+      have h1 : Nat.ble cd.lo (α cd.varCode) = true := Nat.ble_eq.mpr hsat.1.1
+      have h2 : Nat.ble (α cd.varCode) cd.hi = true := Nat.ble_eq.mpr hsat.1.2
+      simp only [h1, h2, Bool.and_self, ite_true]
+      exact ih hsat.2
+    · have hf : Nat.beq cd.varCode vc = false := Bool.eq_false_iff.mpr h
+      simp only [hf, Bool.false_eq_true, ite_false]
+      exact ih hsat.2
+
+private theorem evalPosFast_le_filter (α : Nat → Nat) (vc : Nat) (ps : List (Nat × List Cond)) :
+    evalPosFast α ps ≤ evalPosFast α (KarpPure66.filterKarpAt vc (α vc) ps) := by
+  induction ps with
+  | nil => simp [evalPosFast, KarpPure66.filterKarpAt]
+  | cons p rest ih =>
+    simp only [evalPosFast, KarpPure66.filterKarpAt]
+    by_cases hsat : condsSatPure α p.2 = true
+    · have hall := condAllowsVal_of_sat α vc p.2 hsat
+      simp only [hsat, hall, ite_true, evalPosFast]
+      omega
+    · have hf : condsSatPure α p.2 = false := Bool.eq_false_iff.mpr hsat
+      simp only [hf, Bool.false_eq_true, ite_false]
+      by_cases hall : KarpPure66.condAllowsVal vc (α vc) p.2 = true
+      · simp only [hall, ite_true, evalPosFast, hf, Bool.false_eq_true, ite_false]; omega
+      · have hallf : KarpPure66.condAllowsVal vc (α vc) p.2 = false := Bool.eq_false_iff.mpr hall
+        simp only [hallf, Bool.false_eq_true, ite_false]; omega
+
+private theorem exceedsCapFast_false_le (cap : Nat) (vars : List Nat) (ps : List (Nat × List Cond))
+    (h : KarpPure66.exceedsCapFast cap ps vars = false)
+    (α : Nat → Nat) (hα : ∀ vc, 5 ≤ α vc ∧ α vc ≤ 9) :
+    evalPosFast α ps ≤ cap := by
+  induction vars generalizing ps with
+  | nil =>
+    simp only [KarpPure66.exceedsCapFast, Bool.not_eq_false'] at h
+    exact le_trans (evalPosFast_le_sum α ps) (Nat.ble_eq.mp h)
+  | cons vc rest ih =>
+    simp only [KarpPure66.exceedsCapFast] at h
+    by_cases hle : Nat.ble (KarpPure66.sumWeightsNat ps 0) cap = true
+    · exact le_trans (evalPosFast_le_sum α ps) (Nat.ble_eq.mp hle)
+    · have hlef : Nat.ble (KarpPure66.sumWeightsNat ps 0) cap = false := Bool.eq_false_iff.mpr hle
+      simp only [hlef, Bool.false_eq_true, ite_false, Bool.or_eq_false_iff] at h
+      have hdom := hα vc
+      have hv : α vc = 5 ∨ α vc = 6 ∨ α vc = 7 ∨ α vc = 8 ∨ α vc = 9 := by omega
+      rcases hv with h5 | h6 | h7 | h8 | h9
+      · exact le_trans (evalPosFast_le_filter α vc ps) (h5 ▸ ih _ h.1.1.1.1)
+      · exact le_trans (evalPosFast_le_filter α vc ps) (h6 ▸ ih _ h.1.1.1.2)
+      · exact le_trans (evalPosFast_le_filter α vc ps) (h7 ▸ ih _ h.1.1.2)
+      · exact le_trans (evalPosFast_le_filter α vc ps) (h8 ▸ ih _ h.1.2)
+      · exact le_trans (evalPosFast_le_filter α vc ps) (h9 ▸ ih _ h.2)
+
+private theorem buildInSectorPure_eq_fast (link : List Nat) (ps : List Part3B)
+    (hpos : KarpPure66.hasNoNegRules ps = true) (α : Nat → Nat) :
+    evalInstList α (buildInSectorPure 10 link 2 ps).1 =
+      (evalPosFast α (KarpPure66.buildPosSectorFast link ps) : Int) ∧
+    (buildInSectorPure 10 link 2 ps).2 = [] := by
+  induction ps with
+  | nil => simp [buildInSectorPure, KarpPure66.buildPosSectorFast, evalInstList, evalPosFast]
+  | cons p rest ih =>
+    simp only [KarpPure66.hasNoNegRules, Bool.and_eq_true, decide_eq_true_eq] at hpos
+    obtain ⟨ih1, ih2⟩ := ih hpos.2
+    simp only [buildInSectorPure, KarpPure66.buildPosSectorFast]
+    cases hfit : fitRulePure 10 link false 2 p with
+    | none => exact ⟨ih1, ih2⟩
+    | some cs =>
+      simp only [hpos.1, ite_true, evalInstList, evalPosFast]
+      refine ⟨?_, ih2⟩
+      have hw : (p.weight.toNat : Int) = p.weight := Int.toNat_of_nonneg (by omega)
       split_ifs <;> omega
-    | succ rem ih =>
-      intro k hk best
-      have hk_lt : k < nv := by omega
-      unfold maxsatSearchPure
-      by_cases hprune : curPAt k - curMAt k ≤ best
-      · rw [if_pos hprune]
-        have hb := hBoundAt k (by omega)
-        omega
-      · rw [if_neg hprune]
-        dsimp only
-        set step := fun (vi : ℕ) (bAcc : ℤ) =>
-          let deadPNow := (alivePAt k).and ((killP.getD k #[]).getD vi Mask256.zero)
-          let np := curPAt k - sumMask256Pure deadPNow wPlus
-          let nextAliveP := (alivePAt k).and ((keepP.getD k #[]).getD vi Mask256.zero)
-          let nextAliveM := aliveMAt k &&& ((keepM.getD k #[]).getD vi 0)
-          let satMNow := nextAliveM &&& (finishM.getD k 0)
-          let nm := curMAt k + sumMask64Pure satMNow wMinus 0
-          maxsatSearchPure wPlus keepP killP wMinus finishM keepM
-            rem (k + 1) np nm nextAliveP nextAliveM bAcc
-        have hStepVi : ∀ bAcc, evalInstList α pw2 - evalInstList α mw2 ≤ step (viAt k) bAcc := by
-          intro bAcc
-          dsimp only [step]
-          have hpEq := hcurP_step k hk_lt
-          have hmEq := hcurM_step k hk_lt
-          change evalInstList α pw2 - evalInstList α mw2 ≤
-            maxsatSearchPure wPlus keepP killP wMinus finishM keepM rem (k + 1)
-              (curPAt k - sumMask256Pure ((alivePAt k).and ((killP.getD k #[]).getD (viAt k) Mask256.zero)) wPlus)
-              (curMAt k + sumMask64Pure (aliveMAt (k + 1) &&& finishM.getD k 0) wMinus 0)
-              (alivePAt (k + 1)) (aliveMAt (k + 1)) bAcc
-          rw [hpEq, hmEq]
-          exact ih (k + 1) (by omega) bAcc
-        let b0 := step 0 best
-        let b1 := step 1 b0
-        let b2 := step 2 b1
-        let b3 := step 3 b2
-        have hle1 : b0 ≤ b1 := maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _
-        have hle2 : b1 ≤ b2 := maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _
-        have hle3 : b2 ≤ b3 := maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _
-        have hle4 : b3 ≤ step 4 b3 := maxsatSearchPure_ge_best _ _ _ _ _ _ _ _ _ _ _ _ _
-        change evalInstList α pw2 - evalInstList α mw2 ≤ step 4 b3
-        have hvilt := hvi_lt k
-        rcases (show viAt k = 0 ∨ viAt k = 1 ∨ viAt k = 2 ∨ viAt k = 3 ∨ viAt k = 4 by omega) with
-          h0 | h1 | h2 | h3 | h4
-        · have hs := hStepVi best; rw [h0] at hs
-          exact le_trans hs (le_trans hle1 (le_trans hle2 (le_trans hle3 hle4)))
-        · have hs := hStepVi b0; rw [h1] at hs
-          exact le_trans hs (le_trans hle2 (le_trans hle3 hle4))
-        · have hs := hStepVi b1; rw [h2] at hs
-          exact le_trans hs (le_trans hle3 hle4)
-        · have hs := hStepVi b2; rw [h3] at hs
-          exact le_trans hs hle4
-        · have hs := hStepVi b3; rw [h4] at hs; exact hs
-  have hAns := hSearch nv 0 (Nat.zero_add nv) (-1000000000)
-  rw [← hcurP_zero, ← hcurM_zero] at hAns
-  dsimp only [alivePAt, aliveMAt, trajAliveP, trajAliveM] at hAns
-  rw [← heval]
-  by_cases hsent : (maxsatSearchPure wPlus keepP killP wMinus finishM keepM
-      nv 0 initP initSureM initAliveP initAliveM (-1000000000) == -1000000000) = true
-  · rw [if_pos hsent]
-    have heqS : maxsatSearchPure wPlus keepP killP wMinus finishM keepM
-        nv 0 initP initSureM initAliveP initAliveM (-1000000000) = -1000000000 :=
-      beq_iff_eq.mp hsent
-    omega
-  · rw [if_neg hsent]; exact hAns
-
-private theorem karpGen_extract (cpArr : Array ℤ) (ps : List Part3B)
-    (hok : checkKarpAt cpArr ps = true)
-    {a b c dd e : ℕ} (ha : a < 5) (hb : b < 5) (hc : c < 5) (hdd : dd < 5) (he : e < 5) :
-    if c + 5 ≤ 8 then
-      let bm := buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 ps
-      ∃ v, evalMaxsatChecked bm.1 bm.2 = some v ∧
-           v ≤ cpArr.getD (a * 625 + b * 125 + c * 25 + dd * 5 + e) (-1)
-    else
-      0 ≤ cpArr.getD (a * 625 + b * 125 + c * 25 + dd * 5 + e) (-1) := by
-  simp only [checkKarpAt, Bool.and_eq_true, List.all_eq_true, List.mem_range] at hok
-  have h := hok.2 a ha b hb c hc dd hdd e he
-  by_cases hc8 : c + 5 ≤ 8
-  · rw [if_pos hc8] at h ⊢
-    dsimp only
-    rcases hbm : buildInSectorPure 10 [a + 5, b + 5, c + 5, dd + 5, e + 5, 5, 5, 5, 5, 5] 2 ps with ⟨pAll, mAll⟩
-    rw [hbm] at h
-    dsimp only at h ⊢
-    cases hm : evalMaxsatChecked pAll mAll with
-    | none => rw [hm] at h; cases h
-    | some v =>
-      rw [hm] at h
-      simp only [decide_eq_true_eq] at h
-      exact ⟨v, rfl, h⟩
-  · rw [if_neg hc8] at h ⊢
-    simpa using h
 
 private theorem foldl_add_range (f : ℕ → ℤ) (n : ℕ) (base : ℤ) :
     (List.range n).foldl (fun s i => s + f i) base = base + ∑ i ∈ Finset.range n, f i := by
@@ -865,8 +605,8 @@ private theorem mod_shift_identities {d j : ℕ} (hd9 : 9 ≤ d) (hj : j < d) :
   · rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
   · rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
 
-private theorem sector_bound_gen (cpArr : Array ℤ) (ps : List Part3B)
-    (hok : checkKarpAt cpArr ps = true)
+private theorem sector_bound_gen (ps : List Part3B)
+    (hok : KarpPure66.checkKarpPure ps = true)
     (l0 l1 l2 l3 l4 : ℕ)
     (h0 : 5 ≤ l0 ∧ l0 ≤ 9) (h1 : 5 ≤ l1 ∧ l1 ≤ 9) (h2 : 5 ≤ l2 ∧ l2 ≤ 9)
     (h3 : 5 ≤ l3 ∧ l3 ≤ 9) (h4 : 5 ≤ l4 ∧ l4 ≤ 9)
@@ -875,9 +615,7 @@ private theorem sector_bound_gen (cpArr : Array ℤ) (ps : List Part3B)
        evalInstList α (buildInSectorPure 10 [l0, l1, l2, l3, l4, 5, 5, 5, 5, 5] 2 ps).1 -
        evalInstList α (buildInSectorPure 10 [l0, l1, l2, l3, l4, 5, 5, 5, 5, 5] 2 ps).2
      else 0) ≤
-      cpArr.getD ((l0 - 5) * 625 + (l1 - 5) * 125 + (l2 - 5) * 25 + (l3 - 5) * 5 + (l4 - 5)) 0 := by
-  have hsz : cpArr.size = 3125 := by
-    simp only [checkKarpAt, Bool.and_eq_true, beq_iff_eq] at hok; exact hok.1
+      cp3125Data.getD ((l0 - 5) * 625 + (l1 - 5) * 125 + (l2 - 5) * 25 + (l3 - 5) * 5 + (l4 - 5)) 0 := by
   set a := l0 - 5
   set b := l1 - 5
   set c := l2 - 5
@@ -893,20 +631,39 @@ private theorem sector_bound_gen (cpArr : Array ℤ) (ps : List Part3B)
   have hl2 : c + 5 = l2 := by omega
   have hl3 : dd + 5 = l3 := by omega
   have hl4 : e + 5 = l4 := by omega
-  set idx := a * 625 + b * 125 + c * 25 + dd * 5 + e
-  have hidx : idx < cpArr.size := by omega
-  have hget : cpArr.getD (a * 625 + b * 125 + c * 25 + dd * 5 + e) (-1) =
-      cpArr.getD (a * 625 + b * 125 + c * 25 + dd * 5 + e) 0 :=
-    array_getD_congr_default cpArr hidx (-1) 0
-  have hk := karpGen_extract cpArr ps hok ha hb hc hdd he
-  rw [hl0, hl1, hl2, hl3, hl4, hget] at hk
+  have hcpEq := cp3125_eq_cpVal ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩ ⟨dd, hdd⟩ ⟨e, he⟩
+  have hidx : a * 625 + b * 125 + c * 25 + dd * 5 + e < cp3125Data.size := by
+    have := hcpEq.1; omega
+  have hget : cp3125Data.getD (a * 625 + b * 125 + c * 25 + dd * 5 + e) 0 =
+      cpVal ⟨a, ha⟩ ⟨b, hb⟩ ⟨c, hc⟩ ⟨dd, hdd⟩ ⟨e, he⟩ :=
+    (array_getD_congr_default cp3125Data hidx 0 (-999999)).trans hcpEq.2
+  rw [hget]
   by_cases hc8 : l2 ≤ 8
-  · rw [if_pos hc8] at hk ⊢
-    dsimp only at hk
-    obtain ⟨v, hvEval, hvLe⟩ := hk
-    exact le_trans (evalMaxsatChecked_sound hvEval α hα) hvLe
-  · rw [if_neg hc8] at hk ⊢
-    exact hk
+  · rw [if_pos hc8]
+    have hc4 : c < 4 := by omega
+    simp only [KarpPure66.checkKarpPure, Bool.and_eq_true, List.all_eq_true] at hok
+    have hpos : KarpPure66.hasNoNegRules ps = true := hok.1
+    have haM : a ∈ ([0, 1, 2, 3, 4] : List ℕ) := by simp; omega
+    have hbM : b ∈ ([0, 1, 2, 3, 4] : List ℕ) := by simp; omega
+    have hcM : c ∈ ([0, 1, 2, 3] : List ℕ) := by simp; omega
+    have hdM : dd ∈ ([0, 1, 2, 3, 4] : List ℕ) := by simp; omega
+    have heM : e ∈ ([0, 1, 2, 3, 4] : List ℕ) := by simp; omega
+    have hrun := hok.2 a haM b hbM c hcM dd hdM e heM
+    rw [hl0, hl1, hl2, hl3, hl4] at hrun
+    obtain ⟨h1eq, h2eq⟩ := buildInSectorPure_eq_fast [l0, l1, l2, l3, l4, 5, 5, 5, 5, 5] ps hpos α
+    rw [h1eq, h2eq, evalInstList, sub_zero, ← cp3Nat_eq_cpVal ⟨b, hb⟩ ⟨c, hc⟩ ⟨dd, hdd⟩ ⟨a, ha⟩ ⟨e, he⟩]
+    dsimp only
+    have hleNat : evalPosFast α (KarpPure66.buildPosSectorFast [l0, l1, l2, l3, l4, 5, 5, 5, 5, 5] ps) ≤
+        KarpPure66.cp3Nat b c dd := by
+      cases hsec : KarpPure66.buildPosSectorFast [l0, l1, l2, l3, l4, 5, 5, 5, 5, 5] ps with
+      | nil => simp [evalPosFast]
+      | cons hd tl =>
+        rw [hsec] at hrun
+        simp only [KarpPure66.runKarp5Gram, Bool.not_eq_true'] at hrun
+        exact exceedsCapFast_false_le _ _ _ hrun α hα
+    exact Int.ofNat_le.mpr hleNat
+  · rw [if_neg hc8]
+    exact cpVal_nonneg ⟨b, hb⟩ ⟨c, hc⟩ ⟨dd, hdd⟩ ⟨a, ha⟩ ⟨e, he⟩
 
 private theorem cycSum_ge_of_sector_le (cpArr : Array ℤ) (d : ℕ) (link : List ℕ)
     (f : ℕ → ℤ)
@@ -971,7 +728,7 @@ theorem dartNet_le_cycSum_and_deg_le_14 {m : ℕ} {T' : SphericalMap m}
       have hSecEq := outTransfer_inSector_eq_w10 hI6.triangulated hI6.minDeg D0 hd9 hi
       dsimp only at hSecEq
       rw [hSecEq]
-      exact sector_bound_gen cp3125Data rules66.toList karpAt_ok
+      exact sector_bound_gen rules66.toList KarpPure66.karp_pure_kernel_ok
         (lk ((i + d - 2) % d)) (lk ((i + d - 1) % d)) (lk i)
         (lk ((i + 1) % d)) (lk ((i + 2) % d))
         (hlk59 _) (hlk59 _) (hlk59 _) (hlk59 _) (hlk59 _)

@@ -71,13 +71,15 @@ sfc_axs = by_thm.get("sphericalMap_four_color", [])
 native_sfc = [a for a in sfc_axs if "._native." in a]
 std_sfc = [a for a in sfc_axs if a in STD_AXIOMS]
 
-assert any("seedK3_synthesizes_valid_dict79" in a or "seedK3" in a for a in native_sfc), (
-    "FAIL: K3SynthDict79 seedK3 certificate is NOT in sphericalMap_four_color's axiom footprint!"
+assert len(native_sfc) == 5, (
+    f"FAIL: Expected exactly 5 native_decide certs (CertPure0..3 + FastTangleCerts633), got {len(native_sfc)}: {native_sfc}"
+)
+assert not any("K3SynthDict79" in a or "VerifiedRot633" in a or "DischargingSoundness" in a for a in native_sfc), (
+    f"FAIL: Unexpected native_decide in pure-kernel modules: {native_sfc}"
 )
 
 print(f"  [PASS] Parsed {len(by_thm)} audited theorem footprints (0 sorryAx, 0 custom axioms).")
-print(f"  [PASS] sphericalMap_four_color: {len(std_sfc)} standard axioms + {len(native_sfc)} consolidated compiler-reflection certs.")
-print(f"  [PASS] Deductive seedK3 weld verified in sphericalMap_four_color: {[a for a in native_sfc if 'seedK3' in a][0]}")
+print(f"  [PASS] sphericalMap_four_color: {len(std_sfc)} standard axioms + {len(native_sfc)} consolidated compiler-reflection certs (0 in K3SynthDict79/VerifiedRot633/DischargingSoundness).")
 PY
 
 echo "=== [4/5] Running Pure-Kernel TriTrie Benchmark Check (referee_kit/TriTrieBench.lean) ==="
