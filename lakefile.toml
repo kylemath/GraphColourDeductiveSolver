@@ -32,4 +32,4 @@ precompileModules = true
 [[lean_lib]]
 name = "FourColor"
 srcDir = "FourColor"
-globs = ["ClassicalPlanarInterface", "SingleRuleK3", "VerifiedRot633", "UnconditionalDischarging633", "UnconditionalFourColor"]
+globs = ["ClassicalPlanarInterface", "SingleRuleK3", "VerifiedRotPure633", "VerifiedRot633", "UnconditionalDischarging633", "UnconditionalFourColor"]

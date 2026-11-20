@@ -9,18 +9,14 @@
 'K3SynthExec.evalK3ProgCanonFast_iff_validColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
-'single_K3_generates_all_79_prime_tangles' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1]
+'single_K3_generates_all_79_prime_tangles' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UnconditionalDischarging633.embWitnessUnavoidable633' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
  DischargingPure.certPure0_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
- DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1]
 'sphericalMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -28,10 +24,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'planeMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -39,10 +32,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'spherical_four_color_fintype' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -50,10 +40,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.empty_sphericalMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -61,10 +48,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.isolated5_sphericalMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -72,10 +56,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.bool_prod_bool_fintype_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -83,10 +64,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.disconnected_K4_disjUnion_K4_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -94,10 +72,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.tetrahedron_planeMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -105,10 +80,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.icosahedron_5regular_sphericalMap_four_color' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -116,10 +88,7 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.no_sphericalMap_K5' depends on axioms: [propext,
  Classical.choice,
  Quot.sound,
@@ -127,9 +96,6 @@
  DischargingPure.certPure1_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure2_all_ok._native.native_decide.ax_1_1,
  DischargingPure.certPure3_all_ok._native.native_decide.ax_1_1,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1,
- K3SynthDict79.seedK3_synthesizes_valid_dict79._native.native_decide.ax_1_1,
- VerifiedRot633.verifiedRot633_checks_ok._native.native_decide.ax_1_1,
- SimpleGraph.SphericalMap.discharging_aux_checks_ok._native.native_decide.ax_1_1]
+ FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
 'SkepticalAudit.no_sphericalMap_K33' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.k5TorusRotation_not_fills' depends on axioms: [propext, Classical.choice, Quot.sound]

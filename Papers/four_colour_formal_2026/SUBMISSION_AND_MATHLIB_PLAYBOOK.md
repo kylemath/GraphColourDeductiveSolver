@@ -1,9 +1,10 @@
-# Submission, Release Choreography, and Mathlib4 Upstreaming Playbook
+# Submission, Release Choreography, and Mathlib4 Upstreaming Playbook (Accelerated Launch Edition)
 
 **Flagship Manuscript:** *A Formal Proof of the Four-Colour Theorem on Simple Graphs via Single-Triangle Chromatic Tangles and Kirchhoff–Karp Discharging* (`Papers/four_colour_formal_2026/four_colour_formal_2026.pdf`)  
 **Author:** Kyle Elliott Mathewson (University of Alberta)  
 **Primary Venue:** *Forum of Mathematics, Pi* (Cambridge University Press — Diamond Open Access), with pre-authorized cascade to *Forum of Mathematics, Sigma*  
-**arXiv Categories:** Primary `math.CO` (Combinatorics); Cross-list `cs.LO` (Logic in Computer Science)
+**arXiv Categories:** Primary `math.CO` (Combinatorics); Cross-list `cs.LO` (Logic in Computer Science)  
+**Accelerated Launch Target:** **Tuesday, November 24, 2026** (09:00 MT / 11:00 ET arXiv upload → 18:00 MT / 20:00 ET announcement → Wednesday morning `math.CO` + `cs.LO` digests, clearing Monday's weekend backlog and beating Thanksgiving travel)
 
 ---
 
@@ -16,79 +17,90 @@ Please find enclosed our manuscript, "A Formal Proof of the Four-Colour Theorem 
 Graphs via Single-Triangle Chromatic Tangles and Kirchhoff–Karp Discharging," which we
 submit for consideration in Forum of Mathematics, Pi.
 
-Every machine-verified proof of the Four-Colour Theorem over the past two decades—beginning
-with Gonthier's landmark 2005 Coq formalization and continuing through its 2026 port into
-Lean 4 (corun1024/4ct)—verifies the 1997 Robertson–Sanders–Seymour–Thomas (RSST) proof:
-633 D-reducible configurations verified by independent subgraph backtracking over cubic
-permutation hypermaps rather than simple graphs. While permutation triples streamlined
-early proof-assistant algebra, they isolated formal four-colour theory from standard graph
-libraries and left both the 633 interior colourability tables and the infinite high-degree
-discharging tail structurally monolithic. (Complementarily, on the algorithmic side, Inoue,
-Kawarabayashi, Miyashita, Mohar, Thomassen, and Thorup [arXiv:2610.39753] recently resolved
-deterministic O(n) planar 4-colouring via pen-and-paper data structures; our contribution
-addresses the foundational mathematical structure and deductive compression of the proof
-itself rather than asymptotic colouring speed.)
+Half a century ago, Appel and Haken's 1976 proof of the Four-Colour Theorem inaugurated a
+lasting tension in modern mathematics between machine certification and human mathematical
+understanding. Even as machine-verified proofs matured—beginning with Gonthier's landmark
+2005 Coq formalization and continuing through recent 2026 translations into Lean 4—formal
+developments preserved the 1997 Robertson–Sanders–Seymour–Thomas (RSST) architecture: 633
+configurations verified as independent colouring problems over cubic permutation hypermaps
+rather than simple graphs, paired with multi-case high-degree hub-cap inequalities. Meanwhile,
+as large-scale AI-assisted formalizations across frontline mathematics increasingly produce
+hundreds of megabytes of machine-checked scripts beyond direct human inspection, a central
+question for mathematics is whether formal proof kernels must inevitably trade human
+comprehension for certificate volume—or whether they can instead serve as instruments of
+structural compression. (Complementarily, on the algorithmic side, Inoue et al. [2026]
+resolved deterministic O(n) planar 4-colouring via pen-and-paper data structures; our work
+addresses the foundational mathematical structure and deductive compression of the proof.)
 
-In this manuscript, we present a new, compositional mathematical proof of the Four-Colour
-Theorem formulated and machine-verified directly on unmodified finite simple graphs in
-Lean 4 (Mathlib.Combinatorics.SimpleGraph, 141 active modules). Using the formal proof
-kernel as a mathematical microscope—where every informal geometric shortcut or linear-
-programming relaxation had to crystallize into a clean discrete invariant—revealed four
-structural advances of broad interest across combinatorics, topology, and logic:
+In this manuscript, we demonstrate the opposite trajectory on the very theorem where
+computer-assisted opacity began: we present a forward strong-inductive proof of the
+Four-Colour Theorem formulated and machine-checked directly over unmodified finite simple
+graphs in Lean 4 (Mathlib.Combinatorics.SimpleGraph; 104 active modules, 52,209 lines of
+code, 0 sorry, 0 custom axioms, 0 minimal-counterexample contradictions, and 0 reflection
+axioms across all classical, specification, and soundness-bridge modules). Using the
+dependent type kernel as a mathematical microscope—and isolating all 61 zero-reflection
+classical planar-graph and Birkhoff reducibility modules (18,129 LOC) behind a strict
+one-module import cut (`ClassicalPlanarInterface.lean`)—distills the novel Layer-4
+mathematical core (`7,446` LOC top-level specs and algebra, including a `~516`-LOC novel
+conceptual core, plus `14,988` LOC of zero-reflection soundness bridges) into four
+transparent structural advances:
 
-  1. Native SimpleGraph Carrier via F_2 Homology: Replacing permutation hypermaps and
-     point-set curve axioms with Saunders Mac Lane's algebraic planarity criterion
-     (H_1(Sigma; F_2) = 0 on vertex rotation systems) yields a 30-line coboundary parity
-     proof of vertex-Kempe non-crossing (`alternating_walks_intersect`), spanning-subgraph
-     deletion closure, and a zero-reflection proof of the Five-Colour Theorem across a
-     reusable 47-module foundation.
+  1. Native SimpleGraph Carrier via Cellular F_2 Homology: Replacing permutation hypermaps
+     with single-orbit vertex rotation systems whose cellular F_2 cycle space equals their
+     facial coboundary space (H_1(Sigma(G, R); F_2) = 0, inspired by Mac Lane's 1937
+     planarity criterion) yields a concise mod-two coboundary proof of vertex-Kempe
+     non-crossing (`alternating_walks_intersect`), spanning-subgraph deletion closure,
+     universe-polymorphic `[Fintype V]` transport, and a zero-reflection proof of the
+     Five-Colour Theorem.
 
-  2. Single-Triangle Chromatic Tangle Algebra (`seedK3`): Exploiting bounded planar
-     pathwidth across two-pole interior cuts, all configuration interiors across rings of
-     length up to r = 14 factor over 74 prime four-strand boundary tangles (15,567 canonical
-     entries). Rather than running 586 independent backtracking solvers, all 74 prime
-     tangles—and bare non-facial quotient spokes via a two-triangle existential gadget
-     (`spokeGadget_iff`)—are generated deductively inside the main theorem's proof term from
-     a single proper triangle K_3 using a three-constructor relational language (`seedK3`,
-     `glueK3` under Klein 4-group XOR, and `forgetVertex`).
+  2. Forward Simple-Graph Spoke-Tree Contractions (249 D + 333 CF + 51 CM = 633): Operating
+     along a forward strong-induction spine on active vertex support without minimal-
+     counterexample contradiction, we formalize loop-free simple-graph spoke-tree
+     contractions across all 333 fold-safe (CF) and 51 merged-ring (CM) C-reducible
+     configurations via iterative diagonal flips and internal 6-connectivity cycle guards.
 
-  3. Zero-Axiom 5-Gram Karp Tail Elimination: Coupled to a skew-symmetric 281-rule two-hop
-     Kirchhoff dart flow at integer scale M = 2,520, relaxing unconstrained two-ring fans
-     reduces arbitrary cyclic spoke neighbourhoods of degree d >= 9 to closed walks on the
-     5^5 = 3,125-edge de Bruijn digraph. Lean's pure kernel verifies with zero axioms
-     (`karpPotentialCheck_ok`) that every 5-gram transfers at most 1,512 / 2,520 = 0.6 Euler
-     units, eliminating all hubs of degree d >= 16 via 6 - 0.4d < 0 and replacing pages of
-     bespoke hub-cap inequalities with three lines of integer arithmetic.
+  3. Single-Triangle Chromatic Tangle Synthesis (`seedK3` -> 79 Prime Tangles -> 633 Configs):
+     Exploiting bounded two-pole planar pathwidth across configuration interiors, all 633
+     RSST configurations across rings 6 <= r <= 14 factor over 79 prime four-strand boundary
+     tangles (17,620 canonical entries) whose net interior curvature lies strictly in the
+     quantized sixth-turn hemisphere band 0 <= sum(6 - d_v) <= 6. All 79 prime tangles—and
+     hinged non-triangular spokes via a two-triangle existential gadget (`spokeGadget_iff`)—
+     are synthesized and certified deductively inside the main theorem's proof term from a
+     single proper triangle K_3 (`seedK3`, `glueK3`, `forgetVertex`).
 
-  4. Sub-633 Unavoidable Registry at the Locality Phase Transition (C = 586, R = 281):
-     Mapping the 2D (C, R) Benders phase diagram identifies a sharp radius-two locality wall
-     near C ~ 588. Freezing at (586, 281) compresses the unavoidable set 47 configurations
-     below RSST's 633 via loop-free fold-safe (309 CF) and merged-ring (50 CM) spoke-tree
-     contractions on SimpleGraph (`CGlueMerge`), paired with local-to-global two-ball
-     immersion rigidity (`walkRightPure` resolution of degree-5 outer boundary pinches).
+  4. Human-Readable 35-Schema Discharging & Closed-Form 3-Gram Tail: Replacing hex-encoded
+     rule tables and bespoke high-degree fan/hat casework, all 66 oriented positive two-ball
+     Kirchhoff rules are generated on a single page from 35 one-line schemas at RSST's
+     integer scale M = 10 with identically zero Karp potential. A ten-line closed-form
+     three-gram bound (`cpVal <= 6`, proved with zero reflection axioms) eliminates all hubs
+     of degree d >= 15 in three lines of integer arithmetic (60 - 4d <= 0), while degrees
+     5 <= d <= 14 close across 39,235 canonical link words via verified local-to-global
+     two-ball immersion rigidity across degree-five interior hat pinches (`walkRightPure`).
 
-To make peer review frictionless for both structural graph theorists and formal-verification
-specialists, the manuscript is written in self-contained classical mathematical prose (zero
-tactic scripts in the text) and is accompanied by a Dual Referee Verification Kit archived
-permanently at Zenodo (DOI: 10.5281/zenodo.XXXXXXX) and GitHub:
-  - For combinatorial referees (no Lean installation required): a single-file, zero-
-    dependency Python 3 standard-library verifier (`referee_kit/verify_standalone.py`) that
-    independently re-executes all 74 `seedK3` tangle derivations, all 281 discharging rules,
-    all 3,125 5-gram Karp bounds, and all 42,328 canonical link words in ~10 seconds,
-    paired with an interactive visual atlas of all 74 prime tangles and 586 configurations.
-  - For formal-verification referees: a clean 141-module cold-source build, adversarial
-    in-kernel positive/negative probes (`SkepticalAudit.lean`, certifying K_4 and the
-    5-regular icosahedron while provably rejecting K_5 and its genus-1 toroidal rotation
-    system), and external kernel replay via `lean4checker --fresh`.
+To make peer review effortless for both structural graph theorists and formal-verification
+specialists, the 39-page manuscript is written in self-contained classical mathematical prose
+(zero tactic scripts in the body text) and is accompanied by a Dual Referee Verification Kit
+archived permanently at Zenodo (DOI: 10.5281/zenodo.XXXXXXX) and GitHub:
+  - For combinatorial referees (no Lean installation required): a zero-dependency Python 3
+    standard-library generator and cross-verifier (`referee_kit/verify_standalone.py`) that
+    audits the 1-module `ClassicalPlanarInterface` DAG cut and independently re-verifies all
+    79 `seedK3` prime tangles, all 633 D/CF/CM configurations, all 35 rule schemas (`cpVal <= 6`),
+    and all 39,235 link-word certificates from first principles, paired with an interactive
+    visual blueprint of every tangle and configuration.
+  - For formal-verification referees: a clean cold-source Lean 4 build, pure-kernel `TriTrie`
+    WHNF scaling benchmarks (`TriTrieBench.lean`), adversarial in-kernel positive/negative
+    semantic probes (`SkepticalAudit.lean`, certifying K_4, K_4 + K_4, `Bool x Bool`, and the
+    5-regular icosahedron while provably rejecting K_5, K_{3,3}, and genus-1 toroidal K_5),
+    and external kernel replay via `lean4checker --fresh`.
 
 We submit to Forum of Mathematics, Pi—following the precedent of Hales et al. (2017)—because
 resolving the twenty-year hypermap isolation of the Four-Colour Theorem on native simple
-graphs while compressing interior reducibility to a single triangle and high-degree
-discharging to a finite de Bruijn bound bridges structural combinatorics, algebraic topology,
-and machine-checked mathematics. Should the Editors judge a new formal proof and algebraic
-compression of an established theorem better suited to the specialist scope of Forum of
-Mathematics, Sigma, we warmly welcome and pre-authorize direct transfer of our submission to
-Sigma (Discrete Mathematics and Logic/Foundations clusters).
+graphs while distilling fifty years of computer-assisted casework into a single-triangle
+tangle algebra and a closed-form 3-gram tail bridges structural combinatorics, topology, and
+human-legible formal mathematics. Should the Editors judge a new formal proof and structural
+compression of an established theorem better suited to Forum of Mathematics, Sigma, we warmly
+welcome and pre-authorize direct transfer of our submission to Sigma (Discrete Mathematics
+and Logic/Foundations clusters).
 
 Suggested Handling Editors / Areas:
   - Discrete Mathematics / Structural Graph Theory & Formalized Mathematics
@@ -107,43 +119,52 @@ kyle.mathewson@ualberta.ca
 
 ---
 
-## 2. Launch Choreography & Privacy-to-Public Checklist
+## 2. Accelerated 96-Hour Sprint & Launch Choreography (Nov 20 → Nov 24, 2026)
 
-> **CRITICAL PRE-LAUNCH INVARIANT:** Until Step 2 at `09:00` on Launch Morning, `kylemath/GraphColourDeductiveSolver` **must remain PRIVATE** and **GitHub Pages must remain DISABLED**.
+> **CRITICAL PRE-LAUNCH INVARIANT:** Until **07:00 MT (09:00 ET) on Launch Morning (Tuesday, Nov 24)**, `kylemath/GraphColourDeductiveSolver` **must remain PRIVATE** and **GitHub Pages must remain DISABLED**.
 
-### Step 1 — T-Minus 48 Hours (Private Dry-Run & Reserved DOI)
-1. **Verify Clean Workspace & Freeze Tag:** Confirm zero precompiled scratch `.dylib` files exist in git status, non-cone experimental directories are archived cleanly away from the 141-module build cone, and local cold verification (`python3 referee_kit/verify_standalone.py` and `./referee_kit/run_kernel_audit.sh --cold`) exits `0`.
-2. **Reserve Permanent Zenodo DOI:** Create a new draft upload on Zenodo (`https://zenodo.org/deposit/new`), click **"Reserve DOI"** to obtain `10.5281/zenodo.XXXXXXX` *without* publishing yet, and insert that exact DOI string into:
+### Why Tuesday, Nov 24 (09:00 MT / 11:00 ET) Is the Optimal Launch Slot
+1. **Clears the Nov 20 Millennium Backlog:** Submissions from Friday Nov 20 through Monday noon pile into Monday night's massive catch-up arXiv mailing (alongside intense weekend/Monday scrutiny on the Nov 20 Riemann Hypothesis & unforced Navier–Stokes Lean drops). Submitting **Tuesday morning before the 12:00 MT (14:00 ET) cutoff** lands cleanly at the top of **Tuesday night's announcement (Wednesday morning's `math.CO` + `cs.LO` digests)**.
+2. **Beats the Thanksgiving Dead Zone:** arXiv suspends mailings on Thanksgiving Thursday (Nov 26). Hitting inboxes Wednesday morning (Nov 25) captures US faculty right before holiday reading time while UK/European handling editors and Mathlib maintainers are at full strength all week.
+
+### Day-by-Day Execution Schedule (All Times in MT / ET)
+
+#### **Day 1 — Friday, Nov 20 (Tonight): Feature Freeze & Pure-Kernel Weld**
+1. Finish any active pure-kernel reflection eliminations (`VerifiedRotPure633`, `K3SynthPure79`, wildcard/pure discharging shards) in `wildcard-pure-kernel` and merge cleanly into `main`.
+2. Quarantine or `.gitignore` untracked non-cone scratch directories (`SolvingFrameworkPlan/`, `backgroundMaterial/`, `tile_workshop/`, LaTeX `.aux`/`.out`) so `git status` is 100% clean.
+
+#### **Day 2 — Saturday, Nov 21: Cold Audit & Zenodo DOI Reservation**
+1. **Full Cold Verification:** Run `python3 referee_kit/verify_standalone.py`, `zsh referee_kit/run_kernel_audit.sh --cold`, `lean4checker --fresh`, and `cd docs/navigator && node check-paths.cjs && node planning.test.cjs` to `exit 0`.
+2. **Reserve Permanent Zenodo DOI:** Create a draft upload at `https://zenodo.org/deposit/new` and click **"Reserve DOI"** (`10.5281/zenodo.XXXXXXX`) *without* publishing yet.
+3. **Bake Reserved DOI Into Repo:** Insert the exact reserved DOI into:
    - `Papers/four_colour_formal_2026/references.bib` (`mathewson2026zenodo`),
-   - Section 1 (`Cover Letter` above), and
+   - Section 1 (`Cover Letter` above) & arXiv comment string below, and
    - `README.md` at the repository root.
-3. **Final Manuscript Rebuild:** Run `python3 build_paper_assets.py` followed by `pdflatex` + `bibtex` + `pdflatex` + `pdflatex` inside `Papers/four_colour_formal_2026/`, confirming `exit 0`, zero warnings, and zero overfull boxes. Build the clean arXiv tarball (`four_colour_formal_2026.tex`, `audit_macros.tex`, `four_colour_formal_2026.bbl`, `figures/fig1..fig4.pdf`).
 
-### Step 2 — Launch Morning, 09:00 ET (Public Flip, Cold Cloud CI & Zenodo Publish)
-1. **Flip Repository Public:** Change `kylemath/GraphColourDeductiveSolver` visibility from Private to Public on GitHub.
-2. **Verify Cold Cloud CI:** Watch `.github/workflows/verify.yml` execute on a clean Linux runner (`verify_standalone.py` + cold Lean 4 build + `SkepticalAudit.lean` + `lean4checker --fresh`) to green checkmarks.
-3. **Tag `v1.0.0` & Publish Zenodo Record:** Push immutable git tag `v1.0.0`, upload the `v1.0.0` release archive to the reserved Zenodo deposit, and click **Publish** so `https://doi.org/10.5281/zenodo.XXXXXXX` resolves immediately.
-4. **Enable GitHub Pages & Update Catalogue Metadata:** Only *after* the repository is public:
-   - Enable GitHub Pages serving `docs/` (`Interactive Proof Blueprint & 74-Tangle / 586-Config Atlas`),
-   - Update `catalogue.json` `"demoUrl"` to `"https://kylemath.github.io/GraphColourDeductiveSolver/"`,
-   - Add repository topics via `gh repo edit --add-topic project-science,lean4,formal-verification,graph-theory,four-colour-theorem,combinatorics`.
+#### **Day 3 — Sunday, Nov 22 & Monday, Nov 23: Final Manuscript Lock & Dry-Run**
+1. **Rebuild Macro-Driven Assets & PDF:** Run `python3 build_paper_assets.py` followed by `pdflatex` + `bibtex` + `pdflatex` + `pdflatex` inside `Papers/four_colour_formal_2026/`, confirming `exit 0`, zero warnings, and zero overfull boxes, with all counts in `audit_macros.tex` synced to the final `.olean` build.
+2. **Stage Standalone arXiv Tarball:** Package `four_colour_formal_2026.tex`, `audit_macros.tex`, `four_colour_formal_2026.bbl`, and `figures/fig1..fig4.pdf`, and test-compile in an isolated `/tmp` directory.
+3. **Sync `catalogue.json` One-Liner:** Update `catalogue.json` description to match the final `633`-configuration / `35`-schema / `seedK3` architecture (keeping `demoUrl` pointed to GitHub until Step 4 on Launch Morning).
+4. **Isolate `KempePaper/`:** Move `KempePaper/` out to its standalone folder/repo for its December expository submission.
 
-### Step 3 — Launch Morning, 11:00 ET (arXiv Submission Before 14:00 ET Cutoff)
-1. Upload the arXiv source package to `https://arxiv.org/submit`.
-2. Select **Primary Category:** `math.CO` (Combinatorics) — ensuring immediate visibility in the morning digest read by structural graph theorists alongside Robertson–Seymour and Inoue et al.
-3. Select **Cross-List Category:** `cs.LO` (Logic in Computer Science) — reaching the interactive theorem proving community simultaneously.
-4. Set **Comments:** `29 pages, 4 vector figures, 8 tables. Formalized in Lean 4 directly over Mathlib.Combinatorics.SimpleGraph (141 modules). Code and zero-dependency verification kit: https://doi.org/10.5281/zenodo.XXXXXXX`.
+#### **Day 4 — Tuesday, Nov 24 (LAUNCH DAY)**
+- **07:00 MT / 09:00 ET — Public Flip, Cold Cloud CI & Zenodo Publish:**
+  1. Change `kylemath/GraphColourDeductiveSolver` visibility from **Private → Public** on GitHub.
+  2. Watch `.github/workflows/verify.yml` pass green on clean Ubuntu runners.
+  3. Push immutable git tag `v1.0.0`, upload the `v1.0.0` release archive to the reserved Zenodo deposit, and click **Publish** so `https://doi.org/10.5281/zenodo.XXXXXXX` resolves live.
+  4. **Only after public:** Enable **GitHub Pages** serving `docs/`, update `catalogue.json` `"demoUrl"` to `"https://kylemath.github.io/GraphColourDeductiveSolver/"`, and set topics via `gh repo edit --add-topic project-science,lean4,formal-verification,graph-theory,four-colour-theorem,combinatorics`.
+- **09:00 MT / 11:00 ET (3h before the 12:00 MT / 14:00 ET arXiv Cutoff) — arXiv Upload:**
+  1. Upload the arXiv source tarball at `https://arxiv.org/submit`.
+  - Primary Category: `math.CO` (Combinatorics); Cross-List: `cs.LO` (Logic in Computer Science).
+  3. **Comments:** `39 pages, 4 vector figures, 8 tables. Formalized in Lean 4 directly over Mathlib.Combinatorics.SimpleGraph (104 active modules; strict 1-module classical cut). Code, Interactive Blueprint, and zero-dependency verification kit: https://doi.org/10.5281/zenodo.XXXXXXX`.
+- **18:30 MT / 20:30 ET (Announcement Night) — *Forum of Mathematics, Pi* Submission:**
+  1. Immediately after `arXiv:2611.XXXXX` goes live at 18:00 MT (20:00 ET), log into Cambridge University Press's *Forum of Mathematics, Pi* portal.
+  2. Upload `four_colour_formal_2026.pdf`, enter the live `arXiv:2611.XXXXX` ID and live Zenodo DOI `10.5281/zenodo.XXXXXXX`, and paste the Cover Letter from Section 1 (with the pre-authorized *Forum of Mathematics, Sigma* transfer clause).
 
-### Step 4 — Announcement Night, 20:30 ET (*Forum of Mathematics, Pi* Submission)
-1. Immediately upon the permanent `arXiv:2611.XXXXX` identifier going live at 20:00 ET, log into Cambridge University Press's *Forum of Mathematics, Pi* editorial portal.
-2. Upload `four_colour_formal_2026.pdf`, enter the live `arXiv:2611.XXXXX` ID and live Zenodo DOI `10.5281/zenodo.XXXXXXX`, and paste the Cover Letter from Section 1 (including the pre-authorized *Forum of Mathematics, Sigma* transfer clause).
-
-### Step 5 — Day +1 Morning (Lean Zulip Technical Showcase)
-1. Post a concise, strictly technical summary in the Lean Zulip (`#mathlib4` / `#announce`):
-   - State the exact `SimpleGraph` signatures (`sphericalMap_four_color`, `planeMap_four_color`, `spherical_four_color_fintype`) and unmodified `SimpleGraph.Colorable 4` check.
-   - Contrast architecturally with `corun1024/4ct` (native `SimpleGraph` + $\mathbb{F}_2$ coboundaries + `seedK3` 4-strand tangles + 0-axiom 5-gram Karp tail vs. RSST hypermap port).
-   - Invite maintainer feedback on the 18-PR Wave 1–3 Mathlib4 upstreaming roadmap below.
-2. **+6 Weeks Post-Launch (Expository Spin-Out):** Keep *Spin Glasses, Magic Gems, and the Four Colour Theorem* (`KempePaper`) in its own standalone repository and submit to *The Mathematical Intelligencer* or *American Mathematical Monthly* six weeks after the formal flagship establishes the deductive baseline.
+#### **Post-Launch Accelerated Milestones**
+- **Wednesday, Nov 25 Morning (Digest Day):** `arXiv:2611.XXXXX` hits `math.CO` + `cs.LO` morning digests. Post a sober, technical summary on **Lean Zulip** (`#announce` / `#mathlib4`) emphasizing human-legible compression (`seedK3`, `35` schemas, `ClassicalPlanarInterface`, `SkepticalAudit`) and inviting maintainer input on the 18-PR `SimpleGraph/PlaneMap` upstream plan.
+- **Thursday, Nov 26 – Friday, Nov 27:** Fork `leanprover-community/mathlib4` (`kylemath/mathlib4`) under the Freeze-and-Fork Firewall (never touching `v1.0.0`) and open **PR 01 (`RotationSystem.Basic`, ~260 LOC)**.
+- **Tuesday, Dec 8 (+2 Weeks Post-Launch, Accelerated Before Winter Break):** Submit standalone *Spin Glasses, Magic Gems, and the Four Colour Theorem* (`KempePaper`) to *The Mathematical Intelligencer* or *American Mathematical Monthly* citing the live formal flagship preprint.
 
 ---
 
