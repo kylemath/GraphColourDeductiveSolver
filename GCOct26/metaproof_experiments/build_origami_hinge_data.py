@@ -435,12 +435,12 @@ def main():
         "configs": cfg_origami,
     }
 
-    js_out = "// Precomputed 3D Equilateral-K3 Physical Loop-Closure Origami Schedules for All 91 Atoms & All 586 Configs\n"
+    js_out = f"// Precomputed 3D Equilateral-K3 Physical Loop-Closure Origami Schedules for All {len(tdata['atoms'])} Atoms & All {len(tdata['configs'])} Configs\n"
     js_out += "window.ORIGAMI_DATA = " + json.dumps(payload, separators=(",", ":")) + ";\n"
     with open(OUT_JS, "w") as f:
         f.write(js_out)
     print(
-        f"[DONE] Wrote {OUT_JS} ({len(js_out):,} bytes, {tot_tris:,} 3D physical folding triangles across 586 configs, "
+        f"[DONE] Wrote {OUT_JS} ({len(js_out):,} bytes, {tot_tris:,} 3D physical folding triangles across {len(tdata['configs'])} configs, "
         f"max parallel wave = {global_max_wave}) in {time.time() - t0:.2f}s!"
     )
 

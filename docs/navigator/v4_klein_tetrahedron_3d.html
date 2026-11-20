@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D V₄ Disphenoid (K₄ &rarr; K₄ / V₄ &cong; seedK₃) — Dessins d'Enfants &amp; Kempe Quotient</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: rgba(14, 20, 34, 0.94);
+      --card: #0f1729;
+      --card-border: rgba(99, 130, 190, 0.28);
+      --foreground: #e8eef9;
+      --muted-foreground: #92a4c4;
+      --primary: #b57cff;
+      --primary-foreground: #ffffff;
+      --cyan: #00d2ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+    header.nav-bar {
+      height: 54px;
+      background: rgba(10, 15, 26, 0.96);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-diamond { color: var(--primary); font-size: 19px; }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand .subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding-left: 10px;
+      border-left: 1px solid var(--card-border);
+    }
+    .nav-links { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      background: rgba(20, 29, 48, 0.85);
+      transition: all 0.14s ease;
+    }
+    .nav-pill:hover { color: #fff; border-color: var(--cyan); }
+    .nav-pill.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(181, 124, 255, 0.22);
+      box-shadow: 0 0 10px rgba(181, 124, 255, 0.25);
+    }
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+    button {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    button:hover { border-color: var(--cyan); }
+    #btn-tour {
+      background: rgba(181, 124, 255, 0.28);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .dot-swatch { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      background: radial-gradient(circle at 50% 48%, #131c31 0%, #090d16 100%);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    #scene { width: 100%; height: 100%; display: block; cursor: grab; }
+    #scene:active { cursor: grabbing; }
+    .hud-readout {
+      pointer-events: none;
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--card-border);
+      background: rgba(11, 17, 30, 0.9);
+      font-size: 12px;
+    }
+    #hud-elem {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    #hud-face { color: var(--muted-foreground); }
+    .drag-hint {
+      pointer-events: none;
+      position: absolute;
+      bottom: 10px;
+      right: 14px;
+      font-size: 11.5px;
+      color: var(--muted-foreground);
+    }
+    .slider-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted-foreground);
+      cursor: pointer;
+    }
+    input[type="range"] { accent-color: var(--cyan); cursor: pointer; }
+    input[type="checkbox"] { accent-color: var(--cyan); cursor: pointer; }
+    #stretch-lbl {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--foreground);
+    }
+    .caption-box {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted-foreground);
+      background: rgba(14, 20, 34, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .caption-box strong { color: var(--foreground); }
+  </style>
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-diamond">&#9672;</span>
+      <h1>3D V₄ Disphenoid Quotient (K₄ &rarr; K₄ / V₄ &cong; seedK₃)</h1>
+      <span class="subtitle">Non-Square a&times;b&times;c Brick, Kempe Involution Axes &theta;₁,&theta;₂,&theta;₃ &amp; Dessins d'Enfants</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-pill">&larr; Proof Blueprint</a>
+      <a href="tangles.html" class="nav-pill">&#9670; 3D Tangles (633)</a>
+      <a href="step1_3b1b_player.html" class="nav-pill">&#9654; Part I: Easy Maps</a>
+      <a href="step2_3b1b_player.html" class="nav-pill">&#9654; Part II: Tight Cores &amp; 633 Scan</a>
+      <a href="v4_klein_tetrahedron_3d.html" class="nav-pill active">&#9672; 3D V₄ Disphenoid</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div class="btn-group">
+        <button id="btn-t1">
+          <span class="dot-swatch" style="background:#ec4899"></span>
+          <span>&theta;<sub>1</sub>: 180&deg; (01)(23)</span>
+        </button>
+        <button id="btn-t2">
+          <span class="dot-swatch" style="background:#06b6d4"></span>
+          <span>&theta;<sub>2</sub>: 180&deg; (02)(13)</span>
+        </button>
+        <button id="btn-t3">
+          <span class="dot-swatch" style="background:#8b5cf6"></span>
+          <span>&theta;<sub>3</sub>: 180&deg; (03)(12)</span>
+        </button>
+        <button id="btn-tour">Tumble seedK3 (All 4 Faces)</button>
+      </div>
+      <button id="btn-reset">Reset View</button>
+    </div>
+
+    <div class="viewport">
+      <canvas id="scene"></canvas>
+      <div class="hud-readout">
+        <div id="hud-elem">g = id : (0, 1, 2, 3)</div>
+        <div id="hud-face">seedK3 occupies brick corners (0, 1, 2)</div>
+      </div>
+      <div class="drag-hint">Drag to orbit 3D &middot; Scroll to zoom</div>
+    </div>
+
+    <div class="toolbar">
+      <label class="slider-label">
+        <span>Brick stretch (a : b : c)</span>
+        <input id="stretch" type="range" min="0" max="100" value="80" style="width:130px" />
+        <span id="stretch-lbl">1.48 : 1.00 : 0.64</span>
+      </label>
+      <div class="btn-group" style="gap:14px">
+        <label class="slider-label">
+          <input id="chk-slice" type="checkbox" checked />
+          <span>4-edge rectangular slice</span>
+        </label>
+        <input id="slice-pos" type="range" min="-80" max="80" value="28" style="width:110px" />
+        <label class="slider-label">
+          <input id="chk-box" type="checkbox" checked />
+          <span>a&times;b&times;c box frame</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="caption-box">
+      <strong>Why a non-square <code>a &times; b &times; c</code> brick has exact symmetry <code>V₄ &cong; Z₂ &times; Z₂</code>:</strong>
+      Inscribing the 4-colour target clique <code>K₄</code> on alternating corners <code>(&plusmn;a, &plusmn;b, &plusmn;c)</code> of a rectangular box with distinct side lengths breaks 90&deg; four-cycle symmetry (which would belong to <code>D₄</code>) while preserving all three mutually orthogonal 180&deg; midpoint rotations <code>&theta;₁ = (01)(23)</code>, <code>&theta;₂ = (02)(13)</code>, and <code>&theta;₃ = (03)(12)</code>—the three Kempe colour-pairings and the three branch points <code>{0, 1, &infin;}</code> of the degree-4 Riemann–Hurwitz cover <code>K₄ &rarr; K₄ / V₄ &cong; seedK₃</code>.
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d');
+
+      const hudElem = document.getElementById('hud-elem');
+      const hudFace = document.getElementById('hud-face');
+      const stretchInput = document.getElementById('stretch');
+      const stretchLbl = document.getElementById('stretch-lbl');
+      const sliceInput = document.getElementById('slice-pos');
+      const chkSlice = document.getElementById('chk-slice');
+      const chkBox = document.getElementById('chk-box');
+
+      const V_COLORS = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6'];
+      const V_NAMES = ['0', '1', '2', '3'];
+      const AXIS_COLORS = ['#ec4899', '#06b6d4', '#8b5cf6'];
+      const EDGES = [
+        { u: 0, v: 1, axis: 0, tag: 'θ₁' },
+        { u: 2, v: 3, axis: 0, tag: 'θ₁' },
+        { u: 0, v: 2, axis: 1, tag: 'θ₂' },
+        { u: 1, v: 3, axis: 1, tag: 'θ₂' },
+        { u: 0, v: 3, axis: 2, tag: 'θ₃' },
+        { u: 1, v: 2, axis: 2, tag: 'θ₃' }
+      ];
+      const FACES = [[0, 1, 2], [1, 0, 3], [2, 3, 0], [3, 2, 1]];
+      const ELEM_LABELS = [
+        'g = id : (0, 1, 2, 3)',
+        'g = θ₁ : (1, 0, 3, 2)  [180° X]',
+        'g = θ₂ : (2, 3, 0, 1)  [180° Y]',
+        'g = θ₃ : (3, 2, 1, 0)  [180° Z]'
+      ];
+      const PERMS = [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]];
+
+      let camYaw = -0.62, camPitch = 0.44, camZoom = 1.0, userInteracted = false;
+      let curG = 0, anim = null, activeAxisHighlight = -1;
+
+      function getBoxDims() {
+        const t = Number(stretchInput.value) / 100;
+        return { a: 1.0 + 0.60 * t, b: 1.0, c: 1.0 - 0.45 * t };
+      }
+
+      function baseVertices({ a, b, c }) {
+        return [[a, b, c], [a, -b, -c], [-a, b, -c], [-a, -b, c]];
+      }
+
+      function applyPermToPos(base, g) {
+        const p = PERMS[g];
+        return [base[p[0]], base[p[1]], base[p[2]], base[p[3]]];
+      }
+
+      function rotAroundAxis(pt, axis, angle) {
+        const [x, y, z] = pt, cs = Math.cos(angle), sn = Math.sin(angle);
+        if (axis === 0) return [x, y * cs - z * sn, y * sn + z * cs];
+        if (axis === 1) return [x * cs + z * sn, y, -x * sn + z * cs];
+        return [x * cs - y * sn, x * sn + y * cs, z];
+      }
+
+      function project(pt, w, h) {
+        const [x, y, z] = pt;
+        const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+        const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
+        const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+        const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+        const fov = Math.min(w, h) * 0.88 * camZoom;
+        const scale = fov / (5.2 - z2);
+        return { sx: w * 0.5 + x1 * scale, sy: h * 0.52 - y2 * scale, z: z2, scale };
+      }
+
+      function triggerGenerator(axisIdx, nextQueue = []) {
+        if (anim) return;
+        activeAxisHighlight = axisIdx;
+        anim = { axis: axisIdx, t0: performance.now(), dur: 760, targetG: curG ^ (axisIdx + 1), queue: nextQueue };
+      }
+
+      document.getElementById('btn-t1').addEventListener('click', () => triggerGenerator(0));
+      document.getElementById('btn-t2').addEventListener('click', () => triggerGenerator(1));
+      document.getElementById('btn-t3').addEventListener('click', () => triggerGenerator(2));
+      document.getElementById('btn-tour').addEventListener('click', () => {
+        if (!anim) triggerGenerator(0, [2, 0, 1]);
+      });
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        anim = null; curG = 0; activeAxisHighlight = -1;
+        camYaw = -0.62; camPitch = 0.44; camZoom = 1.0;
+        stretchInput.value = 80; sliceInput.value = 28;
+        chkSlice.checked = true; chkBox.checked = true;
+        updateLabels();
+      });
+
+      function updateLabels() {
+        const { a, b, c } = getBoxDims();
+        stretchLbl.textContent = `${a.toFixed(2)} : ${b.toFixed(2)} : ${c.toFixed(2)}`;
+        hudElem.textContent = ELEM_LABELS[curG];
+        const p = PERMS[curG];
+        hudFace.textContent = `seedK3 occupies brick corners (${p[0]}, ${p[1]}, ${p[2]})`;
+      }
+      stretchInput.addEventListener('input', updateLabels);
+
+      let dragging = false, lastX = 0, lastY = 0;
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true; userInteracted = true; lastX = e.clientX; lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        camYaw += (e.clientX - lastX) * 0.009;
+        camPitch = Math.max(-1.35, Math.min(1.35, camPitch + (e.clientY - lastY) * 0.009));
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault(); userInteracted = true;
+        camZoom = Math.max(0.65, Math.min(1.55, camZoom * (e.deltaY < 0 ? 1.06 : 0.94)));
+      }, { passive: false });
+
+      function resizeCanvas() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+          canvas.width = Math.round(rect.width * dpr);
+          canvas.height = Math.round(rect.height * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { w: rect.width, h: rect.height };
+      }
+
+      const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+      function drawFrame(now) {
+        const { w, h } = resizeCanvas();
+        ctx.clearRect(0, 0, w, h);
+        if (!userInteracted && !anim) camYaw += 0.0022;
+
+        let animAngle = 0, animAxis = -1;
+        if (anim) {
+          const raw = Math.min(1, (now - anim.t0) / anim.dur);
+          animAngle = Math.PI * easeInOutCubic(raw);
+          animAxis = anim.axis;
+          if (raw >= 1) {
+            curG = anim.targetG;
+            const q = anim.queue;
+            anim = null;
+            updateLabels();
+            if (q && q.length > 0) triggerGenerator(q[0], q.slice(1));
+          }
+        }
+
+        const dims = getBoxDims();
+        const { a, b, c } = dims;
+        let k4Pts = applyPermToPos(baseVertices(dims), curG);
+        if (animAxis >= 0) k4Pts = k4Pts.map((pt) => rotAroundAxis(pt, animAxis, animAngle));
+
+        if (chkBox.checked) {
+          const corners = [[-a,-b,-c],[a,-b,-c],[a,b,-c],[-a,b,-c],[-a,-b,c],[a,-b,c],[a,b,c],[-a,b,c]];
+          const pCorners = corners.map((pt) => project(pt, w, h));
+          const boxEdges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+          ctx.save();
+          ctx.strokeStyle = 'rgba(226,232,240,0.20)';
+          ctx.lineWidth = 1.15;
+          ctx.setLineDash([4, 4]);
+          for (const [i, j] of boxEdges) {
+            ctx.beginPath(); ctx.moveTo(pCorners[i].sx, pCorners[i].sy); ctx.lineTo(pCorners[j].sx, pCorners[j].sy); ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const axisEndpoints = [
+          { idx: 0, p1: [-a * 1.28, 0, 0], p2: [a * 1.28, 0, 0], m1: [-a, 0, 0], m2: [a, 0, 0] },
+          { idx: 1, p1: [0, -b * 1.28, 0], p2: [0, b * 1.28, 0], m1: [0, -b, 0], m2: [0, b, 0] },
+          { idx: 2, p1: [0, 0, -c * 1.28], p2: [0, 0, c * 1.28], m1: [0, 0, -c], m2: [0, 0, c] }
+        ];
+        for (const ax of axisEndpoints) {
+          const q1 = project(ax.p1, w, h), q2 = project(ax.p2, w, h);
+          const qm1 = project(ax.m1, w, h), qm2 = project(ax.m2, w, h);
+          const isHot = (animAxis === ax.idx) || (activeAxisHighlight === ax.idx);
+          ctx.save();
+          ctx.strokeStyle = AXIS_COLORS[ax.idx];
+          ctx.globalAlpha = isHot ? 0.92 : 0.42;
+          ctx.lineWidth = isHot ? 2.4 : 1.3;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(q1.sx, q1.sy); ctx.lineTo(q2.sx, q2.sy); ctx.stroke();
+          ctx.setLineDash([]);
+          for (const qm of [qm1, qm2]) {
+            const r = isHot ? 5.2 : 3.8;
+            ctx.fillStyle = AXIS_COLORS[ax.idx];
+            ctx.beginPath();
+            ctx.moveTo(qm.sx, qm.sy - r); ctx.lineTo(qm.sx + r, qm.sy);
+            ctx.lineTo(qm.sx, qm.sy + r); ctx.lineTo(qm.sx - r, qm.sy);
+            ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        const renderPolys = [];
+        FACES.forEach((f, fIdx) => {
+          const pts2 = f.map((vi) => project(k4Pts[vi], w, h));
+          renderPolys.push({ kind: fIdx === 0 ? 'seed' : 'face', pts2, avgZ: (pts2[0].z + pts2[1].z + pts2[2].z) / 3 });
+        });
+        if (chkSlice.checked) {
+          const s = Number(sliceInput.value) / 100;
+          const slice2 = [[s*a, b, s*c],[s*a, -s*b, -c],[s*a, -b, -s*c],[s*a, s*b, c]].map((p) => project(p, w, h));
+          renderPolys.push({ kind: 'slice', pts2: slice2, avgZ: (slice2[0].z + slice2[1].z + slice2[2].z + slice2[3].z) / 4 });
+        }
+        renderPolys.sort((p, q) => p.avgZ - q.avgZ);
+
+        for (const poly of renderPolys) {
+          ctx.save();
+          ctx.beginPath();
+          poly.pts2.forEach((p, i) => { if (i === 0) ctx.moveTo(p.sx, p.sy); else ctx.lineTo(p.sx, p.sy); });
+          ctx.closePath();
+          if (poly.kind === 'seed') {
+            ctx.fillStyle = 'rgba(251, 191, 36, 0.30)'; ctx.fill();
+            ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2.2; ctx.stroke();
+            const cx = (poly.pts2[0].sx + poly.pts2[1].sx + poly.pts2[2].sx) / 3;
+            const cy = (poly.pts2[0].sy + poly.pts2[1].sy + poly.pts2[2].sy) / 3;
+            ctx.font = '600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fde68a';
+            ctx.fillText('seedK3', cx, cy);
+          } else if (poly.kind === 'face') {
+            ctx.fillStyle = 'rgba(148, 163, 184, 0.10)'; ctx.fill();
+          } else if (poly.kind === 'slice') {
+            ctx.fillStyle = 'rgba(56, 189, 248, 0.18)'; ctx.fill();
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.8; ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        const projV = k4Pts.map((p) => project(p, w, h));
+        const sortedEdges = EDGES.map((e) => ({ ...e, pU: projV[e.u], pV: projV[e.v], z: (projV[e.u].z + projV[e.v].z) * 0.5 })).sort((a, b) => a.z - b.z);
+        for (const e of sortedEdges) {
+          const isHot = (animAxis === e.axis) || (activeAxisHighlight === e.axis);
+          ctx.save();
+          ctx.strokeStyle = AXIS_COLORS[e.axis];
+          ctx.lineWidth = isHot ? 3.4 : 2.3;
+          ctx.globalAlpha = isHot ? 1.0 : 0.86;
+          ctx.beginPath(); ctx.moveTo(e.pU.sx, e.pU.sy); ctx.lineTo(e.pV.sx, e.pV.sy); ctx.stroke();
+          ctx.restore();
+        }
+
+        const sortedVerts = [0, 1, 2, 3].map((i) => ({ i, p: projV[i] })).sort((a, b) => a.p.z - b.p.z);
+        for (const { i, p } of sortedVerts) {
+          const r = Math.max(10, Math.min(15, p.scale * 0.12));
+          ctx.save();
+          ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = V_COLORS[i]; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(15,23,42,0.88)'; ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '700 11.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(V_NAMES[i], p.sx, p.sy + 0.5);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(drawFrame);
+      }
+
+      updateLabels();
+      requestAnimationFrame(drawFrame);
+    })();
+  </script>
+</body>
+</html>

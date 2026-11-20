@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>3D Atomic Tangle &amp; Single-Rule K₃ Explorer — Unconditional Lean 4 Proof Compiled (1 &rarr; 74 &rarr; 586)</title>
+  <title>3D Atomic Tangle &amp; Single-Rule K₃ Explorer — Unconditional Lean 4 Proof Compiled (1 &rarr; 79 &rarr; 633)</title>
   <style>
     :root {
       --bg-dark: #090d16;
@@ -438,18 +438,21 @@
     <div class="brand">
       <span class="brand-diamond">&#9670;</span>
       <h1>3D Atomic Tangle &amp; Single-Rule K₃ Explorer</h1>
-      <span class="subtitle">Lean 4 Unconditional 4CT Compiled (0 sorry) &bull; K₃ &rarr; 74 Prime Tangles (15,567) &rarr; 91 Atoms &rarr; 586 Configs &bull; R = 281 Kirchhoff + Karp</span>
+      <span class="subtitle">Lean 4 Unconditional 4CT (2,819-LOC Novel Core) &bull; K₃ &rarr; 9 Cores &rarr; 25 Skeletons &rarr; 96 Atoms (79 Tangles, 17,620) &rarr; 633 Configs &bull; 35 Schemas</span>
     </div>
     <div class="mode-tabs">
-      <button class="mode-btn active" id="tab-periodic">1. Periodic Table (91)</button>
+      <button class="mode-btn active" id="tab-periodic">1. Periodic Table (96)</button>
       <button class="mode-btn" id="tab-train">2. Exploded Train</button>
       <button class="mode-btn" id="tab-constellation">3. Constellation</button>
-      <button class="mode-btn" id="tab-collapse">4. 91 &rarr; 25 &rarr; 9 &rarr; 1</button>
-      <button class="mode-btn" id="tab-genesis" style="border-color:var(--accent-gold);color:var(--accent-gold);">&#9654; 5. Origami Hinge-Fold (K₃ &rarr; 586)</button>
+      <button class="mode-btn" id="tab-collapse">4. 96 &rarr; 25 &rarr; 9 &rarr; 1</button>
+      <button class="mode-btn" id="tab-genesis" style="border-color:var(--accent-gold);color:var(--accent-gold);">&#9654; 5. Origami Hinge-Fold (K₃ &rarr; 633)</button>
       <button class="mode-btn" id="tab-blog" style="border-color:#00e396;color:#00e396;">&#128214; 6. Blog Table: Steps, Continues &amp; Dead Ends</button>
     </div>
     <div class="header-links">
-      <a href="index.html" class="nav-link">&larr; Back to Proof Navigator Tree</a>
+      <a href="step1_3b1b_player.html" class="nav-link" title="3Blue1Brown Walkthrough Part I: Easy Maps &amp; Contraction">&#9654; Part I</a>
+      <a href="step2_3b1b_player.html" class="nav-link" title="3Blue1Brown Walkthrough Part II: 35 Coin Schemas &amp; 633 Scan">&#9654; Part II</a>
+      <a href="v4_klein_tetrahedron_3d.html" class="nav-link" title="Interactive 3D V₄ Disphenoid Quotient (K₄ &rarr; seedK₃)">&#9672; V₄ 3D</a>
+      <a href="index.html" class="nav-link">&larr; Blueprint</a>
     </div>
   </header>
 
@@ -457,19 +460,21 @@
     <!-- Left Sidebar -->
     <aside class="sidebar-left">
       <div class="sidebar-section">
-        <h2 id="list-header-title">Prime Atoms (91) &amp; Configs (586)</h2>
+        <h2 id="list-header-title">Prime Atoms (96) &amp; RSST Configs (633)</h2>
         <div class="filter-pills" id="filter-pills">
-          <span class="pill active" data-filter="ALL_ATOMS">All 91 Atoms</span>
+          <span class="pill active" data-filter="ALL_ATOMS">All 96 Atoms</span>
           <span class="pill" data-filter="CORES_9" style="border-color:rgba(255,184,0,0.45);color:#ffd24d;">9 Wheel Cores</span>
           <span class="pill" data-filter="SKELS_25" style="border-color:rgba(0,210,255,0.45);color:#7ce7ff;">25 Skeletons</span>
           <span class="pill" data-filter="L">6 Left (L)</span>
-          <span class="pill" data-filter="M">37 Bimod (M)</span>
-          <span class="pill" data-filter="R">29 Right (R)</span>
-          <span class="pill" data-filter="P_bowtie">10 Bowtie (#73/#74)</span>
+          <span class="pill" data-filter="M">40 Bimod (M)</span>
+          <span class="pill" data-filter="R">31 Right (R)</span>
+          <span class="pill" data-filter="P_bowtie">10 Bowtie (#78/#79)</span>
           <span class="pill" data-filter="P_wheel">9 Wheels</span>
-          <span class="pill" data-filter="CONFIGS">All 586 Configs</span>
+          <span class="pill" data-filter="CONFIGS">All 633 Configs</span>
+          <span class="pill" data-filter="CONFIGS_CORE">586 Core</span>
+          <span class="pill" data-filter="CONFIGS_RESTORED" style="border-color:rgba(0,227,150,0.5);color:#00e396;">+47 Restored</span>
         </div>
-        <input type="text" id="search-input" class="search-box" placeholder="Search atom (M_00, R_00) or config (7322, id=3)...">
+        <input type="text" id="search-input" class="search-box" placeholder="Search atom (M_00..M_41, R_30) or config (7322, id=19)...">
       </div>
       <div class="item-list" id="item-list"></div>
     </aside>
@@ -480,15 +485,15 @@
 
       <div class="canvas-hud-top">
         <div class="hud-box" id="hud-info-box">
-          <h3 id="hud-title">3D Atomic Periodic Table of C = 586 (91 Prime Generators)</h3>
+          <h3 id="hud-title">3D Atomic Periodic Table of C = 633 (96 Prime Generators / 79 Tangles)</h3>
           <p id="hud-desc">
             Click any 3D planar crystal to inspect its 4-strand boundary ports (t, u, v, b) or launch an exploded 3D gluing train.
           </p>
         </div>
         <div class="hud-box" id="periodic-group-box" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;">
-          <span style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Arrange Existing 91 Atoms By:</span>
+          <span style="font-size:11px;color:var(--text-dim);font-weight:700;text-transform:uppercase;letter-spacing:0.6px;">Arrange All 96 Atoms By:</span>
           <div style="display:flex;gap:6px;">
-            <button class="action-btn" id="grp-role" style="background:rgba(0,210,255,0.32);">Role (6L·37M·29R·19P)</button>
+            <button class="action-btn" id="grp-role" style="background:rgba(0,210,255,0.32);">Role (6L·40M·31R·19P)</button>
             <button class="action-btn" id="grp-core">9 Wheel Cores (K₃..W₇,₆)</button>
             <button class="action-btn" id="grp-skel">25 Skeletons (1-Swaps)</button>
           </div>
@@ -498,9 +503,9 @@
           <div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;">
             <button class="action-btn" id="ori-hero-seq" style="background:rgba(255,184,0,0.32);border-color:#ffb800;">Hero: In Turn (1-by-1)</button>
             <button class="action-btn" id="ori-hero-wave">Hero: Parallel Waves</button>
-            <button class="action-btn" id="ori-cascade">1&rarr;9&rarr;25&rarr;91 (&perp;74)&rarr;586 Cascade</button>
-            <button class="action-btn" id="ori-atoms-91">All 91 Atoms (&perp;74)</button>
-            <button class="action-btn" id="ori-cfgs-586">All 586 Configs (Parallel!)</button>
+            <button class="action-btn" id="ori-cascade">1&rarr;9&rarr;25&rarr;96 (&perp;79)&rarr;633 Cascade</button>
+            <button class="action-btn" id="ori-atoms-91">All 96 Atoms (&perp;79)</button>
+            <button class="action-btn" id="ori-cfgs-586">All 633 Configs (Parallel!)</button>
             <button class="action-btn" id="ori-pyramid">5-Tier Tree</button>
           </div>
         </div>
@@ -518,7 +523,7 @@
         <div class="explode-controls" id="genesis-bar" style="display:none;min-width:620px;border-color:rgba(255,184,0,0.45);">
           <button class="action-btn" id="btn-gen-play" style="background:rgba(255,184,0,0.28);border-color:#ffb800;color:#fff;min-width:82px;">&#10074;&#10074; Pause</button>
           <button class="action-btn" id="btn-gen-replay" style="border-color:#00e396;color:#00e396;">&#8634; Replay</button>
-          <label for="genesis-slider" style="color:#ffb800;">Genesis (1&rarr;586):</label>
+          <label for="genesis-slider" style="color:#ffb800;">Genesis (1&rarr;633):</label>
           <input type="range" id="genesis-slider" class="explode-slider" style="accent-color:#ffb800;" min="0" max="1000" value="0">
           <span id="genesis-pct" style="font-size:12px;width:44px;font-weight:700;color:#ffd24d;">0%</span>
           <button class="action-btn" id="btn-gen-speed">Speed: 1&times;</button>
@@ -585,14 +590,14 @@
       </div>
 
       <div class="insp-card" style="border-color:rgba(0,227,150,0.45);">
-        <h3 style="color:var(--accent-teal);">Lean 4 Unconditional Proof Compiled (.olean, 0 sorry)</h3>
+        <h3 style="color:var(--accent-teal);">Lean 4 Forward-Inductive Proof (2,819-LOC Novel Core)</h3>
         <p style="font-size:11.5px;color:var(--text-dim);line-height:1.48;">
-          <strong style="color:#00e396;">18 Nov Breakthrough:</strong> Every layer in this 3D explorer is machine-checked in Lean 4 (<code>exit 0</code>, zero hypotheses, zero <code>sorry</code>, zero custom axioms):<br>
-          &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict74.olean</code>: synthesizes all <strong>74 prime tangles</strong> (15,567 canonical entries) from one seed triangle <code>K₃ (012)</code>.<br>
-          &bull; <code>FastTangleRegistry586.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>586 configurations</strong> (<code>227 D + 309 CF + 50 CM</code>, plus <code>585</code> frontier).<br>
-          &bull; <code>Window2BallRigidity.olean</code> &rarr; <code>VerifiedRot586.olean</code>: closes 2-ball immersion rigidity &amp; lifts <code>PlaneMap</code>.<br>
-          &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingWalkEval.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>sphericalMap_four_color</code> &amp; <code>planeMap_four_color</code>)!<br>
-          &bull; <a href="magnetic_k3_tile.scad" download style="color:#ffd24d;font-weight:700;text-decoration:underline;">&#128424; Download 3D-Printable Magnetic K₃ Proof Tile (.scad)</a> (38&deg; double-beveled equilateral edges + free-rolling 5mm sphere magnet capsules + 4-color Klein-4 corner pegs).
+          <strong style="color:#00e396;">19 Nov Forward-Induction &amp; Novel-Core Architecture:</strong> Every layer in this 3D explorer is machine-checked in Lean 4 (<code>exit 0</code>, zero <code>sorry</code>, zero custom axioms, zero <code>MinimalCounterexample</code>):<br>
+          &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict74.olean</code>: synthesizes all <strong>79 prime tangles</strong> (17,620 canonical entries; <code>6L + 40M + 31R + 2 Bowties</code>) from one seed triangle <code>K₃ (012)</code>.<br>
+          &bull; <code>FastTangleRegistry586.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>633 RSST configurations</strong> (<code>249 D + 333 CF + 51 CM</code>; <code>42/47</code> restored configs need <code>0</code> new tangles, and all <code>5</code> new tangles collapse onto <code>K₃</code> &amp; <code>W₅</code>!).<br>
+          &bull; <code>ClassicalPlanarInterface.olean</code> + <code>VerifiedRot586.olean</code>: isolates the 9-module novel core from classical planar graph theory.<br>
+          &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>35</code> schemas, <code>scale = 10</code>, closed-form 3-gram <code>d &ge; 15</code> cutoff, <code>39,235</code> link words)!<br>
+          &bull; <a href="magnetic_k3_tile.scad" download style="color:#ffd24d;font-weight:700;text-decoration:underline;">&#128424; Download 3D-Printable Two-Piece M2 Magnetic K₃ Proof Tile (.scad)</a>.
         </p>
       </div>
 
@@ -2279,7 +2284,7 @@
         const P_whl   = DATA.atoms.filter(a => a.category === 'P_wheel');
 
         // 1. Left-Cap Tray (6 L)
-        addCategoryTray(-24.5, 0.5, 5.6, 26.5, 0x00d2ff, '1. Left-Cap Starters (6 L)', '6 of 72 2-Cut Tangles (🔵 Continue)', '#00d2ff');
+        addCategoryTray(-24.5, 0.5, 5.6, 26.5, 0x00d2ff, '1. Left-Cap Starters (6 L)', '6 of 77 2-Cut Tangles (🔵 Continue)', '#00d2ff');
         L_atoms.forEach((a, i) => {
           const oRec = ORI.atoms[a.atom_id];
           if (!oRec) return;
@@ -2292,31 +2297,31 @@
           });
         });
 
-        // 2. Bimodule Tray (37 M)
-        addCategoryTray(-9.5, 0.5, 21.8, 26.5, 0x00e396, '2. Bimodule Extenders (37 M_00..M_36)', '37 of 72 2-Cut Tangles (🔵 Continue → Middle Chain Links)', '#00e396');
+        // 2. Bimodule Tray (40 M)
+        addCategoryTray(-9.5, 0.5, 22.4, 26.5, 0x00e396, '2. Bimodule Extenders (40 M_00..M_41)', '40 of 77 2-Cut Tangles (🔵 Continue → Middle Chain Links)', '#00e396');
         M_atoms.forEach((a, i) => {
           const oRec = ORI.atoms[a.atom_id];
           if (!oRec) return;
-          const r = Math.floor(i / 6), c = i % 6;
+          const r = Math.floor(i / 7), c = i % 7;
           patchList.push({
-            cx: -18.0 + c * 3.4, cy: 10.2 - r * 3.35, scale: 1.12,
+            cx: -18.8 + c * 3.05, cy: 10.2 - r * 3.7, scale: 1.04,
             tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
-            label: a.atom_id, labelCol: '#00e396',
+            label: a.atom_id, labelCol: a.in_c586 === false ? '#ffd24d' : '#00e396',
             badge: `${a.usage}×`, badgeCol: '#7ce7ff',
             tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
           });
         });
 
-        // 3. Right-Cap Tray (29 R)
-        addCategoryTray(8.8, 0.5, 12.6, 26.5, 0xb57cff, '3. Right-Cap Closers (29 R_00..R_28)', '29 of 72 2-Cut Tangles (🔵 Close Composite Chains)', '#d6b4ff');
+        // 3. Right-Cap Tray (31 R)
+        addCategoryTray(8.8, 0.5, 12.6, 26.5, 0xb57cff, '3. Right-Cap Closers (31 R_00..R_30)', '31 of 77 2-Cut Tangles (🔵 Close Composite Chains)', '#d6b4ff');
         R_atoms.forEach((a, i) => {
           const oRec = ORI.atoms[a.atom_id];
           if (!oRec) return;
           const r = Math.floor(i / 4), c = i % 4;
           patchList.push({
-            cx: 4.2 + c * 3.05, cy: 10.2 - r * 3.0, scale: 1.05,
+            cx: 4.2 + c * 3.05, cy: 10.5 - r * 2.85, scale: 1.02,
             tris: oRec.tris, maxWave: Math.max(1, oRec.max_wave),
-            label: a.atom_id, labelCol: '#d6b4ff',
+            label: a.atom_id, labelCol: a.in_c586 === false ? '#ffd24d' : '#d6b4ff',
             badge: `${a.usage}×`, badgeCol: '#b57cff',
             tBand0: tB0, tBand1: tB1, inheritMode: 'none', onPath: true,
           });
@@ -3900,16 +3905,19 @@
           });
           listEl.appendChild(div);
         });
-      } else if (currentFilter === 'CONFIGS') {
-        const filtered = DATA.configs.filter(c =>
-          !q || c.name.toLowerCase().includes(q) || (`id=${c.pool_id}`).includes(q) || (`#${c.pool_id}`).includes(q) || String(c.pool_id) === q || c.stratum.toLowerCase().includes(q)
-        );
-        filtered.slice(0, 200).forEach(c => {
+      } else if (currentFilter === 'CONFIGS' || currentFilter === 'CONFIGS_CORE' || currentFilter === 'CONFIGS_RESTORED') {
+        const filtered = DATA.configs.filter(c => {
+          if (currentFilter === 'CONFIGS_CORE' && c.in_c586 === false) return false;
+          if (currentFilter === 'CONFIGS_RESTORED' && c.in_c586 !== false) return false;
+          return !q || c.name.toLowerCase().includes(q) || (`id=${c.pool_id}`).includes(q) || (`#${c.pool_id}`).includes(q) || String(c.pool_id) === q || c.stratum.toLowerCase().includes(q);
+        });
+        filtered.slice(0, 250).forEach(c => {
           const div = document.createElement('div');
           div.className = 'list-card' + (c.pool_id === selectedCfgId ? ' selected' : '');
+          const restTag = (c.in_c586 === false) ? ' <span style="color:#00e396;font-size:10px;">[+47]</span>' : '';
           div.innerHTML = `
             <div class="card-left">
-              <div class="card-title">#${c.pool_id} &bull; ${c.name}</div>
+              <div class="card-title">#${c.pool_id} &bull; ${c.name}${restTag}</div>
               <div class="card-sub">r=${c.ring}, m=${c.m} &bull; ${c.stratum} &bull; ${c.ast_word.map(w => w[1]).join(' ∘ ')}</div>
             </div>
             <span class="badge ${c.is_composite ? 'badge-M' : 'badge-P_bowtie'}">${c.is_composite ? `${c.ast_word.length} atoms` : 'Prime'}</span>
@@ -3929,12 +3937,13 @@
         filtered.forEach(a => {
           const div = document.createElement('div');
           div.className = 'list-card' + (a.atom_id === selectedAtomId ? ' selected' : '');
+          const restTag = (a.in_c586 === false) ? ' <span style="color:#00e396;font-size:10px;">[+5]</span>' : '';
           const sub = `${a.core_id}+${a.ear_snips}e (${a.skel_id}) · ` + (a.category === 'M'
             ? `m=${a.m_local}, Δβ=${a.delta_beta >= 0 ? '+'+a.delta_beta : a.delta_beta}, p=${a.period_p}`
             : (a.name ? `#${a.pool_id} (${a.name})` : `m=${a.m_local}, ${a.canon_entries} entries`));
           div.innerHTML = `
             <div class="card-left">
-              <div class="card-title">${a.atom_id} ${a.name ? `(${a.name})` : ''}</div>
+              <div class="card-title">${a.atom_id} ${a.name ? `(${a.name})` : ''}${restTag}</div>
               <div class="card-sub">${sub}</div>
             </div>
             <span class="badge badge-${a.category}">${a.usage}x</span>
@@ -4024,9 +4033,9 @@
       document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
       if (mode === 'periodic') {
         document.getElementById('tab-periodic').classList.add('active');
-        document.getElementById('hud-title').textContent = '1. 3D Atomic Periodic Table of C = 586 (91 Prime Generators)';
+        document.getElementById('hud-title').textContent = '1. 3D Atomic Periodic Table of C = 633 (96 Prime Generators / 79 Tangles)';
         document.getElementById('hud-desc').textContent =
-          'Use the top-right buttons to rearrange the 91 3D atomic crystals dynamically between their Gluing Role (6L · 37M · 29R · 19P), their 9 Irreducible Wheel Cores (42 K₃ · 24 W₅ · 8 W₆ · 3 W₇ · 14 Double-Wheels), or their 25 Closed Skeletons!';
+          'Use the top-right buttons to rearrange all 96 3D atomic crystals dynamically between their Gluing Role (6L · 40M · 31R · 19P), their 9 Irreducible Wheel Cores (K₃ .. W₇,₆ — zero new cores added from 586→633!), or their 25 Closed Skeletons!';
         setPeriodicGrouping(periodicGrouping);
         return;
       } else if (mode === 'train') {
@@ -4040,16 +4049,16 @@
         controls.target.set(0, -0.5, 0);
       } else if (mode === 'constellation') {
         document.getElementById('tab-constellation').classList.add('active');
-        document.getElementById('hud-title').textContent = '3. 3D Generative Family Constellation (91 Prime Atoms ↔ 586 Configurations)';
+        document.getElementById('hud-title').textContent = '3. 3D Generative Family Constellation (96 Prime Atoms ↔ 633 Configurations)';
         document.getElementById('hud-desc').textContent =
-          'Inner 3D cylinder: the 91 Prime Atoms stratified by role (L, M, R, Bowtie, Wheel). Outer Fibonacci sphere: all 586 configurations of Verified C = 586. Click any inner atom to light up every configuration it generates!';
+          'Inner 3D cylinder: the 96 Prime Atoms stratified by role (L, M, R, Bowtie, Wheel). Outer Fibonacci sphere: all 633 RSST configurations (586 Core + 47 Restored). Click any inner atom to light up every configuration it generates!';
         camera.position.set(0, -28, 34);
         controls.target.set(0, 0, 0);
       } else if (mode === 'collapse') {
         document.getElementById('tab-collapse').classList.add('active');
-        document.getElementById('hud-title').textContent = '4. 3D Surgical Reduction Funnel: 91 Atoms / 74 Prime Tangles → 25 Skeletons → 9 Cores → 1 Seed (K₃)';
+        document.getElementById('hud-title').textContent = '4. 3D Surgical Reduction Funnel: 96 Atoms / 79 Prime Tangles → 25 Skeletons → 9 Cores → 1 Seed (K₃)';
         document.getElementById('hud-desc').textContent =
-          'Every node is a real 3D crystal! Apex (Gold): Root Seed Triangle K₃ (1 axiom, 0 lookup tables — compiled in SingleRuleK3.olean + K3SynthDict74.olean → UnconditionalFourColor.olean!) → 9 Wheel Cores → 25 Skeletons (+Gold Ear Snips) → 91 Atoms / 74 Prime Boundary Tangles!';
+          'Every node is a real 3D crystal! Apex (Gold): Root Seed Triangle K₃ (1 seed, 0 lookup tables — compiled in SingleRuleK3.olean + K3SynthDict74.olean → UnconditionalFourColor.olean!) → 9 Wheel Cores → 25 Skeletons (+Gold Ear Snips) → 96 Atoms / 79 Prime Boundary Tangles!';
         camera.position.set(0, 4, 66);
         controls.target.set(0, 1.5, 0);
       } else if (mode === 'blog') {

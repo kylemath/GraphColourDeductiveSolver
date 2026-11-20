@@ -19,45 +19,49 @@
 $fn = 48;
 
 /* [Tile Dimensions] */
-// Triangle side length from corner to corner (mm)
-edge_length = 48.0;
+// Triangle side length from corner to corner (mm) — 72mm (+50% scale) gives ~23mm corner magnet separation!
+edge_length = 72.0;
 // Total tile thickness (mm) — must be >= magnet_diam + 1.4mm wall
-tile_thickness = 6.4;
-// Edge bevel angle from vertical (deg). 38° allows +-76° fold past flat (dihedral 104°..256°),
+tile_thickness = 6.8;
+// Edge bevel angle from vertical (deg). 35° allows +-70° fold past flat (dihedral 110°..250°),
 // easily clearing the 138.19° pentagonal cone angle (deg 5) and +-42° hyperbolic saddle waves (deg 7, 8)!
-bevel_angle_deg = 38.0;
+bevel_angle_deg = 35.0;
 // Corner rounding radius (mm)
-corner_radius = 2.2;
+corner_radius = 3.0;
 // Central weight-reduction & color-viewing window radius (mm)
-center_window_r = 7.5;
+center_window_r = 12.0;
 
 /* [Magnet Pockets (Hermaphroditic Dual-Disc or Free-Rolling Sphere)] */
 // "dual_disc" (2x cylinder/disc magnets per edge, N-out/S-out) or "sphere_capsule" (1x 5mm ball magnet per edge)
 magnet_mode = "dual_disc"; // ["dual_disc", "sphere_capsule"]
-// Magnet diameter + 0.25mm clearance (mm) — 5.25 for 5x3mm, 4.25 for 4x2mm
-magnet_diam = 5.25;
-// Magnet axial length / thickness + 0.25mm clearance (mm) — 3.25 for 5x3mm, 2.25 for 4x2mm
-magnet_thick = 3.25;
-// Thin outer skin wall between magnet cavity and beveled edge face (mm) — 0.65mm = ~1.5 perimeter lines
-edge_skin_wall = 0.65;
+// Magnet diameter + 0.15mm snug friction-fit clearance (mm) — 5.15 for 5x3mm, 4.15 for 4x2mm
+magnet_diam = 5.15;
+// Magnet axial length / thickness + 0.15mm snug clearance (mm) — 3.15 for 5x3mm, 2.15 for 4x2mm
+magnet_thick = 3.15;
+// Half-spacing of dual magnets along each edge as a fraction of edge_length (0.12 keeps magnets well away from 60° corners!)
+magnet_pair_offset = 0.12;
+// Thin outer skin wall between magnet cavity and beveled edge face (mm) — 0.8mm = 2 perimeter lines
+edge_skin_wall = 0.8;
 
 /* [Two-Piece Machine Screw Fasteners (M2 default)] */
+// Split plane Z offset above mid-plane (mm) — +1.4mm creates deep drop-in U-pockets in the base + a 2.0mm screwed top lid
+split_z = 1.4;
 // Self-tapping pilot hole diameter in bottom half (mm) — ~1.85 for M2, ~1.45 for M1.6
 screw_thread_d = 1.85;
 // Clearance hole diameter in top half (mm) — ~2.2 for M2, ~1.8 for M1.6
 screw_shaft_d = 2.2;
 // Screw head counterbore diameter (mm)
 screw_head_d = 4.0;
-// Screw head counterbore depth (mm)
-screw_head_h = 1.4;
+// Screw head counterbore depth (mm) — leaves ~0.8mm flange in 2.0mm lid
+screw_head_h = 1.2;
 // Radial distance of the 3 screw holes from tile center along vertex bisectors (mm)
-screw_inset = 13.5;
+screw_inset = 21.0;
 
 /* [4-Color Corner Vertex Socket System] */
 // Radius of corner snap-in color cap socket (mm)
-vertex_socket_r = 3.2;
+vertex_socket_r = 4.0;
 // Distance from exact geometric triangle vertex to socket center (mm)
-vertex_inset = 7.2;
+vertex_inset = 10.5;
 
 /* [Render Selection] */
 // "two_piece_print_plate" (recommended), "tile_with_cap_preview", "tile_only_pause_print", "color_cap_pegs"
@@ -117,10 +121,16 @@ module magnet_cavities() {
             } else {
                 // Dual hermaphroditic disc pockets (Left = N-out, Right = S-out)
                 yc = -(in_r - edge_skin_wall - magnet_thick / 2);
-                for (x_off = [-edge_length * 0.16, +edge_length * 0.16]) {
-                    translate([x_off, yc, 0])
+                for (x_off = [-edge_length * magnet_pair_offset, +edge_length * magnet_pair_offset]) {
+                    translate([x_off, yc, 0]) {
                         rotate([90, 0, 0])
                             cylinder(h = magnet_thick, d = magnet_diam, center = true);
+                        // Vertical drop-in U-slot up to split_z so magnets seat deeply in the base without jumping out
+                        if (split_z > 0) {
+                            translate([0, 0, split_z / 2 + 0.05])
+                                cube([magnet_diam, magnet_thick, split_z + 0.1], center = true);
+                        }
+                    }
                 }
             }
         }
@@ -129,19 +139,19 @@ module magnet_cavities() {
 
 // 3 Corner 4-Color Vertex Sockets + Central Equilateral Frame Window
 module corner_sockets_and_window() {
-    // 3 corner through-sockets for snap-in Red/Green/Blue/Yellow Klein-4 color pegs
-    for (ang = [0, 120, 240]) {
-        rotate([0, 0, ang]) {
-            translate([0, 2 * in_r - vertex_inset, 0]) {
-                cylinder(h = tile_thickness + 2, r = vertex_socket_r, center = true);
-                // Counterbore lip
-                translate([0, 0, tile_thickness / 2 - 0.8])
-                    cylinder(h = 1.8, r = vertex_socket_r + 0.8, center = false);
-                translate([0, 0, -tile_thickness / 2 - 1.0])
-                    cylinder(h = 1.8, r = vertex_socket_r + 0.8, center = false);
-            }
-        }
-    }
+    // // 3 corner through-sockets for snap-in Red/Green/Blue/Yellow Klein-4 color pegs (disabled during testing)
+    // for (ang = [0, 120, 240]) {
+    //     rotate([0, 0, ang]) {
+    //         translate([0, 2 * in_r - vertex_inset, 0]) {
+    //             cylinder(h = tile_thickness + 2, r = vertex_socket_r, center = true);
+    //             // Counterbore lip
+    //             translate([0, 0, tile_thickness / 2 - 0.8])
+    //                 cylinder(h = 1.8, r = vertex_socket_r + 0.8, center = false);
+    //             translate([0, 0, -tile_thickness / 2 - 1.0])
+    //                 cylinder(h = 1.8, r = vertex_socket_r + 0.8, center = false);
+    //         }
+    //     }
+    // }
     // Central triangular lightening window with beveled inner rim
     linear_extrude(height = tile_thickness + 2, center = true)
         offset(r = 1.5)
@@ -158,10 +168,11 @@ module magnetic_k3_tile() {
 
 // 3 Machine Screw Holes (placed at `screw_inset` along each vertex bisector)
 module screw_holes_bottom() {
+    // Through self-tapping pilot holes in bottom half
     for (ang = [0, 120, 240]) {
         rotate([0, 0, ang])
             translate([0, screw_inset, -tile_thickness / 2 - 0.5])
-                cylinder(h = tile_thickness / 2 + 1.0, d = screw_thread_d, center = false);
+                cylinder(h = split_z + tile_thickness / 2 + 1.0, d = screw_thread_d, center = false);
     }
 }
 
@@ -169,9 +180,9 @@ module screw_holes_top() {
     for (ang = [0, 120, 240]) {
         rotate([0, 0, ang])
             translate([0, screw_inset, 0]) {
-                // Clearance shaft
-                translate([0, 0, -0.5])
-                    cylinder(h = tile_thickness / 2 + 1.0, d = screw_shaft_d, center = false);
+                // Clearance shaft through top lid
+                translate([0, 0, split_z - 0.5])
+                    cylinder(h = tile_thickness / 2 - split_z + 1.0, d = screw_shaft_d, center = false);
                 // Counterbore for screw head on top face
                 translate([0, 0, tile_thickness / 2 - screw_head_h])
                     cylinder(h = screw_head_h + 0.5, d = screw_head_d, center = false);
@@ -184,7 +195,7 @@ module tile_bottom_half() {
         intersection() {
             magnetic_k3_tile();
             translate([-edge_length, -edge_length, -tile_thickness])
-                cube([edge_length * 2, edge_length * 2, tile_thickness]);
+                cube([edge_length * 2, edge_length * 2, tile_thickness + split_z]);
         }
         screw_holes_bottom();
     }
@@ -194,7 +205,7 @@ module tile_top_half() {
     difference() {
         intersection() {
             magnetic_k3_tile();
-            translate([-edge_length, -edge_length, 0])
+            translate([-edge_length, -edge_length, split_z])
                 cube([edge_length * 2, edge_length * 2, tile_thickness]);
         }
         screw_holes_top();
@@ -215,11 +226,11 @@ module color_cap_peg(col_hex) {
 // Main Assembly / Print Layout
 // ----------------------------------------------------------------------------
 if (part_to_render == "two_piece_print_plate") {
-    // Both halves oriented with the z=0 split plane flat on the build plate (zero overhangs!)
-    translate([-edge_length * 0.65, 0, 0])
+    // Both halves print inside (split) face flat on the build plate for a seamless mate
+    translate([-edge_length * 0.65, 0, split_z])
         rotate([180, 0, 0])
             tile_bottom_half();
-    translate([+edge_length * 0.65, 0, 0])
+    translate([+edge_length * 0.65, 0, -split_z])
         tile_top_half();
 } else if (part_to_render == "tile_only_pause_print") {
     magnetic_k3_tile();

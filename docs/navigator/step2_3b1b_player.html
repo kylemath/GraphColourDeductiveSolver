@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Part II: Tight Cores, 35-Schema Coin Flow &amp; 633-Template Splice — Four Colour Theorem</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: rgba(14, 20, 34, 0.94);
+      --card: #0f1729;
+      --card-border: rgba(99, 130, 190, 0.28);
+      --foreground: #e8eef9;
+      --muted-foreground: #92a4c4;
+      --primary: #ffb800;
+      --primary-foreground: #090d16;
+      --cyan: #00d2ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header.nav-bar {
+      height: 54px;
+      background: rgba(10, 15, 26, 0.96);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-diamond { color: var(--primary); font-size: 19px; }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand .subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding-left: 10px;
+      border-left: 1px solid var(--card-border);
+    }
+    .nav-links { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      background: rgba(20, 29, 48, 0.85);
+      transition: all 0.14s ease;
+    }
+    .nav-pill:hover { color: #fff; border-color: var(--cyan); }
+    .nav-pill.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(255, 184, 0, 0.2);
+      box-shadow: 0 0 10px rgba(255, 184, 0, 0.22);
+    }
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #stage {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      background: #0b0f17;
+    }
+    #stage svg { width: 100%; height: auto; display: block; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #playBtn {
+      padding: 5px 12px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 700;
+    }
+    .chap {
+      padding: 5px 9px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-weight: 600;
+    }
+    .chap:hover { color: #fff; border-color: var(--primary); }
+    .scrubber-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
+    }
+    #speed {
+      padding: 4px 7px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--foreground);
+    }
+    #scrubber { flex: 1; accent-color: var(--primary); cursor: pointer; }
+    #readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--muted-foreground);
+      width: 68px;
+      text-align: right;
+    }
+    .caption-box {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted-foreground);
+      background: rgba(14, 20, 34, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 10px 14px;
+    }
+    .caption-box strong { color: var(--foreground); }
+  </style>
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-diamond">&#9670;</span>
+      <h1>Summative Proof Walkthrough — Part II: Tight Cores &amp; 633 Scan</h1>
+      <span class="subtitle">Scale-10 Kirchhoff Flow, 35 Rule Schemas &amp; Inductive Tangle Splice (960 Frames)</span>
+    </div>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-pill">&larr; Proof Blueprint</a>
+      <a href="tangles.html" class="nav-pill">&#9670; 3D Tangles (633)</a>
+      <a href="step1_3b1b_player.html" class="nav-pill">&#9654; Part I: Easy Maps</a>
+      <a href="step2_3b1b_player.html" class="nav-pill active">&#9654; Part II: Tight Cores &amp; 633 Scan</a>
+      <a href="v4_klein_tetrahedron_3d.html" class="nav-pill">&#9672; 3D V₄ Disphenoid</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="stage"></div>
+    <div class="controls-row">
+      <div class="btn-group">
+        <button id="playBtn">Pause</button>
+        <button data-f="0" class="chap">05 Euler Banks (+120)</button>
+        <button data-f="220" class="chap">06 35 Coin Schemas</button>
+        <button data-f="460" class="chap">07 633 Kernel Scan</button>
+        <button data-f="720" class="chap">08 Splice &amp; Loop</button>
+      </div>
+      <div class="scrubber-group">
+        <select id="speed">
+          <option value="0.5">0.5&times;</option>
+          <option value="1" selected>1&times;</option>
+          <option value="1.5">1.5&times;</option>
+        </select>
+        <input id="scrubber" type="range" min="0" max="959" value="0" />
+        <span id="readout">000/960</span>
+      </div>
+    </div>
+    <div class="caption-box">
+      <strong>Part II (2,819-LOC Novel Proof Core):</strong>
+      Euler's polyhedral formula seeds every vertex with <code>10(6 &minus; deg v)</code> coins summing globally to <strong>+120</strong> (<strong>05</strong>). After <strong>35 mirror-symmetric 2-ball schemas</strong> (66 oriented rules, weights <code>1, 2</code>) route charge conservatively without changing the +120 sum, at least one vertex <code>v₀</code> (<code>5 &le; deg v₀ &le; 14</code>) retains <code>c₁(v₀) &gt; 0</code> (<strong>06</strong>), forcing one of our <strong>633 K₃-synthesized configurations</strong> inside <code>B₂(v₀)</code> (<strong>07</strong>), which contracts to a strictly smaller map and lifts a valid 4-colouring back across the ring (<strong>08</strong>).
+    </div>
+  </main>
+
+  <script>
+    const TOTAL = 960, W = 960, H = 540, CX = 605, CY = 275;
+    const BG_DARK = "#0b0f17", BG_GLOW = "#131b2b", HUD_LINE = "#1e293b", HUD_DIM = "#475569";
+    const CYAN = "#58c4dd", BLUE = "#3b82f6", GOLD = "#f4d03f", RED = "#fc6255", GREEN = "#83c167", WHITE = "#eceff4", MUTED = "#64748b";
+
+    const clamp = (x, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const ease = (t) => { t = clamp(t); return t * t * (3 - 2 * t); };
+    const seg = (f, f0, f1) => clamp((f - f0) / Math.max(1, f1 - f0));
+    const hexRgb = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+    const lerpCol = (c1, c2, t) => {
+      t = clamp(t);
+      const [r1,g1,b1] = hexRgb(c1), [r2,g2,b2] = hexRgb(c2);
+      const hx = (n) => Math.round(n).toString(16).padStart(2, "0");
+      return `#${hx(lerp(r1,r2,t))}${hx(lerp(g1,g2,t))}${hx(lerp(b1,b2,t))}`;
+    };
+
+    const CORE_NODES = [
+      [CX-34,CY-22,5],[CX+34,CY-22,5],[CX-34,CY+28,5],[CX+34,CY+28,5],
+      [CX,CY-82,7],[CX+102,CY-46,6],[CX+102,CY+48,8],[CX,CY+94,5],[CX-102,CY+48,6],[CX-102,CY-46,5],
+      [CX-68,CY-134,5],[CX+68,CY-134,6],[CX+178,CY+2,5],[CX+78,CY+154,5],[CX-78,CY+154,7],[CX-178,CY+2,6]
+    ];
+    const CORE_EDGES = [
+      [0,1],[0,2],[1,3],[2,3],[0,3],
+      [0,4],[0,9],[1,4],[1,5],[2,9],[2,8],[2,7],[3,5],[3,6],[3,7],
+      [4,5],[5,6],[6,7],[7,8],[8,9],[9,4],
+      [4,10],[4,11],[9,10],[5,11],[10,11],
+      [5,12],[6,12],[6,13],[7,13],[12,13],
+      [7,14],[8,14],[13,14],[8,15],[9,15],[10,15],[14,15]
+    ];
+    const RING_KEYS = new Set(["4,5","5,6","6,7","7,8","8,9","9,4","5,4","6,5","7,6","8,7","9,8","4,9"]);
+
+    const header = () => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}">
+      <defs>
+        <radialGradient id="bgGrad" cx="62%" cy="50%" r="60%"><stop offset="0%" stop-color="${BG_GLOW}"/><stop offset="100%" stop-color="${BG_DARK}"/></radialGradient>
+        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <pattern id="dotGrid" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="16" cy="16" r="0.9" fill="#1e293b" opacity="0.55"/></pattern>
+      </defs>
+      <rect width="${W}" height="${H}" fill="url(#bgGrad)"/><rect width="${W}" height="${H}" fill="url(#dotGrid)"/>`;
+
+    function hud(actIdx, actProg, f) {
+      const items = [["05","PIGGY BANKS","10(6-d) · ∑ = +120"],["06","COIN FLOW","35 symmetric rules"],["07","TEMPLATE SCAN","633 kernel matches"],["08","SPLICE & LOOP","shrink → step 1"]];
+      let s = `<g font-family="ui-monospace, SFMono-Regular, Menlo, monospace">
+        <line x1="218" y1="24" x2="218" y2="516" stroke="${HUD_LINE}" stroke-width="1"/>
+        <text x="22" y="34" font-size="9.5" letter-spacing="1.8" fill="${HUD_DIM}">PART II // TIGHT CORES</text>
+        <rect x="22" y="44" width="176" height="30" rx="5" fill="none" stroke="${GREEN}" stroke-width="0.8" opacity="0.45"/>
+        <text x="32" y="63" font-size="9.5" fill="${GREEN}" opacity="0.72">✓ 01–03 EASY CASES DONE</text>
+        <line x1="218" y1="24" x2="218" y2="${(24+492*f/(TOTAL-1)).toFixed(1)}" stroke="${GOLD}" stroke-width="1.6" opacity="0.6"/>`;
+      items.forEach(([num, title, sub], i) => {
+        const y = 114 + i * 96, isAct = i === actIdx, isDone = i < actIdx;
+        const stroke = isAct ? GOLD : (isDone ? GREEN : HUD_LINE), op = isAct ? 0.94 : (isDone ? 0.58 : 0.36);
+        s += `<rect x="22" y="${y-22}" width="176" height="62" rx="6" fill="${isAct?'#101a2c':'none'}" fill-opacity="0.7" stroke="${stroke}" stroke-width="${isAct?1.5:0.9}" opacity="${op}"/>
+          <text x="34" y="${y-1}" font-size="10.5" font-weight="700" fill="${stroke}" opacity="${op}">${isDone?'✓':num}</text>
+          <text x="56" y="${y-1}" font-size="11" font-weight="600" letter-spacing="0.8" fill="${isAct?WHITE:HUD_DIM}" opacity="${op}">${title}</text>
+          <text x="56" y="${y+18}" font-size="9.5" fill="${HUD_DIM}" opacity="${op}">${sub}</text>`;
+        if (isAct) s += `<line x1="34" y1="${y+30}" x2="186" y2="${y+30}" stroke="${HUD_LINE}" stroke-width="1.5"/><line x1="34" y1="${y+30}" x2="${(34+152*actProg).toFixed(1)}" y2="${y+30}" stroke="${stroke}" stroke-width="1.5"/>`;
+      });
+      s += `<path d="M 235 28 L 235 18 L 245 18 M 932 18 L 942 18 L 942 28 M 235 512 L 235 522 L 245 522 M 932 522 L 942 522 L 942 512" fill="none" stroke="${HUD_LINE}" stroke-width="1.2"/>
+        <text x="932" y="514" text-anchor="end" font-size="9.5" fill="${HUD_DIM}" opacity="0.6">F:${String(f).padStart(3,'0')}/${TOTAL}</text></g>`;
+      return s;
+    }
+
+    const sphere = (cx, cy, r, op) => `<g opacity="${op.toFixed(3)}">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${CYAN}" stroke-width="1.1" stroke-dasharray="4 5"/>
+      <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*0.28}" fill="none" stroke="${CYAN}" stroke-width="0.7" stroke-dasharray="3 6"/></g>`;
+
+    const vtx = (x, y, r, fill, stroke=WHITE, lbl="", op=1, glow=false, fs=10) => {
+      const tc = [GOLD, WHITE, CYAN, GREEN].includes(fill) ? BG_DARK : WHITE;
+      return `<g opacity="${op.toFixed(3)}"${glow?' filter="url(#glow)"':''}>
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="2.1"/>
+        ${lbl?`<text x="${x.toFixed(1)}" y="${(y+fs*0.36).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="${fs}" font-weight="700" fill="${tc}">${lbl}</text>`:''}</g>`;
+    };
+
+    const drawEdges = (op, skipIn=false, ringGlow=0) => CORE_EDGES.map(([u,v]) => {
+      if (skipIn && (u<4 || v<4)) return "";
+      const [x1,y1] = CORE_NODES[u], [x2,y2] = CORE_NODES[v], isR = RING_KEYS.has(`${u},${v}`);
+      const col = (isR && ringGlow>0.2) ? CYAN : MUTED, sw = (isR && ringGlow>0.2) ? 2.8 : 1.7, eo = isR ? (0.55+0.45*ringGlow) : 0.55;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" opacity="${(eo*op).toFixed(3)}"/>`;
+    }).join("");
+
+    function act5(f) {
+      const op = ease(seg(f,0,16))*(1-ease(seg(f,210,219))), tdeg = ease(seg(f,24,58)), tcoin = ease(seg(f,82,128)), tsum = ease(seg(f,144,180));
+      let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op);
+      const lbl = f<82?"EVERY DOT GETS A PIGGY BANK: 10 × (6 − DEG)":(f<144?"DEG 5 = +10 · DEG 6 = 0 · DEG 7 = −10 · DEG 8 = −20":"EULER'S LAW: GLOBE TOTAL IS ALWAYS +120 COINS");
+      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${tsum>0.3?GOLD:WHITE}" opacity="0.92">${lbl}</text>`;
+      if (tsum>0) s += `<g opacity="${tsum.toFixed(2)}"><rect x="762" y="68" width="166" height="44" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.6" filter="url(#glow)"/><text x="845" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">GLOBAL CHARGE SUM</text><text x="845" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ = +120</text></g>`;
+      s += `</g>`;
+      CORE_NODES.forEach(([x,y,d],i) => {
+        const coin = 10*(6-d), cc = coin>0?GREEN:(coin===0?MUTED:RED);
+        const l = tcoin>0.45 ? (coin>0?`+${coin}`:`${coin}`) : (tdeg>0.3?`d${d}`:"");
+        s += vtx(x, y, i<10?15.5:12.5, lerpCol("#101a2c",cc,tcoin), tcoin<0.5?WHITE:cc, l, op, tcoin>0.5&&coin>0, 10);
+      });
+      return s;
+    }
+
+    function act6(f) {
+      const op = ease(seg(f,220,232))*(1-ease(seg(f,450,459))), tf1 = ease(seg(f,244,304)), tf2 = ease(seg(f,314,374)), tb = ease(seg(f,386,424));
+      const tr1 = [[0,4,2],[1,4,2],[9,4,2],[10,4,2]], tr2 = [[3,6,2],[7,6,2],[12,6,2],[13,6,2]];
+      const coins = CORE_NODES.map(([,,d]) => 10*(6-d));
+      tr1.forEach(([u,v,w]) => { const d=Math.round(w*tf1); coins[u]-=d; coins[v]+=d; });
+      tr2.forEach(([u,v,w]) => { const d=Math.round(w*tf2); coins[u]-=d; coins[v]+=d; });
+      let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op);
+      s += `<rect x="762" y="68" width="166" height="44" rx="7" fill="#101a2c" stroke="${GOLD}" stroke-width="1.5"/><text x="845" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">CONSERVED TOTAL</text><text x="845" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="14" font-weight="700" fill="${GOLD}">∑ = +120</text>`;
+      [[tr1,tf1],[tr2,tf2]].forEach(([lst,tf]) => {
+        if (0<tf && tf<1) lst.forEach(([u,v,w]) => {
+          const [x1,y1]=CORE_NODES[u], [x2,y2]=CORE_NODES[v], px=lerp(x1,x2,tf), py=lerp(y1,y2,tf);
+          s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${GOLD}" stroke-width="2.5" opacity="0.55"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6.5" fill="${GOLD}" filter="url(#glow)"/><text x="${px.toFixed(1)}" y="${(py+3).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="8.5" font-weight="700" fill="${BG_DARK}">+${w}</text>`;
+        });
+      });
+      if (tb>0) {
+        const [bx,by]=CORE_NODES[0], pulse=22+12*Math.sin((f-386)*0.22);
+        s += `<circle cx="${bx}" cy="${by}" r="${pulse.toFixed(1)}" fill="none" stroke="${GOLD}" stroke-width="2.6" opacity="${(tb*0.9).toFixed(2)}" filter="url(#glow)"/><text x="${bx}" y="${by-34}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" font-weight="700" fill="${GOLD}" opacity="${tb.toFixed(2)}">STILL &gt; 0!</text>`;
+      }
+      const lbl = f<314?"35 SYMMETRIC RULES: RICH 5s SEND COINS TO 7s & 8s":(f<386?"PASSING COINS NEVER CHANGES THE +120 TOTAL":"SO AT LEAST ONE DOT MUST END WITH > 0 COINS!");
+      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${tb>0.3?GOLD:WHITE}" opacity="0.92">${lbl}</text></g>`;
+      CORE_NODES.forEach(([x,y],i) => { const c=coins[i], cc=c>0?GREEN:(c===0?MUTED:RED); s += vtx(x,y,i<10?15.5:12.5,cc,(i===0&&tb>0.3)?GOLD:WHITE,c>0?`+${c}`:`${c}`,op,i===0&&tb>0.3,9.8); });
+      return s;
+    }
+
+    function stencil(cx, cy, col, op, lbl) {
+      const rin=[[-34,-22],[34,-22],[-34,28],[34,28]], rrg=[[0,-82],[102,-46],[102,48],[0,94],[-102,48],[-102,-46]];
+      let s = `<g opacity="${op.toFixed(3)}" filter="url(#glow)"><polygon points="${rrg.map(([x,y])=>`${(cx+x).toFixed(1)},${(cy+y).toFixed(1)}`).join(' ')}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="3" stroke-dasharray="7 4"/>`;
+      [[0,1],[0,2],[1,3],[2,3],[0,3]].forEach(([u,v]) => { s += `<line x1="${(cx+rin[u][0]).toFixed(1)}" y1="${(cy+rin[u][1]).toFixed(1)}" x2="${(cx+rin[v][0]).toFixed(1)}" y2="${(cy+rin[v][1]).toFixed(1)}" stroke="${col}" stroke-width="2.6"/>`; });
+      rin.forEach(([x,y]) => { s += `<circle cx="${(cx+x).toFixed(1)}" cy="${(cy+y).toFixed(1)}" r="11" fill="${BG_DARK}" stroke="${col}" stroke-width="2.4"/>`; });
+      if (lbl) s += `<text x="${cx.toFixed(1)}" y="${(cy-96).toFixed(1)}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${col}">${lbl}</text>`;
+      return s + `</g>`;
+    }
+
+    function act7(f) {
+      const op = ease(seg(f,460,474))*(1-ease(seg(f,710,719))), p1=[CX-95,CY-58], p2=[CX+86,CY+54], p3=[CX,CY];
+      let sx, sy, col, slbl, matched = false;
+      if (f<530) { const t=ease(seg(f,474,500)); sx=lerp(CX-170,p1[0],t)+(504<=f&&f<=526?6*Math.sin(seg(f,504,526)*4*Math.PI):0); sy=lerp(CY-90,p1[1],t); col=f>=502?RED:CYAN; slbl=f>=502?"NO MATCH":"SCANNING KERNEL..."; }
+      else if (f<605) { const t=ease(seg(f,530,566)); sx=lerp(p1[0],p2[0],t)+(572<=f&&f<=596?6*Math.sin(seg(f,572,596)*4*Math.PI):0); sy=lerp(p1[1],p2[1],t); col=f>=570?RED:CYAN; slbl=f>=570?"NO MATCH":"SCANNING KERNEL..."; }
+      else { const t=ease(seg(f,605,646)); sx=lerp(p2[0],p3[0],t); sy=lerp(p2[1],p3[1],t); matched=(f>=648); col=matched?GREEN:CYAN; slbl=matched?"✓ MATCH! TEMPLATE #1 OF 633":"ALIGNING..."; }
+      let s = sphere(CX, CY, 215, 0.20*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op, false, matched?1:0);
+      s += `<rect x="760" y="68" width="168" height="46" rx="7" fill="#101a2c" stroke="${col}" stroke-width="1.4"/><text x="844" y="86" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${MUTED}">633 KERNEL TEMPLATES</text><text x="844" y="104" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" font-weight="700" fill="${col}">${matched?"LOCKED ON!":"TESTING..."}</text>`;
+      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.5" fill="${matched?GREEN:WHITE}" opacity="0.92">${matched?"REDUCIBLE PATCH FOUND INSIDE 6-RING!":"COMPARE KERNEL TEMPLATES AGAINST POSITIVE REGION"}</text></g>`;
+      CORE_NODES.forEach(([x,y,d],i) => { s += vtx(x,y,i<10?13.5:11,(matched&&i<4)?"#15253d":"#101a2c",(matched&&i<4)?GREEN:WHITE,i<10?`d${d}`:"",op,false,9.5); });
+      return s + stencil(sx, sy, col, op*0.92, slbl);
+    }
+
+    function act8(f) {
+      const op = ease(seg(f,720,732)), tsp = ease(seg(f,736,774)), tlp = ease(seg(f,782,818)), tcr = ease(seg(f,822,858)), tre = ease(seg(f,872,904)), tci = ease(seg(f,908,932)), tw = seg(f,932,959);
+      const cols = [RED,BLUE,GREEN,GOLD, GREEN,RED,BLUE,RED,BLUE,GOLD, BLUE,GOLD,GREEN,GOLD,GREEN,RED];
+      const lx = 225*(tsp-tre), ly = -110*(tsp-tre), sc = 1 - 0.32*(tsp-tre);
+      let s = sphere(CX, CY, 215, 0.22*op) + `<g opacity="${op.toFixed(3)}">` + drawEdges(op, true, 1-0.6*tci);
+      if (tsp>0.2 && tre<0.8) {
+        const cop = clamp((tsp-0.2)/0.5)*(1-clamp((tre-0.2)/0.6));
+        s += `<polygon points="${[4,5,6,7,8,9].map(i=>`${CORE_NODES[i][0]},${CORE_NODES[i][1]}`).join(' ')}" fill="${CYAN}" fill-opacity="0.06" stroke="${CYAN}" stroke-width="2" stroke-dasharray="6 5" opacity="${cop.toFixed(2)}"/>`;
+        s += `<text x="${CX}" y="${CY+4}" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11.5" fill="${CYAN}" opacity="${cop.toFixed(2)}">SMALLER MAP (n − 4)</text>`;
+      }
+      if (tlp>0 && tre<0.3) {
+        const lop = tlp*(1-tre/0.3);
+        s += `<g opacity="${lop.toFixed(2)}"><rect x="242" y="72" width="196" height="58" rx="7" fill="#101a2c" stroke="${CYAN}" stroke-width="1.4"/><text x="340" y="92" text-anchor="middle" font-family="ui-monospace, monospace" font-size="10" font-weight="700" fill="${CYAN}">SOLVE SMALLER MAP:</text><text x="340" y="109" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${WHITE}">→ Step 01/02 OR another</text><text x="340" y="122" text-anchor="middle" font-family="ui-monospace, monospace" font-size="9.5" fill="${GOLD}">   07 template!</text></g>`;
+      }
+      const sop = clamp(1-tsp+tre)*0.85;
+      if (sop>0.05) [[0,4],[0,9],[1,4],[1,5],[2,9],[2,8],[2,7],[3,5],[3,6],[3,7]].forEach(([u,v]) => { s += `<line x1="${CORE_NODES[u][0]}" y1="${CORE_NODES[u][1]}" x2="${CORE_NODES[v][0]}" y2="${CORE_NODES[v][1]}" stroke="${WHITE}" stroke-width="1.8" opacity="${sop.toFixed(3)}"/>`; });
+      [[0,1],[0,2],[1,3],[2,3],[0,3]].forEach(([u,v]) => {
+        const x1=CX+(CORE_NODES[u][0]-CX)*sc+lx, y1=CY+(CORE_NODES[u][1]-CY)*sc+ly, x2=CX+(CORE_NODES[v][0]-CX)*sc+lx, y2=CY+(CORE_NODES[v][1]-CY)*sc+ly;
+        s += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${(tsp>0.2&&tre<0.8)?GOLD:WHITE}" stroke-width="2.2"/>`;
+      });
+      if (tw>0) s += `<circle cx="${CX}" cy="${CY}" r="${(60+130*ease(tw)).toFixed(1)}" fill="none" stroke="${GREEN}" stroke-width="3" opacity="${((1-tw)*0.85).toFixed(3)}" filter="url(#glow)"/>`;
+      const lbl = f<780?"SPLICE OUT THE MATCHED 4-DOT PATCH":(f<822?"REMAINING MAP IS SMALLER → RE-ENTER STEP 1 OR 2!":(f<872?"SMALLER MAP 4-COLORED (6-RING FIXED)":(f<908?"DROP PATCH BACK IN...":"✓ INTERIOR 4-COLORED — WHOLE TIGHT CORE SOLVED!")));
+      s += `<text x="${CX}" y="46" text-anchor="middle" font-family="ui-monospace, monospace" font-size="12.5" letter-spacing="1.4" fill="${tci>0.5?GREEN:WHITE}" opacity="0.92">${lbl}</text></g>`;
+      for (let i=4;i<CORE_NODES.length;i++) s += vtx(CORE_NODES[i][0], CORE_NODES[i][1], i<10?14:11.5, lerpCol("#101a2c",cols[i],tcr), i<10?CYAN:WHITE, "", op, tcr>0.5&&i<10);
+      for (let i=0;i<4;i++) s += vtx(CX+(CORE_NODES[i][0]-CX)*sc+lx, CY+(CORE_NODES[i][1]-CY)*sc+ly, 14*sc, lerpCol("#15253d",cols[i],tci), (tsp>0.2&&tre<0.8)?GOLD:WHITE, "", op, tci>0.5);
+      return s;
+    }
+
+    function render(f) {
+      const act = f<220?0:(f<460?1:(f<720?2:3));
+      const prog = act===0?f/219:(act===1?(f-220)/239:(act===2?(f-460)/259:(f-720)/239));
+      const body = act===0?act5(f):(act===1?act6(f):(act===2?act7(f):act8(f)));
+      return header() + hud(act, prog, f) + body + "</svg>";
+    }
+
+    let frame = 0, playing = true, last = 0;
+    const stage = document.getElementById("stage"), scrubber = document.getElementById("scrubber");
+    const readout = document.getElementById("readout"), playBtn = document.getElementById("playBtn"), speedEl = document.getElementById("speed");
+    function draw() { stage.innerHTML = render(frame); scrubber.value = frame; readout.textContent = `${String(frame).padStart(3,'0')}/${TOTAL}`; }
+    function loop(ts) {
+      if (playing && ts - last >= 1000 / (24 * parseFloat(speedEl.value))) { last = ts; frame = (frame + 1) % TOTAL; draw(); }
+      requestAnimationFrame(loop);
+    }
+    playBtn.onclick = () => { playing = !playing; playBtn.textContent = playing ? "Pause" : "Play"; };
+    scrubber.oninput = (e) => { frame = +e.target.value; playing = false; playBtn.textContent = "Play"; draw(); };
+    document.querySelectorAll(".chap").forEach(b => b.onclick = () => { frame = +b.dataset.f; draw(); });
+    draw();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
