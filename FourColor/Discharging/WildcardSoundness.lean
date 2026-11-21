@@ -363,6 +363,24 @@ theorem length_narrowInBySec {x blo bhi : Nat} :
   | [] => rfl
   | _ :: rest => by simp [narrowInBySec, length_narrowInBySec rest]
 
+theorem getD_narrowInBySecRel {d x blo bhi : Nat} :
+    ∀ (j : Nat) (ai : List (List InRule)) (i : Nat),
+      (narrowInBySecRel d x blo bhi j ai).getD i [] =
+        if secRel d x (j + i) then narrowInSec x blo bhi (ai.getD i []) else ai.getD i []
+  | j, [], i => by
+      simp [narrowInBySecRel, narrowInSec]
+  | j, s :: _, 0 => by
+      simp [narrowInBySecRel]
+  | j, _ :: rest, i + 1 => by
+      have ih := getD_narrowInBySecRel (d := d) (x := x) (blo := blo) (bhi := bhi) (j + 1) rest i
+      simp only [narrowInBySecRel, List.getD_cons_succ]
+      rw [ih, show j + 1 + i = j + (i + 1) by omega]
+
+theorem length_narrowInBySecRel {d x blo bhi : Nat} :
+    ∀ (j : Nat) (ai : List (List InRule)), (narrowInBySecRel d x blo bhi j ai).length = ai.length
+  | _, [] => rfl
+  | j, _ :: rest => by simp [narrowInBySecRel, length_narrowInBySecRel (j + 1) rest]
+
 theorem initNarrowConds_sound {d : Nat} {v : Nat → Nat} {sp : List Iv}
     (hsp : ∀ k < d, (getIv sp k).1 ≤ v k ∧ v k ≤ (getIv sp k).2) :
     ∀ cs : List CondIv,
@@ -531,6 +549,18 @@ theorem evalAllInSmall_narrowInBySec {v : Nat → Nat} {x blo bhi : Nat}
       have h1 := narrowInSec_sound hvx s
       have h2 := evalAllInSmall_narrowInBySec hvx rest
       omega
+
+theorem evalAllInSmall_narrowInBySecRel {d : Nat} {v : Nat → Nat} {x blo bhi : Nat}
+    (hvx : blo ≤ v x ∧ v x ≤ bhi) :
+    ∀ (j : Nat) (ai : List (List InRule)),
+      evalAllInSmall v ai ≤ evalAllInSmall v (narrowInBySecRel d x blo bhi j ai)
+  | _, [] => by simp [narrowInBySecRel, evalAllInSmall]
+  | j, s :: rest => by
+      simp only [narrowInBySecRel, evalAllInSmall]
+      have h2 := evalAllInSmall_narrowInBySecRel (d := d) hvx (j + 1) rest
+      split
+      · have h1 := narrowInSec_sound hvx s; omega
+      · omega
 
 /-- Exhaustive pure-kernel check that `cp3Nat` is monotonically non-increasing in all 3 arguments
 over `{0, 1, 2, 3, 4}^3` (note `cp3Nat b c dd = 0` whenever `c ≥ 4`, and `beta5`/`beta6` are also 0
@@ -772,6 +802,18 @@ theorem evalLargeSuffix_narrowInBySec {d : Nat} {v : Nat → Nat} {x blo bhi : N
       have h2 := evalLargeSuffix_narrowInBySec (d := d) hvx ai r (j + 1)
       omega
 
+theorem evalLargeSuffix_narrowInBySecRel {d : Nat} {v : Nat → Nat} {x blo bhi : Nat}
+    (hvx : blo ≤ v x ∧ v x ≤ bhi) (ai : List (List InRule)) :
+    ∀ (rem j : Nat),
+      evalLargeSuffix d v ai rem j ≤ evalLargeSuffix d v (narrowInBySecRel d x blo bhi 0 ai) rem j
+  | 0, _ => Nat.le_refl 0
+  | r + 1, j => by
+      simp only [evalLargeSuffix, getD_narrowInBySecRel]
+      have h2 := evalLargeSuffix_narrowInBySecRel (d := d) hvx ai r (j + 1)
+      split
+      · have h1 := narrowInSec_sound hvx (ai.getD j []); omega
+      · omega
+
 theorem leafChargeCheck_sound {d : Nat} (hd5 : 5 ≤ d) {v : Nat → Nat} {box : List Iv}
     (hbox : inBox v box) (hBoxLen : box.length = 5 * d)
     (outAcc : Nat) (ai : List (List InRule))
@@ -865,15 +907,15 @@ theorem verifyB2Tree_sound {d embCount : Nat} (hd5 : 5 ≤ d)
         dsimp only at hout1
         rcases verifyB2Tree_sound hd5 embHalves embTree lo (setIv x (blo, mid) box)
             (narrowOut x blo mid ao outAcc).2 (narrowOut x blo mid ao outAcc).1
-            (narrowInBySec x blo mid ai) hbox1 hlen1 hlo with
+            (narrowInBySecRel d x blo mid 0 ai) hbox1 hlen1 hlo with
           ⟨hd8, h1⟩ | ⟨hd9, hai1, h2⟩ | hemb
         · left
-          have hin1 := evalAllInSmall_narrowInBySec hv1 ai
+          have hin1 := evalAllInSmall_narrowInBySecRel (d := d) hv1 0 ai
           rw [hout1] at h1
           exact ⟨hd8, by omega⟩
         · right; left
-          have hin1 := evalLargeSuffix_narrowInBySec (d := d) hv1 ai d 0
-          rw [length_narrowInBySec] at hai1
+          have hin1 := evalLargeSuffix_narrowInBySecRel (d := d) hv1 ai d 0
+          rw [length_narrowInBySecRel] at hai1
           exact ⟨hd9, hai1, by omega⟩
         · right; right; exact hemb
       · have hv2 : mid + 1 ≤ v x ∧ v x ≤ bhi := ⟨by omega, hvx.2⟩
@@ -888,15 +930,15 @@ theorem verifyB2Tree_sound {d embCount : Nat} (hd5 : 5 ≤ d)
         dsimp only at hout2
         rcases verifyB2Tree_sound hd5 embHalves embTree hi (setIv x (mid + 1, bhi) box)
             (narrowOut x (mid + 1) bhi ao outAcc).2 (narrowOut x (mid + 1) bhi ao outAcc).1
-            (narrowInBySec x (mid + 1) bhi ai) hbox2 hlen2 hhi with
+            (narrowInBySecRel d x (mid + 1) bhi 0 ai) hbox2 hlen2 hhi with
           ⟨hd8, h1⟩ | ⟨hd9, hai2, h2⟩ | hemb
         · left
-          have hin2 := evalAllInSmall_narrowInBySec hv2 ai
+          have hin2 := evalAllInSmall_narrowInBySecRel (d := d) hv2 0 ai
           rw [hout2] at h1
           exact ⟨hd8, by omega⟩
         · right; left
-          have hin2 := evalLargeSuffix_narrowInBySec (d := d) hv2 ai d 0
-          rw [length_narrowInBySec] at hai2
+          have hin2 := evalLargeSuffix_narrowInBySecRel (d := d) hv2 ai d 0
+          rw [length_narrowInBySecRel] at hai2
           exact ⟨hd9, hai2, by omega⟩
         · right; right; exact hemb
 
@@ -6088,11 +6130,268 @@ theorem checkReqs_spec (d : Nat) (b2Reqs : List CondIv) :
           · rw [if_neg h2] at h; exact h
       exact checkReqs_spec d b2Reqs hvs gs a hrec (Nat.lt_of_succ_lt_succ ha) (Nat.lt_of_succ_lt_succ hb)
 
-theorem buildRows_spec (d : Nat) (sLink Zs : List Nat) (Ms : Nat) (pinchHats : List Nat)
-    (phi deg : List Nat) (m : Nat)
-    (hMs : Ms = Zs.length) (hZs : Zs = buildZPure d sLink) :
-    ∀ (a : Nat) (hvs gs rfRows : List Nat → List Nat → Prop), True := by
-  intro _ _ _ _; trivial
+theorem buildRows_spec (d : Nat) (sLink Zs : List Nat) (Ms : Nat) (pinchHats : List Nat) :
+    ∀ (off : Nat) (hvs gs : List Nat) (rfRows : List (List Nat)),
+      checkEmbAtCfg.buildRows d sLink Zs Ms pinchHats off hvs gs = some rfRows →
+      rfRows.length = hvs.length ∧ hvs.length = gs.length ∧
+      ∀ i < hvs.length,
+        rfRowFast d Ms sLink Zs pinchHats (off + i) (hvs.getD i 999999) (gs.getD i 0) =
+          some (rfRows.getD i []) ∧
+        (rfRows.getD i []).length = gs.getD i 0 ∧
+        (rfRows.getD i []).Nodup
+  | _, [], [], rfRows, h => by
+      unfold checkEmbAtCfg.buildRows at h
+      simp only [Option.some.injEq] at h; subst h
+      exact ⟨rfl, rfl, fun _ hi => by cases hi⟩
+  | _, [], _ :: _, _, h => by unfold checkEmbAtCfg.buildRows at h; cases h
+  | _, _ :: _, [], _, h => by unfold checkEmbAtCfg.buildRows at h; cases h
+  | off, hv :: hvs, g :: gs, rfRows, h => by
+      unfold checkEmbAtCfg.buildRows at h
+      cases h1 : rfRowFast d Ms sLink Zs pinchHats off hv g with
+      | none => rw [h1] at h; cases h
+      | some rfa =>
+        cases h2 : checkEmbAtCfg.buildRows d sLink Zs Ms pinchHats (off + 1) hvs gs with
+        | none => rw [h1, h2] at h; cases h
+        | some rest =>
+          rw [h1, h2] at h; dsimp only at h
+          split at h
+          · rename_i hcond
+            simp only [Option.some.injEq] at h; subst h
+            rw [Bool.and_eq_true] at hcond
+            have hlenA : rfa.length = g := Nat.eq_of_beq_eq_true hcond.1
+            have hndA : rfa.Nodup := by rw [nodupNat_eq_decide, decide_eq_true_eq] at hcond; exact hcond.2
+            obtain ⟨hrlen, hglen, hrest⟩ := buildRows_spec d sLink Zs Ms pinchHats (off + 1) hvs gs rest h2
+            refine ⟨by simp [hrlen], by simp [hglen], fun i hi => ?_⟩
+            cases i with
+            | zero =>
+              simp only [Nat.add_zero, List.getD_cons_zero]
+              exact ⟨h1, hlenA, hndA⟩
+            | succ j =>
+              simp only [List.getD_cons_succ, show off + (j + 1) = (off + 1) + j by omega]
+              exact hrest j (Nat.lt_of_succ_lt_succ hi)
+          · cases h
+
+theorem buildRho_spec (deg : List Nat) (rotLists : List (List (Bool × Nat)))
+    (isPos : Bool) (shs : List Nat) (rfRows : List (List Nat)) :
+    ∀ (rRem base : Nat) (rhoList : List Nat),
+      checkEmbAtCfg.buildRho deg rotLists isPos shs rfRows rRem base = some rhoList →
+      rhoList.length = rRem ∧
+      ∀ k < rRem,
+        findRingFvFast isPos deg shs rotLists rfRows (base + k) = some (rhoList.getD k 999998)
+  | 0, _, rhoList, h => by
+      unfold checkEmbAtCfg.buildRho at h
+      simp only [Option.some.injEq] at h; subst h
+      exact ⟨rfl, fun _ hk => by cases hk⟩
+  | rRem + 1, base, rhoList, h => by
+      unfold checkEmbAtCfg.buildRho at h
+      cases h1 : findRingFvFast isPos deg shs rotLists rfRows base with
+      | none => rw [h1] at h; cases h
+      | some fv =>
+        cases h2 : checkEmbAtCfg.buildRho deg rotLists isPos shs rfRows rRem (base + 1) with
+        | none => rw [h1, h2] at h; cases h
+        | some rest =>
+          rw [h1, h2] at h; dsimp only at h
+          simp only [Option.some.injEq] at h; subst h
+          obtain ⟨hrlen, hrest⟩ := buildRho_spec deg rotLists isPos shs rfRows rRem (base + 1) rest h2
+          refine ⟨by simp [hrlen], fun k hk => ?_⟩
+          cases k with
+          | zero => simp [h1]
+          | succ j =>
+            simp only [List.getD_cons_succ, show base + (j + 1) = (base + 1) + j by omega]
+            exact hrest j (Nat.lt_of_succ_lt_succ hk)
+
+theorem checkRot_goK_spec (m ring : Nat) (phi : List Nat) (isPos : Bool) (rhoList : List Nat)
+    (g sh : Nat) (rfa : List Nat) :
+    ∀ (base : Nat) (rc : List (Bool × Nat)),
+      checkEmbAtCfg.checkRot.goK m ring phi isPos rhoList g sh rfa base rc = true →
+      ∀ j < rc.length,
+        let p := rc.getD j (true, 999999)
+        let fv := rfa.getD (slotIdxFast sh g isPos (base + j)) 999999
+        if !p.1 then p.2 < m ∧ fv = phi.getD p.2 999999
+        else p.2 < ring ∧ fv ∉ phi ∧ rhoList.getD p.2 999998 = fv
+  | _, [], _, _, hj => by cases hj
+  | base, (isR, v) :: rest, h, j, hj => by
+      unfold checkEmbAtCfg.checkRot.goK at h
+      dsimp only at h
+      have hBoth : (if !isR then Nat.blt v m && Nat.beq (getNatD rfa (slotIdxFast sh g isPos base) 999999) (getNatD phi v 999999)
+                    else Nat.blt v ring && !memNat (getNatD rfa (slotIdxFast sh g isPos base) 999999) phi &&
+                         Nat.beq (getNatD rhoList v 999998) (getNatD rfa (slotIdxFast sh g isPos base) 999999)) = true ∧
+                   checkEmbAtCfg.checkRot.goK m ring phi isPos rhoList g sh rfa (base + 1) rest = true := by
+        cases hcond : (if !isR then Nat.blt v m && Nat.beq (getNatD rfa (slotIdxFast sh g isPos base) 999999) (getNatD phi v 999999)
+                       else Nat.blt v ring && !memNat (getNatD rfa (slotIdxFast sh g isPos base) 999999) phi &&
+                            Nat.beq (getNatD rhoList v 999998) (getNatD rfa (slotIdxFast sh g isPos base) 999999))
+        · rw [hcond] at h; simp at h
+        · rw [hcond] at h; simp at h; exact ⟨rfl, h⟩
+      cases j with
+      | zero =>
+        simp only [Nat.add_zero, List.getD_cons_zero]
+        have hok := hBoth.1
+        cases isR
+        · simp only [Bool.not_false, ite_true, Bool.and_eq_true] at hok ⊢
+          rw [getNatD_eq_getD, getNatD_eq_getD] at hok
+          exact ⟨Nat.blt_eq.mp hok.1, Nat.eq_of_beq_eq_true hok.2⟩
+        · simp only [Bool.not_true, Bool.false_eq_true, ite_false, Bool.and_eq_true] at hok ⊢
+          rw [getNatD_eq_getD, getNatD_eq_getD, memNat_eq_decide] at hok
+          have hnotmem : rfa.getD (slotIdxFast sh g isPos base) 999999 ∉ phi := by
+            have hb := hok.1.2
+            simp only [Bool.not_eq_true', decide_eq_false_iff_not] at hb
+            exact hb
+          exact ⟨Nat.blt_eq.mp hok.1.1, hnotmem, Nat.eq_of_beq_eq_true hok.2⟩
+      | succ j' =>
+        simp only [List.getD_cons_succ, show base + (j' + 1) = (base + 1) + j' by omega]
+        exact checkRot_goK_spec m ring phi isPos rhoList g sh rfa (base + 1) rest hBoth.2 j'
+          (Nat.lt_of_succ_lt_succ hj)
+
+theorem checkRot_spec (m ring : Nat) (phi : List Nat) (isPos : Bool) (rhoList : List Nat) :
+    ∀ (gs shs : List Nat) (rcs : List (List (Bool × Nat))) (rfas : List (List Nat)),
+      checkEmbAtCfg.checkRot m ring phi isPos rhoList gs shs rcs rfas = true →
+      ∀ a < gs.length,
+        let g := gs.getD a 0
+        let sh := shs.getD a 0
+        let rc := rcs.getD a []
+        let rfa := rfas.getD a []
+        0 < g ∧ sh < g ∧ rc.length = g ∧
+        ∀ k < g,
+          let p := rc.getD k (true, 999999)
+          let fv := rfa.getD (slotIdxFast sh g isPos k) 999999
+          if !p.1 then p.2 < m ∧ fv = phi.getD p.2 999999
+          else p.2 < ring ∧ fv ∉ phi ∧ rhoList.getD p.2 999998 = fv
+  | [], [], [], [], _, _, ha => by cases ha
+  | g :: gs, sh :: shs, rc :: rcs, rfa :: rfas, h, a, ha => by
+      unfold checkEmbAtCfg.checkRot at h
+      simp only [Bool.and_eq_true] at h
+      obtain ⟨⟨⟨hg, hsh⟩, hrcLen⟩, hgoK, hrest⟩ := h
+      cases a with
+      | zero =>
+        simp only [List.getD_cons_zero]
+        have hg' : 0 < g := Nat.blt_eq.mp hg
+        have hsh' : sh < g := Nat.blt_eq.mp hsh
+        have hrc' : rc.length = g := Nat.eq_of_beq_eq_true hrcLen
+        refine ⟨hg', hsh', hrc', fun k hk => ?_⟩
+        have hk' := checkRot_goK_spec m ring phi isPos rhoList g sh rfa 0 rc hgoK k (by omega)
+        simpa using hk'
+      | succ a' =>
+        simp only [List.getD_cons_succ]
+        exact checkRot_spec m ring phi isPos rhoList gs shs rcs rfas hrest a' (Nat.lt_of_succ_lt_succ ha)
+  | _ :: _, [], _, _, h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+  | _ :: _, _ :: _, [], _, h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+  | _ :: _, _ :: _, _ :: _, [], h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+  | [], _ :: _, _, _, h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+  | [], _, _ :: _, _, h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+  | [], _, _, _ :: _, h, _, _ => by unfold checkEmbAtCfg.checkRot at h; simp at h
+
+theorem slotIdxFast_lt {sh g k : Nat} (hg : 0 < g) (hsh : sh < g) (hk : k < g) (isPos : Bool) :
+    slotIdxFast sh g isPos k < g := by
+  unfold slotIdxFast
+  cases isPos
+  · simp only [Bool.false_eq_true, ite_false]
+    by_cases hk0 : k = 0
+    · subst hk0; simp [hsh]
+    · simp only [nat_beq_false hk0, Bool.false_eq_true, ite_false]
+      by_cases h : k ≤ sh
+      · simp only [Nat.ble_eq.mpr h, ite_true]; omega
+      · have hb : Nat.ble k sh = false := Bool.eq_false_iff.mpr fun hc => h (Nat.ble_eq.mp hc)
+        simp only [hb, Bool.false_eq_true, ite_false]; omega
+  · simp only [ite_true]
+    by_cases h : sh + k < g
+    · simp only [Nat.blt_eq.mpr h, ite_true]; omega
+    · have hb : Nat.blt (sh + k) g = false := Bool.eq_false_iff.mpr fun hc => h (Nat.blt_eq.mp hc)
+      simp only [hb, Bool.false_eq_true, ite_false]; omega
+
+theorem findRingFvFast_goK_map (isPos : Bool) (g sh : Nat) (rfa : List Nat) (t : Nat)
+    (f : Nat → Nat) (hg : 0 < g) (hsh : sh < g) (hrfa : rfa.length = g) :
+    ∀ (base : Nat) (rc : List (Bool × Nat)),
+      base + rc.length = g →
+      (findRingFvFast.goK isPos g sh rfa t base rc).map f =
+        ((List.range rc.length).findSome? fun j =>
+          let p := rc.getD j (false, 0)
+          if p.1 && p.2 == t then
+            some ((rfa.map f).getD (slotIdxPure sh g (if isPos then 1 else -1) (base + j)) 999999)
+          else none)
+  | _, [], _ => rfl
+  | base, (isR, v) :: rest, hlen => by
+      unfold findRingFvFast.goK
+      rw [List.length_cons, List.range_succ_eq_map, List.findSome?_cons]
+      simp only [List.getD_cons_zero, Nat.add_zero]
+      have hbaseLt : base < g := by simp at hlen; omega
+      by_cases hcond : (isR && Nat.beq v t) = true
+      · have hcond' : (isR && (v == t)) = true := by
+          rw [Bool.and_eq_true] at hcond ⊢
+          exact ⟨hcond.1, by simp [Nat.eq_of_beq_eq_true hcond.2]⟩
+        rw [if_pos hcond, if_pos hcond']
+        simp only [Option.map_some, Option.some.injEq]
+        rw [getNatD_eq_getD, ← slotIdxFast_eq_slotIdxPure hg hsh hbaseLt isPos]
+        have hidx : slotIdxFast sh g isPos base < rfa.length := by
+          rw [hrfa]; exact slotIdxFast_lt hg hsh hbaseLt isPos
+        simp only [List.getD, List.getElem?_map, List.getElem?_eq_getElem hidx, Option.map_some,
+          Option.getD_some]
+      · have hcondF : (isR && (v == t)) = false := by
+          apply Bool.eq_false_iff.mpr; intro hc; apply hcond
+          rw [Bool.and_eq_true] at hc ⊢
+          exact ⟨hc.1, Nat.beq_eq.mpr (beq_iff_eq.mp hc.2)⟩
+        rw [if_neg hcond, if_neg (by rw [hcondF]; exact Bool.false_ne_true)]
+        dsimp only
+        rw [findRingFvFast_goK_map isPos g sh rfa t f hg hsh hrfa (base + 1) rest (by simp at hlen; omega),
+            List.findSome?_map]
+        congr 1; funext j; dsimp [Function.comp]
+        rw [show base + (j + 1) = (base + 1) + j by omega]
+        rfl
+
+theorem findRingFvPure_eq_map (m : Nat) (isPos : Bool) (f : Nat → Nat)
+    (deg shs : List Nat) (rotLists : List (List (Bool × Nat))) (rfRows : List (List Nat)) (t : Nat)
+    (hdeg : deg.length = m) (hshs : shs.length = m) (hrot : rotLists.length = m) (hrf : rfRows.length = m)
+    (hvalid : ∀ a < m,
+      0 < deg.getD a 0 ∧ shs.getD a 0 < deg.getD a 0 ∧
+      (rotLists.getD a []).length = deg.getD a 0 ∧ (rfRows.getD a []).length = deg.getD a 0) :
+    findRingFvPure m deg shs (if isPos then 1 else -1) rotLists (rfRows.map (List.map f)) t =
+      (findRingFvFast isPos deg shs rotLists rfRows t).map f := by
+  have haux : ∀ (gs ss : List Nat) (rcs : List (List (Bool × Nat))) (rfas : List (List Nat)),
+      gs.length = ss.length → gs.length = rcs.length → gs.length = rfas.length →
+      (∀ a < gs.length,
+        0 < gs.getD a 0 ∧ ss.getD a 0 < gs.getD a 0 ∧
+        (rcs.getD a []).length = gs.getD a 0 ∧ (rfas.getD a []).length = gs.getD a 0) →
+      findRingFvPure gs.length gs ss (if isPos then 1 else -1) rcs (rfas.map (List.map f)) t =
+        (findRingFvFast isPos gs ss rcs rfas t).map f := by
+    intro gs
+    induction gs with
+    | nil =>
+      intro ss rcs rfas h1 h2 h3 _
+      cases ss <;> cases rcs <;> cases rfas <;> simp_all [findRingFvPure, findRingFvFast]
+    | cons g gs ih =>
+      intro ss rcs rfas h1 h2 h3 hv
+      cases ss with
+      | nil => simp at h1
+      | cons sh ss =>
+        cases rcs with
+        | nil => simp at h2
+        | cons rc rcs =>
+          cases rfas with
+          | nil => simp at h3
+          | cons rfa rfas =>
+            have hv0 := hv 0 (by simp)
+            simp only [List.getD_cons_zero] at hv0
+            have hrcG : rc.length = g := hv0.2.2.1
+            have hgo := findRingFvFast_goK_map isPos g sh rfa t f hv0.1 hv0.2.1 hv0.2.2.2 0 rc (by simp [hrcG])
+            unfold findRingFvPure findRingFvFast
+            rw [List.length_cons, List.range_succ_eq_map, List.findSome?_cons]
+            simp only [List.getD_cons_zero, List.map_cons]
+            have hgo' : ((List.range g).findSome? fun k =>
+                let p := rc.getD k (false, 0)
+                if p.1 && p.2 == t then
+                  some ((rfa.map f).getD (slotIdxPure sh g (if isPos then 1 else -1) k) 999999)
+                else none) = (findRingFvFast.goK isPos g sh rfa t 0 rc).map f := by
+              rw [← hrcG] at hgo ⊢
+              simpa [hrcG] using hgo.symm
+            rw [hgo']
+            cases hfk : findRingFvFast.goK isPos g sh rfa t 0 rc with
+            | some fv => simp
+            | none =>
+              simp only [Option.map_none]
+              rw [List.findSome?_map]
+              exact ih ss rcs rfas (by simp at h1; omega) (by simp at h2; omega) (by simp at h3; omega)
+                (fun a ha => by simpa using hv (a + 1) (by simp; omega))
+  rw [← hdeg]
+  exact haux deg shs rotLists rfRows (by omega) (by omega) (by omega) (by rw [hdeg]; exact hvalid)
 
 set_option maxRecDepth 2000000 in
 theorem checkOneEmbTrie_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
@@ -6157,18 +6456,32 @@ theorem checkOneEmbTrie_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
       rw [Bool.and_eq_true] at hmatch
       rcases hmatch with ⟨hcheckRot, hcheckReqs⟩
       -- `buildZPure d link` length > 0
+      have hdom0 : ∀ u < d, sLink.getD u 0 ≤ link.getD u 0 := by
+        intro u hu
+        rw [hsSpec.2.1 u hu]
+        exact (link_in_getSpIv hlen hl59 hvSp hevalSp hu).1
       have hMlPos : 0 < (buildZPure d link).length := by
-        rw [buildZPure_length hl59]; exact zPrefixLen_pos hd5
+        rw [buildZPure_length_eq hl59]; exact zPrefixLen_pos hd5 hl59
+      have hZle : (buildZPure d sLink).length ≤ (buildZPure d link).length := by
+        rw [buildZPure_length_eq hs59, buildZPure_length_eq hl59]
+        have hmono : ∀ k ≤ d, zPrefixLen sLink k ≤ zPrefixLen link k := by
+          intro k
+          induction k with
+          | zero => intro _; exact Nat.le_refl 0
+          | succ j ih =>
+            intro hj
+            have h1 := ih (by omega)
+            have h2 := hdom0 j (by omega)
+            have hs5 : sLink.getD j 5 = sLink.getD j 0 := by
+              unfold List.getD; simp [show j < sLink.length by omega]
+            have hl5 : link.getD j 5 = link.getD j 0 := by
+              unfold List.getD; simp [show j < link.length by omega]
+            simp only [zPrefixLen, hs5, hl5]; omega
+        exact hmono d (Nat.le_refl d)
       -- `isPinch` walk property for `M = (buildZPure d link).length`
       have hexNonPinchL : ∃ w < (buildZPure d link).length,
-          isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m w = false := by
-        refine ⟨0, hMlPos, ?_⟩
-        unfold isPinchPure
-        have hz0 : (buildZPure d link).getD 0 999999 = 0 := by
-          unfold buildZPure; rfl
-        rw [hz0]
-        simp [Bool.and_eq_false_iff, Nat.ble_eq]
-        left; omega
+          isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m w = false :=
+        pinchHats_lt_implies_nonPinch hphiLen' hdegLen' (buildZPure_nodup hd5 hd14 hl59) (by omega)
       have hPinchWalk : (List.range (buildZPure d link).length).all (fun u =>
           !isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m ((u + 1) % (buildZPure d link).length) ||
           walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
@@ -6183,9 +6496,10 @@ theorem checkOneEmbTrie_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
           exact walkRightPure_pinch_step hMlPos hexNonPinchL u hu hp
         · simp [Bool.eq_false_iff.mpr hp]
       -- `verifyEmbPure` unfolds cleanly
-      unfold EmbWitnessPure.verifyEmbPure
+      unfold EmbWitnessPure.verifyEmbPure toEmbCert
+      dsimp only
       rw [hcfgSome]
-      dsimp only [toEmbCert]
+      dsimp only
       refine ⟨(List.range cfg.m).filterMap fun a =>
           reqOfHvPure d (phi.getD a 999999) (cfg.deg.toList.getD a 0), ?_, ?_⟩
       · -- `ok = true`
@@ -6211,7 +6525,239 @@ theorem checkOneEmbTrie_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
         rw [hok1, hok2, hok3, hok4, hok5, hok6, hok7, hok8, hok9, hok10, hok11, hok12, hPinchWalk]
         simp only [Bool.true_and, Bool.and_true]
         -- Remaining 3 parts: `rfRows`, `rhoLookup`, `checkRot`
-        sorry
+        let f := fCode d sLink link
+        have hdom : ∀ u < d, sLink.getD u 0 ≤ link.getD u 0 := hdom0
+        have hfinj : ∀ {x y : Nat},
+            (x < 2000 + zPrefixLen sLink d ∨ 3000 ≤ x) →
+            (y < 2000 + zPrefixLen sLink d ∨ 3000 ≤ y) →
+            f x = f y → x = y := fun hx hy hxy => fCode_inj hd14 hs59 hl59 hdom hx hy hxy
+        have hMsPos : 0 < (buildZPure d sLink).length := by
+          rw [buildZPure_length_eq hs59]; exact zPrefixLen_pos hd5 hs59
+        have hZsEq : buildZFast d 0 sLink = buildZPure d sLink := buildZFast_eq_buildZPure hsLen hs59
+        obtain ⟨hrfRowsLen, _, hbrSpec⟩ :=
+          buildRows_spec d sLink (buildZFast d 0 sLink) (buildZFast d 0 sLink).length
+            (collectPinchHats d phi cfg.deg.toList) 0 phi cfg.deg.toList rfRows hbr
+        obtain ⟨hrhoLen, hrhoSpec⟩ :=
+          buildRho_spec cfg.deg.toList (cfg.rot.toList.map Array.toList) isPos shs rfRows cfg.ring 0 rhoList hbrho
+        have hrotSpec := checkRot_spec cfg.m cfg.ring phi isPos rhoList
+          cfg.deg.toList shs (cfg.rot.toList.map Array.toList) rfRows hcheckRot
+        have hphiLt2000 : ∀ hv ∈ phi, hv < 2000 := by
+          intro hv hhv
+          have h1 := ((localSpokeSound_mem hloc).2 hv hhv).1
+          omega
+        -- For every `a < cfg.m`, `rfRowPure` at `link` is `some ((rfRows.getD a []).map f)`
+        have hrowMap : ∀ a < cfg.m,
+            (∀ x ∈ rfRows.getD a [], x < 2000 + zPrefixLen sLink d ∨ 3000 ≤ x) ∧
+            rfRowPure d (buildZPure d link).length link (buildZPure d link)
+              (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0) =
+              some ((rfRows.getD a []).map f) := by
+          intro a ha
+          obtain ⟨hfast, _, _⟩ := hbrSpec a (by omega)
+          rw [Nat.zero_add, hZsEq] at hfast
+          rw [rfRowFast_eq_rfRowPure hd5 hsLen hs59 rfl hMsPos hphiLen' hdegLen'] at hfast
+          have hmemPhi : phi.getD a 999999 ∈ phi := by
+            have ha' : a < phi.length := by omega
+            simp only [List.getD, List.getElem?_eq_getElem ha', Option.getD_some]
+            exact List.getElem_mem ha'
+          exact rfRowPure_map_fCode hd5 hd14 hlen hl59 hphiLen' hdegLen' hloc hevalSp rfl hphLt' hmemPhi hfast
+        have hrfRowsEq :
+            (((List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+              fun o => o.getD []) = rfRows.map (List.map f) := by
+          apply List.ext_getElem
+          · simp [hrfRowsLen, hphiLen']
+          · intro a ha1 ha2
+            simp only [List.length_map, List.length_range] at ha1
+            simp only [List.getElem_map, List.getElem_range]
+            rw [(hrowMap a ha1).2]
+            simp only [Option.getD_some, List.getD, List.getElem?_eq_getElem (show a < rfRows.length by omega)]
+        -- Part A: row checks for every `a < cfg.m`
+        have hPartA : (List.range cfg.m).all (fun a =>
+            let g := cfg.deg.toList.getD a 0
+            let rfOpts := (List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)
+            let rfa : List Nat := (rfOpts.map fun o => o.getD []).getD a []
+            (rfOpts.getD a none).isSome &&
+            (rfa.length == g) &&
+            decide rfa.Nodup &&
+            decide (shs.getD a 0 < g) &&
+            (((cfg.rot.toList.map Array.toList).getD a []).length == g)) = true := by
+          rw [List.all_eq_true]
+          intro a ha
+          rw [List.mem_range] at ha
+          have hopt : (((List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).getD a none) =
+              some ((rfRows.getD a []).map f) := by
+            simp only [List.getD, List.getElem?_map, List.getElem?_range ha, Option.map_some, Option.getD_some]
+            exact (hrowMap a ha).2
+          have hrfa : (((List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+              fun o => o.getD []).getD a [] = (rfRows.getD a []).map f := by
+            rw [hrfRowsEq]
+            have ha' : a < rfRows.length := by omega
+            simp only [List.getD, List.getElem?_map, List.getElem?_eq_getElem ha', Option.map_some, Option.getD_some]
+          obtain ⟨_, hlenA, hndA⟩ := hbrSpec a (by omega)
+          obtain ⟨_, hshA, hrcLenA, _⟩ := hrotSpec a (by omega)
+          have hndMap : ((rfRows.getD a []).map f).Nodup := by
+            have hgo : ∀ l : List Nat, l.Nodup →
+                (∀ x ∈ l, x < 2000 + zPrefixLen sLink d ∨ 3000 ≤ x) → (l.map f).Nodup := by
+              intro l hl hdomL
+              induction l with
+              | nil => exact List.nodup_nil
+              | cons x xs ih =>
+                rw [List.map_cons, List.nodup_cons]
+                rw [List.nodup_cons] at hl
+                refine ⟨?_, ih hl.2 (fun y hy => hdomL y (List.mem_cons_of_mem _ hy))⟩
+                intro hmem
+                rcases List.mem_map.mp hmem with ⟨y, hy, hfy⟩
+                have hxy := hfinj (hdomL y (List.mem_cons_of_mem _ hy)) (hdomL x (List.mem_cons_self ..)) hfy
+                exact hl.1 (hxy ▸ hy)
+            exact hgo (rfRows.getD a []) hndA (hrowMap a ha).1
+          dsimp only
+          simp only [hopt, hrfa, Option.isSome_some, List.length_map, hlenA, hndMap, hshA, hrcLenA,
+            beq_self_eq_true, decide_true, Bool.and_true]
+        -- Helper: `rhoLookup t = some (f (rhoList.getD t 999998))` for `t < cfg.ring`
+        have hrhoLookupEq : ∀ t < cfg.ring,
+            findRingFvPure cfg.m cfg.deg.toList shs (if isPos then 1 else -1)
+              (cfg.rot.toList.map Array.toList)
+              (((List.range cfg.m).map fun a =>
+                rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                  (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                    (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+                fun o => o.getD []) t =
+            some (f (rhoList.getD t 999998)) := by
+          intro t ht
+          rw [hrfRowsEq]
+          rw [findRingFvPure_eq_map cfg.m isPos f cfg.deg.toList shs (cfg.rot.toList.map Array.toList) rfRows t
+                hdegLen' hshsLen' hrotLen' (by omega)]
+          · have hfast := hrhoSpec t ht
+            rw [Nat.zero_add] at hfast
+            rw [hfast]; rfl
+          · intro a ha
+            obtain ⟨_, hlenA, _⟩ := hbrSpec a (by omega)
+            obtain ⟨hgA, hshA, hrcLenA, _⟩ := hrotSpec a (by omega)
+            exact ⟨hgA, hshA, hrcLenA, hlenA⟩
+        -- Part B: `(List.range cfg.ring).all (fun t => (rhoLookup t).isSome) = true`
+        have hPartB : (List.range cfg.ring).all (fun t =>
+            (findRingFvPure cfg.m cfg.deg.toList shs (if isPos then 1 else -1)
+              (cfg.rot.toList.map Array.toList)
+              (((List.range cfg.m).map fun a =>
+                rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                  (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                    (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+                fun o => o.getD []) t).isSome) = true := by
+          rw [List.all_eq_true]
+          intro t ht
+          rw [List.mem_range] at ht
+          rw [hrhoLookupEq t ht]; rfl
+        -- Part C: rotation & ring consistency checks
+        have hPartC : (List.range cfg.m).all (fun a =>
+            let g := cfg.deg.toList.getD a 0
+            let sh := shs.getD a 0
+            let rc := (cfg.rot.toList.map Array.toList).getD a []
+            let rfa := (((List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+              fun o => o.getD []).getD a []
+            (List.range g).all fun k =>
+              let fv := rfa.getD (slotIdxPure sh g (if isPos then 1 else -1) k) 999999
+              let p := rc.getD k (true, 999999)
+              if !p.1 then
+                decide (p.2 < cfg.m) && (fv == phi.getD p.2 999999)
+              else
+                decide (p.2 < cfg.ring) && !decide (fv ∈ phi) &&
+                  (findRingFvPure cfg.m cfg.deg.toList shs (if isPos then 1 else -1)
+                    (cfg.rot.toList.map Array.toList)
+                    (((List.range cfg.m).map fun a =>
+                      rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                        (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                          (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+                      fun o => o.getD []) p.2 == some fv)) = true := by
+          rw [List.all_eq_true]
+          intro a ha
+          rw [List.mem_range] at ha
+          obtain ⟨_, hlenA, _⟩ := hbrSpec a (by omega)
+          obtain ⟨hgA, hshA, _, hkSpec⟩ := hrotSpec a (by omega)
+          have hrfa : (((List.range cfg.m).map fun a =>
+              rfRowPure d (buildZPure d link).length link (buildZPure d link)
+                (walkRightPure (buildZPure d link).length (isPinchPure d (buildZPure d link) phi cfg.deg.toList cfg.m)
+                  (buildZPure d link).length) a (phi.getD a 999999) (cfg.deg.toList.getD a 0)).map
+              fun o => o.getD []).getD a [] = (rfRows.getD a []).map f := by
+            rw [hrfRowsEq]
+            have ha' : a < rfRows.length := by omega
+            simp only [List.getD, List.getElem?_map, List.getElem?_eq_getElem ha', Option.map_some, Option.getD_some]
+          dsimp only
+          rw [List.all_eq_true]
+          intro k hk
+          rw [List.mem_range] at hk
+          have hslot := slotIdxFast_eq_slotIdxPure hgA hshA hk isPos
+          let idx := slotIdxFast (shs.getD a 0) (cfg.deg.toList.getD a 0) isPos k
+          let rfa0 := rfRows.getD a []
+          have hslotLt : idx < rfa0.length := by
+            show slotIdxFast (shs.getD a 0) (cfg.deg.toList.getD a 0) isPos k < (rfRows.getD a []).length
+            rw [hlenA]; exact slotIdxFast_lt hgA hshA hk isPos
+          have hfvEq : ((rfa0.map f).getD
+              (slotIdxPure (shs.getD a 0) (cfg.deg.toList.getD a 0) (if isPos then 1 else -1) k) 999999) =
+              f (rfa0.getD idx 999999) := by
+            rw [← hslot]
+            have h1 : (rfa0.map f).getD idx 999999 = f (rfa0[idx]'hslotLt) := by
+              unfold List.getD
+              rw [List.getElem?_map, List.getElem?_eq_getElem hslotLt]; rfl
+            have h2 : rfa0.getD idx 999999 = rfa0[idx]'hslotLt := by
+              unfold List.getD
+              rw [List.getElem?_eq_getElem hslotLt]; rfl
+            rw [h1, h2]
+          have hfvMem : rfa0.getD idx 999999 ∈ rfa0 := by
+            have h2 : rfa0.getD idx 999999 = rfa0[idx]'hslotLt := by
+              unfold List.getD
+              rw [List.getElem?_eq_getElem hslotLt]; rfl
+            rw [h2]; exact List.getElem_mem hslotLt
+          have hks := hkSpec k hk
+          dsimp only at hks ⊢
+          rw [hrfa, hfvEq]
+          cases hp1 : ((cfg.rot.toList.map Array.toList).getD a []).getD k (true, 999999) with
+          | mk isR v =>
+            rw [hp1] at hks
+            cases isR
+            · simp only [Bool.not_false, ite_true] at hks ⊢
+              obtain ⟨hvLt, hfvPhi⟩ := hks
+              have hvMemPhi : phi.getD v 999999 ∈ phi := by
+                have hv' : v < phi.length := by omega
+                simp only [List.getD, List.getElem?_eq_getElem hv', Option.getD_some]
+                exact List.getElem_mem hv'
+              rw [hfvPhi]
+              have hfl : f (phi.getD v 999999) = phi.getD v 999999 :=
+                fCode_lt_2000 (hphiLt2000 _ hvMemPhi)
+              rw [hfl]
+              simp [hvLt]
+            · simp only [Bool.not_true, ite_false] at hks ⊢
+              obtain ⟨hvLt, hnotPhi, hrhoEq⟩ := hks
+              have hfNotPhi : f (rfa0.getD idx 999999) ∉ phi := by
+                intro hmem
+                have hlt2 := hphiLt2000 _ hmem
+                have hfy : f (f (rfa0.getD idx 999999)) = f (rfa0.getD idx 999999) :=
+                  fCode_lt_2000 hlt2
+                have heq := hfinj (Or.inl (by omega)) ((hrowMap a ha).1 _ hfvMem) hfy
+                rw [heq] at hmem
+                exact hnotPhi hmem
+              rw [hrhoLookupEq v hvLt, hrhoEq]
+              have heqR : (rfRows.getD a []).getD (slotIdxFast (shs.getD a 0) (cfg.deg.toList.getD a 0) isPos k) 999999 =
+                  rfa0.getD idx 999999 := rfl
+              rw [heqR]
+              simp only [hvLt, hfNotPhi, decide_true, decide_false, Bool.not_false, beq_self_eq_true, Bool.and_true]
+              rfl
+        rw [hPartA, hPartB, hPartC]
+        rfl
       · -- `∀ vc g, (vc, g) ∈ reqs → α vc = g`
         intro vc g hmem
         rw [List.mem_filterMap] at hmem
@@ -6222,77 +6768,181 @@ theorem checkOneEmbTrie_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
         unfold EmbWitnessPure.reqOfHvPure at hreq
         by_cases h1 : 1 + d ≤ phi.getD a 999999 ∧ phi.getD a 999999 < 1 + 2 * d
         · have hb1 : (decide (1 + d ≤ phi.getD a 999999) && decide (phi.getD a 999999 < 1 + 2 * d)) = true := by
-            simp [h1]
+            rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq]; exact h1
           rw [if_pos hb1] at hreq
           simp only [Option.some.injEq, Prod.mk.injEq] at hreq
           rcases hreq with ⟨rfl, rfl⟩
           have hmemB2 := hspec.1 h1.1 h1.2
-          have hEv := evalCondIv_mem hevalB2 hmemB2
-          have hge : d ≤ d + (phi.getD a 999999 - 1 - d) := by omega
-          rw [valAt_ge d link α hge] at hEv
+          have hEv := (evalCondIv_iff_all (valAt d link α) b2Reqs).mp hevalB2 _ hmemB2
+          dsimp only at hEv
+          rw [valAt_hat (show phi.getD a 999999 - 1 - d < d by omega)] at hEv
           omega
         · have hb1 : (decide (1 + d ≤ phi.getD a 999999) && decide (phi.getD a 999999 < 1 + 2 * d)) = false := by
             apply Bool.eq_false_iff.mpr; intro hc; simp only [Bool.and_eq_true, decide_eq_true_eq] at hc; exact h1 hc
           rw [if_neg (by rw [hb1]; exact Bool.false_ne_true)] at hreq
           by_cases h2 : 1 + 2 * d ≤ phi.getD a 999999 ∧ phi.getD a 999999 < 1 + 5 * d
           · have hb2 : (decide (1 + 2 * d ≤ phi.getD a 999999) && decide (phi.getD a 999999 < 1 + 5 * d)) = true := by
-              simp [h2]
+              rw [Bool.and_eq_true, decide_eq_true_eq, decide_eq_true_eq]; exact h2
             rw [if_pos hb2] at hreq
             simp only [Option.some.injEq, Prod.mk.injEq] at hreq
             rcases hreq with ⟨rfl, rfl⟩
             have hmemB2 := hspec.2 h2.1 h2.2
-            have hEv := evalCondIv_mem hevalB2 hmemB2
-            have hge : d ≤ 2 * d + (phi.getD a 999999 - 1 - 2 * d) := by omega
-            rw [valAt_ge d link α hge] at hEv
+            have hEv := (evalCondIv_iff_all (valAt d link α) b2Reqs).mp hevalB2 _ hmemB2
+            dsimp only at hEv
+            have hvFan : valAt d link α (2 * d + (phi.getD a 999999 - 1 - 2 * d)) =
+                α (200 + (phi.getD a 999999 - 1 - 2 * d)) := by
+              unfold valAt
+              have ha1 : ¬ (2 * d + (phi.getD a 999999 - 1 - 2 * d) < d) := by omega
+              have ha2 : ¬ (2 * d + (phi.getD a 999999 - 1 - 2 * d) < 2 * d) := by omega
+              have ha3 : 2 * d + (phi.getD a 999999 - 1 - 2 * d) < 5 * d := by omega
+              simp only [ha1, ha2, ha3, ite_false, ite_true]
+              congr 1; omega
+            rw [hvFan] at hEv
             omega
           · have hb2 : (decide (1 + 2 * d ≤ phi.getD a 999999) && decide (phi.getD a 999999 < 1 + 5 * d)) = false := by
               apply Bool.eq_false_iff.mpr; intro hc; simp only [Bool.and_eq_true, decide_eq_true_eq] at hc; exact h2 hc
             rw [if_neg (by rw [hb2]; exact Bool.false_ne_true)] at hreq
             cases hreq
 
-theorem wildcard_degree_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
-    (depHb depEmb : Nat)
-    (hbList : List (List Iv)) (embs : List EmbWildItem) (b2Trees : List B2Tree) (coverTree : SpokeCoverTree)
-    (hLenEq : hbList.length = b2Trees.length)
-    (hHbLt : hbList.length ≤ 2 ^ depHb)
-    (hEmbLt : embs.length ≤ 2 ^ depEmb)
-    (hEmbs : checkEmbListTrie d cfgTrie10 embs = true)
-    (hCover : verifyCoverTree d hbList.length (halvesOf depHb) (buildTrieAux [] depHb hbList).1
+theorem embTrieMatchesFrom_spec (t : BinTrie (List CondIv)) (halves : List Nat) :
+    ∀ (base : Nat) (embs : List EmbWildItem),
+      embTrieMatchesFrom t halves base embs = true →
+      ∀ j < embs.length,
+        lookupTrie [] t halves (base + j) = reqsOfEmbItem (embs.getD j (0, [], false, [], [], []))
+  | _, [], _, _, hj => by cases hj
+  | base, e :: rest, h, j, hj => by
+      unfold embTrieMatchesFrom at h
+      rw [Bool.and_eq_true] at h
+      cases j with
+      | zero =>
+        simp only [Nat.add_zero, List.getD_cons_zero]
+        exact beq_iff_eq.mp h.1
+      | succ j' =>
+        simp only [List.getD_cons_succ, show base + (j' + 1) = (base + 1) + j' by omega]
+        exact embTrieMatchesFrom_spec t halves (base + 1) rest h.2 j' (Nat.lt_of_succ_lt_succ hj)
+
+theorem embTrieMatches_spec {t : BinTrie (List CondIv)} {halves : List Nat} {embs : List EmbWildItem}
+    (h : embTrieMatches t halves embs = true) {j : Nat} (hj : j < embs.length) :
+    lookupTrie [] t halves j = reqsOfEmbItem (embs.getD j (0, [], false, [], [], [])) := by
+  simpa using embTrieMatchesFrom_spec t halves 0 embs h j hj
+
+theorem hbTrieMatchesFrom_spec (t : BinTrie (List Iv)) (halves : List Nat) :
+    ∀ (base : Nat) (pairs : List (List Iv × B2Tree)),
+      hbTrieMatchesFrom t halves base pairs = true →
+      ∀ j < pairs.length,
+        lookupTrie [] t halves (base + j) = (pairs.getD j ([], .Z)).1
+  | _, [], _, _, hj => by cases hj
+  | base, p :: rest, h, j, hj => by
+      unfold hbTrieMatchesFrom at h
+      rw [Bool.and_eq_true] at h
+      cases j with
+      | zero =>
+        simp only [Nat.add_zero, List.getD_cons_zero]
+        exact beq_iff_eq.mp h.1
+      | succ j' =>
+        simp only [List.getD_cons_succ, show base + (j' + 1) = (base + 1) + j' by omega]
+        exact hbTrieMatchesFrom_spec t halves (base + 1) rest h.2 j' (Nat.lt_of_succ_lt_succ hj)
+
+theorem hbTrieMatches_spec {t : BinTrie (List Iv)} {halves : List Nat} {pairs : List (List Iv × B2Tree)}
+    (h : hbTrieMatches t halves pairs = true) {j : Nat} (hj : j < pairs.length) :
+    lookupTrie [] t halves j = (pairs.getD j ([], .Z)).1 := by
+  simpa using hbTrieMatchesFrom_spec t halves 0 pairs h j hj
+
+/-- Step 1 of wildcard discharging: given a canonical positive-charge spoke link,
+extract the covering hyperbracelet index `hid` and dihedral orientation `(rot, isRev)`. -/
+theorem wildcard_cover_extract {d : Nat} (hd5 : 5 ≤ d)
+    (depHb : Nat)
+    (allPairs : List (List Iv × B2Tree)) (hbT : BinTrie (List Iv)) (coverTree : SpokeCoverTree)
+    (hHbT : hbTrieMatches hbT (halvesOf depHb) allPairs = true)
+    (hCover : verifyCoverTree d allPairs.length (halvesOf depHb) hbT
       (List.replicate d (5, 9)) coverTree = true)
-    (hHbs : (List.zip hbList b2Trees).all (fun (sp, tr) =>
-      checkHyperbracelet d embs.length (halvesOf depEmb) (List.replicate (4 * d) (5, 9))
-        (compileOutRules d DischargingExec.rules66.toList) (compileInBuckets d DischargingExec.rules66.toList)
-        (buildTrieAux [] depEmb (embs.map reqsOfEmbItem)).1 sp tr) = true)
     {link : List Nat} (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9)
     (hcan : isCanonLinkPure link = true)
-    (hcyc : 9 ≤ d → 0 < cycSumPure d link)
-    {α : Nat → Nat} (hα59 : ∀ x, 5 ≤ α x ∧ α x ≤ 9)
-    (hPosEval : 0 < 10 * (6 - (d : Int)) +
-      evalInstList α (buildUbGen DischargingExec.rules66.toList d link).1 -
-      evalInstList α (buildUbGen DischargingExec.rules66.toList d link).2) :
-    ∃ ec reqPure, EmbWitnessPure.verifyEmbPure d link activeCfgs633 ec = some reqPure ∧
-      ∀ vc degReq, (vc, degReq) ∈ reqPure → α vc = degReq := by
+    (hcyc : 9 ≤ d → 0 < cycSumPure d link) :
+    ∃ hid < allPairs.length, ∃ rot < d, ∃ isRev : Bool,
+      let sp := (allPairs.getD hid ([], .Z)).1
+      validSpokeBox d sp = true ∧
+      ∀ i < d,
+        let tk := dihIdxFast d rot isRev i
+        (getIv sp i).1 ≤ link.getD tk 0 ∧ link.getD tk 0 ≤ (getIv sp i).2 := by
   have hboxLen : (List.replicate d (5, 9)).length = d := List.length_replicate
   have hbox59 : ∀ k < d, (getIv (List.replicate d (5, 9)) k).1 ≤ link.getD k 0 ∧
       link.getD k 0 ≤ (getIv (List.replicate d (5, 9)) k).2 := by
     intro k hk
-    rw [getIv_replicate_lt hk]
+    have hrep : getIv (List.replicate d (5, 9)) k = (5, 9) := by
+      have haux : ∀ n j, j < n → getIv (List.replicate n (5, 9)) j = (5, 9) := by
+        intro n; induction n with
+        | zero => intro _ hj; cases hj
+        | succ n ih =>
+          intro j hj; cases j with
+          | zero => rfl
+          | succ j' => exact ih j' (Nat.lt_of_succ_lt_succ hj)
+      exact haux d k hk
+    rw [hrep]
     exact h59 k hk
   obtain ⟨hid, hhid, rot, hrot, isRev, hvalidSp, hspIn⟩ :=
-    verifyCoverTree_sound hd5 (halvesOf depHb) (buildTrieAux [] depHb hbList).1
+    verifyCoverTree_sound hd5 (halvesOf depHb) hbT
       hlen h59 hcan hcyc coverTree (List.replicate d (5, 9)) hboxLen hbox59 hCover
-  have hhidPow : hid < 2 ^ depHb := Nat.lt_of_lt_of_le hhid hHbLt
-  have hhbEq : lookupTrie [] (buildTrieAux [] depHb hbList).1 (halvesOf depHb) hid = hbList.getD hid [] :=
-    lookupTrie_buildTrieAux [] depHb hbList hid hhidPow
-  rw [hhbEq] at hvalidSp hspIn
-  -- Extract `checkHyperbracelet` for `(hbList.getD hid [], b2Trees.getD hid .Z)`
-  have hmemZip : (hbList.getD hid [], b2Trees.getD hid .Z) ∈ List.zip hbList b2Trees := by
-    rw [List.mem_zip_iff]
-    refine ⟨hid, hhid, by omega, rfl, rfl⟩
-  rw [List.all_eq_true] at hHbs
-  have hcheckHb := hHbs _ hmemZip
-  -- Apply `checkHyperbracelet_sound` to the dihedrally-rotated `(link', α')`
-  sorry
+  rw [hbTrieMatches_spec hHbT hhid] at hvalidSp hspIn
+  exact ⟨hid, hhid, rot, hrot, isRev, hvalidSp, hspIn⟩
+
+/-- Step 2 of wildcard discharging: given a concrete spoke link `link'` matching hyperbracelet `sp`
+at identity orientation `(0, false)` and a 2-ball assignment `α'` whose upper-bound charge is
+strictly positive, extract a verified `EmbCert` satisfied by `(link', α')`. -/
+theorem wildcard_hb_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
+    (depEmb : Nat)
+    (outR : List OutRule) (inB : List SecBuckets)
+    (embs : List EmbWildItem) (embT : BinTrie (List CondIv))
+    (hOutR : (compileOutRules d DischargingExec.rules66.toList == outR) = true)
+    (hInB : (compileInBuckets d DischargingExec.rules66.toList == inB) = true)
+    (hEmbT : embTrieMatches embT (halvesOf depEmb) embs = true)
+    (hEmbs : checkEmbListTrie d cfgTrie10 embs = true)
+    {sp : List Iv} {tr : B2Tree}
+    (hCheckHb : checkHyperbracelet d embs.length (halvesOf depEmb) (List.replicate (4 * d) (5, 9))
+      outR inB embT sp tr = true)
+    {link' : List Nat} (hlen' : link'.length = d)
+    (h59' : ∀ u < d, 5 ≤ link'.getD u 0 ∧ link'.getD u 0 ≤ 9)
+    (hspIn' : ∀ i < d, (getIv sp i).1 ≤ link'.getD i 0 ∧ link'.getD i 0 ≤ (getIv sp i).2)
+    {α' : Nat → Nat} (hα59' : ∀ x, 5 ≤ α' x ∧ α' x ≤ 9)
+    (hPosSmall : d ≤ 8 → 0 < 10 * (6 - (d : Int)) +
+      (evalAllInSmall (valAt d link' α') ((List.range d).map fun i =>
+        selectBuckets (getIv sp i).1 (getIv sp i).2
+          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) : Int) -
+      (evalOutList (valAt d link' α') (compileOutRules d DischargingExec.rules66.toList) : Int))
+    (hPosLarge : 9 ≤ d → 0 < 10 * (6 - (d : Int)) +
+      (evalLargeSuffix d (valAt d link' α') ((List.range d).map fun i =>
+        selectBuckets (getIv sp i).1 (getIv sp i).2
+          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 : Int)) :
+    ∃ ec reqPure, EmbWitnessPure.verifyEmbPure d link' activeCfgs633 ec = some reqPure ∧
+      ∀ vc degReq, (vc, degReq) ∈ reqPure → α' vc = degReq := by
+  have houtEq : compileOutRules d DischargingExec.rules66.toList = outR := beq_iff_eq.mp hOutR
+  have hinEq : compileInBuckets d DischargingExec.rules66.toList = inB := beq_iff_eq.mp hInB
+  subst houtEq; subst hinEq
+  have hspV : ∀ k < d, (getIv sp k).1 ≤ valAt d link' α' k ∧ valAt d link' α' k ≤ (getIv sp k).2 := by
+    intro k hk
+    rw [valAt_spoke hlen' hk]
+    exact hspIn' k hk
+  have hb2V : ∀ k, d ≤ k → k < 5 * d → 5 ≤ valAt d link' α' k ∧ valAt d link' α' k ≤ 9 := by
+    intro k _ _
+    exact valAt_bounds hlen' h59' hα59' k
+  have hoobV : ∀ k, 5 * d ≤ k → valAt d link' α' k ≤ 100 := by
+    intro k _
+    have := (valAt_bounds hlen' h59' hα59' k).2; omega
+  rcases checkHyperbracelet_sound hd5 (halvesOf depEmb) (List.replicate (4 * d) (5, 9))
+      (compileOutRules d DischargingExec.rules66.toList)
+      (compileInBuckets d DischargingExec.rules66.toList) embT sp tr
+      (compileInBuckets_length d DischargingExec.rules66.toList)
+      hspV hb2V hoobV hCheckHb with
+    ⟨hd8, hle⟩ | ⟨hd9, hle⟩ | ⟨eid, heid, heval⟩
+  · have := hPosSmall hd8; omega
+  · have := hPosLarge hd9; omega
+  · rw [embTrieMatches_spec hEmbT heid] at heval
+    have hmemEmb : embs.getD eid (0, [], false, [], [], []) ∈ embs := by
+      simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]
+      exact List.getElem_mem heid
+    have hchkE := checkEmbListTrie_mem hEmbs _ hmemEmb
+    obtain ⟨reqs, hv, hsat⟩ := checkOneEmbTrie_sound hd5 hd14 hchkE hlen' h59' heval
+    exact ⟨toEmbCert (embs.getD eid (0, [], false, [], [], [])), reqs, hv, hsat⟩
 
 end WildcardCore

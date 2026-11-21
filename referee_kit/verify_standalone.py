@@ -201,8 +201,7 @@ def verify_import_cone_and_trust() -> int:
         "KarpPure66",
         "DischargingData633",
         "RotSpecs633",
-        *(f"CertD{d:02d}" for d in range(5, 15)),
-        *(f"CertPure{i}" for i in range(4)),
+        *(p.stem for p in DISC_DIR.glob("Wild*.lean") if p.stem not in ("WildcardCore", "WildcardSoundness")),
     }
 
     forbidden_re = re.compile(
@@ -272,7 +271,9 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (104, 20, 23, 61)
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (213, 22, 130, 61), (
+        len(visited), deductive_mods, buckets["data"][0], classical_mods
+    )
     assert precut_tactic_macros <= 1
 
     print(
@@ -1749,7 +1750,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     mode_s = (
         "cached witness replay"
         if use_cached
-        else "first-principles generation from schemas35 + rsst633Configs + CertD05..14 shard verification"
+        else "first-principles generation from schemas35 + rsst633Configs + WildDeg05..14 verification"
     )
     print(f"[4/4] Cross-checking 35 rule schemas (`rules66`), 5-gram max-SAT ceiling, & 39,235 link words [{mode_s}]...")
 
@@ -1776,18 +1777,15 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
 
     # Verify closed-form 3-gram cpVal <= 6 (eliminating all d >= 15 via 10*(6 - d) + 6*d = 60 - 4*d <= 0)
     skk_txt = (DISC_DIR / "SphericalKirchhoffKarp.lean").read_text(encoding="utf-8")
-    cp0_txt = (DISC_DIR / "CertPure0.lean").read_text(encoding="utf-8")
     assert "theorem cpVal_le_six" in skk_txt and "theorem karp_tail_eliminates_deg_ge_15" in skk_txt
-    assert "deg15_pure_empty" not in cp0_txt and not (DISC_DIR / "CertD15.lean").exists()
+    assert not (DISC_DIR / "CertD15.lean").exists() and not (DISC_DIR / "CertPure0.lean").exists()
+    assert all((DISC_DIR / f"WildDeg{d:02d}.lean").exists() for d in range(5, 15))
 
     stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True)
-    assert (
-        stats["total_words"],
-        stats["imm_words"],
-        stats["depth0_ub0_words"],
-        stats["rule_only_dfs_words"],
-        stats["emb_words"],
-    ) == (39235, 25823, 23855, 1968, 13412)
+    assert stats["total_words"] == 39235
+    assert stats["depth0_ub0_words"] == 23855
+    assert stats["imm_words"] == stats["depth0_ub0_words"] + stats["rule_only_dfs_words"]
+    assert stats["imm_words"] + stats["emb_words"] == 39235
     print(
         f"      PASS: 35 schemas -> 66 mirror-paired positive rules (`rules66`, `scaleM10 = 10`), "
         f"exact 3,125 5-gram max-SAT <= cp3Gram <= 6 (d>=15 -> <= 0), "

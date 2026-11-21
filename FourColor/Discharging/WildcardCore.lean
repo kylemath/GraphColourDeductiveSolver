@@ -180,6 +180,24 @@ def narrowInBySec (x blo bhi : Nat) : List (List InRule) → List (List InRule)
   | [] => []
   | secRules :: rest => narrowInSec x blo bhi secRules :: narrowInBySec x blo bhi rest
 
+/-- Sector-position of a box variable: spoke `k`, hat `d + k`, fan `2d + 3k + r` all sit at `k`. -/
+def varPos (d x : Nat) : Nat :=
+  if Nat.blt x d then x
+  else if Nat.blt x (2 * d) then x - d
+  else (x - 2 * d) / 3
+
+/-- Circular distance test `dist(varPos x, j) ≤ 2` (pure optimisation: skipping is always sound). -/
+def secRel (d x j : Nat) : Bool :=
+  let u := varPos d x
+  let df := (u + d - j) % d
+  Nat.ble df 2 || Nat.ble (d - 2) df
+
+def narrowInBySecRel (d x blo bhi : Nat) : Nat → List (List InRule) → List (List InRule)
+  | _, [] => []
+  | j, secRules :: rest =>
+      (if secRel d x j then narrowInSec x blo bhi secRules else secRules) ::
+        narrowInBySecRel d x blo bhi (j + 1) rest
+
 def initNarrowConds (d : Nat) (sp : List Iv) : List CondIv → Option (List CondIv)
   | [] => some []
   | (k, clo, chi) :: rest =>
@@ -296,13 +314,14 @@ def verifyB2Tree (d embCount : Nat) (embHalves : List Nat) (embTree : BinTrie (L
   | .E eid =>
       Nat.blt eid embCount && condForced box (lookupTrie [] embTree embHalves eid)
   | .S x mid lo hi =>
-      let (blo, bhi) := getIv box x
+      match getIv box x with
+      | (blo, bhi) =>
       Nat.blt x (5 * d) &&
       Nat.ble blo mid && Nat.blt mid bhi &&
-      let p1 := narrowOut x blo mid ao outAcc
-      let p2 := narrowOut x (mid + 1) bhi ao outAcc
-      verifyB2Tree d embCount embHalves embTree (setIv x (blo, mid) box) p1.2 p1.1 (narrowInBySec x blo mid ai) lo &&
-      verifyB2Tree d embCount embHalves embTree (setIv x (mid + 1, bhi) box) p2.2 p2.1 (narrowInBySec x (mid + 1) bhi ai) hi
+      match narrowOut x blo mid ao outAcc, narrowOut x (mid + 1) bhi ao outAcc with
+      | (ao1, acc1), (ao2, acc2) =>
+      verifyB2Tree d embCount embHalves embTree (setIv x (blo, mid) box) acc1 ao1 (narrowInBySecRel d x blo mid 0 ai) lo &&
+      verifyB2Tree d embCount embHalves embTree (setIv x (mid + 1, bhi) box) acc2 ao2 (narrowInBySecRel d x (mid + 1) bhi 0 ai) hi
 
 def validSpokeBox : Nat → List Iv → Bool
   | 0, [] => true
@@ -316,9 +335,9 @@ def checkHyperbracelet (d embCount : Nat) (embHalves : List Nat) (b2Init : List 
   validSpokeBox d sp &&
   Nat.beq b2Init.length (4 * d) &&
   (b2Init.all fun (lo, hi) => Nat.beq lo 5 && Nat.beq hi 9) &&
-  let pOut := initNarrowOut d sp outRules 0
-  let ai0 := initSelectAndNarrow d sp sp secBuckets
-  verifyB2Tree d embCount embHalves embTree (sp ++ b2Init) pOut.2 pOut.1 ai0 tr
+  match initNarrowOut d sp outRules 0 with
+  | (ao0, acc0) =>
+  verifyB2Tree d embCount embHalves embTree (sp ++ b2Init) acc0 ao0 (initSelectAndNarrow d sp sp secBuckets) tr
 
 def dihIdxFast (d s : Nat) (isRev : Bool) (k : Nat) : Nat :=
   if isRev then
@@ -828,7 +847,7 @@ def checkEmbAtCfg (m ring : Nat) (deg : List Nat) (rotLists : List (List (Bool �
 abbrev FastCfg := Nat × Nat × List Nat × List (List (Bool × Nat))
 
 def toFastCfg (c : ConfigSpec) : FastCfg :=
-  (c.m, c.ring, c.rot.toList.map Array.size, c.rot.toList.map Array.toList)
+  (c.m, c.ring, c.deg.toList, c.rot.toList.map Array.toList)
 
 def cfgTrie10 : BinTrie FastCfg :=
   (buildTrieAux (0, 0, [], []) 10 (rsst633Configs.toList.map toFastCfg)).1
@@ -855,5 +874,23 @@ def checkOneEmbTrie (d : Nat) (ct : BinTrie FastCfg) (e : EmbWildItem) : Bool :=
 def checkEmbListTrie (d : Nat) (ct : BinTrie FastCfg) : List EmbWildItem → Bool
   | [] => true
   | e :: rest => checkOneEmbTrie d ct e && checkEmbListTrie d ct rest
+
+/-- `embTrieMatchesFrom t halves i embs` checks that the literal requirement trie `t` stores
+`reqsOfEmbItem e` at index `i + j` for the `j`-th item `e` of `embs`. -/
+def embTrieMatchesFrom (t : BinTrie (List CondIv)) (halves : List Nat) : Nat → List EmbWildItem → Bool
+  | _, [] => true
+  | i, e :: rest => (lookupTrie [] t halves i == reqsOfEmbItem e) && embTrieMatchesFrom t halves (i + 1) rest
+
+def embTrieMatches (t : BinTrie (List CondIv)) (halves : List Nat) (embs : List EmbWildItem) : Bool :=
+  embTrieMatchesFrom t halves 0 embs
+
+/-- `hbTrieMatchesFrom t halves i pairs` checks that the literal spoke-box trie `t` stores
+`p.1` at index `i + j` for the `j`-th pair `p` of `pairs`. -/
+def hbTrieMatchesFrom (t : BinTrie (List Iv)) (halves : List Nat) : Nat → List (List Iv × B2Tree) → Bool
+  | _, [] => true
+  | i, p :: rest => (lookupTrie [] t halves i == p.1) && hbTrieMatchesFrom t halves (i + 1) rest
+
+def hbTrieMatches (t : BinTrie (List Iv)) (halves : List Nat) (pairs : List (List Iv × B2Tree)) : Bool :=
+  hbTrieMatchesFrom t halves 0 pairs
 
 end WildcardCore
