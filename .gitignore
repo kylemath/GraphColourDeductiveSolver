@@ -79,3 +79,16 @@ archive/rootCleanup/studio-scratch/
 archive/rootCleanup/**/*.tgz
 
 
+
+# Local-only research material and tooling (not part of the public proof package;
+# verified that navigator check-paths and referee_kit do not depend on these)
+SolvingFrameworkPlan/
+backgroundMaterial/
+tile_workshop/
+.licenses/
+
+# LaTeX build artifacts
+Papers/**/*.aux
+Papers/**/*.blg
+Papers/**/*.out
+Papers/**/*.bbl
