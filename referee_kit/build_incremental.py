@@ -259,9 +259,6 @@ C_OBJ_MODULES: dict[str, tuple[Path, str]] = {
     "K3SynthExec": (TBUILD / "K3SynthExec.o", "-O2"),
     "DischargingCore": (DBUILD / "DischargingCore.o", "-O2"),
     "DischargingData633": (DBUILD / "DischargingData633.o", "-O0"),
-    "EmbWitnessPure": (IBUILD / "EmbWitnessPure.o", "-O2"),
-    "DischargingPure": (DBUILD / "DischargingPure.o", "-O2"),
-    **{f"CertD{d:02d}": (DBUILD / f"CertD{d:02d}.o", "-O0") for d in range(5, 15)},
 }
 
 
@@ -270,8 +267,6 @@ def dynlibs_for_module(mod: str) -> list[Path]:
         return [TBUILD / f"libk3_synth{SHLIB_EXT}"]
     if mod.startswith("FastTangleCertShard") or mod == "FastTangleCerts633":
         return [TBUILD / f"libfast_tangle{SHLIB_EXT}"]
-    if mod.startswith("CertPure") or mod == "DischargingSoundness":
-        return [DBUILD / f"libDischargingAll{SHLIB_EXT}"]
     if mod == "VerifiedRot633":
         return [TBUILD / f"libfast_tangle{SHLIB_EXT}", DBUILD / f"libDischargingData633{SHLIB_EXT}"]
     return []
@@ -342,7 +337,6 @@ def main() -> None:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
         roots = ["UnconditionalFourColor"] + [m for m in parse_imports(sa_src) if m in mods]
 
-    # Always pull all CertD05..14 into deps whenever any target needs libDischargingAll
     deps: dict[str, list[str]] = {}
     stack = list(roots)
     while stack:
@@ -351,11 +345,6 @@ def main() -> None:
             continue
         code = strip_lean_comments_and_strings(mods[m][0].read_text(encoding="utf-8"))
         imps = [imp for imp in parse_imports(code) if imp in mods]
-        if any(dl.name.startswith("libDischargingAll") for dl in dynlibs_for_module(m)):
-            for d in range(5, 15):
-                cd = f"CertD{d:02d}"
-                if cd in mods and cd not in imps:
-                    imps.append(cd)
         deps[m] = imps
         for imp in imps:
             if imp not in deps:
@@ -389,7 +378,6 @@ def main() -> None:
             ft_lib = TBUILD / f"libfast_tangle{SHLIB_EXT}"
             k3_lib = TBUILD / f"libk3_synth{SHLIB_EXT}"
             dd_lib = DBUILD / f"libDischargingData633{SHLIB_EXT}"
-            da_lib = DBUILD / f"libDischargingAll{SHLIB_EXT}"
 
             if ft_lib in needed_shlibs:
                 ensure_shlib(ft_lib, [TBUILD / "FastTangleExec.o", TBUILD / "FastTangleData633.o"])
@@ -397,14 +385,9 @@ def main() -> None:
                 ensure_shlib(k3_lib, [BBUILD / "SingleRuleK3.o", TBUILD / "FastTangleExec.o", TBUILD / "FastTangleData633.o", TBUILD / "K3SynthExec.o"])
             if dd_lib in needed_shlibs:
                 ensure_shlib(dd_lib, [DBUILD / "DischargingCore.o", DBUILD / "DischargingData633.o"])
-            if da_lib in needed_shlibs:
-                all_cert_objs = [DBUILD / f"CertD{d:02d}.o" for d in range(5, 15)]
-                ensure_shlib(
-                    da_lib,
-                    [DBUILD / "DischargingCore.o", DBUILD / "DischargingData633.o", IBUILD / "EmbWitnessPure.o", DBUILD / "DischargingPure.o"] + all_cert_objs,
-                )
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+            workers = min(8, os.cpu_count() or 4)
+            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(build_module, m, mods[m], lp) for m in to_compile]
                 for fut in futs:
                     fut.result()

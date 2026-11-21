@@ -3,10 +3,17 @@ import SphericalKirchhoffKarp
 import EmbWitnessB2Geometry
 import DischargingWalkEval
 import KarpPure66
-import CertPure0
-import CertPure1
-import CertPure2
-import CertPure3
+import WildcardSoundness
+import CertWild05
+import CertWild06
+import CertWild07
+import CertWild08
+import CertWild09
+import CertWild10
+import CertWild11
+import CertWild12
+import CertWild13
+import CertWild14
 
 /-!
 # DischargingSoundness: Complete End-to-End Soundness of the 66-Rule / 633-Config Discharging Proof

@@ -1,11 +1,11 @@
 /-!
-# DischargingCore: Shared Discharging Data Structures & Hex Stream Decoders
+# DischargingCore: Shared Discharging Data Structures & First-Principles Rule/Config Builders
 
-Provides the shared `Init`-only data structures (`Range`, `Sub`, `Part3B`, `Cond`, `Mask128`,
-`Mask256`, `ConfigSpec`, `EmbCert`), rule mirror reflection (`mirrorPart3B`), variable site
-ordering (`siteKeyLt`), and compact hex-stream decoders (`decodeRulesHex`, `decodeCfgsHex`).
+Provides the shared `Init`-only data structures (`Range`, `Sub`, `Part3B`, `Cond`,
+`ConfigSpec`, `EmbCert`, `RuleCond`, `RuleSchema`), rule mirror reflection (`mirrorPart3B`),
+and variable site ordering (`siteKeyLt`).
 
-Zero `sorry`, zero `@[extern]`, zero custom axioms.
+Zero `sorry`, zero `@[extern]`, zero custom axioms, zero bitmasks, zero hex decoders.
 -/
 
 namespace DischargingExec
@@ -74,42 +74,6 @@ structure Cond where
   lo      : Nat
   hi      : Nat
 deriving DecidableEq, Repr, Inhabited
-
-/-! ## Bitmask Types (`Mask128`, `Mask256`) -/
-
-structure Mask128 where
-  w0 : UInt64
-  w1 : UInt64
-deriving DecidableEq, Inhabited
-
-structure Mask256 where
-  w0 : UInt64
-  w1 : UInt64
-  w2 : UInt64
-  w3 : UInt64
-deriving DecidableEq, Inhabited
-
-@[inline] def Mask128.zero : Mask128 := ⟨0, 0⟩
-@[inline] def Mask256.zero : Mask256 := ⟨0, 0, 0, 0⟩
-
-@[inline] def Mask128.isNonZero (m : Mask128) : Bool :=
-  m.w0 != 0 || m.w1 != 0
-
-@[inline] def Mask128.and (a b : Mask128) : Mask128 :=
-  ⟨a.w0 &&& b.w0, a.w1 &&& b.w1⟩
-
-def Mask128.setBit (m : Mask128) (idx : Nat) : Mask128 :=
-  if idx < 64 then ⟨m.w0 ||| ((1 : UInt64) <<< idx.toUInt64), m.w1⟩
-  else ⟨m.w0, m.w1 ||| ((1 : UInt64) <<< (idx - 64).toUInt64)⟩
-
-@[inline] def Mask256.and (a b : Mask256) : Mask256 :=
-  ⟨a.w0 &&& b.w0, a.w1 &&& b.w1, a.w2 &&& b.w2, a.w3 &&& b.w3⟩
-
-def Mask256.setBit (m : Mask256) (idx : Nat) : Mask256 :=
-  if idx < 64 then ⟨m.w0 ||| ((1 : UInt64) <<< idx.toUInt64), m.w1, m.w2, m.w3⟩
-  else if idx < 128 then ⟨m.w0, m.w1 ||| ((1 : UInt64) <<< (idx - 64).toUInt64), m.w2, m.w3⟩
-  else if idx < 192 then ⟨m.w0, m.w1, m.w2 ||| ((1 : UInt64) <<< (idx - 128).toUInt64), m.w3⟩
-  else ⟨m.w0, m.w1, m.w2, m.w3 ||| ((1 : UInt64) <<< (idx - 192).toUInt64)⟩
 
 /-! ## Configuration Specs, Witness Certificates, & Variable Ordering -/
 
@@ -212,25 +176,5 @@ def R (t : Nat) : Bool × Nat := (true, t)
 
 def mkCfg (id ring : Nat) (rot : Array (Array (Bool × Nat))) : ConfigSpec :=
   { id, ring, m := rot.size, deg := rot.map Array.size, rot }
-
-/-! ## Compact Hex Readers (Used Only When Replaying Optional Cached Witness Shards) -/
-
-@[inline] def hexNib (b : UInt8) : Option Nat :=
-  if 48 ≤ b && b ≤ 57 then some (b.toNat - 48)
-  else if 97 ≤ b && b ≤ 102 then some (b.toNat - 87)
-  else if 65 ≤ b && b ≤ 70 then some (b.toNat - 55)
-  else none
-
-@[inline] def readHex3 (bs : ByteArray) (pos : Nat) : Option Nat :=
-  if pos + 3 > bs.size then none
-  else
-    match hexNib (bs.get! pos), hexNib (bs.get! (pos + 1)), hexNib (bs.get! (pos + 2)) with
-    | some h2, some h1, some h0 => some (h2 * 256 + h1 * 16 + h0)
-    | _, _, _ => none
-
-@[inline] def readHex6 (bs : ByteArray) (pos : Nat) : Option Nat :=
-  match readHex3 bs pos, readHex3 bs (pos + 3) with
-  | some hi, some lo => some (hi * 4096 + lo)
-  | _, _ => none
 
 end DischargingExec

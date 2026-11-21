@@ -1,7 +1,6 @@
 import Window2BallRigidity
 import SphericalKirchhoffKarp
 import DischargingPure
-import CertPure0
 
 /-!
 # DischargingWalkEval: Skew-Symmetric `φ_66`, Mirror Invariance, Dihedral Canonicalization,

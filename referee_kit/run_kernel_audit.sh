@@ -71,8 +71,8 @@ sfc_axs = by_thm.get("sphericalMap_four_color", [])
 native_sfc = [a for a in sfc_axs if "._native." in a]
 std_sfc = [a for a in sfc_axs if a in STD_AXIOMS]
 
-assert len(native_sfc) == 5, (
-    f"FAIL: Expected exactly 5 native_decide certs (CertPure0..3 + FastTangleCerts633), got {len(native_sfc)}: {native_sfc}"
+assert len(native_sfc) == 1 and "FastTangleCerts633" in native_sfc[0], (
+    f"FAIL: Expected exactly 1 native_decide cert (FastTangleCerts633.all633_ok), got {len(native_sfc)}: {native_sfc}"
 )
 assert not any("K3SynthDict79" in a or "VerifiedRot633" in a or "DischargingSoundness" in a for a in native_sfc), (
     f"FAIL: Unexpected native_decide in pure-kernel modules: {native_sfc}"
