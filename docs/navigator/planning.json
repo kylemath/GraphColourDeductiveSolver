@@ -15735,10 +15735,10 @@
         "evidence": "Compiled cleanly (exit 0, 0 sorry): DischargingData586.olean, DischargingCore.olean (6.0 MB), CertD05..15.olean, DischargingExec586.olean, Init-only DischargingPure.olean (3.3 MB) + CertPure0..3.olean, and DischargingWalkEval.olean (13.4 MB, 2,575 lines proving skew-symmetry phi_281_skew, mirror invariance, dihedral canonicalization, and exact 2-ball walk equivalence).",
         "files": [
           "FourColor/Discharging/DischargingPure.lean",
-          "FourColor/Discharging/CertPure0.lean",
-          "FourColor/Discharging/CertPure1.lean",
-          "FourColor/Discharging/CertPure2.lean",
-          "FourColor/Discharging/CertPure3.lean",
+          "FourColor/Discharging/WildcardCore.lean",
+          "FourColor/Discharging/WildcardSoundness.lean",
+          "FourColor/Discharging/WildDeg05.lean",
+          "FourColor/Discharging/WildDeg14.lean",
           "FourColor/Discharging/DischargingWalkEval.lean"
         ],
         "notes": [],

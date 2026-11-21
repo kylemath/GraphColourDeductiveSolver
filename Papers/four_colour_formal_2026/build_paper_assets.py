@@ -781,6 +781,8 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         "RotSpecs586",
         *(f"CertD{d:02d}" for d in range(5, 15)),
         *(f"CertPure{i}" for i in range(4)),
+        *(p.stem for p in (REPO / "FourColor/Discharging").glob("Wild*.lean")
+          if p.stem not in ("WildcardCore", "WildcardSoundness")),
     }
     tier_files = collections.Counter()
     tier_loc = collections.Counter()
@@ -829,8 +831,34 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     words_depth_zero = 0
     words_rule_dfs = 0
     empirical_max_c1: dict[int, float] = {}
+    wild_stats: dict[int, tuple[int, int, int, int]] = {}
+
+    prev_metrics_path = PAPER_DIR / "paper_metrics.json"
+    prev_metrics = (
+        json.loads(prev_metrics_path.read_text(encoding="utf-8"))
+        if prev_metrics_path.exists()
+        else {}
+    )
 
     for d in range(5, 16):
+        # Count live pure-kernel wildcard shard metrics (WildRules/WildEmb/WildHb/WildDeg)
+        wr_p = dis_dir / f"WildRules{d:02d}.lean"
+        if wr_p.exists():
+            wr_txt = wr_p.read_text(encoding="utf-8")
+            n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", wr_txt, re.M))
+            hb_files = sorted(dis_dir.glob(f"WildHb{d:02d}_*.lean"))
+            emb_files = sorted(dis_dir.glob(f"WildEmb{d:02d}_*.lean"))
+            n_whb = 0
+            n_wleaves = 0
+            for hf in hb_files:
+                htxt = hf.read_text(encoding="utf-8")
+                n_whb += len(re.findall(r"^\s*\(\[\(", htxt, re.M))
+                n_wleaves += htxt.count(".Z") + htxt.count(".E ")
+            n_wfiles = 2 + len(hb_files) + len(emb_files)  # WildRules + WildDeg + WildHb* + WildEmb*
+            wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
+        else:
+            wild_stats[d] = (0, 0, 0, 0)
+
         p = dis_dir / f"CertD{d:02d}.lean"
         if p.exists():
             s_m = re.search(r'certHexD\d+\s*:\s*String\s*:=\s*"([0-9a-fA-F]+)"', p.read_text(encoding="utf-8"))
@@ -881,8 +909,16 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
 
                 shard_stats[d] = (n_words, imm_nonpos, with_embs)
                 empirical_max_c1[d] = best_c1 / float(scale_M)
+        elif str(d) in prev_metrics.get("shard_stats", {}):
+            shard_stats[d] = tuple(prev_metrics["shard_stats"][str(d)])
+            if str(d) in prev_metrics.get("empirical_max_c1", {}):
+                empirical_max_c1[d] = float(prev_metrics["empirical_max_c1"][str(d)])
         else:
             shard_stats[d] = (0, 0, 0)
+
+    if not (dis_dir / "CertD05.lean").exists() and prev_metrics:
+        words_depth_zero = int(prev_metrics.get("words_depth_zero", 0))
+        words_rule_dfs = int(prev_metrics.get("words_rule_dfs", 0))
 
     # FastTangleRegistry633 & FastTangleData633
     freg_path = find_visited_mod(visited, "FastTangleRegistry633", "FastTangleRegistry586")[1]
@@ -947,6 +983,11 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         "cp3125_zero_cnt": sum(1 for x in cp3125 if x == 0),
         "cp3125_1512_cnt": sum(1 for x in cp3125 if x == karp_lambda),
         "shard_stats": {str(k): list(v) for k, v in shard_stats.items()},
+        "wild_stats": {str(k): list(v) for k, v in wild_stats.items()},
+        "wild_hbs_total": sum(v[0] for v in wild_stats.values()),
+        "wild_embs_total": sum(v[1] for v in wild_stats.values()),
+        "wild_leaves_total": sum(v[2] for v in wild_stats.values()),
+        "wild_shard_files": sum(v[3] for v in wild_stats.values()),
         "empirical_max_c1": {str(k): v for k, v in empirical_max_c1.items()},
         "total_words": total_words,
         "words_5_8": sum(shard_stats[d][0] for d in range(5, 9)),
@@ -1076,6 +1117,10 @@ def write_macros(metrics: dict) -> None:
         f"\\newcommand{{\\NDDCheck}}{{{fmt_int(by_ns.get('DCheck', 0))}}}",
         f"\\newcommand{{\\NDDischargingSoundness}}{{{fmt_int(by_ns.get('SimpleGraph', 0))}}}",
         f"\\newcommand{{\\NDVerifiedRot}}{{{fmt_int(nd_vrot)}}}",
+        f"\\newcommand{{\\WildHbsTotal}}{{{fmt_int(metrics['wild_hbs_total'])}}}",
+        f"\\newcommand{{\\WildEmbsTotal}}{{{fmt_int(metrics['wild_embs_total'])}}}",
+        f"\\newcommand{{\\WildLeavesTotal}}{{{fmt_int(metrics['wild_leaves_total'])}}}",
+        f"\\newcommand{{\\WildShardFiles}}{{{fmt_int(metrics['wild_shard_files'])}}}",
     ]
 
     romans = {
@@ -1087,6 +1132,11 @@ def write_macros(metrics: dict) -> None:
         lines.append(f"\\newcommand{{\\ShardW{rname}}}{{{fmt_int(w)}}}")
         lines.append(f"\\newcommand{{\\ShardImm{rname}}}{{{fmt_int(im)}}}")
         lines.append(f"\\newcommand{{\\ShardEmb{rname}}}{{{fmt_int(em)}}}")
+        wh, we, wl, wf = metrics["wild_stats"][str(d)]
+        lines.append(f"\\newcommand{{\\WildHb{rname}}}{{{fmt_int(wh)}}}")
+        lines.append(f"\\newcommand{{\\WildEmb{rname}}}{{{fmt_int(we)}}}")
+        lines.append(f"\\newcommand{{\\WildLeaves{rname}}}{{{fmt_int(wl)}}}")
+        lines.append(f"\\newcommand{{\\WildFiles{rname}}}{{{fmt_int(wf)}}}")
 
     (PAPER_DIR / "audit_macros.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

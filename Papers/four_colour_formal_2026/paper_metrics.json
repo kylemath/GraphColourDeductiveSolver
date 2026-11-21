@@ -1,34 +1,34 @@
 {
-  "repo_lean_files_scanned": 108,
-  "repo_lean_lines_scanned": 54338,
+  "repo_lean_files_scanned": 217,
+  "repo_lean_lines_scanned": 82221,
   "cone_files_by_layer": {
     "1": 25,
     "2": 6,
     "3": 30,
-    "4": 43
+    "4": 152
   },
   "cone_loc_by_layer": {
     "1": 7392,
     "2": 1508,
     "3": 9229,
-    "4": 34080
+    "4": 61963
   },
   "cone_files_by_tier": {
     "novel": 9,
-    "data": 23,
-    "bridge": 11,
+    "data": 130,
+    "bridge": 13,
     "classical": 61
   },
   "cone_loc_by_tier": {
     "novel": 7446,
-    "data": 11646,
-    "bridge": 14988,
+    "data": 33090,
+    "bridge": 21427,
     "classical": 18129
   },
-  "layer4_proof_files": 20,
-  "layer4_proof_loc": 22434,
-  "cone_files_total": 104,
-  "cone_loc_total": 52209,
+  "layer4_proof_files": 22,
+  "layer4_proof_loc": 28873,
+  "cone_files_total": 213,
+  "cone_loc_total": 80092,
   "rules_schemas": 35,
   "rules_count": 66,
   "rule_nU_counts": {
@@ -100,6 +100,78 @@
       0
     ]
   },
+  "wild_stats": {
+    "5": [
+      6,
+      2,
+      35,
+      4
+    ],
+    "6": [
+      107,
+      178,
+      12754,
+      4
+    ],
+    "7": [
+      1073,
+      1605,
+      88615,
+      11
+    ],
+    "8": [
+      1860,
+      1425,
+      168672,
+      16
+    ],
+    "9": [
+      1418,
+      927,
+      224812,
+      18
+    ],
+    "10": [
+      1144,
+      528,
+      314043,
+      22
+    ],
+    "11": [
+      582,
+      209,
+      373387,
+      23
+    ],
+    "12": [
+      165,
+      47,
+      416841,
+      14
+    ],
+    "13": [
+      20,
+      17,
+      71613,
+      5
+    ],
+    "14": [
+      1,
+      3,
+      41,
+      4
+    ],
+    "15": [
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "wild_hbs_total": 6376,
+  "wild_embs_total": 4941,
+  "wild_leaves_total": 1670813,
+  "wild_shard_files": 121,
   "empirical_max_c1": {
     "5": 1.0,
     "6": 2.4,
@@ -181,14 +253,13 @@
   },
   "axioms": {
     "source": "referee_kit/skeptical_audit_out.txt",
-    "total": 8,
+    "total": 4,
     "std": 3,
-    "native_decide": 5,
+    "native_decide": 1,
     "other": 0,
     "layer3_nd": 0,
-    "layer4_nd": 5,
+    "layer4_nd": 1,
     "by_ns": {
-      "DischargingPure": 4,
       "FastTangleCerts633": 1
     }
   }
