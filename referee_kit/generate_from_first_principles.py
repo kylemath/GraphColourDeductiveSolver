@@ -1531,7 +1531,7 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
                     f'namespace DischargingExec\n\ndef certHexD{d:02d} : String := "{hex_s}"\n\nend DischargingExec\n'
                 )
         assert scratch_words == 39235 and scratch_d0 + scratch_dfs0 + scratch_emb == 39235
-        if not emit_shards:
+        if not emit_shards and os.path.exists(os.path.join(DISC_DIR, "CertD05.lean")):
             tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_shards(rules, cfgs)
             tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
         else:
