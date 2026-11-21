@@ -1,7 +1,17 @@
 {
-  "revision": 147,
-  "updatedAt": "2026-11-18T16:45:00Z",
+  "revision": 149,
+  "updatedAt": "2026-11-20T21:50:00Z",
   "journal": [
+    {
+      "time": "2026-11-20T21:50:00Z",
+      "node": "t8-unconditional-four-color",
+      "action": "Revision 149 [1-MODULE CLASSICAL CUT VERIFIED]: ClassicalPlanarInterface.lean isolates 61 zero-reflection classical modules (SimpleGraph/ + FourColor/Reducibility/) from Layer 4 (FourColor/UnconditionalFourColor.lean: sphericalMap_four_color, planeMap_four_color, spherical_four_color_fintype, single_K3_generates_all_79_prime_tangles); verified end-to-end by SkepticalAudit.lean ([Fintype V], Bool x Bool, K_4, Icosahedron, and non-circular K_{3,3} + K_5 + torus non-filling probes), TriTrieBench.lean and verify_standalone.py."
+    },
+    {
+      "time": "2026-11-20T20:15:00Z",
+      "node": "t8-k3-lean-unconditional",
+      "action": "PURE-KERNEL K_3 GENESIS (1 -> 9 -> 25 -> 79 -> 633) & 35-SCHEMA DISCHARGING COMPILED: All 633 RSST configurations (249 D + 333 CF + 51 CM) synthesized from seedK3 (79 prime tangles, 17,620 canonical entries) in Lean 4's pure kernel (K3SynthPure79 + K3SynthDict79, 0 native_decide -> FastTangleRegistry633); paired with human-readable 35-schema (66-rule, scale = 10, 0 hex blobs) Kirchhoff discharging (DischargingData633.lean), pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66, eliminating d >= 15 via 60 - 4d <= 0)."
+    },
     {
       "time": "2026-11-18T16:42:00Z",
       "node": "t8-unconditional-four-color",
@@ -15929,6 +15939,182 @@
         {
           "time": "2026-11-18T16:45:00Z",
           "text": "Revision 147 (18 Nov 16:45Z): Unconditional Lean 4 proof of the Four-Color Theorem compiled (sphericalMap_four_color, planeMap_four_color, single_K3_generates_all_74_prime_tangles in UnconditionalFourColor.olean; exit 0, 0 sorry, 0 custom axioms). Optional sub-586 proof-space compression and manuscript dissemination remain active."
+        }
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-config-to-tangle-genesis",
+      "title": "1. Configurations -> Atomic Tangles -> Pure-Kernel K_3 Genesis (633 -> 96 -> 79 -> 25 -> 9 -> 1)",
+      "statement": "All 633 RSST configurations (249 D + 333 CF + 51 CM) decompose via planar 4-pole gluing into 79 prime chromatic boundary tangles (17,620 canonical ring colorings on 4 <= r <= 14), all synthesized with zero pre-stored tables and zero native_decide from one triangle K_3 (seedK3) via 1 -> 9 -> 25 -> 79 -> 633.",
+      "evidence": "20 Nov [PURE-KERNEL SYNTHESIS]: All 633 configurations factor across 79 prime boundary tangles (17,620 canonical entries) compiled from seedK3 in Lean 4's pure kernel (SingleRuleK3.lean, K3SynthPure79.lean, K3SynthDict79.lean — 0 native_decide) and assembled in FastTangleRegistry633.lean."
+    },
+    {
+      "revision": 149,
+      "id": "t8-atomic-91-to-74",
+      "title": "Config -> Atom Decomposition: 633 RSST Configurations -> 79 Prime Boundary Tangles (17,620 canonical entries)",
+      "evidence": "20 Nov: Upgraded from the Nov 18 586/74 prototype to the full 633 RSST configuration basis (249 D + 333 CF + 51 CM) over 79 prime boundary tangles (17,620 canonical balanced partitions on 4 <= r <= 14) with 0 mismatches."
+    },
+    {
+      "revision": 149,
+      "id": "t8-seed-k3-pyramid",
+      "title": "Pure-Kernel Seed K_3 Compiler (1 -> 9 -> 25 -> 79 -> 633): SingleRuleK3.lean, K3SynthPure79.lean & K3SynthDict79.lean",
+      "statement": "single_K3_generates_all_79_prime_tangles : K3SynthExec.checkAll79FromSeedK3 = true  ∧  all_79_k3progs_cover_atom_graphs : K3SynthExec.checkAll79ProgCover = true  ∧  synth_dict79_valid_from_seedK3 : FastTangleExec.checkPrimeDictValid K3SynthExec.synthDict79FromSeedK3 = true (0 native_decide)",
+      "evidence": "20 Nov [0 native_decide]: SingleRuleK3.lean, K3SynthPure79.lean, and K3SynthDict79.lean synthesize all 79 prime tangles (17,620 canonical entries) from seedK3 across 9 wheel cores and 25 closed skeletons completely inside Lean 4's pure kernel.",
+      "files": [
+        "FourColor/Tangles/K3SynthPure79.lean"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-fast-tangle-registry586",
+      "title": "Compiled 633 Tangle Registry: FastTangleData633.lean, FastTangleCerts633.lean & FastTangleRegistry633.lean",
+      "statement": "fastTangleRegistry633 : TangleEngine.TangleRegistry (249 D + 333 CF + 51 CM = 633 verified RSST entries welded to synthDict79FromSeedK3).",
+      "evidence": "20 Nov: FastTangleData633.lean, FastTangleCerts633.lean, FastTangleBridge.lean, and FastTangleRegistry633.lean compile cleanly (0 sorry, 0 custom axioms), superseding the Nov 18 586/585 shard prototype.",
+      "files": [
+        "FourColor/Tangles/FastTangleData633.lean"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-immersion-rigidity-586",
+      "title": "3. Windowed 2-Ball Immersion Rigidity & 1-Module Classical Cut (ClassicalPlanarInterface.lean -> VerifiedRot633.lean)",
+      "statement": "four_color_spherical_of_embWitness633 ∧ four_color_planeMap_of_embWitness633 behind ClassicalPlanarInterface.lean (strict 1-module cut isolating 61 zero-reflection classical modules).",
+      "evidence": "20 Nov: ClassicalPlanarInterface.lean separates 61 zero-reflection classical modules (SimpleGraph/ + FourColor/Reducibility/) from Layer 4; RotSpecs633.lean (0 hex blobs), EmbWitnessToRotOcc.lean, VerifiedRotPure633.lean, and VerifiedRot633.lean close 2-ball immersion rigidity across all 633 configurations.",
+      "files": [
+        "FourColor/ClassicalPlanarInterface.lean",
+        "FourColor/VerifiedRotPure633.lean",
+        "FourColor/Discharging/RotSpecs633.lean"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-kirchhoff-karp-discharging-586",
+      "title": "4. 35-Schema (66-Rule) Kirchhoff + KarpPure66 (UnconditionalDischarging633.lean)",
+      "statement": "embWitnessUnavoidable633 : VerifiedRot633.EmbWitnessUnavoidable633  ==>  sphericalMap_four_color, planeMap_four_color & spherical_four_color_fintype (0 sorry, 0 custom axioms).",
+      "approach": "Human-readable 35-schema (66-rule) positive 2-ball Kirchhoff discharging at scale = 10 (DischargingData633.lean, 0 hex blobs), pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66.lean, eliminating d >= 15 via 60 - 4d <= 0).",
+      "evidence": "20 Nov: DischargingData633.lean, KarpPure66.lean, SphericalKirchhoffKarp.lean, DischargingPure.lean, CertPure0..3.lean, DischargingWalkEval.lean, DischargingSoundness.lean, UnconditionalDischarging633.lean, and UnconditionalFourColor.lean verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py.",
+      "files": [
+        "FourColor/Discharging/DischargingData633.lean",
+        "FourColor/Discharging/KarpPure66.lean",
+        "docs/navigator/bracelets.html"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-kirchhoff-karp-lean",
+      "title": "Gauss-Bonnet + 35-Schema Positive 2-Ball Kirchhoff + Pure-Kernel 3-Gram Ceiling d >= 15 (KarpPure66.lean)",
+      "statement": "spherical_euler_charge_sum_ge_twelve ∧ spherical_kirchhoff_exists_pos_discharged_vertex ∧ karpPure66 (cpVal <= 6 ==> 10*(6 - d) + 6*d = 60 - 4*d <= 0 for all d >= 15, 0 native_decide).",
+      "evidence": "20 Nov: Replaced the 281-rule scale-2520 2-hop table and 625-state 5-gram tail with 35 human-readable mirror-paired 2-ball schemas (66 rules, scale = 10, weights 1 & 2, 0 hex blobs in DischargingData633.lean) and a pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66.lean, 0 native_decide) eliminating all d >= 15.",
+      "files": [
+        "FourColor/Discharging/DischargingData633.lean",
+        "FourColor/Discharging/KarpPure66.lean"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-discharging-pure-walk-lean",
+      "title": "Degree Shards d = 5..14 & 2-Ball Walk Evaluator (DischargingWalkEval.lean)",
+      "evidence": "20 Nov: All 39,235 canonical link words across 5 <= d <= 14 verified via CertD05..14.lean, CertPure0..3.lean (4 consolidated native_decide certificates), and DischargingWalkEval.lean; an offline 6,376-template interval wildcard compression is in progress (not yet in the Lean cone).",
+      "files": [
+        "docs/navigator/bracelets.html"
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-unconditional-four-color",
+      "title": "Unconditional Forward-Inductive 4CT & External Kernel Audit (UnconditionalFourColor.lean + SkepticalAudit.lean)",
+      "statement": "sphericalMap_four_color ∧ planeMap_four_color ∧ spherical_four_color_fintype ∧ single_K3_generates_all_79_prime_tangles ∧ all_79_k3progs_cover_atom_graphs ∧ synth_dict79_valid_from_seedK3",
+      "evidence": "20 Nov [VERIFIED & AUDITED]: Forward-inductive UnconditionalFourColor.lean (0 MinimalCounterexample, 0 sorry, 0 custom axioms) behind ClassicalPlanarInterface.lean (61 zero-reflection classical modules), audited by referee_kit/SkepticalAudit.lean ([Fintype V], Bool x Bool, K_4, Icosahedron, K_{3,3}, K_5, torus), TriTrieBench.lean and verify_standalone.py.",
+      "files": [
+        "FourColor/ClassicalPlanarInterface.lean",
+        "referee_kit/SkepticalAudit.lean",
+        "referee_kit/TriTrieBench.lean",
+        "referee_kit/verify_standalone.py"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-20T21:50:00Z",
+          "text": "Revision 149: Final pure-kernel K_3 (1 -> 9 -> 25 -> 79 -> 633) + 35-schema Kirchhoff/KarpPure66 architecture verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py."
+        }
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-k3-lean-unconditional",
+      "title": "Pure-Kernel Single-Rule K_3 Genesis (1 -> 9 -> 25 -> 79 -> 633) & 35-Schema Unconditional Lean 4 Proof (20 Nov — AUDITED)",
+      "statement": "sphericalMap_four_color ∧ planeMap_four_color ∧ spherical_four_color_fintype ∧ single_K3_generates_all_79_prime_tangles ∧ synth_dict79_valid_from_seedK3 (0 sorry, 0 custom axioms, 0 MinimalCounterexample)",
+      "approach": "Layered forward-inductive Lean 4 architecture separated by ClassicalPlanarInterface.lean (61 zero-reflection classical modules in SimpleGraph/ + FourColor/Reducibility/): (1) Pure-kernel Single-Rule K_3 Genesis (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries, 0 native_decide in K3SynthPure79 + K3SynthDict79 -> FastTangleRegistry633); (2) Forward-inductive Tangle Engine & 2-ball Immersion Rigidity (VerifiedRot633, 0 hex blobs in RotSpecs633); (3) Human-readable 35-schema (66-rule, scale = 10, 0 hex blobs) positive 2-ball Kirchhoff discharging (DischargingData633), pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66, eliminating d >= 15 via 60 - 4d <= 0).",
+      "evidence": "20 Nov [AUDITED END-TO-END]: FourColor/UnconditionalFourColor.lean, UnconditionalDischarging633.lean, VerifiedRot633.lean, ClassicalPlanarInterface.lean, K3SynthPure79.lean, K3SynthDict79.lean, KarpPure66.lean, and DischargingData633.lean verified by referee_kit/SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py.",
+      "files": [
+        "FourColor/ClassicalPlanarInterface.lean",
+        "referee_kit/SkepticalAudit.lean",
+        "referee_kit/verify_standalone.py"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-20T21:50:00Z",
+          "text": "Revision 149 (20 Nov): Upgraded headline architecture from Nov 18 (586, 281) / 74 tangles to pure-kernel (1 -> 9 -> 25 -> 79 -> 633) + 35-schema Kirchhoff/KarpPure66 + 1-module ClassicalPlanarInterface cut."
+        }
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "t8-seed-configs",
+      "evidence": "20 Nov [PURE-KERNEL K_3 SYNTHESIS ON ALL 633 RSST CONFIGS]: All 633 RSST configurations (249 D + 333 CF + 51 CM) are compiled in FastTangleRegistry633.lean, with all 79 prime boundary tangles (17,620 canonical entries) synthesized from seedK3 in Lean 4's pure kernel (K3SynthPure79.lean + K3SynthDict79.lean, 0 native_decide)."
+    },
+    {
+      "revision": 149,
+      "id": "t8-b5",
+      "evidence": "20 Nov [VERIFIED]: Human-readable 35-schema (66-rule, scale = 10, 0 hex blobs) positive 2-ball Kirchhoff discharging (DischargingData633.lean), pure-kernel 3-gram ceiling cpVal <= 6 eliminating d >= 15 (KarpPure66.lean, 0 native_decide) close DischargingSoundness.lean and UnconditionalDischarging633.lean."
+    },
+    {
+      "revision": 149,
+      "id": "t8-b6",
+      "evidence": "20 Nov [VERIFIED]: Generic 2-ball immersion rigidity and rotation-occurrence glue compiled across all 633 RSST configurations (249 D + 333 CF + 51 CM) in RotSpecs633.lean (0 hex blobs), EmbWitnessToRotOcc.lean, VerifiedRotPure633.lean, and VerifiedRot633.lean behind ClassicalPlanarInterface.lean."
+    },
+    {
+      "revision": 149,
+      "id": "t8-assembly",
+      "statement": "sphericalMap_four_color, planeMap_four_color & spherical_four_color_fintype in FourColor/UnconditionalFourColor.lean",
+      "evidence": "20 Nov [VERIFIED & AUDITED]: UnconditionalDischarging633.lean and UnconditionalFourColor.lean prove 4-colorability for every finite SphericalMap, PlaneMap, and [Fintype V] face-filling rotation system behind ClassicalPlanarInterface.lean, verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py."
+    },
+    {
+      "revision": 149,
+      "id": "t8-seed-lean",
+      "evidence": "All discharging, immersion, and forward-inductive assembly stages B1-B6 closed and audited on the transparent (C = 633, R = 66 / 35 schemas) main line in FourColor/UnconditionalFourColor.lean (20 Nov)."
+    },
+    {
+      "revision": 149,
+      "id": "t8-rsst-seed",
+      "evidence": "20 Nov [VERIFIED & AUDITED]: Final Lean 4 main line uses the transparent 35-schema (66-rule, scale = 10, 0 hex blobs) positive 2-ball Kirchhoff–Karp certificate on all 633 RSST configurations (1 -> 9 -> 25 -> 79 -> 633 synthesized from seedK3 in pure kernel, 0 native_decide); the Nov 17-18 (586, 281) and sub-586 CRAM+z runs remain documented under t8-seed-compress as offline exploratory compression history."
+    },
+    {
+      "revision": 149,
+      "id": "t8-sub586-frontiers",
+      "title": "Offline exploratory compression history (Nov 17-18): C = 585 / 584 / 573 / 568 CRAM+z campaigns",
+      "evidence": "Offline exploratory proof-space surface history from Nov 17-18 (parked while the Lean 4 main line finalized on the human-readable 35-schema 2-ball (C = 633, R = 66) + pure-kernel 79-tangle K_3 architecture in FourColor/UnconditionalFourColor.lean): C = 585 reached viol = 20 {7: 20}, C = 584 reached viol = 40, and C = 568 reached best = 419 on HOT(899w)."
+    },
+    {
+      "revision": 149,
+      "id": "track8",
+      "title": "Track 8: 35-Schema Kirchhoff Discharging, Pure-Kernel K_3 Tangles (1 -> 79 -> 633) & Audited Lean 4 Proof (20 Nov)",
+      "evidence": "20 Nov [VERIFIED & AUDITED — 0 sorry, 0 custom axioms]: FourColor/UnconditionalFourColor.lean proves sphericalMap_four_color, planeMap_four_color, and spherical_four_color_fintype behind ClassicalPlanarInterface.lean (61 zero-reflection classical modules). All 633 RSST configurations (249 D + 333 CF + 51 CM) synthesize from seedK3 (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries) in Lean 4's pure kernel (K3SynthPure79 + K3SynthDict79, 0 native_decide), paired with 35-schema (66-rule, scale = 10, 0 hex blobs) Kirchhoff discharging, pure-kernel KarpPure66 (d >= 15), audited by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py.",
+      "notes": [
+        {
+          "time": "2026-11-20T21:50:00Z",
+          "text": "Revision 149 (20 Nov): Finalized pure-kernel K_3 (1 -> 9 -> 25 -> 79 -> 633) + 35-schema Kirchhoff/KarpPure66 + ClassicalPlanarInterface cut; verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py."
+        }
+      ]
+    },
+    {
+      "revision": 149,
+      "id": "4ct",
+      "evidence": "20 Nov 2026 [VERIFIED & AUDITED IN LEAN 4, 0 sorry, 0 custom axioms]: FourColor/UnconditionalFourColor.lean proves sphericalMap_four_color, planeMap_four_color, and spherical_four_color_fintype behind ClassicalPlanarInterface.lean (61 zero-reflection classical modules), with all 633 RSST configurations (249 D + 333 CF + 51 CM) synthesized from 1 triangle seedK3 (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries, 0 native_decide in K3SynthPure79 + K3SynthDict79) and discharged by 35 human-readable 2-ball Kirchhoff schemas (66 rules, scale = 10, 0 hex blobs), pure-kernel KarpPure66 (cpVal <= 6 eliminating d >= 15); audited by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py.",
+      "notes": [
+        {
+          "time": "2026-11-20T21:50:00Z",
+          "text": "Revision 149 (20 Nov 21:50Z): Final pure-kernel Single-Rule K_3 (1 -> 9 -> 25 -> 79 -> 633) + 35-schema Kirchhoff/KarpPure66 + 1-module ClassicalPlanarInterface cut verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py."
         }
       ]
     }

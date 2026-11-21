@@ -1,25 +1,69 @@
 {
-  "source": "SolvingFrameworkPlan/docs/core/BountyBoard.md + Nov 18 Lean 4 K_3 / Kirchhoff Unconditional Milestones (kept by the Navigator; points on ledger & .olean evidence)",
-  "revision": 147,
-  "updated": "2026-11-18T10:45:00-06:00",
+  "source": "SolvingFrameworkPlan/docs/core/BountyBoard.md + Nov 20 Pure-Kernel K_3 / 35-Schema Unconditional Lean 4 Milestones (kept by the Navigator; points on ledger & .olean evidence)",
+  "revision": 149,
+  "updated": "2026-11-20T21:50:00-06:00",
   "teams": [
-    { "team": "k3lean", "name": "K₃ Tangle + Lean 4", "points": 1810 },
-    { "team": "studiomath", "name": "Studio Math", "points": 1160 },
-    { "team": "studiocompute", "name": "Studio compute", "points": 710 },
-    { "team": "audit", "name": "Audit", "points": 350 },
-    { "team": "studiointel", "name": "Studio Intel", "points": 200 },
-    { "team": "math", "name": "Math", "points": 180 },
-    { "team": "longtable", "name": "Long Table", "points": 150 },
-    { "team": "intern-C", "name": "Intern C", "points": 60 },
-    { "team": "intern-A", "name": "Intern A", "points": 0 },
-    { "team": "intern-B", "name": "Intern B", "points": 0 },
-    { "team": "intern-D", "name": "Intern D", "points": 0 }
+    {
+      "team": "k3lean",
+      "name": "K₃ Tangle + Lean 4",
+      "points": 1810
+    },
+    {
+      "team": "studiomath",
+      "name": "Studio Math",
+      "points": 1160
+    },
+    {
+      "team": "studiocompute",
+      "name": "Studio compute",
+      "points": 710
+    },
+    {
+      "team": "audit",
+      "name": "Audit",
+      "points": 350
+    },
+    {
+      "team": "studiointel",
+      "name": "Studio Intel",
+      "points": 200
+    },
+    {
+      "team": "math",
+      "name": "Math",
+      "points": 180
+    },
+    {
+      "team": "longtable",
+      "name": "Long Table",
+      "points": 150
+    },
+    {
+      "team": "intern-C",
+      "name": "Intern C",
+      "points": 60
+    },
+    {
+      "team": "intern-A",
+      "name": "Intern A",
+      "points": 0
+    },
+    {
+      "team": "intern-B",
+      "name": "Intern B",
+      "points": 0
+    },
+    {
+      "team": "intern-D",
+      "name": "Intern D",
+      "points": 0
+    }
   ],
   "open_bounties": [
-    "CLAIMED (18 Nov, UnconditionalFourColor.olean): Unconditional Lean 4 proof of sphericalMap_four_color & planeMap_four_color via Single-Rule K_3 Genesis (1 -> 74 -> 586) + 281-rule Kirchhoff/Karp discharging (exit 0, 0 sorry, 0 custom axioms)",
-    "300: Zero-trust verified C = 585 (R <= 307 Tier-MC) full-world certificate + Lean 4 swap-in onto pre-compiled fastTangleRegistry585 / verifiedRot585",
-    "500: Sub-585 Pareto compression knees (C = 584, C = 573, C = 568) verified with violated = 0, thin = 0 on fast_compress_3b --mode sep",
-    "150: Independent external audit / lean4checker replay of top-level SphericalMap and PlaneMap definitions in UnconditionalFourColor.lean",
-    "1000 (parked R* line): R* proved in the open case (two or more neighbours of degree >= 6); Tilley's 2017 D-resolvability conjecture implies R*"
+    "CLAIMED (20 Nov, FourColor/UnconditionalFourColor.lean): Unconditional forward-inductive Lean 4 proof of sphericalMap_four_color, planeMap_four_color & spherical_four_color_fintype via pure-kernel Single-Rule K_3 Genesis (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries, 0 native_decide in K3SynthPure79 + K3SynthDict79) + human-readable 35-schema (66-rule, scale = 10, 0 hex blobs) Kirchhoff/KarpPure66 discharging behind the strict 1-module ClassicalPlanarInterface.lean cut (exit 0, 0 sorry, 0 custom axioms)",
+    "150: Independent external lean4checker --fresh replay of UnconditionalFourColor (executed locally 21 Nov via run_kernel_audit.sh, exit 0; independent third-party replay still welcome)",
+    "300 (offline exploratory history, parked): Sub-586 two-hop CRAM+z compression probe C = 585 (R <= 307 Tier-MC) from the Nov 17-18 proof-space surface expedition (superseded in the Lean main line by the transparent 35-schema 2-ball (C = 633, R = 66) architecture)",
+    "500 (offline exploratory history, parked): Sub-585 Pareto compression knees (C = 584, C = 573, C = 568) on fast_compress_3b --mode sep from the Nov 17-18 surface expedition",
+    "1000 (parked R* line, offline exploratory history): R* proved in the open case (two or more neighbours of degree >= 6); Tilley's 2017 D-resolvability conjecture implies R*"
   ]
 }
