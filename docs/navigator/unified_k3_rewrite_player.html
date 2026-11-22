@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unified K₃ Ring-Splice &amp; Damped B2 Proof — Four Colour Theorem (Lean 4)</title>
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-panel: rgba(14, 20, 34, 0.94);
+      --card: #0f1729;
+      --card-border: rgba(99, 130, 190, 0.28);
+      --foreground: #e8eef9;
+      --muted-foreground: #92a4c4;
+      --primary: #00d2ff;
+      --primary-foreground: #07101c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-dark);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header.nav-bar {
+      height: 54px;
+      background: rgba(10, 15, 26, 0.96);
+      border-bottom: 1px solid var(--card-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-diamond { color: var(--primary); font-size: 19px; }
+    .brand h1 { font-size: 15.5px; font-weight: 700; letter-spacing: 0.2px; }
+    .brand .subtitle {
+      font-size: 12px;
+      color: var(--muted-foreground);
+      padding-left: 10px;
+      border-left: 1px solid var(--card-border);
+    }
+    .nav-links { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      color: var(--muted-foreground);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      background: rgba(20, 29, 48, 0.85);
+      transition: all 0.14s ease;
+    }
+    .nav-pill:hover { color: #fff; border-color: var(--primary); }
+    .nav-pill.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(0, 210, 255, 0.2);
+      box-shadow: 0 0 10px rgba(0, 210, 255, 0.22);
+    }
+    main {
+      flex: 1;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #stage {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      background: #0b0f17;
+    }
+    #stage svg { width: 100%; height: auto; display: block; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .btn-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    button, select {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    #playBtn {
+      padding: 5px 12px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font-weight: 700;
+    }
+    .chap {
+      padding: 5px 9px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--muted-foreground);
+      font-weight: 600;
+    }
+    .chap:hover { color: #fff; border-color: var(--primary); }
+    .chap.active {
+      color: #fff;
+      border-color: var(--primary);
+      background: rgba(0, 210, 255, 0.16);
+    }
+    .scrubber-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+    #scrub { flex: 1; accent-color: var(--primary); }
+    #timeLbl {
+      color: var(--muted-foreground);
+      font-variant-numeric: tabular-nums;
+      min-width: 78px;
+      text-align: right;
+    }
+    #speedSel {
+      background: var(--card);
+      color: var(--foreground);
+      border: 1px solid var(--card-border);
+      padding: 4px 8px;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 10px;
+    }
+    .summary-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .summary-card h3 {
+      font-size: 12.5px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+    .summary-card p {
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--muted-foreground);
+    }
+    code { color: #cfe6ff; font-size: 11.5px; }
+  </style>
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="brand">
+      <span class="brand-diamond">&#9670;</span>
+      <h1>Unified K₃ Ring-Splice &amp; Damped B2 Proof</h1>
+      <span class="subtitle">Compiled Lean 4 Summary (<code>damped-rewrite</code>, 0 sorry)</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="nav-pill">Proof Tree</a>
+      <a href="unified_k3_rewrite_player.html" class="nav-pill active">&#9654; Unified K₃ Proof</a>
+      <a href="step1_3b1b_player.html" class="nav-pill">Part I</a>
+      <a href="step2_3b1b_player.html" class="nav-pill">Part II</a>
+      <a href="tangles.html" class="nav-pill">Tangles</a>
+      <a href="bracelets.html" class="nav-pill">Bracelets</a>
+    </div>
+  </header>
+
+  <main>
+    <div id="stage">
+      <svg id="svg" viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <div class="controls-row">
+      <div class="btn-group">
+        <button id="playBtn">&#9646;&#9646; Pause</button>
+        <button class="chap" data-t="0">1. Mesh &amp; |supp|≤4</button>
+        <button class="chap" data-t="11">2. Stratified K3RingSplice</button>
+        <button class="chap" data-t="23">3. Damped B2 + Cliques</button>
+        <button class="chap" data-t="35">4. Well-Founded Lift</button>
+      </div>
+      <div class="scrubber-group">
+        <input id="scrub" type="range" min="0" max="46" step="0.02" value="0" />
+        <span id="timeLbl">0.0 / 46.0s</span>
+        <select id="speedSel" title="Playback speed">
+          <option value="0.7">0.7x</option>
+          <option value="1" selected>1.0x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2.0x</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h3>1. Purely Geometric Reduction Tree</h3>
+        <p><code>K3RewriteSystem.ReducesToTrivialK3</code> has <strong>zero occurrences of <code>Colorable</code></strong>: it reduces any <code>SphericalMap</code> (or <code>PlaneMap</code> via <code>ofPlaneMap</code>) to <code>|support| ≤ 4</code> leaves via <code>triangulateMesh</code> and finite multi-way <code>ringSpliceStep</code>.</p>
+      </div>
+      <div class="summary-card">
+        <h3>2. Stratified Ring Splices (3 ≤ r ≤ 14)</h3>
+        <p><strong>Tier 1 (r ≤ 5):</strong> degree-≤4 wheels &amp; multi-way separating cycles (<code>Sep3</code> 2-way, <code>Sep4</code> 4-way, <code>Sep5</code> 12-way) establish <code>Internally6</code> on <code>T</code> &amp; <code>T.mirror</code>, a hard precondition for <strong>Tier 2 (6 ≤ r ≤ 14)</strong> <code>633</code> configs (<code>249 D + 333 CF + 51 CM</code>).</p>
+      </div>
+      <div class="summary-card">
+        <h3>3. 1-Root Mutex-Clique B&amp;B</h3>
+        <p><code>DampedB2Core</code> starts from <code>[5..9]^{5d}</code>, partitions incoming rules into pairwise disjoint cliques (<code>buildMutexCliques</code>, <code>+67 → ≤ 8</code>), and routes to <code>6,245</code> dihedral checkpoints (<code>.G gid rot isRev</code>) across <code>57</code> shards (<code>9.33 MB</code>, <code>439,558</code> leaves, <code>0</code> <code>native_decide</code>).</p>
+      </div>
+      <div class="summary-card">
+        <h3>4. Verified Kernel Footprint</h3>
+        <p><code>run_kernel_audit.sh</code> &amp; <code>verify_standalone.py</code> pass (<code>exit 0</code>): <code>150</code> active cone modules (<code>77,055</code> LOC), strict cut at <code>ClassicalPlanarInterface.lean</code>, <code>seedK3 → 79 → 633</code>, and <code>0</code> <code>sorryAx</code> / custom axioms.</p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TOTAL = 46.0;
+    const svg = document.getElementById('svg');
+    const playBtn = document.getElementById('playBtn');
+    const scrub = document.getElementById('scrub');
+    const timeLbl = document.getElementById('timeLbl');
+    const speedSel = document.getElementById('speedSel');
+    const chaps = Array.from(document.querySelectorAll('.chap'));
+
+    let t = 0;
+    let playing = true;
+    let lastTs = null;
+
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+    const seg = (t0, t1) => ease((t - t0) / (t1 - t0));
+
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    const PAL = {
+      bg: '#0b0f17',
+      panel: '#11192a',
+      border: '#2a3b5c',
+      cyan: '#00d2ff',
+      green: '#83c167',
+      gold: '#ffb800',
+      violet: '#b57cff',
+      red: '#ff5c77',
+      muted: '#92a4c4',
+      text: '#e8eef9',
+      c4: ['#00d2ff', '#83c167', '#ffb800', '#ff5c77'],
+    };
+
+    function drawBackground() {
+      const g = el('g');
+      g.appendChild(el('rect', { x: 0, y: 0, width: 1120, height: 630, fill: PAL.bg }));
+      for (let x = 40; x < 1120; x += 40) {
+        g.appendChild(el('line', { x1: x, y1: 0, x2: x, y2: 630, stroke: '#131c2e', 'stroke-width': 1 }));
+      }
+      for (let y = 40; y < 630; y += 40) {
+        g.appendChild(el('line', { x1: 0, y1: y, x2: 1120, y2: y, stroke: '#131c2e', 'stroke-width': 1 }));
+      }
+      svg.appendChild(g);
+    }
+
+    function drawHeader(actIdx, title, sub, badge) {
+      const g = el('g');
+      g.appendChild(el('rect', { x: 24, y: 18, width: 1072, height: 58, rx: 10, fill: '#101829', stroke: PAL.border }));
+      g.appendChild(el('text', { x: 42, y: 44, fill: PAL.cyan, 'font-size': 18, 'font-weight': 700 }, `ACT ${actIdx}/4 — ${title}`));
+      g.appendChild(el('text', { x: 42, y: 64, fill: PAL.muted, 'font-size': 12.5 }, sub));
+      g.appendChild(el('rect', { x: 822, y: 28, width: 256, height: 36, rx: 7, fill: 'rgba(0,210,255,0.10)', stroke: PAL.cyan, 'stroke-opacity': 0.5 }));
+      g.appendChild(el('text', { x: 950, y: 50, 'text-anchor': 'middle', fill: '#cfe6ff', 'font-size': 12, 'font-weight': 700 }, badge));
+      svg.appendChild(g);
+    }
+
+    function drawSubtitle(text) {
+      const g = el('g');
+      g.appendChild(el('rect', { x: 24, y: 562, width: 1072, height: 50, rx: 8, fill: 'rgba(13, 19, 32, 0.94)', stroke: PAL.border }));
+      g.appendChild(el('text', { x: 560, y: 592, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 14, 'font-weight': 600 }, text));
+      svg.appendChild(g);
+    }
+
+    // ACT 1: 0..11s — Mesh Completion & |support| <= 4 Trivial Base
+    function renderAct1() {
+      drawHeader(1, 'Mesh Completion & Trivial |support| ≤ 4 Leaves',
+        'K3RewriteSystem.triangulateMesh & trivialBase (0 occurrences of Colorable)',
+        'Nat.card support ≤ 4 → Fin 4');
+
+      const p1 = seg(0.5, 4.0);
+      const p2 = seg(4.5, 8.0);
+      const p3 = seg(8.0, 10.5);
+
+      // Left card: Arbitrary SphericalMap / PlaneMap
+      const g1 = el('g');
+      g1.appendChild(el('rect', { x: 40, y: 98, width: 320, height: 438, rx: 12, fill: PAL.panel, stroke: PAL.border }));
+      g1.appendChild(el('text', { x: 200, y: 128, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 15, 'font-weight': 700 }, 'Input: SphericalMap n'));
+      g1.appendChild(el('text', { x: 200, y: 148, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 12 }, '(or PlaneMap via ofPlaneMap)'));
+
+      // Draw sparse non-triangulated map
+      const pts = [[140, 220], [260, 210], [275, 330], [180, 370], [115, 310]];
+      const baseEdges = [[0,1],[1,2],[2,3],[3,4],[4,0]];
+      baseEdges.forEach(([a,b]) => {
+        g1.appendChild(el('line', { x1: pts[a][0], y1: pts[a][1], x2: pts[b][0], y2: pts[b][1], stroke: '#5d76a8', 'stroke-width': 2.5 }));
+      });
+      // Triangulation chords appear with p1
+      const chords = [[0,2],[0,3]];
+      chords.forEach(([a,b]) => {
+        g1.appendChild(el('line', {
+          x1: pts[a][0], y1: pts[a][1], x2: pts[b][0], y2: pts[b][1],
+          stroke: PAL.cyan, 'stroke-width': 2.2, 'stroke-dasharray': '6 4', opacity: p1
+        }));
+      });
+      pts.forEach(([x,y], i) => {
+        g1.appendChild(el('circle', { cx: x, cy: y, r: 14, fill: '#17233b', stroke: PAL.cyan, 'stroke-width': 2 }));
+        g1.appendChild(el('text', { x, y: y + 4, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12, 'font-weight': 700 }, `v${i}`));
+      });
+      g1.appendChild(el('text', { x: 200, y: 430, 'text-anchor': 'middle', fill: PAL.cyan, 'font-size': 12.5, 'font-weight': 700, opacity: p1 }, 'triangulateMesh: supportTransport ≤ T'));
+      g1.appendChild(el('text', { x: 200, y: 452, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'Isolated vertices ignored;'));
+      g1.appendChild(el('text', { x: 200, y: 470, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'active support completed to min_deg ≥ 5'));
+      svg.appendChild(g1);
+
+      // Middle: Decision gate |support| <= 4
+      const g2 = el('g', { opacity: clamp(0.2 + 0.8 * p2) });
+      g2.appendChild(el('line', { x1: 360, y1: 300, x2: 430, y2: 300, stroke: PAL.cyan, 'stroke-width': 3 }));
+      g2.appendChild(el('polygon', { points: '430,293 444,300 430,307', fill: PAL.cyan }));
+      g2.appendChild(el('rect', { x: 446, y: 210, width: 230, height: 180, rx: 12, fill: '#142038', stroke: PAL.gold, 'stroke-width': 2 }));
+      g2.appendChild(el('text', { x: 561, y: 248, 'text-anchor': 'middle', fill: PAL.gold, 'font-size': 14.5, 'font-weight': 700 }, 'Support Cardinality Gate'));
+      g2.appendChild(el('text', { x: 561, y: 274, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 13 }, 'k = Nat.card M.graph.support'));
+      g2.appendChild(el('rect', { x: 468, y: 294, width: 186, height: 34, rx: 6, fill: 'rgba(131,193,103,0.16)', stroke: PAL.green }));
+      g2.appendChild(el('text', { x: 561, y: 315, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 12, 'font-weight': 700 }, 'k ≤ 4 → trivialBase (Leaf)'));
+      g2.appendChild(el('rect', { x: 468, y: 338, width: 186, height: 34, rx: 6, fill: 'rgba(0,210,255,0.14)', stroke: PAL.cyan }));
+      g2.appendChild(el('text', { x: 561, y: 359, 'text-anchor': 'middle', fill: PAL.cyan, 'font-size': 12, 'font-weight': 700 }, 'k ≥ 5 → K3RingSplice (3 ≤ r ≤ 14)'));
+      svg.appendChild(g2);
+
+      // Right card: Trivial K4 / |support| <= 4 leaf
+      const g3 = el('g', { opacity: p2 });
+      g3.appendChild(el('line', { x1: 676, y1: 300, x2: 742, y2: 300, stroke: PAL.green, 'stroke-width': 3 }));
+      g3.appendChild(el('polygon', { points: '742,293 756,300 742,307', fill: PAL.green }));
+      g3.appendChild(el('rect', { x: 758, y: 98, width: 322, height: 438, rx: 12, fill: PAL.panel, stroke: PAL.green }));
+      g3.appendChild(el('text', { x: 919, y: 128, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 15, 'font-weight': 700 }, 'Leaf: colorable_of_support_le_four'));
+      g3.appendChild(el('text', { x: 919, y: 148, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 12 }, 'Direct injection into Fin 4 (0 Kempe swaps)'));
+
+      const k4 = [[919, 210], [835, 335], [1003, 335], [919, 285]];
+      [[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]].forEach(([a,b]) => {
+        g3.appendChild(el('line', { x1: k4[a][0], y1: k4[a][1], x2: k4[b][0], y2: k4[b][1], stroke: '#5d76a8', 'stroke-width': 2.5 }));
+      });
+      k4.forEach(([x,y], i) => {
+        const col = p3 > 0.2 ? PAL.c4[i] : '#17233b';
+        g3.appendChild(el('circle', { cx: x, cy: y, r: 16, fill: col, stroke: '#fff', 'stroke-width': 2 }));
+        g3.appendChild(el('text', { x, y: y + 4, 'text-anchor': 'middle', fill: '#07101c', 'font-size': 12, 'font-weight': 800 }, `${i}`));
+      });
+      g3.appendChild(el('text', { x: 919, y: 412, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 12.5, 'font-weight': 700 }, 'K₄ / seedK₃ / K₂ / ∅ normal form'));
+      g3.appendChild(el('text', { x: 919, y: 434, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'Active support maps injectively to 0..3;'));
+      g3.appendChild(el('text', { x: 919, y: 452, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'isolated labels receive default color 0.'));
+      svg.appendChild(g3);
+
+      drawSubtitle('Any spherical map completes to a triangulation or hits a trivial |support| ≤ 4 leaf with direct Fin 4 coloring.');
+    }
+
+    // ACT 2: 11..23s — Stratified 3 <= r <= 14 K3RingSplice
+    function renderAct2() {
+      drawHeader(2, 'Stratified K3RingSplice (3 ≤ r ≤ 14)',
+        'Tier 1 (r ≤ 5) enforces Internally6 as a hard precondition for Tier 2 (6 ≤ r ≤ 14)',
+        '2 Tiers · Planarity + seedK3');
+
+      const p1 = seg(11.5, 16.0);
+      const p2 = seg(16.0, 21.5);
+
+      // Tier 1 Box (Left)
+      const g1 = el('g');
+      g1.appendChild(el('rect', { x: 36, y: 96, width: 495, height: 444, rx: 12, fill: PAL.panel, stroke: PAL.green, 'stroke-width': 2 }));
+      g1.appendChild(el('text', { x: 56, y: 126, fill: PAL.green, 'font-size': 15.5, 'font-weight': 700 }, 'TIER 1: Loose Cuts (r ≤ 5) → Hard Precondition'));
+      g1.appendChild(el('text', { x: 56, y: 146, fill: PAL.muted, 'font-size': 12 }, 'Required before CF/CM contractions & 2-ball rigidity are sound'));
+
+      // Subcards in Tier 1
+      const items = [
+        ['degLeFourWheel (r ≤ 4)', 'Isolate vertex x of deg ≤ 4 → strictly smaller support', '1-branch'],
+        ['Sep3 (r = 3)', 'Separating triangle splits M into inside & outside maps', '2-way'],
+        ['Sep4 (r = 4)', 'Separating 4-cycle → 2 chorded maps per side (facts4)', '4-way'],
+        ['Sep5 (r = 5)', 'Separating 5-cycle → 1 star + 5 fan maps per side (facts5)', '12-way'],
+      ];
+      items.forEach(([title, desc, br], idx) => {
+        const y = 166 + idx * 78;
+        const op = clamp(p1 * 1.4 - idx * 0.15);
+        const sub = el('g', { opacity: op });
+        sub.appendChild(el('rect', { x: 54, y, width: 458, height: 66, rx: 8, fill: '#141e33', stroke: '#2c4469' }));
+        sub.appendChild(el('text', { x: 68, y: y + 24, fill: PAL.text, 'font-size': 13.5, 'font-weight': 700 }, title));
+        sub.appendChild(el('text', { x: 68, y: y + 46, fill: PAL.muted, 'font-size': 11.5 }, desc));
+        sub.appendChild(el('rect', { x: 432, y: y + 18, width: 68, height: 24, rx: 5, fill: 'rgba(131,193,103,0.16)', stroke: PAL.green }));
+        sub.appendChild(el('text', { x: 466, y: y + 34, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 11, 'font-weight': 700 }, br));
+        g1.appendChild(sub);
+      });
+      g1.appendChild(el('rect', { x: 54, y: 482, width: 458, height: 42, rx: 8, fill: 'rgba(131,193,103,0.12)', stroke: PAL.green }));
+      g1.appendChild(el('text', { x: 283, y: 508, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 12.5, 'font-weight': 700 }, 'No Tier-1 cuts left ⇒ Internally6 T ∧ Internally6 T.mirror'));
+      svg.appendChild(g1);
+
+      // Arrow Tier 1 -> Tier 2
+      svg.appendChild(el('line', { x1: 534, y1: 318, x2: 568, y2: 318, stroke: PAL.gold, 'stroke-width': 3, opacity: p2 }));
+      svg.appendChild(el('polygon', { points: '568,311 582,318 568,325', fill: PAL.gold, opacity: p2 }));
+
+      // Tier 2 Box (Right)
+      const g2 = el('g', { opacity: clamp(0.25 + 0.75 * p2) });
+      g2.appendChild(el('rect', { x: 584, y: 96, width: 500, height: 444, rx: 12, fill: PAL.panel, stroke: PAL.violet, 'stroke-width': 2 }));
+      g2.appendChild(el('text', { x: 604, y: 126, fill: PAL.violet, 'font-size': 15.5, 'font-weight': 700 }, 'TIER 2: Tight 633 Patches (6 ≤ r ≤ 14)'));
+      g2.appendChild(el('text', { x: 604, y: 146, fill: PAL.muted, 'font-size': 12 }, 'tightK3Patch: 249 D-reducible + 333 CF + 51 CM contractions'));
+
+      // Split attribution box
+      g2.appendChild(el('rect', { x: 604, y: 168, width: 460, height: 158, rx: 9, fill: '#141e33', stroke: '#3a4b73' }));
+      g2.appendChild(el('text', { x: 622, y: 194, fill: PAL.cyan, 'font-size': 13.5, 'font-weight': 700 }, 'Exterior Kempe Matchings (Catalan Non-Crossing)'));
+      g2.appendChild(el('text', { x: 622, y: 216, fill: PAL.muted, 'font-size': 12 }, 'Proved from spherical planarity & cellular F₂ homology'));
+      g2.appendChild(el('text', { x: 622, y: 234, fill: PAL.muted, 'font-size': 12 }, '(RingNC / KempeMatchingT in ClassicalPlanarInterface)'));
+      g2.appendChild(el('line', { x1: 622, y1: 250, x2: 1046, y2: 250, stroke: '#293a5a' }));
+      g2.appendChild(el('text', { x: 622, y: 274, fill: PAL.gold, 'font-size': 13.5, 'font-weight': 700 }, 'Interior D-Closure (GoodT) via seedK3'));
+      g2.appendChild(el('text', { x: 622, y: 296, fill: PAL.muted, 'font-size': 12 }, 'SingleRuleK3.K3Prog.seedK3 = [[0,1,2]] synthesizes all 79 prime'));
+      g2.appendChild(el('text', { x: 622, y: 314, fill: PAL.muted, 'font-size': 12 }, 'tangles (17,620 entries) → 633 configs via planar 4-pole gluing'));
+
+      // Pipeline pills
+      const stages = [['seedK3', PAL.cyan], ['79 Primes', PAL.gold], ['633 Configs', PAL.violet]];
+      stages.forEach(([lbl, col], i) => {
+        const bx = 620 + i * 155;
+        g2.appendChild(el('rect', { x: bx, y: 356, width: 122, height: 48, rx: 8, fill: 'rgba(255,255,255,0.03)', stroke: col, 'stroke-width': 2 }));
+        g2.appendChild(el('text', { x: bx + 61, y: 385, 'text-anchor': 'middle', fill: col, 'font-size': 13.5, 'font-weight': 700 }, lbl));
+        if (i < 2) {
+          g2.appendChild(el('line', { x1: bx + 124, y1: 380, x2: bx + 152, y2: 380, stroke: col, 'stroke-width': 2 }));
+        }
+      });
+
+      g2.appendChild(el('rect', { x: 604, y: 432, width: 460, height: 90, rx: 8, fill: 'rgba(181,124,255,0.10)', stroke: PAL.violet }));
+      g2.appendChild(el('text', { x: 834, y: 460, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 12.5, 'font-weight': 700 }, 'CF & CM Contractions (61% of 633 configs)'));
+      g2.appendChild(el('text', { x: 834, y: 482, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'Safe-contracted submaps have strictly smaller |support|;'));
+      g2.appendChild(el('text', { x: 834, y: 500, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'Internally6 guarantees no loops or parallel edges on contraction.'));
+      svg.appendChild(g2);
+
+      drawSubtitle('Tier 1 (r ≤ 5) enforces Internally6 on T & T.mirror, unlocking Tier 2 (6 ≤ r ≤ 14) planarity + seedK3 patches.');
+    }
+
+    // ACT 3: 23..35s — Damped Curvature & 1-Root Mutex-Clique B&B
+    function renderAct3() {
+      drawHeader(3, 'Damped Curvature & 1-Root Mutex-Clique B&B',
+        'damped_curvature_forces_k3RingSplice · DampedB2Core (57 shards, 9.33 MB, 0 native_decide)',
+        '6,245 Checkpoints · 439,558 Leaves');
+
+      const p1 = seg(23.5, 27.5);
+      const p2 = seg(27.5, 33.5);
+
+      // Left: Euler + 35 Schemas + d>=15 Tail
+      const g1 = el('g');
+      g1.appendChild(el('rect', { x: 36, y: 96, width: 440, height: 444, rx: 12, fill: PAL.panel, stroke: PAL.gold }));
+      g1.appendChild(el('text', { x: 56, y: 126, fill: PAL.gold, 'font-size': 15, 'font-weight': 700 }, 'Euler Curvature & Damping Rules'));
+      g1.appendChild(el('text', { x: 56, y: 154, fill: PAL.text, 'font-size': 13 }, '∑ 10·(6 - deg(v)) ≥ +120  ⇒  ∃ positive-charge hub'));
+      g1.appendChild(el('rect', { x: 56, y: 172, width: 400, height: 74, rx: 8, fill: '#141e33', stroke: '#2c4469' }));
+      g1.appendChild(el('text', { x: 72, y: 196, fill: PAL.cyan, 'font-size': 13, 'font-weight': 700 }, '35 Mirror-Paired Schemas → 66 Oriented Rules'));
+      g1.appendChild(el('text', { x: 72, y: 218, fill: PAL.muted, 'font-size': 11.5 }, 'Scale M = 10, weights ∈ {1, 2}; zero net charge creation.'));
+      g1.appendChild(el('text', { x: 72, y: 235, fill: PAL.muted, 'font-size': 11.5 }, 'Closed-form 3-gram ceiling cpVal ≤ 6 kills all d ≥ 15!'));
+
+      // Mutex-clique bar chart comparison
+      g1.appendChild(el('text', { x: 56, y: 278, fill: PAL.green, 'font-size': 13.5, 'font-weight': 700 }, 'Why Mutex Cliques Cut Leaves ~74% (1.67M → 439,558)'));
+      const oldW = 340 * p1;
+      const newW = 46 * p1;
+      g1.appendChild(el('text', { x: 56, y: 306, fill: PAL.muted, 'font-size': 11.5 }, 'Old WildcardCore additive sector sum (+67 phantom):'));
+      g1.appendChild(el('rect', { x: 56, y: 314, width: oldW, height: 22, rx: 4, fill: PAL.red, opacity: 0.85 }));
+      g1.appendChild(el('text', { x: 64 + oldW, y: 330, fill: PAL.red, 'font-size': 11.5, 'font-weight': 700 }, '+67'));
+
+      g1.appendChild(el('text', { x: 56, y: 360, fill: PAL.muted, 'font-size': 11.5 }, 'DampedB2Core buildMutexCliques (4–7 cliques/sector):'));
+      g1.appendChild(el('rect', { x: 56, y: 368, width: newW, height: 22, rx: 4, fill: PAL.green }));
+      g1.appendChild(el('text', { x: 64 + newW, y: 384, fill: PAL.green, 'font-size': 11.5, 'font-weight': 700 }, '≤ 8 (≤ 6 w/ cp3Nat)'));
+
+      g1.appendChild(el('rect', { x: 56, y: 414, width: 400, height: 106, rx: 8, fill: 'rgba(131,193,103,0.10)', stroke: PAL.green }));
+      g1.appendChild(el('text', { x: 72, y: 438, fill: PAL.green, 'font-size': 12.5, 'font-weight': 700 }, 'AtMostOneFires Invariant (DampedB2Soundness)'));
+      g1.appendChild(el('text', { x: 72, y: 460, fill: PAL.muted, 'font-size': 11.5 }, 'Rules in a clique clash pairwise on spoke degree (i, L, L)'));
+      g1.appendChild(el('text', { x: 72, y: 478, fill: PAL.muted, 'font-size': 11.5 }, 'or disjoint hat/fan bounds. Preserved by narrowInSec, so'));
+      g1.appendChild(el('text', { x: 72, y: 496, fill: PAL.muted, 'font-size': 11.5 }, 'evalCliquesSum v s ≤ sumCliquesMax s 0 at every leaf.'));
+      svg.appendChild(g1);
+
+      // Right: 1-Root B2Node Tree
+      const g2 = el('g', { opacity: clamp(0.25 + 0.75 * p2) });
+      g2.appendChild(el('rect', { x: 498, y: 96, width: 586, height: 444, rx: 12, fill: PAL.panel, stroke: PAL.cyan }));
+      g2.appendChild(el('text', { x: 518, y: 126, fill: PAL.cyan, 'font-size': 15, 'font-weight': 700 }, '1-Root Interval B&B (5 ≤ d ≤ 14) + 6,245 Checkpoints'));
+      g2.appendChild(el('text', { x: 518, y: 146, fill: PAL.muted, 'font-size': 12 }, 'Starts directly at [5..9]^{5d} — no separate SpokeCoverTree'));
+
+      // Root node
+      g2.appendChild(el('rect', { x: 660, y: 168, width: 260, height: 44, rx: 8, fill: '#17233b', stroke: PAL.cyan, 'stroke-width': 2 }));
+      g2.appendChild(el('text', { x: 790, y: 195, 'text-anchor': 'middle', fill: '#fff', 'font-size': 13, 'font-weight': 700 }, 'Root Box [5..9]^{5d} (.S split)'));
+
+      // Branches to 5 B2Node constructors
+      const leaves = [
+        ['.Z', 'Damped Eq ≤ 0', PAL.green, 535],
+        ['.E eid', 'Direct seedK3 Patch', PAL.cyan, 650],
+        ['.C s rev', 'Dihedral Canon Prune', PAL.muted, 775],
+        ['.G gid rot', '6,245 Checkpoints', PAL.gold, 905],
+      ];
+      leaves.forEach(([tag, desc, col, lx]) => {
+        g2.appendChild(el('line', { x1: 790, y1: 212, x2: lx + 55, y2: 266, stroke: col, 'stroke-width': 2 }));
+        g2.appendChild(el('rect', { x: lx, y: 266, width: 110, height: 64, rx: 8, fill: '#141e33', stroke: col, 'stroke-width': 1.8 }));
+        g2.appendChild(el('text', { x: lx + 55, y: 292, 'text-anchor': 'middle', fill: col, 'font-size': 13, 'font-weight': 800 }, tag));
+        g2.appendChild(el('text', { x: lx + 55, y: 314, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 10.5 }, desc));
+      });
+
+      // Gauge checkpoint sub-tree under .G
+      g2.appendChild(el('line', { x1: 960, y1: 330, x2: 960, y2: 368, stroke: PAL.gold, 'stroke-width': 2 }));
+      g2.appendChild(el('rect', { x: 540, y: 368, width: 516, height: 146, rx: 9, fill: '#141e33', stroke: PAL.gold }));
+      g2.appendChild(el('text', { x: 558, y: 394, fill: PAL.gold, 'font-size': 13, 'font-weight': 700 }, 'Shared Acyclic Checkpoints (allowRoot = false, depth ≤ 1)'));
+      g2.appendChild(el('text', { x: 558, y: 416, fill: PAL.muted, 'font-size': 11.5 }, '• Dihedral symmetry (rot, isRev) maps canonical hubs to 6,245 shared spoke boxes'));
+      g2.appendChild(el('text', { x: 558, y: 434, fill: PAL.muted, 'font-size': 11.5 }, '• Checkpoint B2Node branches only on (.S, .Z, .E eid) — zero nested jumps'));
+      g2.appendChild(el('text', { x: 558, y: 452, fill: PAL.muted, 'font-size': 11.5 }, '• 57 Damped* shards (9.33 MB vs 27.01 MB Wild* across 123 files)'));
+      g2.appendChild(el('text', { x: 558, y: 472, fill: PAL.cyan, 'font-size': 12, 'font-weight': 700 }, 'Result: Every positive-charge (link, α) locks onto a verified 6..14 patch!'));
+      svg.appendChild(g2);
+
+      drawSubtitle('Pairwise mutex cliques eliminate phantom overlaps (+67 → ≤ 8), verifying all 39,235 words in 57 pure-kernel shards.');
+    }
+
+    // ACT 4: 35..46s — Stratified Well-Founded Reduction & Coloring Lift
+    function renderAct4() {
+      drawHeader(4, 'Stratified Well-Founded Reduction & Coloring Lift',
+        'every_sphericalMap_reducesToTrivialK3 ↓  then  four_color_of_reducesToTrivialK3 ↑',
+        'Exit 0 · 0 sorry · 150 Modules');
+
+      const p1 = seg(35.5, 40.0);
+      const p2 = seg(40.0, 44.5);
+
+      // Left: Reduction Cascade Down (multi-way)
+      const g1 = el('g');
+      g1.appendChild(el('rect', { x: 40, y: 98, width: 500, height: 440, rx: 12, fill: PAL.panel, stroke: PAL.cyan }));
+      g1.appendChild(el('text', { x: 290, y: 128, 'text-anchor': 'middle', fill: PAL.cyan, 'font-size': 15, 'font-weight': 700 }, 'Downward: ReducesToTrivialK3 M (0 Colorable)'));
+
+      // Multi-way tree nodes
+      g1.appendChild(el('rect', { x: 210, y: 154, width: 160, height: 38, rx: 7, fill: '#17233b', stroke: PAL.cyan }));
+      g1.appendChild(el('text', { x: 290, y: 178, 'text-anchor': 'middle', fill: '#fff', 'font-size': 12.5, 'font-weight': 700 }, 'SphericalMap M'));
+
+      g1.appendChild(el('line', { x1: 290, y1: 192, x2: 290, y2: 222, stroke: PAL.cyan, 'stroke-width': 2 }));
+      g1.appendChild(el('rect', { x: 165, y: 222, width: 250, height: 38, rx: 7, fill: '#17233b', stroke: PAL.gold }));
+      g1.appendChild(el('text', { x: 290, y: 246, 'text-anchor': 'middle', fill: PAL.gold, 'font-size': 12, 'font-weight': 700 }, 'triangulateMesh / ringSpliceStep'));
+
+      const branches = [100, 215, 365, 480];
+      branches.forEach((bx, idx) => {
+        g1.appendChild(el('line', { x1: 290, y1: 260, x2: bx, y2: 310, stroke: PAL.violet, 'stroke-width': 1.8, opacity: p1 }));
+        g1.appendChild(el('rect', { x: bx - 44, y: 310, width: 88, height: 34, rx: 6, fill: '#141e33', stroke: PAL.violet, opacity: p1 }));
+        g1.appendChild(el('text', { x: bx, y: 331, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 11, opacity: p1 }, idx < 3 ? `Child N${idx + 1}` : '…12-way'));
+        g1.appendChild(el('line', { x1: bx, y1: 344, x2: bx, y2: 392, stroke: PAL.green, 'stroke-width': 1.8, opacity: p1 }));
+        g1.appendChild(el('rect', { x: bx - 44, y: 392, width: 88, height: 36, rx: 6, fill: 'rgba(131,193,103,0.16)', stroke: PAL.green, opacity: p1 }));
+        g1.appendChild(el('text', { x: bx, y: 414, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 11, 'font-weight': 700, opacity: p1 }, '|supp| ≤ 4'));
+      });
+      g1.appendChild(el('text', { x: 290, y: 472, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 12 }, 'Well-founded on Nat.card support (strictly decreasing);'));
+      g1.appendChild(el('text', { x: 290, y: 492, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 12 }, 'multi-way finite tree (2-way Sep3, 4-way Sep4, 12-way Sep5).'));
+      svg.appendChild(g1);
+
+      // Right: Upward Coloring Evaluation + Audit Scorecard
+      const g2 = el('g', { opacity: clamp(0.25 + 0.75 * p2) });
+      g2.appendChild(el('rect', { x: 564, y: 98, width: 516, height: 440, rx: 12, fill: PAL.panel, stroke: PAL.green }));
+      g2.appendChild(el('text', { x: 822, y: 128, 'text-anchor': 'middle', fill: PAL.green, 'font-size': 15, 'font-weight': 700 }, 'Upward: four_color_of_reducesToTrivialK3'));
+
+      const liftSteps = [
+        ['1. Trivial Leaves', 'Inject active vertices (≤ 4) into Fin 4 (colorable_of_support_le_four)'],
+        ['2. Ring-Splice Lift', 'Twist exterior Kempe chains + fill interior K₃/633 tangle coloring'],
+        ['3. Mesh Restriction', 'Restrict T.Colorable 4 along (M.supportTransport i) ≤ T'],
+        ['4. Final Theorems', 'sphericalMap_four_color, planeMap_four_color, spherical_four_color_fintype'],
+      ];
+      liftSteps.forEach(([tlt, dsc], idx) => {
+        const y = 152 + idx * 66;
+        g2.appendChild(el('rect', { x: 586, y, width: 472, height: 54, rx: 8, fill: '#141e33', stroke: '#2c4469' }));
+        g2.appendChild(el('text', { x: 604, y: y + 22, fill: PAL.green, 'font-size': 13, 'font-weight': 700 }, tlt));
+        g2.appendChild(el('text', { x: 604, y: y + 41, fill: PAL.muted, 'font-size': 11.5 }, dsc));
+      });
+
+      g2.appendChild(el('rect', { x: 586, y: 424, width: 472, height: 92, rx: 8, fill: 'rgba(0,210,255,0.09)', stroke: PAL.cyan }));
+      g2.appendChild(el('text', { x: 822, y: 450, 'text-anchor': 'middle', fill: PAL.cyan, 'font-size': 13.5, 'font-weight': 700 }, 'Kernel & Standalone Referee Audits: PASS (Exit 0)'));
+      g2.appendChild(el('text', { x: 822, y: 472, 'text-anchor': 'middle', fill: PAL.text, 'font-size': 11.5 }, '150 active modules (77,055 LOC) · 0 sorryAx · 0 custom axioms'));
+      g2.appendChild(el('text', { x: 822, y: 492, 'text-anchor': 'middle', fill: PAL.muted, 'font-size': 11.5 }, 'Only 1 pre-existing native cert (FastTangleCerts633); 0 in DampedB2*'));
+      svg.appendChild(g2);
+
+      drawSubtitle('Stratified reduction collapses every spherical map to |support| ≤ 4 leaves, then lifts a 4-coloring back to the sphere.');
+    }
+
+    function render() {
+      svg.innerHTML = '';
+      drawBackground();
+      if (t < 11) renderAct1();
+      else if (t < 23) renderAct2();
+      else if (t < 35) renderAct3();
+      else renderAct4();
+
+      scrub.value = t.toFixed(2);
+      timeLbl.textContent = `${t.toFixed(1)} / ${TOTAL.toFixed(1)}s`;
+      const activeIdx = t < 11 ? 0 : t < 23 ? 1 : t < 35 ? 2 : 3;
+      chaps.forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    }
+
+    function tick(ts) {
+      if (lastTs !== null && playing) {
+        const dt = Math.min(0.1, (ts - lastTs) / 1000) * parseFloat(speedSel.value);
+        t = (t + dt) % TOTAL;
+      }
+      lastTs = ts;
+      render();
+      requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.innerHTML = playing ? '&#9646;&#9646; Pause' : '&#9654; Play';
+    });
+    scrub.addEventListener('input', () => {
+      t = parseFloat(scrub.value);
+      render();
+    });
+    chaps.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        t = parseFloat(btn.dataset.t);
+        render();
+      });
+    });
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

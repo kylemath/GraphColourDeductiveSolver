@@ -1,0 +1,20 @@
+import DampedRules11
+set_option maxRecDepth 2000000
+set_option maxHeartbeats 0
+namespace DampedD11
+open DampedB2Core
+private theorem embs_b_0_0 : checkEmbListTrie 11 cfgTrie10 ((embs.drop 0).take 150) = true := by decide +kernel
+private theorem embs_b_0_1 : checkEmbListTrie 11 cfgTrie10 ((embs.drop 150).take 59) = true := by decide +kernel
+private theorem checkEmb_app {ct : BinTrie FastCfg} :
+    ∀ (xs ys : List EmbWildItem), checkEmbListTrie 11 ct xs = true → checkEmbListTrie 11 ct ys = true →
+      checkEmbListTrie 11 ct (xs ++ ys) = true
+  | [], _, _, hy => hy
+  | _ :: xs, ys, hx, hy => by
+      simp only [List.cons_append, checkEmbListTrie, Bool.and_eq_true] at hx ⊢
+      exact ⟨hx.1, checkEmb_app xs ys hx.2 hy⟩
+private theorem embs_acc_0_209 : checkEmbListTrie 11 cfgTrie10 ((embs.drop 0).take 209) = true := by
+  have hsp : (embs.drop 0).take 209 = (embs.drop 0).take 150 ++ (embs.drop 150).take 59 := by
+    rw [show (209 : Nat) = 150 + 59 from rfl, List.take_add, List.drop_drop]
+  rw [hsp]; exact checkEmb_app _ _ embs_b_0_0 embs_b_0_1
+theorem embs_file_0_ok : checkEmbListTrie 11 cfgTrie10 ((embs.drop 0).take 209) = true := embs_acc_0_209
+end DampedD11

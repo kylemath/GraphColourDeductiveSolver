@@ -3,17 +3,17 @@ import SphericalKirchhoffKarp
 import EmbWitnessB2Geometry
 import DischargingWalkEval
 import KarpPure66
-import WildcardSoundness
-import WildDeg05
-import WildDeg06
-import WildDeg07
-import WildDeg08
-import WildDeg09
-import WildDeg10
-import WildDeg11
-import WildDeg12
-import WildDeg13
-import WildDeg14
+import DampedB2Soundness
+import DampedDeg05
+import DampedDeg06
+import DampedDeg07
+import DampedDeg08
+import DampedDeg09
+import DampedDeg10
+import DampedDeg11
+import DampedDeg12
+import DampedDeg13
+import DampedDeg14
 
 /-!
 # DischargingSoundness: Complete End-to-End Soundness of the 66-Rule / 633-Config Discharging Proof
@@ -496,7 +496,7 @@ theorem verifyEmbPure_req_bounds {d : ℕ} {link : List ℕ}
         · rw [if_neg h2] at hreq; cases hreq
 
 
-/-! ## 6. Pure-Kernel Dihedral Wildcard Discharging Bridge -/
+/-! ## 6. Pure-Kernel Unified 1-Root Damped-Envelope Discharging Bridge -/
 
 private theorem list_map_range_getD {n i : ℕ} (f : ℕ → ℕ) (hi : i < n) :
     ((List.range n).map f).getD i 0 = f i := by
@@ -505,8 +505,8 @@ private theorem list_map_range_getD {n i : ℕ} (f : ℕ → ℕ) (hi : i < n) :
     Option.getD_some]
 
 private theorem rules66_posNoR2 :
-    ∀ p ∈ rules66.toList, WildcardCore.rulePosNoR2 p = true := by
-  decide +kernel
+    ∀ p ∈ rules66.toList, DampedB2Core.rulePosNoR2 p = true :=
+  List.all_eq_true.mp DampedB2Core.rules66_pos_noR2_ok
 
 private theorem sphericalMap_mirror_mirror {m : ℕ} (T : SphericalMap m) :
     T.mirror.mirror = T := by
@@ -518,36 +518,36 @@ private theorem sphericalMap_mirror_mirror {m : ℕ} (T : SphericalMap m) :
       rfl
 
 private theorem condsSatPure_eq_local (α : ℕ → ℕ) :
-    ∀ (cs : List Cond), condsSatPure α cs = WildcardCore.condsSatPureLocal α cs
+    ∀ (cs : List Cond), condsSatPure α cs = DampedB2Core.condsSatPureLocal α cs
   | [] => rfl
   | c :: rest => by
-    simp only [condsSatPure, WildcardCore.condsSatPureLocal, condsSatPure_eq_local α rest]
+    simp only [condsSatPure, DampedB2Core.condsSatPureLocal, condsSatPure_eq_local α rest]
 
 private theorem evalInstList_eq_local (α : ℕ → ℕ) :
-    ∀ (l : List InstPure), evalInstList α l = WildcardCore.evalInstListLocal α l
+    ∀ (l : List InstPure), evalInstList α l = DampedB2Core.evalInstListLocal α l
   | [] => rfl
   | I :: rest => by
-    simp only [evalInstList, WildcardCore.evalInstListLocal, condsSatPure_eq_local,
+    simp only [evalInstList, DampedB2Core.evalInstListLocal, condsSatPure_eq_local,
       evalInstList_eq_local α rest]
 
 private theorem evalInAllGen_le_small {d : ℕ} (hd5 : 5 ≤ d)
     {link : List ℕ} (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9)
     {α : ℕ → ℕ} (hα : ∀ vc, 5 ≤ α vc ∧ α vc ≤ 9)
-    {sp : List WildcardCore.Iv}
-    (hsp : ∀ i < d, (WildcardCore.getIv sp i).1 ≤ link.getD i 0 ∧
-      link.getD i 0 ≤ (WildcardCore.getIv sp i).2) :
+    {sp : List DampedB2Core.Iv}
+    (hsp : ∀ i < d, (DampedB2Core.getIv sp i).1 ≤ link.getD i 0 ∧
+      link.getD i 0 ≤ (DampedB2Core.getIv sp i).2) :
     ∀ (is : List ℕ), (∀ i ∈ is, i < d) →
       (buildInAllGen rules66.toList d link is).2 = [] ∧
-      WildcardCore.evalInstListLocal α (buildInAllGen rules66.toList d link is).1 ≤
-        (WildcardCore.evalAllInSmall (WildcardCore.valAt d link α)
-          (is.map fun i => WildcardCore.selectBuckets
-            (WildcardCore.getIv sp i).1 (WildcardCore.getIv sp i).2
-            ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ)
-  | [], _ => by simp [buildInAllGen, WildcardCore.evalInstListLocal, WildcardCore.evalAllInSmall]
+      DampedB2Core.evalInstListLocal α (buildInAllGen rules66.toList d link is).1 ≤
+        (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d link α)
+          (is.map fun i => DampedB2Core.selectBuckets
+            (DampedB2Core.getIv sp i).1 (DampedB2Core.getIv sp i).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ)
+  | [], _ => by simp [buildInAllGen, DampedB2Core.evalInstListLocal, DampedB2Core.evalAllInSmall]
   | i :: rest, his => by
     have hi : i < d := his i List.mem_cons_self
-    have h1 := WildcardCore.compileInBuckets_sound hd5 hlen h59 hα hi (hsp i hi)
+    have h1 := DampedB2Core.compileInBuckets_sound hd5 hlen h59 hα hi (hsp i hi)
       rules66.toList rules66_mem_valid rules66_posNoR2
     have h2 := evalInAllGen_le_small hd5 hlen h59 hα hsp rest
       (fun j hj => his j (List.mem_cons_of_mem _ hj))
@@ -558,30 +558,30 @@ private theorem evalInAllGen_le_small {d : ℕ} (hd5 : 5 ≤ d)
     dsimp only at h1 h2 ⊢
     refine ⟨by simp [h1.1, h2.1], ?_⟩
     have happ : ∀ l1 l2 : List InstPure,
-        WildcardCore.evalInstListLocal α (l1 ++ l2) =
-          WildcardCore.evalInstListLocal α l1 + WildcardCore.evalInstListLocal α l2 := by
+        DampedB2Core.evalInstListLocal α (l1 ++ l2) =
+          DampedB2Core.evalInstListLocal α l1 + DampedB2Core.evalInstListLocal α l2 := by
       intro l1 l2
       rw [← evalInstList_eq_local, ← evalInstList_eq_local, ← evalInstList_eq_local,
           evalInstList_append]
-    rw [happ, List.map_cons, WildcardCore.evalAllInSmall]
+    rw [happ, List.map_cons, DampedB2Core.evalAllInSmall]
     omega
 
 private theorem dartNet_le_small {m : ℕ} {T' : SphericalMap m}
     (hI6' : ClaimGlue.Internally6 T') (D' : T'.Dart)
     (hd5 : 5 ≤ T'.graph.degree D'.fst) (hd8 : T'.graph.degree D'.fst ≤ 8)
-    {sp : List WildcardCore.Iv}
+    {sp : List DampedB2Core.Iv}
     (hsp : ∀ i < T'.graph.degree D'.fst,
-      (WildcardCore.getIv sp i).1 ≤ (linkListOf T' D').getD i 0 ∧
-      (linkListOf T' D').getD i 0 ≤ (WildcardCore.getIv sp i).2) :
+      (DampedB2Core.getIv sp i).1 ≤ (linkListOf T' D').getD i 0 ∧
+      (linkListOf T' D').getD i 0 ≤ (DampedB2Core.getIv sp i).2) :
     let d := T'.graph.degree D'.fst
     let link := linkListOf T' D'
     let α := assignOf T' D' link d id
     dartNet T' (φ_66 T') D'.fst ≤
-      (WildcardCore.evalAllInSmall (WildcardCore.valAt d link α) ((List.range d).map fun i =>
-        WildcardCore.selectBuckets (WildcardCore.getIv sp i).1 (WildcardCore.getIv sp i).2
-          ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
-      (WildcardCore.evalOutList (WildcardCore.valAt d link α)
-        (WildcardCore.compileOutRules d rules66.toList) : ℤ) := by
+      (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d link α) ((List.range d).map fun i =>
+        DampedB2Core.selectBuckets (DampedB2Core.getIv sp i).1 (DampedB2Core.getIv sp i).2
+          ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
+      (DampedB2Core.evalOutList (DampedB2Core.valAt d link α)
+        (DampedB2Core.compileOutRules d rules66.toList) : ℤ) := by
   dsimp only
   set d := T'.graph.degree D'.fst
   set link := linkListOf T' D'
@@ -595,7 +595,7 @@ private theorem dartNet_le_small {m : ℕ} {T' : SphericalMap m}
   have hα : ∀ vc, 5 ≤ α vc ∧ α vc ≤ 9 := assignOf_bounds hI6'.minDeg D' link d id
   have hNet := dartNet_eq_buildUbGen hI6'.triangulated hI6'.minDeg D' (by omega)
   dsimp only at hNet
-  have hOut := WildcardCore.compileOutRules_sound hd5 hd8 hlen h59 hα
+  have hOut := DampedB2Core.compileOutRules_sound hd5 hd8 hlen h59 hα
     rules66.toList rules66_mem_valid rules66_posNoR2
   have hIn := evalInAllGen_le_small hd5 hlen h59 hα hsp (List.range d)
     (fun i hi => List.mem_range.mp hi)
@@ -609,22 +609,22 @@ private theorem dartNet_le_small {m : ℕ} {T' : SphericalMap m}
   rw [hOut.1, hIn.1, List.nil_append, List.append_nil] at hNet
   rw [evalInstList_eq_local, evalInstList_eq_local] at hNet
   change dartNet T' (φ_66 T') D'.fst =
-    WildcardCore.evalInstListLocal α pi - WildcardCore.evalInstListLocal α mo at hNet
+    DampedB2Core.evalInstListLocal α pi - DampedB2Core.evalInstListLocal α mo at hNet
   omega
 
-private theorem wild_cp3Nat_eq_karp (b c dd : Fin 5) :
-    WildcardCore.cp3Nat b.val c.val dd.val = KarpPure66.cp3Nat b.val c.val dd.val := by
+private theorem damped_cp3Nat_eq_karp (b c dd : Fin 5) :
+    DampedB2Core.cp3Nat b.val c.val dd.val = KarpPure66.cp3Nat b.val c.val dd.val := by
   fin_cases b <;> fin_cases c <;> fin_cases dd <;> decide
 
 private theorem sum_Ico_le_evalLargeSuffix (d : ℕ) (v : ℕ → ℕ)
-    (aiFull : List (List WildcardCore.InRule)) (f : ℕ → ℤ) :
+    (aiFull : List (List DampedB2Core.InRule)) (f : ℕ → ℤ) :
     ∀ (rem k : ℕ),
       (∀ i, k ≤ i → i < k + rem →
-        f i ≤ (min (WildcardCore.evalInSec v (aiFull.getD i []))
-          (WildcardCore.cp3Nat (v ((i + d - 1) % d) - 5) (v i - 5) (v ((i + 1) % d) - 5)) : ℤ)) →
+        f i ≤ (min (DampedB2Core.evalInSec v (aiFull.getD i []))
+          (DampedB2Core.cp3Nat (v ((i + d - 1) % d) - 5) (v i - 5) (v ((i + 1) % d) - 5)) : ℤ)) →
       ∑ i ∈ Finset.Ico k (k + rem), f i ≤
-        (WildcardCore.evalLargeSuffix d v aiFull rem k : ℤ)
-  | 0, k, _ => by simp [WildcardCore.evalLargeSuffix]
+        (DampedB2Core.evalLargeSuffix d v aiFull rem k : ℤ)
+  | 0, k, _ => by simp [DampedB2Core.evalLargeSuffix]
   | rem + 1, k, hf => by
     have hsplit : Finset.Ico k (k + (rem + 1)) = insert k (Finset.Ico (k + 1) (k + 1 + rem)) := by
       ext x; simp only [Finset.mem_Ico, Finset.mem_insert]; omega
@@ -632,23 +632,23 @@ private theorem sum_Ico_le_evalLargeSuffix (d : ℕ) (v : ℕ → ℕ)
     have hk := hf k (le_refl _) (by omega)
     have hrest := sum_Ico_le_evalLargeSuffix d v aiFull f rem (k + 1)
       (fun i hi1 hi2 => hf i (by omega) (by omega))
-    simp only [WildcardCore.evalLargeSuffix]
+    simp only [DampedB2Core.evalLargeSuffix]
     omega
 
 private theorem dartNet_le_large {m : ℕ} {T' : SphericalMap m}
     (hI6' : ClaimGlue.Internally6 T') (D' : T'.Dart)
     (hd9 : 9 ≤ T'.graph.degree D'.fst) (hd14 : T'.graph.degree D'.fst ≤ 14)
-    {sp : List WildcardCore.Iv}
+    {sp : List DampedB2Core.Iv}
     (hsp : ∀ i < T'.graph.degree D'.fst,
-      (WildcardCore.getIv sp i).1 ≤ (linkListOf T' D').getD i 0 ∧
-      (linkListOf T' D').getD i 0 ≤ (WildcardCore.getIv sp i).2) :
+      (DampedB2Core.getIv sp i).1 ≤ (linkListOf T' D').getD i 0 ∧
+      (linkListOf T' D').getD i 0 ≤ (DampedB2Core.getIv sp i).2) :
     let d := T'.graph.degree D'.fst
     let link := linkListOf T' D'
     let α := assignOf T' D' link d id
     dartNet T' (φ_66 T') D'.fst ≤
-      (WildcardCore.evalLargeSuffix d (WildcardCore.valAt d link α) ((List.range d).map fun i =>
-        WildcardCore.selectBuckets (WildcardCore.getIv sp i).1 (WildcardCore.getIv sp i).2
-          ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) := by
+      (DampedB2Core.evalLargeSuffix d (DampedB2Core.valAt d link α) ((List.range d).map fun i =>
+        DampedB2Core.selectBuckets (DampedB2Core.getIv sp i).1 (DampedB2Core.getIv sp i).2
+          ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) := by
   dsimp only
   set d := T'.graph.degree D'.fst
   set link := linkListOf T' D'
@@ -678,15 +678,15 @@ private theorem dartNet_le_large {m : ℕ} {T' : SphericalMap m}
   have hi_d : i < d := by omega
   -- Bound 1: incoming buckets at sector i
   have hIn1 : outTransfer T' (dartW T' D' i) ≤
-      (WildcardCore.evalInSec (WildcardCore.valAt d link α)
+      (DampedB2Core.evalInSec (DampedB2Core.valAt d link α)
         (((List.range d).map fun j =>
-          WildcardCore.selectBuckets (WildcardCore.getIv sp j).1 (WildcardCore.getIv sp j).2
-            ((WildcardCore.compileInBuckets d rules66.toList).getD j ([], [], [], []))).getD i []) : ℤ) := by
+          DampedB2Core.selectBuckets (DampedB2Core.getIv sp j).1 (DampedB2Core.getIv sp j).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD j ([], [], [], []))).getD i []) : ℤ) := by
     have hgetAi : (((List.range d).map fun j =>
-        WildcardCore.selectBuckets (WildcardCore.getIv sp j).1 (WildcardCore.getIv sp j).2
-          ((WildcardCore.compileInBuckets d rules66.toList).getD j ([], [], [], []))).getD i []) =
-        WildcardCore.selectBuckets (WildcardCore.getIv sp i).1 (WildcardCore.getIv sp i).2
-          ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], [])) := by
+        DampedB2Core.selectBuckets (DampedB2Core.getIv sp j).1 (DampedB2Core.getIv sp j).2
+          ((DampedB2Core.compileInBuckets d rules66.toList).getD j ([], [], [], []))).getD i []) =
+        DampedB2Core.selectBuckets (DampedB2Core.getIv sp i).1 (DampedB2Core.getIv sp i).2
+          ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], [])) := by
       unfold List.getD
       rw [List.getElem?_map, List.getElem?_range hi_d]; rfl
     rw [hgetAi]
@@ -730,21 +730,21 @@ private theorem dartNet_le_large {m : ℕ} {T' : SphericalMap m}
           exact hLinkGet u hu_lt)
         (rules66_mem_valid p hp))
     dsimp only at hEq
-    have hB := WildcardCore.compileInBuckets_sound hd5 hlen h59 hα hi_d (hsp i hi_d)
+    have hB := DampedB2Core.compileInBuckets_sound hd5 hlen h59 hα hi_d (hsp i hi_d)
       rules66.toList rules66_mem_valid rules66_posNoR2
     rw [hB.1] at hEq
     simp only [evalInstList] at hEq
     rw [evalInstList_eq_local] at hEq
     have hOutEq : outTransfer T' (dartW T' D' i) = outTransferList T' (dartW T' D' i) rules66.toList := rfl
-    change WildcardCore.evalInstListLocal α (buildInSectorPure d link i rules66.toList).1 - 0 =
+    change DampedB2Core.evalInstListLocal α (buildInSectorPure d link i rules66.toList).1 - 0 =
       outTransferList T' (dartW T' D' i) rules66.toList at hEq
     omega
   -- Bound 2: Karp 3-gram cp3Nat at sector i
   have hIn2 : outTransfer T' (dartW T' D' i) ≤
-      (WildcardCore.cp3Nat
-        (WildcardCore.valAt d link α ((i + d - 1) % d) - 5)
-        (WildcardCore.valAt d link α i - 5)
-        (WildcardCore.valAt d link α ((i + 1) % d) - 5) : ℤ) := by
+      (DampedB2Core.cp3Nat
+        (DampedB2Core.valAt d link α ((i + d - 1) % d) - 5)
+        (DampedB2Core.valAt d link α i - 5)
+        (DampedB2Core.valAt d link α ((i + 1) % d) - 5) : ℤ) := by
     let lk (u : ℕ) : ℕ := clampedDeg T' (oneRing T' D' u)
     have hlk59 : ∀ u, 5 ≤ lk u ∧ lk u ≤ 9 := fun u => clampedDeg_bounds hI6'.minDeg _
     have hSecEq := outTransfer_inSector_eq_w10 hI6'.triangulated hI6'.minDeg D' hd9 hi_d
@@ -776,46 +776,47 @@ private theorem dartNet_le_large {m : ℕ} {T' : SphericalMap m}
       simp [Array.getD, hidxLt]
     have hcpEq : (KarpPure66.cp3Nat bF.val cF.val dF.val : ℤ) = cpVal aF bF cF dF eF :=
       cp3Nat_eq_cpVal bF cF dF aF eF
-    have hValB : WildcardCore.valAt d link α ((i + d - 1) % d) = lk ((i + d - 1) % d) := by
-      rw [WildcardCore.valAt_spoke hlen (Nat.mod_lt _ (by omega)), hLinkGet _ (Nat.mod_lt _ (by omega))]
-    have hValC : WildcardCore.valAt d link α i = lk i := by
-      rw [WildcardCore.valAt_spoke hlen hi_d, hLinkGet i hi_d]
-    have hValD : WildcardCore.valAt d link α ((i + 1) % d) = lk ((i + 1) % d) := by
-      rw [WildcardCore.valAt_spoke hlen (Nat.mod_lt _ (by omega)), hLinkGet _ (Nat.mod_lt _ (by omega))]
+    have hValB : DampedB2Core.valAt d link α ((i + d - 1) % d) = lk ((i + d - 1) % d) := by
+      rw [DampedB2Core.valAt_spoke hlen (Nat.mod_lt _ (by omega)), hLinkGet _ (Nat.mod_lt _ (by omega))]
+    have hValC : DampedB2Core.valAt d link α i = lk i := by
+      rw [DampedB2Core.valAt_spoke hlen hi_d, hLinkGet i hi_d]
+    have hValD : DampedB2Core.valAt d link α ((i + 1) % d) = lk ((i + 1) % d) := by
+      rw [DampedB2Core.valAt_spoke hlen (Nat.mod_lt _ (by omega)), hLinkGet _ (Nat.mod_lt _ (by omega))]
     rw [hValB, hValC, hValD]
-    have hCpSame : WildcardCore.cp3Nat bF.val cF.val dF.val = KarpPure66.cp3Nat bF.val cF.val dF.val :=
-      wild_cp3Nat_eq_karp bF cF dF
-    have hCpInt : (WildcardCore.cp3Nat (lk ((i + d - 1) % d) - 5) (lk i - 5) (lk ((i + 1) % d) - 5) : ℤ) =
+    have hCpSame : DampedB2Core.cp3Nat bF.val cF.val dF.val = KarpPure66.cp3Nat bF.val cF.val dF.val :=
+      damped_cp3Nat_eq_karp bF cF dF
+    have hCpInt : (DampedB2Core.cp3Nat (lk ((i + d - 1) % d) - 5) (lk i - 5) (lk ((i + 1) % d) - 5) : ℤ) =
         cpVal aF bF cF dF eF := by
-      change (WildcardCore.cp3Nat bF.val cF.val dF.val : ℤ) = _
+      change (DampedB2Core.cp3Nat bF.val cF.val dF.val : ℤ) = _
       rw [hCpSame, hcpEq]
     rw [hCpInt, ← h3125, ← hget0]
     exact hRaw
   exact le_min hIn1 hIn2
 
-private theorem exists_wildcard_emb_of_deg {m : ℕ} (T : SphericalMap m)
+
+private theorem exists_damped_emb_of_deg {m : ℕ} (T : SphericalMap m)
     (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror)
     (T' : SphericalMap m) (hT'Choice : T' = T ∨ T' = T.mirror)
     (hI6' : ClaimGlue.Internally6 T') (D0 : T'.Dart)
     {d : ℕ} (hdEq : T'.graph.degree D0.fst = d) (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     (hCanon : isCanonLinkPure (linkListOf T' D0) = true)
     (hPos : 0 < 10 * (6 - (T'.graph.degree D0.fst : ℤ)) + dartNet T' (φ_66 T') D0.fst)
-    (hCyc9 : 9 ≤ d → 0 < cycSumPure d (linkListOf T' D0))
-    {depHb depEmb : ℕ}
-    (outR : List WildcardCore.OutRule) (inB : List WildcardCore.SecBuckets)
-    (embs : List WildcardCore.EmbWildItem) (embT : WildcardCore.BinTrie (List WildcardCore.CondIv))
-    (allPairs : List (List WildcardCore.Iv × WildcardCore.B2Tree))
-    (hbT : WildcardCore.BinTrie (List WildcardCore.Iv))
-    (coverTree : WildcardCore.SpokeCoverTree)
-    (hOutR : (WildcardCore.compileOutRules d rules66.toList == outR) = true)
-    (hInB : (WildcardCore.compileInBuckets d rules66.toList == inB) = true)
-    (hEmbT : WildcardCore.embTrieMatches embT (WildcardCore.halvesOf depEmb) embs = true)
-    (hEmbs : WildcardCore.checkEmbListTrie d WildcardCore.cfgTrie10 embs = true)
-    (hHbT : WildcardCore.hbTrieMatches hbT (WildcardCore.halvesOf depHb) allPairs = true)
-    (hCover : WildcardCore.verifyCoverTree d allPairs.length (WildcardCore.halvesOf depHb) hbT
-      (List.replicate d (5, 9)) coverTree = true)
-    (hAllPairs : allPairs.all (fun p => WildcardCore.checkHyperbracelet d embs.length
-      (WildcardCore.halvesOf depEmb) (List.replicate (4 * d) (5, 9)) outR inB embT p.1 p.2) = true) :
+    {depEmb depGauge : ℕ}
+    (outR : List DampedB2Core.OutRule) (inB : List DampedB2Core.SecBuckets)
+    (embs : List DampedB2Core.EmbWildItem) (embT : DampedB2Core.BinTrie (List DampedB2Core.CondIv))
+    (allGauges : List (List DampedB2Core.Iv × DampedB2Core.B2Node))
+    (gaugeT : DampedB2Core.BinTrie (List DampedB2Core.Iv))
+    (rootNode : DampedB2Core.B2Node)
+    (hOutR : (DampedB2Core.compileOutRules d rules66.toList == outR) = true)
+    (hInB : (DampedB2Core.compileInBuckets d rules66.toList == inB) = true)
+    (hEmbT : DampedB2Core.embTrieMatches embT (DampedB2Core.halvesOf depEmb) embs = true)
+    (hEmbs : DampedB2Core.checkEmbListTrie d DampedB2Core.cfgTrie10 embs = true)
+    (hGaugeT : DampedB2Core.gaugeTrieMatches gaugeT (DampedB2Core.halvesOf depGauge) allGauges = true)
+    (hRoot : DampedB2Core.checkRootB2 d embs.length allGauges.length
+      (DampedB2Core.halvesOf depEmb) embT (DampedB2Core.halvesOf depGauge) gaugeT
+      (List.replicate d (5, 9)) (List.replicate (4 * d) (5, 9)) outR inB rootNode = true)
+    (hAllGauges : allGauges.all (fun p => DampedB2Core.checkGaugeCheckpoint d embs.length
+      (DampedB2Core.halvesOf depEmb) (List.replicate (4 * d) (5, 9)) outR inB embT p.1 p.2) = true) :
     ∃ (T'' : SphericalMap m), (T'' = T ∨ T'' = T.mirror) ∧
       ∃ (_hI6'' : ClaimGlue.Internally6 T'') (D' : T''.Dart),
         T''.graph.degree D'.fst ≤ 14 ∧
@@ -831,185 +832,250 @@ private theorem exists_wildcard_emb_of_deg {m : ℕ} (T : SphericalMap m)
     have hu' : u < (linkListOf T' D0).length := by omega
     simp only [List.getD, List.getElem?_eq_getElem hu', Option.getD_some]
     simpa [linkListOf, hdEq] using clampedDeg_bounds hI6'.minDeg (oneRing T' D0 u)
-  obtain ⟨hid, hhid, rot, hrot, isRev, _, hspIn⟩ :=
-    WildcardCore.wildcard_cover_extract hd5 depHb allPairs hbT coverTree hHbT hCover
-      hlen0 h59_0 hCanon hCyc9
-  have hmemPair : allPairs.getD hid ([], .Z) ∈ allPairs := by
-    simp only [List.getD, List.getElem?_eq_getElem hhid, Option.getD_some]
-    exact List.getElem_mem hhid
-  have hCheckHb := List.all_eq_true.mp hAllPairs _ hmemPair
-  -- Apply dihedral transformation (rot, isRev) to (T', D0)
-  let er : T'.Dart := (⇑T'.rotation.next)^[rot] D0
-  have her_fst : er.fst = D0.fst := iterate_next_fst T' rot D0
-  have her_deg : T'.graph.degree er.fst = d := by rw [her_fst, hdEq]
-  have finishAt : ∀ (T'' : SphericalMap m) (hT'' : T'' = T ∨ T'' = T.mirror)
-      (hI6'' : ClaimGlue.Internally6 T'') (D' : T''.Dart),
-      T''.graph.degree D'.fst = d →
-      0 < 10 * (6 - (T''.graph.degree D'.fst : ℤ)) + dartNet T'' (φ_66 T'') D'.fst →
-      (∀ i < d, (linkListOf T'' D').getD i 0 =
-        (linkListOf T' D0).getD (WildcardCore.dihIdxFast d rot isRev i) 0) →
-      ∃ (T'' : SphericalMap m), (T'' = T ∨ T'' = T.mirror) ∧
-        ∃ (_hI6'' : ClaimGlue.Internally6 T'') (D' : T''.Dart),
-          T''.graph.degree D'.fst ≤ 14 ∧
-          ∃ (ec : EmbCert) (reqs : List (ℕ × ℕ)),
-            verifyEmbPure (T''.graph.degree D'.fst)
-              ((List.range (T''.graph.degree D'.fst)).map fun j =>
-                min (T''.graph.degree (oneRing T'' D' j)) 9)
-              activeCfgs633 ec = some reqs ∧
-            ∀ vc gr, (vc, gr) ∈ reqs → b2VarDeg T'' D' vc = gr := by
-    intro T'' hT'' hI6'' D' hdeg' hPos' hLinkEq
-    have hlen' : (linkListOf T'' D').length = d := by simp [linkListOf, hdeg']
-    have h59' : ∀ u < d, 5 ≤ (linkListOf T'' D').getD u 0 ∧ (linkListOf T'' D').getD u 0 ≤ 9 := by
-      intro u hu
-      have hu' : u < (linkListOf T'' D').length := by omega
-      simp only [List.getD, List.getElem?_eq_getElem hu', Option.getD_some]
-      simpa [linkListOf, hdeg'] using clampedDeg_bounds hI6''.minDeg (oneRing T'' D' u)
-    have hspIn' : ∀ i < d,
-        (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
-        (linkListOf T'' D').getD i 0 ≤ (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2 := by
-      intro i hi; rw [hLinkEq i hi]; exact hspIn i hi
-    set α' := assignOf T'' D' (linkListOf T'' D') d id
-    have hPosSmall : d ≤ 8 → 0 < 10 * (6 - (d : ℤ)) +
-        (WildcardCore.evalAllInSmall (WildcardCore.valAt d (linkListOf T'' D') α')
-          ((List.range d).map fun i =>
-            WildcardCore.selectBuckets (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1
-              (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2
-              ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
-        (WildcardCore.evalOutList (WildcardCore.valAt d (linkListOf T'' D') α')
-          (WildcardCore.compileOutRules d rules66.toList) : ℤ) := by
-      intro hd8
-      have hsp' : ∀ i < T''.graph.degree D'.fst,
-          (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
-          (linkListOf T'' D').getD i 0 ≤ (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2 := by
-        rw [hdeg']; exact hspIn'
-      have hle := dartNet_le_small hI6'' D' (by omega) (by omega) hsp'
-      dsimp only at hle
-      rw [hdeg'] at hle hPos'
-      change dartNet T'' (φ_66 T'') D'.fst ≤
-        (WildcardCore.evalAllInSmall (WildcardCore.valAt d (linkListOf T'' D') α')
-          ((List.range d).map fun i =>
-            WildcardCore.selectBuckets (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1
-              (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2
-              ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
-        (WildcardCore.evalOutList (WildcardCore.valAt d (linkListOf T'' D') α')
-          (WildcardCore.compileOutRules d rules66.toList) : ℤ) at hle
-      omega
-    have hPosLarge : 9 ≤ d → 0 < 10 * (6 - (d : ℤ)) +
-        (WildcardCore.evalLargeSuffix d (WildcardCore.valAt d (linkListOf T'' D') α')
-          ((List.range d).map fun i =>
-            WildcardCore.selectBuckets (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1
-              (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2
-              ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) := by
-      intro hd9
-      have hsp' : ∀ i < T''.graph.degree D'.fst,
-          (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
-          (linkListOf T'' D').getD i 0 ≤ (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2 := by
-        rw [hdeg']; exact hspIn'
-      have hle := dartNet_le_large hI6'' D' (by omega) (by omega) hsp'
-      dsimp only at hle
-      rw [hdeg'] at hle hPos'
-      change dartNet T'' (φ_66 T'') D'.fst ≤
-        (WildcardCore.evalLargeSuffix d (WildcardCore.valAt d (linkListOf T'' D') α')
-          ((List.range d).map fun i =>
-            WildcardCore.selectBuckets (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).1
-              (WildcardCore.getIv (allPairs.getD hid ([], .Z)).1 i).2
-              ((WildcardCore.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) at hle
-      omega
-    obtain ⟨ec, reqPure, hpure, hαSat⟩ :=
-      WildcardCore.wildcard_hb_sound hd5 hd14 depEmb outR inB embs embT
-        hOutR hInB hEmbT hEmbs hCheckHb hlen' h59' hspIn'
-        (assignOf_bounds hI6''.minDeg D' (linkListOf T'' D') d id) hPosSmall hPosLarge
-    have hSatPure : ∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T'' D' vc = degReq := by
+  have hrepGet : ∀ n j, j < n → DampedB2Core.getIv (List.replicate n (5, 9)) j = (5, 9) := by
+    intro n; induction n with
+    | zero => intro _ hj; cases hj
+    | succ n ih =>
+      intro j hj; cases j with
+      | zero => rfl
+      | succ j' => exact ih j' (Nat.lt_of_succ_lt_succ hj)
+  have hsp0 : ∀ i < T'.graph.degree D0.fst,
+      (DampedB2Core.getIv (List.replicate d (5, 9)) i).1 ≤ (linkListOf T' D0).getD i 0 ∧
+      (linkListOf T' D0).getD i 0 ≤ (DampedB2Core.getIv (List.replicate d (5, 9)) i).2 := by
+    intro i hi
+    have hi' : i < d := by omega
+    rw [hrepGet d i hi']
+    exact h59_0 i hi'
+  set α0 := assignOf T' D0 (linkListOf T' D0) d id
+  have hPosSmall0 : d ≤ 8 → 0 < 10 * (6 - (d : ℤ)) +
+      (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        ((List.range d).map fun i =>
+          DampedB2Core.selectBuckets (DampedB2Core.getIv (List.replicate d (5, 9)) i).1
+            (DampedB2Core.getIv (List.replicate d (5, 9)) i).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
+      (DampedB2Core.evalOutList (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        (DampedB2Core.compileOutRules d rules66.toList) : ℤ) := by
+    intro hd8
+    have hle := dartNet_le_small hI6' D0 (by omega) (by omega) hsp0
+    dsimp only at hle
+    rw [hdEq] at hle hPos
+    change dartNet T' (φ_66 T') D0.fst ≤
+      (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        ((List.range d).map fun i =>
+          DampedB2Core.selectBuckets (DampedB2Core.getIv (List.replicate d (5, 9)) i).1
+            (DampedB2Core.getIv (List.replicate d (5, 9)) i).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
+      (DampedB2Core.evalOutList (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        (DampedB2Core.compileOutRules d rules66.toList) : ℤ) at hle
+    omega
+  have hPosLarge0 : 9 ≤ d → 0 < 10 * (6 - (d : ℤ)) +
+      (DampedB2Core.evalLargeSuffix d (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        ((List.range d).map fun i =>
+          DampedB2Core.selectBuckets (DampedB2Core.getIv (List.replicate d (5, 9)) i).1
+            (DampedB2Core.getIv (List.replicate d (5, 9)) i).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) := by
+    intro hd9
+    have hle := dartNet_le_large hI6' D0 (by omega) (by omega) hsp0
+    dsimp only at hle
+    rw [hdEq] at hle hPos
+    change dartNet T' (φ_66 T') D0.fst ≤
+      (DampedB2Core.evalLargeSuffix d (DampedB2Core.valAt d (linkListOf T' D0) α0)
+        ((List.range d).map fun i =>
+          DampedB2Core.selectBuckets (DampedB2Core.getIv (List.replicate d (5, 9)) i).1
+            (DampedB2Core.getIv (List.replicate d (5, 9)) i).2
+            ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) at hle
+    omega
+  rcases DampedB2Core.damped_root_extract hd5 hd14 depEmb depGauge
+      outR inB embs embT allGauges gaugeT rootNode
+      hOutR hInB hEmbT hEmbs hGaugeT hRoot hlen0 h59_0 hCanon
+      (assignOf_bounds hI6'.minDeg D0 (linkListOf T' D0) d id) hPosSmall0 hPosLarge0 with
+    ⟨ec, reqPure, hpure, hαSat⟩ | ⟨gid, hgid, rot, hrot, isRev, _, hspIn⟩
+  · have hSatPure : ∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T' D0 vc = degReq := by
       intro vc degReq hmemP
-      have hαEq : α' vc = degReq := hαSat vc degReq hmemP
+      have hαEq : α0 vc = degReq := hαSat vc degReq hmemP
       obtain ⟨hvcRange, _, hdeg8⟩ := verifyEmbPure_req_bounds (by omega) hpure hmemP
-      have hminEq : α' vc = min (walkB2VarDeg T'' D' vc) 9 :=
-        assignOf_id_eq_walkB2VarDeg T'' D' (linkListOf T'' D') d hvcRange
-      have hwEq : walkB2VarDeg T'' D' vc = b2VarDeg T'' D' vc := rfl
+      have hminEq : α0 vc = min (walkB2VarDeg T' D0 vc) 9 :=
+        assignOf_id_eq_walkB2VarDeg T' D0 (linkListOf T' D0) d hvcRange
+      have hwEq : walkB2VarDeg T' D0 vc = b2VarDeg T' D0 vc := rfl
       rw [hminEq, hwEq] at hαEq
       omega
-    refine ⟨T'', hT'', hI6'', D', by omega, ec, reqPure, ?_, hSatPure⟩
-    simpa [hdeg', linkListOf, clampedDeg] using hpure
-  cases isRev with
-  | false =>
-    apply finishAt T' hT'Choice hI6' er her_deg (by rw [her_fst]; exact hPos)
-    intro i hi
-    unfold linkListOf
-    rw [her_deg, hdEq, list_map_range_getD _ hi]
-    have hidxLt : WildcardCore.dihIdxFast d rot false i < d := by
-      unfold WildcardCore.dihIdxFast
+    refine ⟨T', hT'Choice, hI6', D0, by omega, ec, reqPure, ?_, hSatPure⟩
+    simpa [hdEq, linkListOf, clampedDeg] using hpure
+  · have hmemGauge : allGauges.getD gid ([], .Z) ∈ allGauges := by
+      simp only [List.getD, List.getElem?_eq_getElem hgid, Option.getD_some]
+      exact List.getElem_mem hgid
+    have hCheckG := List.all_eq_true.mp hAllGauges _ hmemGauge
+    let er : T'.Dart := (⇑T'.rotation.next)^[rot] D0
+    have her_fst : er.fst = D0.fst := iterate_next_fst T' rot D0
+    have her_deg : T'.graph.degree er.fst = d := by rw [her_fst, hdEq]
+    have finishAt : ∀ (T'' : SphericalMap m) (hT'' : T'' = T ∨ T'' = T.mirror)
+        (hI6'' : ClaimGlue.Internally6 T'') (D' : T''.Dart),
+        T''.graph.degree D'.fst = d →
+        0 < 10 * (6 - (T''.graph.degree D'.fst : ℤ)) + dartNet T'' (φ_66 T'') D'.fst →
+        (∀ i < d, (linkListOf T'' D').getD i 0 =
+          (linkListOf T' D0).getD (DampedB2Core.dihIdxFast d rot isRev i) 0) →
+        ∃ (T'' : SphericalMap m), (T'' = T ∨ T'' = T.mirror) ∧
+          ∃ (_hI6'' : ClaimGlue.Internally6 T'') (D' : T''.Dart),
+            T''.graph.degree D'.fst ≤ 14 ∧
+            ∃ (ec : EmbCert) (reqs : List (ℕ × ℕ)),
+              verifyEmbPure (T''.graph.degree D'.fst)
+                ((List.range (T''.graph.degree D'.fst)).map fun j =>
+                  min (T''.graph.degree (oneRing T'' D' j)) 9)
+                activeCfgs633 ec = some reqs ∧
+              ∀ vc gr, (vc, gr) ∈ reqs → b2VarDeg T'' D' vc = gr := by
+      intro T'' hT'' hI6'' D' hdeg' hPos' hLinkEq
+      have hlen' : (linkListOf T'' D').length = d := by simp [linkListOf, hdeg']
+      have h59' : ∀ u < d, 5 ≤ (linkListOf T'' D').getD u 0 ∧ (linkListOf T'' D').getD u 0 ≤ 9 := by
+        intro u hu
+        have hu' : u < (linkListOf T'' D').length := by omega
+        simp only [List.getD, List.getElem?_eq_getElem hu', Option.getD_some]
+        simpa [linkListOf, hdeg'] using clampedDeg_bounds hI6''.minDeg (oneRing T'' D' u)
+      have hspIn' : ∀ i < d,
+          (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
+          (linkListOf T'' D').getD i 0 ≤ (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2 := by
+        intro i hi; rw [hLinkEq i hi]; exact hspIn i hi
+      set α' := assignOf T'' D' (linkListOf T'' D') d id
+      have hPosSmall : d ≤ 8 → 0 < 10 * (6 - (d : ℤ)) +
+          (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d (linkListOf T'' D') α')
+            ((List.range d).map fun i =>
+              DampedB2Core.selectBuckets (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1
+                (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2
+                ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
+          (DampedB2Core.evalOutList (DampedB2Core.valAt d (linkListOf T'' D') α')
+            (DampedB2Core.compileOutRules d rules66.toList) : ℤ) := by
+        intro hd8
+        have hsp' : ∀ i < T''.graph.degree D'.fst,
+            (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
+            (linkListOf T'' D').getD i 0 ≤ (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2 := by
+          rw [hdeg']; exact hspIn'
+        have hle := dartNet_le_small hI6'' D' (by omega) (by omega) hsp'
+        dsimp only at hle
+        rw [hdeg'] at hle hPos'
+        change dartNet T'' (φ_66 T'') D'.fst ≤
+          (DampedB2Core.evalAllInSmall (DampedB2Core.valAt d (linkListOf T'' D') α')
+            ((List.range d).map fun i =>
+              DampedB2Core.selectBuckets (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1
+                (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2
+                ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) : ℤ) -
+          (DampedB2Core.evalOutList (DampedB2Core.valAt d (linkListOf T'' D') α')
+            (DampedB2Core.compileOutRules d rules66.toList) : ℤ) at hle
+        omega
+      have hPosLarge : 9 ≤ d → 0 < 10 * (6 - (d : ℤ)) +
+          (DampedB2Core.evalLargeSuffix d (DampedB2Core.valAt d (linkListOf T'' D') α')
+            ((List.range d).map fun i =>
+              DampedB2Core.selectBuckets (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1
+                (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2
+                ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) := by
+        intro hd9
+        have hsp' : ∀ i < T''.graph.degree D'.fst,
+            (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1 ≤ (linkListOf T'' D').getD i 0 ∧
+            (linkListOf T'' D').getD i 0 ≤ (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2 := by
+          rw [hdeg']; exact hspIn'
+        have hle := dartNet_le_large hI6'' D' (by omega) (by omega) hsp'
+        dsimp only at hle
+        rw [hdeg'] at hle hPos'
+        change dartNet T'' (φ_66 T'') D'.fst ≤
+          (DampedB2Core.evalLargeSuffix d (DampedB2Core.valAt d (linkListOf T'' D') α')
+            ((List.range d).map fun i =>
+              DampedB2Core.selectBuckets (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).1
+                (DampedB2Core.getIv (allGauges.getD gid ([], .Z)).1 i).2
+                ((DampedB2Core.compileInBuckets d rules66.toList).getD i ([], [], [], []))) d 0 : ℤ) at hle
+        omega
+      obtain ⟨ec, reqPure, hpure, hαSat⟩ :=
+        DampedB2Core.damped_gauge_sound hd5 hd14 depEmb outR inB embs embT
+          hOutR hInB hEmbT hEmbs hCheckG hlen' h59' hspIn'
+          (assignOf_bounds hI6''.minDeg D' (linkListOf T'' D') d id) hPosSmall hPosLarge
+      have hSatPure : ∀ vc degReq, (vc, degReq) ∈ reqPure → b2VarDeg T'' D' vc = degReq := by
+        intro vc degReq hmemP
+        have hαEq : α' vc = degReq := hαSat vc degReq hmemP
+        obtain ⟨hvcRange, _, hdeg8⟩ := verifyEmbPure_req_bounds (by omega) hpure hmemP
+        have hminEq : α' vc = min (walkB2VarDeg T'' D' vc) 9 :=
+          assignOf_id_eq_walkB2VarDeg T'' D' (linkListOf T'' D') d hvcRange
+        have hwEq : walkB2VarDeg T'' D' vc = b2VarDeg T'' D' vc := rfl
+        rw [hminEq, hwEq] at hαEq
+        omega
+      refine ⟨T'', hT'', hI6'', D', by omega, ec, reqPure, ?_, hSatPure⟩
+      simpa [hdeg', linkListOf, clampedDeg] using hpure
+    cases isRev with
+    | false =>
+      apply finishAt T' hT'Choice hI6' er her_deg (by rw [her_fst]; exact hPos)
+      intro i hi
+      unfold linkListOf
+      rw [her_deg, hdEq, list_map_range_getD _ hi]
+      have hidxLt : DampedB2Core.dihIdxFast d rot false i < d := by
+        unfold DampedB2Core.dihIdxFast
+        simp only [Bool.false_eq_true, ite_false]
+        split_ifs with h
+        · exact Nat.blt_eq.mp h
+        · omega
+      rw [list_map_range_getD _ hidxLt, oneRing_iter_dart, ← oneRing_mod T' D0 (i + rot), hdEq]
+      congr 2
+      unfold DampedB2Core.dihIdxFast
       simp only [Bool.false_eq_true, ite_false]
       split_ifs with h
-      · exact Nat.blt_eq.mp h
-      · omega
-    rw [list_map_range_getD _ hidxLt, oneRing_iter_dart, ← oneRing_mod T' D0 (i + rot), hdEq]
-    congr 2
-    unfold WildcardCore.dihIdxFast
-    simp only [Bool.false_eq_true, ite_false]
-    split_ifs with h
-    · exact Nat.mod_eq_of_lt (Nat.blt_eq.mp h)
-    · have hge : d ≤ i + rot := by
-        by_contra hlt; exact h (Nat.blt_eq.mpr (by omega))
-      have : i + rot = (i + rot - d) + d := by omega
-      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      omega
-  | true =>
-    have hT'MChoice : T'.mirror = T ∨ T'.mirror = T.mirror := by
-      rcases hT'Choice with rfl | rfl
-      · exact Or.inr rfl
-      · exact Or.inl (sphericalMap_mirror_mirror T)
-    have hI6'M : ClaimGlue.Internally6 T'.mirror := by
-      rcases hT'Choice with rfl | rfl
-      · exact hInt6M
-      · rw [sphericalMap_mirror_mirror T]; exact hInt6
-    let erM : T'.mirror.Dart := toMirrorDart T' er
-    have herM_fst : erM.fst = D0.fst := her_fst
-    have herM_deg : T'.mirror.graph.degree erM.fst = d := by
-      change T'.graph.degree er.fst = d; exact her_deg
-    have hPosM : 0 < 10 * (6 - (T'.mirror.graph.degree erM.fst : ℤ)) +
-        dartNet T'.mirror (φ_66 T'.mirror) erM.fst := by
-      rw [herM_deg, herM_fst, dartNet_φ66_mirror hI6'.triangulated hI6'.minDeg D0.fst]
-      rw [hdEq] at hPos
-      exact hPos
-    apply finishAt T'.mirror hT'MChoice hI6'M erM herM_deg hPosM
-    intro i hi
-    unfold linkListOf
-    rw [herM_deg, hdEq, list_map_range_getD _ hi]
-    have hidxLt : WildcardCore.dihIdxFast d rot true i < d := by
-      unfold WildcardCore.dihIdxFast
-      simp only [ite_true]
-      split_ifs with h0 hle
-      · exact hrot
-      · omega
-      · have hgt : rot < i := by
-          by_contra hle'; exact hle (Nat.ble_eq.mpr (by omega))
-        omega
-    rw [list_map_range_getD _ hidxLt]
-    have hcl : ∀ v, clampedDeg T'.mirror v = clampedDeg T' v := fun _ => rfl
-    rw [hcl, oneRing_mirror, her_deg, oneRing_iter_dart, ← oneRing_mod T' D0, hdEq]
-    congr 2
-    unfold WildcardCore.dihIdxFast
-    simp only [ite_true]
-    rw [Nat.mod_eq_of_lt hi]
-    by_cases hi0 : i = 0
-    · subst hi0
-      simp only [Nat.beq_refl, ite_true, Nat.sub_zero, Nat.mod_self, Nat.zero_add,
-        Nat.mod_eq_of_lt hrot]
-    · have hne0 : (i.beq 0 = true) ↔ False := by simp [Nat.beq_eq, hi0]
-      rw [if_neg (by rw [hne0]; exact id)]
-      rw [Nat.mod_eq_of_lt (show d - i < d by omega)]
-      split_ifs with hle
-      · have hle' : i ≤ rot := Nat.ble_eq.mp hle
-        have : d - i + rot = (rot - i) + d := by omega
+      · exact Nat.mod_eq_of_lt (Nat.blt_eq.mp h)
+      · have hge : d ≤ i + rot := by
+          by_contra hlt; exact h (Nat.blt_eq.mpr (by omega))
+        have : i + rot = (i + rot - d) + d := by omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      · have hgt : rot < i := by
-          by_contra hle'; exact hle (Nat.ble_eq.mpr (by omega))
-        have : d - i + rot = rot + d - i := by omega
-        rw [this, Nat.mod_eq_of_lt (by omega)]
+        omega
+    | true =>
+      have hT'MChoice : T'.mirror = T ∨ T'.mirror = T.mirror := by
+        rcases hT'Choice with rfl | rfl
+        · exact Or.inr rfl
+        · exact Or.inl (sphericalMap_mirror_mirror T)
+      have hI6'M : ClaimGlue.Internally6 T'.mirror := by
+        rcases hT'Choice with rfl | rfl
+        · exact hInt6M
+        · rw [sphericalMap_mirror_mirror T]; exact hInt6
+      let erM : T'.mirror.Dart := toMirrorDart T' er
+      have herM_fst : erM.fst = D0.fst := her_fst
+      have herM_deg : T'.mirror.graph.degree erM.fst = d := by
+        change T'.graph.degree er.fst = d; exact her_deg
+      have hPosM : 0 < 10 * (6 - (T'.mirror.graph.degree erM.fst : ℤ)) +
+          dartNet T'.mirror (φ_66 T'.mirror) erM.fst := by
+        rw [herM_deg, herM_fst, dartNet_φ66_mirror hI6'.triangulated hI6'.minDeg D0.fst]
+        rw [hdEq] at hPos
+        exact hPos
+      apply finishAt T'.mirror hT'MChoice hI6'M erM herM_deg hPosM
+      intro i hi
+      unfold linkListOf
+      rw [herM_deg, hdEq, list_map_range_getD _ hi]
+      have hidxLt : DampedB2Core.dihIdxFast d rot true i < d := by
+        unfold DampedB2Core.dihIdxFast
+        simp only [ite_true]
+        split_ifs with h0 hle
+        · exact hrot
+        · omega
+        · have hgt : rot < i := by
+            by_contra hle'; exact hle (Nat.ble_eq.mpr (by omega))
+          omega
+      rw [list_map_range_getD _ hidxLt]
+      have hcl : ∀ v, clampedDeg T'.mirror v = clampedDeg T' v := fun _ => rfl
+      rw [hcl, oneRing_mirror, her_deg, oneRing_iter_dart, ← oneRing_mod T' D0, hdEq]
+      congr 2
+      unfold DampedB2Core.dihIdxFast
+      simp only [ite_true]
+      rw [Nat.mod_eq_of_lt hi]
+      by_cases hi0 : i = 0
+      · subst hi0
+        simp only [Nat.beq_refl, ite_true, Nat.sub_zero, Nat.mod_self, Nat.zero_add,
+          Nat.mod_eq_of_lt hrot]
+      · have hne0 : (i.beq 0 = true) ↔ False := by simp [Nat.beq_eq, hi0]
+        rw [if_neg (by rw [hne0]; exact id)]
+        rw [Nat.mod_eq_of_lt (show d - i < d by omega)]
+        split_ifs with hle
+        · have hle' : i ≤ rot := Nat.ble_eq.mp hle
+          have : d - i + rot = (rot - i) + d := by omega
+          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        · have hgt : rot < i := by
+            by_contra hle'; exact hle (Nat.ble_eq.mpr (by omega))
+          have : d - i + rot = rot + d - i := by omega
+          rw [this, Nat.mod_eq_of_lt (by omega)]
 
 /-- **Main Pure 2-Ball Discharging Soundness Theorem (`verifyEmbPure`)**:
 Directly matches `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure`!
-100% pure-kernel (`by decide +kernel`, 0 `native_decide`) via dihedral wildcard hyperbracelets. -/
+100% pure-kernel (`by decide +kernel`, 0 `native_decide`) via unified 1-root damped-envelope B2 trees. -/
 theorem exists_satisfied_embPure_of_internally6 {m : ℕ} (T : SphericalMap m)
     (hInt6 : ClaimGlue.Internally6 T) (hInt6M : ClaimGlue.Internally6 T.mirror) :
     ∃ (T' : SphericalMap m), (T' = T ∨ T' = T.mirror) ∧
@@ -1022,64 +1088,72 @@ theorem exists_satisfied_embPure_of_internally6 {m : ℕ} (T : SphericalMap m)
             activeCfgs633 ec = some reqs ∧
           ∀ vc gr, (vc, gr) ∈ reqs → b2VarDeg T' D0 vc = gr := by
   obtain ⟨T', hT'Choice, hI6', D0, hCanon, hPos⟩ := exists_canon_pos_dart T hInt6 hInt6M
-  obtain ⟨⟨hd5, hd14⟩, hCyc9⟩ := dartNet_le_cycSum_and_deg_le_14 hI6' D0 hPos
+  obtain ⟨⟨hd5, hd14⟩, _hCyc9⟩ := dartNet_le_cycSum_and_deg_le_14 hI6' D0 hPos
   rcases (show T'.graph.degree D0.fst = 5 ∨ T'.graph.degree D0.fst = 6 ∨
           T'.graph.degree D0.fst = 7 ∨ T'.graph.degree D0.fst = 8 ∨
           T'.graph.degree D0.fst = 9 ∨ T'.graph.degree D0.fst = 10 ∨
           T'.graph.degree D0.fst = 11 ∨ T'.graph.degree D0.fst = 12 ∨
           T'.graph.degree D0.fst = 13 ∨ T'.graph.degree D0.fst = 14 by omega) with
     hd | hd | hd | hd | hd | hd | hd | hd | hd | hd
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD05.outR WildD05.inB WildD05.embs WildD05.embT
-      WildD05.allPairs WildD05.hbT WildD05.coverTree WildD05.outR_ok WildD05.inB_ok
-      WildD05.embT_ok WildD05.ok_embs WildD05.hbT_ok WildD05.ok_cover
-      (by simpa [WildD05.hbCheck, WildD05.embs_len] using WildD05.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD06.outR WildD06.inB WildD06.embs WildD06.embT
-      WildD06.allPairs WildD06.hbT WildD06.coverTree WildD06.outR_ok WildD06.inB_ok
-      WildD06.embT_ok WildD06.ok_embs WildD06.hbT_ok WildD06.ok_cover
-      (by simpa [WildD06.hbCheck, WildD06.embs_len] using WildD06.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD07.outR WildD07.inB WildD07.embs WildD07.embT
-      WildD07.allPairs WildD07.hbT WildD07.coverTree WildD07.outR_ok WildD07.inB_ok
-      WildD07.embT_ok WildD07.ok_embs WildD07.hbT_ok WildD07.ok_cover
-      (by simpa [WildD07.hbCheck, WildD07.embs_len] using WildD07.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD08.outR WildD08.inB WildD08.embs WildD08.embT
-      WildD08.allPairs WildD08.hbT WildD08.coverTree WildD08.outR_ok WildD08.inB_ok
-      WildD08.embT_ok WildD08.ok_embs WildD08.hbT_ok WildD08.ok_cover
-      (by simpa [WildD08.hbCheck, WildD08.embs_len] using WildD08.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD09.outR WildD09.inB WildD09.embs WildD09.embT
-      WildD09.allPairs WildD09.hbT WildD09.coverTree WildD09.outR_ok WildD09.inB_ok
-      WildD09.embT_ok WildD09.ok_embs WildD09.hbT_ok WildD09.ok_cover
-      (by simpa [WildD09.hbCheck, WildD09.embs_len] using WildD09.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD10.outR WildD10.inB WildD10.embs WildD10.embT
-      WildD10.allPairs WildD10.hbT WildD10.coverTree WildD10.outR_ok WildD10.inB_ok
-      WildD10.embT_ok WildD10.ok_embs WildD10.hbT_ok WildD10.ok_cover
-      (by simpa [WildD10.hbCheck, WildD10.embs_len] using WildD10.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD11.outR WildD11.inB WildD11.embs WildD11.embT
-      WildD11.allPairs WildD11.hbT WildD11.coverTree WildD11.outR_ok WildD11.inB_ok
-      WildD11.embT_ok WildD11.ok_embs WildD11.hbT_ok WildD11.ok_cover
-      (by simpa [WildD11.hbCheck, WildD11.embs_len] using WildD11.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD12.outR WildD12.inB WildD12.embs WildD12.embT
-      WildD12.allPairs WildD12.hbT WildD12.coverTree WildD12.outR_ok WildD12.inB_ok
-      WildD12.embT_ok WildD12.ok_embs WildD12.hbT_ok WildD12.ok_cover
-      (by simpa [WildD12.hbCheck, WildD12.embs_len] using WildD12.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD13.outR WildD13.inB WildD13.embs WildD13.embT
-      WildD13.allPairs WildD13.hbT WildD13.coverTree WildD13.outR_ok WildD13.inB_ok
-      WildD13.embT_ok WildD13.ok_embs WildD13.hbT_ok WildD13.ok_cover
-      (by simpa [WildD13.hbCheck, WildD13.embs_len] using WildD13.allPairs_ok)
-  · exact exists_wildcard_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
-      hCanon hPos (by simpa [hd] using hCyc9) WildD14.outR WildD14.inB WildD14.embs WildD14.embT
-      WildD14.allPairs WildD14.hbT WildD14.coverTree WildD14.outR_ok WildD14.inB_ok
-      WildD14.embT_ok WildD14.ok_embs WildD14.hbT_ok WildD14.ok_cover
-      (by simpa [WildD14.hbCheck, WildD14.embs_len] using WildD14.allPairs_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD05.outR DampedD05.inB DampedD05.embs DampedD05.embT
+      DampedD05.allGauges DampedD05.gaugeT DampedD05.rootNode
+      DampedD05.outR_ok DampedD05.inB_ok DampedD05.embT_ok DampedD05.ok_embs
+      DampedD05.gaugeT_ok DampedD05.ok_root
+      (by simpa [DampedD05.gaugeCheck] using DampedD05.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD06.outR DampedD06.inB DampedD06.embs DampedD06.embT
+      DampedD06.allGauges DampedD06.gaugeT DampedD06.rootNode
+      DampedD06.outR_ok DampedD06.inB_ok DampedD06.embT_ok DampedD06.ok_embs
+      DampedD06.gaugeT_ok DampedD06.ok_root
+      (by simpa [DampedD06.gaugeCheck] using DampedD06.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD07.outR DampedD07.inB DampedD07.embs DampedD07.embT
+      DampedD07.allGauges DampedD07.gaugeT DampedD07.rootNode
+      DampedD07.outR_ok DampedD07.inB_ok DampedD07.embT_ok DampedD07.ok_embs
+      DampedD07.gaugeT_ok DampedD07.ok_root
+      (by simpa [DampedD07.gaugeCheck] using DampedD07.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD08.outR DampedD08.inB DampedD08.embs DampedD08.embT
+      DampedD08.allGauges DampedD08.gaugeT DampedD08.rootNode
+      DampedD08.outR_ok DampedD08.inB_ok DampedD08.embT_ok DampedD08.ok_embs
+      DampedD08.gaugeT_ok DampedD08.ok_root
+      (by simpa [DampedD08.gaugeCheck] using DampedD08.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD09.outR DampedD09.inB DampedD09.embs DampedD09.embT
+      DampedD09.allGauges DampedD09.gaugeT DampedD09.rootNode
+      DampedD09.outR_ok DampedD09.inB_ok DampedD09.embT_ok DampedD09.ok_embs
+      DampedD09.gaugeT_ok DampedD09.ok_root
+      (by simpa [DampedD09.gaugeCheck] using DampedD09.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD10.outR DampedD10.inB DampedD10.embs DampedD10.embT
+      DampedD10.allGauges DampedD10.gaugeT DampedD10.rootNode
+      DampedD10.outR_ok DampedD10.inB_ok DampedD10.embT_ok DampedD10.ok_embs
+      DampedD10.gaugeT_ok DampedD10.ok_root
+      (by simpa [DampedD10.gaugeCheck] using DampedD10.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD11.outR DampedD11.inB DampedD11.embs DampedD11.embT
+      DampedD11.allGauges DampedD11.gaugeT DampedD11.rootNode
+      DampedD11.outR_ok DampedD11.inB_ok DampedD11.embT_ok DampedD11.ok_embs
+      DampedD11.gaugeT_ok DampedD11.ok_root
+      (by simpa [DampedD11.gaugeCheck] using DampedD11.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD12.outR DampedD12.inB DampedD12.embs DampedD12.embT
+      DampedD12.allGauges DampedD12.gaugeT DampedD12.rootNode
+      DampedD12.outR_ok DampedD12.inB_ok DampedD12.embT_ok DampedD12.ok_embs
+      DampedD12.gaugeT_ok DampedD12.ok_root
+      (by simpa [DampedD12.gaugeCheck] using DampedD12.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD13.outR DampedD13.inB DampedD13.embs DampedD13.embT
+      DampedD13.allGauges DampedD13.gaugeT DampedD13.rootNode
+      DampedD13.outR_ok DampedD13.inB_ok DampedD13.embT_ok DampedD13.ok_embs
+      DampedD13.gaugeT_ok DampedD13.ok_root
+      (by simpa [DampedD13.gaugeCheck] using DampedD13.allGauges_ok)
+  · exact exists_damped_emb_of_deg T hInt6 hInt6M T' hT'Choice hI6' D0 hd (by omega) (by omega)
+      hCanon hPos DampedD14.outR DampedD14.inB DampedD14.embs DampedD14.embT
+      DampedD14.allGauges DampedD14.gaugeT DampedD14.rootNode
+      DampedD14.outR_ok DampedD14.inB_ok DampedD14.embT_ok DampedD14.ok_embs
+      DampedD14.gaugeT_ok DampedD14.ok_root
+      (by simpa [DampedD14.gaugeCheck] using DampedD14.allGauges_ok)
 
 end SimpleGraph.SphericalMap
-
-
