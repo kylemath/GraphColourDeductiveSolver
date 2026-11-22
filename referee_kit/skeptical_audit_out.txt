@@ -11,45 +11,15 @@
 'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
 'single_K3_generates_all_79_prime_tangles' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UnconditionalDischarging633.embWitnessUnavoidable633' depends on axioms: [propext, Classical.choice, Quot.sound]
-'sphericalMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'planeMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'spherical_four_color_fintype' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.empty_sphericalMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.isolated5_sphericalMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.bool_prod_bool_fintype_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.disconnected_K4_disjUnion_K4_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.tetrahedron_planeMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.icosahedron_5regular_sphericalMap_four_color' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
-'SkepticalAudit.no_sphericalMap_K5' depends on axioms: [propext,
- Classical.choice,
- Quot.sound,
- FastTangleCerts633.all633_ok._native.native_decide.ax_1_1]
+'sphericalMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'planeMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'spherical_four_color_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.empty_sphericalMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.isolated5_sphericalMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.bool_prod_bool_fintype_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.disconnected_K4_disjUnion_K4_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.tetrahedron_planeMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.icosahedron_5regular_sphericalMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SkepticalAudit.no_sphericalMap_K5' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.no_sphericalMap_K33' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.k5TorusRotation_not_fills' depends on axioms: [propext, Classical.choice, Quot.sound]

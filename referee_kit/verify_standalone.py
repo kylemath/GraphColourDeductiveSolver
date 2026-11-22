@@ -5,12 +5,13 @@ Zero-Dependency Standalone Referee Cross-Verifier (Referee Track A)
 Requires ONLY the Python 3.9+ standard library (0 third-party packages, no Lean installation needed).
 
 Independently verifies directly from raw `.lean` source text:
-  1. Complete transitive import cone of `UnconditionalFourColor.lean` (101 active modules) plus
+  1. Complete transitive import cone of `UnconditionalFourColor.lean` (215 active modules) plus
      `referee_kit/SkepticalAudit.lean` and `referee_kit/TriTrieBench.lean`, strict 1-module vertex
      cut at `ClassicalPlanarInterface.lean`, transparent tier breakdown, and hardened lexical +
-     token-level zero-trust static scan (`0` custom `axiom`, `0` `opaque`, `0` `sorry`/`admit`,
-     `0` `unsafe`/`partial`, `0` `extern`/`implemented_by`/`csimp`, `0` `elab`/`run_meta`,
-     `0` `addDecl`/`mkSorryAx`/`ofReduceBool`/`ofReduceNat`, `0` `MinimalCounterexample`).
+     token-level zero-trust static scan (`0` `native_decide`, `0` custom `axiom`, `0` `opaque`,
+     `0` `sorry`/`admit`, `0` `unsafe`/`partial`, `0` `extern`/`implemented_by`/`csimp`,
+     `0` `elab`/`run_meta`, `0` `addDecl`/`mkSorryAx`/`ofReduceBool`/`ofReduceNat`,
+     `0` `MinimalCounterexample`).
   2. Exact bidirectional graph-edge coverage (`req <= prog_edges <= req | arc_e`), zero vertex
      reuse after `forgetVertex`, and independent bounded-frontier synthesis of all `79` prime
      4-strand chromatic tangle tables (`17,620` canonical entries) directly from `seedK3`.
@@ -43,6 +44,9 @@ DISC_DIR = FC_DIR / "Discharging"
 REF_DIR = REPO_ROOT / "referee_kit"
 
 _CHAR_ESC_RE = re.compile(r"^'\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)'")
+_CODE_STOP_RE = re.compile(r"/-|--|\"|'")
+_BLK_STOP_RE = re.compile(r"/-|-/|\n")
+_STR_STOP_RE = re.compile(r'\\|"|\n')
 
 
 def strip_lean_comments(src: str) -> str:
@@ -55,54 +59,85 @@ def strip_lean_comments(src: str) -> str:
     i, n, depth = 0, len(src), 0
     in_str = False
     while i < n:
-        ch = src[i]
         if depth > 0:
-            if src[i : i + 2] == "/-":
+            m = _BLK_STOP_RE.search(src, i)
+            if m is None:
+                out.append(" " * (n - i))
+                i = n
+                break
+            pos = m.start()
+            if pos > i:
+                out.append(" " * (pos - i))
+            tok = m.group(0)
+            if tok == "/-":
                 depth += 1
                 out.append("  ")
-                i += 2
-            elif src[i : i + 2] == "-/":
+                i = pos + 2
+            elif tok == "-/":
                 depth -= 1
                 out.append("  ")
-                i += 2
+                i = pos + 2
             else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
+                out.append("\n")
+                i = pos + 1
             continue
 
         if in_str:
-            if ch == "\\" and i + 1 < n:
-                nxt = src[i + 1]
-                out.append(" \n" if nxt == "\n" else "  ")
-                i += 2
-            elif ch == '"':
+            m = _STR_STOP_RE.search(src, i)
+            if m is None:
+                out.append(" " * (n - i))
+                i = n
+                break
+            pos = m.start()
+            if pos > i:
+                out.append(" " * (pos - i))
+            tok = m.group(0)
+            if tok == "\\":
+                if pos + 1 < n:
+                    nxt = src[pos + 1]
+                    out.append(" \n" if nxt == "\n" else "  ")
+                    i = pos + 2
+                else:
+                    out.append(" ")
+                    i = pos + 1
+            elif tok == '"':
                 in_str = False
                 out.append(" ")
-                i += 1
+                i = pos + 1
             else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
+                out.append("\n")
+                i = pos + 1
             continue
 
-        if src[i : i + 2] == "--":
-            while i < n and src[i] != "\n":
-                out.append(" ")
-                i += 1
+        m = _CODE_STOP_RE.search(src, i)
+        if m is None:
+            out.append(src[i:])
+            break
+        pos = m.start()
+        if pos > i:
+            out.append(src[i:pos])
+        i = pos
+        tok = m.group(0)
+        if tok == "--":
+            nl = src.find("\n", i + 2)
+            if nl == -1:
+                out.append(" " * (n - i))
+                break
+            out.append(" " * (nl - i))
+            i = nl
             continue
-
-        if src[i : i + 2] == "/-":
+        if tok == "/-":
             depth = 1
             out.append("  ")
             i += 2
             continue
-
-        if ch == '"':
+        if tok == '"':
             in_str = True
             out.append(" ")
             i += 1
             continue
-
-        if ch == "'" and not (i > 0 and (src[i - 1].isalnum() or src[i - 1] in "_'!?")):
+        # tok == "'"
+        if not (i > 0 and (src[i - 1].isalnum() or src[i - 1] in "_'!?")):
             if i + 2 < n and src[i + 1] not in ("'", "\\", "\n") and src[i + 2] == "'":
                 out.append("   ")
                 i += 3
@@ -113,8 +148,7 @@ def strip_lean_comments(src: str) -> str:
                 out.append(" " * k)
                 i += k
                 continue
-
-        out.append(ch)
+        out.append("'")
         i += 1
     assert depth == 0 and not in_str, "Unclosed block comment or string literal in Lean source!"
     return "".join(out)
@@ -201,12 +235,13 @@ def verify_import_cone_and_trust() -> int:
         "KarpPure66",
         "DischargingData633",
         "RotSpecs633",
-        *(p.stem for p in DISC_DIR.glob("Wild*.lean") if p.stem not in ("WildcardCore", "WildcardSoundness")),
+        *(f"PureCerts{i:02d}" for i in range(64)),
+        *(p.stem for p in DISC_DIR.glob("Damped*.lean") if p.stem not in ("DampedB2Core", "DampedB2Soundness")),
     }
 
     forbidden_re = re.compile(
-        r"\b(axiom|opaque|sorry|admit|unsafe|partial|extern|implemented_by|csimp|"
-        r"elab|macro|run_meta|addDecl|mkSorryAx|ofReduceBool|ofReduceNat|MinimalCounterexample)\b"
+        r"\b(native_decide|axiom|opaque|sorry|admit|unsafe|partial|extern|implemented_by|csimp|"
+        r"elab|macro|run_meta|addDecl|mkSorryAx|ofReduceBool|ofReduceNat|trustCompiler|MinimalCounterexample)\b"
     )
 
     total_loc = 0
@@ -271,14 +306,14 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (213, 22, 130, 61), (
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (215, 24, 130, 61), (
         len(visited), deductive_mods, buckets["data"][0], classical_mods
     )
     assert precut_tactic_macros <= 1
 
     print(
         f"      PASS: {len(visited)} active cone modules ({total_loc:,} LOC) + {extra_scanned} audit/example modules scanned; "
-        f"0 forbidden axioms/sorries/unsafe/extern/elab/ofReduceBool, 0 MinimalCounterexample."
+        f"0 native_decide, 0 forbidden axioms/sorries/unsafe/extern/elab/ofReduceBool, 0 MinimalCounterexample."
     )
     if precut_tactic_macros:
         print("            (Note: 0 macros in Layer 4; 1 pure-syntax tactic shorthand `macro \"dne\" : tactic` in pre-cut CContract.lean.)")
@@ -704,7 +739,7 @@ def verify_all633_reducible_configs(
     # Parse FastTangleRegistry633
     entry_kind: dict[int, str] = {}
     for m in re.finditer(
-        r"def fastEntry_(\d+) : \w+ := mkFast(LinearDEntry|BowtieDEntry|WheelDEntry|LinearCEntryF|LinearCEntryM) \1\b",
+        r"def fastEntry_(\d+) : \w+ := mk(?:Fast|Pure)(LinearDEntry|BowtieDEntry|WheelDEntry|LinearCEntryF|LinearCEntryM) \1\b",
         reg_txt,
     ):
         entry_kind[int(m.group(1))] = m.group(2)
@@ -1750,7 +1785,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     mode_s = (
         "cached witness replay"
         if use_cached
-        else "first-principles generation from schemas35 + rsst633Configs + WildDeg05..14 verification"
+        else "first-principles generation from schemas35 + rsst633Configs + DampedDeg05..14 verification"
     )
     print(f"[4/4] Cross-checking 35 rule schemas (`rules66`), 5-gram max-SAT ceiling, & 39,235 link words [{mode_s}]...")
 
@@ -1779,7 +1814,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     skk_txt = (DISC_DIR / "SphericalKirchhoffKarp.lean").read_text(encoding="utf-8")
     assert "theorem cpVal_le_six" in skk_txt and "theorem karp_tail_eliminates_deg_ge_15" in skk_txt
     assert not (DISC_DIR / "CertD15.lean").exists() and not (DISC_DIR / "CertPure0.lean").exists()
-    assert all((DISC_DIR / f"WildDeg{d:02d}.lean").exists() for d in range(5, 15))
+    assert all((DISC_DIR / f"DampedDeg{d:02d}.lean").exists() for d in range(5, 15))
 
     stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True)
     assert stats["total_words"] == 39235

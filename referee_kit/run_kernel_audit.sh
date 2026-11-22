@@ -63,23 +63,21 @@ for name, axs in by_thm.items():
         if ax in STD_AXIOMS:
             continue
         if ax.startswith("Lean.ofReduceBool") or ax.startswith("Lean.trustCompiler") or "._native." in ax:
-            continue
+            print(f"FAIL: Compiler-reflection / native_decide axiom '{ax}' detected in {name}!")
+            sys.exit(1)
         print(f"FAIL: Unexpected custom axiom '{ax}' in {name}")
         sys.exit(1)
 
 sfc_axs = by_thm.get("sphericalMap_four_color", [])
-native_sfc = [a for a in sfc_axs if "._native." in a]
+native_sfc = [a for a in sfc_axs if "._native." in a or "ofReduceBool" in a or "trustCompiler" in a]
 std_sfc = [a for a in sfc_axs if a in STD_AXIOMS]
 
-assert len(native_sfc) == 1 and "FastTangleCerts633" in native_sfc[0], (
-    f"FAIL: Expected exactly 1 native_decide cert (FastTangleCerts633.all633_ok), got {len(native_sfc)}: {native_sfc}"
-)
-assert not any("K3SynthDict79" in a or "VerifiedRot633" in a or "DischargingSoundness" in a for a in native_sfc), (
-    f"FAIL: Unexpected native_decide in pure-kernel modules: {native_sfc}"
+assert len(native_sfc) == 0 and set(sfc_axs) <= STD_AXIOMS, (
+    f"FAIL: Expected strictly 0 native_decide axioms in sphericalMap_four_color, got: {sfc_axs}"
 )
 
-print(f"  [PASS] Parsed {len(by_thm)} audited theorem footprints (0 sorryAx, 0 custom axioms).")
-print(f"  [PASS] sphericalMap_four_color: {len(std_sfc)} standard axioms + {len(native_sfc)} consolidated compiler-reflection certs (0 in K3SynthDict79/VerifiedRot633/DischargingSoundness).")
+print(f"  [PASS] Parsed {len(by_thm)} audited theorem footprints (0 sorryAx, 0 custom axioms, 0 native_decide).")
+print(f"  [PASS] sphericalMap_four_color: {len(std_sfc)} standard axioms ({sorted(std_sfc)}) + 0 compiler-reflection axioms.")
 PY
 
 echo "=== [4/5] Running Pure-Kernel TriTrie Benchmark Check (referee_kit/TriTrieBench.lean) ==="
@@ -88,7 +86,7 @@ LEAN_PATH="$LP" "$TC/bin/lean" "$REPO_ROOT/referee_kit/TriTrieBench.lean"
 echo "=== [5/5] Checking Forbidden Construct Hygiene Across Active Import Cone ==="
 python3 "$REPO_ROOT/referee_kit/verify_standalone.py" --cone-only
 
-if command -v lean4checker >/dev/null 2>&1; then
+if command -v lean4checker >/dev/null 2>&1 && lean4checker --help >/dev/null 2>&1; then
   echo "=== [Optional] Running lean4checker --fresh UnconditionalFourColor ==="
   LEAN_PATH="$LP" lean4checker --fresh UnconditionalFourColor
 fi

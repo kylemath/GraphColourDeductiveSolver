@@ -19,18 +19,21 @@ Modes (explicit build-vs-generation flag):
       from atom graphs by greedy triangle-ear peeling, synthesizes all 17,620 prime tangle
       entries (`dict79Exec`) from `seedK3`, discovers 2-ball configuration embeddings + B&B
       closures from scratch across all 39,235 canonical link words (`5 <= d <= 14`), AND
-      decodes & verifies the committed `CertD05.lean`..`CertD14.lean` witness shards.
+      cross-verifies all 57 committed pure-kernel `Damped*` shards (`DampedRules05..14`,
+      `DampedGauge*`, `DampedDeg05..14`).
   • `--use-cached`:
-      Uses the pre-generated hardcoded tables (`dict79Exec` and `CertD05..14`) after
-      they have been generated once, finishing in ~2 seconds.
+      Replays and verifies `dict79Exec` and all 57 committed pure-kernel `Damped*` shards
+      (`4,941` embeddings, `6,245` gauge checkpoints, `10` `[5..9]^{5d}` roots, `439,558` leaves).
   • `--emit-shards`:
-      Regenerates `CertD05.lean` .. `CertD14.lean` directly from first-principles
-      2-ball witness discovery.
+      Writes standalone hex witness shards `CertD05.lean` .. `CertD14.lean` directly from
+      first-principles 2-ball witness discovery.
 """
 
 from __future__ import annotations
 
 import argparse
+import ast
+import glob
 import os
 import re
 import sys
@@ -1374,72 +1377,607 @@ def gen_expected_words(d: int) -> List[List[int]]:
 
 
 # ==============================================================================
-# 5. CLI Entrypoint (`--from-scratch` default vs `--use-cached` / `--emit-shards`)
+# 5. Pure-Kernel `Damped*` Shard Cross-Verifier & CLI Entrypoint
 # ==============================================================================
 
-def verify_committed_shards(rules, cfgs) -> Tuple[int, int, int, int]:
+def _parse_b2node(s: str, pos: int = 0):
+    n = len(s)
+    while pos < n and s[pos].isspace():
+        pos += 1
+    if s.startswith(".Z", pos):
+        return ("Z",), pos + 2
+    assert s[pos] == "(", f"Expected '(' in B2Node at {pos}"
+    pos += 1
+    while pos < n and s[pos].isspace():
+        pos += 1
+    if s.startswith(".E ", pos):
+        pos += 3
+        m = re.match(r"\s*(\d+)\s*\)", s[pos:])
+        assert m is not None
+        return ("E", int(m.group(1))), pos + m.end()
+    if s.startswith(".C ", pos):
+        pos += 3
+        m = re.match(r"\s*(\d+)\s+(true|false)\s*\)", s[pos:])
+        assert m is not None
+        return ("C", int(m.group(1)), m.group(2) == "true"), pos + m.end()
+    if s.startswith(".G ", pos):
+        pos += 3
+        m = re.match(r"\s*(\d+)\s+(\d+)\s+(true|false)\s*\)", s[pos:])
+        assert m is not None
+        return ("G", int(m.group(1)), int(m.group(2)), m.group(3) == "true"), pos + m.end()
+    if s.startswith(".S ", pos):
+        pos += 3
+        m = re.match(r"\s*(\d+)\s+(\d+)\s*", s[pos:])
+        assert m is not None
+        x, mid = int(m.group(1)), int(m.group(2))
+        pos += m.end()
+        lo, pos = _parse_b2node(s, pos)
+        hi, pos = _parse_b2node(s, pos)
+        while pos < n and s[pos].isspace():
+            pos += 1
+        assert s[pos] == ")", f"Expected ')' in B2Node at {pos}"
+        return ("S", x, mid, lo, hi), pos + 1
+    raise ValueError(f"Unknown B2Node token at {pos}: {s[pos:pos + 24]}")
+
+
+def _norm_cond_iv(raw):
+    if not raw:
+        return []
+    sr = []
+    for c in reversed(raw):
+        placed = False
+        for idx, x in enumerate(sr):
+            if c[0] <= x[0]:
+                sr.insert(idx, c)
+                placed = True
+                break
+        if not placed:
+            sr.append(c)
+    out = []
+    cur = sr[0]
+    for k2, lo2, hi2 in sr[1:]:
+        k1, lo1, hi1 = cur
+        if k1 == k2:
+            lo, hi = max(lo1, lo2), min(hi1, hi2)
+            if hi < lo:
+                return None
+            cur = (k1, lo, hi)
+        else:
+            if hi1 < lo1:
+                return None
+            out.append(cur)
+            cur = (k2, lo2, hi2)
+    if cur[2] < cur[1]:
+        return None
+    out.append(cur)
+    return out
+
+
+def _compile_out_rules_damped(d: int, rules):
+    if not (5 <= d <= 8):
+        return []
+    out = []
+    for nU, w, subs in rules:
+        if nU != d or w <= 0 or len(subs) != d:
+            continue
+        for i in range(d):
+            raw = []
+            ok = True
+            for j, (sp, hat, fans) in enumerate(subs):
+                sj = (d - 2 + j) % d
+                k = (i + sj) % d
+                c = []
+                if sp != (5, 9):
+                    c.append((k, sp[0], sp[1]))
+                if hat != (5, 9):
+                    c.insert(0, (d + (k + d - 1) % d, hat[0], hat[1]))
+                if not all(rf == (5, 9) for rf in fans):
+                    if sp[0] == sp[1] and 6 <= sp[0] <= 8 and len(fans) == sp[0] - 5:
+                        c2 = [(k, sp[0], sp[0])] + c
+                        for fi, rf in enumerate(fans):
+                            if rf != (5, 9):
+                                c2.insert(0, (2 * d + 3 * k + fi, rf[0], rf[1]))
+                        c = c2
+                    else:
+                        ok = False
+                        break
+                raw.extend(c)
+            if ok:
+                cs = _norm_cond_iv(raw)
+                if cs is not None:
+                    out.append((w, cs))
+    return out
+
+
+def _compile_in_at_deg_damped(d: int, i: int, target_deg: int, rule):
+    L, w, subs = rule
+    if L != target_deg or L > 8 or len(subs) != L or w <= 0:
+        return None
+    need_prev_fan = any(((L - 2 + j) % L) == 1 and not all(rf == (5, 9) for rf in subs[j][2]) for j in range(L))
+    need_prev_hat = any(((L - 2 + j) % L) == 2 and subs[j][1] != (5, 9) for j in range(L))
+    need_next_fan = any(((L - 2 + j) % L) == L - 1 and not all(rf == (5, 9) for rf in subs[j][2]) for j in range(L))
+    need_next_hat = any(((L - 2 + j) % L) == L - 1 and subs[j][1] != (5, 9) for j in range(L))
+    cases_prev = (
+        [(6, 6, 6), (7, 7, 7), (8, 8, 8)]
+        if need_prev_fan
+        else [(5, 5, 5), (6, 6, 6), (7, 7, 7), (8, 9, 8)]
+        if need_prev_hat
+        else [None]
+    )
+    cases_next = (
+        [(6, 6, 6), (7, 7, 7), (8, 8, 8)]
+        if need_next_fan
+        else [(5, 5, 5), (6, 9, 6)]
+        if need_next_hat
+        else [None]
+    )
+    im1, im2, ip1, ip2 = (i - 1) % d, (i - 2) % d, (i + 1) % d, (i + 2) % d
+    d_clamp = min(d, 9)
+    brs = []
+    for cp in cases_prev:
+        for cn in cases_next:
+            acc = [(i, L, L)]
+            if cp is not None:
+                acc = [(im1, cp[0], cp[1])] + acc
+            if cn is not None:
+                acc = [(ip1, cn[0], cn[1])] + acc
+            ok = True
+            for j, (sp, hat, fans) in enumerate(subs):
+                sj = (L - 2 + j) % L
+                if sp != (5, 9):
+                    if sj == 0:
+                        if not (sp[0] <= d_clamp <= sp[1]):
+                            ok = False
+                            break
+                    elif sj == 1:
+                        acc = [(im1, sp[0], sp[1])] + acc
+                    elif sj == L - 1:
+                        acc = [(ip1, sp[0], sp[1])] + acc
+                    elif sj == 2:
+                        acc = [(d + im1, sp[0], sp[1])] + acc
+                    elif sj == L - 2:
+                        acc = [(d + i, sp[0], sp[1])] + acc
+                    else:
+                        acc = [(2 * d + 3 * i + (sj - 3), sp[0], sp[1])] + acc
+                if hat != (5, 9):
+                    if sj == 0:
+                        acc = [(ip2, hat[0], hat[1])] + acc
+                    elif sj == 1:
+                        acc = [(im2, hat[0], hat[1])] + acc
+                    elif sj == L - 1:
+                        if cn is None:
+                            ok = False
+                            break
+                        tgt = (d + ip1) if cn[2] == 5 else (2 * d + 3 * ip1)
+                        acc = [(tgt, hat[0], hat[1])] + acc
+                    elif sj == 2:
+                        if cp is None:
+                            ok = False
+                            break
+                        tgt = (d + im2) if cp[2] == 5 else (2 * d + 3 * im1 + (cp[2] - 6))
+                        acc = [(tgt, hat[0], hat[1])] + acc
+                    else:
+                        ok = False
+                        break
+                if not all(rf == (5, 9) for rf in fans):
+                    if not (sp[0] == sp[1] and 6 <= sp[0] <= 8 and len(fans) == sp[0] - 5):
+                        ok = False
+                        break
+                    for fi, rf in enumerate(fans):
+                        if sj == 0:
+                            if not (6 <= d <= 8 and fi < d - 5):
+                                ok = False
+                                break
+                            if rf != (5, 9):
+                                acc = [((i + 3 + fi) % d, rf[0], rf[1])] + acc
+                        elif sj == 1:
+                            if cp is None or not (cp[0] == cp[1] and 6 <= cp[2] <= 8 and fi < cp[2] - 5):
+                                ok = False
+                                break
+                            tgt = (d + im2) if fi == 0 else (2 * d + 3 * im1 + (fi - 1))
+                            if rf != (5, 9):
+                                acc = [(tgt, rf[0], rf[1])] + acc
+                        elif sj == L - 1:
+                            if cn is None or not (cn[0] == cn[1] and 6 <= cn[2] <= 8 and fi < cn[2] - 5):
+                                ok = False
+                                break
+                            tgt = (2 * d + 3 * ip1 + (fi + 1)) if (fi + 1 < cn[2] - 5) else (d + ip1)
+                            if rf != (5, 9):
+                                acc = [(tgt, rf[0], rf[1])] + acc
+                        else:
+                            ok = False
+                            break
+                    if not ok:
+                        break
+            if ok:
+                cs = _norm_cond_iv(acc)
+                if cs is not None:
+                    brs.append(cs)
+    return (w, brs) if brs else None
+
+
+def _compile_in_buckets_damped(d: int, rules):
+    return [
+        tuple([x for r in rules for x in [_compile_in_at_deg_damped(d, i, td, r)] if x is not None] for td in (5, 6, 7, 8))
+        for i in range(d)
+    ]
+
+
+def _build_mutex_cliques(rs):
+    sr = []
+    for r in reversed(rs):
+        placed = False
+        for idx, x in enumerate(sr):
+            if x[0] <= r[0]:
+                sr.insert(idx, r)
+                placed = True
+                break
+        if not placed:
+            sr.append(r)
+
+    def disjoint(r1, r2):
+        for cs1 in r1[1]:
+            for cs2 in r2[1]:
+                if not any(k1 == k2 and (hi1 < lo2 or hi2 < lo1) for k1, lo1, hi1 in cs1 for k2, lo2, hi2 in cs2):
+                    return False
+        return True
+
+    clqs = []
+    for r in reversed(sr):
+        placed = False
+        for idx, clq in enumerate(clqs):
+            if all(disjoint(r, c) for c in clq):
+                clqs[idx] = [r] + clq
+                placed = True
+                break
+        if not placed:
+            clqs.append([r])
+    return clqs
+
+
+def _narrow_conds_fast(x: int, blo: int, bhi: int, cs):
+    for i, (k, clo, chi) in enumerate(cs):
+        if x < k:
+            return 1, cs
+        if k == x:
+            if blo <= chi and clo <= bhi:
+                if clo <= blo and bhi <= chi:
+                    return 2, cs[:i] + cs[i + 1 :]
+                return 1, cs
+            return 0, None
+    return 1, cs
+
+
+def _narrow_out_damped(x: int, blo: int, bhi: int, ao, acc: int):
+    out = []
+    for w, cs in ao:
+        st, cs2 = _narrow_conds_fast(x, blo, bhi, cs)
+        if st == 0:
+            continue
+        if not cs2:
+            acc += w
+        else:
+            out.append((w, cs2))
+    return out, acc
+
+
+def _narrow_cliques_in_sec(x: int, blo: int, bhi: int, clqs):
+    out_clqs = []
+    for clq in clqs:
+        nclq = []
+        for r in clq:
+            w, brs = r
+            if len(brs) == 1 and not brs[0]:
+                nclq.append(r)
+            else:
+                nbrs = []
+                uncond = False
+                for cs in brs:
+                    st, cs2 = _narrow_conds_fast(x, blo, bhi, cs)
+                    if st == 0:
+                        continue
+                    if not cs2:
+                        uncond = True
+                        break
+                    nbrs.append(cs2)
+                if uncond:
+                    nclq.append((w, [[]]))
+                elif nbrs:
+                    nclq.append((w, nbrs))
+        if nclq:
+            out_clqs.append(nclq)
+    return out_clqs
+
+
+def _init_narrow_conds(d: int, sp, cs):
+    out = []
+    for idx, (k, clo, chi) in enumerate(cs):
+        if k < d:
+            blo, bhi = sp[k]
+            if blo <= chi and clo <= bhi:
+                if not (clo <= blo and bhi <= chi):
+                    out.append((k, clo, chi))
+            else:
+                return None
+        else:
+            out.extend(cs[idx:])
+            break
+    return out
+
+
+def _init_narrow_out(d: int, sp, out_rules):
+    ao, acc = [], 0
+    for w, cs in out_rules:
+        r = _init_narrow_conds(d, sp, cs)
+        if r is None:
+            continue
+        if not r:
+            acc += w
+        else:
+            ao.append((w, r))
+    return ao, acc
+
+
+def _init_select_and_clique(d: int, sp, in_b):
+    ai = []
+    for (lo, hi), (r5, r6, r7, r8) in zip(sp, in_b):
+        sel = []
+        if lo <= 5 <= hi:
+            sel.extend(r5)
+        if lo <= 6 <= hi:
+            sel.extend(r6)
+        if lo <= 7 <= hi:
+            sel.extend(r7)
+        if lo <= 8 <= hi:
+            sel.extend(r8)
+        clqs = _build_mutex_cliques(sel)
+        nclqs = []
+        for clq in clqs:
+            nclq = []
+            for w, brs in clq:
+                nbrs = []
+                uncond = False
+                for cs in brs:
+                    r = _init_narrow_conds(d, sp, cs)
+                    if r is None:
+                        continue
+                    if not r:
+                        uncond = True
+                        break
+                    nbrs.append(r)
+                if uncond:
+                    nclq.append((w, [[]]))
+                elif nbrs:
+                    nclq.append((w, nbrs))
+            if nclq:
+                nclqs.append(nclq)
+        ai.append(nclqs)
+    return ai
+
+
+def _check_damped_emb_item(d: int, cfgs, item) -> bool:
+    cid, phi, is_pos, shs, sp, b2 = item
+    if not (0 <= cid < len(cfgs)):
+        return False
+    _, _, _, deg, _ = cfgs[cid]
+    seen_k = set()
+    sp_map = {}
+    for k, lo, hi in sp:
+        if not (0 <= k < d and 5 <= lo <= hi <= 9 and k not in seen_k):
+            return False
+        seen_k.add(k)
+        sp_map[k] = (lo, hi)
+    for hv in phi:
+        if hv == 0:
+            pass
+        elif 1 <= hv <= d:
+            lo, hi = sp_map.get(hv - 1, (5, 9))
+            if not (lo == hi and hi <= 8):
+                return False
+        elif 1 + d <= hv < 1 + 2 * d:
+            i = hv - 1 - d
+            ip1 = (i + 1) % d
+            lo_i, hi_i = sp_map.get(i, (5, 9))
+            lo_n, hi_n = sp_map.get(ip1, (5, 9))
+            if not ((lo_i == hi_i or 8 <= lo_i) and ((lo_n == 5 and hi_n == 5) or 6 <= lo_n)):
+                return False
+        elif 1 + 2 * d <= hv < 1 + 5 * d:
+            i, rem = divmod(hv - 1 - 2 * d, 3)
+            lo_i, hi_i = sp_map.get(i, (5, 9))
+            if not (lo_i == hi_i and 6 + rem <= lo_i <= 8):
+                return False
+        else:
+            return False
+    link = [sp_map.get(i, (5, 9))[0] for i in range(d)]
+    rq = verify_emb_pure(d, link, cfgs[cid], tuple(phi), 1 if is_pos else -1, tuple(shs))
+    if rq is None:
+        return False
+    b2_set = set(b2)
+    for hv, g in zip(phi, deg):
+        if 1 + d <= hv < 1 + 2 * d:
+            if (d + (hv - 1 - d), g, g) not in b2_set:
+                return False
+        elif 1 + 2 * d <= hv < 1 + 5 * d:
+            if (2 * d + (hv - 1 - 2 * d), g, g) not in b2_set:
+                return False
+    return True
+
+
+def _verify_b2_node(allow_root: bool, d: int, emb_reqs, gauge_sps, sec_rel_tbl, box, out_acc: int, ao, ai, node) -> bool:
+    tag = node[0]
+    if tag == "Z":
+        if d <= 8:
+            tot_in = sum(max(w for w, _ in clq) for s in ai for clq in s)
+            return (10 + tot_in <= out_acc) if d == 5 else (tot_in <= 10 * (d - 6) + out_acc)
+        tot_in = 0
+        for i in range(d):
+            rw = sum(max(w for w, _ in clq) for clq in ai[i])
+            cw = cp3gram_formula(box[(i - 1) % d][0] - 5, box[i][0] - 5, box[(i + 1) % d][0] - 5)
+            tot_in += rw if rw <= cw else cw
+        return tot_in <= 10 * (d - 6)
+    if tag == "E":
+        eid = node[1]
+        if eid >= len(emb_reqs):
+            return False
+        return all(clo <= box[k][0] and box[k][1] <= chi for k, clo, chi in emb_reqs[eid])
+    if tag == "C":
+        if not allow_root:
+            return False
+        s, is_rev = node[1], node[2]
+        if s >= d:
+            return False
+        for k in range(d):
+            tk = ((s - k) % d) if is_rev else ((k + s) % d)
+            if tk == k:
+                continue
+            hi_t = box[tk][1]
+            lo_o = box[k][0]
+            if hi_t < lo_o:
+                return True
+            if hi_t != lo_o:
+                return False
+        return False
+    if tag == "G":
+        if not allow_root:
+            return False
+        gid, rot, is_rev = node[1], node[2], node[3]
+        if gid >= len(gauge_sps) or rot >= d:
+            return False
+        g_sp = gauge_sps[gid]
+        for i0, (hlo, hhi) in enumerate(g_sp):
+            tk0 = ((rot - i0) % d) if is_rev else ((i0 + rot) % d)
+            b0, b1 = box[tk0]
+            if not (hlo <= b0 and b1 <= hhi):
+                return False
+        return True
+    if tag == "S":
+        _, x, mid, lo_tr, hi_tr = node
+        blo, bhi = box[x]
+        if not (x < 5 * d and blo <= mid < bhi):
+            return False
+        ao1, acc1 = _narrow_out_damped(x, blo, mid, ao, out_acc)
+        ao2, acc2 = _narrow_out_damped(x, mid + 1, bhi, ao, out_acc)
+        rel = sec_rel_tbl[x]
+        ai1 = [_narrow_cliques_in_sec(x, blo, mid, s) if rel[j] else s for j, s in enumerate(ai)]
+        ai2 = [_narrow_cliques_in_sec(x, mid + 1, bhi, s) if rel[j] else s for j, s in enumerate(ai)]
+        box1 = list(box)
+        box1[x] = (blo, mid)
+        if not _verify_b2_node(allow_root, d, emb_reqs, gauge_sps, sec_rel_tbl, box1, acc1, ao1, ai1, lo_tr):
+            return False
+        box2 = list(box)
+        box2[x] = (mid + 1, bhi)
+        return _verify_b2_node(allow_root, d, emb_reqs, gauge_sps, sec_rel_tbl, box2, acc2, ao2, ai2, hi_tr)
+    return False
+
+
+def verify_committed_damped_shards(rules, cfgs, count_words: bool = True) -> Tuple[int, int, int, int]:
     """
-    Decodes and verifies all 10 committed hex witness shards `CertD05.lean`..`CertD14.lean`
-    against `gen_expected_words(d)`, `verify_emb_pure`, and `verify_word_bnb`.
-    Returns `(tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt)`.
+    1-for-1 cross-verifier of all 57 pure-kernel `Damped*` shards (`DampedRules05..14`,
+    `DampedGauge*`, `DampedDeg05..14`) against `DampedB2Core.lean`:
+      • `compileOutRules` & `compileInBuckets` from `rules66`
+      • All `4,941` `EmbWildItem`s via `localSpokeSound` + `verify_emb_pure` + `b2Reqs`
+      • All `6,245` shared dihedral gauge checkpoints via `checkGaugeCheckpoint` (`depth <= 1`)
+      • All `10` unconstrained `[5..9]^{5d}` roots via `checkRootB2` (`439,558` leaves)
+    When `count_words=True`, also enumerates all `39,235` canonical link words (`5 <= d <= 14`)
+    and verifies `(tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt)`.
     """
+    tot_embs = 0
+    tot_gauges = 0
     tot_words = 0
     depth0_ub0_cnt = 0
     rule_only_dfs_cnt = 0
     emb_witness_cnt = 0
+
     for d in range(5, 15):
-        words = gen_expected_words(d)
-        shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
-        m_hex = re.search(r'"([0-9a-f]+)"', open(shard_path, encoding="utf-8").read())
-        assert m_hex is not None, f"Missing hex certificate in {shard_path}"
-        s = m_hex.group(1)
-        nw = int(s[0:6], 16)
-        assert nw == len(words), f"Word count mismatch in CertD{d:02d}: {nw} != {len(words)}"
-        pos = 6
-        for w in words:
-            tot_words += 1
-            lk = [int(s[pos + 3 * j : pos + 3 * j + 3], 16) for j in range(d)]
-            pos += 3 * d
-            assert lk == w
-            ne = int(s[pos : pos + 3], 16)
-            pos += 3
-            assert ne <= 128, f"Shard embedding count {ne} > 128"
-            reqs = []
-            if ne > 0:
-                Z = build_Z(d, w)
-                z_idx = {v: idx for idx, v in enumerate(Z)}
-                for _ in range(ne):
-                    cid = int(s[pos : pos + 3], 16)
-                    m = int(s[pos + 3 : pos + 6], 16)
-                    pos += 6
-                    pt = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
-                    pos += 3 * m
-                    sig_code = int(s[pos : pos + 3], 16)
-                    pos += 3
-                    assert sig_code in (0, 2), f"Invalid sigma code in CertD{d:02d}: {sig_code}"
-                    sig = 1 if sig_code == 2 else -1
-                    st = tuple(int(s[pos + 3 * k : pos + 3 * k + 3], 16) for k in range(m))
-                    pos += 3 * m
-                    rq = verify_emb_pure(d, w, cfgs[cid], pt, sig, st, Z=Z, z_idx=z_idx)
-                    assert rq is not None, f"Invalid 2-ball witness in CertD{d:02d} on word {w}"
-                    reqs.append(rq)
-            plus_l, minus_l = build_ub(rules, d, w)
-            base = 10 * (6 - d)
-            init_p = sum(wt for wt, _ in plus_l)
-            init_m = sum(wt for wt, cs in minus_l if not cs)
-            if ne == 0:
-                assert verify_word_bnb(d, plus_l, minus_l, [])
-                if base + init_p - init_m <= 0:
-                    depth0_ub0_cnt += 1
-                else:
-                    rule_only_dfs_cnt += 1
+        rules_path = os.path.join(DISC_DIR, f"DampedRules{d:02d}.lean")
+        deg_path = os.path.join(DISC_DIR, f"DampedDeg{d:02d}.lean")
+        assert os.path.exists(rules_path) and os.path.exists(deg_path), f"Missing Damped shard for d={d}"
+
+        rtxt = open(rules_path, encoding="utf-8").read().replace("true", "True").replace("false", "False")
+        out_r = ast.literal_eval(re.search(r"def outR : List OutRule :=\s*(.*?)\n\ndef inB", rtxt, re.S).group(1))
+        in_b = ast.literal_eval(re.search(r"def inB : List SecBuckets :=\s*(.*?)\n\ndef embs", rtxt, re.S).group(1))
+        embs = ast.literal_eval(re.search(r"def embs : List EmbWildItem :=\s*(.*?)\n\ndef embT", rtxt, re.S).group(1))
+
+        assert _compile_out_rules_damped(d, rules) == out_r, f"compileOutRules mismatch on d={d}"
+        assert _compile_in_buckets_damped(d, rules) == in_b, f"compileInBuckets mismatch on d={d}"
+
+        emb_reqs = []
+        for e in embs:
+            assert _check_damped_emb_item(d, cfgs, e), f"Invalid EmbWildItem in DampedRules{d:02d}: {e}"
+            emb_reqs.append(sorted(e[4] + e[5], key=lambda c: c[0]))
+            tot_embs += 1
+
+        sec_rel_tbl = []
+        for x in range(5 * d):
+            u = x if x < d else (x - d if x < 2 * d else (x - 2 * d) // 3)
+            sec_rel_tbl.append([((u - j) % d <= 2 or (u - j) % d >= d - 2) for j in range(d)])
+
+        gfs = sorted(
+            glob.glob(os.path.join(DISC_DIR, f"DampedGauge{d:02d}_*.lean")),
+            key=lambda p: int(os.path.splitext(os.path.basename(p))[0].split("_")[1]),
+        )
+        gauge_sps = []
+        b2_init = [(5, 9)] * (4 * d)
+        for gf in gfs:
+            gt = open(gf, encoding="utf-8").read()
+            for gm in re.finditer(r"^\s*\((\[[^\]]*\]),\s*(.+)\),\s*$", gt, re.M):
+                sp = ast.literal_eval(gm.group(1))
+                tr, _ = _parse_b2node(gm.group(2), 0)
+                assert len(sp) == d and all(5 <= lo <= hi <= 9 for lo, hi in sp)
+                ao0, acc0 = _init_narrow_out(d, sp, out_r)
+                ai0 = _init_select_and_clique(d, sp, in_b)
+                assert _verify_b2_node(False, d, emb_reqs, [], sec_rel_tbl, sp + b2_init, acc0, ao0, ai0, tr), (
+                    f"Gauge checkpoint failed in {gf}"
+                )
+                gauge_sps.append(sp)
+                tot_gauges += 1
+
+        dtxt = open(deg_path, encoding="utf-8").read()
+        rn, _ = _parse_b2node(re.search(r"def rootNode : B2Node :=\s*(.+)", dtxt).group(1), 0)
+        sp_init = [(5, 9)] * d
+        ao0, acc0 = _init_narrow_out(d, sp_init, out_r)
+        ai0 = _init_select_and_clique(d, sp_init, in_b)
+        assert _verify_b2_node(True, d, emb_reqs, gauge_sps, sec_rel_tbl, sp_init + b2_init, acc0, ao0, ai0, rn), (
+            f"checkRootB2 failed in DampedDeg{d:02d}.lean"
+        )
+
+        if count_words:
+            words = gen_expected_words(d)
+            tot_words += len(words)
+            if d <= 8:
+                base = 10 * (6 - d)
+                for w in words:
+                    sp_w = [(x, x) for x in w]
+                    ao_w, acc_w = _init_narrow_out(d, sp_w, out_r)
+                    plus_l = []
+                    for i0, x0 in enumerate(w):
+                        if x0 <= 8:
+                            for rw, brs in in_b[i0][x0 - 5]:
+                                for cs in brs:
+                                    rc = _init_narrow_conds(d, sp_w, cs)
+                                    if rc is not None:
+                                        plus_l.append((rw, tuple((k, (clo, chi)) for k, clo, chi in rc)))
+                                        break
+                    minus_l = [( 1, ())] * 0  # typed list
+                    minus_l = [(rw, tuple((k, (clo, chi)) for k, clo, chi in cs)) for rw, cs in ao_w]
+                    if acc_w > 0:
+                        minus_l.append((acc_w, ()))
+                    init_p = sum(wt for wt, _ in plus_l)
+                    if base + init_p - acc_w <= 0:
+                        depth0_ub0_cnt += 1
+                    elif verify_word_bnb(d, plus_l, minus_l, []):
+                        rule_only_dfs_cnt += 1
+                    else:
+                        emb_witness_cnt += 1
             else:
-                emb_witness_cnt += 1
-                assert verify_word_bnb(d, plus_l, minus_l, reqs)
-        assert pos == len(s), f"Trailing hex bytes in CertD{d:02d}: {pos} != {len(s)}"
-    assert tot_words == 39235
-    assert depth0_ub0_cnt == 23855 and rule_only_dfs_cnt == 1968
-    assert depth0_ub0_cnt + rule_only_dfs_cnt == 25823 and emb_witness_cnt == 13412
+                emb_witness_cnt += len(words)
+
+    assert tot_embs == 4941 and tot_gauges == 6245, (tot_embs, tot_gauges)
+    if count_words:
+        assert tot_words == 39235
+        assert depth0_ub0_cnt == 23855 and rule_only_dfs_cnt == 3616 and emb_witness_cnt == 11764, (
+            tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt
+        )
     return tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt
 
 
@@ -1484,7 +2022,7 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
         if not quiet:
             print(f"[2/3] Loaded {len(atoms)} cached `dict79Exec` prime tangle tables ({tot_entries:,} entries).")
 
-    # 3. 39,235 link words across 5 <= d <= 14
+    # 3. 39,235 link words across 5 <= d <= 14 + all 57 pure-kernel `Damped*` shards
     if not use_cached:
         buckets, rev_slot = build_2ball_anchor_index(cfgs)
         scratch_words = 0
@@ -1531,24 +2069,24 @@ def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: boo
                     f'namespace DischargingExec\n\ndef certHexD{d:02d} : String := "{hex_s}"\n\nend DischargingExec\n'
                 )
         assert scratch_words == 39235 and scratch_d0 + scratch_dfs0 + scratch_emb == 39235
-        if not emit_shards and os.path.exists(os.path.join(DISC_DIR, "CertD05.lean")):
-            tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_shards(rules, cfgs)
-            tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
-        else:
-            tot_words = scratch_words
-            depth0_ub0_cnt = scratch_d0
-            rule_only_dfs_cnt = scratch_dfs0
-            tot_imm = scratch_d0 + scratch_dfs0
-            tot_emb = scratch_emb
+        if not emit_shards:
+            verify_committed_damped_shards(rules, cfgs, count_words=False)
+        tot_words = scratch_words
+        depth0_ub0_cnt = scratch_d0
+        rule_only_dfs_cnt = scratch_dfs0
+        tot_imm = scratch_d0 + scratch_dfs0
+        tot_emb = scratch_emb
     else:
-        tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_shards(rules, cfgs)
+        tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_damped_shards(
+            rules, cfgs, count_words=True
+        )
         tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
 
     assert len(gen_expected_words(15)) == 0
     assert tot_words == 39235 and tot_imm + tot_emb == 39235, (tot_words, tot_imm, tot_emb)
     elapsed = time.time() - t_start
     if not quiet:
-        shard_note = " + CertD05..14 shards verified" if (not use_cached and not emit_shards) else ""
+        shard_note = " + 57 Damped* shards verified" if not emit_shards else ""
         print(
             f"[3/3] Closed all {tot_words:,} canonical link words{shard_note} "
             f"({tot_imm:,} zero-witness = {depth0_ub0_cnt:,} depth-0 UB<=0 + {rule_only_dfs_cnt:,} rule-only DFS; "
