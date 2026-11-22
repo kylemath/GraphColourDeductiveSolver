@@ -1,34 +1,34 @@
 {
-  "repo_lean_files_scanned": 217,
-  "repo_lean_lines_scanned": 82221,
+  "repo_lean_files_scanned": 219,
+  "repo_lean_lines_scanned": 97214,
   "cone_files_by_layer": {
     "1": 25,
     "2": 6,
     "3": 30,
-    "4": 152
+    "4": 154
   },
   "cone_loc_by_layer": {
     "1": 7392,
     "2": 1508,
     "3": 9229,
-    "4": 61963
+    "4": 76956
   },
   "cone_files_by_tier": {
     "novel": 9,
     "data": 130,
-    "bridge": 13,
+    "bridge": 15,
     "classical": 61
   },
   "cone_loc_by_tier": {
     "novel": 7446,
-    "data": 33090,
-    "bridge": 21427,
+    "data": 34308,
+    "bridge": 35202,
     "classical": 18129
   },
-  "layer4_proof_files": 22,
-  "layer4_proof_loc": 28873,
-  "cone_files_total": 213,
-  "cone_loc_total": 80092,
+  "layer4_proof_files": 24,
+  "layer4_proof_loc": 42648,
+  "cone_files_total": 215,
+  "cone_loc_total": 95085,
   "rules_schemas": 35,
   "rules_count": 66,
   "rule_nU_counts": {
@@ -102,63 +102,63 @@
   },
   "wild_stats": {
     "5": [
-      6,
+      5,
       2,
-      35,
+      119,
       4
     ],
     "6": [
-      107,
+      105,
       178,
-      12754,
+      13453,
       4
     ],
     "7": [
-      1073,
+      1062,
       1605,
-      88615,
-      11
+      92125,
+      9
     ],
     "8": [
-      1860,
+      1743,
       1425,
-      168672,
-      16
+      153320,
+      11
     ],
     "9": [
       1418,
       927,
-      224812,
-      18
+      103110,
+      8
     ],
     "10": [
       1144,
       528,
-      314043,
-      22
+      52553,
+      5
     ],
     "11": [
       582,
       209,
-      373387,
-      23
+      17768,
+      4
     ],
     "12": [
       165,
       47,
-      416841,
-      14
+      5958,
+      4
     ],
     "13": [
       20,
       17,
-      71613,
-      5
+      1063,
+      4
     ],
     "14": [
       1,
       3,
-      41,
+      89,
       4
     ],
     "15": [
@@ -168,10 +168,10 @@
       0
     ]
   },
-  "wild_hbs_total": 6376,
+  "wild_hbs_total": 6245,
   "wild_embs_total": 4941,
-  "wild_leaves_total": 1670813,
-  "wild_shard_files": 121,
+  "wild_leaves_total": 439558,
+  "wild_shard_files": 57,
   "empirical_max_c1": {
     "5": 1.0,
     "6": 2.4,
@@ -253,14 +253,12 @@
   },
   "axioms": {
     "source": "referee_kit/skeptical_audit_out.txt",
-    "total": 4,
+    "total": 3,
     "std": 3,
-    "native_decide": 1,
+    "native_decide": 0,
     "other": 0,
     "layer3_nd": 0,
-    "layer4_nd": 1,
-    "by_ns": {
-      "FastTangleCerts633": 1
-    }
+    "layer4_nd": 0,
+    "by_ns": {}
   }
 }

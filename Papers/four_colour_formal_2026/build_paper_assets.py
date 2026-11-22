@@ -55,6 +55,11 @@ def rel_posix(path: Path) -> str:
     return path.name
 
 
+_CODE_STOP_RE = re.compile(r"/-|--|\"|'")
+_BLK_STOP_RE = re.compile(r"/-|-/|\n")
+_STR_STOP_RE = re.compile(r'\\|"|\n')
+
+
 def strip_lean_comments(src: str) -> str:
     """
     Lexical Lean 4 comment and string/char literal stripper.
@@ -62,78 +67,89 @@ def strip_lean_comments(src: str) -> str:
     char literals (`'\\''`, `'\"'`, `'/'`), and escaped string literals (`"\\\\"`, `"\\\""`).
     """
     out: list[str] = []
-    i = 0
-    n = len(src)
-    depth = 0
+    i, n, depth = 0, len(src), 0
     in_str = False
-
     while i < n:
-        ch = src[i]
-
         if depth > 0:
-            if src[i : i + 2] == "/-":
+            m = _BLK_STOP_RE.search(src, i)
+            if m is None:
+                out.append(" " * (n - i))
+                break
+            pos = m.start()
+            if pos > i:
+                out.append(" " * (pos - i))
+            tok = m.group(0)
+            if tok == "/-":
                 depth += 1
                 out.append("  ")
-                i += 2
-            elif src[i : i + 2] == "-/":
+                i = pos + 2
+            elif tok == "-/":
                 depth -= 1
                 out.append("  ")
-                i += 2
+                i = pos + 2
             else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
+                out.append("\n")
+                i = pos + 1
             continue
-
         if in_str:
-            if ch == "\\":
-                # Escaped character inside string literal (e.g. `\\` or `\"`)
-                out.append(" ")
-                if i + 1 < n:
-                    out.append("\n" if src[i + 1] == "\n" else " ")
-                    i += 2
+            m = _STR_STOP_RE.search(src, i)
+            if m is None:
+                out.append(" " * (n - i))
+                break
+            pos = m.start()
+            if pos > i:
+                out.append(" " * (pos - i))
+            tok = m.group(0)
+            if tok == "\\":
+                if pos + 1 < n:
+                    out.append(" \n" if src[pos + 1] == "\n" else "  ")
+                    i = pos + 2
                 else:
-                    i += 1
-            elif ch == '"':
+                    out.append(" ")
+                    i = pos + 1
+            elif tok == '"':
                 in_str = False
                 out.append(" ")
-                i += 1
+                i = pos + 1
             else:
-                out.append("\n" if ch == "\n" else " ")
-                i += 1
+                out.append("\n")
+                i = pos + 1
             continue
-
-        # Outside comments and strings (`depth == 0`, `not in_str`)
-        if src[i : i + 2] == "--":
-            while i < n and src[i] != "\n":
-                i += 1
+        m = _CODE_STOP_RE.search(src, i)
+        if m is None:
+            out.append(src[i:])
+            break
+        pos = m.start()
+        if pos > i:
+            out.append(src[i:pos])
+        i = pos
+        tok = m.group(0)
+        if tok == "--":
+            nl = src.find("\n", i + 2)
+            if nl == -1:
+                break
+            i = nl
             continue
-
-        if src[i : i + 2] == "/-":
+        if tok == "/-":
             depth = 1
             out.append("  ")
             i += 2
             continue
-
-        if ch == '"':
+        if tok == '"':
             in_str = True
             out.append(" ")
             i += 1
             continue
-
-        # Lean character literal: `'c'` or `'\x'` (avoid mistaking prime `x'` for a char literal)
-        if ch == "'":
-            if i + 2 < n and src[i + 1] != "\\" and src[i + 1] != "\n" and src[i + 2] == "'":
-                out.append("   ")
-                i += 3
-                continue
-            if i + 3 < n and src[i + 1] == "\\" and src[i + 3] == "'":
-                out.append("    ")
-                i += 4
-                continue
-
-        out.append(ch)
+        if i + 2 < n and src[i + 1] != "\\" and src[i + 1] != "\n" and src[i + 2] == "'":
+            out.append("   ")
+            i += 3
+            continue
+        if i + 3 < n and src[i + 1] == "\\" and src[i + 3] == "'":
+            out.append("    ")
+            i += 4
+            continue
+        out.append("'")
         i += 1
-
     return "".join(out)
 
 
@@ -147,7 +163,11 @@ def scan_repo_lean_files(repo: Path) -> tuple[int, int]:
     n_lines = 0
     for p in sorted(repo.rglob("*.lean")):
         rel_parts = p.relative_to(repo).parts
-        if any(part.startswith(".") for part in rel_parts) or "MathlibTest" in rel_parts:
+        if (
+            any(part.startswith(".") for part in rel_parts)
+            or "MathlibTest" in rel_parts
+            or "IndustrialIPBenchmarks" in rel_parts
+        ):
             continue
         txt = p.read_text(encoding="utf-8", errors="replace")
         n_files += 1
@@ -212,8 +232,7 @@ def detect_live_axioms(
        UnconditionalFourColor.lean), parse the untruncated `#print axioms` list directly.
     2. Otherwise, inspect the live Lean source files in the active dependency cone.
     """
-    ufc_path = find_visited_mod(visited, "UnconditionalFourColor")[1]
-    ufc_mtime = ufc_path.stat().st_mtime
+    cone_max_mtime = max(path.stat().st_mtime for _, path, _ in visited.values())
 
     candidate_logs: list[Path] = []
     if audit_log_override is not None:
@@ -223,7 +242,7 @@ def detect_live_axioms(
         "referee_kit/audit_out.txt",
     ]:
         p = repo / rel
-        if p.exists() and p.stat().st_mtime >= ufc_mtime:
+        if p.exists() and p.stat().st_mtime >= cone_max_mtime:
             candidate_logs.append(p)
 
     def normalize_ns(ns: str) -> str:
@@ -781,8 +800,11 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         "RotSpecs586",
         *(f"CertD{d:02d}" for d in range(5, 15)),
         *(f"CertPure{i}" for i in range(4)),
+        *(f"PureCerts{i:02d}" for i in range(64)),
         *(p.stem for p in (REPO / "FourColor/Discharging").glob("Wild*.lean")
           if p.stem not in ("WildcardCore", "WildcardSoundness")),
+        *(p.stem for p in (REPO / "FourColor/Discharging").glob("Damped*.lean")
+          if p.stem not in ("DampedB2Core", "DampedB2Soundness")),
     }
     tier_files = collections.Counter()
     tier_loc = collections.Counter()
@@ -841,9 +863,34 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     )
 
     for d in range(5, 16):
-        # Count live pure-kernel wildcard shard metrics (WildRules/WildEmb/WildHb/WildDeg)
+        # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique or Wild* fallback)
+        dr_p = dis_dir / f"DampedRules{d:02d}.lean"
         wr_p = dis_dir / f"WildRules{d:02d}.lean"
-        if wr_p.exists():
+        if dr_p.exists():
+            dr_txt = dr_p.read_text(encoding="utf-8")
+            dd_txt = (dis_dir / f"DampedDeg{d:02d}.lean").read_text(encoding="utf-8")
+            n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", dr_txt, re.M))
+            gauge_files = sorted(dis_dir.glob(f"DampedGauge{d:02d}_*.lean"))
+            emb_files = sorted(dis_dir.glob(f"DampedEmb{d:02d}_*.lean"))
+            n_whb = 0
+            n_wleaves = (
+                dd_txt.count(".Z")
+                + dd_txt.count("(.E ")
+                + dd_txt.count("(.C ")
+                + dd_txt.count("(.G ")
+            )
+            for gf in gauge_files:
+                gtxt = gf.read_text(encoding="utf-8")
+                n_whb += len(re.findall(r"^\s*\(\[\(", gtxt, re.M))
+                n_wleaves += (
+                    gtxt.count(".Z")
+                    + gtxt.count("(.E ")
+                    + gtxt.count("(.C ")
+                    + gtxt.count("(.G ")
+                )
+            n_wfiles = 2 + len(gauge_files) + len(emb_files)
+            wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
+        elif wr_p.exists():
             wr_txt = wr_p.read_text(encoding="utf-8")
             n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", wr_txt, re.M))
             hb_files = sorted(dis_dir.glob(f"WildHb{d:02d}_*.lean"))

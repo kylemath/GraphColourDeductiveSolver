@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four-Colour Proof — Full Visual Story (0 native_decide)</title>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: rgba(14, 20, 34, 0.92);
+      --border: rgba(99, 130, 190, 0.25);
+      --text: #eef3fc;
+      --muted: #8ea2c4;
+      --cyan: #00d2ff;
+      --green: #7ee081;
+      --gold: #ffc43d;
+      --coral: #ff5e7e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+      gap: 12px;
+    }
+    #stage {
+      width: 100%;
+      max-width: 1120px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+      background: #0a0f1a;
+    }
+    #stage svg { width: 100%; height: auto; display: block; }
+    .controls {
+      width: 100%;
+      max-width: 1120px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12.5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #playBtn {
+      padding: 6px 13px;
+      border: none;
+      background: var(--green);
+      color: #07101c;
+      font-weight: 700;
+    }
+    .chap {
+      padding: 6px 9px;
+      border: 1px solid var(--border);
+      background: #10182a;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .chap:hover { color: #fff; border-color: var(--cyan); }
+    .chap.active { color: #fff; border-color: var(--cyan); background: rgba(0, 210, 255, 0.16); }
+    .scrub-wrap { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 210px; }
+    #scrub { flex: 1; accent-color: var(--green); }
+    #timeLbl { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 12px; min-width: 82px; text-align: right; }
+    #speedSel { background: #10182a; color: var(--text); border: 1px solid var(--border); padding: 5px 7px; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <svg id="svg" viewBox="0 0 1120 630" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <div class="controls">
+    <div class="btns">
+      <button id="playBtn">&#9646;&#9646; Pause</button>
+      <button class="chap" data-t="0">1. Ears &amp; 79 Primes</button>
+      <button class="chap" data-t="18">2. Grow 633</button>
+      <button class="chap" data-t="36">3. Degrees 3&rarr;30</button>
+      <button class="chap" data-t="54">4. 35 Rules Symmetry</button>
+      <button class="chap" data-t="72">5. Cut at 633</button>
+      <button class="chap" data-t="90">6. 4 Colors!</button>
+    </div>
+    <div class="scrub-wrap">
+      <input id="scrub" type="range" min="0" max="108" step="0.02" value="0" />
+      <span id="timeLbl">0.0 / 108.0s</span>
+      <select id="speedSel" title="Speed">
+        <option value="0.5">0.5x</option>
+        <option value="0.75" selected>0.75x</option>
+        <option value="1">1.0x</option>
+        <option value="1.5">1.5x</option>
+      </select>
+    </div>
+  </div>
+
+  <script>
+    const TOTAL = 108.0;
+    const svg = document.getElementById('svg');
+    const playBtn = document.getElementById('playBtn');
+    const scrub = document.getElementById('scrub');
+    const timeLbl = document.getElementById('timeLbl');
+    const speedSel = document.getElementById('speedSel');
+    const chaps = Array.from(document.querySelectorAll('.chap'));
+
+    let t = 0, playing = true, lastTs = null;
+    const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+    const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+    const seg = (t0, t1) => ease((t - t0) / (t1 - t0));
+    const lerp = (a, b, u) => a + (b - a) * u;
+
+    const C = {
+      bg: '#0a0f1a',
+      edge: '#384d75',
+      text: '#eef3fc',
+      muted: '#8ea2c4',
+      cyan: '#00d2ff',
+      green: '#7ee081',
+      gold: '#ffc43d',
+      coral: '#ff5e7e',
+      violet: '#b57cff',
+      c4: ['#00d2ff', '#7ee081', '#ffc43d', '#ff5e7e'],
+    };
+
+    function el(tag, attrs = {}, text = null) {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    function drawBg() {
+      svg.appendChild(el('rect', { x: 0, y: 0, width: 1120, height: 630, fill: C.bg }));
+    }
+
+    function drawTitle(step, text, col = C.cyan) {
+      svg.appendChild(el('text', { x: 44, y: 50, fill: col, 'font-size': 25, 'font-weight': 700 }, `${step}. ${text}`));
+    }
+
+    function drawCaption(text) {
+      svg.appendChild(el('text', { x: 560, y: 594, 'text-anchor': 'middle', fill: C.text, 'font-size': 19, 'font-weight': 600 }, text));
+    }
+
+    function arrow(x1, y1, x2, y2, col = C.cyan, op = 1, w = 2.8) {
+      if (op <= 0.01) return;
+      const dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      svg.appendChild(el('line', { x1, y1, x2: x2 - ux * 9, y2: y2 - uy * 9, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', opacity: op }));
+      svg.appendChild(el('polygon', {
+        points: `${x2},${y2} ${x2 - ux * 13 - uy * 6},${y2 - uy * 13 + ux * 6} ${x2 - ux * 13 + uy * 6},${y2 - uy * 13 - ux * 6}`,
+        fill: col, opacity: op
+      }));
+    }
+
+    function drawWheel(cx, cy, r, k, colored, op = 1) {
+      if (op <= 0.01) return;
+      const pts = Array.from({ length: k }, (_, i) => {
+        const a = -Math.PI / 2 + i * (2 * Math.PI / k);
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      });
+      svg.appendChild(el('polygon', {
+        points: pts.map(p => p.join(',')).join(' '),
+        fill: 'rgba(0,210,255,0.10)', stroke: C.cyan, 'stroke-width': 2, opacity: op
+      }));
+      pts.forEach(p => svg.appendChild(el('line', { x1: cx, y1: cy, x2: p[0], y2: p[1], stroke: C.edge, 'stroke-width': 1.8, opacity: op })));
+      pts.forEach((p, i) => {
+        const colIdx = (i === k - 1 && k % 2 === 1) ? 3 : (i % 2 === 0 ? 1 : 2);
+        svg.appendChild(el('circle', {
+          cx: p[0], cy: p[1], r: 5.5,
+          fill: colored ? C.c4[colIdx] : '#293d61', stroke: C.bg, 'stroke-width': 1.5, opacity: op
+        }));
+      });
+      svg.appendChild(el('circle', { cx, cy, r: 6.5, fill: colored ? C.c4[0] : '#e8eef9', stroke: C.bg, 'stroke-width': 1.5, opacity: op }));
+    }
+
+    // ACT 1 (0..18s): Fold Ears into Wheels -> Growing Tree -> Color 79 Primes
+    function renderAct1() {
+      drawTitle(1, 'Fold Ears into Wheels  →  Color the 79 Primes', C.green);
+      const pFold = seg(0.8, 7.5);
+      const pTree = seg(7.5, 13.0);
+      const pColor = seg(13.0, 17.0);
+
+      const cx = 250, cy = 305, R = 115, nTris = 5;
+      const shown = pFold * nTris;
+      const rim = Array.from({ length: nTris }, (_, i) => {
+        const a = -Math.PI / 2 + i * (2 * Math.PI / nTris);
+        return [cx + R * Math.cos(a), cy + R * Math.sin(a)];
+      });
+      for (let i = 0; i < nTris; i++) {
+        const u = clamp(shown - i);
+        if (u <= 0.01) continue;
+        const a = rim[i], b = rim[(i + 1) % nTris];
+        const bx = lerp(a[0] + (b[0] - cx) * 0.45, b[0], u);
+        const by = lerp(a[1] + (b[1] - cy) * 0.45, b[1], u);
+        svg.appendChild(el('polygon', {
+          points: `${cx},${cy} ${a[0]},${a[1]} ${bx},${by}`,
+          fill: i === 0 ? 'rgba(126,224,129,0.28)' : 'rgba(0,210,255,0.16)',
+          stroke: i === 0 ? C.green : C.cyan, 'stroke-width': 2.5, opacity: u
+        }));
+      }
+      for (let i = 0; i < nTris; i++) {
+        const u = clamp(shown - i + 0.5);
+        if (u <= 0.01) continue;
+        const colIdx = (i === 4) ? 3 : (i % 2 === 0 ? 1 : 2);
+        svg.appendChild(el('circle', {
+          cx: rim[i][0], cy: rim[i][1], r: 11,
+          fill: pColor > 0.2 ? C.c4[colIdx] : (i < 2 ? C.c4[i + 1] : '#2c4166'),
+          stroke: C.bg, 'stroke-width': 2.5, opacity: u
+        }));
+      }
+      svg.appendChild(el('circle', { cx, cy, r: 13, fill: C.c4[0], stroke: C.bg, 'stroke-width': 2.5 }));
+      svg.appendChild(el('text', { x: cx, y: 470, 'text-anchor': 'middle', fill: C.green, 'font-size': 19, 'font-weight': 700 },
+        pFold < 0.25 ? 'Start: 1 Triangle' : pFold < 0.95 ? 'Glue triangle ears...' : 'Fold into Wheels!'));
+
+      if (pTree > 0.02) {
+        const root = [480, 305];
+        const cores = [[640, 175, 5], [640, 305, 6], [640, 435, 7]];
+        const skels = [130, 200, 270, 340, 410, 480].map(y => [820, y]);
+        const primes = Array.from({ length: 12 }, (_, i) => [1005, 115 + i * 36]);
+
+        arrow(385, 305, 445, 305, C.green, pTree);
+        svg.appendChild(el('circle', { cx: root[0], cy: root[1], r: 18, fill: C.green, opacity: pTree }));
+        svg.appendChild(el('text', { x: root[0], y: root[1] + 5, 'text-anchor': 'middle', fill: C.bg, 'font-size': 14, 'font-weight': 800, opacity: pTree }, '1'));
+
+        const u1 = clamp(pTree * 2.5);
+        cores.forEach(([x, y, k]) => {
+          arrow(root[0] + 20, root[1], x - 34, y, C.cyan, u1, 2.2);
+          drawWheel(x, y, 28, k, pColor > 0.25, u1);
+        });
+        svg.appendChild(el('text', { x: 640, y: 505, 'text-anchor': 'middle', fill: C.cyan, 'font-size': 17, 'font-weight': 700, opacity: u1 }, '9 Wheels'));
+
+        const u2 = clamp((pTree - 0.32) * 2.5);
+        skels.forEach(([x, y], i) => {
+          const parent = cores[Math.floor(i / 2)];
+          arrow(parent[0] + 32, parent[1], x - 16, y, C.gold, u2, 1.8);
+          svg.appendChild(el('circle', { cx: x, cy: y, r: 11, fill: pColor > 0.45 ? C.c4[i % 4] : '#1c2c4a', stroke: C.gold, 'stroke-width': 2, opacity: u2 }));
+        });
+        svg.appendChild(el('text', { x: 820, y: 525, 'text-anchor': 'middle', fill: C.gold, 'font-size': 17, 'font-weight': 700, opacity: u2 }, '25 Cores'));
+
+        const u3 = clamp((pTree - 0.62) * 2.6);
+        primes.forEach(([x, y], i) => {
+          const parent = skels[Math.floor(i / 2)];
+          svg.appendChild(el('line', { x1: parent[0] + 12, y1: parent[1], x2: x - 14, y2: y, stroke: C.violet, 'stroke-width': 1.5, opacity: u3 * 0.75 }));
+          const lit = pColor * 12 > i;
+          svg.appendChild(el('rect', { x: x - 12, y: y - 10, width: 24, height: 20, rx: 5, fill: lit ? C.c4[i % 4] : '#18243a', stroke: lit ? '#ffffff' : C.violet, 'stroke-width': 1.6, opacity: u3 }));
+        });
+        svg.appendChild(el('text', { x: 1005, y: 552, 'text-anchor': 'middle', fill: C.violet, 'font-size': 18, 'font-weight': 700, opacity: u3 }, '79 Primes'));
+      }
+      drawCaption(pColor > 0.25 ? 'Coloring in all 79 prime pieces from 1 triangle!' : 'Add triangle ears and fold them into wheels to grow the tree of primes.');
+    }
+
+    // ACT 2 (18..36s): 79 Primes Snap Together -> Grow into 633 + Colorings
+    function renderAct2() {
+      drawTitle(2, '79 Colored Primes Grow into 633 Patches', C.gold);
+      const pSnap = seg(19.0, 24.5);
+      const pFan = seg(25.0, 30.0);
+      const pWave = seg(30.2, 35.0);
+
+      const snapGap = lerp(95, 0, pSnap), yTop = 190;
+      const lx = 330 - snapGap, mx = 460, rx = 590 + snapGap;
+      svg.appendChild(el('rect', { x: lx - 60, y: yTop - 42, width: 120, height: 84, rx: 14, fill: 'rgba(0,210,255,0.18)', stroke: C.cyan, 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: lx, y: yTop + 6, 'text-anchor': 'middle', fill: C.cyan, 'font-size': 18, 'font-weight': 700 }, 'Left'));
+      svg.appendChild(el('rect', { x: mx - 60, y: yTop - 42, width: 120, height: 84, rx: 14, fill: 'rgba(255,196,61,0.18)', stroke: C.gold, 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: mx, y: yTop + 6, 'text-anchor': 'middle', fill: C.gold, 'font-size': 18, 'font-weight': 700 }, 'Middle'));
+      svg.appendChild(el('rect', { x: rx - 60, y: yTop - 42, width: 120, height: 84, rx: 14, fill: 'rgba(181,124,255,0.18)', stroke: C.violet, 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: rx, y: yTop + 6, 'text-anchor': 'middle', fill: C.violet, 'font-size': 18, 'font-weight': 700 }, 'Right'));
+
+      if (pSnap > 0.6) {
+        const op = (pSnap - 0.6) / 0.4;
+        [[395, yTop - 16, 0], [395, yTop + 16, 1], [525, yTop - 16, 2], [525, yTop + 16, 3]].forEach(([px, py, ci]) => {
+          svg.appendChild(el('circle', { cx: px, cy: py, r: 9, fill: C.c4[ci], stroke: C.bg, 'stroke-width': 2, opacity: op }));
+        });
+      }
+      arrow(460, 248, 460, 308, C.gold, pFan, 3.2);
+
+      if (pFan > 0.02) {
+        const cols = 16, rows = 4, gx0 = 130, gy0 = 330, dx = 54, dy = 48;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const idx = r * cols + c;
+            const u = clamp((pFan * 64 - idx) / 5);
+            if (u <= 0) continue;
+            const px = gx0 + c * dx, py = gy0 + r * dy;
+            const swept = pWave * cols > c;
+            svg.appendChild(el('circle', {
+              cx: px, cy: py, r: 14,
+              fill: swept ? 'rgba(126,224,129,0.22)' : '#121d33',
+              stroke: swept ? C.green : C.c4[(r + c) % 4],
+              'stroke-width': swept ? 2.6 : 2, opacity: u
+            }));
+            svg.appendChild(el('circle', { cx: px, cy: py, r: 5, fill: C.c4[(r * 3 + c) % 4], opacity: u }));
+          }
+        }
+        svg.appendChild(el('text', { x: 960, y: 200, 'text-anchor': 'middle', fill: C.gold, 'font-size': 42, 'font-weight': 800, opacity: pFan }, '633'));
+        svg.appendChild(el('text', { x: 960, y: 232, 'text-anchor': 'middle', fill: C.muted, 'font-size': 18, 'font-weight': 600, opacity: pFan }, 'Patches + Colorings'));
+      }
+      drawCaption(pWave > 0.2 ? 'Green wave: every one of the 633 patches is checked in the pure kernel!' : 'Snap the 79 colored primes together to build all 633 shrinkable patches.');
+    }
+
+    // ACT 3 (36..54s): Count Degrees in Tight Core & Walk Through Every Degree Level 3 -> 30
+    function renderAct3() {
+      drawTitle(3, 'Count Degrees in the Tight Core  (3 → 30)', C.cyan);
+
+      const pCount = seg(36.8, 43.0);  // Count spokes one by one around dots & stamp degree labels
+      const pLine = seg(43.5, 47.0);   // Reveal degree number line 3..30
+      const pBands = seg(47.2, 53.2);  // Highlight each degree band and how it is proved!
+
+      // Top-left: Tight triangulated patch where spokes light up and get counted!
+      const hx = 265, hy = 235, R = 108;
+      const degH = 7;
+      const ring = Array.from({ length: degH }, (_, i) => {
+        const a = -Math.PI / 2 + i * (2 * Math.PI / degH);
+        return [hx + R * Math.cos(a), hy + R * Math.sin(a)];
+      });
+      const spokeCount = Math.floor(pCount * degH);
+      ring.forEach((p, i) => {
+        const q = ring[(i + 1) % degH];
+        svg.appendChild(el('line', { x1: p[0], y1: p[1], x2: q[0], y2: q[1], stroke: C.edge, 'stroke-width': 2.4 }));
+        const lit = i < spokeCount || pCount > 0.92;
+        svg.appendChild(el('line', {
+          x1: hx, y1: hy, x2: p[0], y2: p[1],
+          stroke: lit ? C.cyan : C.edge, 'stroke-width': lit ? 4 : 2.2
+        }));
+      });
+      const ringDegs = [5, 6, 5, 8, 5, 6, 5];
+      ring.forEach((p, i) => {
+        const d = ringDegs[i];
+        const col = d === 5 ? C.green : d === 6 ? C.cyan : C.coral;
+        const showLbl = pCount > 0.65;
+        svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 18, fill: '#101a2e', stroke: showLbl ? col : C.edge, 'stroke-width': 2.6 }));
+        if (showLbl) {
+          svg.appendChild(el('text', { x: p[0], y: p[1] + 6, 'text-anchor': 'middle', fill: col, 'font-size': 15, 'font-weight': 800 }, `${d}`));
+        }
+      });
+      // Center dot counter 1..7
+      svg.appendChild(el('circle', { cx: hx, cy: hy, r: 26, fill: '#182642', stroke: C.gold, 'stroke-width': 3.5 }));
+      svg.appendChild(el('text', { x: hx, y: hy + 8, 'text-anchor': 'middle', fill: C.gold, 'font-size': 22, 'font-weight': 800 },
+        spokeCount === 0 ? '?' : `${Math.min(degH, spokeCount)}`));
+
+      // Top-right: What each degree level means
+      const b1 = clamp(pBands * 4);
+      const b2 = clamp((pBands - 0.25) * 4);
+      const b3 = clamp((pBands - 0.50) * 4);
+      const b4 = clamp((pBands - 0.75) * 4);
+      const cards = [
+        [520, 102, 540, 56, 'deg 3 – 4', 'Easy! Remove dot & color right away', C.cyan, b1],
+        [520, 170, 540, 56, 'deg 5 – 8', 'Send & receive coins  →  Cut at 633 patches', C.green, b2],
+        [520, 238, 540, 56, 'deg 9 – 14', 'Receive only  →  3-gram filter  →  Cut at 633', C.gold, b3],
+        [520, 306, 540, 56, 'deg 15 – 30+', 'Always ≤ 0!  (6 − 0.4d ≤ 0, done forever!)', C.coral, b4],
+      ];
+      cards.forEach(([x, y, w, h, tag, desc, col, op]) => {
+        if (op <= 0.01) return;
+        svg.appendChild(el('rect', { x, y, width: w, height: h, rx: 10, fill: '#10192c', stroke: col, 'stroke-width': 2.2, opacity: op }));
+        svg.appendChild(el('text', { x: x + 18, y: y + 35, fill: col, 'font-size': 18, 'font-weight': 800, opacity: op }, tag));
+        svg.appendChild(el('text', { x: x + 165, y: y + 35, fill: C.text, 'font-size': 16, 'font-weight': 600, opacity: op }, desc));
+      });
+
+      // Bottom: Full Degree Number Line 3 -> 30
+      if (pLine > 0.02) {
+        const x0 = 56, yL = 455, step = 36.2;
+        for (let d = 3; d <= 30; d++) {
+          const px = x0 + (d - 3) * step;
+          const col = d <= 4 ? C.cyan : d <= 8 ? C.green : d <= 14 ? C.gold : C.coral;
+          const bandOn = (d <= 4 && b1 > 0.3) || (d >= 5 && d <= 8 && b2 > 0.3) || (d >= 9 && d <= 14 && b3 > 0.3) || (d >= 15 && b4 > 0.3);
+          svg.appendChild(el('rect', {
+            x: px - 14, y: yL - 18, width: 28, height: 36, rx: 6,
+            fill: bandOn ? col : '#121c30',
+            stroke: col, 'stroke-width': 1.8, opacity: pLine * (bandOn ? 0.95 : 0.45)
+          }));
+          svg.appendChild(el('text', {
+            x: px, y: yL + 6, 'text-anchor': 'middle',
+            fill: bandOn ? C.bg : col, 'font-size': 13, 'font-weight': 800, opacity: pLine
+          }, `${d}`));
+        }
+        // Bracket labels below 3->30 line
+        [[3, 4, '3–4', C.cyan, b1], [5, 8, '5–8', C.green, b2], [9, 14, '9–14', C.gold, b3], [15, 30, '15 → 30 (and all ∞!)', C.coral, b4]].forEach(([a, b, lbl, col, op]) => {
+          if (op <= 0.05) return;
+          const xa = x0 + (a - 3) * step - 12, xb = x0 + (b - 3) * step + 12;
+          svg.appendChild(el('line', { x1: xa, y1: yL + 30, x2: xb, y2: yL + 30, stroke: col, 'stroke-width': 3, opacity: op }));
+          svg.appendChild(el('text', { x: (xa + xb) / 2, y: yL + 54, 'text-anchor': 'middle', fill: col, 'font-size': 15, 'font-weight': 700, opacity: op }, lbl));
+        });
+      }
+
+      drawCaption(pBands > 0.2 ? 'Every single degree from 3 to 30 (and beyond!) is covered level by level.' : 'Count the spokes around each dot in the tight core and label its degree.');
+    }
+
+    // ACT 4 (54..72s): Symmetry & Organization of the 35 Rules (66 Oriented) — Firing One by One!
+    function renderAct4() {
+      drawTitle(4, '35 Rules: Mirror Symmetry & Firing One by One', C.gold);
+
+      const pOrg = seg(54.8, 60.5);    // Show 35 rules organized by deg 5, 6, 7, 8 + mirror axis!
+      const pFire1 = seg(61.0, 65.5);  // Rule 1 (symmetric) fires +2 coin
+      const pFire2 = seg(66.0, 71.0);  // Rule 2 & its mirror pair fire +1 coins symmetrically!
+
+      // Left: Organization of the 35 Schemas (4 symmetric + 31 mirror pairs = 66)
+      svg.appendChild(el('text', { x: 280, y: 102, 'text-anchor': 'middle', fill: C.text, 'font-size': 18, 'font-weight': 700 }, '35 Schemas  =  4 Symmetric  +  31 Mirror Pairs'));
+      const groups = [
+        { deg: 'deg 5', sym: 1, mir: 2, y: 150, col: C.green },
+        { deg: 'deg 6', sym: 0, mir: 6, y: 235, col: C.cyan },
+        { deg: 'deg 7', sym: 2, mir: 18, y: 325, col: C.gold },
+        { deg: 'deg 8', sym: 1, mir: 5, y: 425, col: C.violet },
+      ];
+      // Vertical glowing mirror line
+      svg.appendChild(el('line', { x1: 280, y1: 120, x2: 280, y2: 495, stroke: C.cyan, 'stroke-width': 2, 'stroke-dasharray': '6 6', opacity: pOrg * 0.7 }));
+      svg.appendChild(el('text', { x: 280, y: 518, 'text-anchor': 'middle', fill: C.cyan, 'font-size': 14, 'font-weight': 700, opacity: pOrg }, 'Mirror Axis (Left ↔ Right)'));
+
+      groups.forEach((g, gi) => {
+        const u = clamp((pOrg * 4 - gi) * 1.4);
+        if (u <= 0.01) return;
+        svg.appendChild(el('text', { x: 54, y: g.y + 6, fill: g.col, 'font-size': 16, 'font-weight': 800, opacity: u }, g.deg));
+        // Symmetric (centered on mirror axis)
+        for (let s = 0; s < g.sym; s++) {
+          svg.appendChild(el('circle', { cx: 280, cy: g.y - 12 + s * 22, r: 8, fill: C.gold, stroke: C.bg, 'stroke-width': 2, opacity: u }));
+        }
+        // Chiral mirror pairs (Left dot ↔ Right dot across axis)
+        const perRow = 9;
+        for (let m = 0; m < g.mir; m++) {
+          const row = Math.floor(m / perRow), colIdx = m % perRow;
+          const dx = 26 + colIdx * 17, dy = (row === 0 ? -8 : 14);
+          svg.appendChild(el('circle', { cx: 280 - dx, cy: g.y + dy, r: 6, fill: g.col, opacity: u * 0.9 }));
+          svg.appendChild(el('circle', { cx: 280 + dx, cy: g.y + dy, r: 6, fill: g.col, opacity: u * 0.9 }));
+        }
+        svg.appendChild(el('text', { x: 495, y: g.y + 6, 'text-anchor': 'end', fill: C.muted, 'font-size': 14, 'font-weight': 600, opacity: u }, `${g.sym + 2 * g.mir}`));
+      });
+
+      // Right: Live step-by-step firing of rules one by one!
+      const cx = 815, cy = 300, R = 135;
+      const top = [cx, cy - R];          // receiver (deg 7)
+      const left = [cx - 125, cy + 55];  // left neighbor (deg 5)
+      const right = [cx + 125, cy + 55]; // right neighbor (deg 5)
+      const bot = [cx, cy + 125];        // sender (deg 5)
+
+      // Edges
+      [[bot, top], [bot, left], [bot, right], [left, top], [right, top]].forEach(([a, b]) => {
+        svg.appendChild(el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: C.edge, 'stroke-width': 3 }));
+      });
+      // Mirror line on right graph
+      svg.appendChild(el('line', { x1: cx, y1: cy - R - 28, x2: cx, y2: cy + 155, stroke: C.cyan, 'stroke-width': 1.8, 'stroke-dasharray': '5 5', opacity: 0.45 }));
+
+      // Nodes
+      [[top, '7+', C.coral], [bot, '5', C.green], [left, '5', C.green], [right, '5', C.green]].forEach(([p, lbl, col]) => {
+        svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 24, fill: '#111b30', stroke: col, 'stroke-width': 3.5 }));
+        svg.appendChild(el('text', { x: p[0], y: p[1] + 7, 'text-anchor': 'middle', fill: col, 'font-size': 18, 'font-weight': 800 }, lbl));
+      });
+
+      // Rule 1 fires: symmetric +2 coin straight up from deg-5 sender to deg-7+ receiver!
+      if (pFire1 > 0.02) {
+        arrow(bot[0], bot[1] - 28, top[0], top[1] + 28, C.gold, pFire1, 4);
+        const cy1 = lerp(bot[1] - 24, top[1] + 28, pFire1);
+        svg.appendChild(el('circle', { cx, cy: cy1, r: 15, fill: C.gold, stroke: C.bg, 'stroke-width': 2.5 }));
+        svg.appendChild(el('text', { x: cx, y: cy1 + 5, 'text-anchor': 'middle', fill: C.bg, 'font-size': 13, 'font-weight': 900 }, '+2'));
+        svg.appendChild(el('text', { x: 815, y: 112, 'text-anchor': 'middle', fill: C.gold, 'font-size': 17, 'font-weight': 700, opacity: pFire1 }, 'Step 1: Symmetric rule fires (+2)'));
+      }
+
+      // Rule 2 fires: chiral mirror pair fires +1 from left & +1 from right!
+      if (pFire2 > 0.02) {
+        arrow(left[0] + 18, left[1] - 20, top[0] - 22, top[1] + 20, C.cyan, pFire2, 3.2);
+        arrow(right[0] - 18, right[1] - 20, top[0] + 22, top[1] + 20, C.cyan, pFire2, 3.2);
+        const lx1 = lerp(left[0] + 16, top[0] - 22, pFire2), ly1 = lerp(left[1] - 16, top[1] + 22, pFire2);
+        const rx1 = lerp(right[0] - 16, top[0] + 22, pFire2), ry1 = lerp(right[1] - 16, top[1] + 22, pFire2);
+        [[lx1, ly1], [rx1, ry1]].forEach(([px, py]) => {
+          svg.appendChild(el('circle', { cx: px, cy: py, r: 13, fill: C.cyan, stroke: C.bg, 'stroke-width': 2 }));
+          svg.appendChild(el('text', { x: px, y: py + 5, 'text-anchor': 'middle', fill: C.bg, 'font-size': 12, 'font-weight': 900 }, '+1'));
+        });
+        svg.appendChild(el('text', { x: 815, y: 500, 'text-anchor': 'middle', fill: C.cyan, 'font-size': 17, 'font-weight': 700, opacity: pFire2 }, 'Step 2: Mirror pair fires symmetrically (+1, +1)'));
+      }
+
+      drawCaption(pFire2 > 0.2 ? 'Each matching rule fires one by one — symmetric rules once, chiral rules in mirror pairs.' : '35 rules grouped by degree 5–8: 4 symmetric on the axis + 31 left/right mirror pairs (66 total).');
+    }
+
+    // ACT 5 (72..90s): Cut the Tree at 633 (Reduce the Leaves)
+    function renderAct5() {
+      drawTitle(5, 'Cut the Tree at 633 (Reduce the Leaves)', C.coral);
+      const pGrow = seg(73.0, 78.5);
+      const pCut = seg(79.0, 85.0);
+      const pDone = seg(85.5, 89.0);
+
+      const root = [560, 118];
+      const l1 = [[280, 215], [560, 215], [840, 215]];
+      const l2 = [[150, 325], [280, 325], [410, 325], [510, 325], [610, 325], [730, 325], [840, 325], [970, 325]];
+      const l3 = Array.from({ length: 16 }, (_, i) => [95 + i * 62, 465]);
+
+      svg.appendChild(el('circle', { cx: root[0], cy: root[1], r: 22, fill: '#152542', stroke: C.cyan, 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: root[0], y: root[1] + 5, 'text-anchor': 'middle', fill: C.cyan, 'font-size': 13, 'font-weight': 700 }, 'Root'));
+
+      const u1 = clamp(pGrow * 2.5);
+      l1.forEach(p => {
+        svg.appendChild(el('line', { x1: root[0], y1: root[1] + 22, x2: p[0], y2: p[1] - 16, stroke: C.cyan, 'stroke-width': 2.5, opacity: u1 }));
+        svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 16, fill: '#152542', stroke: C.cyan, 'stroke-width': 2.5, opacity: u1 }));
+      });
+
+      const u2 = clamp((pGrow - 0.3) * 2.5);
+      const l2Parents = [0, 0, 0, 1, 1, 2, 2, 2];
+      l2.forEach((p, i) => {
+        const par = l1[l2Parents[i]];
+        svg.appendChild(el('line', { x1: par[0], y1: par[1] + 16, x2: p[0], y2: p[1] - 14, stroke: C.gold, 'stroke-width': 2.2, opacity: u2 }));
+      });
+
+      const u3 = clamp((pGrow - 0.6) * 2.6);
+      const dropY = pCut * 48, leafOp = u3 * (1 - pCut * 0.88);
+      l3.forEach((p, i) => {
+        const par = l2[Math.floor(i / 2)];
+        if (leafOp > 0.02) {
+          svg.appendChild(el('line', { x1: par[0], y1: par[1] + 14, x2: p[0], y2: p[1] + dropY - 10, stroke: C.edge, 'stroke-width': 1.6, 'stroke-dasharray': pCut > 0.1 ? '4 4' : 'none', opacity: leafOp }));
+          svg.appendChild(el('circle', { cx: p[0], cy: p[1] + dropY, r: 9, fill: '#2a1a24', stroke: C.coral, 'stroke-width': 1.6, opacity: leafOp }));
+        }
+      });
+
+      if (pCut > 0.02) {
+        const cutX = lerp(80, 1040, pCut);
+        svg.appendChild(el('line', { x1: 80, y1: 382, x2: cutX, y2: 382, stroke: C.coral, 'stroke-width': 4, 'stroke-dasharray': '12 8' }));
+        svg.appendChild(el('text', { x: 960, y: 370, 'text-anchor': 'middle', fill: C.coral, 'font-size': 19, 'font-weight': 800, opacity: pCut }, '✂ Cut at 633'));
+      }
+
+      l2.forEach((p, i) => {
+        const reduced = pCut > (i + 1) / 9;
+        svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: 15, fill: reduced ? '#132e1e' : '#152542', stroke: reduced ? C.green : C.gold, 'stroke-width': 3, opacity: u2 }));
+        if (reduced) svg.appendChild(el('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle', fill: C.green, 'font-size': 14, 'font-weight': 800 }, '✓'));
+      });
+
+      if (pDone > 0.05) {
+        svg.appendChild(el('text', { x: 560, y: 445, 'text-anchor': 'middle', fill: C.green, 'font-size': 21, 'font-weight': 700, opacity: pDone }, 'Every branch stops cleanly — no infinite cases left!'));
+      }
+      drawCaption(pCut > 0.2 ? 'Reducing the leaves cuts the tree cleanly at 633 (100% pure kernel, 0 shortcuts).' : 'Neighborhoods branch out from the root...');
+    }
+
+    // ACT 6 (90..108s): Every Map Can Be 4-Colored!
+    function renderAct6() {
+      drawTitle(6, 'Every Map Can Be 4-Colored!', C.green);
+      const pMap = seg(90.5, 98.5);
+      const pShield = seg(99.0, 104.5);
+
+      const cx = 330, cy = 315;
+      const inner = Array.from({ length: 5 }, (_, i) => {
+        const a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+        return [cx + 85 * Math.cos(a), cy + 85 * Math.sin(a)];
+      });
+      const outer = Array.from({ length: 5 }, (_, i) => {
+        const a = -Math.PI / 2 + Math.PI / 5 + i * 2 * Math.PI / 5;
+        return [cx + 175 * Math.cos(a), cy + 175 * Math.sin(a)];
+      });
+      const nodes = [[cx, cy], ...inner, ...outer];
+      const edges = [
+        [0,1],[0,2],[0,3],[0,4],[0,5],
+        [1,2],[2,3],[3,4],[4,5],[5,1],
+        [1,6],[2,6],[2,7],[3,7],[3,8],[4,8],[4,9],[5,9],[5,10],[1,10],
+        [6,7],[7,8],[8,9],[9,10],[10,6]
+      ];
+      const cols = [0, 1, 2, 1, 2, 3, 3, 0, 3, 0, 2];
+
+      edges.forEach(([a, b]) => svg.appendChild(el('line', { x1: nodes[a][0], y1: nodes[a][1], x2: nodes[b][0], y2: nodes[b][1], stroke: C.edge, 'stroke-width': 3 })));
+      nodes.forEach((p, i) => {
+        const lit = pMap * nodes.length > i;
+        svg.appendChild(el('circle', { cx: p[0], cy: p[1], r: i === 0 ? 22 : 18, fill: lit ? C.c4[cols[i]] : '#1e2c45', stroke: C.bg, 'stroke-width': 3.5 }));
+      });
+
+      if (pShield > 0.02) {
+        const sx = 820, sy = 275;
+        svg.appendChild(el('circle', { cx: sx, cy: sy, r: 105, fill: 'rgba(126,224,129,0.12)', stroke: C.green, 'stroke-width': 4, opacity: pShield }));
+        svg.appendChild(el('polyline', {
+          points: `${sx - 44},${sy + 4} ${sx - 12},${sy + 38} ${sx + 48},${sy - 32}`,
+          fill: 'none', stroke: C.green, 'stroke-width': 11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: pShield
+        }));
+        svg.appendChild(el('text', { x: sx, y: 425, 'text-anchor': 'middle', fill: C.green, 'font-size': 26, 'font-weight': 700, opacity: pShield }, '100% Pure Kernel'));
+        svg.appendChild(el('text', { x: sx, y: 460, 'text-anchor': 'middle', fill: C.muted, 'font-size': 18, opacity: pShield }, '0 shortcuts · 0 sorry · 4 colors'));
+      }
+      drawCaption('No two touching dots share a color — checked completely from basic logic in Lean 4.');
+    }
+
+    function render() {
+      svg.innerHTML = '';
+      drawBg();
+      if (t < 18) renderAct1();
+      else if (t < 36) renderAct2();
+      else if (t < 54) renderAct3();
+      else if (t < 72) renderAct4();
+      else if (t < 90) renderAct5();
+      else renderAct6();
+
+      scrub.value = t.toFixed(2);
+      timeLbl.textContent = `${t.toFixed(1)} / ${TOTAL.toFixed(1)}s`;
+      const idx = Math.min(5, Math.floor(t / 18));
+      chaps.forEach((b, i) => b.classList.toggle('active', i === idx));
+    }
+
+    function tick(ts) {
+      if (lastTs !== null && playing) {
+        const dt = Math.min(0.1, (ts - lastTs) / 1000) * parseFloat(speedSel.value);
+        t = (t + dt) % TOTAL;
+      }
+      lastTs = ts;
+      render();
+      requestAnimationFrame(tick);
+    }
+
+    playBtn.addEventListener('click', () => {
+      playing = !playing;
+      playBtn.innerHTML = playing ? '&#9646;&#9646; Pause' : '&#9654; Play';
+    });
+    scrub.addEventListener('input', () => { t = parseFloat(scrub.value); render(); });
+    chaps.forEach(b => b.addEventListener('click', () => { t = parseFloat(b.dataset.t); render(); }));
+
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
