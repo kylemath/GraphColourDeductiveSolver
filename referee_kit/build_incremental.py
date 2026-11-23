@@ -49,6 +49,9 @@ def resolve_mathlib_root() -> Path:
         Path.home() / "GraphColouringAssorted/mathlib4-planemap-build",
     ])
     for c in candidates:
+        if (c / ".lake/packages").is_dir() and any((c / ".lake/packages").glob("*/.lake/build/lib/lean")):
+            return c
+    for c in candidates:
         if (c / ".lake/packages").is_dir():
             return c
     return REPO_ROOT
@@ -323,7 +326,7 @@ def main() -> None:
         roots = [m for m in sys.argv[1:] if m in mods]
     else:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
-        companion_roots = [m for m in ("K3RewriteSystem", "BookShowcase") if m in mods]
+        companion_roots = [m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences") if m in mods]
         roots = ["UnconditionalFourColor"] + companion_roots + [m for m in parse_imports(sa_src) if m in mods]
 
     deps: dict[str, list[str]] = {}

@@ -295,7 +295,7 @@ def verify_import_cone_and_trust() -> int:
     # Also scan referee_kit audit/benchmark files, companion showcase modules, and any extra SimpleGraph modules they import
     extra_scanned = 0
     extra_lean_files = list(sorted(REF_DIR.glob("*.lean"))) + [
-        p for p in (FC_DIR / "K3RewriteSystem.lean", FC_DIR / "BookShowcase.lean") if p.exists()
+        p for p in (FC_DIR / "K3RewriteSystem.lean", FC_DIR / "BookShowcase.lean", FC_DIR / "SimpleEquivalences.lean") if p.exists()
     ]
     seen_extra: set[Path] = set()
     for extra_p in extra_lean_files:
