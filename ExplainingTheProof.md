@@ -10,6 +10,10 @@ One of the easiest things to confuse in the Four-Colour Theorem is **what happen
 
 ### Part A: The Physical Process of Coloring a Concrete Map (2 Passes: "Shrink Down, Paint Back Up")
 
+<p align="center">
+  <img src="docs/navigator/how_we_color_any_graph.svg" alt="How Do We 4-Colour Any Planar Graph? (The Physical 2-Pass Algorithm)" width="840" />
+</p>
+
 Suppose someone hands you a planar map $M$ with $1,000$ vertices. How does our proof actually 4-color $M$?
 *(This two-pass physical process is explicitly formalized as a 3-rule terminating graph rewrite system in [`FourColor/K3RewriteSystem.lean`](FourColor/K3RewriteSystem.lean).)*
 
@@ -38,6 +42,10 @@ While your map has more than 4 active vertices:
 ---
 
 ### Part B: Why the Static Steps of the Lean Proof Look Different
+
+<p align="center">
+  <img src="docs/navigator/how_lean_proves_every_graph.svg" alt="How Does Lean Prove Every Planar Graph Can Be 4-Coloured? (4 Static Proof Blocks)" width="840" />
+</p>
 
 In [`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean), Lean is not coloring *one* graph at runtime—it is proving once and for all at compile time that **Pass 1 can never fail to find one of the 633 configurations** and **Pass 2 can never get stuck when performing exterior Kempe swaps**, across *all infinitely many* planar graphs.
 
@@ -677,3 +685,856 @@ Across all 10 degrees $d \in \{5, \dots, 14\}$ (`DampedDeg05.lean` .. `DampedDeg
    - Rotating or reflecting the $d$ spokes around $v$ preserves the geometry of the 2-ball, so branches that are dihedral images of an already-certified canonical link word or shared gauge checkpoint `gid` jump directly to that verified checkpoint without duplicating the subtree.
 4. **Local-to-Global 2-Ball Immersion Rigidity ([`Window2BallRigidity.lean`](FourColor/Immersion/Window2BallRigidity.lean) & [`EmbWitnessToRotOcc.lean`](FourColor/Immersion/EmbWitnessToRotOcc.lean)):**
    - Finally, `hasRotOcc_of_verifyEmbPure` proves that in any internally 6-connected triangulation (no separating 3-, 4-, or 5-cycles), the local 2-ball walk coordinates verified by `verifyEmbPure` cannot wrap around or collide in the global sphere—guaranteeing a true embedded occurrence (`HasRotOcc`) of configuration `ec.cfgId` in the global map.
+
+---
+
+## 10. Appendix: Python Generator Scripts for the Part A and Part B 4-Panel SVGs
+
+### A. Generator for [`docs/navigator/how_we_color_any_graph.svg`](docs/navigator/how_we_color_any_graph.svg)
+
+```python
+from pathlib import Path
+
+OUT_DIR = Path("/Users/fulkanjou/GraphColour/docs/navigator")
+SVG_PATH = OUT_DIR / "how_we_color_any_graph.svg"
+
+# Palette matching f2_jordan_kempe_separation.svg
+C0 = "#1d4ed8"       # Color 0: Blue
+C1 = "#dc2626"       # Color 1: Red
+C2 = "#d97706"       # Color 2: Amber
+C3 = "#059669"       # Color 3: Green
+DARK = "#1e293b"     # Uncolored vertex / cut hole
+PURPLE = "#7c3aed"   # Separating cycle / ring highlight
+
+ZONE_0 = "#fef3c7"
+ZONE_0_STROKE = "#d97706"
+ZONE_1 = "#dbeafe"
+ZONE_1_STROKE = "#2563eb"
+ZONE_G = "#dcfce7"
+ZONE_G_STROKE = "#059669"
+ZONE_P = "#f3e8ff"
+ZONE_P_STROKE = "#7c3aed"
+
+BG = "#f8fafc"
+CARD_BG = "#ffffff"
+CARD_BORDER = "#cbd5e1"
+TEXT_MAIN = "#0f172a"
+TEXT_MUTED = "#475569"
+FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+
+
+def svg_header(w=1320, h=1320):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}">
+  <defs>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+'''
+
+
+def draw_node(x, y, col, label, r=16, sublabel=None, sub_dy=30, sub_pill=False, font_size=13.5):
+    s = [
+        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="2.8" filter="url(#cardShadow)"/>',
+        f'  <text x="{x:.1f}" y="{y+4.8:.1f}" text-anchor="middle" fill="#ffffff" font-size="{font_size}" font-weight="800">{label}</text>',
+    ]
+    if sublabel:
+        if sub_pill:
+            pw = max(52, len(sublabel) * 7.4)
+            s.append(
+                f'  <rect x="{x-pw/2:.1f}" y="{y+sub_dy-14:.1f}" width="{pw:.1f}" height="19" rx="5" fill="#ffffff" fill-opacity="0.94" stroke="#cbd5e1" stroke-width="1"/>'
+            )
+        s.append(
+            f'  <text x="{x:.1f}" y="{y+sub_dy:.1f}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12" font-weight="700">{sublabel}</text>'
+        )
+    return "\n".join(s) + "\n"
+
+
+def draw_chain_edge(x1, y1, x2, y2, c_a, c_b, sw=6.5):
+    return (
+        f'  <line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c_a}" stroke-width="{sw}" stroke-linecap="round"/>\n'
+        f'  <line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c_b}" stroke-width="{sw}" stroke-dasharray="9,9" stroke-linecap="round"/>\n'
+    )
+
+
+def build_header_and_legend():
+    s = ['  <!-- HEADER & LEGEND -->\n']
+    s.append(f'  <text x="660" y="42" text-anchor="middle" fill="{TEXT_MAIN}" font-size="24.5" font-weight="800">How Do We 4-Colour Any Planar Graph? (The Physical 2-Pass Algorithm)</text>\n')
+    s.append(f'  <text x="660" y="68" text-anchor="middle" fill="{TEXT_MUTED}" font-size="14.5">Pass 1 shrinks any map down to a ≤ 4-vertex triangle/tetrahedron via 3 surgery rules; Pass 2 replays the steps in reverse to paint every vertex</text>\n')
+
+    s.append(f'  <rect x="40" y="84" width="1240" height="52" rx="12" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.5" filter="url(#cardShadow)"/>\n')
+
+    # Item 1: Uncolored surgery vertices
+    s.append(draw_node(74, 110, DARK, "v", r=13))
+    s.append(f'  <text x="96" y="115" fill="{TEXT_MAIN}" font-size="13.5" font-weight="700">Pass 1: Uncolored Vertex (Shrink Down)</text>\n')
+
+    # Item 2: The 4 Colors
+    for idx, (col, lbl) in enumerate([(C0, "0"), (C1, "1"), (C2, "2"), (C3, "3")]):
+        s.append(draw_node(395 + idx * 32, 110, col, lbl, r=12.5))
+    s.append(f'  <text x="530" y="115" fill="{TEXT_MAIN}" font-size="13.5" font-weight="700">Pass 2: The 4 Colors (Paint Back Up)</text>\n')
+
+    # Item 3: Surgery Cut / Ring
+    s.append(f'  <rect x="795" y="96" width="90" height="28" rx="7" fill="{ZONE_P}" stroke="{PURPLE}" stroke-width="1.8" stroke-dasharray="5,3"/>\n')
+    s.append(f'  <text x="840" y="115" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Cut / Ring R</text>\n')
+
+    # Item 4: Kempe Swap
+    s.append(draw_chain_edge(925, 110, 980, 110, C0, C2, sw=5.5))
+    s.append(draw_node(925, 110, C0, "0", r=12))
+    s.append(draw_node(980, 110, C2, "2", r=12))
+    s.append(f'  <text x="1002" y="115" fill="{TEXT_MAIN}" font-size="13.5" font-weight="700">Physical Kempe Swap (0 ↔ 2)</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_1():
+    """Panel 1 (Top-Left): Pass 1A — Triangulate & Apply Easy Splits (Rule 1 & Rule 2)."""
+    s = ['  <!-- PANEL 1: Pass 1A Easy Splits -->\n']
+    px, py, pw, ph = 40, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">1. Pass 1A (Shrink): Triangulate &amp; Apply Easy Splits</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.2">Before touching the 633 table, pluck degree ≤ 4 vertices and slice separating 3/4/5-cycles.</text>\n')
+
+    # Subcard Left: Rule 1 (degLeFourWheel)
+    lx, ly, lw, lh = px + 22, py + 76, 270, 340
+    s.append(f'  <rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{lx+14}" y="{ly+12}" width="242" height="26" rx="6" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+29}" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">Rule 1: Degree ≤ 4 Wheel Pluck</text>\n')
+
+    # Wheel of 4 around center x
+    wx, wy = lx + 135, ly + 150
+    top = (wx, wy - 76)
+    right = (wx + 76, wy)
+    bot = (wx, wy + 76)
+    left = (wx - 76, wy)
+
+    # Outer rim triangles
+    s.append(f'  <polygon points="{top[0]},{top[1]} {right[0]},{right[1]} {bot[0]},{bot[1]} {left[0]},{left[1]}" fill="#eff6ff" stroke="#64748b" stroke-width="2.2"/>\n')
+    # Spokes to x (dashed red to show plucking x)
+    for pt in [top, right, bot, left]:
+        s.append(f'  <line x1="{wx}" y1="{wy}" x2="{pt[0]}" y2="{pt[1]}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="6,4"/>\n')
+    # Replacement diagonal chord after plucking x
+    s.append(f'  <line x1="{top[0]}" y1="{top[1]}" x2="{bot[0]}" y2="{bot[1]}" stroke="#2563eb" stroke-width="2.8" stroke-dasharray="4,4"/>\n')
+
+    for pt, lbl in [(top, "u₀"), (right, "u₁"), (bot, "u₂"), (left, "u₃")]:
+        s.append(draw_node(pt[0], pt[1], DARK, lbl, r=15, font_size=12.5))
+
+    s.append(f'  <circle cx="{wx}" cy="{wy}" r="23" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4,3"/>\n')
+    s.append(draw_node(wx, wy, "#dc2626", "x", r=17))
+
+    # Arrow down to smaller map text
+    s.append(f'  <rect x="{lx+18}" y="{ly+255}" width="234" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+277}" text-anchor="middle" fill="#dc2626" font-size="12.5" font-weight="800">Pluck x (deg(x) ≤ 4)</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+296}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5">Active vertices drop: |V′| = |V| − 1.</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+312}" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="700">Triangulate remaining 4-face.</text>\n')
+
+    # Subcard Right: Rule 2 (shortSepCycle)
+    rx, ry, rw, rh = px + 312, py + 76, 270, 340
+    s.append(f'  <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{rx+14}" y="{ry+12}" width="242" height="26" rx="6" fill="{ZONE_P}" stroke="{PURPLE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+29}" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Rule 2: Separating 3/4/5-Cycle Split</text>\n')
+
+    # Draw a map with a purple 4-cycle waist separating Inside and Outside, splitting into 2 smaller maps
+    sx, sy = rx + 135, ry + 138
+    s.append(f'  <ellipse cx="{sx}" cy="{sy}" rx="108" ry="74" fill="#fef3c7" fill-opacity="0.6" stroke="#d97706" stroke-width="2"/>\n')
+    s.append(f'  <text x="{sx-74}" y="{sy+4}" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">Outside</text>\n')
+    s.append(f'  <ellipse cx="{sx+18}" cy="{sy}" rx="54" ry="46" fill="{ZONE_P}" stroke="{PURPLE}" stroke-width="3" stroke-dasharray="6,4"/>\n')
+    s.append(f'  <text x="{sx+18}" y="{sy+4}" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">Inside</text>\n')
+
+    # Cycle vertices on the purple ring
+    c_pts = [(sx + 18, sy - 46), (sx + 72, sy), (sx + 18, sy + 46), (sx - 36, sy)]
+    for idx, pt in enumerate(c_pts):
+        s.append(draw_node(pt[0], pt[1], PURPLE, f"c{idx+1}", r=13, font_size=11))
+
+    # Split explanation box
+    s.append(f'  <rect x="{rx+18}" y="{ry+235}" width="234" height="88" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+257}" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Slice Along Cycle C (len 3, 4, 5)</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+276}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5">Splits into M_in and M_out</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+293}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5">each with strictly fewer vertices!</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+311}" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="800">Result: Internally 6-Connected Map</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.5" font-weight="700">Takeaway: Easy splits remove deg ≤ 4 vertices &amp; separating 3/4/5-cycles until min-degree ≥ 5.</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_2():
+    """Panel 2 (Top-Right): Pass 1B — Fire 35 Discharging Rules, Spot a 633 Patch & Splice Down to K3."""
+    s = ['  <!-- PANEL 2: Pass 1B Discharging & 633 Splice -->\n']
+    px, py, pw, ph = 675, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">2. Pass 1B (Shrink): Spot a 633 Patch &amp; Splice to Base K₃</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.2">Fire the 35 local discharging rules; any vertex with Charge &gt; 0 holds one of the 633 patches.</text>\n')
+
+    # Left Box: Discharging on 2-Ball around v
+    lx, ly = px + 22, py + 76
+    s.append(f'  <rect x="{lx}" y="{ly}" width="265" height="340" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{lx+14}" y="{ly+12}" width="237" height="26" rx="6" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+132}" y="{ly+29}" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">Step A: 35 Rules Leave Charge &gt; 0</text>\n')
+
+    # Central hub v (deg 5 or 7) receiving/keeping positive charge
+    vx, vy = lx + 132, ly + 150
+    import math
+    spokes = []
+    for k in range(5):
+        ang = -math.pi / 2 + k * 2 * math.pi / 5
+        spokes.append((vx + 74 * math.cos(ang), vy + 74 * math.sin(ang)))
+
+    # Draw triangles of the 5-wheel
+    for k in range(5):
+        p1 = spokes[k]
+        p2 = spokes[(k + 1) % 5]
+        s.append(f'  <polygon points="{vx:.1f},{vy:.1f} {p1[0]:.1f},{p1[1]:.1f} {p2[0]:.1f},{p2[1]:.1f}" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>\n')
+
+    # Outgoing / incoming charge arrows
+    s.append(f'  <line x1="{spokes[0][0]:.1f}" y1="{spokes[0][1]+16:.1f}" x2="{vx:.1f}" y2="{vy-22:.1f}" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>\n')
+    s.append(f'  <line x1="{spokes[1][0]-14:.1f}" y1="{spokes[1][1]+6:.1f}" x2="{vx+20:.1f}" y2="{vy-6:.1f}" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>\n')
+
+    degs = ["d=5", "d=5", "d=6", "d=7", "d=6"]
+    for pt, dl in zip(spokes, degs):
+        s.append(draw_node(pt[0], pt[1], DARK, dl, r=16, font_size=11))
+
+    s.append(draw_node(vx, vy, "#d97706", "+4", r=21, font_size=14))
+
+    s.append(f'  <rect x="{lx+14}" y="{ly+252}" width="237" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+132}" y="{ly+273}" text-anchor="middle" fill="#92400e" font-size="12" font-weight="800">Initial Euler Charge: ∑ 10(6−d) = +120</text>\n')
+    s.append(f'  <text x="{lx+132}" y="{ly+291}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.3">After 35 rules, some vertex v (5 ≤ d ≤ 14)</text>\n')
+    s.append(f'  <text x="{lx+132}" y="{ly+308}" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">must retain Final Charge &gt; 0!</text>\n')
+
+    # Right Box: Rule 3 (tightK3Patch) -> Shrink to Base K3
+    rx, ry = px + 302, py + 76
+    s.append(f'  <rect x="{rx}" y="{ry}" width="281" height="340" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{rx+14}" y="{ry+12}" width="253" height="26" rx="6" fill="{ZONE_G}" stroke="{ZONE_G_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+140}" y="{ry+29}" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">Rule 3: Splice 633 Config → Base K₃</text>\n')
+
+    # Top mini-diagram: 6-ring around Birkhoff diamond -> Arrow -> Base K3 triangle
+    bx, by = rx + 85, ry + 135
+    s.append(f'  <circle cx="{bx}" cy="{by}" r="56" fill="{ZONE_P}" stroke="{PURPLE}" stroke-width="2.8" stroke-dasharray="6,4"/>\n')
+    # 4 interior diamond vertices inside the ring
+    i_pts = [(bx, by - 22), (bx + 24, by), (bx, by + 22), (bx - 24, by)]
+    s.append(f'  <polygon points="{i_pts[0][0]},{i_pts[0][1]} {i_pts[1][0]},{i_pts[1][1]} {i_pts[2][0]},{i_pts[2][1]} {i_pts[3][0]},{i_pts[3][1]}" fill="#fde68a" stroke="#d97706" stroke-width="2"/>\n')
+    s.append(f'  <line x1="{i_pts[1][0]}" y1="{i_pts[1][1]}" x2="{i_pts[3][0]}" y2="{i_pts[3][1]}" stroke="#d97706" stroke-width="2"/>\n')
+    for pt in i_pts:
+        s.append(draw_node(pt[0], pt[1], "#d97706", "5", r=10, font_size=10))
+    s.append(f'  <text x="{bx}" y="{by+74}" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">633 Patch in r-Ring</text>\n')
+
+    # Arrow right to Base K3
+    s.append(f'  <line x1="{bx+64}" y1="{by}" x2="{bx+104}" y2="{by}" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>\n')
+    s.append(f'  <text x="{bx+84}" y="{by-10}" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="800">repeat</text>\n')
+
+    # Base K3 triangle on right
+    tx, ty = rx + 225, ry + 138
+    k3_pts = [(tx, ty - 38), (tx + 36, ty + 26), (tx - 36, ty + 26)]
+    s.append(f'  <polygon points="{k3_pts[0][0]},{k3_pts[0][1]} {k3_pts[1][0]},{k3_pts[1][1]} {k3_pts[2][0]},{k3_pts[2][1]}" fill="{ZONE_G}" stroke="#059669" stroke-width="3"/>\n')
+    for pt in k3_pts:
+        s.append(draw_node(pt[0], pt[1], DARK, "•", r=12))
+    s.append(f'  <text x="{tx}" y="{by+74}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">Base K₃ (≤ 4 verts)</text>\n')
+
+    s.append(f'  <rect x="{rx+14}" y="{ry+252}" width="253" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+140}" y="{ry+273}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Splicing Shrinks |V| Strictly</text>\n')
+    s.append(f'  <text x="{rx+140}" y="{ry+291}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.3">Remove/contract the 633 patch interior</text>\n')
+    s.append(f'  <text x="{rx+140}" y="{ry+308}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">until only ≤ 4 vertices remain!</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.2" font-weight="700">Takeaway: Pass 1 always terminates at a tiny base graph (≤ 4 vertices) in finitely many steps.</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_3():
+    """Panel 3 (Bottom-Left): Pass 2A — Paint Base K3/K4 & Put Back Degree ≤ 4 Vertices via 1 Kempe Swap."""
+    s = ['  <!-- PANEL 3: Pass 2A Base & Degree <= 4 Lift -->\n']
+    px, py, pw, ph = 40, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">3. Pass 2A (Paint Up): Base K₄ &amp; Degree-4 Kempe Swap</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.2">Paint the ≤ 4-vertex base directly, then put removed degree ≤ 4 vertices back one by one.</text>\n')
+
+    # Left Box: Base K4 colored with 0, 1, 2, 3
+    lx, ly = px + 22, py + 76
+    s.append(f'  <rect x="{lx}" y="{ly}" width="215" height="340" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{lx+12}" y="{ly+12}" width="191" height="26" rx="6" fill="{ZONE_G}" stroke="{ZONE_G_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+107}" y="{ly+29}" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Step 1: Paint Base (≤ 4)</text>\n')
+
+    kx, ky = lx + 107, ly + 152
+    p0 = (kx, ky - 66)
+    p1 = (kx + 64, ky + 44)
+    p2 = (kx - 64, ky + 44)
+    p3 = (kx, ky + 6)
+    s.append(f'  <polygon points="{p0[0]},{p0[1]} {p1[0]},{p1[1]} {p2[0]},{p2[1]}" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>\n')
+    for pt in [p0, p1, p2]:
+        s.append(f'  <line x1="{p3[0]}" y1="{p3[1]}" x2="{pt[0]}" y2="{pt[1]}" stroke="#059669" stroke-width="2.2"/>\n')
+    s.append(draw_node(p0[0], p0[1], C0, "0", r=15))
+    s.append(draw_node(p1[0], p1[1], C1, "1", r=15))
+    s.append(draw_node(p2[0], p2[1], C2, "2", r=15))
+    s.append(draw_node(p3[0], p3[1], C3, "3", r=15))
+
+    s.append(f'  <rect x="{lx+12}" y="{ly+252}" width="191" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+107}" y="{ly+274}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Trivial Base Case</text>\n')
+    s.append(f'  <text x="{lx+107}" y="{ly+292}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.2">≤ 4 active vertices get</text>\n')
+    s.append(f'  <text x="{lx+107}" y="{ly+309}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">4 distinct colors {0,1,2,3}.</text>\n')
+
+    # Right Box: Putting back a degree-4 vertex x via 1 Kempe swap
+    rx, ry = px + 252, py + 76
+    s.append(f'  <rect x="{rx}" y="{ry}" width="331" height="340" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{rx+14}" y="{ry+12}" width="303" height="26" rx="6" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+165}" y="{ry+29}" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">Step 2: Put Back Deg-4 Vertex via Kempe Swap</text>\n')
+
+    # Before swap (left wheel) -> After swap (right wheel)
+    w1x, w1y = rx + 76, ry + 148
+    w2x, w2y = rx + 256, ry + 148
+    R_w = 45
+
+    # Left wheel: neighbors have all 4 colors 0, 1, 2, 3; (1,3)-wall blocks (0,2)-chain
+    s.append(f'  <path d="M {w1x-R_w},{w1y} Q {w1x-R_w-14},{w1y-58} {w1x+R_w},{w1y}" fill="none" stroke="{C1}" stroke-width="4.5"/>\n')
+    s.append(f'  <path d="M {w1x-R_w},{w1y} Q {w1x-R_w-14},{w1y-58} {w1x+R_w},{w1y}" fill="none" stroke="{C3}" stroke-width="4.5" stroke-dasharray="6,6"/>\n')
+    for dx, dy in [(0, -R_w), (R_w, 0), (0, R_w), (-R_w, 0)]:
+        s.append(f'  <line x1="{w1x}" y1="{w1y}" x2="{w1x+dx}" y2="{w1y+dy}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>\n')
+    s.append(draw_node(w1x, w1y - R_w, C0, "0", r=13))
+    s.append(draw_node(w1x + R_w, w1y, C1, "1", r=13))
+    s.append(draw_node(w1x, w1y + R_w, C2, "2", r=13))
+    s.append(draw_node(w1x - R_w, w1y, C3, "3", r=13))
+    s.append(draw_node(w1x, w1y, DARK, "x?", r=14.5, font_size=11.5))
+    s.append(f'  <text x="{w1x}" y="{w1y+74}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11" font-weight="700">All 4 colors used</text>\n')
+
+    # Arrow from Before to After
+    s.append(f'  <line x1="{w1x+64}" y1="{w1y}" x2="{w2x-64}" y2="{w2y}" stroke="#2563eb" stroke-width="2.8" marker-end="url(#arrowBlue)"/>\n')
+    s.append(f'  <text x="{(w1x+w2x)/2}" y="{w1y-10}" text-anchor="middle" fill="#1e40af" font-size="10.5" font-weight="800">swap</text>\n')
+    s.append(f'  <text x="{(w1x+w2x)/2}" y="{w1y+16}" text-anchor="middle" fill="#1e40af" font-size="10.5" font-weight="800">0 ↔ 2</text>\n')
+
+    # Right wheel: top neighbor flipped 0 -> 2, freeing color 0 for center x!
+    for dx, dy in [(0, -R_w), (R_w, 0), (0, R_w), (-R_w, 0)]:
+        s.append(f'  <line x1="{w2x}" y1="{w2y}" x2="{w2x+dx}" y2="{w2y+dy}" stroke="#059669" stroke-width="2.5"/>\n')
+    s.append(draw_node(w2x, w2y - R_w, C2, "2", r=13))
+    s.append(draw_node(w2x + R_w, w2y, C1, "1", r=13))
+    s.append(draw_node(w2x, w2y + R_w, C2, "2", r=13))
+    s.append(draw_node(w2x - R_w, w2y, C3, "3", r=13))
+    s.append(draw_node(w2x, w2y, C0, "0", r=15))
+    s.append(f'  <text x="{w2x}" y="{w2y+74}" text-anchor="middle" fill="#059669" font-size="11" font-weight="800">Color 0 freed for x!</text>\n')
+
+    s.append(f'  <rect x="{rx+14}" y="{ry+252}" width="303" height="72" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+165}" y="{ry+273}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">Why 1 Swap Always Works (𝔽₂ Jordan)</text>\n')
+    s.append(f'  <text x="{rx+165}" y="{ry+291}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.2">A (1,3)-arch blocks the (0,2)-chain from v₀ to v₂,</text>\n')
+    s.append(f'  <text x="{rx+165}" y="{ry+308}" text-anchor="middle" fill="#1e40af" font-size="11.3" font-weight="700">so swapping (0↔2) at v₀ flips v₀ to 2 and frees 0!</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.5" font-weight="700">Takeaway: Easy splits lift back up immediately (at most 1 Kempe swap for deg ≤ 4).</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_4():
+    """Panel 4 (Bottom-Right): Pass 2B — Put Back the 633 Configuration via Exterior Kempe Swaps."""
+    s = ['  <!-- PANEL 4: Pass 2B Putting Back 633 Configuration -->\n']
+    px, py, pw, ph = 675, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">4. Pass 2B (Paint Up): Put Back the 633 Configuration</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.2">Flip 1..k Kempe chains in the exterior G_ext until the ring coloring lands in S₀, then paint the interior!</text>\n')
+
+    # 3-Stage horizontal progression inside Panel 4:
+    # Stage 1 (Left): Ring coloring c in S_k (blocked interior)
+    # Stage 2 (Middle): Exterior Kempe Swaps (S_k -> ... -> S_0)
+    # Stage 3 (Right): Interior 633 patch painted!
+
+    y_mid = py + 195
+    c1x, c2x, c3x = px + 108, px + 302, px + 496
+    R_ring = 66
+
+    # Stage 1: Ring colored, hole not yet extendable
+    s.append(f'  <circle cx="{c1x}" cy="{y_mid}" r="{R_ring}" fill="#fef2f2" stroke="#dc2626" stroke-width="3" stroke-dasharray="6,4"/>\n')
+    s.append(f'  <text x="{c1x}" y="{y_mid-4}" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">Ring c ∉ S₀</text>\n')
+    s.append(f'  <text x="{c1x}" y="{y_mid+13}" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">(Needs Swaps)</text>\n')
+
+    import math
+    r1_cols = [C0, C1, C2, C3, C1, C2]
+    r1_lbls = ["0", "1", "2", "3", "1", "2"]
+    for k in range(6):
+        ang = -math.pi / 2 + k * 2 * math.pi / 6
+        rx_pt = c1x + R_ring * math.cos(ang)
+        ry_pt = y_mid + R_ring * math.sin(ang)
+        s.append(draw_node(rx_pt, ry_pt, r1_cols[k], r1_lbls[k], r=13, font_size=11.5))
+
+    s.append(f'  <text x="{c1x}" y="{y_mid+98}" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">1. Outer Ring Colored</text>\n')
+    s.append(f'  <text x="{c1x}" y="{y_mid+114}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11">Interior doesn\'t fit yet</text>\n')
+
+    # Arrow 1 -> 2
+    s.append(f'  <line x1="{c1x+78}" y1="{y_mid}" x2="{c2x-78}" y2="{y_mid}" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>\n')
+
+    # Stage 2: Exterior Kempe chain swap arch outside the ring
+    s.append(f'  <circle cx="{c2x}" cy="{y_mid}" r="{R_ring}" fill="{ZONE_1}" stroke="#2563eb" stroke-width="3" stroke-dasharray="6,4"/>\n')
+    # Exterior Kempe arch connecting top and bottom-right
+    p_top = (c2x, y_mid - R_ring)
+    p_br = (c2x + R_ring * math.cos(math.pi / 6), y_mid + R_ring * math.sin(math.pi / 6))
+    s.append(f'  <path d="M {p_top[0]:.1f},{p_top[1]:.1f} Q {c2x+108:.1f},{y_mid-45:.1f} {p_br[0]:.1f},{p_br[1]:.1f}" fill="none" stroke="{C0}" stroke-width="6.5" stroke-linecap="round"/>\n')
+    s.append(f'  <path d="M {p_top[0]:.1f},{p_top[1]:.1f} Q {c2x+108:.1f},{y_mid-45:.1f} {p_br[0]:.1f},{p_br[1]:.1f}" fill="none" stroke="{C2}" stroke-width="6.5" stroke-dasharray="8,8" stroke-linecap="round"/>\n')
+    s.append(f'  <text x="{c2x}" y="{y_mid-4}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">S_k → … → S₀</text>\n')
+    s.append(f'  <text x="{c2x}" y="{y_mid+13}" text-anchor="middle" fill="#2563eb" font-size="11" font-weight="700">(Flip in G_ext)</text>\n')
+
+    r2_cols = [C2, C1, C2, C3, C1, C0]
+    r2_lbls = ["2", "1", "2", "3", "1", "0"]
+    for k in range(6):
+        ang = -math.pi / 2 + k * 2 * math.pi / 6
+        rx_pt = c2x + R_ring * math.cos(ang)
+        ry_pt = y_mid + R_ring * math.sin(ang)
+        s.append(draw_node(rx_pt, ry_pt, r2_cols[k], r2_lbls[k], r=13, font_size=11.5))
+
+    s.append(f'  <text x="{c2x}" y="{y_mid+98}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">2. Exterior Kempe Swaps</text>\n')
+    s.append(f'  <text x="{c2x}" y="{y_mid+114}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11">Walks ring coloring into S₀</text>\n')
+
+    # Arrow 2 -> 3
+    s.append(f'  <line x1="{c2x+82}" y1="{y_mid}" x2="{c3x-78}" y2="{y_mid}" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)"/>\n')
+
+    # Stage 3: Ring coloring in S0 -> Interior 633 configuration painted!
+    s.append(f'  <circle cx="{c3x}" cy="{y_mid}" r="{R_ring}" fill="{ZONE_G}" stroke="#059669" stroke-width="3"/>\n')
+    i3_pts = [(c3x, y_mid - 25), (c3x + 26, y_mid), (c3x, y_mid + 25), (c3x - 26, y_mid)]
+    r3_pts = []
+    for k in range(6):
+        ang = -math.pi / 2 + k * 2 * math.pi / 6
+        r3_pts.append((c3x + R_ring * math.cos(ang), y_mid + R_ring * math.sin(ang)))
+    # Explicit proper triangulation spokes from 6-ring r0..r5 to interior diamond i0(top), i1(right), i2(bot), i3(left)
+    for rk, ik in [(0, 0), (0, 1), (1, 1), (2, 1), (3, 1), (3, 2), (4, 2), (4, 3), (5, 3), (5, 0)]:
+        s.append(f'  <line x1="{r3_pts[rk][0]:.1f}" y1="{r3_pts[rk][1]:.1f}" x2="{i3_pts[ik][0]:.1f}" y2="{i3_pts[ik][1]:.1f}" stroke="#059669" stroke-width="1.8"/>\n')
+    s.append(f'  <polygon points="{i3_pts[0][0]},{i3_pts[0][1]} {i3_pts[1][0]},{i3_pts[1][1]} {i3_pts[2][0]},{i3_pts[2][1]} {i3_pts[3][0]},{i3_pts[3][1]}" fill="#bbf7d0" stroke="#059669" stroke-width="2.2"/>\n')
+    s.append(f'  <line x1="{i3_pts[1][0]}" y1="{i3_pts[1][1]}" x2="{i3_pts[3][0]}" y2="{i3_pts[3][1]}" stroke="#059669" stroke-width="2.2"/>\n')
+
+    for k in range(6):
+        s.append(draw_node(r3_pts[k][0], r3_pts[k][1], r2_cols[k], r2_lbls[k], r=13, font_size=11.5))
+
+    i3_cols = [C1, C0, C2, C3]
+    i3_lbls = ["1", "0", "2", "3"]
+    for pt, col, lbl in zip(i3_pts, i3_cols, i3_lbls):
+        s.append(draw_node(pt[0], pt[1], col, lbl, r=11.5, font_size=10.5))
+
+    s.append(f'  <text x="{c3x}" y="{y_mid+98}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">3. Paint 633 Interior!</text>\n')
+    s.append(f'  <text x="{c3x}" y="{y_mid+114}" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">Whole map 4-colored ✓</text>\n')
+
+    # Summary strip above takeaway
+    s.append(f'  <rect x="{px+24}" y="{py+340}" width="{pw-48}" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+363}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.5" font-weight="800">Formalized in K3RewriteSystem.lean (four_color_of_reducesToTrivialK3):</text>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+383}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5">Every step of Pass 1 records a K3RingSplice certificate; Pass 2 walks that tree back up,</text>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+401}" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">applying exterior Kempe swaps (good_soundT) until the entire original graph is properly 4-colored.</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.5" font-weight="700">Takeaway: Finite exterior Kempe swaps adjust the ring into S₀ so the 633 patch drops right back in.</text>\n')
+
+    return "".join(s)
+
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    svg = (
+        svg_header()
+        + build_header_and_legend()
+        + build_panel_1()
+        + build_panel_2()
+        + build_panel_3()
+        + build_panel_4()
+        + "</svg>\n"
+    )
+    SVG_PATH.write_text(svg, encoding="utf-8")
+    print("Wrote", SVG_PATH)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### B. Generator for [`docs/navigator/how_lean_proves_every_graph.svg`](docs/navigator/how_lean_proves_every_graph.svg)
+
+```python
+from pathlib import Path
+
+OUT_DIR = Path("/Users/fulkanjou/GraphColour/docs/navigator")
+SVG_PATH = OUT_DIR / "how_lean_proves_every_graph.svg"
+
+C0 = "#1d4ed8"       # Blue
+C1 = "#dc2626"       # Red
+C2 = "#d97706"       # Amber
+C3 = "#059669"       # Green
+DARK = "#1e293b"     # Dark slate
+PURPLE = "#7c3aed"   # Purple
+
+ZONE_0 = "#fef3c7"
+ZONE_0_STROKE = "#d97706"
+ZONE_1 = "#dbeafe"
+ZONE_1_STROKE = "#2563eb"
+ZONE_G = "#dcfce7"
+ZONE_G_STROKE = "#059669"
+ZONE_P = "#f3e8ff"
+ZONE_P_STROKE = "#7c3aed"
+ZONE_R = "#fef2f2"
+ZONE_R_STROKE = "#dc2626"
+
+BG = "#f8fafc"
+CARD_BG = "#ffffff"
+CARD_BORDER = "#cbd5e1"
+TEXT_MAIN = "#0f172a"
+TEXT_MUTED = "#475569"
+FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+
+
+def svg_header(w=1320, h=1320):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}">
+  <defs>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <marker id="arrowDark" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+'''
+
+
+def draw_node(x, y, col, label, r=15, font_size=13):
+    return (
+        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>\n'
+        f'  <text x="{x:.1f}" y="{y+4.5:.1f}" text-anchor="middle" fill="#ffffff" font-size="{font_size}" font-weight="800">{label}</text>\n'
+    )
+
+
+def build_header_and_legend():
+    s = ['  <!-- HEADER & LEGEND -->\n']
+    s.append(f'  <text x="660" y="42" text-anchor="middle" fill="{TEXT_MAIN}" font-size="23.5" font-weight="800">How Does Lean Prove Every Planar Graph Can Be 4-Coloured? (4 Static Proof Blocks)</text>\n')
+    s.append(f'  <text x="660" y="68" text-anchor="middle" fill="{TEXT_MUTED}" font-size="14.2">Checked once at compile time in Lean 4\'s pure C++ kernel (by decide +kernel, 0 native_decide, 215 modules, 95,085 LOC)</text>\n')
+
+    s.append(f'  <rect x="40" y="84" width="1240" height="52" rx="12" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.5" filter="url(#cardShadow)"/>\n')
+
+    badges = [
+        (60, 275, ZONE_1, ZONE_1_STROKE, "#1e40af", "Block 1: 𝔽₂ Homology &amp; Euler"),
+        (360, 290, ZONE_0, ZONE_0_STROKE, "#92400e", "Block 2: 35 Rules &amp; [5..9]⁵ᵈ Trees"),
+        (675, 280, ZONE_G, ZONE_G_STROKE, "#065f46", "Block 3: seedK3 → 79 Prime Tangles"),
+        (980, 280, ZONE_P, ZONE_P_STROKE, "#5b21b6", "Block 4: Bit-Parallel Kempe Closure"),
+    ]
+    for bx, bw, bg, st, tc, lbl in badges:
+        s.append(f'  <rect x="{bx}" y="95" width="{bw}" height="30" rx="8" fill="{bg}" stroke="{st}" stroke-width="1.6"/>\n')
+        s.append(f'  <text x="{bx+bw/2}" y="115" text-anchor="middle" fill="{tc}" font-size="13" font-weight="800">{lbl}</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_1():
+    """Panel 1 (Top-Left): Block 1 — F2 SphericalMap Foundation: Euler (+120) & Catalan Ring Law."""
+    s = ['  <!-- PANEL 1: Block 1 F2 Homological Foundation -->\n']
+    px, py, pw, ph = 40, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">Block 1: 𝔽₂ SphericalMap Foundation (SimpleGraph/PlaneMap/)</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13">Replaces continuous ℝ² curves with one algebraic law: H₁(Σ; 𝔽₂) = 0 (every even cycle fills faces).</text>\n')
+
+    # Top Banner: The F2 Chain Complex
+    bx, by, bw, bh = px + 22, py + 74, 561, 64
+    s.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="10" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{bx+bw/2}" y="{by+25}" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">Homological Spherical Carrier:  𝔽₂^Face  ──∂₂──►  𝔽₂^Edge  ──∂₁──►  𝔽₂^Vertex</text>\n')
+    s.append(f'  <text x="{bx+bw/2}" y="{by+47}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12" font-weight="700">RotationSystem.Fills:  ker(∂₁) = im(∂₂)   (Every closed walk is a mod-2 sum of face bits c : Face → ℤ₂)</text>\n')
+
+    # Left Subbox: Law 1A (F2 Euler Formula -> Total Curvature +120)
+    lx, ly, lw, lh = px + 22, py + 154, 270, 262
+    s.append(f'  <rect x="{lx}" y="{ly}" width="{lw}" height="{lh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{lx+12}" y="{ly+12}" width="246" height="26" rx="6" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+29}" text-anchor="middle" fill="#92400e" font-size="12.2" font-weight="800">Law 1A: 𝔽₂ Euler Bound (EulerSharp)</text>\n')
+
+    # Formula steps inside Law 1A
+    s.append(f'  <rect x="{lx+16}" y="{ly+50}" width="238" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+69}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12" font-weight="800">Rank-Nullity on ∂₁, ∂₂ over 𝔽₂:</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+86}" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">|E| + 2 ≤ |V| + |Face|   (3|Face| = 2|E|)</text>\n')
+
+    s.append(f'  <line x1="{lx+135}" y1="{ly+98}" x2="{lx+135}" y2="{ly+120}" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrowAmber)"/>\n')
+
+    s.append(f'  <rect x="{lx+16}" y="{ly+124}" width="238" height="58" rx="8" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+146}" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">Global Gauss–Bonnet Curvature:</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+168}" text-anchor="middle" fill="#b45309" font-size="14" font-weight="900">∑ 10 · (6 − deg(v)) ≥ +120</text>\n')
+
+    s.append(f'  <text x="{lx+135}" y="{ly+208}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5" font-weight="700">Feeds Block 2: Guarantees some</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+225}" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="800">vertex v retains Charge &gt; 0</text>\n')
+    s.append(f'  <text x="{lx+135}" y="{ly+242}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5" font-weight="700">after any skew-symmetric flow!</text>\n')
+
+    # Right Subbox: Law 1B (F2 Ring Jordan -> Catalan Non-Crossing Matchings)
+    rx, ry, rw, rh = px + 313, py + 154, 270, 262
+    s.append(f'  <rect x="{rx}" y="{ry}" width="{rw}" height="{rh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{rx+12}" y="{ry+12}" width="246" height="26" rx="6" fill="{ZONE_P}" stroke="{ZONE_P_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+29}" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Law 1B: Catalan Ring Law (RingChains)</text>\n')
+
+    # Draw mini ring with non-crossing chords
+    cx, cy, R = rx + 135, ry + 114, 54
+    s.append(f'  <circle cx="{cx}" cy="{cy}" r="{R}" fill="#ffffff" stroke="#475569" stroke-width="2.5" stroke-dasharray="5,3"/>\n')
+    import math
+    pts = []
+    for k in range(6):
+        ang = -math.pi / 2 + k * 2 * math.pi / 6
+        pts.append((cx + R * math.cos(ang), cy + R * math.sin(ang)))
+    # Non-crossing chords: (0, 3) blue-red wall, (1, 2) right chord, (4, 5) left chord
+    s.append(f'  <line x1="{pts[0][0]:.1f}" y1="{pts[0][1]:.1f}" x2="{pts[3][0]:.1f}" y2="{pts[3][1]:.1f}" stroke="{C0}" stroke-width="5"/>\n')
+    s.append(f'  <path d="M {pts[1][0]:.1f},{pts[1][1]:.1f} Q {cx+20:.1f},{cy:.1f} {pts[2][0]:.1f},{pts[2][1]:.1f}" fill="none" stroke="{C2}" stroke-width="4.5"/>\n')
+    s.append(f'  <path d="M {pts[5][0]:.1f},{pts[5][1]:.1f} Q {cx-20:.1f},{cy:.1f} {pts[4][0]:.1f},{pts[4][1]:.1f}" fill="none" stroke="{C3}" stroke-width="4.5"/>\n')
+    cols = [C0, C2, C3, C1, C2, C3]
+    for pt, col in zip(pts, cols):
+        s.append(f'  <circle cx="{pt[0]:.1f}" cy="{pt[1]:.1f}" r="8" fill="{col}" stroke="#ffffff" stroke-width="2"/>\n')
+
+    s.append(f'  <text x="{rx+135}" y="{ry+192}" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Exterior G_ext Is Unknown, BUT:</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+210}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.3">By 𝔽₂ Jordan separation, its Kempe chains</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+227}" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">must form one of the Cᵣ₋₁ non-crossing</text>\n')
+    s.append(f'  <text x="{rx+135}" y="{ry+244}" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">Catalan matchings! (Feeds Block 4)</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2" font-weight="700">Takeaway: Block 1 supplies our two topological laws: +120 Euler charge &amp; Catalan ring matchings.</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_2():
+    """Panel 2 (Top-Right): Block 2 — Discharging & 1-Root [5..9]^5d Trees (Pass 1 Never Gets Stuck)."""
+    s = ['  <!-- PANEL 2: Block 2 Discharging & 2-Ball Trees -->\n']
+    px, py, pw, ph = 675, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">Block 2: Discharging &amp; [5..9]⁵ᵈ Trees (Pass 1 Never Fails)</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13">Proves that every vertex v with Final Charge &gt; 0 holds one of the 633 configurations in its 2-ball.</text>\n')
+
+    # Top Strip: d >= 15 Cutoff (KarpPure66.lean)
+    tx, ty, tw, th = px + 22, py + 74, 561, 82
+    s.append(f'  <rect x="{tx}" y="{ty}" width="{tw}" height="{th}" rx="10" fill="{ZONE_R}" stroke="{ZONE_R_STROKE}" stroke-width="1.6"/>\n')
+    s.append(f'  <text x="{tx+16}" y="{ty+23}" fill="#991b1b" font-size="12.2" font-weight="800">1. Eliminate All Degrees d ≥ 15 in One Shot (KarpPure66.lean + SphericalKirchhoffKarp.lean):</text>\n')
+    s.append(f'  <text x="{tx+16}" y="{ty+44}" fill="{TEXT_MAIN}" font-size="11.3">• Checks all 5⁵ = 3,125 1-ring degree windows + outer 2-ball variables: max incoming per spoke is cpVal ≤ +6.</text>\n')
+    s.append(f'  <text x="{tx+16}" y="{ty+66}" fill="#dc2626" font-size="11.5" font-weight="800">• Final Charge(v) ≤ 10(6 − d) + 6d = 60 − 4d ≤ 0 for d ≥ 15  ⇒  Any v with Charge &gt; 0 has 5 ≤ d ≤ 14!</text>\n')
+
+    # Bottom Box: 5 <= d <= 14 Single-Root B2Node Decision Tree (57 Damped* Shards, 439,558 Leaves)
+    bx, by, bw, bh = px + 22, py + 170, 561, 246
+    s.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{bx+bw/2}" y="{by+24}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.8" font-weight="800">2. Degrees 5 ≤ d ≤ 14: 1-Root 2-Ball Interval Tree (57 Damped* Shards, 439,558 Leaves)</text>\n')
+
+    # Root node [5..9]^5d
+    rx_mid = bx + bw / 2
+    ry_top = by + 40
+    s.append(f'  <rect x="{rx_mid-140}" y="{ry_top}" width="280" height="32" rx="8" fill="{DARK}" stroke="#475569" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{rx_mid}" y="{ry_top+21}" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="800">Unconstrained Root Box: [5..9]⁵ᵈ (All 2-Balls)</text>\n')
+
+    # Internal split node B2Node.S
+    sy_mid = ry_top + 56
+    s.append(f'  <line x1="{rx_mid}" y1="{ry_top+32}" x2="{rx_mid}" y2="{sy_mid}" stroke="#334155" stroke-width="2.2" marker-end="url(#arrowDark)"/>\n')
+    s.append(f'  <rect x="{rx_mid-168}" y="{sy_mid}" width="336" height="30" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>\n')
+    s.append(f'  <text x="{rx_mid}" y="{sy_mid+20}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.5" font-weight="800">B2Node.S x mid: Split 2-Ball Slot x ∈ [5..mid] | [mid+1..9]</text>\n')
+
+    # 3 Leaf Outcomes at bottom of tree
+    ly_bot = sy_mid + 62
+    l1x, l2x, l3x = bx + 98, bx + 280, bx + 462
+    for tx_pt, col_arr in [(l1x, "#2563eb"), (l2x, "#7c3aed"), (l3x, "#059669")]:
+        s.append(f'  <line x1="{rx_mid}" y1="{sy_mid+30}" x2="{tx_pt}" y2="{ly_bot}" stroke="{col_arr}" stroke-width="2.2"/>\n')
+
+    # Leaf 1: .Z (Charge <= 0)
+    s.append(f'  <rect x="{bx+14}" y="{ly_bot}" width="168" height="72" rx="8" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{l1x}" y="{ly_bot+20}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">Leaf .Z (Charge ≤ 0)</text>\n')
+    s.append(f'  <text x="{l1x}" y="{ly_bot+38}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11">Mutex-clique incoming</text>\n')
+    s.append(f'  <text x="{l1x}" y="{ly_bot+54}" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">− forced out ≤ 0 (Pruned!)</text>\n')
+
+    # Leaf 2: .C / .G (Dihedral Symmetry Jump)
+    s.append(f'  <rect x="{bx+196}" y="{ly_bot}" width="168" height="72" rx="8" fill="{ZONE_P}" stroke="{ZONE_P_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{l2x}" y="{ly_bot+20}" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Leaf .C / .G (Symmetry)</text>\n')
+    s.append(f'  <text x="{l2x}" y="{ly_bot+38}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11">Rotated/mirrored copy</text>\n')
+    s.append(f'  <text x="{l2x}" y="{ly_bot+54}" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">of 6,245 gauge checkpoints</text>\n')
+
+    # Leaf 3: .E eid (Forced 633 Config Match!)
+    s.append(f'  <rect x="{bx+378}" y="{ly_bot}" width="168" height="72" rx="8" fill="{ZONE_G}" stroke="{ZONE_G_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{l3x}" y="{ly_bot+20}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Leaf .E eid (633 Match!)</text>\n')
+    s.append(f'  <text x="{l3x}" y="{ly_bot+38}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11">verifyEmbPure + condForced</text>\n')
+    s.append(f'  <text x="{l3x}" y="{ly_bot+54}" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">Forces 1 of 633 Configs ✓</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2" font-weight="700">Takeaway: Every surviving positive-charge leaf (.E) is kernel-certified to embed one of the 633 patches.</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_3():
+    """Panel 3 (Bottom-Left): Block 3 — Single-Triangle (seedK3) Tangle Synthesis of All 633 Interiors."""
+    s = ['  <!-- PANEL 3: Block 3 seedK3 Tangle Synthesis -->\n']
+    px, py, pw, ph = 40, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">Block 3: Single-Triangle (seedK3) Tangle Synthesis</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13">Derives the valid 0-swap ring colorings S₀ of all 633 patches deductively from a single triangle K₃.</text>\n')
+
+    # 3-Column pipeline: [1. Single Triangle seedK3] ---> [2. 79 Prime 4-Strand Tangles] ---> [3. All 633 Config Masks S₀]
+    y_box = py + 82
+    h_box = 235
+
+    # Col 1: seedK3
+    c1x = px + 22
+    s.append(f'  <rect x="{c1x}" y="{y_box}" width="166" height="{h_box}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{c1x+10}" y="{y_box+10}" width="146" height="24" rx="6" fill="{ZONE_G}" stroke="{ZONE_G_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{c1x+83}" y="{y_box+26}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">1. Single Seed K₃</text>\n')
+
+    tx, ty = c1x + 83, y_box + 105
+    t_pts = [(tx, ty - 42), (tx + 44, ty + 30), (tx - 44, ty + 30)]
+    s.append(f'  <polygon points="{t_pts[0][0]},{t_pts[0][1]} {t_pts[1][0]},{t_pts[1][1]} {t_pts[2][0]},{t_pts[2][1]}" fill="#bbf7d0" stroke="#059669" stroke-width="3"/>\n')
+    s.append(draw_node(t_pts[0][0], t_pts[0][1], C0, "0", r=14))
+    s.append(draw_node(t_pts[1][0], t_pts[1][1], C1, "1", r=14))
+    s.append(draw_node(t_pts[2][0], t_pts[2][1], C2, "2", r=14))
+
+    s.append(f'  <text x="{c1x+83}" y="{y_box+175}" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">K3Prog.seedK3</text>\n')
+    s.append(f'  <text x="{c1x+83}" y="{y_box+194}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11">3 distinct colors on K₃</text>\n')
+    s.append(f'  <text x="{c1x+83}" y="{y_box+211}" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">(Klein ℤ₂×ℤ₂ gauge)</text>\n')
+
+    # Arrow 1 -> 2
+    s.append(f'  <line x1="{c1x+170}" y1="{y_box+118}" x2="{c1x+198}" y2="{y_box+118}" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)"/>\n')
+
+    # Col 2: 79 Prime Tangles
+    c2x = px + 222
+    s.append(f'  <rect x="{c2x}" y="{y_box}" width="166" height="{h_box}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{c2x+10}" y="{y_box+10}" width="146" height="24" rx="6" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{c2x+83}" y="{y_box+26}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">2. 79 Prime Tangles</text>\n')
+
+    # Draw two glued triangles inside a 4-strand box
+    gx, gy = c2x + 83, y_box + 105
+    p_top, p_bot, p_left, p_right = (gx, gy - 44), (gx, gy + 44), (gx - 48, gy), (gx + 48, gy)
+    s.append(f'  <polygon points="{p_top[0]},{p_top[1]} {p_right[0]},{p_right[1]} {p_bot[0]},{p_bot[1]} {p_left[0]},{p_left[1]}" fill="{ZONE_1}" stroke="#2563eb" stroke-width="2.5"/>\n')
+    s.append(f'  <line x1="{p_top[0]}" y1="{p_top[1]}" x2="{p_bot[0]}" y2="{p_bot[1]}" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="4,3"/>\n')
+    for pt, lbl in [(p_top, "a"), (p_right, "b"), (p_bot, "c"), (p_left, "d")]:
+        s.append(draw_node(pt[0], pt[1], C0, lbl, r=12, font_size=11.5))
+
+    s.append(f'  <text x="{c2x+83}" y="{y_box+175}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">mul (Glue) + elim (∃v)</text>\n')
+    s.append(f'  <text x="{c2x+83}" y="{y_box+194}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11">Synthesizes all 79 tables</text>\n')
+    s.append(f'  <text x="{c2x+83}" y="{y_box+211}" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">(17,620 canonical entries)</text>\n')
+
+    # Arrow 2 -> 3
+    s.append(f'  <line x1="{c2x+170}" y1="{y_box+118}" x2="{c2x+198}" y2="{y_box+118}" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>\n')
+
+    # Col 3: All 633 Configs Initial Safe Set S_0
+    c3x = px + 422
+    s.append(f'  <rect x="{c3x}" y="{y_box}" width="161" height="{h_box}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <rect x="{c3x+10}" y="{y_box+10}" width="141" height="24" rx="6" fill="{ZONE_P}" stroke="{ZONE_P_STROKE}" stroke-width="1.2"/>\n')
+    s.append(f'  <text x="{c3x+80}" y="{y_box+26}" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">3. 633 Initial Sets S₀</text>\n')
+
+    rx_c, ry_c = c3x + 80, y_box + 105
+    s.append(f'  <circle cx="{rx_c}" cy="{ry_c}" r="44" fill="{ZONE_P}" stroke="{PURPLE}" stroke-width="2.5"/>\n')
+    s.append(f'  <text x="{rx_c}" y="{ry_c-4}" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="900">S₀ = initG0</text>\n')
+    s.append(f'  <text x="{rx_c}" y="{ry_c+14}" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="700">(6 ≤ r ≤ 14)</text>\n')
+
+    s.append(f'  <text x="{c3x+80}" y="{y_box+175}" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Gluing Words W</text>\n')
+    s.append(f'  <text x="{c3x+80}" y="{y_box+194}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11">249 D + 333 CF + 51 CM</text>\n')
+    s.append(f'  <text x="{c3x+80}" y="{y_box+211}" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">0-swap ring bitmask S₀</text>\n')
+
+    # Bottom Explanation Strip inside Panel 3
+    s.append(f'  <rect x="{px+22}" y="{py+332}" width="561" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+355}" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Why This Replaces 633 Separate Backtracking Solvers (K3SynthPure79 &amp; K3SynthDict79):</text>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+375}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2">Instead of trusting an external C solver to enumerate interior colorings of 633 graphs, Lean verifies</text>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+393}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2">that all 79 prime tangle programs start at seedK3 and cover every atom edge (all79_progs_cover_atom_graphs),</text>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+410}" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="800">deductively proving valid ring-coloring extension for every configuration from a single triangle!</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2" font-weight="700">Takeaway: Block 3 synthesizes the initial 0-swap ring colorings S₀ of all 633 configurations from seedK3.</text>\n')
+
+    return "".join(s)
+
+
+def build_panel_4():
+    """Panel 4 (Bottom-Right): Block 4 — Bit-Parallel Catalan Kempe Closure (Pass 2 Never Gets Trapped)."""
+    s = ['  <!-- PANEL 4: Block 4 Bit-Parallel Catalan Kempe Closure -->\n']
+    px, py, pw, ph = 675, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">Block 4: Bit-Parallel Kempe Closure (Pass 2 Never Traps)</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13">Packs all |𝒞₁₄| = 199,291 ring colorings into a GMP Nat bitmask and peels off bad colorings B_m → 0.</text>\n')
+
+    # Top Diagram: Shrinking Bad Bitmask B_0 -> B_1 -> ... -> B_k = 0 (Expanding Safe Set S_0 subset S_1 subset ... = C_r)
+    bx, by, bw, bh = px + 22, py + 76, 561, 162
+    s.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{bx+bw/2}" y="{by+23}" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Adversarial Fixed-Point Loop (runKempeLoop in PureTangleKempe.lean &amp; PureCerts00..63):</text>\n')
+
+    # 4 Boxes showing S_0 (0 swaps) -> S_1 (1 swap) -> ... -> S_k = All Colorings (Bad B_k = 0!)
+    steps = [
+        (bx + 16, "Round 0 (S₀)", "0 Swaps Needed", "B₀ = 𝒞_r \\ S₀", ZONE_G, "#059669", "#065f46"),
+        (bx + 154, "Round 1 (S₁)", "≤ 1 Swap Needed", "B₁ = kempeStep B₀", ZONE_1, "#2563eb", "#1e40af"),
+        (bx + 292, "Round m (S_m)", "≤ m Swaps Needed", "Pascal/Butterfly Nat", ZONE_1, "#2563eb", "#1e40af"),
+        (bx + 430, "Final Round k", "(B_k &amp;&amp;&amp; target) == 0", "0 Bad Left! (S_k = 𝒞_r)", ZONE_P, "#7c3aed", "#5b21b6"),
+    ]
+    for idx, (sx, t1, t2, t3, bg, st, tc) in enumerate(steps):
+        s.append(f'  <rect x="{sx}" y="{by+38}" width="116" height="76" rx="8" fill="{bg}" stroke="{st}" stroke-width="1.6"/>\n')
+        s.append(f'  <text x="{sx+58}" y="{by+59}" text-anchor="middle" fill="{tc}" font-size="11.5" font-weight="800">{t1}</text>\n')
+        s.append(f'  <text x="{sx+58}" y="{by+78}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="10.5" font-weight="700">{t2}</text>\n')
+        s.append(f'  <text x="{sx+58}" y="{by+96}" text-anchor="middle" fill="{tc}" font-size="10" font-weight="800">{t3}</text>\n')
+        if idx < 3:
+            s.append(f'  <line x1="{sx+118}" y1="{by+76}" x2="{sx+134}" y2="{by+76}" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowDark)"/>\n')
+
+    s.append(f'  <text x="{bx+bw/2}" y="{by+135}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11" font-weight="700">Rule for entering Sₘ₊₁: A coloring c enters Sₘ₊₁ only if in some color pairing, FOR EVERY Catalan</text>\n')
+    s.append(f'  <text x="{bx+bw/2}" y="{by+151}" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">non-crossing exterior matching M, flipping a Kempe chain of M lands inside Sₘ!</text>\n')
+
+    # Bottom Box: The 7-Line Induction good_soundT & Pure-Kernel Theorem UnconditionalFourColor
+    gx, gy, gw, gh = px + 22, py + 252, 561, 166
+    s.append(f'  <rect x="{gx}" y="{gy}" width="{gw}" height="{gh}" rx="12" fill="{ZONE_P}" fill-opacity="0.45" stroke="{PURPLE}" stroke-width="1.6"/>\n')
+    s.append(f'  <text x="{gx+gw/2}" y="{gy+23}" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">The 7-Line Induction Walking S_k Down to S₀ (good_soundT in DCheckSound.lean):</text>\n')
+
+    # Code-style visual box inside Panel 4
+    s.append(f'  <rect x="{gx+16}" y="{gy+34}" width="{gw-32}" height="74" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{gx+28}" y="{gy+54}" fill="#93c5fd" font-family="monospace" font-size="10.2" font-weight="700">theorem good_soundT : GoodT mt cf k → P k → ∃ k\', P k\' ∧ extendsQ cf k\' = true</text>\n')
+    s.append(f'  <text x="{gx+28}" y="{gy+74}" fill="#86efac" font-family="monospace" font-size="10.2">| base k h       =&gt; ⟨k, hP, h⟩              -- 0 swaps away (in S₀): paint interior!</text>\n')
+    s.append(f'  <text x="{gx+28}" y="{gy+94}" fill="#fde047" font-family="monospace" font-size="10.2">| step k th .. ih =&gt; ih lab (hflip (w lab))  -- m swaps away: 1 swap → m−1 away!</text>\n')
+
+    # Final QED Banner
+    s.append(f'  <rect x="{gx+16}" y="{gy+118}" width="{gw-32}" height="38" rx="8" fill="#059669" stroke="#047857" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{gx+gw/2}" y="{gy+142}" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="900">Q.E.D.  theorem sphericalMap_four_color (M : SphericalMap n) : M.graph.Colorable 4</text>\n')
+
+    # Bottom takeaway pill
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="11.2" font-weight="700">Takeaway: Block 4 certifies by decide +kernel (0 native_decide) that all 633 patches reduce to S₀.</text>\n')
+
+    return "".join(s)
+
+
+def main():
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    svg = (
+        svg_header()
+        + build_header_and_legend()
+        + build_panel_1()
+        + build_panel_2()
+        + build_panel_3()
+        + build_panel_4()
+        + "</svg>\n"
+    )
+    SVG_PATH.write_text(svg, encoding="utf-8")
+    print("Wrote", SVG_PATH)
+
+
+if __name__ == "__main__":
+    main()
+```
