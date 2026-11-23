@@ -71,6 +71,7 @@ What do you do when *every* dot has 5, 6, 7, or more neighbours, so you can't pl
    - **7 or more triangles** ($7 \times 60^\circ = 420^\circ$) ruffle into a **negative saddle**—`deg = 7` starts in debt at **`−10` coins**, `deg = 8` at **`−20` coins**, and so on.
    - Here is the magic fact about spheres (Euler's law, proved in Part 2): to close up into a ball, **the starting coin balances of all dots across the entire map ALWAYS add up to exactly `+120`!** (For example, a 12-corner icosahedron has twelve `deg = 5` dots: $12 \times (+10) = +120$.)
 2. **Panel 2 — Fire 35 Discharging Rules (`∑ c_final = +120`):** Now each rich `deg = 5` dot (`+10`) sends small fixed payments (`+1` or `+2` coins) across edges to nearby `deg ≥ 7` neighbours in debt, following **35 local sharing rules**. Because coins only move from one dot to another—zero coins are created or destroyed—**the grand total across the whole map is STILL `+120`!** And if a list of numbers adds up to `+120`, **at least one dot `v` on the map MUST end up with a strictly positive balance (`c_final(v) > 0`)**.
+   > **Why 35 Rules? (`+10 ÷ 5 = +2` + Traffic Rerouting):** One natural rule does ~90% of the work—every `deg = 5` dot (`+10` coins) tries to hand **`+2` coins** across each of its **5** spokes to neighbours in debt, dropping itself to `0`! The other 34 rules simply reroute blocked `+2` coins whenever two `deg = 5` dots touch each other (`5—5` edge). Whenever so many `deg = 5` domes crowd together that coins still pile up above `0`, that crowded cluster *is* one of the 633 patches.
 3. **Panel 3 — Spot 1 of 633 Patches at `c_final(v) > 0`:** Walk straight to any dot `v` that still has `c_final(v) > 0` and look just two steps out around it. You will *always* find one of **633 known small clusters of triangles** (called **reducible configurations**, each surrounded by a ring `R` of `6` to `14` boundary dots).
 4. **Panel 4 — Rule 3: Splice Patch → Smaller Map:** Cut out the interior dots of that 633 patch and sew the hole shut with fewer triangles (`|V'| < |V|`). Now your map has strictly fewer dots again! Loop back to Slide 1 and repeat until the map shrinks all the way down to a single triangle $K_3$ (or 4-dot $K_4$).
 
@@ -102,6 +103,10 @@ Our map is now shrunk down to a single triangle (or 4-dot pyramid). Time to pain
 
 Pause for a moment on Outcome 2 above, because **this single geometric law is the engine behind the entire Four-Colour Theorem**: *Why does a Blue–Red `(0,1)`-chain act like an unbreakable wall against an Amber–Green `(2,3)`-chain?*
 
+> **The Two-Switch "Hex Board" Shortcut:** Think of the 4 colours as two yes/no switches—**`(Land vs. Water)`** and **`(Light vs. Dark)`**: Blue `0` = *Light Land*, Red `1` = *Dark Land*, Amber `2` = *Light Water*, Green `3` = *Dark Water*. Now **both** mysteries become instant common sense:
+> - **Why Kempe swaps never break a border:** Coastline borders (Land touching Water) are *already* safe because Land $\ne$ Water, so inside any isolated Land island you can flip **every dot's `Light ↔ Dark` switch** at once without clashing on the coast or inside the island.
+> - **Why opposite chains never cross:** Every dot is either Land or Water—so on a flat triangle mesh, a continuous Land bridge from North to South physically blocks Water from flowing West to East (just like in the board game **Hex**!).
+
 1. **Panel 1 — No "Overpasses" in a Planar Graph:** Unlike a highway system with bridges and tunnels, edges in a planar map cannot jump over each other without meeting at a dot. To get from the Left side (`v₃`, Amber `2`) to the Right side (`v₁`, Amber `2`), an Amber–Green walk (`2–3–2...`) would have to step onto some dot `z` belonging to the vertical Blue–Red wall (`0–1–0...`). **Impossible!** Dot `z` already has colour `0` or `1`, and a dot can only hold *one* colour (`{0, 1} ∩ {2, 3} = ∅`).
 2. **Panel 2 — How a Computer Tells "Inside" from "Outside" Using Only `0/1` Switches:** Humans use their eyes to see that `v₁` is "inside" a curvy loop and `v₃` is "outside," but drawing curvy lines in computer proofs is famously painful. Instead, our Lean proof gives every triangular face a **single `0` or `1` light-switch bit** (`c = 0` Amber vs. `c = 1` Blue) using one rule: **flip the switch (`0 ↔ 1`) whenever you step across an edge of the closed `(0,1)`-wall**, and **keep the switch the same** across every other edge. Now every triangle touching `v₃` has `c = 0` and every triangle touching `v₁` has `c = 1`. Any path from `v₃` to `v₁` must change face bit from `0` to `1` somewhere, forcing it to hit the `(0,1)`-wall!
 3. **Panel 3 — Around a Cut-Out Ring: Non-Crossing Chords (Catalan Matchings):** Look outside a boundary ring `R` around a cut-out 633 patch. If a `(0,1)`-chain connects top and bottom ring dots through the exterior map `G_ext`, it splits the exterior into a `c = 0` zone (left) and a `c = 1` zone (right). Therefore, exterior `(2,3)`-chains can connect ring dots on the **same side (`✓`)**, never **opposite sides (`✕`)**. Just like stretching rubber bands across a circle without letting any two cross, exterior Kempe chains always form a **non-crossing chord matching** (known in math as a **Catalan matching**).
@@ -124,6 +129,9 @@ Finally, how do we put back the interior of a **633 configuration** `K` that we 
    - **Rings `S₂, S₃, ..., Sₘ` (`m ≤ 5` swaps):** Within **at most 5 swaps**, the target covers **100% of all possible valid ring colourings**!
 3. **Panel 3 — Flip Exterior Kempe Chains:** Look at where our current ring colouring sits on the target. If it isn't in `S₀` yet (say it sits in `S₂`), flip one two-colour Kempe chain out in the exterior map `G_ext` (`0 ↔ 1`, `0 ↔ 2`, etc.). That moves our ring colouring one ring closer toward the center (`S₂ → S₁ → S₀`) while keeping the entire exterior map validly 4-coloured!
 4. **Panel 4 — Paint the 633 Interior `K`:** The moment our ring colouring lands inside `S₀`, we paint all the interior dots (`u1, u2, u3, ...`) with their matching valid colours. Once the last removed piece from Pass 1 is restored, **erase any temporary chords from Slide 1 Panel 1—and your entire map is 4-coloured!**
+
+> **Why Do We Need 633 Patches Instead of Just Plucking `deg = 5`?**
+> Around a single `deg = 5` dot (`r = 5` ring), all 4 colours can wrap around the pentagon as `(0, 1, 0, 2, 3)`. Trying to flip *two* Hex bridges at once around `1` can tangle when the two arches collide (Heawood's 1890 counterexample to Kempe's original proof). Step out just **one ring wider (`r = 6`)** around four clustered `deg = 5` dots (**Birkhoff's Diamond**, Patch #1 of the 633), and erasing the interior creates enough slack on the 6-ring that every ring colouring falls into `S₀` in `≤ 2` swaps! All **633 patches** are simply the small clusters of `deg = 5` domes (`6 ≤ r ≤ 14`) big enough to clear that 5-ring bottleneck.
 
 ---
 
@@ -222,6 +230,16 @@ Combining Pass 1 (guaranteed by Blocks 1 & 2 to shrink every map down) with Pass
 ```lean
 theorem sphericalMap_four_color {n : Nat} (M : SphericalMap n) : M.graph.Colorable 4
 ```
+
+---
+
+## Bonus: Three Even Simpler Ways to State the Whole Theorem
+
+In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/SimpleEquivalences.lean) (which imports **zero** 633-configuration or discharging files), we also machine-proved that 4-colouring a spherical map is **100% equivalent** to three remarkably compact statements:
+
+1. **The 13-Word Two-Team Split (`colorable_four_iff_bipartite_teams`):** *You can always split the dots into two teams (**Land** and **Water**) so that neither team contains an odd-length loop.*
+2. **Tait's Even Border Loops (`faceColorable_four_iff_two_even_subgraphs`):** *You can always cover every border of a bridgeless globe map using just **two** sets of closed border loops (even subgraphs)—for example, alternating Red–Blue around disjoint even-length loops plus leftover Green chords.*
+3. **Two Face-Even Switch Vectors (`colorable_four_iff_submodule_cover`):** *Inside the $\mathbb{F}_2$-linear subspace of edge sets that cross every face boundary an even number of times (`faceEvenSubspace M`), there are always **two** switch vectors whose union covers every edge of the map.* (Having **one** such vector covering all edges is equivalent to **2-colourability**: every face has even length!)
 
 ---
 
