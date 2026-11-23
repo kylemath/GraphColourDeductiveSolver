@@ -15,206 +15,200 @@
   </defs>
   <rect width="1320" height="1320" fill="#f8fafc"/>
   <!-- HEADER & LEGEND -->
-  <text x="660" y="42" text-anchor="middle" fill="#0f172a" font-size="23.5" font-weight="800">Coloring Slide 3 (Pass 2A): Painting the Base K₄ &amp; Restoring Easy Splits</text>
-  <text x="660" y="68" text-anchor="middle" fill="#475569" font-size="14.5">How we color the ≤ 4-vertex base graph, weld separating cycles back together, and restore degree ≤ 4 vertices</text>
-  <rect x="40" y="84" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
-  <circle cx="70.0" cy="110.0" r="12.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="70.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">0</text>
-  <circle cx="102.0" cy="110.0" r="12.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="102.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">1</text>
-  <circle cx="134.0" cy="110.0" r="12.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="134.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
-  <circle cx="166.0" cy="110.0" r="12.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="166.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">3</text>
-  <text x="208" y="115" fill="#0f172a" font-size="13.5" font-weight="700">The 4 Vertex Colors {0, 1, 2, 3}</text>
-  <rect x="445" y="96" width="120" height="28" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="505" y="115" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">π ∈ S₄ Relabeling</text>
-  <text x="577" y="115" fill="#0f172a" font-size="13.5" font-weight="700">Cycle Color Alignment</text>
-  <line x1="765.0" y1="110.0" x2="825.0" y2="110.0" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
-  <line x1="765.0" y1="110.0" x2="825.0" y2="110.0" stroke="#d97706" stroke-width="6" stroke-dasharray="9,9" stroke-linecap="round"/>
-  <circle cx="765.0" cy="110.0" r="12" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="765.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="825.0" cy="110.0" r="12" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="825.0" y="114.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <text x="848" y="115" fill="#0f172a" font-size="13.5" font-weight="700">1-Step Kempe Swap (0 ↔ 2 or 1 ↔ 3) for Deg 4</text>
-  <!-- PANEL 1: Paint Base K3/K4 -->
-  <rect x="40" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="64" y="189" fill="#0f172a" font-size="17.5" font-weight="800">1. Base Case (|V| ≤ 4): Paint Base K₃ / K₄ Directly</text>
-  <text x="64" y="211" fill="#475569" font-size="13">At the bottom of Pass 1, ≤ 4 active vertices remain — assign each a distinct color in Fin 4!</text>
-  <rect x="62" y="231" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="186" y="255" text-anchor="middle" fill="#475569" font-size="12.5" font-weight="800">Base Graph (≤ 4 Active Verts)</text>
-  <polygon points="186,307 258,429 114,429" fill="#f1f5f9" stroke="#64748b" stroke-width="2.5"/>
-  <line x1="186" y1="387" x2="186" y2="307" stroke="#64748b" stroke-width="2.2"/>
-  <line x1="186" y1="387" x2="258" y2="429" stroke="#64748b" stroke-width="2.2"/>
-  <line x1="186" y1="387" x2="114" y2="429" stroke="#64748b" stroke-width="2.2"/>
-  <circle cx="186.0" cy="307.0" r="15" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="186.0" y="311.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">b0</text>
-  <circle cx="258.0" cy="429.0" r="15" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="258.0" y="433.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">b1</text>
-  <circle cx="114.0" cy="429.0" r="15" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="114.0" y="433.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">b2</text>
-  <circle cx="186.0" cy="387.0" r="15" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="186.0" y="391.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">b3</text>
-  <line x1="316" y1="361" x2="358" y2="361" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
-  <text x="337" y="347" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">assign</text>
-  <text x="337" y="379" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">0, 1, 2, 3</text>
-  <rect x="375" y="231" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="499" y="255" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">Properly 4-Colored Base K₄</text>
-  <polygon points="499,307 571,429 427,429" fill="#dcfce7" stroke="#059669" stroke-width="2.5"/>
-  <line x1="499" y1="387" x2="499" y2="307" stroke="#059669" stroke-width="2.2"/>
-  <line x1="499" y1="387" x2="571" y2="429" stroke="#059669" stroke-width="2.2"/>
-  <line x1="499" y1="387" x2="427" y2="429" stroke="#059669" stroke-width="2.2"/>
-  <circle cx="499.0" cy="307.0" r="15.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="499.0" y="311.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="571.0" cy="429.0" r="15.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="571.0" y="433.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">1</text>
-  <circle cx="427.0" cy="429.0" r="15.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="427.0" y="433.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="499.0" cy="387.0" r="15.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="499.0" y="391.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">3</text>
-  <rect x="62" y="495" width="561" height="78" rx="10" fill="#dcfce7" fill-opacity="0.5" stroke="#059669" stroke-width="1.4"/>
-  <text x="342.5" y="518" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">Formalized in K3RewriteSystem.colorable_of_support_le_four:</text>
-  <text x="342.5" y="538" text-anchor="middle" fill="#0f172a" font-size="11.5">An order-preserving equivalence supportEquivFin maps the ≤ 4 active vertices injectively into Fin 4,</text>
-  <text x="342.5" y="557" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">so every pair of distinct active vertices gets distinct colors (and isolated vertices get color 0)!</text>
-  <rect x="60" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Takeaway: The base of the induction (≤ 4 vertices) is colored in one step with zero search.</text>
-  <!-- PANEL 2: Glue Back Separating Cycles -->
-  <rect x="675" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="699" y="189" fill="#0f172a" font-size="17.5" font-weight="800">2. Undo Rule 2: Weld Separating Cycles via Color Permutation</text>
-  <text x="699" y="211" fill="#475569" font-size="13">Permute the 4 color names on M_in so its boundary cycle colors match M_out, then glue!</text>
-  <rect x="697" y="231" width="252" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="823" y="255" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Before: Mismatched Cycle Labels</text>
-  <polygon points="765,333 805,405 725,405" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="4,3"/>
-  <circle cx="765.0" cy="333.0" r="12.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="765.0" y="337.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
-  <circle cx="805.0" cy="405.0" r="12.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="805.0" y="409.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
-  <circle cx="725.0" cy="405.0" r="12.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="725.0" y="409.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
-  <text x="765" y="445" text-anchor="middle" fill="#5b21b6" font-size="11.2" font-weight="800">M_out on C</text>
-  <polygon points="881,333 921,405 841,405" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.2" stroke-dasharray="4,3"/>
-  <circle cx="881.0" cy="333.0" r="12.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="881.0" y="337.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
-  <circle cx="921.0" cy="405.0" r="12.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="921.0" y="409.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
-  <circle cx="841.0" cy="405.0" r="12.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="841.0" y="409.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
-  <text x="881" y="445" text-anchor="middle" fill="#5b21b6" font-size="11.2" font-weight="800">M_in on C</text>
-  <line x1="955" y1="361" x2="995" y2="361" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#arrowPurple)"/>
-  <text x="975" y="345" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">relabel</text>
-  <text x="975" y="379" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="800">&amp; weld</text>
-  <rect x="1010" y="231" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="1134" y="255" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">After: Relabeled &amp; Welded</text>
-  <circle cx="1134" cy="373" r="74" fill="#dcfce7" fill-opacity="0.45" stroke="#059669" stroke-width="2"/>
-  <polygon points="1134,325 1178,403 1090,403" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5"/>
-  <circle cx="1134.0" cy="325.0" r="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1134.0" y="329.6" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0</text>
-  <circle cx="1178.0" cy="403.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1178.0" y="407.6" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
-  <circle cx="1090.0" cy="403.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1090.0" y="407.6" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
-  <circle cx="1134.0" cy="378.0" r="12.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1134.0" y="382.6" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
-  <text x="1134" y="465" text-anchor="middle" fill="#065f46" font-size="11.3" font-weight="800">Cycle agrees on (0, 1, 2) ✓</text>
-  <rect x="697" y="495" width="561" height="78" rx="10" fill="#f3e8ff" fill-opacity="0.45" stroke="#7c3aed" stroke-width="1.4"/>
-  <text x="977.5" y="518" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Why Permuting Color Names Preserves Properness (ClaimGlue.lean):</text>
-  <text x="977.5" y="538" text-anchor="middle" fill="#0f172a" font-size="11.5">Applying a bijection π : Fin 4 ≃ Fin 4 (here 2↦0, 3↦1, 0↦2, 1↦3) to every vertex of M_in preserves</text>
-  <text x="977.5" y="557" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">all non-equalities c(u) ≠ c(v), and aligns M_in with M_out along the separating cycle!</text>
-  <rect x="695" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.1" font-weight="700">Takeaway: Short separating cycles glue back together cleanly by permuting the 4 color names on one half.</text>
-  <!-- PANEL 3: Degree-4 Case A (Repeated Color -> 0 Swaps) -->
-  <rect x="40" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="64" y="714" fill="#0f172a" font-size="17.5" font-weight="800">3. Undo Rule 1 (Case A): Deg-4 Vertex with a Free Color (0 Swaps)</text>
-  <text x="64" y="736" fill="#475569" font-size="13">If the 4 neighbors of x repeat at least one color, then one of {0,1,2,3} is already free for x!</text>
-  <rect x="62" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="186" y="780" text-anchor="middle" fill="#475569" font-size="12.2" font-weight="800">Neighbors Use Only {0, 1, 2}</text>
-  <polygon points="186,826 254,894 186,962 118,894" fill="#ffffff" stroke="#94a3b8" stroke-width="2.2"/>
-  <line x1="186" y1="894" x2="186" y2="826" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="186" y1="894" x2="254" y2="894" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="186" y1="894" x2="186" y2="962" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="186" y1="894" x2="118" y2="894" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <circle cx="186.0" cy="826.0" r="14.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="186.0" y="830.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="254.0" cy="894.0" r="14.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="254.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">1</text>
-  <circle cx="186.0" cy="962.0" r="14.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="186.0" y="966.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="118.0" cy="894.0" r="14.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="118.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="186.0" cy="894.0" r="16" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="186.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">x?</text>
-  <line x1="316" y1="886" x2="358" y2="886" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
-  <text x="337" y="872" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">0 swaps</text>
-  <text x="337" y="904" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">paint 3</text>
-  <rect x="375" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="499" y="780" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Paint x with Missing Color 3!</text>
-  <polygon points="499,826 567,894 499,962 431,894" fill="#dcfce7" stroke="#059669" stroke-width="2.2"/>
-  <line x1="499" y1="894" x2="499" y2="826" stroke="#059669" stroke-width="2.5"/>
-  <line x1="499" y1="894" x2="567" y2="894" stroke="#059669" stroke-width="2.5"/>
-  <line x1="499" y1="894" x2="499" y2="962" stroke="#059669" stroke-width="2.5"/>
-  <line x1="499" y1="894" x2="431" y2="894" stroke="#059669" stroke-width="2.5"/>
-  <circle cx="499.0" cy="826.0" r="14.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="499.0" y="830.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="567.0" cy="894.0" r="14.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="567.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">1</text>
-  <circle cx="499.0" cy="962.0" r="14.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="499.0" y="966.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="431.0" cy="894.0" r="14.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="431.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="499.0" cy="894.0" r="17" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="499.0" y="898.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">3</text>
-  <rect x="62" y="1020" width="561" height="78" rx="10" fill="#dcfce7" fill-opacity="0.5" stroke="#059669" stroke-width="1.4"/>
-  <text x="342.5" y="1043" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">When Does Case A Happen?</text>
-  <text x="342.5" y="1063" text-anchor="middle" fill="#0f172a" font-size="11.3">Whenever |(N(x)).image c| ≤ 3 — which is ALWAYS true if deg(x) ≤ 3, and happens for deg(x) = 4</text>
-  <text x="342.5" y="1082" text-anchor="middle" fill="#065f46" font-size="11.1" font-weight="800">whenever two opposite neighbors on the 4-wheel share a color (e.g. u₀ and u₂ both receive color 0)!</text>
-  <rect x="60" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">Takeaway: If the 4 neighbors of x use ≤ 3 distinct colors, x is colored immediately with 0 Kempe swaps.</text>
-  <!-- PANEL 4: Degree-4 Case B (All 4 Colors -> 1 Kempe Swap) -->
-  <rect x="675" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="699" y="714" fill="#0f172a" font-size="17.5" font-weight="800">4. Undo Rule 1 (Case B): All 4 Colors Used (1 Kempe Swap!)</text>
-  <text x="699" y="736" fill="#475569" font-size="13">If u₀..u₃ have colors (0, 1, 2, 3), either the (0,2)-chain or the (1,3)-chain is separated — swap it!</text>
-  <rect x="697" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="821" y="780" text-anchor="middle" fill="#991b1b" font-size="12.2" font-weight="800">Before: All 4 Colors Around x</text>
-  <path d="M 759.0,902.0 Q 739.0,810.0 883.0,902.0" fill="none" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
-  <path d="M 759.0,902.0 Q 739.0,810.0 883.0,902.0" fill="none" stroke="#059669" stroke-width="6" stroke-dasharray="8,8" stroke-linecap="round"/>
-  <line x1="821" y1="902" x2="821" y2="840" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="821" y1="902" x2="883" y2="902" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="821" y1="902" x2="821" y2="964" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <line x1="821" y1="902" x2="759" y2="902" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4,3"/>
-  <circle cx="821.0" cy="840.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="821.0" y="844.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <circle cx="883.0" cy="902.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="883.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">1</text>
-  <circle cx="821.0" cy="964.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="821.0" y="968.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="759.0" cy="902.0" r="14" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="759.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">3</text>
-  <circle cx="821.0" cy="902.0" r="15.5" fill="#1e293b" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="821.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">x?</text>
-  <line x1="951" y1="886" x2="993" y2="886" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
-  <text x="972" y="872" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="800">swap</text>
-  <text x="972" y="904" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="800">0 ↔ 2</text>
-  <rect x="1010" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="1134" y="780" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">After 1 Swap: Color 0 Freed!</text>
-  <polygon points="1134,840 1196,902 1134,964 1072,902" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2"/>
-  <line x1="1134" y1="902" x2="1134" y2="840" stroke="#2563eb" stroke-width="2.5"/>
-  <line x1="1134" y1="902" x2="1196" y2="902" stroke="#2563eb" stroke-width="2.5"/>
-  <line x1="1134" y1="902" x2="1134" y2="964" stroke="#2563eb" stroke-width="2.5"/>
-  <line x1="1134" y1="902" x2="1072" y2="902" stroke="#2563eb" stroke-width="2.5"/>
-  <circle cx="1134.0" cy="840.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1134.0" y="844.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="1196.0" cy="902.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1196.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">1</text>
-  <circle cx="1134.0" cy="964.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1134.0" y="968.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
-  <circle cx="1072.0" cy="902.0" r="14" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1072.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">3</text>
-  <circle cx="1134.0" cy="902.0" r="17" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
-  <text x="1134.0" y="906.6" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">0</text>
-  <rect x="697" y="1020" width="561" height="78" rx="10" fill="#dbeafe" fill-opacity="0.5" stroke="#2563eb" stroke-width="1.4"/>
-  <text x="977.5" y="1043" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">Why 1 Kempe Swap Is Always Enough (FourColorExtension.four_color_extension):</text>
-  <text x="977.5" y="1063" text-anchor="middle" fill="#0f172a" font-size="11.1">By 𝔽₂ Jordan separation (alternating_walks_intersect), a (0,2)-chain from u₀ to u₂ and a (1,3)-chain from u₁ to u₃</text>
-  <text x="977.5" y="1082" text-anchor="middle" fill="#1e40af" font-size="11.1" font-weight="800">cannot both exist! Whichever pair is separated, swapping its component at u₀ (or u₁) frees a color for x.</text>
-  <rect x="695" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.1" font-weight="700">Takeaway: Every degree ≤ 4 vertex is restored using at most 1 physical Kempe swap (and deg ≤ 5 in 5CT!).</text>
+  <text x="660" y="48" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">Slide 3 (Pass 2A — Paint Up): Base K₄ &amp; Easy Lifts</text>
+  <rect x="40" y="74" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <circle cx="78.0" cy="100.0" r="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="78.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">0</text>
+  <circle cx="114.0" cy="100.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="114.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">1</text>
+  <circle cx="150.0" cy="100.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="150.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">2</text>
+  <circle cx="186.0" cy="100.0" r="13.5" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="186.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">3</text>
+  <text x="230" y="105" fill="#0f172a" font-size="14" font-weight="700">4 Colors ∈ Fin 4</text>
+  <rect x="425" y="86" width="135" height="28" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="492.5" y="105" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">π : Fin 4 ≃ Fin 4</text>
+  <text x="575" y="105" fill="#0f172a" font-size="14" font-weight="700">Cycle Color Weld</text>
+  <line x1="775.0" y1="100.0" x2="845.0" y2="100.0" stroke="#1d4ed8" stroke-width="6.5" stroke-linecap="round"/>
+  <line x1="775.0" y1="100.0" x2="845.0" y2="100.0" stroke="#d97706" stroke-width="6.5" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <circle cx="775.0" cy="100.0" r="13" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="775.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">0</text>
+  <circle cx="845.0" cy="100.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="845.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
+  <text x="870" y="105" fill="#0f172a" font-size="14" font-weight="700">1 Kempe Swap (0 ↔ 2 or 1 ↔ 3) for deg = 4</text>
+  <!-- PANEL 1: Paint Base K4 -->
+  <rect x="40" y="148" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="68" y="188" fill="#0f172a" font-size="20" font-weight="800">1. Paint Base K₃ / K₄</text>
+  <rect x="405.0" y="164.0" width="212.0" height="34.0" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="511.0" y="186.0" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="800">|V| ≤ 4   (0 Swaps)</text>
+  <polygon points="188,324 286,494 90,494" fill="#f1f5f9" stroke="#64748b" stroke-width="3"/>
+  <line x1="188" y1="436" x2="188" y2="324" stroke="#64748b" stroke-width="2.5"/>
+  <line x1="188" y1="436" x2="286" y2="494" stroke="#64748b" stroke-width="2.5"/>
+  <line x1="188" y1="436" x2="90" y2="494" stroke="#64748b" stroke-width="2.5"/>
+  <circle cx="188.0" cy="324.0" r="18" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="188.0" y="329.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">b0</text>
+  <circle cx="286.0" cy="494.0" r="18" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="286.0" y="499.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">b1</text>
+  <circle cx="90.0" cy="494.0" r="18" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="90.0" y="499.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">b2</text>
+  <circle cx="188.0" cy="436.0" r="18" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="188.0" y="441.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">b3</text>
+  <text x="188" y="553" text-anchor="middle" fill="#475569" font-size="15" font-weight="800">Base (≤ 4 Verts)</text>
+  <line x1="308" y1="428" x2="372" y2="428" stroke="#059669" stroke-width="4.5" marker-end="url(#arrowGreen)"/>
+  <text x="340" y="414" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">c(bᵢ) = i</text>
+  <polygon points="495,324 593,494 397,494" fill="#dcfce7" stroke="#059669" stroke-width="3"/>
+  <line x1="495" y1="436" x2="495" y2="324" stroke="#059669" stroke-width="2.5"/>
+  <line x1="495" y1="436" x2="593" y2="494" stroke="#059669" stroke-width="2.5"/>
+  <line x1="495" y1="436" x2="397" y2="494" stroke="#059669" stroke-width="2.5"/>
+  <circle cx="495.0" cy="324.0" r="19" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="495.0" y="329.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="593.0" cy="494.0" r="19" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="593.0" y="499.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="397.0" cy="494.0" r="19" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="397.0" y="499.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="495.0" cy="436.0" r="19" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="495.0" y="441.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">3</text>
+  <text x="495" y="553" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">K₄ Colored  ✓</text>
+  <rect x="68.0" y="628.0" width="549.0" height="46.0" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="342.5" y="656.0" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">|support(M)| ≤ 4   ⇒   M.graph.Colorable 4</text>
+  <!-- PANEL 2: Weld Separating Cycles -->
+  <rect x="675" y="148" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="703" y="188" fill="#0f172a" font-size="20" font-weight="800">2. Undo Rule 2: Weld Cycle C</text>
+  <rect x="1020.0" y="164.0" width="232.0" height="34.0" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="1136.0" y="186.0" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="800">π : (2, 3, 0) ↦ (0, 1, 2)</text>
+  <circle cx="823" cy="332" r="74" fill="#fef3c7" fill-opacity="0.45" stroke="#d97706" stroke-width="2.2"/>
+  <polygon points="823,286 865,352 781,352" fill="#ffffff" stroke="#7c3aed" stroke-width="2.8" stroke-dasharray="5,3"/>
+  <circle cx="869.8" cy="305.0" r="10.5" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="869.8" y="310.0" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">3</text>
+  <circle cx="823.0" cy="386.0" r="10.5" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="391.0" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">3</text>
+  <circle cx="776.2" cy="305.0" r="10.5" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="776.2" y="310.0" text-anchor="middle" fill="#ffffff" font-size="9.5" font-weight="800">1</text>
+  <circle cx="823.0" cy="286.0" r="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="291.0" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0</text>
+  <circle cx="865.0" cy="352.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="865.0" y="357.0" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
+  <circle cx="781.0" cy="352.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="781.0" y="357.0" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
+  <text x="739" y="336" text-anchor="end" fill="#92400e" font-size="14" font-weight="800">M_out</text>
+  <polygon points="823,458 877,544 769,544" fill="#f3e8ff" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6,4"/>
+  <line x1="823" y1="516" x2="823" y2="458" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="823" y1="516" x2="877" y2="544" stroke="#7c3aed" stroke-width="2"/>
+  <line x1="823" y1="516" x2="769" y2="544" stroke="#7c3aed" stroke-width="2"/>
+  <circle cx="823.0" cy="458.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="463.0" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
+  <circle cx="877.0" cy="544.0" r="14" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="877.0" y="549.0" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">3</text>
+  <circle cx="769.0" cy="544.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="769.0" y="549.0" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">0</text>
+  <circle cx="823.0" cy="516.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="521.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <text x="739" y="520" text-anchor="end" fill="#5b21b6" font-size="14" font-weight="800">M_in</text>
+  <line x1="913" y1="413" x2="979" y2="413" stroke="#7c3aed" stroke-width="4.5" marker-end="url(#arrowPurple)"/>
+  <text x="946" y="398" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">π ∘ c_in</text>
+  <circle cx="1130" cy="413" r="112" fill="#fef3c7" fill-opacity="0.4" stroke="#059669" stroke-width="3"/>
+  <polygon points="1130,353 1188,451 1072,451" fill="#f3e8ff" stroke="#7c3aed" stroke-width="3.5"/>
+  <circle cx="1201.0" cy="372.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1201.0" y="377.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
+  <circle cx="1130.0" cy="495.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="500.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
+  <circle cx="1059.0" cy="372.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1059.0" y="377.0" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <line x1="1130" y1="419" x2="1130" y2="353" stroke="#059669" stroke-width="2.5"/>
+  <line x1="1130" y1="419" x2="1188" y2="451" stroke="#059669" stroke-width="2.5"/>
+  <line x1="1130" y1="419" x2="1072" y2="451" stroke="#059669" stroke-width="2.5"/>
+  <circle cx="1130.0" cy="353.0" r="16.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="358.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="1188.0" cy="451.0" r="16.5" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1188.0" y="456.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="1072.0" cy="451.0" r="16.5" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1072.0" y="456.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="1130.0" cy="419.0" r="15.5" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="424.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">3</text>
+  <text x="1130" y="558" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">Welded on C = (0, 1, 2)  ✓</text>
+  <rect x="703.0" y="628.0" width="549.0" height="46.0" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
+  <text x="977.5" y="656.0" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">(π ∘ c_in)|_C = c_out|_C   ⇒   M_out ∪_C M_in  Colored  ✓</text>
+  <!-- PANEL 3: Deg-4 Case A (0 Swaps) -->
+  <rect x="40" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="68" y="765" fill="#0f172a" font-size="20" font-weight="800">3. Deg-4 Lift A: Repeated Color</text>
+  <rect x="415.0" y="741.0" width="202.0" height="34.0" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="516.0" y="763.0" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="800">|c(N(x))| ≤ 3   (0 Swaps)</text>
+  <polygon points="188,894 284,990 188,1086 92,990" fill="#f8fafc" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="188" y1="990" x2="188" y2="894" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="188" y1="990" x2="284" y2="990" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="188" y1="990" x2="188" y2="1086" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="188" y1="990" x2="92" y2="990" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <circle cx="188.0" cy="894.0" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="188.0" y="899.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="284.0" cy="990.0" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="284.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="188.0" cy="1086.0" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="188.0" y="1091.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="92.0" cy="990.0" r="18" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="92.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="188.0" cy="990.0" r="20" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="188.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">x?</text>
+  <text x="188" y="1132" text-anchor="middle" fill="#475569" font-size="15" font-weight="800">c(N(x)) = {0, 1, 2}</text>
+  <line x1="308" y1="990" x2="372" y2="990" stroke="#059669" stroke-width="4.5" marker-end="url(#arrowGreen)"/>
+  <text x="340" y="976" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">c(x) := 3</text>
+  <polygon points="495,894 591,990 495,1086 399,990" fill="#dcfce7" stroke="#059669" stroke-width="3"/>
+  <line x1="495" y1="990" x2="495" y2="894" stroke="#059669" stroke-width="3"/>
+  <line x1="495" y1="990" x2="591" y2="990" stroke="#059669" stroke-width="3"/>
+  <line x1="495" y1="990" x2="495" y2="1086" stroke="#059669" stroke-width="3"/>
+  <line x1="495" y1="990" x2="399" y2="990" stroke="#059669" stroke-width="3"/>
+  <circle cx="495.0" cy="894.0" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="495.0" y="899.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="591.0" cy="990.0" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="591.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="495.0" cy="1086.0" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="495.0" y="1091.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="399.0" cy="990.0" r="18" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="399.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="495.0" cy="990.0" r="22" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="495.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">3</text>
+  <text x="495" y="1132" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">3 ∉ {0, 1, 2}  ✓</text>
+  <rect x="68.0" y="1205.0" width="549.0" height="46.0" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
+  <text x="342.5" y="1233.0" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">c(u₀) = c(u₂) = 0   ⇒   3 ∈ Fin 4 \ c(N(x))   (0 Swaps)</text>
+  <!-- PANEL 4: Deg-4 Case B (1 Kempe Swap) -->
+  <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="703" y="765" fill="#0f172a" font-size="20" font-weight="800">4. Deg-4 Lift B: All 4 Colors</text>
+  <rect x="1050.0" y="741.0" width="202.0" height="34.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="1151.0" y="763.0" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">|c(N(x))| = 4   (1 Swap!)</text>
+  <path d="M 733.0,990.0 Q 705.0,860.0 913.0,990.0" fill="none" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 733.0,990.0 Q 705.0,860.0 913.0,990.0" fill="none" stroke="#059669" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="823" y1="990" x2="823" y2="900" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="823" y1="990" x2="913" y2="990" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="823" y1="990" x2="823" y2="1080" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <line x1="823" y1="990" x2="733" y2="990" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <circle cx="823.0" cy="900.0" r="18" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="905.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">0</text>
+  <circle cx="913.0" cy="990.0" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="913.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="823.0" cy="1080.0" r="18" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="1085.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="733.0" cy="990.0" r="18" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="733.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">3</text>
+  <circle cx="823.0" cy="990.0" r="20" fill="#1e293b" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="823.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="800">x?</text>
+  <text x="823" y="1132" text-anchor="middle" fill="#991b1b" font-size="15" font-weight="800">(1,3)-Wall Blocks (0,2)</text>
+  <line x1="943" y1="990" x2="1007" y2="990" stroke="#2563eb" stroke-width="4.5" marker-end="url(#arrowBlue)"/>
+  <text x="975" y="976" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">swap 0↔2</text>
+  <polygon points="1130,900 1220,990 1130,1080 1040,990" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+  <line x1="1130" y1="990" x2="1130" y2="900" stroke="#2563eb" stroke-width="3"/>
+  <line x1="1130" y1="990" x2="1220" y2="990" stroke="#2563eb" stroke-width="3"/>
+  <line x1="1130" y1="990" x2="1130" y2="1080" stroke="#2563eb" stroke-width="3"/>
+  <line x1="1130" y1="990" x2="1040" y2="990" stroke="#2563eb" stroke-width="3"/>
+  <circle cx="1130.0" cy="900.0" r="18" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="905.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="1220.0" cy="990.0" r="18" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1220.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">1</text>
+  <circle cx="1130.0" cy="1080.0" r="18" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="1085.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">2</text>
+  <circle cx="1040.0" cy="990.0" r="18" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1040.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">3</text>
+  <circle cx="1130.0" cy="990.0" r="22" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1130.0" y="995.0" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0</text>
+  <text x="1130" y="1132" text-anchor="middle" fill="#1e40af" font-size="15" font-weight="800">u₀: 0 → 2   ⇒   c(x) := 0  ✓</text>
+  <rect x="703.0" y="1205.0" width="549.0" height="46.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+  <text x="977.5" y="1233.0" text-anchor="middle" fill="#1e40af" font-size="14.5" font-weight="800">𝔽₂ Jordan:  ¬Reach₀₂(u₀, u₂)  ∨  ¬Reach₁₃(u₁, u₃)   (1 Swap Suffices)</text>
 </svg>
