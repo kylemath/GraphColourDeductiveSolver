@@ -1,0 +1,225 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1320" width="1320" height="1320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+    </marker>
+    <marker id="arrowPurple" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+  </defs>
+  <rect width="1320" height="1320" fill="#f8fafc"/>
+  <!-- HEADER & LEGEND -->
+  <text x="660" y="42" text-anchor="middle" fill="#0f172a" font-size="23.5" font-weight="800">Coloring Slide 4 (Pass 2B): Putting Back a 633 Patch via Exterior Kempe Swaps</text>
+  <text x="660" y="68" text-anchor="middle" fill="#475569" font-size="14.5">How we walk the boundary ring coloring c down the safe-set ladder S_m → … → S₀ and restore all 633 interiors</text>
+  <rect x="40" y="84" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <rect x="65" y="96" width="108" height="28" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
+  <text x="119" y="115" text-anchor="middle" fill="#991b1b" font-size="12.2" font-weight="800">c ∈ S_m (m &gt; 0)</text>
+  <text x="185" y="115" fill="#0f172a" font-size="13.5" font-weight="700">Ring Needs m Swaps</text>
+  <rect x="355" y="96" width="108" height="28" rx="7" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
+  <text x="409" y="115" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">c* ∈ S₀ (m = 0)</text>
+  <text x="475" y="115" fill="#0f172a" font-size="13.5" font-weight="700">0-Swap Target Set (extendsQ)</text>
+  <line x1="715.0" y1="110.0" x2="775.0" y2="110.0" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+  <line x1="715.0" y1="110.0" x2="775.0" y2="110.0" stroke="#d97706" stroke-width="6" stroke-dasharray="9,9" stroke-linecap="round"/>
+  <circle cx="715.0" cy="110.0" r="12" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="715.0" y="114.5" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">0</text>
+  <circle cx="775.0" cy="110.0" r="12" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="775.0" y="114.5" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">2</text>
+  <text x="798" y="115" fill="#0f172a" font-size="13.5" font-weight="700">Exterior Kempe Chain in G_ext (Catalan Chord)</text>
+  <!-- PANEL 1: Open r-Ring Hole R -->
+  <rect x="40" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="64" y="189" fill="#0f172a" font-size="17.5" font-weight="800">1. Open the r-Ring Hole R in the Colored Outer Map M′</text>
+  <text x="64" y="211" fill="#475569" font-size="13">The smaller spliced map M′ is now 4-colored by induction, giving a coloring c on the r-ring R.</text>
+  <rect x="62" y="231" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="186" y="255" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">4-Colored Reduced Map M′</text>
+  <circle cx="186" cy="369" r="68" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
+  <line x1="186.0" y1="301.0" x2="244.9" y2="403.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="186.0" y1="301.0" x2="186.0" y2="437.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+  <line x1="186.0" y1="301.0" x2="127.1" y2="403.0" stroke="#2563eb" stroke-width="2" stroke-dasharray="5,3"/>
+  <circle cx="186.0" cy="301.0" r="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="186.0" y="305.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0</text>
+  <circle cx="244.9" cy="335.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="244.9" y="339.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
+  <circle cx="244.9" cy="403.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="244.9" y="407.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
+  <circle cx="186.0" cy="437.0" r="13.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="186.0" y="441.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">3</text>
+  <circle cx="127.1" cy="403.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="127.1" y="407.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
+  <circle cx="127.1" cy="335.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="127.1" y="339.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
+  <line x1="316" y1="361" x2="358" y2="361" stroke="#7c3aed" stroke-width="3.5" marker-end="url(#arrowPurple)"/>
+  <text x="337" y="347" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">open</text>
+  <text x="337" y="379" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">hole R</text>
+  <rect x="375" y="231" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="499" y="255" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Open Ring R (6 ≤ r ≤ 14)</text>
+  <circle cx="499" cy="369" r="68" fill="#1e293b" stroke="#7c3aed" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="499" y="364" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">Uncolored K</text>
+  <text x="499" y="382" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">(1..10 verts)</text>
+  <circle cx="499.0" cy="301.0" r="13.5" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="499.0" y="305.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0</text>
+  <circle cx="557.9" cy="335.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="557.9" y="339.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
+  <circle cx="557.9" cy="403.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="557.9" y="407.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
+  <circle cx="499.0" cy="437.0" r="13.5" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="499.0" y="441.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">3</text>
+  <circle cx="440.1" cy="403.0" r="13.5" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="440.1" y="407.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">1</text>
+  <circle cx="440.1" cy="335.0" r="13.5" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="440.1" y="339.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">2</text>
+  <rect x="62" y="495" width="561" height="78" rx="10" fill="#f3e8ff" fill-opacity="0.45" stroke="#7c3aed" stroke-width="1.4"/>
+  <text x="342.5" y="518" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Works for Both D-Reducible (249) and C-Reducible (333 CF + 51 CM) Patches:</text>
+  <text x="342.5" y="538" text-anchor="middle" fill="#0f172a" font-size="11.2">Removing the temporary chords (or uncontracting the spoke-tree quotient in CContract.lean) leaves the</text>
+  <text x="342.5" y="557" text-anchor="middle" fill="#5b21b6" font-size="11.1" font-weight="800">exterior graph G_ext properly 4-colored, inducing a boundary ring coloring c on R!</text>
+  <rect x="60" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">Takeaway: Opening the hole exposes the colored boundary ring R and the colored exterior graph G_ext.</text>
+  <!-- PANEL 2: Check 0-Swap Target Set S_0 -->
+  <rect x="675" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="699" y="189" fill="#0f172a" font-size="17.5" font-weight="800">2. Check the 0-Swap Target Set S₀ (Synthesized from seedK3)</text>
+  <text x="699" y="211" fill="#475569" font-size="13">Does c already extend to the interior triangles of K? If c ∈ S₀, paint immediately; if c ∉ S₀, we need swaps!</text>
+  <rect x="697" y="231" width="265" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="829" y="255" text-anchor="middle" fill="#991b1b" font-size="12.2" font-weight="800">If c ∉ S₀: Interior Clash!</text>
+  <circle cx="829" cy="369" r="66" fill="#fef2f2" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <circle cx="829.0" cy="303.0" r="13" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="829.0" y="307.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
+  <circle cx="886.2" cy="336.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="886.2" y="340.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="886.2" cy="402.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="886.2" y="406.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <circle cx="829.0" cy="435.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="829.0" y="439.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
+  <circle cx="771.8" cy="402.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="771.8" y="406.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="771.8" cy="336.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="771.8" y="340.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <text x="829" y="365" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="800">extendsQ cf c = false</text>
+  <text x="829" y="383" text-anchor="middle" fill="#dc2626" font-size="11" font-weight="700">(No valid interior fill)</text>
+  <rect x="978" y="231" width="280" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="1118" y="255" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Safe-Set Bullseye: S_m → … → S₀</text>
+  <circle cx="1118" cy="371" r="88" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1118" y="303" text-anchor="middle" fill="#5b21b6" font-size="10.8" font-weight="800">Sₘ (m swaps away)</text>
+  <circle cx="1118" cy="371" r="62" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="1118" y="328" text-anchor="middle" fill="#1e40af" font-size="10.8" font-weight="800">S₁ (1 swap away)</text>
+  <circle cx="1118" cy="371" r="36" fill="#dcfce7" stroke="#059669" stroke-width="2.5"/>
+  <text x="1118" y="369" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="900">S₀</text>
+  <text x="1118" y="384" text-anchor="middle" fill="#065f46" font-size="10" font-weight="800">(0 swaps)</text>
+  <line x1="1194" y1="401" x2="1152" y2="384" stroke="#dc2626" stroke-width="3" marker-end="url(#arrowRed)"/>
+  <rect x="697" y="495" width="561" height="78" rx="10" fill="#fef3c7" fill-opacity="0.55" stroke="#d97706" stroke-width="1.4"/>
+  <text x="977.5" y="518" text-anchor="middle" fill="#92400e" font-size="12.2" font-weight="800">Why Every Ring Coloring c Lies Inside Some Safe Ring S_m (PureTangleKempe.lean):</text>
+  <text x="977.5" y="538" text-anchor="middle" fill="#0f172a" font-size="11.2">In Block 4, Lean verified (B_k &amp;&amp;&amp; target) == 0 across all 633 configurations, proving that every reachable</text>
+  <text x="977.5" y="557" text-anchor="middle" fill="#92400e" font-size="11.2" font-weight="800">ring coloring c belongs to GoodT at some finite swap depth m (0 ≤ m ≤ k) above the bullseye S₀!</text>
+  <rect x="695" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="977.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">Takeaway: Every ring coloring sits at a known finite distance m from the 0-swap target bullseye S₀.</text>
+  <!-- PANEL 3: Exterior Kempe Flips in G_ext -->
+  <rect x="40" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="64" y="714" fill="#0f172a" font-size="17.5" font-weight="800">3. Flip Exterior Kempe Chains in G_ext: Sₘ → Sₘ₋₁ → … → S₀</text>
+  <text x="64" y="736" fill="#475569" font-size="13">Each exterior Kempe flip changes colors on a non-crossing chord of R, stepping 1 ring closer to S₀.</text>
+  <rect x="62" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="186" y="780" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">Before Flip: c ∈ S₁ (In G_ext)</text>
+  <path d="M 132.3,869.0 Q 118.0,788.0 186.0,838.0" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 132.3,869.0 Q 118.0,788.0 186.0,838.0" fill="none" stroke="#d97706" stroke-width="7" stroke-dasharray="9,9" stroke-linecap="round"/>
+  <circle cx="186" cy="900" r="62" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="5,4"/>
+  <circle cx="186.0" cy="838.0" r="13" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="186.0" y="842.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
+  <circle cx="239.7" cy="869.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="239.7" y="873.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="239.7" cy="931.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="239.7" y="935.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <circle cx="186.0" cy="962.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="186.0" y="966.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
+  <circle cx="132.3" cy="931.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="132.3" y="935.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="132.3" cy="869.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="132.3" y="873.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <text x="186" y="905" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">Flip (0↔2) arch</text>
+  <line x1="316" y1="892" x2="358" y2="892" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
+  <text x="337" y="876" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="800">swap</text>
+  <text x="337" y="908" text-anchor="middle" fill="#065f46" font-size="10.5" font-weight="800">S₁ → S₀</text>
+  <rect x="375" y="756" width="248" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="499" y="780" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">After Flip: c* ∈ S₀ Reached!</text>
+  <circle cx="499" cy="900" r="62" fill="#dcfce7" stroke="#059669" stroke-width="2.8"/>
+  <circle cx="499.0" cy="838.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="499.0" y="842.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <circle cx="552.7" cy="869.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="552.7" y="873.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="552.7" cy="931.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="552.7" y="935.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">2</text>
+  <circle cx="499.0" cy="962.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="499.0" y="966.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">3</text>
+  <circle cx="445.3" cy="931.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="445.3" y="935.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">1</text>
+  <circle cx="445.3" cy="869.0" r="13" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="445.3" y="873.5" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800">0</text>
+  <text x="499" y="896" text-anchor="middle" fill="#065f46" font-size="12" font-weight="900">extendsQ cf c* = true</text>
+  <text x="499" y="914" text-anchor="middle" fill="#059669" font-size="11" font-weight="800">(Ready for interior!)</text>
+  <rect x="62" y="1020" width="561" height="78" rx="10" fill="#dbeafe" fill-opacity="0.5" stroke="#2563eb" stroke-width="1.4"/>
+  <text x="342.5" y="1043" text-anchor="middle" fill="#1e40af" font-size="12.2" font-weight="800">Why We Never Need to Know G_ext Ahead of Time (good_soundT in DCheckSound.lean):</text>
+  <text x="342.5" y="1063" text-anchor="middle" fill="#0f172a" font-size="11.2">Whatever non-crossing Catalan matching lab the exterior Kempe chains form in G_ext, GoodT.step</text>
+  <text x="342.5" y="1082" text-anchor="middle" fill="#1e40af" font-size="11.1" font-weight="800">supplies a flip mask (w lab) moving c from Sₘ into Sₘ₋₁ while keeping G_ext properly 4-colored!</text>
+  <rect x="60" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">Takeaway: Repeating 1 exterior Kempe flip per step walks any ring coloring down S_m → … → S₀.</text>
+  <!-- PANEL 4: Drop 633 Interior Back In & Complete 4-Coloring -->
+  <rect x="675" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="699" y="714" fill="#0f172a" font-size="17.5" font-weight="800">4. Paint the 633 Configuration Interior (Whole Map 4-Colored!)</text>
+  <text x="699" y="736" fill="#475569" font-size="13">Once the ring coloring reaches c* ∈ S₀, the seedK3 tangle witness paints every interior vertex of K!</text>
+  <rect x="697" y="756" width="561" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <circle cx="877" cy="882" r="86" fill="#dcfce7" stroke="#059669" stroke-width="3"/>
+  <line x1="877.0" y1="796.0" x2="877.0" y2="846.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="877.0" y1="796.0" x2="915.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="951.5" y1="839.0" x2="915.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="951.5" y1="925.0" x2="915.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="877.0" y1="968.0" x2="915.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="877.0" y1="968.0" x2="877.0" y2="918.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="802.5" y1="925.0" x2="877.0" y2="918.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="802.5" y1="925.0" x2="839.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="802.5" y1="839.0" x2="839.0" y2="882.0" stroke="#059669" stroke-width="2.2"/>
+  <line x1="802.5" y1="839.0" x2="877.0" y2="846.0" stroke="#059669" stroke-width="2.2"/>
+  <polygon points="877,846 915,882 877,918 839,882" fill="#bbf7d0" stroke="#059669" stroke-width="2.8"/>
+  <line x1="915" y1="882" x2="839" y2="882" stroke="#059669" stroke-width="2.8"/>
+  <circle cx="877.0" cy="796.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="877.0" y="800.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
+  <circle cx="951.5" cy="839.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="951.5" y="843.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">1</text>
+  <circle cx="951.5" cy="925.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="951.5" y="929.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
+  <circle cx="877.0" cy="968.0" r="14" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="877.0" y="972.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">3</text>
+  <circle cx="802.5" cy="925.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="802.5" y="929.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">1</text>
+  <circle cx="802.5" cy="839.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="802.5" y="843.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">0</text>
+  <circle cx="877.0" cy="846.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="877.0" y="850.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">1</text>
+  <circle cx="915.0" cy="882.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="915.0" y="886.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">0</text>
+  <circle cx="877.0" cy="918.0" r="14" fill="#d97706" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="877.0" y="922.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">2</text>
+  <circle cx="839.0" cy="882.0" r="14" fill="#059669" stroke="#ffffff" stroke-width="2.6" filter="url(#cardShadow)"/>
+  <text x="839.0" y="886.5" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800">3</text>
+  <rect x="1011" y="772" width="230" height="218" rx="10" fill="#ffffff" stroke="#059669" stroke-width="1.8"/>
+  <text x="1126" y="796" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Every Edge Is Proper ✓</text>
+  <text x="1126" y="820" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">1. Exterior G_ext Edges:</text>
+  <text x="1126" y="837" text-anchor="middle" fill="#475569" font-size="11">Kempe swaps preserve properness</text>
+  <text x="1126" y="853" text-anchor="middle" fill="#475569" font-size="11">everywhere in G_ext (Kempe.lean).</text>
+  <text x="1126" y="877" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">2. Spoke &amp; Interior Edges:</text>
+  <text x="1126" y="894" text-anchor="middle" fill="#475569" font-size="11">Because c* ∈ S₀ (seedK3 synthesis),</text>
+  <text x="1126" y="910" text-anchor="middle" fill="#475569" font-size="11">every interior K₃ triangle has 3</text>
+  <text x="1126" y="926" text-anchor="middle" fill="#475569" font-size="11">distinct colors (evalK3Prog_sound).</text>
+  <rect x="1025" y="938" width="202" height="38" rx="7" fill="#059669"/>
+  <text x="1126" y="962" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="900">M.graph.Colorable 4  ✓</text>
+  <rect x="697" y="1020" width="561" height="78" rx="10" fill="#dcfce7" fill-opacity="0.55" stroke="#059669" stroke-width="1.4"/>
+  <text x="977.5" y="1043" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Complete 2-Pass Summary (Slides 1–4 = UnconditionalFourColor.sphericalMap_four_color):</text>
+  <text x="977.5" y="1063" text-anchor="middle" fill="#0f172a" font-size="11.2">Slides 1 &amp; 2 shrink any planar map M down to a ≤ 4-vertex base; Slides 3 &amp; 4 replay that reduction tree in</text>
+  <text x="977.5" y="1082" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="800">reverse, using exterior Kempe swaps at each step until the entire original graph M is 4-colored!</text>
+  <rect x="695" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.3" font-weight="700">Takeaway: Dropping the 633 interior into S₀ completes the 4-coloring lift up the reduction tree.</text>
+</svg>
