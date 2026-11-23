@@ -1,6 +1,6 @@
 # Explaining the Pure-Kernel Lean 4 Proof of the Four-Colour (and Five-Colour) Theorem
 
-This document records the conceptual, architectural, and line-by-line Q&A explanations of our zero-reflection (`0` `native_decide`, `0` `sorry`, `0` custom axioms) Lean 4 formalization of the Four-Colour Theorem (and Five-Colour Theorem) over `Mathlib.Combinatorics.SimpleGraph`.
+This document records the conceptual, architectural, and line-by-line Q&A explanations (including all side-question deep dives) of our zero-reflection (`0` `native_decide`, `0` `sorry`, `0` custom axioms) Lean 4 formalization of the Four-Colour Theorem (and Five-Colour Theorem) over `Mathlib.Combinatorics.SimpleGraph`.
 
 ---
 
@@ -52,9 +52,30 @@ That is why the 215-module codebase (`95,085` LOC) is organized into four static
 
 ---
 
-## 2. Why We Built Both Constructive `PlaneMap` and Homological `SphericalMap`
+## 2. Trust & Kernel Purity: `decide +kernel` vs. `native_decide`
 
-A natural question is: *Why does `SimpleGraph/PlaneMap/` define both `PlaneMap` and `SphericalMap`, and why does the Five-Colour Theorem only use 8 of those 31 files while the Four-Colour Theorem uses all 31?*
+### Which is more trusted: `decide +kernel` or `native_decide`?
+**`decide +kernel` is far more trusted** (it is the gold standard for computer-checked proofs in Lean 4):
+
+| Feature | `decide +kernel` (Used everywhere in our proof) | `native_decide` (Eliminated completely: **`0`** in our proof) |
+|---|---|---|
+| **How it verifies** | Evaluates the computation step-by-step **inside Lean 4's minimal C++ logical kernel** (~8,000 LOC) via definitional reduction. | Compiles Lean code to C, runs an external C compiler (`clang`/`gcc`), executes the native binary outside the kernel, and **trusts** the result (`Lean.ofReduceBool` / `Lean.trustCompiler`). |
+| **Extra axioms added to `#print axioms`** | **None (`0`)** — uses only standard logic (`propext`). | Adds **`Lean.ofReduceBool`** and **`Lean.trustCompiler`** (plus a generated `._native._cert_*` axiom for every call). |
+| **Trusted Computing Base (TCB)** | **Only Lean's small logical kernel** (and external checkers like `lean4checker --fresh` can replay it from scratch). | Must trust Lean's compiler pipeline, C code generator, the host C compiler, and runtime FFI/memory safety. |
+
+### Did we use any `native_decide` in our corollary files, tools, or configs?
+**No — there are literally `0` calls to `native_decide` anywhere in the entire repository**, across every category:
+- **Core 215-module proof cone ([`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean)):** `0` `native_decide` (`#print axioms` is strictly `[propext, Classical.choice, Quot.sound]`).
+- **All 633 configuration & tangle certificates (`PureCerts00..63.lean`, [`FastTangleCerts633.lean`](FourColor/Tangles/FastTangleCerts633.lean), [`K3SynthPure79.lean`](FourColor/Tangles/K3SynthPure79.lean), [`VerifiedRotPure633.lean`](FourColor/VerifiedRotPure633.lean)):** `0` `native_decide` (all use `by decide +kernel`).
+- **All 57 discharging shards & 3-gram checks (`Damped*`, [`KarpPure66.lean`](FourColor/Discharging/KarpPure66.lean)):** `0` `native_decide` (all use `by decide +kernel`).
+- **Companion showcase & corollary modules ([`BookShowcase.lean`](FourColor/BookShowcase.lean), [`K3RewriteSystem.lean`](FourColor/K3RewriteSystem.lean)):** `0` `native_decide`.
+- **Referee audit & benchmark tools ([`SkepticalAudit.lean`](referee_kit/SkepticalAudit.lean), [`TriTrieBench.lean`](referee_kit/TriTrieBench.lean)):** `0` `native_decide`.
+
+We also removed all C shared-library compilation (`--load-dynlib`) from [`referee_kit/build_incremental.py`](referee_kit/build_incremental.py) and placed a hard regex gate in [`referee_kit/verify_standalone.py`](referee_kit/verify_standalone.py#L242-L245) that fails immediately if `native_decide`, `ofReduceBool`, or `trustCompiler` ever appears in any active or companion `.lean` file.
+
+---
+
+## 3. Why We Built Both Constructive `PlaneMap` and Homological `SphericalMap`
 
 ### Constructive `PlaneMap` vs. Algebraic `SphericalMap`
 1. **`PlaneMap` ([`Construction.lean`](SimpleGraph/PlaneMap/Construction.lean)) — Bottom-Up Constructive Drawing:**
@@ -77,7 +98,7 @@ A natural question is: *Why does `SimpleGraph/PlaneMap/` define both `PlaneMap` 
 
 ---
 
-## 3. Comparison with *"Proofs from THE BOOK"* (`ProofsInTheBook.Chapter35`) and Our Companion Showcase Modules
+## 4. Comparison with *"Proofs from THE BOOK"* (`ProofsInTheBook.Chapter35`) and Our Companion Showcase Modules
 
 ### What is `ProofsInTheBook.Chapter35`?
 - Paul Erdős famously spoke of **"The Book"** in which God keeps the single most elegant human proof of each mathematical theorem. Martin Aigner and Günter M. Ziegler published the textbook ***Proofs from THE BOOK*** collecting those short, self-contained proofs; **Chapter 35** of that book is the classical 2-page proof of the **Five-Colour Theorem**. *(The Four-Colour Theorem is not in Aigner & Ziegler's book because no short human proof without configuration/discharging tables is known.)*
@@ -109,7 +130,7 @@ To keep our core Four-Colour proof cone as lean as possible (**`215` active modu
 
 ---
 
-## 4. What Is Classical vs. What Is Novel in Our Kempe Chain and Tangle Mechanisms
+## 5. What Is Classical vs. What Is Novel in Our Kempe Chain and Tangle Mechanisms
 
 | Layer / Mechanism | Where It Lives | Classical vs. Novel |
 |---|---|---|
@@ -120,45 +141,132 @@ To keep our core Four-Colour proof cone as lean as possible (**`215` active modu
 
 ---
 
-## 5. Deep Dive 1: How We Prove a Finite Sequence of Exterior Kempe Swaps Always Allows Putting the Configuration Back In
+## 6. Side-Question Deep Dive A: Why a $(0,1)$-Kempe Chain and a $(2,3)$-Kempe Chain Can Never Cross ($\mathbb{F}_2$ Face Checkerboarding)
 
-Suppose we found configuration $K$ inside an $r$-vertex boundary ring $R$ ($6 \le r \le 14$), removed or contracted its interior, and 4-colored the smaller outer graph $G_{\text{ext}}$. That gives a 4-coloring $c$ on the ring $R$. How does Lean prove at compile time that $c$ can always be transformed by a finite sequence of physical exterior Kempe swaps into a ring coloring that extends to $K$'s interior?
+Why can a $(0,1)$-chain and a $(2,3)$-chain never cross each other in the planar exterior $G_{\text{ext}}$, and how do we explain "left side vs. right side of a wall" to Lean without continuous $\mathbb{R}^2$ geometry?
 
-1. **The "0-Swap" Target Set $S_0$:**
-   From `seedK3` tangle synthesis ([`SingleRuleK3.lean`](FourColor/Tangles/SingleRuleK3.lean)), Lean computes the exact subset $S_0 \subseteq \mathcal{C}_r$ of canonical ring colorings that **immediately extend** to the interior of $K$ with **0 swaps**.
-2. **The Topological Constraint on the Unknown Exterior Graph $G_{\text{ext}}$:**
-   At compile time, we do not know what $G_{\text{ext}}$ looks like. However, for any of the 3 color pairings—$\{0,1\}/\{2,3\}$, $\{0,2\}/\{1,3\}$, or $\{0,3\}/\{1,2\}$—our $\mathbb{F}_2$ Jordan theorem on rings ([`RingJordan.lean`](SimpleGraph/PlaneMap/RingJordan.lean) and [`RingChains.lean`](SimpleGraph/PlaneMap/RingChains.lean)) proves that the bichromatic Kempe components of $G_{\text{ext}}$ on the ring $R$ cannot cross each other, and therefore **must realize one of the $C_{r-1}$ planar non-crossing Catalan chord matchings** ($C_5 = 42$ at $r = 6$, up to $C_{13} = 742,900$ / $C_7 = 429$ per color class at $r = 14$).
-3. **Iterating the Backward Worst-Case Safe Sets ($S_0 \subset S_1 \subset S_2 \subset \dots \subset S_k$):**
-   In [`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean) (`runKempeLoop`), Lean constructs a growing chain of safe sets:
-   - **1-Swap Safe Set ($S_1$):** A ring coloring $c$ is placed in $S_1$ if there exists one of the 3 color pairings such that **for EVERY possible Catalan non-crossing matching $M$ compatible with $c$**, flipping some subset of Kempe components in $M$ lands inside $S_0$.
-     *(Consequence: If $c \in S_1$, then no matter which Catalan matching the actual exterior graph $G_{\text{ext}}$ happens to realize, **1 physical Kempe move** in that color pairing is guaranteed to land in $S_0$!)*
-   - **2-Swap Safe Set ($S_2$):** All ring colorings $c$ that are guaranteed (across *every* Catalan matching in some color pairing) to land in $S_1$ in 1 Kempe move—and therefore reach $S_0$ in **at most 2 physical Kempe moves**.
-   - **$k$-Swap Safe Set ($S_k$):** By iterating $S_0 \subset S_1 \subset S_2 \subset \dots \subset S_k$ (`PureCerts00..63.lean`, proved sound in [`PureTangleSoundness.lean`](FourColor/Tangles/PureTangleSoundness.lean) and connected to graph recoloring in [`FastTangleBridge.lean`](FourColor/Tangles/FastTangleBridge.lean) and [`CReducible.lean`](FourColor/Reducibility/CReducible.lean)):
-     - For all **249 D-reducible configurations**, $S_k$ expands until $S_k = \mathcal{C}_r$ (every valid ring coloring is in $S_k$). Thus any ring coloring $c$ sits at some finite depth $x \le k$ and reaches $S_0$ in at most $x$ exterior Kempe moves.
-     - For all **384 C-reducible configurations (`333 CF + 51 CM`)**, coloring the smaller *contracted* graph produces a ring coloring inside the contractive image $G_{\text{contract}}$, and `runKempeLoop` certifies that $G_{\text{contract}} \subseteq S_k$, so again at most $x \le k$ exterior Kempe moves walk $c$ into $S_0$ and allow the uncontracted interior to be restored.
+### 1. The Physical Clock-Face Picture: Why Opposite-Color Chains Act Like Solid Walls
+Imagine your configuration has been cut out, leaving a circular hole bounded by a ring $R$ of vertices (like a clock face), and the rest of the map $G_{\text{ext}}$ sits **outside** that ring:
+
+```text
+          v0 (color 0)
+         /            \
+  (color 2) v3      v1 (color 2)
+         \            /
+          v2 (color 1)
+```
+
+Suppose:
+- $v_0$ (**12 o'clock**) and $v_2$ (**6 o'clock**) are connected through the exterior graph $G_{\text{ext}}$ by a **$(0,1)$-Kempe chain** $P$ (a path of vertices whose colors alternate $0 - 1 - 0 - 1 \dots$).
+- $v_1$ (**3 o'clock**) and $v_3$ (**9 o'clock**) have colors in $\{2, 3\}$.
+
+Can $v_1$ (3 o'clock) and $v_3$ (9 o'clock) simultaneously be connected through the exterior graph $G_{\text{ext}}$ by a **$(2,3)$-Kempe chain** $Q$?
+- For a path $Q$ in the exterior to get from 3 o'clock to 9 o'clock on a sphere/plane, it has to **cross** the 12-to-6 o'clock path $P$.
+- Because $G_{\text{ext}}$ is a **planar graph** (edges only meet at actual vertices—no overpasses or bridges!), the only way path $Q$ can cross path $P$ is by **stepping on at least one shared vertex $z$** that belongs to both $P$ and $Q$.
+- **Contradiction:**
+  - Because $z$ is on the $(0,1)$-chain $P$, $z$'s color must be **$0$ or $1$**.
+  - Because $z$ is on the $(2,3)$-chain $Q$, $z$'s color must be **$2$ or $3$**.
+  - A single vertex $z$ cannot simultaneously have a color in $\{0,1\}$ and a color in $\{2,3\}$ ($\{0,1\} \cap \{2,3\} = \emptyset$)!
+
+So the $(0,1)$-chain from 12 o'clock to 6 o'clock acts like an **impenetrable wall** dividing the exterior into a "left half" (9 o'clock) and a "right half" (3 o'clock). That is why the Kempe components on the ring must form **non-crossing chords** (Catalan matchings).
+
+### 2. The $\mathbb{F}_2$ Trick: Turning "Left Side vs. Right Side" into $0/1$ Face Arithmetic
+A human looks at a drawing and sees "left/right" or "inside/outside" of the 12-to-6 path $P$. A theorem prover doesn't have eyes or continuous $\mathbb{R}^2$ curves. Here is how **$\mathbb{F}_2$ (mod-2) Jordan separation** ([`SphericalFiveColor.lean`](SimpleGraph/PlaneMap/SphericalFiveColor.lean#L189-L253) and [`RingJordan.lean`](SimpleGraph/PlaneMap/RingJordan.lean)) turns "left vs. right" into $0/1$ arithmetic on the **faces** of the map:
+
+1. **Close the wall into a loop $C$:** Take the $(0,1)$-path $P$ from $v_0$ (12 o'clock) to $v_2$ (6 o'clock) in the exterior, and close it into a loop $C$ through the center of the hole.
+2. **Every loop is "even" mod 2 (`walkEdgeCoeff_even`):** As a closed walk $C$ enters and leaves each vertex, every vertex has an **even** number of loop edges incident to it ($0 \pmod 2$).
+3. **Checkerboard the faces with $0$s and $1$s (`M.fills`):** Our spherical map condition (`RotationSystem.Fills`, $H_1(\Sigma; \mathbb{F}_2) = 0$) guarantees that whenever a set of edges is even at every vertex, you can assign every **face** $f$ of the map a bit $c(f) \in \{0, 1\}$ such that:
+   - Across any edge **on the loop $C$**, the two faces on either side have **opposite bits** ($0$ on one side, $1$ on the other: $c(f_{\text{left}}) + c(f_{\text{right}}) = 1 \pmod 2$).
+   - Across any edge **NOT on the loop $C$**, the two faces on either side have the **exact same bit** ($c(f_1) = c(f_2)$).
+4. **Why the $(2,3)$-path $Q$ is trapped:**
+   - Stepping across the 12 o'clock spoke $v_0$ flips the face bit $c(f)$ from **$0$** (on the 9 o'clock / $v_3$ side) to **$1$** (on the 3 o'clock / $v_1$ side).
+   - So every face touching $v_1$ (3 o'clock) has bit **$c = 1$**, and every face touching $v_3$ (9 o'clock) has bit **$c = 0$**.
+   - Now walk along the $(2,3)$-path $Q$ starting at $v_1$ ($c = 1$). As long as $Q$ only visits vertices that **don't touch the loop $C$**, every edge incident to $Q$ has $0$ loop edges, so all the faces around $Q$ must stay at bit **$c = 1$** forever ([`face_coeff_eq_along_disjoint_walk`](SimpleGraph/PlaneMap/SphericalFiveColor.lean#L165-L185)).
+   - The face bit can never reach $c = 0$ at $v_3$ unless $Q$ steps onto a vertex of the loop $C$!
 
 ---
 
-## 6. Deep Dive 2: Why the $d \ge 15$ Discharging Cutoff (`KarpPure66.lean`) and $5 \le d \le 14$ Unavoidability Are 100% Rock Solid
+## 7. Side-Question Deep Dive B: How Lean Proves $S_k = \text{All Valid Ring Colorings}$ (`(B &&& ctx.prop) == 0`) and Walks Any Coloring Back to $S_0$ in 7 Lines (`good_soundT`)
 
-How can a finite check on $5^5 = 3,125$ patterns in [`KarpPure66.lean`](FourColor/Discharging/KarpPure66.lean) rigorously eliminate **infinitely many** high vertex degrees ($d = 15, 16, 17, \dots, \infty$), and how does that connect to the $5 \le d \le 14$ search trees?
+How does Lean prove that the safe set $S_k$ reaches **every** valid ring coloring (for all 249 D-reducible configurations), and how does that turn into a finite sequence of physical Kempe swaps on the real graph?
 
-Here is the complete 5-link formal proof chain verified by Lean's pure kernel:
+### 1. In Plain English
+1. **Peeling off the "bad" colorings until zero are left (`runKempeLoop`):**
+   Instead of tracking the safe colorings $S_k$ growing up, Lean starts with the bitmask `B` of all **"bad" ring colorings** (the ones that don't directly extend to the interior yet) and runs `runKempeLoop` to peel off every coloring that can be fixed in one more Kempe swap. For all 249 D-reducible configurations, Lean's kernel verifies `(B &&& ctx.prop) == 0`—meaning **zero bad colorings are left**, so every valid ring coloring is in the safe set `GoodT`.
+2. **Walking back down to 0 swaps (`good_soundT`):**
+   `good_soundT` is a 7-line proof by induction on how many swaps away a coloring is:
+   - **Base case ($0$ swaps away):** If the current ring coloring is already in $S_0$ (`extendsQ = true`), we're done—paint the interior right now.
+   - **Step case ($k$ swaps away):** If the current ring coloring is $k$ swaps away, there is a color pairing where, no matter how the exterior Kempe chains are wired up, **one physical Kempe swap** moves us to a coloring that is $k - 1$ swaps away. Repeat that $k$ times until you hit the base case ($0$ swaps) and paint the interior.
+
+### 2. The Exact 3 Lean Theorems in the Codebase
+
+#### Step 1: The Bitmask Loop (`runKempeLoop` in [`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean#L3032-L3039))
+- `ctx.prop` is the bitmask of **all** valid canonical ring colorings $\mathcal{C}_r$.
+- `initG0` is the bitmask $S_0$ of ring colorings synthesized from `seedK3` that immediately extend to the configuration's interior with 0 swaps.
+- `initB := ctx.prop &&& (ctx.prop ^^^ initG0)` is the initial "Bad" bitmask $B_0 = \mathcal{C}_r \setminus S_0$ ([`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean#L3678-L3681)).
+- Each round `Bnext := kempeStep ctx B` clears every bit in `B` that can be flipped out of `B` across every Catalan matching in one of the 3 color pairings:
+  ```lean
+  def runKempeLoop (ctx : RingCtx) (target : Nat) : Nat → Nat → Bool
+    | 0, B => (B &&& target) == 0
+    | fuel + 1, B =>
+        if (B &&& target) == 0 then true
+        else
+          let Bnext := kempeStep ctx B
+          if Bnext == B then false
+          else runKempeLoop ctx target fuel Bnext
+  ```
+- When `(B &&& ctx.prop) == 0` evaluates to `true` (certified by `decide +kernel` in `PureCerts00..63.lean`), $B_k = \emptyset$, which means $S_k = \mathcal{C}_r$.
+- *(For the 384 C-reducible configurations, `target` is the contractive image bitmask `evalMarkedWordMask`, certifying that every coloring of the contracted graph lies in $S_k$.)*
+
+#### Step 2: Bridging `(B &&& ctx.prop) == 0` to `DCheck.GoodT` ([`PureTangleSoundness.lean`](FourColor/Tangles/PureTangleSoundness.lean#L9006-L9071))
+`pure_linearD_good`, `pure_bowtieD_good`, and `pure_wheelD_good` apply `runKempeLoop_sound` to prove:
+```lean
+∀ k, k ∈ DCheck.ringColourings cf.to18.r →
+  DCheck.GoodT (DCheck.matchTableN 10) (DCheck.Conf.of18 cf.to18) k
+```
+
+#### Step 3: The 7-Line Induction Walking `GoodT` Down to $S_0$ ([`DCheckSound.lean`](FourColor/Reducibility/DCheckSound.lean#L26-L50))
+```lean
+inductive GoodT (mt : Array (Array (Array Nat))) (cf : Conf) : Nat → Prop
+  | base (k : Nat) : extendsQ cf k = true → GoodT mt cf k
+  | step (k th : Nat) : 1 ≤ th → th ≤ 3 → (transitions cf.r k th).size ≠ 0 →
+      (w : Array Nat → Nat) → (∀ lab ∈ mt[(transitions cf.r k th).size / 2]!, 0 < w lab) →
+      (∀ lab ∈ mt[(transitions cf.r k th).size / 2]!,
+        GoodT mt cf (canon cf.r (k ^^^ flipMask cf.r k th lab (w lab)))) →
+      GoodT mt cf k
+
+theorem good_soundT (mt : Array (Array (Array Nat))) (cf : Conf) (P : Nat → Prop)
+    (hcanon : ∀ k, P k → P (canon cf.r k)) (hK : KempeMatchingT mt cf P) :
+    ∀ k, GoodT mt cf k → P k → ∃ k', P k' ∧ extendsQ cf k' = true := by
+  intro k hk
+  induction hk with
+  | base k h => exact fun hP => ⟨k, hP, h⟩
+  | step k th h1 h3 hT w _ _ ih =>
+    intro hP
+    obtain ⟨lab, hlab, hflip⟩ := hK k th hP h1 h3 hT
+    exact ih lab hlab (hcanon _ (hflip (w lab)))
+```
+Here `P k` is the predicate *"ring coloring `k` is induced by a valid 4-coloring of the actual exterior graph $G_{\text{ext}}$"*. Each recursive step `ih lab hlab (hcanon _ (hflip (w lab)))` performs **one physical Kempe swap** on $G_{\text{ext}}$ until it reaches `| base`, returning a valid exterior 4-coloring `k'` (`P k'`) with `extendsQ cf k' = true`.
+
+---
+
+## 8. Side-Question Deep Dive C: Why the $d \ge 15$ Discharging Cutoff (`KarpPure66.lean`) Is 100% Rock Solid
+
+How can a finite check on $5^5 = 3,125$ patterns in [`KarpPure66.lean`](FourColor/Discharging/KarpPure66.lean) rigorously eliminate **infinitely many** high vertex degrees ($d = 15, 16, 17, \dots, \infty$)?
 
 ### Link 1: Skew-Symmetric Kirchhoff Conservation Forces a Vertex with $c_{\text{final}}(v) > 0$
 - In [`SphericalKirchhoffKarp.lean`](FourColor/Discharging/SphericalKirchhoffKarp.lean#L59-L75) (`spherical_kirchhoff_exists_pos_discharged_vertex`), every vertex $v$ starts with Euler curvature charge $c_0(v) = 10(6 - \deg v)$. By Euler's formula ([`EulerSharp.lean`](SimpleGraph/PlaneMap/EulerSharp.lean)), $\sum_v c_0(v) = +120$.
 - Because the transfer on opposite darts sums to zero ($\varphi(d^{\text{sym}}) + \varphi(d) = 0$), total net transfer vanishes ($\sum_v \text{dartNet}(v) = 0$).
-- Therefore, $\sum_v c_{\text{final}}(v) = +120 > 0$, which forces **at least one vertex $v_0$** in the triangulation to satisfy:
+- Therefore, $\sum_v c_{\text{final}}(v) = +120 > 0$, forcing **at least one vertex $v_0$** in the triangulation to satisfy:
   $$0 \;<\; 10(6 - \deg v_0) + \text{dartNet } T'\;(\varphi_{66}\;T')\;v_0.$$
 
 ### Link 2: Why a Vertex of Degree $d \ge 9$ Never Sends Charge Out, and Each Spoke Only Sees a Finite Window
 - Every rule in our 66-rule table (`rules66` in [`DischargingData633.lean`](FourColor/Discharging/DischargingData633.lean), generated from 35 mirror-paired schemas) only sends positive charge *from* a sender of degree $\le 8$.
 - In [`DischargingSoundness.lean`](FourColor/Discharging/DischargingSoundness.lean#L313-L319), Lean proves `outTransfer_eq_zero_of_deg_gt_8`: if $v$ has degree $d \ge 9$, $v$ sends $0$ charge out along its outgoing darts, so its net transfer is purely the sum of what flows **in** along its $d$ incoming spoke darts `dartW T' D0 i` ($i = 0, \dots, d - 1$):
   $$\text{dartNet } T'\;(\varphi_{66}\;T')\;v \;=\; \sum_{i=0}^{d-1} \text{outTransfer } T'\;(\text{dartW } T'\;D_0\;i).$$
-- Now look at **one single spoke $i$** entering $v$: whether $v$ has degree $15$ or degree $1,000,000$, the rules in `rules66` that can fire along spoke $i$ only inspect:
+- Whether $v$ has degree $15$ or degree $1,000,000$, the rules in `rules66` that can fire along **one single spoke $i$** only inspect:
   1. The **5 consecutive 1-ring neighbor degrees** $(l_0, l_1, l_2, l_3, l_4)$ around spoke $i$, and
-  2. The **outer 2-ball vertices** (`vc`) attached to that spoke wedge.
-- Moreover, every rule condition in `rules66` clamps degrees into the 5 buckets $\{5, 6, 7, 8, \ge 9\}$.
+  2. The **outer 2-ball vertices** (`vc`) attached to that spoke wedge, where all rule conditions clamp degrees into $\{5, 6, 7, 8, \ge 9\}$.
 
 ### Link 3: `KarpPure66.lean` Exhaustively Branches Over Both the $5^5 = 3,125$ 1-Ring Windows AND All Outer 2-Ball Variables
 - In [`KarpPure66.lean`](FourColor/Discharging/KarpPure66.lean#L38-L100), `checkKarpPure` loops over all $5^5 = 3,125$ 5-tuples of clamped 1-ring degrees $(a, b, c, dd, e)$ around a spoke entering a $d \ge 9$ hub.
@@ -175,9 +283,52 @@ Here is the complete 5-link formal proof chain verified by Lean's pure kernel:
   $$c_{\text{final}}(v) \;=\; 10(6 - d) + \text{dartNet } T'\;(\varphi_{66}\;T')\;v \;\le\; 10(6 - d) + 6d \;=\; 60 - 4d.$$
 - For **every $d \ge 15$**, $60 - 4d \le 0$ (`karp_tail_eliminates_deg_ge_15`), contradicting $c_{\text{final}}(v) > 0$. Thus Lean proves deductively (`have hd14 : d ≤ 14` at line 422) that **any vertex with positive final charge satisfies $5 \le d \le 14$**.
 
-### Link 5: Closing $5 \le d \le 14$ via 1-Root Mutex-Clique Branch-and-Bound + 2-Ball Immersion Rigidity
-- With $5 \le d \le 14$ established, [`exists_satisfied_embPure_of_internally6`](FourColor/Discharging/DischargingSoundness.lean#L1079-L1158) splits $d$ into the 10 finite cases $d \in \{5, 6, \dots, 14\}$.
-- For each degree $d \in \{5, \dots, 14\}$, we start from **a single unconstrained root** (`[5..9]^{5d}`) representing *all possible* 2-ball degree neighborhoods around a degree-$d$ vertex and branch across the 57 `Damped*` shards (`439,558` leaves, proved sound in [`DampedB2Soundness.lean`](FourColor/Discharging/DampedB2Soundness.lean)):
-  - Every branch where the pairwise mutex-clique upper bound on incoming rules minus forced outgoing rules is $\le 0$ is impossible (since $c_{\text{final}}(v) > 0$).
-  - Every branch where the upper bound remains $> 0$ terminates at an explicit embedding witness (`4,941` embeddings in `DampedEmb*`) certified by `verifyEmbPure = true` to match one of the **633 reducible configurations**.
-- Finally, [`Window2BallRigidity.lean`](FourColor/Immersion/Window2BallRigidity.lean) and [`EmbWitnessToRotOcc.lean`](FourColor/Immersion/EmbWitnessToRotOcc.lean) prove (`hasRotOcc_of_verifyEmbPure`) that in any internally 6-connected triangulation, the local 2-ball walk coordinates of that embedding witness cannot pinch or collide in the global sphere—producing a genuine embedded copy of one of the 633 configurations in the global map.
+---
+
+## 9. Side-Question Deep Dive D: Inside the `[5..9]^{5d}` Single-Root 2-Ball Trees and Why Fixing 2-Ball Vertex Degrees Automatically Determines the Local Triangles (`5 ≤ d ≤ 14`)
+
+Once $d \ge 15$ is eliminated, how do the 1-root branch-and-bound trees (`57` `Damped*` shards, `439,558` leaves) cover all possible 2-ball neighborhoods for $5 \le d \le 14$, and **why does pinning down vertex degrees in a 2-ball automatically determine the local triangles and match one of the 633 configurations**?
+
+### 1. The Rigid `1 + 5d` Coordinate Grid of a 2-Ball in Any Triangulation
+Because our map $T$ is a **triangulation** (every face is a 3-cycle, and every vertex's neighbors form a closed wheel of triangles), the 2-ball around a central hub vertex $v$ of degree $d$ has a rigid coordinate grid of $1 + 5d$ slots (`hv ∈ {0 .. 5d}` in [`EmbWitnessPure.lean`](FourColor/Immersion/EmbWitnessPure.lean#L40-L76)):
+
+1. **Slot `0` (The Hub $v$):** Has degree $d$, surrounded by a wheel of $d$ triangles and $d$ spoke neighbors $u_0, u_1, \dots, u_{d-1}$ in cyclic order.
+2. **Slots `1 .. d` (The 1-Ring Spokes $u_0, \dots, u_{d-1}$):** Consecutive neighbors $u_i$ and $u_{i+1}$ are joined by a rim edge $(u_i, u_{i+1})$.
+3. **Slots `d+1 .. 2d` (The $d$ Outer "Hats" $h_0, \dots, h_{d-1}$):** Because every face is a triangle, each rim edge $(u_i, u_{i+1})$—which has triangle $(v, u_i, u_{i+1})$ on its inside—**must** have a unique third vertex $h_i$ on its outside forming the outer "hat" triangle $(u_i, u_{i+1}, h_i)$.
+4. **Slots `2d+1 .. 5d` (The Outer "Fan" Vertices $f_{i,1}, f_{i,2}, f_{i,3}$ around each $u_i$):**
+   Look at the cyclic neighbor wheel around a single 1-ring vertex $u_i$. Four of its neighbors are already fixed by the triangles around $v$:
+   $$(u_{i+1} \;\to\; v \;\to\; u_{i-1} \;\to\; h_{i-1} \;\to\; \underbrace{\quad ?? \quad}_{\text{outer fan of } u_i} \;\to\; h_i \;\to\; u_{i+1}).$$
+   How many outer fan vertices sit in that `??` gap between hat $h_{i-1}$ and hat $h_i$? **That depends ONLY on the degree of $u_i$!**
+   - If $\deg(u_i) = 5$: there are **$0$** fan vertices in the gap ($h_{i-1}$ is connected directly to $h_i$ by an edge!).
+   - If $\deg(u_i) = 6$: there is **exactly $1$** fan vertex $f_{i,1}$ in the gap, forming triangles with $h_{i-1}$, $u_i$, and $h_i$.
+   - If $\deg(u_i) = 7$: there are **exactly $2$** fan vertices $f_{i,1}, f_{i,2}$ in the gap.
+   - If $\deg(u_i) = 8$: there are **exactly $3$** fan vertices $f_{i,1}, f_{i,2}, f_{i,3}$ in the gap.
+
+**The Key Geometric Fact:** In a triangulation, **once you know the degrees of the 1-ring neighbors $u_i$, the exact cyclic neighbor list (`rfRowPure` in [`EmbWitnessPure.lean`](FourColor/Immersion/EmbWitnessPure.lean#L40-L76)) of every vertex in the 2-ball around $v$ is completely determined!**
+
+### 2. Why We Use a Single-Root Interval-Splitting Tree Instead of Listing $5^{5d}$ Tuples
+- None of our 35 discharging schemas or 633 configurations ever distinguish between degree $9, 10, 11,$ or $100$ on a neighbor—every slot's degree is clamped into the 5 buckets `[5..9]` (`5, 6, 7, 8,` or `≥ 9`).
+- At the start of the proof for degree $d$, we know nothing about the `5d` neighbor slots around $v$ except that each slot lies in the interval `[5, 9]`. That single unconstrained box **`[5..9]^{5d}`** (`[(5, 9), (5, 9), ..., (5, 9)]` of length `5d`) is the **single root** of the tree for degree $d$: every possible degree-$d$ vertex in every triangulation in the universe sits inside that root box.
+- Because $5^{5d}$ is astronomical (for $d = 10$, $5^{50} \approx 8.8 \times 10^{34}$), we use a binary interval-splitting decision tree (`inductive B2Node` in [`DampedB2Core.lean`](FourColor/Discharging/DampedB2Core.lean#L36-L41)):
+  - **`B2Node.S x mid loTree hiTree`:** Picks one 2-ball coordinate `x ∈ {0 .. 5d - 1}` whose allowed degree interval `[blo, bhi]` is still wide, and splits it into two child boxes: `[blo, mid]` (`loTree`) and `[mid + 1, bhi]` (`hiTree`).
+
+### 3. How Every Branch Closes at One of the 4 Leaf Types (`.Z`, `.E`, `.C`, `.G`)
+Across all 10 degrees $d \in \{5, \dots, 14\}$ (`DampedDeg05.lean` .. `DampedDeg14.lean`, `439,558` total leaves), every branch terminates at one of four leaf constructors verified by `by decide +kernel`:
+
+1. **`.Z` — Charge Damped to $\le 0$ ([`DampedB2Core.lean`](FourColor/Discharging/DampedB2Core.lean#L338-L348)):**
+   - Even when most outer 2-ball slots in `box` are still wide open (`[5, 9]`), Lean computes a rigorous upper bound on $v$'s final charge:
+     $$\text{UpperBound}(v, \text{box}) \;=\; 10(6 - d) \;+\; \text{MaxPossibleIncoming}(\text{box}) \;-\; \text{ForcedOutgoing}(\text{box}).$$
+   - Here `MaxPossibleIncoming(box)` groups conflicting incoming rules into **mutually exclusive cliques** (`buildMutexCliques`: e.g., a spoke cannot simultaneously have degree 5 and degree 6), taking only the heaviest rule from each clique still compatible with `box`, while `ForcedOutgoing(box)` sums outgoing rules whose conditions are already guaranteed by `box`.
+   - The moment $\text{UpperBound}(v, \text{box}) \le 0$, **no graph in that entire sub-box can ever have positive final charge**—pruning all $5^{\text{remaining slots}}$ combinations in a single `.Z` leaf!
+2. **`.E eid` — Reducible Configuration Match (`eid` among `4,941` embeddings, [`DampedB2Core.lean`](FourColor/Discharging/DampedB2Core.lean#L403-L404)):**
+   - Whenever the charge upper bound remains $> 0$, the leaf points to an explicit embedding record `ec : EmbCert` (specifying a configuration `ec.cfgId ∈ {0..632}` and the list `ec.phi` of $m$ 2-ball slot IDs forming its interior), and Lean's pure kernel checks **two** facts:
+     1. **Dart-for-Dart Subgraph & Ring Isomorphism (`verifyEmbPure` in [`EmbWitnessPure.lean`](FourColor/Immersion/EmbWitnessPure.lean#L105-L164)):** Walks around the 2-ball neighbor wheel `rfRowPure` of each interior slot `ec.phi[a]` (`a = 0 .. m-1`) and verifies that every interior dart lands on `ec.phi[b]` and every boundary spoke lands on the outer ring slot `rhoLookup t`, returning the list `reqs` of exact degree requirements `(vc, degReq)` for all $m$ interior vertices.
+     2. **Every Required Interior Degree Is Forced by the Branch (`condForced` in [`DampedB2Core.lean`](FourColor/Discharging/DampedB2Core.lean#L101-L105)):**
+        ```lean
+        | .E eid => Nat.blt eid embCount && condForced box (lookupTrie [] embTree embHalves eid)
+        ```
+        `condForced` verifies that for every `(vc, degReq) ∈ reqs`, the current branch's interval `[blo, bhi]` in `box` is already narrowed inside `[degReq, degReq]` (`blo = bhi = degReq`)!
+3. **`.C s isRev` / `.G gid rot isRev` — Dihedral Rotation & Mirror Symmetry Jumps (`6,245` shared gauge checkpoints):**
+   - Rotating or reflecting the $d$ spokes around $v$ preserves the geometry of the 2-ball, so branches that are dihedral images of an already-certified canonical link word or shared gauge checkpoint `gid` jump directly to that verified checkpoint without duplicating the subtree.
+4. **Local-to-Global 2-Ball Immersion Rigidity ([`Window2BallRigidity.lean`](FourColor/Immersion/Window2BallRigidity.lean) & [`EmbWitnessToRotOcc.lean`](FourColor/Immersion/EmbWitnessToRotOcc.lean)):**
+   - Finally, `hasRotOcc_of_verifyEmbPure` proves that in any internally 6-connected triangulation (no separating 3-, 4-, or 5-cycles), the local 2-ball walk coordinates verified by `verifyEmbPure` cannot wrap around or collide in the global sphere—guaranteeing a true embedded occurrence (`HasRotOcc`) of configuration `ec.cfgId` in the global map.
