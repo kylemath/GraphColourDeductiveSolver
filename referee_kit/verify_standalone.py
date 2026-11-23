@@ -292,14 +292,20 @@ def verify_import_cone_and_trust() -> int:
         buckets[bkey][0] += 1
         buckets[bkey][1] += loc
 
-    # Also scan referee_kit audit/benchmark files and any extra SimpleGraph modules they import
+    # Also scan referee_kit audit/benchmark files, companion showcase modules, and any extra SimpleGraph modules they import
     extra_scanned = 0
-    for extra_p in sorted(REF_DIR.glob("*.lean")):
+    extra_lean_files = list(sorted(REF_DIR.glob("*.lean"))) + [
+        p for p in (FC_DIR / "K3RewriteSystem.lean", FC_DIR / "BookShowcase.lean") if p.exists()
+    ]
+    seen_extra: set[Path] = set()
+    for extra_p in extra_lean_files:
         _, clean_ex = scan_lean_file(extra_p, is_layer4=True)
         extra_scanned += 1
+        seen_extra.add(extra_p.resolve())
         for imp in parse_lean_imports(clean_ex, mod_map, extra_p.name):
-            if imp not in visited:
+            if imp not in visited and mod_map[imp].resolve() not in seen_extra:
                 scan_lean_file(mod_map[imp], is_layer4=False)
+                seen_extra.add(mod_map[imp].resolve())
                 extra_scanned += 1
 
     deductive_mods = buckets["novel"][0] + buckets["bridge"][0]

@@ -40,6 +40,11 @@ theorem single_K3_generates_all_79_prime_tangles :
     K3SynthExec.checkAll79FromSeedK3 = true
 ```
 
+### Companion Showcase Modules (Outside the `215`-Module Core Cone)
+
+- **[`BookShowcase.lean`](FourColor/BookShowcase.lean):** Packages the complete, standalone proof of the **Five-Colour Theorem** (`sphericalMap_five_color_direct`, `planeMap_five_color_direct`) in the format of *"Proofs from THE BOOK"* (`Chapter35`) using the exact same `SphericalMap`, $\mathbb{F}_2$ Euler (`exists_pos_degree_le_five`), edge-deletion (`isolate_closed`), discrete Jordan separation (`alternating_walks_intersect`), and `Kempe` tools—side-by-side with the **Four-Colour Theorem** (`sphericalMap_four_color`, `planeMap_four_color`), positive concrete witnesses (`pathMap`, `cycleMap`, `tetrahedron` $= K_4$, and the 12-vertex, 30-edge, 5-regular `Icosahedron`), and Kuratowski non-planarity witnesses ($K_5$ and $K_6$ exclusion).
+- **[`K3RewriteSystem.lean`](FourColor/K3RewriteSystem.lean):** Formulates the entire Four-Colour reduction as an explicit 3-rule terminating $K_3$-patch graph rewrite system (`K3RingSplice` and `ReducesToTrivialK3`).
+
 ---
 
 ## Codebase Decomposition: Novel Mathematics vs. Data vs. Classical Backfill
