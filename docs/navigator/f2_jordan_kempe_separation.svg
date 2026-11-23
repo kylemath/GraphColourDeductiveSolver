@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 1320" width="1320" height="1320" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="northGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="65%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </radialGradient>
+    <radialGradient id="southGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="65%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <clipPath id="sphereClip">
+      <circle cx="995" cy="915" r="145"/>
+    </clipPath>
+  </defs>
+  <rect width="1320" height="1320" fill="#f8fafc"/>
+  <!-- HEADER & LEGEND -->
+  <text x="660" y="42" text-anchor="middle" fill="#0f172a" font-size="25" font-weight="800">Why a (0,1)-Kempe Chain and a (2,3)-Kempe Chain Can Never Cross (𝔽₂ Jordan Separation)</text>
+  <text x="660" y="68" text-anchor="middle" fill="#475569" font-size="15">Four views of the same law: vertex collision in a plane graph, mod-2 face bits (c = 0 vs. c = 1), exterior ring chords, and the sphere S²</text>
+  <rect x="40" y="84" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
+  <line x1="75.0" y1="110.0" x2="135.0" y2="110.0" stroke="#1d4ed8" stroke-width="6" stroke-linecap="round"/>
+  <line x1="75.0" y1="110.0" x2="135.0" y2="110.0" stroke="#dc2626" stroke-width="6" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <circle cx="75.0" cy="110.0" r="13" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="75.0" y="115.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="135.0" cy="110.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="135.0" y="115.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <text x="158" y="115" fill="#0f172a" font-size="14" font-weight="700">(0,1)-Kempe Chain (The "Wall")</text>
+  <line x1="410.0" y1="110.0" x2="470.0" y2="110.0" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+  <line x1="410.0" y1="110.0" x2="470.0" y2="110.0" stroke="#059669" stroke-width="6" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <circle cx="410.0" cy="110.0" r="13" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="410.0" y="115.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <circle cx="470.0" cy="110.0" r="13" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="470.0" y="115.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
+  <text x="493" y="115" fill="#0f172a" font-size="14" font-weight="700">(2,3)-Kempe Chain (Trying to Cross)</text>
+  <rect x="775" y="95" width="76" height="30" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.8"/>
+  <text x="813" y="115" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Face c = 0</text>
+  <rect x="862" y="95" width="76" height="30" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+  <text x="900" y="115" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">Face c = 1</text>
+  <text x="950" y="115" fill="#0f172a" font-size="14" font-weight="700">= Mod-2 Zones</text>
+  <circle cx="1090.0" cy="110.0" r="12" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <line x1="1083.8" y1="103.8" x2="1096.2" y2="116.2" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="1083.8" y1="116.2" x2="1096.2" y2="103.8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="1110" y="115" fill="#b91c1c" font-size="14" font-weight="700">= Blocked Crossing</text>
+  <!-- PANEL 1: Graph Vertex Collision -->
+  <rect x="40" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="64" y="189" fill="#0f172a" font-size="18" font-weight="800">1. The Graph Picture: No "Overpasses" in a Planar Graph</text>
+  <text x="64" y="211" fill="#475569" font-size="13.5">To get from Left to Right, a path must step on a vertex of the vertical wall.</text>
+  <rect x="70" y="241" width="205" height="310" rx="12" fill="#fef3c7" fill-opacity="0.55" stroke="#d97706" stroke-dasharray="5,4"/>
+  <text x="155" y="265" text-anchor="middle" fill="#92400e" font-size="13.5" font-weight="800">LEFT SIDE</text>
+  <rect x="275" y="241" width="205" height="310" rx="12" fill="#dbeafe" fill-opacity="0.55" stroke="#2563eb" stroke-dasharray="5,4"/>
+  <text x="395" y="265" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">RIGHT SIDE</text>
+  <line x1="275.0" y1="270.0" x2="275.0" y2="333.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="275.0" y1="270.0" x2="275.0" y2="333.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="275.0" y1="333.0" x2="275.0" y2="396.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="275.0" y1="333.0" x2="275.0" y2="396.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="275.0" y1="396.0" x2="275.0" y2="459.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="275.0" y1="396.0" x2="275.0" y2="459.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="275.0" y1="459.0" x2="275.0" y2="522.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="275.0" y1="459.0" x2="275.0" y2="522.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="112.0" y1="396.0" x2="190.0" y2="396.0" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+  <line x1="112.0" y1="396.0" x2="190.0" y2="396.0" stroke="#059669" stroke-width="7" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="190.0" y1="396.0" x2="275.0" y2="396.0" stroke="#d97706" stroke-width="7" stroke-linecap="round"/>
+  <line x1="190.0" y1="396.0" x2="275.0" y2="396.0" stroke="#059669" stroke-width="7" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="275" y1="396" x2="432" y2="396" stroke="#dc2626" stroke-width="4" stroke-dasharray="7,6"/>
+  <circle cx="275.0" cy="270.0" r="17" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="275.0" y="275.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <rect x="243.8" y="233.0" width="62.4" height="19" rx="5" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="275.0" y="247.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₀ (top)</text>
+  <circle cx="275.0" cy="333.0" r="17" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="275.0" y="338.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="275.0" cy="459.0" r="17" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="275.0" y="464.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="275.0" cy="522.0" r="17" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="275.0" y="527.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <rect x="232.1" y="541.0" width="85.8" height="19" rx="5" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="275.0" y="555.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₂ (bottom)</text>
+  <circle cx="112.0" cy="396.0" r="17" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="112.0" y="401.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <text x="112.0" y="428.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₃ (start)</text>
+  <circle cx="190.0" cy="396.0" r="17" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="190.0" y="401.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
+  <circle cx="432.0" cy="396.0" r="17" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="432.0" y="401.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <text x="432.0" y="428.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₁ (target)</text>
+  <circle cx="275" cy="396" r="29" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,3"/>
+  <path d="M 253,396 A 22,22 0 0,1 297,396 Z" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5"/>
+  <path d="M 253,396 A 22,22 0 0,0 297,396 Z" fill="#d97706" stroke="#ffffff" stroke-width="2.5"/>
+  <text x="275" y="402" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">z?</text>
+  <path d="M 297,378 Q 380,331 492,335" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>
+  <rect x="492" y="290" width="138" height="195" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="561" y="316" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="800">Shared Vertex z</text>
+  <text x="561" y="342" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="700">On (0,1)-Wall:</text>
+  <text x="561" y="360" text-anchor="middle" fill="#1d4ed8" font-size="13" font-weight="800">color(z) ∈ {0, 1}</text>
+  <text x="561" y="392" text-anchor="middle" fill="#d97706" font-size="12.5" font-weight="700">On (2,3)-Walk:</text>
+  <text x="561" y="410" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">color(z) ∈ {2, 3}</text>
+  <line x1="506" y1="426" x2="616" y2="426" stroke="#fca5a5" stroke-width="1.5"/>
+  <text x="561" y="448" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="900">IMPOSSIBLE!</text>
+  <text x="561" y="468" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">{0,1} ∩ {2,3} = ∅</text>
+  <rect x="60" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">Takeaway: A (0,1)-chain is a solid wall that no (2,3)-chain can ever step across.</text>
+  <!-- PANEL 2: F2 Face Potential Trick -->
+  <rect x="675" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="699" y="189" fill="#0f172a" font-size="18" font-weight="800">2. The 𝔽₂ Face-Bit Proof: How Lean Tells "Inside" from "Outside"</text>
+  <text x="699" y="211" fill="#475569" font-size="13.5">Closing the (0,1)-wall into a loop assigns every triangular face a bit c = 0 or c = 1 (mod 2).</text>
+  <polygon points="935.0,282.0 935.0,407.0 760.0,407.0" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="935.0,407.0 935.0,532.0 760.0,407.0" fill="#fef3c7" stroke="#d97706" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="935.0,282.0 935.0,407.0 1060.0,407.0" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="935.0,407.0 935.0,532.0 1060.0,407.0" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="935.0,282.0 1150.0,312.0 1060.0,407.0" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="1060.0,407.0 1150.0,312.0 1150.0,502.0" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <polygon points="1060.0,407.0 1150.0,502.0 935.0,532.0" fill="#dbeafe" stroke="#3b82f6" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="841" y="349" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>
+  <text x="867" y="366" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">c = 0</text>
+  <rect x="841" y="446" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>
+  <text x="867" y="463" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">c = 0</text>
+  <rect x="955" y="349" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="981" y="366" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>
+  <rect x="955" y="446" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="981" y="463" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>
+  <rect x="1034" y="326" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="1060" y="343" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>
+  <rect x="1087" y="398" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="1113" y="415" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>
+  <rect x="1034" y="469" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="1060" y="486" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>
+  <line x1="935" y1="407" x2="935" y2="282" stroke="#1e293b" stroke-width="5.5" stroke-dasharray="8,5"/>
+  <line x1="935" y1="407" x2="935" y2="532" stroke="#1e293b" stroke-width="5.5" stroke-dasharray="8,5"/>
+  <line x1="935.0" y1="282.0" x2="1150.0" y2="312.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="935.0" y1="282.0" x2="1150.0" y2="312.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="1150.0" y1="312.0" x2="1150.0" y2="502.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="1150.0" y1="312.0" x2="1150.0" y2="502.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="1150.0" y1="502.0" x2="935.0" y2="532.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="1150.0" y1="502.0" x2="935.0" y2="532.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <path d="M 913,345 L 957,345" stroke="#dc2626" stroke-width="3"/>
+  <rect x="903" y="334" width="64" height="22" rx="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="935" y="349" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0 ↔ 1 flip</text>
+  <path d="M 913,469 L 957,469" stroke="#dc2626" stroke-width="3"/>
+  <rect x="903" y="458" width="64" height="22" rx="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>
+  <text x="935" y="473" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0 ↔ 1 flip</text>
+  <circle cx="935" cy="407" r="18" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>
+  <text x="935" y="412" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">x</text>
+  <circle cx="935.0" cy="282.0" r="17" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="935.0" y="287.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <text x="935.0" y="260.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₀</text>
+  <circle cx="1150.0" cy="312.0" r="17" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1150.0" y="317.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <text x="1150.0" y="290.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">w₁</text>
+  <circle cx="1150.0" cy="502.0" r="17" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1150.0" y="507.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <text x="1150.0" y="534.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">w₂</text>
+  <circle cx="935.0" cy="532.0" r="17" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="935.0" y="537.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <text x="935.0" y="564.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₂</text>
+  <circle cx="760.0" cy="407.0" r="17" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="760.0" y="412.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <rect x="717.1" y="425.0" width="85.8" height="19" rx="5" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="760.0" y="439.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₃ (in c=0)</text>
+  <circle cx="1060.0" cy="407.0" r="17" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1060.0" y="412.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <rect x="1017.1" y="426.0" width="85.8" height="19" rx="5" fill="#ffffff" fill-opacity="0.92"/>
+  <text x="1060.0" y="440.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₁ (in c=1)</text>
+  <rect x="695" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="977.5" y="616" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="700">Takeaway: Faces around v₁ have bit c = 1; faces around v₃ have c = 0. Bit only flips across the wall!</text>
+  <!-- PANEL 3: Separating Ring & Catalan Chords -->
+  <rect x="40" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="64" y="714" fill="#0f172a" font-size="18" font-weight="800">3. Around a Configuration Ring: Non-Crossing Catalan Matchings</text>
+  <text x="64" y="736" fill="#475569" font-size="13.5">In the exterior graph G_ext outside a ring R, Kempe chains form non-crossing chords.</text>
+  <path d="M 342,773 A 152,152 0 0,0 342,1077 L 342,989 A 64,64 0 0,1 342,861 Z" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <path d="M 342,773 A 152,152 0 0,1 342,1077 L 342,989 A 64,64 0 0,0 342,861 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <rect x="64" y="762" width="132" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+  <text x="130" y="781" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">Left Exterior</text>
+  <text x="130" y="798" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700">Face bit c = 0</text>
+  <rect x="489" y="762" width="132" height="44" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555" y="781" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">Right Exterior</text>
+  <text x="555" y="798" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700">Face bit c = 1</text>
+  <circle cx="342" cy="925" r="64" fill="#1e293b" stroke="#475569" stroke-width="3" stroke-dasharray="6,4"/>
+  <text x="342" y="920" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="800">Cut-Out</text>
+  <text x="342" y="937" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700">633 Config</text>
+  <line x1="342.0" y1="861.0" x2="342.0" y2="773.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="342.0" y1="861.0" x2="342.0" y2="773.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <line x1="342.0" y1="989.0" x2="342.0" y2="1077.0" stroke="#1d4ed8" stroke-width="8" stroke-linecap="round"/>
+  <line x1="342.0" y1="989.0" x2="342.0" y2="1077.0" stroke="#dc2626" stroke-width="8" stroke-dasharray="10,10" stroke-linecap="round"/>
+  <path d="M 394.5,888.5 Q 478.0,925.0 394.5,961.5" fill="none" stroke="#d97706" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M 394.5,888.5 Q 478.0,925.0 394.5,961.5" fill="none" stroke="#059669" stroke-width="6.5" stroke-dasharray="8,8" stroke-linecap="round"/>
+  <circle cx="456.0" cy="925.0" r="12" fill="#059669" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <polyline points="450.0,925.0 454.5,930.0 462.5,920.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 289.5,888.5 Q 206.0,925.0 289.5,961.5" fill="none" stroke="#d97706" stroke-width="6.5" stroke-linecap="round"/>
+  <path d="M 289.5,888.5 Q 206.0,925.0 289.5,961.5" fill="none" stroke="#059669" stroke-width="6.5" stroke-dasharray="8,8" stroke-linecap="round"/>
+  <circle cx="228.0" cy="925.0" r="12" fill="#059669" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <polyline points="222.0,925.0 226.5,930.0 234.5,920.0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M 289.5,888.5 Q 342.0,780.0 394.5,888.5" fill="none" stroke="#dc2626" stroke-width="4" stroke-dasharray="7,5"/>
+  <circle cx="342.0" cy="817.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <line x1="335.2" y1="810.2" x2="348.8" y2="823.8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="335.2" y1="823.8" x2="348.8" y2="810.2" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="342.0" cy="861.0" r="15" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="342.0" y="866.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="342.0" cy="773.0" r="15" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="342.0" y="778.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="342.0" cy="989.0" r="15" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="342.0" y="994.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="342.0" cy="1077.0" r="15" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="342.0" y="1082.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="394.5" cy="888.5" r="15" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="394.5" y="893.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <circle cx="394.5" cy="961.5" r="15" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="394.5" y="966.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
+  <circle cx="289.5" cy="888.5" r="15" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="289.5" y="893.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <circle cx="289.5" cy="961.5" r="15" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="289.5" y="966.5" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
+  <rect x="60" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="700">Takeaway: Exterior (2,3)-chains can connect same-side ring vertices (✓), never opposite sides (✕).</text>
+  <!-- PANEL 4: 2-Sphere S^2 Hemisphere Split -->
+  <rect x="675" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
+  <text x="699" y="714" fill="#0f172a" font-size="18" font-weight="800">4. On the 2-Sphere S² (SphericalMap): Two Hemispheres</text>
+  <text x="699" y="736" fill="#475569" font-size="13.5">Every closed (0,1)-cycle on a sphere divides the faces into North (c = 1) and South (c = 0).</text>
+  <g clip-path="url(#sphereClip)">
+    <rect x="840" y="905" width="310" height="165" fill="url(#southGrad)"/>
+    <path d="M 850,915 A 145,38 0 0,0 1140,915 L 1140,760 L 850,760 Z" fill="url(#northGrad)"/>
+  </g>
+  <circle cx="995" cy="915" r="145" fill="none" stroke="#475569" stroke-width="2.5"/>
+  <path d="M 850,915 A 145,38 0 0,1 1140,915" fill="none" stroke="#1d4ed8" stroke-width="3.5" stroke-dasharray="6,6" opacity="0.5"/>
+  <path d="M 850,915 A 145,38 0 0,0 1140,915" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+  <path d="M 850,915 A 145,38 0 0,0 1140,915" fill="none" stroke="#1d4ed8" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 850,915 A 145,38 0 0,0 1140,915" fill="none" stroke="#dc2626" stroke-width="7" stroke-dasharray="11,11" stroke-linecap="round"/>
+  <rect x="887" y="799" width="136" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="955" y="816" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">North Zone: c = 1</text>
+  <rect x="887" y="1007" width="136" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>
+  <text x="955" y="1024" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">South Zone: c = 0</text>
+  <line x1="1050" y1="841" x2="1050" y2="1001" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="7,5"/>
+  <circle cx="1050.0" cy="947.0" r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
+  <line x1="1043.2" y1="940.2" x2="1056.8" y2="953.8" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <line x1="1043.2" y1="953.8" x2="1056.8" y2="940.2" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="850.0" cy="915.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="850.0" y="920.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="910.0" cy="946.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="910.0" y="951.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="995.0" cy="953.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="995.0" y="958.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="1090.0" cy="944.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1090.0" y="949.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">1</text>
+  <circle cx="1140.0" cy="915.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1140.0" y="920.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">0</text>
+  <circle cx="1050.0" cy="841.0" r="15" fill="#d97706" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1050.0" y="846.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">2</text>
+  <text x="1050.0" y="820.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₁</text>
+  <circle cx="1050.0" cy="1001.0" r="15" fill="#059669" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
+  <text x="1050.0" y="1006.0" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">3</text>
+  <text x="1050.0" y="1031.0" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="700">v₃</text>
+  <rect x="697" y="889" width="126" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="760" y="908" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="800">Closed (0,1) Cycle</text>
+  <text x="760" y="925" text-anchor="middle" fill="#475569" font-size="11.5" font-weight="700">(Equator Wall)</text>
+  <rect x="695" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="12.2" font-weight="700">Takeaway: On a sphere (H₁ = 0 over 𝔽₂), every closed (0,1)-loop separates c = 1 from c = 0.</text>
+</svg>

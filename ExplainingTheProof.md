@@ -143,6 +143,10 @@ To keep our core Four-Colour proof cone as lean as possible (**`215` active modu
 
 ## 6. Side-Question Deep Dive A: Why a $(0,1)$-Kempe Chain and a $(2,3)$-Kempe Chain Can Never Cross ($\mathbb{F}_2$ Face Checkerboarding)
 
+<p align="center">
+  <img src="docs/navigator/f2_jordan_kempe_separation.svg" alt="Why a (0,1)-Kempe Chain and a (2,3)-Kempe Chain Can Never Cross (F2 Jordan Separation)" width="840" />
+</p>
+
 Why can a $(0,1)$-chain and a $(2,3)$-chain never cross each other in the planar exterior $G_{\text{ext}}$, and how do we explain "left side vs. right side of a wall" to Lean without continuous $\mathbb{R}^2$ geometry?
 
 ### 1. The Physical Clock-Face Picture: Why Opposite-Color Chains Act Like Solid Walls
@@ -183,6 +187,347 @@ A human looks at a drawing and sees "left/right" or "inside/outside" of the 12-t
    - So every face touching $v_1$ (3 o'clock) has bit **$c = 1$**, and every face touching $v_3$ (9 o'clock) has bit **$c = 0$**.
    - Now walk along the $(2,3)$-path $Q$ starting at $v_1$ ($c = 1$). As long as $Q$ only visits vertices that **don't touch the loop $C$**, every edge incident to $Q$ has $0$ loop edges, so all the faces around $Q$ must stay at bit **$c = 1$** forever ([`face_coeff_eq_along_disjoint_walk`](SimpleGraph/PlaneMap/SphericalFiveColor.lean#L165-L185)).
    - The face bit can never reach $c = 0$ at $v_3$ unless $Q$ steps onto a vertex of the loop $C$!
+
+### 3. The Exact Lean 4 $\mathbb{F}_2$ Proof Code ([`SphericalFiveColor.lean`](SimpleGraph/PlaneMap/SphericalFiveColor.lean#L90-L253))
+
+```lean
+/-- Every closed walk determines an even edge combination (0 mod 2 at every vertex). -/
+theorem walkEdgeCoeff_even {u : Fin n} (p : M.graph.Walk u u) :
+    IsEven M (walkEdgeCoeff p) := by
+  intro x
+  rw [incidentSum_walkEdgeCoeff, double_eq_zero]
+
+/-- By `M.fills` (H₁(Σ; 𝔽₂) = 0), a closed walk is a mod-2 sum of face bits `c : M.Face → ZMod 2`. -/
+theorem walkEdgeCoeff_is_face_sum {u : Fin n} (p : M.graph.Walk u u) :
+    ∃ c : M.Face → ZMod 2, ∀ e, walkEdgeCoeff p e = faceSum M c e :=
+  even_is_face_sum M _ (walkEdgeCoeff_even p)
+
+/-- The two face bits adjacent to a walk-unused edge agree (`c(f_left) = c(f_right)`). -/
+theorem face_coeff_eq_of_walkEdgeCoeff_zero {u : Fin n}
+    (p : M.graph.Walk u u) (c : M.Face → ZMod 2)
+    (hc : ∀ e, walkEdgeCoeff p e = faceSum M c e) (d : M.Dart)
+    (hd : walkEdgeCoeff p (RotationSystem.edgeOfDart d) = 0) :
+    c (M.faceOf d) = c (M.faceOf d.symm) := by
+  apply eq_of_sum_zero
+  rw [← cycle_faceSum_edgeOfDart, ← hc, hd]
+
+/-- A walk `q` disjoint from the closed walk `p` stays trapped in the same face-bit zone (`c = const`). -/
+theorem face_coeff_eq_along_disjoint_walk {u x y : Fin n}
+    (p : M.graph.Walk u u) (c : M.Face → ZMod 2)
+    (hc : ∀ e, walkEdgeCoeff p e = faceSum M c e)
+    (q : M.graph.Walk x y) (hq : ∀ z ∈ q.support, z ∉ p.support)
+    (d e : M.Dart) (hd : d.fst = x) (he : e.fst = y) :
+    c (M.faceOf d) = c (M.faceOf e)
+
+/-- Crossing an odd spoke `d2` of `p` flips the face bit (`c(d2) + c(d2.symm) = 1`),
+so no walk `q` avoiding `p` can connect the two sides `d1.snd` (c = 1) and `d3.snd` (c = 0). -/
+theorem closed_walk_separates {u : Fin n} (p : M.graph.Walk u u)
+    (d1 d2 d3 : M.Dart)
+    (h12 : M.rotation.next d1 = d2) (h23 : M.rotation.next d2 = d3)
+    (h2 : walkEdgeCoeff p (RotationSystem.edgeOfDart d2) = 1)
+    (q : M.graph.Walk d1.snd d3.snd)
+    (hq : ∀ z ∈ q.support, z ∉ p.support) : False
+
+/-- Walks `p : Walk v0 v2` and `q : Walk v1 v3` through alternating neighbors around `x`
+must share a vertex `z ∈ p.support ∧ z ∈ q.support`. -/
+theorem alternating_walks_intersect
+    {x v0 v1 v2 v3 : Fin n}
+    (h0 : M.Adj x v0) (h1 : M.Adj x v1)
+    (h2 : M.Adj x v2) (h3 : M.Adj x v3)
+    (h02 : v0 ≠ v2)
+    (h12 : M.rotation.next ⟨(x, v1), h1⟩ = ⟨(x, v2), h2⟩)
+    (h23 : M.rotation.next ⟨(x, v2), h2⟩ = ⟨(x, v3), h3⟩)
+    (p : M.graph.Walk v0 v2) (hp : x ∉ p.support)
+    (q : M.graph.Walk v1 v3) (hq : x ∉ q.support) :
+    ∃ z, z ∈ p.support ∧ z ∈ q.support
+```
+
+### 4. Python Code to Generate the 4-Panel $\mathbb{F}_2$ Jordan–Kempe Separation SVG ([`docs/navigator/f2_jordan_kempe_separation.svg`](docs/navigator/f2_jordan_kempe_separation.svg))
+
+```python
+from pathlib import Path
+
+OUT_DIR = Path("docs/navigator")
+SVG_PATH = OUT_DIR / "f2_jordan_kempe_separation.svg"
+
+# Clean, high-contrast academic palette on light background for effortless reading
+C0 = "#1d4ed8"       # Color 0: Blue
+C1 = "#dc2626"       # Color 1: Red
+C2 = "#d97706"       # Color 2: Amber
+C3 = "#059669"       # Color 3: Green
+
+ZONE_0 = "#fef3c7"   # F2 face bit c = 0 (Warm Cream)
+ZONE_0_STROKE = "#d97706"
+ZONE_1 = "#dbeafe"   # F2 face bit c = 1 (Soft Sky Blue)
+ZONE_1_STROKE = "#2563eb"
+
+BG = "#f8fafc"
+CARD_BG = "#ffffff"
+CARD_BORDER = "#cbd5e1"
+TEXT_MAIN = "#0f172a"
+TEXT_MUTED = "#475569"
+FONT = "system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
+
+
+def svg_header(w=1320, h=1320):
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="{FONT}">
+  <defs>
+    <radialGradient id="northGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#eff6ff"/>
+      <stop offset="65%" stop-color="#bfdbfe"/>
+      <stop offset="100%" stop-color="#60a5fa"/>
+    </radialGradient>
+    <radialGradient id="southGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#fffbeb"/>
+      <stop offset="65%" stop-color="#fde68a"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </radialGradient>
+    <filter id="cardShadow" x="-5%" y="-5%" width="110%" height="110%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0f172a" flood-opacity="0.07"/>
+    </filter>
+    <clipPath id="sphereClip">
+      <circle cx="995" cy="915" r="145"/>
+    </clipPath>
+  </defs>
+  <rect width="{w}" height="{h}" fill="{BG}"/>
+'''
+
+
+def draw_node(x, y, col, label, r=17, sublabel=None, sub_dy=32, sub_pill=False):
+    s = [
+        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>',
+        f'  <text x="{x:.1f}" y="{y+5:.1f}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">{label}</text>',
+    ]
+    if sublabel:
+        if sub_pill:
+            pw = max(56, len(sublabel) * 7.8)
+            s.append(
+                f'  <rect x="{x-pw/2:.1f}" y="{y+sub_dy-14:.1f}" width="{pw:.1f}" height="19" rx="5" fill="#ffffff" fill-opacity="0.92"/>'
+            )
+        s.append(
+            f'  <text x="{x:.1f}" y="{y+sub_dy:.1f}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.5" font-weight="700">{sublabel}</text>'
+        )
+    return "\n".join(s) + "\n"
+
+
+def draw_chain_edge(x1, y1, x2, y2, c_a, c_b, sw=7):
+    return (
+        f'  <line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c_a}" stroke-width="{sw}" stroke-linecap="round"/>\n'
+        f'  <line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c_b}" stroke-width="{sw}" stroke-dasharray="10,10" stroke-linecap="round"/>\n'
+    )
+
+
+def draw_x_badge(x, y, r=14):
+    d = r * 0.52
+    return (
+        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>\n'
+        f'  <line x1="{x-d:.1f}" y1="{y-d:.1f}" x2="{x+d:.1f}" y2="{y+d:.1f}" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>\n'
+        f'  <line x1="{x-d:.1f}" y1="{y+d:.1f}" x2="{x+d:.1f}" y2="{y-d:.1f}" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>\n'
+    )
+
+
+def draw_check_badge(x, y, r=13):
+    return (
+        f'  <circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#059669" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>\n'
+        f'  <polyline points="{x-6:.1f},{y:.1f} {x-1.5:.1f},{y+5:.1f} {x+6.5:.1f},{y-5:.1f}" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>\n'
+    )
+
+
+def build_header_and_legend():
+    s = ['  <!-- HEADER & LEGEND -->\n']
+    s.append(f'  <text x="660" y="42" text-anchor="middle" fill="{TEXT_MAIN}" font-size="25" font-weight="800">Why a (0,1)-Kempe Chain and a (2,3)-Kempe Chain Can Never Cross (𝔽₂ Jordan Separation)</text>\n')
+    s.append(f'  <text x="660" y="68" text-anchor="middle" fill="{TEXT_MUTED}" font-size="15">Four views of the same law: vertex collision in a plane graph, mod-2 face bits (c = 0 vs. c = 1), exterior ring chords, and the sphere S²</text>\n')
+    s.append(f'  <rect x="40" y="84" width="1240" height="52" rx="12" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.5" filter="url(#cardShadow)"/>\n')
+    s.append(draw_chain_edge(75, 110, 135, 110, C0, C1, sw=6))
+    s.append(draw_node(75, 110, C0, "0", r=13))
+    s.append(draw_node(135, 110, C1, "1", r=13))
+    s.append(f'  <text x="158" y="115" fill="{TEXT_MAIN}" font-size="14" font-weight="700">(0,1)-Kempe Chain (The "Wall")</text>\n')
+    s.append(draw_chain_edge(410, 110, 470, 110, C2, C3, sw=6))
+    s.append(draw_node(410, 110, C2, "2", r=13))
+    s.append(draw_node(470, 110, C3, "3", r=13))
+    s.append(f'  <text x="493" y="115" fill="{TEXT_MAIN}" font-size="14" font-weight="700">(2,3)-Kempe Chain (Trying to Cross)</text>\n')
+    s.append(f'  <rect x="775" y="95" width="76" height="30" rx="6" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="1.8"/>\n')
+    s.append(f'  <text x="813" y="115" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Face c = 0</text>\n')
+    s.append(f'  <rect x="862" y="95" width="76" height="30" rx="6" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.8"/>\n')
+    s.append(f'  <text x="900" y="115" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">Face c = 1</text>\n')
+    s.append(f'  <text x="950" y="115" fill="{TEXT_MAIN}" font-size="14" font-weight="700">= Mod-2 Zones</text>\n')
+    s.append(draw_x_badge(1090, 110, r=12))
+    s.append(f'  <text x="1110" y="115" fill="#b91c1c" font-size="14" font-weight="700">= Blocked Crossing</text>\n')
+    return "".join(s)
+
+
+def build_panel_1():
+    s = ['  <!-- PANEL 1: Graph Vertex Collision -->\n']
+    px, py, pw, ph = 40, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">1. The Graph Picture: No "Overpasses" in a Planar Graph</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.5">To get from Left to Right, a path must step on a vertex of the vertical wall.</text>\n')
+    cx = px + 235
+    s.append(f'  <rect x="{px+30}" y="{py+86}" width="205" height="310" rx="12" fill="{ZONE_0}" fill-opacity="0.55" stroke="{ZONE_0_STROKE}" stroke-dasharray="5,4"/>\n')
+    s.append(f'  <text x="{px+115}" y="{py+110}" text-anchor="middle" fill="#92400e" font-size="13.5" font-weight="800">LEFT SIDE</text>\n')
+    s.append(f'  <rect x="{px+235}" y="{py+86}" width="205" height="310" rx="12" fill="{ZONE_1}" fill-opacity="0.55" stroke="{ZONE_1_STROKE}" stroke-dasharray="5,4"/>\n')
+    s.append(f'  <text x="{px+355}" y="{py+110}" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">RIGHT SIDE</text>\n')
+    v0, u1, z, u2, v2 = (cx, py + 115), (cx, py + 178), (cx, py + 241), (cx, py + 304), (cx, py + 367)
+    for a, b in [(v0, u1), (u1, z), (z, u2), (u2, v2)]:
+        s.append(draw_chain_edge(a[0], a[1], b[0], b[1], C0, C1, sw=8))
+    v3, q1, v1 = (px + 72, py + 241), (px + 150, py + 241), (px + 392, py + 241)
+    s.append(draw_chain_edge(v3[0], v3[1], q1[0], q1[1], C2, C3, sw=7))
+    s.append(draw_chain_edge(q1[0], q1[1], z[0], z[1], C2, C3, sw=7))
+    s.append(f'  <line x1="{z[0]}" y1="{z[1]}" x2="{v1[0]}" y2="{v1[1]}" stroke="#dc2626" stroke-width="4" stroke-dasharray="7,6"/>\n')
+    s.append(draw_node(v0[0], v0[1], C0, "0", sublabel="v₀ (top)", sub_dy=-23, sub_pill=True))
+    s.append(draw_node(u1[0], u1[1], C1, "1"))
+    s.append(draw_node(u2[0], u2[1], C1, "1"))
+    s.append(draw_node(v2[0], v2[1], C0, "0", sublabel="v₂ (bottom)", sub_dy=33, sub_pill=True))
+    s.append(draw_node(v3[0], v3[1], C2, "2", sublabel="v₃ (start)", sub_dy=32))
+    s.append(draw_node(q1[0], q1[1], C3, "3"))
+    s.append(draw_node(v1[0], v1[1], C2, "2", sublabel="v₁ (target)", sub_dy=32))
+    zx, zy, r = z[0], z[1], 22
+    s.append(f'  <circle cx="{zx}" cy="{zy}" r="{r+7}" fill="none" stroke="#dc2626" stroke-width="3" stroke-dasharray="5,3"/>\n')
+    s.append(f'  <path d="M {zx-r},{zy} A {r},{r} 0 0,1 {zx+r},{zy} Z" fill="{C0}" stroke="#ffffff" stroke-width="2.5"/>\n')
+    s.append(f'  <path d="M {zx-r},{zy} A {r},{r} 0 0,0 {zx+r},{zy} Z" fill="{C2}" stroke="#ffffff" stroke-width="2.5"/>\n')
+    s.append(f'  <text x="{zx}" y="{zy+6}" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900">z?</text>\n')
+    bx, by, bw, bh = px + 452, py + 135, 138, 195
+    s.append(f'  <path d="M {zx+22},{zy-18} Q {zx+105},{zy-65} {bx},{by+45}" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="4,3"/>\n')
+    s.append(f'  <rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+26}" text-anchor="middle" fill="#991b1b" font-size="14" font-weight="800">Shared Vertex z</text>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+52}" text-anchor="middle" fill="{C0}" font-size="12.5" font-weight="700">On (0,1)-Wall:</text>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+70}" text-anchor="middle" fill="{C0}" font-size="13" font-weight="800">color(z) ∈ {{0, 1}}</text>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+102}" text-anchor="middle" fill="{C2}" font-size="12.5" font-weight="700">On (2,3)-Walk:</text>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+120}" text-anchor="middle" fill="{C3}" font-size="13" font-weight="800">color(z) ∈ {{2, 3}}</text>\n')
+    s.append(f'  <line x1="{bx+14}" y1="{by+136}" x2="{bx+bw-14}" y2="{by+136}" stroke="#fca5a5" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+158}" text-anchor="middle" fill="#dc2626" font-size="13.5" font-weight="900">IMPOSSIBLE!</text>\n')
+    s.append(f'  <text x="{bx+69}" y="{by+178}" text-anchor="middle" fill="#991b1b" font-size="12" font-weight="700">{{0,1}} ∩ {{2,3}} = ∅</text>\n')
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.5" font-weight="700">Takeaway: A (0,1)-chain is a solid wall that no (2,3)-chain can ever step across.</text>\n')
+    return "".join(s)
+
+
+def build_panel_2():
+    s = ['  <!-- PANEL 2: F2 Face Potential Trick -->\n']
+    px, py, pw, ph = 675, 155, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">2. The 𝔽₂ Face-Bit Proof: How Lean Tells "Inside" from "Outside"</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.5">Closing the (0,1)-wall into a loop assigns every triangular face a bit c = 0 or c = 1 (mod 2).</text>\n')
+    cx, cy = px + 260, py + 252
+    v0, v2, v3, v1 = (cx, cy - 125), (cx, cy + 125), (cx - 175, cy), (cx + 125, cy)
+    w_top, w_bot = (cx + 215, cy - 95), (cx + 215, cy + 95)
+
+    def draw_tri(pts, fill, stroke):
+        pstr = " ".join(f"{x:.1f},{y:.1f}" for x, y in pts)
+        return f'  <polygon points="{pstr}" fill="{fill}" stroke="{stroke}" stroke-width="2" stroke-linejoin="round"/>\n'
+
+    for t in [[v0, (cx, cy), v3], [(cx, cy), v2, v3]]:
+        s.append(draw_tri(t, ZONE_0, "#d97706"))
+    for t in [[v0, (cx, cy), v1], [(cx, cy), v2, v1], [v0, w_top, v1], [v1, w_top, w_bot], [v1, w_bot, v2]]:
+        s.append(draw_tri(t, ZONE_1, "#3b82f6"))
+    for tx, ty in [(cx - 68, cy - 45), (cx - 68, cy + 52)]:
+        s.append(f'  <rect x="{tx-26}" y="{ty-13}" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>\n')
+        s.append(f'  <text x="{tx}" y="{ty+4}" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">c = 0</text>\n')
+    for tx, ty in [(cx + 46, cy - 45), (cx + 46, cy + 52), (cx + 125, cy - 68), (cx + 178, cy + 4), (cx + 125, cy + 75)]:
+        s.append(f'  <rect x="{tx-26}" y="{ty-13}" width="52" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>\n')
+        s.append(f'  <text x="{tx}" y="{ty+4}" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">c = 1</text>\n')
+    s.append(f'  <line x1="{cx}" y1="{cy}" x2="{v0[0]}" y2="{v0[1]}" stroke="#1e293b" stroke-width="5.5" stroke-dasharray="8,5"/>\n')
+    s.append(f'  <line x1="{cx}" y1="{cy}" x2="{v2[0]}" y2="{v2[1]}" stroke="#1e293b" stroke-width="5.5" stroke-dasharray="8,5"/>\n')
+    for a, b in [(v0, w_top), (w_top, w_bot), (w_bot, v2)]:
+        s.append(draw_chain_edge(a[0], a[1], b[0], b[1], C0, C1, sw=8))
+    for fy in [cy - 62, cy + 62]:
+        s.append(f'  <path d="M {cx-22},{fy} L {cx+22},{fy}" stroke="#dc2626" stroke-width="3"/>\n')
+        s.append(f'  <rect x="{cx-32}" y="{fy-11}" width="64" height="22" rx="11" fill="#dc2626" stroke="#ffffff" stroke-width="1.5"/>\n')
+        s.append(f'  <text x="{cx}" y="{fy+4}" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">0 ↔ 1 flip</text>\n')
+    s.append(f'  <circle cx="{cx}" cy="{cy}" r="18" fill="#0f172a" stroke="#ffffff" stroke-width="3"/>\n')
+    s.append(f'  <text x="{cx}" y="{cy+5}" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">x</text>\n')
+    s.append(draw_node(v0[0], v0[1], C0, "0", sublabel="v₀", sub_dy=-22))
+    s.append(draw_node(w_top[0], w_top[1], C1, "1", sublabel="w₁", sub_dy=-22))
+    s.append(draw_node(w_bot[0], w_bot[1], C0, "0", sublabel="w₂", sub_dy=32))
+    s.append(draw_node(v2[0], v2[1], C1, "1", sublabel="v₂", sub_dy=32))
+    s.append(draw_node(v3[0], v3[1], C2, "2", sublabel="v₃ (in c=0)", sub_dy=32, sub_pill=True))
+    s.append(draw_node(v1[0], v1[1], C2, "2", sublabel="v₁ (in c=1)", sub_dy=33, sub_pill=True))
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.2" font-weight="700">Takeaway: Faces around v₁ have bit c = 1; faces around v₃ have c = 0. Bit only flips across the wall!</text>\n')
+    return "".join(s)
+
+
+def build_panel_3():
+    s = ['  <!-- PANEL 3: Separating Ring & Catalan Chords -->\n']
+    px, py, pw, ph = 40, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">3. Around a Configuration Ring: Non-Crossing Catalan Matchings</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.5">In the exterior graph G_ext outside a ring R, Kempe chains form non-crossing chords.</text>\n')
+    cx, cy, R_out, R_in = px + 302, py + 245, 152, 64
+    s.append(f'  <path d="M {cx},{cy-R_out} A {R_out},{R_out} 0 0,0 {cx},{cy+R_out} L {cx},{cy+R_in} A {R_in},{R_in} 0 0,1 {cx},{cy-R_in} Z" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="2"/>\n')
+    s.append(f'  <path d="M {cx},{cy-R_out} A {R_out},{R_out} 0 0,1 {cx},{cy+R_out} L {cx},{cy+R_in} A {R_in},{R_in} 0 0,0 {cx},{cy-R_in} Z" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="2"/>\n')
+    s.append(f'  <rect x="{px+24}" y="{py+82}" width="132" height="44" rx="8" fill="{ZONE_0}" stroke="{ZONE_0_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+90}" y="{py+101}" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">Left Exterior</text>\n')
+    s.append(f'  <text x="{px+90}" y="{py+118}" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700">Face bit c = 0</text>\n')
+    s.append(f'  <rect x="{px+pw-156}" y="{py+82}" width="132" height="44" rx="8" fill="{ZONE_1}" stroke="{ZONE_1_STROKE}" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw-90}" y="{py+101}" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">Right Exterior</text>\n')
+    s.append(f'  <text x="{px+pw-90}" y="{py+118}" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="700">Face bit c = 1</text>\n')
+    s.append(f'  <circle cx="{cx}" cy="{cy}" r="{R_in}" fill="#1e293b" stroke="#475569" stroke-width="3" stroke-dasharray="6,4"/>\n')
+    s.append(f'  <text x="{cx}" y="{cy-5}" text-anchor="middle" fill="#f8fafc" font-size="12.5" font-weight="800">Cut-Out</text>\n')
+    s.append(f'  <text x="{cx}" y="{cy+12}" text-anchor="middle" fill="#94a3b8" font-size="11.5" font-weight="700">633 Config</text>\n')
+    s.append(draw_chain_edge(cx, cy - R_in, cx, cy - R_out, C0, C1, sw=8))
+    s.append(draw_chain_edge(cx, cy + R_in, cx, cy + R_out, C0, C1, sw=8))
+    r_top, r_bot = (cx + R_in * 0.82, cy - R_in * 0.57), (cx + R_in * 0.82, cy + R_in * 0.57)
+    s.append(f'  <path d="M {r_top[0]:.1f},{r_top[1]:.1f} Q {cx+136:.1f},{cy:.1f} {r_bot[0]:.1f},{r_bot[1]:.1f}" fill="none" stroke="{C2}" stroke-width="6.5" stroke-linecap="round"/>\n')
+    s.append(f'  <path d="M {r_top[0]:.1f},{r_top[1]:.1f} Q {cx+136:.1f},{cy:.1f} {r_bot[0]:.1f},{r_bot[1]:.1f}" fill="none" stroke="{C3}" stroke-width="6.5" stroke-dasharray="8,8" stroke-linecap="round"/>\n')
+    s.append(draw_check_badge(cx + 114, cy, r=12))
+    l_top, l_bot = (cx - R_in * 0.82, cy - R_in * 0.57), (cx - R_in * 0.82, cy + R_in * 0.57)
+    s.append(f'  <path d="M {l_top[0]:.1f},{l_top[1]:.1f} Q {cx-136:.1f},{cy:.1f} {l_bot[0]:.1f},{l_bot[1]:.1f}" fill="none" stroke="{C2}" stroke-width="6.5" stroke-linecap="round"/>\n')
+    s.append(f'  <path d="M {l_top[0]:.1f},{l_top[1]:.1f} Q {cx-136:.1f},{cy:.1f} {l_bot[0]:.1f},{l_bot[1]:.1f}" fill="none" stroke="{C3}" stroke-width="6.5" stroke-dasharray="8,8" stroke-linecap="round"/>\n')
+    s.append(draw_check_badge(cx - 114, cy, r=12))
+    s.append(f'  <path d="M {l_top[0]:.1f},{l_top[1]:.1f} Q {cx:.1f},{cy-145:.1f} {r_top[0]:.1f},{r_top[1]:.1f}" fill="none" stroke="#dc2626" stroke-width="4" stroke-dasharray="7,5"/>\n')
+    s.append(draw_x_badge(cx, cy - 108, r=13))
+    for pt, col, lbl in [( (cx, cy - R_in), C0, "0"), ((cx, cy - R_out), C1, "1"), ((cx, cy + R_in), C1, "1"), ((cx, cy + R_out), C0, "0"),
+                         (r_top, C2, "2"), (r_bot, C3, "3"), (l_top, C2, "2"), (l_bot, C3, "3")]:
+        s.append(draw_node(pt[0], pt[1], col, lbl, r=15))
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.2" font-weight="700">Takeaway: Exterior (2,3)-chains can connect same-side ring vertices (✓), never opposite sides (✕).</text>\n')
+    return "".join(s)
+
+
+def build_panel_4():
+    s = ['  <!-- PANEL 4: 2-Sphere S^2 Hemisphere Split -->\n']
+    px, py, pw, ph = 675, 680, 605, 500
+    s.append(f'  <rect x="{px}" y="{py}" width="{pw}" height="{ph}" rx="16" fill="{CARD_BG}" stroke="{CARD_BORDER}" stroke-width="1.8" filter="url(#cardShadow)"/>\n')
+    s.append(f'  <text x="{px+24}" y="{py+34}" fill="{TEXT_MAIN}" font-size="18" font-weight="800">4. On the 2-Sphere S² (SphericalMap): Two Hemispheres</text>\n')
+    s.append(f'  <text x="{px+24}" y="{py+56}" fill="{TEXT_MUTED}" font-size="13.5">Every closed (0,1)-cycle on a sphere divides the faces into North (c = 1) and South (c = 0).</text>\n')
+    cx, cy, R = 995, 915, 145
+    s.append('  <g clip-path="url(#sphereClip)">\n')
+    s.append(f'    <rect x="{cx-R-10}" y="{cy-10}" width="{2*R+20}" height="{R+20}" fill="url(#southGrad)"/>\n')
+    s.append(f'    <path d="M {cx-R},{cy} A {R},38 0 0,0 {cx+R},{cy} L {cx+R},{cy-R-10} L {cx-R},{cy-R-10} Z" fill="url(#northGrad)"/>\n')
+    s.append('  </g>\n')
+    s.append(f'  <circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="#475569" stroke-width="2.5"/>\n')
+    s.append(f'  <path d="M {cx-R},{cy} A {R},38 0 0,1 {cx+R},{cy}" fill="none" stroke="{C0}" stroke-width="3.5" stroke-dasharray="6,6" opacity="0.5"/>\n')
+    s.append(f'  <path d="M {cx-R},{cy} A {R},38 0 0,0 {cx+R},{cy}" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>\n')
+    s.append(f'  <path d="M {cx-R},{cy} A {R},38 0 0,0 {cx+R},{cy}" fill="none" stroke="{C0}" stroke-width="7" stroke-linecap="round"/>\n')
+    s.append(f'  <path d="M {cx-R},{cy} A {R},38 0 0,0 {cx+R},{cy}" fill="none" stroke="{C1}" stroke-width="7" stroke-dasharray="11,11" stroke-linecap="round"/>\n')
+    s.append(f'  <rect x="{cx-108}" y="{cy-116}" width="136" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#2563eb" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{cx-40}" y="{cy-99}" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">North Zone: c = 1</text>\n')
+    s.append(f'  <rect x="{cx-108}" y="{cy+92}" width="136" height="24" rx="6" fill="#ffffff" fill-opacity="0.92" stroke="#d97706" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{cx-40}" y="{cy+109}" text-anchor="middle" fill="#92400e" font-size="12.5" font-weight="800">South Zone: c = 0</text>\n')
+    n_pt, s_pt = (cx + 55, cy - 74), (cx + 55, cy + 86)
+    s.append(f'  <line x1="{n_pt[0]}" y1="{n_pt[1]}" x2="{s_pt[0]}" y2="{s_pt[1]}" stroke="#dc2626" stroke-width="4.5" stroke-dasharray="7,5"/>\n')
+    s.append(draw_x_badge(cx + 55, cy + 32, r=13))
+    for pt, col, lbl in [((cx - R, cy), C0, "0"), ((cx - 85, cy + 31), C1, "1"), ((cx, cy + 38), C0, "0"),
+                         ((cx + 95, cy + 29), C1, "1"), ((cx + R, cy), C0, "0")]:
+        s.append(draw_node(pt[0], pt[1], col, lbl, r=14))
+    s.append(draw_node(n_pt[0], n_pt[1], C2, "2", r=15, sublabel="v₁", sub_dy=-21))
+    s.append(draw_node(s_pt[0], s_pt[1], C3, "3", r=15, sublabel="v₃", sub_dy=30))
+    s.append(f'  <rect x="{px+22}" y="{cy-26}" width="126" height="44" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+85}" y="{cy-7}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12" font-weight="800">Closed (0,1) Cycle</text>\n')
+    s.append(f'  <text x="{px+85}" y="{cy+10}" text-anchor="middle" fill="{TEXT_MUTED}" font-size="11.5" font-weight="700">(Equator Wall)</text>\n')
+    s.append(f'  <rect x="{px+20}" y="{py+434}" width="{pw-40}" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>\n')
+    s.append(f'  <text x="{px+pw/2}" y="{py+461}" text-anchor="middle" fill="{TEXT_MAIN}" font-size="12.2" font-weight="700">Takeaway: On a sphere (H₁ = 0 over 𝔽₂), every closed (0,1)-loop separates c = 1 from c = 0.</text>\n')
+    return "".join(s)
+
+
+if __name__ == "__main__":
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    SVG_PATH.write_text(
+        svg_header() + build_header_and_legend() + build_panel_1() + build_panel_2() + build_panel_3() + build_panel_4() + "</svg>\n",
+        encoding="utf-8",
+    )
+```
 
 ---
 
