@@ -429,7 +429,36 @@ theorem planeMap_five_color_direct (M : PlaneMap n) : M.graph.Colorable 5 :=
 
 end DirectFiveColorProof
 
-/-! ## 3. Unconditional Four-Colour Theorem on the Identical Types -/
+/-! ## 3. Unconditional Four-Colour Theorem & `K3RewriteSystem` Reduction-Tree Factorization
+
+In `ProofsInTheBook.Chapter35`, the 5-colour proof was factored through an inductive deletion
+certificate `FiveColorReducible G` (`FiveColorReducible G → G.Colorable 5`), leaving the existence
+of the certificate for planar graphs unproved.
+
+`K3RewriteSystem.lean` provides the exact 4-colour analog (`ReducesToTrivialK3 M`, a terminating
+3-rule $K_3$-patch rewrite tree: `degLeFourWheel`, `shortSepCycle`, and `tightK3Patch` on one of
+the 633 configurations), and proves **both** halves unconditionally: -/
+
+/-- **Step 1 (Unavoidability / Termination of the $K_3$ Rewrite System)**:
+Every `SphericalMap` has a finite `ReducesToTrivialK3` reduction tree forced by the 35-schema
+Kirchhoff discharging bound (`UnconditionalDischarging633.embWitnessUnavoidable633`). -/
+theorem sphericalMap_reducesToTrivialK3 {n : ℕ} (M : SphericalMap n) :
+    K3RewriteSystem.ReducesToTrivialK3 M :=
+  K3RewriteSystem.every_sphericalMap_reducesToTrivialK3
+    UnconditionalDischarging633.embWitnessUnavoidable633 M
+
+/-- **Step 2 (Coloring Lift Along the $K_3$ Rewrite Tree)**:
+Any `SphericalMap` equipped with a `ReducesToTrivialK3` reduction certificate is 4-colorable
+(the 4-colour analog of `ProofsInTheBook.Chapter35.chapter35`). -/
+theorem four_color_of_k3_reduction_tree {n : ℕ} {M : SphericalMap n}
+    (hcert : K3RewriteSystem.ReducesToTrivialK3 M) :
+    M.graph.Colorable 4 :=
+  K3RewriteSystem.four_color_of_reducesToTrivialK3 hcert
+
+/-- **Unconditional Four-Colour Theorem via the $K_3$ Rewrite Tree** (Step 1 + Step 2). -/
+theorem sphericalMap_four_color_via_rewrite {n : ℕ} (M : SphericalMap n) :
+    M.graph.Colorable 4 :=
+  four_color_of_k3_reduction_tree (sphericalMap_reducesToTrivialK3 M)
 
 /-- **Unconditional Four-Colour Theorem for Algebraic `SphericalMap`s**. -/
 theorem sphericalMap_four_color {n : ℕ} (M : SphericalMap n) :
