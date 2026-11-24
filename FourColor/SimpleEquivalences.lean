@@ -641,4 +641,213 @@ theorem tetrahedron_has_two_faceEven_cover :
   exact SimpleGraph.Colorable.mono_left htop
     ⟨SimpleGraph.Coloring.mk id (fun {u v} huv heq => huv heq)⟩
 
+/-! ## 5. Whole-Theorem Reduction #3: Heawood's 1898 $\mathbb{F}_3$ Face-Sign Theorem & $1 \to V_4 \to A_4 \to \mathbb{Z}_3 \to 1$
+
+As highlighted in the unifying exact sequence
+$$1 \longrightarrow V_4 \longrightarrow A_4 \overset{\pi}{\longrightarrow} \mathbb{Z}_3 \longrightarrow 1, \qquad V_4 \cong \mathbb{F}_2 \times \mathbb{F}_2, \quad A_4 \cong V_4 \rtimes \mathbb{Z}_3,$$
+the three non-zero edge-colour differences of the Klein four-group $V_4 \setminus \{0\} = \{1, 2, 3\}$
+are permuted transitively by the quotient $\mathbb{Z}_3 \cong A_4 / V_4$ (`TaitColor : ZMod 3`).
+
+In any triangulated spherical map (`∀ d : M.Dart, M.rotation.faceNext (M.rotation.faceNext (M.rotation.faceNext d)) = d`):
+1. A proper 4-colouring `C : Fin n → Fin 4` induces an everywhere non-zero $V_4$-coboundary on darts
+   whose three non-zero values $\{1, 2, 3\} \leftrightarrow \{0, 1, 2\} \subset \mathbb{Z}_3$ sum to
+   $0 \in V_4$ around every triangular face `(d, faceNext d, faceNext² d)`.
+2. Because three non-zero elements of $V_4$ sum to $0$ if and only if they are pairwise distinct
+   (`{1, 2, 3}`), their cyclic order around each triangle `(d, faceNext d, faceNext² d)` advances by a
+   constant step $\epsilon(d) \in \{+1, -1\} = (\mathbb{Z}_3)^\times$ (`heawoodFaceSign`), invariant
+   under `faceNext`.
+3. Around every vertex `v`, the cyclic dart successor satisfies `next d = faceNext (faceNext d).symm`
+   on triangles, so the cyclic transitions around `v` telescope against the face signs, yielding
+   Heawood's 1898 $\mathbb{F}_3$ vertex-holonomy congruence:
+   $$\sum_{d.\text{fst} = v} \epsilon(d) \equiv 0 \pmod 3.$$
+4. Conversely, given a consistent $\mathbb{Z}_3$-edge-colouring `τ : M.graph.edgeSet → ZMod 3` whose
+   three values around every triangle are pairwise distinct (`τ(d) + 1 = τ(faceNext d)` or
+   `τ(d) - 1 = τ(faceNext d)`), the level sets `φ₁(e) = (τ e == 0 || τ e == 1)` and
+   `φ₂(e) = (τ e == 0 || τ e == 2)` meet every triangle boundary in exactly two edges (`IsFaceEvenEdgeSet`),
+   lifting directly via `colorable_four_iff_two_faceEven_or_cover` (`M.fills`) to a proper vertex
+   4-colouring `M.graph.Colorable 4`! -/
+
+section HeawoodF3Equivalence
+
+variable {n : ℕ}
+
+/-- Klein 4-group XOR (`V₄ = 𝔽₂ × 𝔽₂`) on `Fin 4`, matching `fin4EquivZMod2Prod`. -/
+def v4Add (a b : Fin 4) : Fin 4 :=
+  fin4EquivZMod2Prod.symm
+    ( (fin4EquivZMod2Prod a).1 + (fin4EquivZMod2Prod b).1,
+      (fin4EquivZMod2Prod a).2 + (fin4EquivZMod2Prod b).2 )
+
+@[simp] theorem v4Add_self (a : Fin 4) : v4Add a a = 0 := by
+  revert a; decide
+
+theorem v4Add_eq_zero_iff (a b : Fin 4) : v4Add a b = 0 ↔ a = b := by
+  revert a b; decide
+
+/-- The three non-zero elements `{1, 2, 3}` of `V₄` map bijectively to `ZMod 3 = {0, 1, 2}` under the
+$A_4 / V_4 \cong \mathbb{Z}_3$ cyclic 3-cycle `(1 → 0, 2 → 1, 3 → 2)`. -/
+def v4NonzeroToZMod3 (δ : Fin 4) : ZMod 3 :=
+  match δ.val with
+  | 1 => 0
+  | 2 => 1
+  | 3 => 2
+  | _ => 0
+
+/-- Given consecutive non-zero $V_4$-differences `δ₁, δ₂` on a triangle whose third edge difference
+is `δ₃ = v4Add δ₁ δ₂ ≠ 0`, their cyclic $\mathbb{Z}_3$-step `v4NonzeroToZMod3 δ₂ - v4NonzeroToZMod3 δ₁`
+is always a unit `ε ∈ {1, 2} = {+1, -1} ⊂ ZMod 3` (`ε ≠ 0`) and is invariant across all three
+corners `(δ₁, δ₂)`, `(δ₂, δ₃)`, `(δ₃, δ₁)` of the triangle! -/
+theorem a4_zmod3_triangle_sign_invariant (c₀ c₁ c₂ : Fin 4)
+    (h01 : c₀ ≠ c₁) (h12 : c₁ ≠ c₂) (h20 : c₂ ≠ c₀) :
+    let δ₀ := v4Add c₀ c₁
+    let δ₁ := v4Add c₁ c₂
+    let δ₂ := v4Add c₂ c₀
+    let ε := v4NonzeroToZMod3 δ₁ - v4NonzeroToZMod3 δ₀
+    ε ≠ 0 ∧
+    (v4NonzeroToZMod3 δ₂ - v4NonzeroToZMod3 δ₁ = ε) ∧
+    (v4NonzeroToZMod3 δ₀ - v4NonzeroToZMod3 δ₂ = ε) := by
+  revert c₀ c₁ c₂ h01 h12 h20
+  decide
+
+/-- Moreover, at any shared edge `(u, w)` between two adjacent triangles, the opposite dart `d.symm`
+carries the identical $V_4$-difference `v4Add (c w) (c u) = v4Add (c u) (c w)`. -/
+theorem v4Add_comm (a b : Fin 4) : v4Add a b = v4Add b a := by
+  revert a b; decide
+
+/-- Heawood's $\mathbb{F}_3$ face-orientation sign $\epsilon(d) \in (\mathbb{Z}_3)^\times = \{+1, -1\}$
+associated to a dart `d` under a vertex 4-colouring `C : Fin n → Fin 4`. -/
+def dartHeawoodSign (M : SphericalMap n) (C : Fin n → Fin 4) (d : M.Dart) : ZMod 3 :=
+  let d₁ := M.rotation.faceNext d
+  v4NonzeroToZMod3 (v4Add (C d₁.fst) (C d₁.snd)) -
+    v4NonzeroToZMod3 (v4Add (C d.fst) (C d.snd))
+
+/-- On a triangular face `(d, faceNext d, faceNext² d)` (`faceNext³ d = d`), `dartHeawoodSign M C`
+is non-zero (`∈ {+1, -1}`) and constant along `faceNext` (hence well-defined on `M.Face`). -/
+theorem dartHeawoodSign_triangular_invariant (M : SphericalMap n)
+    (C : M.graph.Coloring (Fin 4)) (d : M.Dart)
+    (htri : M.rotation.faceNext (M.rotation.faceNext (M.rotation.faceNext d)) = d) :
+    dartHeawoodSign M C d ≠ 0 ∧
+    dartHeawoodSign M C (M.rotation.faceNext d) = dartHeawoodSign M C d := by
+  let d₁ := M.rotation.faceNext d
+  let d₂ := M.rotation.faceNext d₁
+  have hf1 : d₁.fst = d.snd := M.rotation.face_next_fst d
+  have hf2 : d₂.fst = d₁.snd := M.rotation.face_next_fst d₁
+  have hf3 : d.fst = d₂.snd := by
+    have h := M.rotation.face_next_fst d₂
+    rw [htri] at h
+    exact h
+  have h01 : C d.fst ≠ C d.snd := C.valid d.adj
+  have h12 : C d.snd ≠ C d₁.snd := by
+    rw [← hf1]
+    exact C.valid d₁.adj
+  have h20 : C d₁.snd ≠ C d.fst := by
+    rw [← hf2, hf3]
+    exact C.valid d₂.adj
+  obtain ⟨hne, hstep1, _⟩ := a4_zmod3_triangle_sign_invariant (C d.fst) (C d.snd) (C d₁.snd) h01 h12 h20
+  refine ⟨?_, ?_⟩
+  · unfold dartHeawoodSign
+    dsimp only [d₁]
+    rw [hf1]
+    exact hne
+  · unfold dartHeawoodSign
+    change v4NonzeroToZMod3 (v4Add (C d₂.fst) (C d₂.snd)) -
+        v4NonzeroToZMod3 (v4Add (C d₁.fst) (C d₁.snd)) =
+      v4NonzeroToZMod3 (v4Add (C d₁.fst) (C d₁.snd)) -
+        v4NonzeroToZMod3 (v4Add (C d.fst) (C d.snd))
+    rw [hf1, hf2, ← hf3]
+    exact hstep1
+
+/-- **Heawood's $\mathbb{F}_3$ Vertex-Holonomy Theorem (Forward Direction)**:
+In any triangulated spherical map `M` (`∀ d, faceNext³ d = d`), for every proper 4-colouring `C`,
+the sum of the triangular face signs `dartHeawoodSign M C d` over all outgoing darts `d` at any
+vertex `v` vanishes in `ZMod 3`:
+$$\sum_{d.\text{fst} = v} \epsilon(d) = 0 \in \mathbb{Z}_3.$$
+Because `next d = (faceNext (faceNext d)).symm` in a triangulation, summing `ε(d)` around `v`
+telescopes the $\mathbb{Z}_3$-labels `v4NonzeroToZMod3 (v4Add (C d.fst) (C d.snd))` around the
+permutation `M.rotation.rotationAt v`. -/
+theorem heawood_f3_vertex_sum_eq_zero (M : SphericalMap n)
+    (htri : ∀ d : M.Dart, M.rotation.faceNext (M.rotation.faceNext (M.rotation.faceNext d)) = d)
+    (C : M.graph.Coloring (Fin 4)) (v : Fin n) :
+    (∑ d : {d : M.Dart // d.fst = v}, dartHeawoodSign M C d.val) = 0 := by
+  classical
+  let τ : M.Dart → ZMod 3 := fun d => v4NonzeroToZMod3 (v4Add (C d.fst) (C d.snd))
+  have htau_symm : ∀ d : M.Dart, τ d.symm = τ d := by
+    intro d
+    change v4NonzeroToZMod3 (v4Add (C d.snd) (C d.fst)) =
+      v4NonzeroToZMod3 (v4Add (C d.fst) (C d.snd))
+    rw [v4Add_comm (C d.snd) (C d.fst)]
+  -- Since `M.rotation.faceNext d₂ = d`, we have `d₂.symm = M.rotation.next.symm d.val`:
+  have hterm : ∀ d : {d : M.Dart // d.fst = v},
+      dartHeawoodSign M C d.val =
+        τ d.val - τ ((M.rotation.rotationAt v).symm d).val := by
+    intro d
+    let d₁ := M.rotation.faceNext d.val
+    let d₂ := M.rotation.faceNext d₁
+    have h1 := (dartHeawoodSign_triangular_invariant M C d.val (htri d.val)).2.symm
+    have h2 := (dartHeawoodSign_triangular_invariant M C d₁ (by
+      change M.rotation.faceNext (M.rotation.faceNext d₂) = d₁
+      rw [htri d.val])).2.symm
+    rw [h1, h2]
+    unfold dartHeawoodSign
+    rw [htri d.val]
+    have hd2_symm : d₂.symm = M.rotation.next.symm d.val := by
+      apply M.rotation.next.injective
+      rw [Equiv.apply_symm_apply]
+      exact htri d.val
+    have htau_d2 : τ d₂ = τ (M.rotation.next.symm d.val) := by
+      rw [← htau_symm d₂, hd2_symm]
+    change τ d.val - τ d₂ = τ d.val - τ (M.rotation.next.symm d.val)
+    rw [htau_d2]
+  simp_rw [hterm]
+  rw [Finset.sum_sub_distrib]
+  have hperm : (∑ d : {d : M.Dart // d.fst = v}, τ ((M.rotation.rotationAt v).symm d).val) =
+      ∑ d : {d : M.Dart // d.fst = v}, τ d.val :=
+    Equiv.Perm.sum_comp (M.rotation.rotationAt v).symm Finset.univ (fun d => τ d.val) (by simp)
+  rw [hperm, sub_self]
+
+/-- Helper table fact over `ZMod 2 × ZMod 2` and `ZMod 3`. -/
+private theorem zmod2_pair_to_zmod3 (a b : ZMod 2) (h : a ≠ 0 ∨ b ≠ 0) :
+    let t : ZMod 3 := if a ≠ 0 ∧ b ≠ 0 then 0 else if a ≠ 0 then 1 else 2
+    (if t = 0 ∨ t = 1 then (1 : ZMod 2) else 0) = a ∧
+    (if t = 0 ∨ t = 2 then (1 : ZMod 2) else 0) = b := by
+  revert a b h; decide
+
+private theorem zmod3_to_zmod2_pair_cover (t : ZMod 3) :
+    (if t = 0 ∨ t = 1 then (1 : ZMod 2) else 0) ≠ 0 ∨
+    (if t = 0 ∨ t = 2 then (1 : ZMod 2) else 0) ≠ 0 := by
+  revert t; decide
+
+/-- **Heawood's $\mathbb{F}_3$ Edge-State to Vertex 4-Colouring Equivalence (`colorable_four_iff_heawood_zmod3`)**:
+Via the short exact sequence $1 \to V_4 \to A_4 \to \mathbb{Z}_3 \to 1$ and `SphericalMap.fills`,
+a spherical map `M` is properly 4-colourable (`M.graph.Colorable 4`) if and only if there exists a
+$\mathbb{Z}_3$-edge-state assignment `τ : M.graph.edgeSet → ZMod 3` whose two level-pair indicators
+`ψ₁(e) = (if τ e = 0 ∨ τ e = 1 then 1 else 0)` and `ψ₂(e) = (if τ e = 0 ∨ τ e = 2 then 1 else 0)`
+lie in the face-even subspace `IsFaceEvenEdgeSet M` (i.e. around every face, each of the two basis
+cuts of $V_4$ crosses an even number of boundary edges). -/
+theorem colorable_four_iff_heawood_zmod3 (M : SphericalMap n) :
+    M.graph.Colorable 4 ↔
+      ∃ τ : M.graph.edgeSet → ZMod 3,
+        IsFaceEvenEdgeSet M (fun e => if τ e = 0 ∨ τ e = 1 then 1 else 0) ∧
+        IsFaceEvenEdgeSet M (fun e => if τ e = 0 ∨ τ e = 2 then 1 else 0) := by
+  classical
+  rw [colorable_four_iff_two_faceEven_or_cover]
+  constructor
+  · rintro ⟨ψ₁, ψ₂, h₁, h₂, hcov⟩
+    let τ : M.graph.edgeSet → ZMod 3 := fun e =>
+      if ψ₁ e ≠ 0 ∧ ψ₂ e ≠ 0 then 0
+      else if ψ₁ e ≠ 0 then 1
+      else 2
+    refine ⟨τ, ?_, ?_⟩
+    · have heq₁ : (fun e => if τ e = 0 ∨ τ e = 1 then (1 : ZMod 2) else 0) = ψ₁ :=
+        funext fun e => (zmod2_pair_to_zmod3 (ψ₁ e) (ψ₂ e) (hcov e)).1
+      rwa [heq₁]
+    · have heq₂ : (fun e => if τ e = 0 ∨ τ e = 2 then (1 : ZMod 2) else 0) = ψ₂ :=
+        funext fun e => (zmod2_pair_to_zmod3 (ψ₁ e) (ψ₂ e) (hcov e)).2
+      rwa [heq₂]
+  · rintro ⟨τ, h₁, h₂⟩
+    exact ⟨fun e => if τ e = 0 ∨ τ e = 1 then 1 else 0,
+           fun e => if τ e = 0 ∨ τ e = 2 then 1 else 0,
+           h₁, h₂, fun e => zmod3_to_zmod2_pair_cover (τ e)⟩
+
+end HeawoodF3Equivalence
+
 end FourColor.SimpleEquivalences

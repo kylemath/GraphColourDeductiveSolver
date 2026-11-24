@@ -266,10 +266,7 @@ def verify_import_cone_and_trust() -> int:
         "simple": [0, 0],
         "reducibility": [0, 0],
     }
-    precut_tactic_macros = 0
-
     def scan_lean_file(fp: Path, is_layer4: bool) -> tuple[int, str]:
-        nonlocal precut_tactic_macros
         raw = fp.read_text(encoding="utf-8")
         lines = raw.splitlines()
         clean = strip_lean_comments(raw)
@@ -277,15 +274,6 @@ def verify_import_cone_and_trust() -> int:
             tok = hit.group(1)
             line_no = clean.count("\n", 0, hit.start()) + 1
             raw_line = lines[line_no - 1].strip() if line_no - 1 < len(lines) else ""
-            # Pre-cut CContract.lean has one pure-syntax tactic shorthand `macro "dne" : tactic => `(tactic| ...)`
-            if (
-                tok == "macro"
-                and not is_layer4
-                and fp.name == "CContract.lean"
-                and raw_line.startswith('macro "dne" : tactic =>')
-            ):
-                precut_tactic_macros += 1
-                continue
             raise AssertionError(f"Forbidden token `{tok}` at {fp}:{line_no}: {raw_line}")
         return len(lines), clean
 
@@ -336,7 +324,9 @@ def verify_import_cone_and_trust() -> int:
     assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (217, 24, 131, 62), (
         len(visited), deductive_mods, buckets["data"][0], classical_mods
     )
-    assert precut_tactic_macros <= 1
+    lake_txt = (REPO_ROOT / "lakefile.toml").read_text(encoding="utf-8")
+    assert "precompileModules" not in lake_txt, "lakefile.toml must not enable precompileModules!"
+    assert 'name = "SimpleGraphPlanar"' in lake_txt, "lakefile.toml must declare SimpleGraphPlanar target!"
 
     # Verify all 64 PureCerts00..63 shards are 100% zero-snapshot and zero-hex
     pure_certs_bytes = 0
@@ -349,10 +339,8 @@ def verify_import_cone_and_trust() -> int:
 
     print(
         f"      PASS: {len(visited)} active cone modules ({total_loc:,} LOC) + {extra_scanned} audit/example modules scanned; "
-        f"0 native_decide, 0 forbidden axioms/sorries/unsafe/extern/elab/ofReduceBool, 0 MinimalCounterexample."
+        f"0 native_decide, 0 macros, 0 forbidden axioms/sorries/unsafe/extern/elab/ofReduceBool, 0 MinimalCounterexample."
     )
-    if precut_tactic_macros:
-        print("            (Note: 0 macros in Layer 4; 1 pure-syntax tactic shorthand `macro \"dne\" : tactic` in pre-cut CContract.lean.)")
     print("            Strict 1-module vertex cut verified at ClassicalPlanarInterface.lean:")
     print(
         f"            • Layer-4 Deductive Proof & Bridges : {deductive_mods:2d} modules ({deductive_loc:6,d} LOC, {100*deductive_loc/total_loc:4.1f}%)"
@@ -645,59 +633,342 @@ def verify_seedk3_synthesis_all79() -> tuple[list[dict], list[dict], list[dict],
 
     # Also audit K3SynthMarked200.lean (4 wheel-sector bimodules + 200 marked C-quotients from seedK3)
     m200_txt = (TANGLES_DIR / "K3SynthMarked200.lean").read_text(encoding="utf-8")
+
+    def eval_extended_k3prog(prog_name: str, body: str) -> tuple[list[dict[int, int]], set[int], set[int], set[tuple[int, int]]]:
+        """Evaluates K3Prog bodies using only seedK3, glueK3, forgetVertex, seedEdge, and spokeGadgetFlex."""
+        def eval_inline_ast(expr_s: str, env_map: dict):
+            s = expr_s.strip()
+            while s.startswith("(") and s.endswith(")"):
+                depth_p = 0
+                ok_wrap = True
+                for idx_c, ch in enumerate(s):
+                    if ch == "(":
+                        depth_p += 1
+                    elif ch == ")":
+                        depth_p -= 1
+                        if depth_p == 0 and idx_c < len(s) - 1:
+                            ok_wrap = False
+                            break
+                if ok_wrap:
+                    s = s[1:-1].strip()
+                else:
+                    break
+            if s in env_map:
+                return env_map[s]
+            toks: list[str] = []
+            cur_t: list[str] = []
+            dp = 0
+            for ch in s:
+                if ch == "(":
+                    dp += 1
+                    cur_t.append(ch)
+                elif ch == ")":
+                    dp -= 1
+                    cur_t.append(ch)
+                elif ch.isspace() and dp == 0:
+                    if cur_t:
+                        toks.append("".join(cur_t))
+                        cur_t = []
+                else:
+                    cur_t.append(ch)
+            if cur_t:
+                toks.append("".join(cur_t))
+            op = toks[0].split(".")[-1]
+            if op == "seedK3":
+                u, v, w = int(toks[1]), int(toks[2]), int(toks[3])
+                assert len({u, v, w}) == 3, f"Invalid seedK3 in {prog_name}"
+                pe = {(min(x, y), max(x, y)) for x, y in ((u, v), (v, w), (u, w)) if x < 1000 and y < 1000}
+                return [{u: 0, v: 1, w: 2}], {u, v, w}, set(), pe, True
+            if op == "seedEdge":
+                u, v, z = int(toks[1]), int(toks[2]), int(toks[3])
+                assert z >= 1000 and u < 1000 and v < 1000 and u != v, f"Invalid seedEdge in {prog_name}"
+                # seedEdge u v z := forgetVertex (seedK3 u v z) z
+                return [{u: 0, v: 1}], {u, v}, {z}, {(min(u, v), max(u, v))}, True
+            if op == "glueK3":
+                prev_st, prev_dom, prev_forg, prev_e, ok_seed = eval_inline_ast(toks[1], env_map)
+                a, b, w = int(toks[2]), int(toks[3]), int(toks[4])
+                assert len({a, b, w}) == 3 and not ({a, b, w} & prev_forg), f"Invalid glueK3 in {prog_name}"
+                ne = set(prev_e)
+                for x, y in ((a, b), (b, w), (a, w)):
+                    if x < 1000 and y < 1000:
+                        ne.add((min(x, y), max(x, y)))
+                nxt = []
+                for st in prev_st:
+                    ca_opts = [st[a]] if a in st else [0, 1, 2, 3]
+                    for ca in ca_opts:
+                        st1 = st if a in st else {**st, a: ca}
+                        cb_opts = [st1[b]] if b in st1 else [0, 1, 2, 3]
+                        for cb in cb_opts:
+                            if cb == ca:
+                                continue
+                            st2 = st1 if b in st1 else {**st1, b: cb}
+                            cw_opts = [st2[w]] if w in st2 else [0, 1, 2, 3]
+                            for cw in cw_opts:
+                                if cw != ca and cw != cb:
+                                    nxt.append(st2 if w in st2 else {**st2, w: cw})
+                return nxt, prev_dom | {a, b, w}, set(prev_forg), ne, ok_seed
+            if op == "spokeGadgetFlex":
+                a, b, x, w, z = int(toks[2]), int(toks[3]), int(toks[4]), int(toks[5]), int(toks[6])
+                assert z >= 1000 and x in (a, b) and a != b and x != w
+                # spokeGadgetFlex p a b x w z := forgetVertex (glueK3 (glueK3 p a b z) x z w) z
+                g1 = f"(.glueK3 {toks[1]} {a} {b} {z})"
+                g2 = f"(.glueK3 {g1} {x} {z} {w})"
+                st2, dom2, forg2, _, ok_seed = eval_inline_ast(f"(.forgetVertex {g2} {z})", env_map)
+                _, _, _, base_e, _ = eval_inline_ast(toks[1], env_map)
+                ne = set(base_e) | {(min(a, b), max(a, b)), (min(x, w), max(x, w))}
+                return st2, dom2, forg2, ne, ok_seed
+            if op == "forgetVertex":
+                prev_st, prev_dom, prev_forg, prev_e, ok_seed = eval_inline_ast(toks[1], env_map)
+                h = int(toks[2])
+                assert h in prev_dom and h not in prev_forg, f"Invalid forgetVertex {h} in {prog_name}"
+                seen_k = set()
+                cur_l = []
+                for st in prev_st:
+                    st_p = {k: val for k, val in st.items() if k != h}
+                    key = tuple(sorted(st_p.items()))
+                    if key not in seen_k:
+                        seen_k.add(key)
+                        cur_l.append(st_p)
+                return cur_l, prev_dom - {h}, prev_forg | {h}, set(prev_e), ok_seed
+            raise AssertionError(f"Unknown K3Prog op '{op}' in {prog_name}: {s}")
+
+        env_m: dict = {}
+        last_val = None
+        for raw_ln in body.strip().splitlines():
+            ln = raw_ln.strip()
+            if not ln:
+                continue
+            lm = re.match(r"let (\w+) := (.*)", ln)
+            if lm:
+                env_m[lm.group(1)] = eval_inline_ast(lm.group(2), env_m)
+                last_val = env_m[lm.group(1)]
+            else:
+                last_val = eval_inline_ast(ln, env_m)
+        assert last_val is not None and last_val[4], f"{prog_name} did not originate at seedK3!"
+        return last_val[0], last_val[1], last_val[2], last_val[3]
+
+    def orient_cap_raw(C: dict, tau: bool) -> dict:
+        if not tau:
+            return C
+        nR = C["nRing"]
+        return {**C, "poleU": C["poleV"], "poleV": C["poleU"], "ringAdj": [[nR - 1 - r for r in s] for s in C["ringAdj"]]}
+
+    def orient_bimod_raw(M: dict, tau: bool) -> dict:
+        if not tau:
+            return M
+        nT, nB = M["nTop"], M["nBot"]
+        return {
+            **M,
+            "nTop": nB,
+            "nBot": nT,
+            "lu1": M["lv1"],
+            "lv1": M["lu1"],
+            "lu2": M["lv2"],
+            "lv2": M["lu2"],
+            "topAdj": [[nB - 1 - r for r in s] for s in M["botAdj"]],
+            "botAdj": [[nT - 1 - r for r in s] for s in M["topAdj"]],
+        }
+
+    wprog_exprs = {
+        int(m.group(1)): m.group(2).strip()
+        for m in re.finditer(r"def k3prog_W_(\d+) : K3Prog := ([^\n]+)", m200_txt)
+    }
+    wpts_map = {
+        int(m.group(1)): [int(x.strip()) for x in m.group(2).split(",") if x.strip()]
+        for m in re.finditer(r"\(wheelBimod_(\d+),\s*\[([^\]]*)\],\s*k3prog_W_\1\)", m200_txt)
+    }
+    assert sorted(wprog_exprs.keys()) == [0, 1, 2, 3] and sorted(wpts_map.keys()) == [0, 1, 2, 3]
+
     wheel_bimods: list[dict] = []
     for wm in re.finditer(
-        rf'def (wheelBimod_\d+) : BimodAtomSpec :=\s*\{{\s*idName := "([^"]+)",\s*nTop := (\d+),\s*nBot := (\d+),\s*mLocal := (\d+),\s*lu1 := (\d+),\s*lv1 := (\d+),\s*lu2 := (\d+),\s*lv2 := (\d+),\s*topAdj := ({ARR2D_PAT})\s*,\s*botAdj := ({ARR2D_PAT})\s*,\s*intAdj := ({ARR2D_PAT})\s*,\s*canonTable := #\[(.*?)\]\s*\}}',
+        rf'def wheelBimod_(\d+) : BimodAtomSpec :=\s*\{{\s*idName := "([^"]+)",\s*nTop := (\d+),\s*nBot := (\d+),\s*mLocal := (\d+),\s*lu1 := (\d+),\s*lv1 := (\d+),\s*lu2 := (\d+),\s*lv2 := (\d+),\s*topAdj := ({ARR2D_PAT})\s*,\s*botAdj := ({ARR2D_PAT})\s*,\s*intAdj := ({ARR2D_PAT})\s*,\s*canonTable := #\[(.*?)\]\s*\}}',
         m200_txt,
         re.S,
     ):
-        _, wname, nTop, nBot, mLocal, u1, v1, u2, v2, tAdj, bAdj, iAdj, tbl_s = wm.groups()
+        widx_s, wname, nTop_s, nBot_s, mLocal_s, u1_s, v1_s, u2_s, v2_s, tAdj_s, bAdj_s, iAdj_s, tbl_s = wm.groups()
+        widx = int(widx_s)
+        nTop_w, nBot_w, mLocal_w = int(nTop_s), int(nBot_s), int(mLocal_s)
+        u1_w, v1_w, u2_w, v2_w = int(u1_s), int(v1_s), int(u2_s), int(v2_s)
+        tAdj_w, bAdj_w, iAdj_w = _parse_adj2d(tAdj_s), _parse_adj2d(bAdj_s), _parse_adj2d(iAdj_s)
         exp_tbl_w = [
             (int(k_s), [int(x.strip()) for x in row_s.split(",")])
             for k_s, row_s in re.findall(r"\((\d+),\s*#\[([^\]]+)\]\)", tbl_s)
         ]
+        wpts = wpts_map[widx]
+        w_states, w_dom, w_forg, w_edges = eval_extended_k3prog(f"k3prog_W_{widx}", wprog_exprs[widx])
+        assert not ({x for x in wpts} & w_forg) and set(wpts) <= w_dom
+        req_w = set()
+        for a in range(mLocal_w):
+            for t in tAdj_w[a]:
+                req_w.add((min(a, 3 + t), max(a, 3 + t)))
+            for b in iAdj_w[a]:
+                req_w.add((min(a, b), max(a, b)))
+        arc_ew = {(3 + s, 3 + s + 1) for s in range(max(0, nTop_w - 1))}
+        assert req_w <= w_edges <= (req_w | arc_ew), f"Wheel edge coverage mismatch on {wname}"
+        acc_w: dict[int, list[int]] = {}
+        for st in w_states:
+            for perm in ALL_PERMS4:
+                rc = tuple(perm[st[wpts[4 + s]]] for s in range(nTop_w)) if nTop_w > 0 else ()
+                if any(rc[s] == rc[s + 1] for s in range(max(0, nTop_w - 1))):
+                    continue
+                code_w = sum(rc[s] << (2 * s) for s in range(nTop_w))
+                if nTop_w == 0 or canon_arc_code(nTop_w, rc) == code_w:
+                    p1 = 4 * perm[st[wpts[0]]] + perm[st[wpts[1]]]
+                    p2 = 4 * perm[st[wpts[2]]] + perm[st[wpts[3]]]
+                    if p1 // 4 != p1 % 4 and p2 // 4 != p2 % 4:
+                        row = acc_w.setdefault(code_w, [0] * 16)
+                        row[p1] |= 1 << p2
+        got_tbl_w = sorted((k, r) for k, r in acc_w.items() if any(x != 0 for x in r))
+        assert got_tbl_w == exp_tbl_w, f"Wheel canonTable mismatch on {wname}"
         wheel_bimods.append({
             "name": wname,
-            "nTop": int(nTop),
-            "nBot": int(nBot),
-            "mLocal": int(mLocal),
-            "lu1": int(u1),
-            "lv1": int(v1),
-            "lu2": int(u2),
-            "lv2": int(v2),
-            "topAdj": _parse_adj2d(tAdj),
-            "botAdj": _parse_adj2d(bAdj),
-            "intAdj": _parse_adj2d(iAdj),
-            "canonTable": dict(exp_tbl_w),
+            "nTop": nTop_w,
+            "nBot": nBot_w,
+            "mLocal": mLocal_w,
+            "lu1": u1_w,
+            "lv1": v1_w,
+            "lu2": u2_w,
+            "lv2": v2_w,
+            "topAdj": tAdj_w,
+            "botAdj": bAdj_w,
+            "intAdj": iAdj_w,
+            "canonTable": dict(got_tbl_w),
         })
-    assert len(wheel_bimods) == 4 and all("seedK3" in m.group(0) for m in re.finditer(r"def k3prog_W_\d+ : K3Prog := [^\n]+", m200_txt))
+    assert len(wheel_bimods) == 4
 
-    mcapL_keys: set[tuple] = set()
-    mcapR_keys: set[tuple] = set()
-    mbimod_keys: set[tuple] = set()
+    mprog_bodies: dict[tuple[str, int], str] = {}
+    for pm in re.finditer(r"private def (mCapL|mCapR|mBimod)_prog_(\d+) : K3Prog :=(.*?)(?=\nprivate def )", m200_txt, re.S):
+        mprog_bodies[(pm.group(1), int(pm.group(2)))] = pm.group(3)
+    assert len(mprog_bodies) == 200
+
+    mcapL_synth: dict[tuple, dict[int, int]] = {}
+    mcapR_synth: dict[tuple, dict[int, int]] = {}
+    mbimod_synth: dict[tuple, dict[tuple[int, int], tuple[int, ...]]] = {}
+
     for cm in re.finditer(
-        r"private def mCap([LR])_(\d+) : MarkedCapK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqR := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\])",
+        r"private def mCap([LR])_(\d+) : MarkedCapK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqR := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\]),\s*nQ := (\d+),\s*qMap := (#\[[^\]]*\]),\s*repMap := (#\[[^\]]*\])",
         m200_txt,
+        re.S,
     ):
-        side, _, aidx, tau_s, eqR_s, eqI_s = cm.groups()
-        key = (int(aidx), tau_s == "true", tuple(_parse_pair_list(eqR_s)), tuple(_parse_pair_list(eqI_s)))
-        (mcapL_keys if side == "L" else mcapR_keys).add(key)
+        side, idx_s, aidx_s, tau_s, eqR_s, eqI_s, nQ_s, qMap_s, repMap_s = cm.groups()
+        idx_m, aidx, tau = int(idx_s), int(aidx_s), (tau_s == "true")
+        eqR, eqI = _parse_pair_list(eqR_s), _parse_pair_list(eqI_s)
+        nQ = int(nQ_s)
+        qMap, repMap = _parse_nat_list(qMap_s), _parse_nat_list(repMap_s)
+        Co = orient_cap_raw((capsL if side == "L" else capsR)[aidx], tau)
+        m_loc, nR, pU, pV = Co["mLocal"], Co["nRing"], Co["poleU"], Co["poleV"]
+        assert len(qMap) == m_loc + nR and len(repMap) == nQ
+        assert all(0 <= q < nQ for q in qMap) and all(qMap[repMap[q]] == q for q in range(nQ))
+        for t, x in eqR:
+            assert qMap[m_loc + t] == qMap[x]
+        for y, x in eqI:
+            assert qMap[y] == qMap[x]
+        m_states, m_dom, m_forg, m_edges = eval_extended_k3prog(f"mCap{side}_prog_{idx_m}", mprog_bodies[(f"mCap{side}", idx_m)])
+        port_qs = [qMap[pU], qMap[pV]] + [qMap[m_loc + s] for s in range(nR)]
+        assert not (set(port_qs) & m_forg) and set(range(nQ)) <= (set(port_qs) | m_forg)
+        req_q = set()
+        eqR_set, eqI_sym = set(eqR), set(eqI) | {(b, a) for a, b in eqI}
+        for x in range(m_loc):
+            for t in Co["ringAdj"][x]:
+                if (t, x) not in eqR_set:
+                    u_q, v_q = qMap[x], qMap[m_loc + t]
+                    assert u_q != v_q
+                    req_q.add((min(u_q, v_q), max(u_q, v_q)))
+            for y in Co["intAdj"][x]:
+                if y < x and (y, x) not in eqI_sym:
+                    u_q, v_q = qMap[y], qMap[x]
+                    assert u_q != v_q
+                    req_q.add((min(u_q, v_q), max(u_q, v_q)))
+        arc_eq = {(min(qMap[m_loc + s], qMap[m_loc + s + 1]), max(qMap[m_loc + s], qMap[m_loc + s + 1])) for s in range(max(0, nR - 1)) if qMap[m_loc + s] != qMap[m_loc + s + 1]}
+        assert req_q <= m_edges <= (req_q | arc_eq), f"Marked cap edge coverage mismatch on mCap{side}_{idx_m}"
+        tbl_mc: dict[int, int] = {}
+        for st in m_states:
+            for perm in ALL_PERMS4:
+                rc = [perm[st[qMap[m_loc + s]]] for s in range(nR)]
+                if any(rc[s] == rc[s + 1] for s in range(max(0, nR - 1))):
+                    continue
+                ac = sum(rc[s] << (2 * s) for s in range(nR))
+                cu, cv = perm[st[qMap[pU]]], perm[st[qMap[pV]]]
+                tbl_mc[ac] = tbl_mc.get(ac, 0) | (1 << (4 * cu + cv))
+        key = (aidx, tau, tuple(eqR), tuple(eqI))
+        (mcapL_synth if side == "L" else mcapR_synth)[key] = tbl_mc
+
     for bm in re.finditer(
-        r"private def mBimod_(\d+) : MarkedBimodK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqT := (\[[^\]]*\]),\s*eqB := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\])",
+        r"private def mBimod_(\d+) : MarkedBimodK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqT := (\[[^\]]*\]),\s*eqB := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\]),\s*nQ := (\d+),\s*qMap := (#\[[^\]]*\]),\s*repMap := (#\[[^\]]*\])",
         m200_txt,
+        re.S,
     ):
-        _, aidx, tau_s, eqT_s, eqB_s, eqI_s = bm.groups()
-        mbimod_keys.add((int(aidx), tau_s == "true", tuple(_parse_pair_list(eqT_s)), tuple(_parse_pair_list(eqB_s)), tuple(_parse_pair_list(eqI_s))))
-    assert (len(mcapL_keys), len(mbimod_keys), len(mcapR_keys)) == (17, 144, 39)
-    for pm in re.finditer(r"private def m(?:CapL|CapR|Bimod)_prog_\d+ : K3Prog :=(.*?)(?=\nprivate def )", m200_txt, re.S):
-        pbody = pm.group(1)
-        assert ("seedK3" in pbody or "seedEdge" in pbody), "Marked K3Prog missing seedK3/seedEdge root!"
+        idx_s, aidx_s, tau_s, eqT_s, eqB_s, eqI_s, nQ_s, qMap_s, repMap_s = bm.groups()
+        idx_m, aidx, tau = int(idx_s), int(aidx_s), (tau_s == "true")
+        eqT, eqB, eqI = _parse_pair_list(eqT_s), _parse_pair_list(eqB_s), _parse_pair_list(eqI_s)
+        nQ = int(nQ_s)
+        qMap, repMap = _parse_nat_list(qMap_s), _parse_nat_list(repMap_s)
+        Mo = orient_bimod_raw(bimods[aidx], tau)
+        m_loc, nT, nB = Mo["mLocal"], Mo["nTop"], Mo["nBot"]
+        u1, v1, u2, v2 = Mo["lu1"], Mo["lv1"], Mo["lu2"], Mo["lv2"]
+        assert len(qMap) == m_loc + nT + nB and len(repMap) == nQ
+        assert all(0 <= q < nQ for q in qMap) and all(qMap[repMap[q]] == q for q in range(nQ))
+        for t, x in eqT:
+            assert qMap[m_loc + t] == qMap[x]
+        for t, x in eqB:
+            assert qMap[m_loc + nT + t] == qMap[x]
+        for y, x in eqI:
+            assert qMap[y] == qMap[x]
+        m_states, m_dom, m_forg, m_edges = eval_extended_k3prog(f"mBimod_prog_{idx_m}", mprog_bodies[("mBimod", idx_m)])
+        port_qs = [qMap[u1], qMap[v1], qMap[u2], qMap[v2]] + [qMap[m_loc + s] for s in range(nT + nB)]
+        assert not (set(port_qs) & m_forg) and set(range(nQ)) <= (set(port_qs) | m_forg)
+        req_q = set()
+        eqT_set, eqB_set = set(eqT), set(eqB)
+        eqI_sym = set(eqI) | {(b, a) for a, b in eqI}
+        for x in range(m_loc):
+            for t in Mo["topAdj"][x]:
+                if (t, x) not in eqT_set:
+                    u_q, v_q = qMap[x], qMap[m_loc + t]
+                    assert u_q != v_q
+                    req_q.add((min(u_q, v_q), max(u_q, v_q)))
+            for t in Mo["botAdj"][x]:
+                if (t, x) not in eqB_set:
+                    u_q, v_q = qMap[x], qMap[m_loc + nT + t]
+                    assert u_q != v_q
+                    req_q.add((min(u_q, v_q), max(u_q, v_q)))
+            for y in Mo["intAdj"][x]:
+                if y < x and (y, x) not in eqI_sym:
+                    u_q, v_q = qMap[y], qMap[x]
+                    assert u_q != v_q
+                    req_q.add((min(u_q, v_q), max(u_q, v_q)))
+        arc_eq = {
+            (min(qMap[m_loc + s], qMap[m_loc + s + 1]), max(qMap[m_loc + s], qMap[m_loc + s + 1]))
+            for s in range(max(0, nT - 1))
+            if qMap[m_loc + s] != qMap[m_loc + s + 1]
+        } | {
+            (min(qMap[m_loc + nT + s], qMap[m_loc + nT + s + 1]), max(qMap[m_loc + nT + s], qMap[m_loc + nT + s + 1]))
+            for s in range(max(0, nB - 1))
+            if qMap[m_loc + nT + s] != qMap[m_loc + nT + s + 1]
+        }
+        assert req_q <= m_edges <= (req_q | arc_eq), f"Marked bimod edge coverage mismatch on mBimod_{idx_m}"
+        tbl_mb: dict[tuple[int, int], list[int]] = {}
+        for st in m_states:
+            for perm in ALL_PERMS4:
+                tc = [perm[st[qMap[m_loc + s]]] for s in range(nT)]
+                bc = [perm[st[qMap[m_loc + nT + s]]] for s in range(nB)]
+                if any(tc[s] == tc[s + 1] for s in range(max(0, nT - 1))) or any(bc[s] == bc[s + 1] for s in range(max(0, nB - 1))):
+                    continue
+                top_c = sum(tc[s] << (2 * s) for s in range(nT))
+                bot_c = sum(bc[s] << (2 * s) for s in range(nB))
+                p1 = 4 * perm[st[qMap[u1]]] + perm[st[qMap[v1]]]
+                p2 = 4 * perm[st[qMap[u2]]] + perm[st[qMap[v2]]]
+                row = tbl_mb.setdefault((top_c, bot_c), [0] * 16)
+                row[p1] |= 1 << p2
+        key = (aidx, tau, tuple(eqT), tuple(eqB), tuple(eqI))
+        mbimod_synth[key] = {k_pair: tuple(r_arr) for k_pair, r_arr in tbl_mb.items()}
+
+    assert (len(mcapL_synth), len(mbimod_synth), len(mcapR_synth)) == (17, 144, 39)
 
     print(
         f"      PASS: All 79/79 prime tangles ({total_entries:,} canonical entries, {spoke_gadgets} spoke gadgets), "
         f"4/4 wheel-sector bimodules, and 200/200 marked C-quotients (17L + 144M + 39R) synthesized from `seedK3`!"
     )
-    return capsL, bimods, capsR, wheel_bimods, (mcapL_keys, mbimod_keys, mcapR_keys), data_txt
+    return capsL, bimods, capsR, wheel_bimods, (mcapL_synth, mbimod_synth, mcapR_synth), data_txt
 
 
 def verify_all633_reducible_configs(
@@ -705,7 +976,7 @@ def verify_all633_reducible_configs(
     bimods: list[dict],
     capsR: list[dict],
     wheel_bimods: list[dict],
-    mdict200_keys: tuple[set[tuple], set[tuple], set[tuple]],
+    mdict200_synth: tuple[dict[tuple, dict[int, int]], dict[tuple, dict[tuple[int, int], tuple[int, ...]]], dict[tuple, dict[int, int]]],
     data_txt: str,
 ) -> None:
     print("[3/4] Verifying all 633 reducible configurations (bijection, Gauss-Bonnet, word embeds, CF/CM safety, & Kempe closure)...")
@@ -1249,11 +1520,11 @@ def verify_all633_reducible_configs(
             check_marked_word_embed(words[cid], mss[cid], eqRs[cid], eqIs[cid], cf)
             check_admissible_and_safety(cid, cf, rows, kind == "LinearCEntryF")
             W_c, ms_c = words[cid], mss[cid]
-            mcapL_keys, mbimod_keys, mcapR_keys = mdict200_keys
+            mcapL_synth, mbimod_synth, mcapR_synth = mdict200_synth
             if ms_c["lEqR"] or ms_c["lEqI"]:
-                assert (W_c["lIdx"], W_c["lTau"], tuple(ms_c["lEqR"]), tuple(ms_c["lEqI"])) in mcapL_keys
+                assert (W_c["lIdx"], W_c["lTau"], tuple(ms_c["lEqR"]), tuple(ms_c["lEqI"])) in mcapL_synth
             if ms_c["rEqR"] or ms_c["rEqI"]:
-                assert (W_c["rIdx"], W_c["rTau"], tuple(ms_c["rEqR"]), tuple(ms_c["rEqI"])) in mcapR_keys
+                assert (W_c["rIdx"], W_c["rTau"], tuple(ms_c["rEqR"]), tuple(ms_c["rEqI"])) in mcapR_synth
             for i_m, (m_idx, m_tau) in enumerate(W_c["mids"]):
                 if ms_c["mEqT"][i_m] or ms_c["mEqB"][i_m] or ms_c["mEqI"][i_m]:
                     assert (
@@ -1262,7 +1533,7 @@ def verify_all633_reducible_configs(
                         tuple(ms_c["mEqT"][i_m]),
                         tuple(ms_c["mEqB"][i_m]),
                         tuple(ms_c["mEqI"][i_m]),
-                    ) in mbimod_keys
+                    ) in mbimod_synth
 
     assert [q_hist[k] for k in range(7)] == [6, 249, 223, 81, 59, 14, 1] and sum(q_hist.values()) == 633
 
@@ -1460,17 +1731,23 @@ def verify_all633_reducible_configs(
         go(0, 0, all_states_mask)
         return leaves
 
+    mcapL_synth, mbimod_synth, mcapR_synth = mdict200_synth
+
     def eval_linear_word_bitmask(W: dict, col_eq: list[list[int]], all_states_mask: int, ms: dict | None = None) -> int:
         vec = [0] * 16
         l_idx, l_tau = W["lIdx"], W["lTau"]
         l_marked = ms is not None and (bool(ms["lEqR"]) or bool(ms["lEqI"]))
         CLo = orient_cap(capsL[l_idx], l_tau) if l_marked else {}
+        l_tbl = mcapL_synth[(l_idx, l_tau, tuple(ms["lEqR"]), tuple(ms["lEqI"]))] if l_marked else {}  # type: ignore[index]
         for arc_code, lmask in enum_arc_leaves(col_eq, W["lRingMap"], all_states_mask):
-            m16 = (
-                cap_has_ext_mask16(CLo, ms["lEqR"], ms["lEqI"], arc_code)  # type: ignore[index]
-                if l_marked
-                else lookup_cap_op_mask16(False, l_idx, l_tau, arc_code)
-            )
+            if l_marked:
+                nR_l = CLo["nRing"]
+                l_proper = all(((arc_code >> (2 * s)) & 3) != ((arc_code >> (2 * (s + 1))) & 3) for s in range(max(0, nR_l - 1)))
+                m16 = l_tbl.get(arc_code, 0) if l_proper else 0
+                if l_proper:
+                    assert m16 == cap_has_ext_mask16(CLo, ms["lEqR"], ms["lEqI"], arc_code)  # type: ignore[index]
+            else:
+                m16 = lookup_cap_op_mask16(False, l_idx, l_tau, arc_code)
             while m16:
                 lsb = m16 & -m16
                 vec[lsb.bit_length() - 1] |= lmask
@@ -1485,15 +1762,20 @@ def verify_all633_reducible_configs(
             nxt_vec = [0] * 16
             m_marked = ms is not None and (bool(ms["mEqT"][i]) or bool(ms["mEqB"][i]) or bool(ms["mEqI"][i]))
             Mo = orient_bimod(bimods[m_idx], m_tau)
-            nT = Mo["nTop"]
+            nT, nB = Mo["nTop"], Mo["nBot"]
             t_mask = (1 << (2 * nT)) - 1
+            m_tbl = mbimod_synth[(m_idx, m_tau, tuple(ms["mEqT"][i]), tuple(ms["mEqB"][i]), tuple(ms["mEqI"][i]))] if m_marked else {}  # type: ignore[index]
             for pair_code, pmask in enum_arc_leaves(col_eq, W["mTopMaps"][i] + W["mBotMaps"][i], active_any):
                 top_c, bot_c = pair_code & t_mask, pair_code >> (2 * nT)
-                T16 = (
-                    bimod_has_ext_trans16(Mo, ms["mEqT"][i], ms["mEqB"][i], ms["mEqI"][i], top_c, bot_c)  # type: ignore[index]
-                    if m_marked
-                    else lookup_bimod_op_trans16(m_idx, m_tau, top_c, bot_c)
-                )
+                if m_marked:
+                    m_proper = all(((top_c >> (2 * s)) & 3) != ((top_c >> (2 * (s + 1))) & 3) for s in range(max(0, nT - 1))) and all(
+                        ((bot_c >> (2 * s)) & 3) != ((bot_c >> (2 * (s + 1))) & 3) for s in range(max(0, nB - 1))
+                    )
+                    T16 = m_tbl.get((top_c, bot_c), zero_trans) if m_proper else zero_trans
+                    if m_proper:
+                        assert T16 == bimod_has_ext_trans16(Mo, ms["mEqT"][i], ms["mEqB"][i], ms["mEqI"][i], top_c, bot_c)  # type: ignore[index]
+                else:
+                    T16 = lookup_bimod_op_trans16(m_idx, m_tau, top_c, bot_c)
                 for b1 in range(16):
                     if T16[b1]:
                         src_m = vec[b1] & pmask
@@ -1513,13 +1795,17 @@ def verify_all633_reducible_configs(
         r_idx, r_tau = W["rIdx"], W["rTau"]
         r_marked = ms is not None and (bool(ms["rEqR"]) or bool(ms["rEqI"]))
         CRo = orient_cap(capsR[r_idx], r_tau) if r_marked else {}
+        r_tbl = mcapR_synth[(r_idx, r_tau, tuple(ms["rEqR"]), tuple(ms["rEqI"]))] if r_marked else {}  # type: ignore[index]
         good_mask = 0
         for arc_code, rmask in enum_arc_leaves(col_eq, W["rRingMap"], active_end):
-            m16 = (
-                cap_has_ext_mask16(CRo, ms["rEqR"], ms["rEqI"], arc_code)  # type: ignore[index]
-                if r_marked
-                else lookup_cap_op_mask16(True, r_idx, r_tau, arc_code)
-            )
+            if r_marked:
+                nR_r = CRo["nRing"]
+                r_proper = all(((arc_code >> (2 * s)) & 3) != ((arc_code >> (2 * (s + 1))) & 3) for s in range(max(0, nR_r - 1)))
+                m16 = r_tbl.get(arc_code, 0) if r_proper else 0
+                if r_proper:
+                    assert m16 == cap_has_ext_mask16(CRo, ms["rEqR"], ms["rEqI"], arc_code)  # type: ignore[index]
+            else:
+                m16 = lookup_cap_op_mask16(True, r_idx, r_tau, arc_code)
             while m16:
                 lsb = m16 & -m16
                 good_mask |= vec[lsb.bit_length() - 1] & rmask

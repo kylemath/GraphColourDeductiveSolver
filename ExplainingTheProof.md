@@ -145,7 +145,7 @@ Wait a second. Colouring one map with that boomerang recipe makes total sense—
 > **Why We Need a Pure-Kernel Computer Proof:**
 > In 1879, Alfred Kempe thought he could prove the Four-Colour Theorem on two pages by handling `deg = 5` dots with two simultaneous Kempe swaps—and for **11 years** the whole world believed him, until Percy Heawood (1890) found a 25-dot map where swapping two chains at once tangled up and broke! In 1976, Kenneth Appel and Wolfgang Haken finally proved the theorem by checking 1,936 patches on an IBM mainframe, and in 1997 Robertson, Sanders, Seymour, and Thomas streamlined the list to **633** patches—still far too many millions of sub-cases for any human referee to check by hand without a bug slipping through.
 >
-> In our repository ([`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean), `215` files, `95,085` lines of Lean 4), **every single logical step and every single calculation is checked inside Lean 4's tiny, ~8,000-line C++ logical kernel (`by decide +kernel`)**, using **zero unverified compiler shortcuts (`0` `native_decide`)** and **zero unproven gaps (`0` `sorry`)**.
+> In our repository ([`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean), `217` active cone modules, `100,593` lines of Lean 4), **every single logical step and every single calculation is checked inside Lean 4's tiny, ~8,000-line C++ logical kernel (`by decide +kernel`)**, using **zero unverified compiler shortcuts (`0` `native_decide`)** and **zero unproven gaps (`0` `sorry`)**.
 
 Here are the **four static compile-time proof blocks** (Proof Slides 1–4) that make Promises A and B 100% rock solid.
 
@@ -233,13 +233,14 @@ theorem sphericalMap_four_color {n : Nat} (M : SphericalMap n) : M.graph.Colorab
 
 ---
 
-## Bonus: Three Even Simpler Ways to State the Whole Theorem
+## Bonus: Four Even Simpler Ways to State the Whole Theorem
 
-In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/SimpleEquivalences.lean) (which imports **zero** 633-configuration or discharging files), we also machine-proved that 4-colouring a spherical map is **100% equivalent** to three remarkably compact statements:
+In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/SimpleEquivalences.lean) (which imports **zero** 633-configuration or discharging files), we also machine-proved that 4-colouring a spherical map is **100% equivalent** to four remarkably compact statements unified by the tetrahedral symmetry exact sequence $1 \to V_4 \to A_4 \to \mathbb{Z}_3 \to 1$:
 
 1. **The 13-Word Two-Team Split (`colorable_four_iff_bipartite_teams`):** *You can always split the dots into two teams (**Land** and **Water**) so that neither team contains an odd-length loop.*
 2. **Tait's Even Border Loops (`faceColorable_four_iff_two_even_subgraphs`):** *You can always cover every border of a bridgeless globe map using just **two** sets of closed border loops (even subgraphs)—for example, alternating Red–Blue around disjoint even-length loops plus leftover Green chords.*
 3. **Two Face-Even Switch Vectors (`colorable_four_iff_submodule_cover`):** *Inside the $\mathbb{F}_2$-linear subspace of edge sets that cross every face boundary an even number of times (`faceEvenSubspace M`), there are always **two** switch vectors whose union covers every edge of the map.* (Having **one** such vector covering all edges is equivalent to **2-colourability**: every face has even length!)
+4. **Heawood's 1898 $\pm 1 \pmod 3$ Triangle Signs (`colorable_four_iff_heawood_zmod3`):** *On any spherical triangulation, you can assign every triangle a spin sign $+1$ or $-1$ (modulo $3$) so that around every single dot, the signs of the triangles meeting at that dot add up to a multiple of $3$!*
 
 ---
 

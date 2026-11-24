@@ -5,9 +5,30 @@
 'SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.kernel_synth_marked200_valid_from_seedK3' depends on axioms: [propext]
 'SkepticalAudit.kernel_rsst633_turn_band_histogram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ConstructiveShowcase.autoFourColor_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.computeKempeFiveColoring_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.icosahedron_colorable_four' depends on axioms: [propext, Quot.sound]
+'FourColor.SimpleEquivalences.heawood_f3_vertex_sum_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_mem_colP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SimpleGraph.IsPlanar.of_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SimpleGraph.IsPlanar.of_isMinorOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'not_isPlanar_of_k5_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'not_isPlanar_of_k33_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'planar_four_color_of_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.IsPlanar.colorable_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 'connected_sphericalMap_iff_planeMap_mapIso' depends on axioms: [propext, Classical.choice, Quot.sound]
 'kuratowski_K5_not_isPlanar' depends on axioms: [propext, Classical.choice, Quot.sound]

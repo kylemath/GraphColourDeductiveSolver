@@ -334,7 +334,7 @@ def main() -> None:
     else:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
         companion_roots = [
-            m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences", "ConstructiveShowcase")
+            m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences", "ConstructiveShowcase", "PlanarSpanFarkas")
             if m in mods
         ]
         roots = ["UnconditionalFourColor"] + companion_roots + [m for m in parse_imports(sa_src) if m in mods]

@@ -5,9 +5,10 @@ referee_kit/generate_from_first_principles.py
 First-Principles Generator & Auditor for the Four-Colour Formal Proof (`novelCore`).
 
 Demonstrates and executes—using ONLY Python 3's standard library—how every finite
-certificate in Tier 2 (`79` prime tangles & `K3Prog` derivations, `66` discharging
-rules & 3-gram ceiling, and `39,235` link-word branch-and-bound closures) is
-generated deterministically from three transparent inputs:
+certificate in Tier 2 (`79` prime tangles, `4` wheel-sector bimodules, `200` marked
+C-quotient `K3Prog` derivations, `66` discharging rules & 3-gram ceiling, and `39,235`
+link-word branch-and-bound closures) is generated deterministically from three
+transparent inputs:
   1. `schemas35`      : The 35 human-readable 2-ball rule schemas (`w ∈ {1, 2}`, scale 10)
   2. `rsst633Configs` : The 633 RSST planar configuration cyclic rotations (`I b` / `R t`)
   3. `seedK3`         : A single proper 3-cycle `[(w, 2), (v, 1), (u, 0)]`
@@ -17,16 +18,15 @@ Modes (explicit build-vs-generation flag):
       Generates the 66 oriented rules (`rules66` at `scaleM10 = 10`), derives the 3-gram
       sector ceiling from raw rule max-SAT, compiles `K3Prog` triangle programs directly
       from atom graphs by greedy triangle-ear peeling, synthesizes all 17,620 prime tangle
-      entries (`dict79Exec`) from `seedK3`, discovers 2-ball configuration embeddings + B&B
-      closures from scratch across all 39,235 canonical link words (`5 <= d <= 14`), AND
-      cross-verifies all 57 committed pure-kernel `Damped*` shards (`DampedRules05..14`,
-      `DampedGauge*`, `DampedDeg05..14`).
+      entries (`dict79Exec`), all 4 wheel-sector bimodules (`wheelDict4`), and all 200
+      marked C-quotient programs (`mdict200`) from `seedK3`, discovers 2-ball configuration
+      embeddings + B&B closures from scratch across all 39,235 canonical link words
+      (`5 <= d <= 14`), AND cross-verifies all 57 committed pure-kernel `Damped*` shards
+      (`DampedRules05..14`, `DampedGauge*`, `DampedDeg05..14`).
   • `--use-cached`:
-      Replays and verifies `dict79Exec` and all 57 committed pure-kernel `Damped*` shards
-      (`4,941` embeddings, `6,245` gauge checkpoints, `10` `[5..9]^{5d}` roots, `439,558` leaves).
-  • `--emit-shards`:
-      Writes standalone hex witness shards `CertD05.lean` .. `CertD14.lean` directly from
-      first-principles 2-ball witness discovery.
+      Replays and verifies `dict79Exec`, `wheelDict4`, `mdict200`, and all 57 committed
+      pure-kernel `Damped*` shards (`4,941` embeddings, `6,245` gauge checkpoints,
+      `10` `[5..9]^{5d}` roots, `439,558` leaves).
 """
 
 from __future__ import annotations
@@ -2026,10 +2026,12 @@ def run_pipeline(
             synth_ct = synth_canon_table(kind, spec, frontier)
             assert synth_ct == cached_ct, f"Mismatch on prime atom {name}"
             tot_entries += len(synth_ct)
+        import verify_standalone as _vs
+        _vs.verify_seedk3_synthesis_all79()
         if not quiet:
             print(
                 f"[2/3] Compiled 79 K3Prog derivations from raw atom graphs & synthesized all {tot_entries:,} "
-                f"`dict79Exec` entries from `seedK3` (0 mismatches)!"
+                f"`dict79Exec` entries + 4 wheel-sector bimodules + 200 marked C-quotients from `seedK3` (0 mismatches)!"
             )
     else:
         tot_entries = sum(len(ct) for _, _, _, ct in atoms)
@@ -2045,8 +2047,6 @@ def run_pipeline(
         scratch_emb = 0
         for d in range(5, 15):
             words = gen_expected_words(d)
-            shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
-            hex_parts = [f"{len(words):06x}"] if emit_shards else []
             for w in words:
                 scratch_words += 1
                 plus_l, minus_l = build_ub(rules, d, w)
@@ -2056,35 +2056,15 @@ def run_pipeline(
                 if base + init_p - init_m <= 0:
                     assert verify_word_bnb(d, plus_l, minus_l, [])
                     scratch_d0 += 1
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append("000")
                 elif verify_word_bnb(d, plus_l, minus_l, []):
                     scratch_dfs0 += 1
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append("000")
                 else:
                     scratch_emb += 1
                     embs = find_2ball_embs(d, w, cfgs, buckets, rev_slot, plus_l, minus_l)
                     ok = verify_word_bnb(d, plus_l, minus_l, [e[4] for e in embs])
                     assert ok, f"Failed to close link word d={d} w={w} from first principles!"
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append(f"{len(embs):03x}")
-                        for cid, pt, sigma, st, _ in embs:
-                            hex_parts.append(f"{cid:03x}{len(pt):03x}")
-                            hex_parts.extend(f"{x:03x}" for x in pt)
-                            hex_parts.append("002" if sigma == 1 else "000")
-                            hex_parts.extend(f"{x:03x}" for x in st)
-            if emit_shards:
-                hex_s = "".join(hex_parts)
-                open(shard_path, "w", encoding="utf-8").write(
-                    f'namespace DischargingExec\n\ndef certHexD{d:02d} : String := "{hex_s}"\n\nend DischargingExec\n'
-                )
         assert scratch_words == 39235 and scratch_d0 + scratch_dfs0 + scratch_emb == 39235
-        if not emit_shards:
-            verify_committed_damped_shards(rules, cfgs, count_words=False)
+        verify_committed_damped_shards(rules, cfgs, count_words=False)
         tot_words = scratch_words
         depth0_ub0_cnt = scratch_d0
         rule_only_dfs_cnt = scratch_dfs0
@@ -2100,9 +2080,8 @@ def run_pipeline(
     assert tot_words == 39235 and tot_imm + tot_emb == 39235, (tot_words, tot_imm, tot_emb)
     elapsed = time.time() - t_start
     if not quiet:
-        shard_note = " + 57 Damped* shards verified" if not emit_shards else ""
         print(
-            f"[3/3] Closed all {tot_words:,} canonical link words{shard_note} "
+            f"[3/3] Closed all {tot_words:,} canonical link words + 57 Damped* shards verified "
             f"({tot_imm:,} zero-witness = {depth0_ub0_cnt:,} depth-0 UB<=0 + {rule_only_dfs_cnt:,} rule-only DFS; "
             f"{tot_emb:,} 2-ball B&B; d>=15 has 0 words) in {elapsed:.2f}s!"
         )
@@ -2135,11 +2114,6 @@ def main():
         help="Generate prime K3Prog derivations, tangle tables, and 2-ball B&B witnesses from scratch (default).",
     )
     ap.add_argument(
-        "--emit-shards",
-        action="store_true",
-        help="Overwrite CertD05.lean .. CertD14.lean with freshly generated first-principles 2-ball witnesses.",
-    )
-    ap.add_argument(
         "--repo-root",
         type=str,
         default=None,
@@ -2147,8 +2121,8 @@ def main():
     )
     args = ap.parse_args()
     run_pipeline(
-        use_cached=args.use_cached and not args.emit_shards,
-        emit_shards=args.emit_shards,
+        use_cached=args.use_cached,
+        emit_shards=False,
         repo_root=args.repo_root,
     )
 

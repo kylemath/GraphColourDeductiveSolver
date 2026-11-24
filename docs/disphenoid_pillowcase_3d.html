@@ -1,0 +1,1696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four-Colour Symmetry Geometry: A₄ → V₄ Disphenoid → seedK3 → Pillowcase S²(2,2,2)</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121930;
+      --panel-border: #253152;
+      --text: #e6ecf8;
+      --muted: #93a3c7;
+      --accent: #60a5fa;
+      --c0: #3b82f6; /* Blue 0 */
+      --c1: #ef4444; /* Red 1 */
+      --c2: #f59e0b; /* Amber 2 */
+      --c3: #22c55e; /* Green 3 */
+      --e1: #06b6d4; /* XOR 1: Cyan */
+      --e2: #ec4899; /* XOR 2: Magenta */
+      --e3: #eab308; /* XOR 3: Gold */
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 50% 0%, #162040 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    header {
+      padding: 16px 24px 10px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(11, 16, 32, 0.88);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-block p {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .seq-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1a2444;
+      border: 1px solid #2e3e6b;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #cbd8f6;
+    }
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 24px;
+      background: rgba(18, 25, 48, 0.85);
+      border-bottom: 1px solid var(--panel-border);
+      font-size: 12px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-right: 14px;
+      border-right: 1px solid var(--panel-border);
+    }
+    .ctrl-group:last-child { border-right: none; padding-right: 0; }
+    .ctrl-group label {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    input[type="range"] {
+      width: 78px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text);
+      min-width: 30px;
+      text-align: right;
+    }
+    button {
+      background: #1c2747;
+      color: var(--text);
+      border: 1px solid #334678;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:hover {
+      background: #273663;
+      border-color: #5b78c7;
+    }
+    button:active { transform: scale(0.97); }
+    button.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+    }
+    button.btn-e1 { border-color: var(--e1); color: #67e8f9; }
+    button.btn-e2 { border-color: var(--e2); color: #f9a8d4; }
+    button.btn-e3 { border-color: var(--e3); color: #fde047; }
+    button.btn-z3 { border-color: #a78bfa; color: #ddd6fe; }
+
+    /* Connection flow banner */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 20px 6px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+    .flow-node {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      background: rgba(25, 35, 68, 0.55);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .flow-node strong { color: var(--text); }
+    .flow-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #7da2ff;
+      font-size: 10.5px;
+      line-height: 1.15;
+      white-space: nowrap;
+      padding: 0 2px;
+    }
+    .flow-arrow span.sym { font-size: 16px; font-weight: 700; }
+
+    /* 4 Side-by-side 3D cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(260px, 1fr));
+      gap: 14px;
+      padding: 8px 20px 16px;
+      max-width: 1700px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1180px) {
+      .grid { grid-template-columns: repeat(2, minmax(260px, 1fr)); }
+      .flow-strip { display: none; }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #4661a8; }
+    .card-head {
+      padding: 10px 13px 8px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-head h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .card-head .sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .card-tools {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .card-tools button {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      cursor: grab;
+      background: radial-gradient(circle at 50% 45%, #192447 0%, #0d1326 85%);
+    }
+    .viewport-wrap:active { cursor: grabbing; }
+    .viewport-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+    .drag-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      font-size: 10.5px;
+      color: rgba(180, 198, 235, 0.6);
+      pointer-events: none;
+      background: rgba(11, 16, 32, 0.55);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .hud-tag {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #dbe7ff;
+      background: rgba(11, 16, 32, 0.72);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+    .card-foot {
+      padding: 10px 13px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #c5d1ec;
+      border-top: 1px solid var(--panel-border);
+      background: rgba(11, 16, 32, 0.35);
+      flex: 1;
+    }
+    .card-foot code {
+      background: #1a2444;
+      color: #93c5fd;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+
+    /* Row 2: Synchronized Group Theory Row (A4, V4, Quotient / V4, Z3) */
+    .row2-divider {
+      max-width: 1700px;
+      margin: 2px auto 6px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .row2-divider .line { flex: 1; height: 1px; background: var(--panel-border); }
+    .row2-divider strong { color: #cbd8f6; letter-spacing: 0.02em; }
+    .alg-card {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .alg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 6px;
+    }
+    .alg-head h3 { margin: 0; font-size: 13px; font-weight: 700; }
+    .alg-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #1a2444;
+      border: 1px solid #334678;
+      color: #93c5fd;
+    }
+    .a4-grid {
+      display: grid;
+      grid-template-columns: auto repeat(4, 1fr);
+      gap: 4px;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+    }
+    .a4-row-lbl {
+      color: var(--muted);
+      padding-right: 4px;
+      font-weight: 600;
+    }
+    .a4-cell {
+      text-align: center;
+      padding: 5px 3px;
+      border-radius: 6px;
+      background: #17203b;
+      border: 1px solid #28365e;
+      color: #cbd8f6;
+      transition: all 0.18s;
+      cursor: pointer;
+    }
+    .a4-cell:hover { border-color: #60a5fa; }
+    .a4-cell.v4-row { border-color: rgba(6, 182, 212, 0.45); }
+    .a4-cell.z3-1   { border-color: rgba(167, 139, 250, 0.4); }
+    .a4-cell.z3-2   { border-color: rgba(192, 132, 252, 0.4); }
+    .a4-cell.active {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #fff;
+      font-weight: 700;
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.65);
+      transform: scale(1.04);
+    }
+    .a4-cell.dimmed {
+      opacity: 0.28;
+      text-decoration: line-through;
+    }
+    .perm-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(11, 16, 32, 0.55);
+      border: 1px solid var(--panel-border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.5px;
+    }
+    .pdot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-weight: 700;
+      font-size: 11px;
+      color: #fff;
+      margin: 0 2px;
+    }
+    .alg-note {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #b7c6e6;
+      margin: 0;
+    }
+    .alg-svg {
+      width: 100%;
+      height: 148px;
+      display: block;
+      background: rgba(11, 16, 32, 0.45);
+      border: 1px solid var(--panel-border);
+      border-radius: 9px;
+    }
+
+    /* Legend & Z3 Quotient Arch Footer */
+    .legend-bar {
+      max-width: 1700px;
+      margin: 0 auto 22px;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .legend-bar { grid-template-columns: 1fr; } }
+    .legend-box {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 11px 15px;
+      font-size: 12px;
+      color: #c5d1ec;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .swatch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .line-sw {
+      width: 18px;
+      height: 4px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Four-Colour Symmetry Geometry: From Tetrahedron to Pillowcase</h1>
+    <p>Drag inside any of the 4 viewports to spin each 3D geometry independently (scroll to zoom). Use the controls below to stretch the brick, trigger Kempe flips, or zip the pillowcase.</p>
+  </div>
+  <div class="seq-badge">
+    1 &rarr; <span style="color:#67e8f9">V₄ (Kempe flips)</span> &rarr; <span style="color:#fff">A₄ (K₄)</span> &rarr; <span style="color:#ddd6fe">ℤ₃ (Heawood ±1)</span> &rarr; 1
+  </div>
+</header>
+
+<div class="controls-bar">
+  <div class="ctrl-group">
+    <strong style="color:#cbd8f6">Oblong Brick:</strong>
+    <label>a <input id="sliderA" type="range" min="0.7" max="1.75" step="0.01" value="1.45" /><span id="valA" class="val">1.45</span></label>
+    <label>b <input id="sliderB" type="range" min="0.6" max="1.5" step="0.01" value="1.00" /><span id="valB" class="val">1.00</span></label>
+    <label>c <input id="sliderC" type="range" min="0.4" max="1.3" step="0.01" value="0.62" /><span id="valC" class="val">0.62</span></label>
+    <button id="btnRegular" title="Set a=b=c=1">Regular (1:1:1)</button>
+    <button id="btnOblong" title="Set a=1.45, b=1.00, c=0.62">Oblong</button>
+  </div>
+  <div class="ctrl-group">
+    <strong style="color:#cbd8f6">Kempe 180° Flips (V₄):</strong>
+    <button id="btnFlip1" class="btn-e1">θ₁ (01)(23)</button>
+    <button id="btnFlip2" class="btn-e2">θ₂ (02)(13)</button>
+    <button id="btnFlip3" class="btn-e3">θ₃ (03)(12)</button>
+    <button id="btnSpinZ3" class="btn-z3">ℤ₃ 120° Spin</button>
+  </div>
+  <div class="ctrl-group">
+    <strong style="color:#cbd8f6">Quotient / V₄:</strong>
+    <label><input id="sliderQuot" type="range" min="0" max="1" step="0.005" value="0" style="width:95px" /><span id="valQuot" class="val">0%</span></label>
+    <button id="btnAnimQuot" style="border-color:#38bdf8;color:#7dd3fc">Animate / V₄</button>
+  </div>
+  <div class="ctrl-group">
+    <strong style="color:#cbd8f6">Pillowcase Fold:</strong>
+    <label><input id="sliderFold" type="range" min="0" max="1" step="0.005" value="1" style="width:95px" /><span id="valFold" class="val">100%</span></label>
+    <button id="btnAnimFold">Animate Zip</button>
+  </div>
+  <div class="ctrl-group">
+    <button id="btnAutoAll" class="active">Auto-Spin All</button>
+    <button id="btnResetAll">Reset Views</button>
+  </div>
+</div>
+
+<div class="flow-strip">
+  <div class="flow-node"><strong>1. Regular K₄</strong> &middot; Full A₄ (12 sym.)</div>
+  <div class="flow-arrow"><span class="sym">&rarr;</span><span>stretch a&gt;b&gt;c<br/>breaks ℤ₃</span></div>
+  <div class="flow-node"><strong>2. Rhombic Disphenoid</strong> &middot; Only V₄ (4 sym.)</div>
+  <div class="flow-arrow"><span class="sym">&rarr;</span><span>quotient / V₄<br/>4 faces &rarr; 1</span></div>
+  <div class="flow-node"><strong>3. seedK3 Triangle</strong> &middot; Fundamental domain</div>
+  <div class="flow-arrow"><span class="sym">&rarr;</span><span>zip edge halves<br/>at midpoints</span></div>
+  <div class="flow-node"><strong>4. Pillowcase S²(2,2,2)</strong> &middot; 3 cone points (180°)</div>
+</div>
+
+<div class="grid">
+  <!-- PANEL 1 -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>1. Regular Tetrahedron K₄</h2>
+        <p class="sub">Full orientation group A₄ = V₄ ⋊ ℤ₃ (12 rotations)</p>
+      </div>
+      <div class="card-tools">
+        <button data-spin="0" class="active">Spin</button>
+        <button data-reset="0">Reset</button>
+      </div>
+    </div>
+    <div class="viewport-wrap" id="vp0">
+      <div class="hud-tag" id="hud0">A₄: 4 vertices &middot; 6 equal edges</div>
+      <div class="drag-hint">Drag to spin &middot; Scroll to zoom</div>
+    </div>
+    <div class="card-foot">
+      Inscribed in a <strong>cube</strong> (<code>1:1:1</code>). All 6 edges have equal length, so the 120° corner rotations (<strong>ℤ₃</strong>, purple axis) cyclically permute the three edge-difference classes (<span style="color:var(--e1)">Cyan</span> &rarr; <span style="color:var(--e2)">Magenta</span> &rarr; <span style="color:var(--e3)">Gold</span>), encoding <strong>Heawood's ±1 mod 3</strong> triangle orientation sign.
+    </div>
+  </section>
+
+  <!-- PANEL 2 -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>2. Rhombic Disphenoid (Oblong K₄)</h2>
+        <p class="sub">Pinched tetrahedron in a &gt; b &gt; c box &middot; Symmetry = V₄</p>
+      </div>
+      <div class="card-tools">
+        <button data-spin="1" class="active">Spin</button>
+        <button data-reset="1">Reset</button>
+      </div>
+    </div>
+    <div class="viewport-wrap" id="vp1">
+      <div class="hud-tag" id="hud1">V₄: 3 orthogonal 180° Kempe axes</div>
+      <div class="drag-hint">Drag to spin &middot; Scroll to zoom</div>
+    </div>
+    <div class="card-foot">
+      Alternating corners of an <strong>oblong brick</strong> (<code>a &gt; b &gt; c</code>). The 3 opposite edge pairs now have <strong>3 distinct lengths</strong>—breaking ℤ₃ while preserving the three orthogonal <strong>180° Kempe axes</strong> (<code>θ₁, θ₂, θ₃</code>) through opposite edge midpoints. Click θ₁, θ₂, θ₃ above to watch them flip!
+    </div>
+  </section>
+
+  <!-- PANEL 3 -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>3. Single Scalene Triangle (seedK3)</h2>
+        <p class="sub">Fundamental domain of K₄ / V₄ &middot; 3 edge-difference classes</p>
+      </div>
+      <div class="card-tools">
+        <button data-spin="2" class="active">Spin</button>
+        <button data-reset="2">Reset</button>
+      </div>
+    </div>
+    <div class="viewport-wrap" id="vp2">
+      <div class="hud-tag" id="hud2">seedK3: 1 face &middot; 3 midpoint creases</div>
+      <div class="drag-hint">Drag to spin &middot; Scroll to zoom</div>
+    </div>
+    <div class="card-foot">
+      Quotienting the disphenoid by <strong>V₄</strong> collapses all 4 congruent scalene faces onto <strong>one single triangle</strong> (<code>seedK3</code>). Glowing spheres mark the <strong>3 edge midpoints</strong> (<code>M₁, M₂, M₃</code>) where each edge folds onto itself, and the inner arrow shows the <strong>Heawood +1</strong> cyclic spin.
+    </div>
+  </section>
+
+  <!-- PANEL 4 -->
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>4. Pillowcase Orbifold S²(2,2,2)</h2>
+        <p class="sub">K₄ / V₄ &middot; 1 flat vertex + 3 sharp 180° cone tips</p>
+      </div>
+      <div class="card-tools">
+        <button data-spin="3" class="active">Spin</button>
+        <button data-reset="3">Reset</button>
+      </div>
+    </div>
+    <div class="viewport-wrap" id="vp3">
+      <div class="hud-tag" id="hud3">S²(2,2,2): folded 100%</div>
+      <div class="drag-hint">Drag to spin &middot; Scroll to zoom</div>
+    </div>
+    <div class="card-foot">
+      Fold <code>seedK3</code> along its 3 midpoint creases and zip each edge's left half to its right half: all 3 triangle corners meet at <strong>1 flat white/ringed vertex</strong> (360°), while the 3 midpoints become <strong>3 sharp 180° pillowcase tips</strong> (<span style="color:var(--e1)">M₁</span>, <span style="color:var(--e2)">M₂</span>, <span style="color:var(--e3)">M₃</span>). Drag the <strong>Pillowcase Fold</strong> slider!
+    </div>
+  </section>
+</div>
+
+<!-- ROW 2: SYNCHRONIZED GROUP ALGEBRA (A4, V4, QUOTIENT / V4, Z3) -->
+<div class="row2-divider">
+  <div class="line"></div>
+  <strong>ROW 2 &mdash; LIVE GROUP MAP: HOW EACH 3D SHAPE ABOVE MAPS ONTO A₄, V₄, AND ℤ₃ (CLICK θ₁, θ₂, θ₃ OR ℤ₃ SPIN ABOVE TO WATCH!)</strong>
+  <div class="line"></div>
+</div>
+
+<div class="grid" style="padding-top: 2px;">
+  <!-- ROW 2, COL 1: A4 (12 rotations = 3 cosets of V4) -->
+  <section class="alg-card">
+    <div class="alg-head">
+      <h3>Group A₄ (All 12 Rotations of K₄)</h3>
+      <span class="alg-badge" id="badgeA4">state: e</span>
+    </div>
+    <div class="a4-grid" id="a4Grid"></div>
+    <div class="perm-strip">
+      <span style="color:var(--muted)">4 Colours:</span>
+      <span id="permDisplay"></span>
+    </div>
+    <p class="alg-note">
+      <strong>Horizontal moves</strong> = <span style="color:var(--e1)">V₄ Kempe flips</span> (stay in same row). <strong>Vertical moves</strong> = <span style="color:#c4b5fd">ℤ₃ 120° spins</span> (jump between the 3 rows).
+    </p>
+  </section>
+
+  <!-- ROW 2, COL 2: V4 Subgroup (Klein Four-Group) -->
+  <section class="alg-card">
+    <div class="alg-head">
+      <h3>Normal Subgroup V₄ ◁ A₄ (4 Kempe Flips)</h3>
+      <span class="alg-badge" id="badgeV4">oblong: V₄ only</span>
+    </div>
+    <svg class="alg-svg" id="svgV4" viewBox="0 0 300 148">
+      <!-- Cayley K4 diamond of V4 -->
+      <line x1="75" y1="36" x2="225" y2="36" stroke="#06b6d4" stroke-width="2.6" />
+      <line x1="75" y1="112" x2="225" y2="112" stroke="#06b6d4" stroke-width="2.6" />
+      <line x1="75" y1="36" x2="75" y2="112" stroke="#ec4899" stroke-width="2.6" />
+      <line x1="225" y1="36" x2="225" y2="112" stroke="#ec4899" stroke-width="2.6" />
+      <line x1="75" y1="36" x2="225" y2="112" stroke="#eab308" stroke-width="2" stroke-dasharray="5 3" />
+      <line x1="225" y1="36" x2="75" y2="112" stroke="#eab308" stroke-width="2" stroke-dasharray="5 3" />
+      <text x="150" y="26" text-anchor="middle" fill="#67e8f9" font-size="10.5" font-family="monospace">θ₁ (01)(23)</text>
+      <text x="150" y="131" text-anchor="middle" fill="#67e8f9" font-size="10.5" font-family="monospace">θ₁</text>
+      <text x="42" y="78" text-anchor="middle" fill="#f9a8d4" font-size="10.5" font-family="monospace">θ₂</text>
+      <text x="258" y="78" text-anchor="middle" fill="#f9a8d4" font-size="10.5" font-family="monospace">θ₂</text>
+      <text x="150" y="69" text-anchor="middle" fill="#fde047" font-size="10" font-family="monospace">θ₃</text>
+      <!-- 4 V4 nodes -->
+      <g id="v4n0"><circle cx="75" cy="36" r="16" fill="#17203b" stroke="#60a5fa" stroke-width="2"/><text x="75" y="40" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="monospace">e</text></g>
+      <g id="v4n1"><circle cx="225" cy="36" r="16" fill="#17203b" stroke="#06b6d4" stroke-width="2"/><text x="225" y="40" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="monospace">θ₁</text></g>
+      <g id="v4n2"><circle cx="75" cy="112" r="16" fill="#17203b" stroke="#ec4899" stroke-width="2"/><text x="75" y="116" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="monospace">θ₂</text></g>
+      <g id="v4n3"><circle cx="225" cy="112" r="16" fill="#17203b" stroke="#eab308" stroke-width="2"/><text x="225" y="116" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="700" font-family="monospace">θ₃</text></g>
+    </svg>
+    <p class="alg-note" id="noteV4">
+      Stretching the brick (<code>a &gt; b &gt; c</code>) kills the 8 rotations outside Row 0 of A₄, leaving <strong>only these 4 Klein-four flips</strong> (doing any flip twice returns to <code>e</code>).
+    </p>
+  </section>
+
+  <!-- ROW 2, COL 3: Quotient Map / V4 -->
+  <section class="alg-card">
+    <div class="alg-head">
+      <h3>Quotient Map K₄ &rarr; K₄ / V₄</h3>
+      <span class="alg-badge" id="badgeQuot">4 faces &rarr; 1</span>
+    </div>
+    <svg class="alg-svg" id="svgQuot" viewBox="0 0 300 148">
+      <!-- Left: 4 vertices & 6 edges -->
+      <text x="64" y="18" text-anchor="middle" fill="#93a3c7" font-size="10.5" font-weight="600">4 colours (K₄)</text>
+      <circle cx="38" cy="46" r="10" fill="#3b82f6"/><text x="38" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">0</text>
+      <circle cx="90" cy="46" r="10" fill="#ef4444"/><text x="90" y="50" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">1</text>
+      <circle cx="38" cy="96" r="10" fill="#f59e0b"/><text x="38" y="100" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">2</text>
+      <circle cx="90" cy="96" r="10" fill="#22c55e"/><text x="90" y="100" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">3</text>
+      <text x="64" y="130" text-anchor="middle" fill="#93a3c7" font-size="10" font-family="monospace">4 verts · 6 edges</text>
+
+      <!-- Middle arrow -->
+      <line x1="112" y1="71" x2="170" y2="71" stroke="#38bdf8" stroke-width="2.4" />
+      <polygon points="175,71 165,65 165,77" fill="#38bdf8" />
+      <text x="142" y="61" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700" font-family="monospace">&divide; V₄</text>
+      <text x="142" y="88" text-anchor="middle" fill="#93a3c7" font-size="9.5">forget colour</text>
+      <text x="142" y="100" text-anchor="middle" fill="#93a3c7" font-size="9.5">keep XOR</text>
+
+      <!-- Right: 1 vertex + 3 XOR classes -->
+      <text x="236" y="18" text-anchor="middle" fill="#93a3c7" font-size="10.5" font-weight="600">seedK3 (K₄/V₄)</text>
+      <line x1="205" y1="45" x2="267" y2="45" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+      <text x="236" y="38" text-anchor="middle" fill="#67e8f9" font-size="9.5" font-family="monospace">1 = 0⊕1 = 2⊕3</text>
+      <line x1="205" y1="74" x2="267" y2="74" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+      <text x="236" y="67" text-anchor="middle" fill="#f9a8d4" font-size="9.5" font-family="monospace">2 = 0⊕2 = 1⊕3</text>
+      <line x1="205" y1="103" x2="267" y2="103" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+      <text x="236" y="96" text-anchor="middle" fill="#fde047" font-size="9.5" font-family="monospace">3 = 0⊕3 = 1⊕2</text>
+      <text x="236" y="130" text-anchor="middle" fill="#93a3c7" font-size="10" font-family="monospace">1 vert · 3 XORs</text>
+    </svg>
+    <p class="alg-note">
+      Dividing by <strong>V₄</strong> collapses every 4-colour orbit onto <strong>1 vertex</strong> and pairs opposite edges into <strong>3 XOR classes</strong>—the exact 3 edges of <code>seedK3</code>!
+    </p>
+  </section>
+
+  <!-- ROW 2, COL 4: Quotient Group Z3 = A4 / V4 (Heawood ±1 mod 3 Clock) -->
+  <section class="alg-card">
+    <div class="alg-head">
+      <h3>Quotient Group ℤ₃ = A₄ / V₄ (Heawood ±1)</h3>
+      <span class="alg-badge" id="badgeZ3">coset: 0 (mod 3)</span>
+    </div>
+    <svg class="alg-svg" id="svgZ3" viewBox="0 0 300 148">
+      <!-- Circular arrow showing 120° cycle on the 3 pillowcase cone tips M1->M2->M3 -->
+      <circle cx="150" cy="76" r="46" fill="none" stroke="#4c1d95" stroke-width="2.2" stroke-dasharray="5 4" />
+      <!-- Pointer arm from center rotating by 120° * z3State -->
+      <g id="z3Needle" transform="rotate(0 150 76)">
+        <line x1="150" y1="76" x2="150" y2="34" stroke="#c4b5fd" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="150,28 144,39 156,39" fill="#c4b5fd"/>
+      </g>
+      <circle cx="150" cy="76" r="6" fill="#ddd6fe"/>
+      <!-- 3 Pillowcase tips: Top M1 (Cyan), Bottom-Right M2 (Magenta), Bottom-Left M3 (Gold) -->
+      <circle cx="150" cy="24" r="14" fill="#0e7490" stroke="#06b6d4" stroke-width="2.5"/>
+      <text x="150" y="28" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="monospace">M₁</text>
+      <circle cx="195" cy="102" r="14" fill="#9d174d" stroke="#ec4899" stroke-width="2.5"/>
+      <text x="195" y="106" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="monospace">M₂</text>
+      <circle cx="105" cy="102" r="14" fill="#854d0e" stroke="#eab308" stroke-width="2.5"/>
+      <text x="105" y="106" text-anchor="middle" fill="#fff" font-size="11" font-weight="700" font-family="monospace">M₃</text>
+      <!-- Labels for Z3 elements -->
+      <text x="248" y="34" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-family="monospace">0 (e)</text>
+      <text x="255" y="108" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-family="monospace">+1 (ρ)</text>
+      <text x="45" y="108" text-anchor="middle" fill="#c4b5fd" font-size="10.5" font-family="monospace">−1 (ρ²)</text>
+    </svg>
+    <p class="alg-note">
+      Watch the needle: clicking <strong>θ₁, θ₂, θ₃</strong> does <strong>not move ℤ₃ at all</strong> (V₄ is the kernel!). Only <strong>ℤ₃ 120° Spin</strong> cycles <code>M₁ → M₂ → M₃</code> (Heawood's <code>±1 mod 3</code>).
+    </p>
+  </section>
+</div>
+
+<div class="legend-bar">
+  <div class="legend-box">
+    <strong style="color:#fff">4 Vertex Colours (Fin 4):</strong>
+    <span class="swatch"><span class="dot" style="background:var(--c0)"></span>0 Blue</span>
+    <span class="swatch"><span class="dot" style="background:var(--c1)"></span>1 Red</span>
+    <span class="swatch"><span class="dot" style="background:var(--c2)"></span>2 Amber</span>
+    <span class="swatch"><span class="dot" style="background:var(--c3)"></span>3 Green</span>
+  </div>
+  <div class="legend-box">
+    <strong style="color:#fff">3 Klein-Four XOR Edge Classes (V₄ \ {0}):</strong>
+    <span class="swatch"><span class="line-sw" style="background:var(--e1)"></span>Class 1: (0–1, 2–3) / θ₁</span>
+    <span class="swatch"><span class="line-sw" style="background:var(--e2)"></span>Class 2: (0–2, 1–3) / θ₂</span>
+    <span class="swatch"><span class="line-sw" style="background:var(--e3)"></span>Class 3: (0–3, 1–2) / θ₃</span>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// Palette matching our proof & ExplainingTheProof.md
+const C_VERT = [0x3b82f6, 0xef4444, 0xf59e0b, 0x22c55e];
+const C_EDGE = { 1: 0x06b6d4, 2: 0xec4899, 3: 0xeab308 };
+
+// Edges of K4: [i, j, xorClass]
+// 0=(+a,+b,+c), 1=(+a,-b,-c), 2=(-a,+b,-c), 3=(-a,-b,+c)
+// 0-1: diff in y,z => midpoint (+a,0,0) on X-axis => θ₁=(01)(23) => Class 1 (Cyan)
+// 2-3: diff in y,z => midpoint (-a,0,0) on X-axis => Class 1 (Cyan)
+// 0-2: diff in x,z => midpoint (0,+b,0) on Y-axis => θ₂=(02)(13) => Class 2 (Magenta)
+// 1-3: diff in x,z => midpoint (0,-b,0) on Y-axis => Class 2 (Magenta)
+// 0-3: diff in x,y => midpoint (0,0,+c) on Z-axis => θ₃=(03)(12) => Class 3 (Gold)
+// 1-2: diff in x,y => midpoint (0,0,-c) on Z-axis => Class 3 (Gold)
+const K4_EDGES = [
+  [0, 1, 1], [2, 3, 1],
+  [0, 2, 2], [1, 3, 2],
+  [0, 3, 3], [1, 2, 3],
+];
+const K4_FACES = [
+  [0, 2, 1],
+  [0, 1, 3],
+  [0, 3, 2],
+  [1, 2, 3],
+];
+
+// Global interactive parameters
+const state = {
+  a: 1.45,
+  b: 1.00,
+  c: 0.62,
+  quot: 0.0,
+  animatingQuot: false,
+  quotDir: 1,
+  fold: 1.0,
+  animatingFold: false,
+  foldDir: -1,
+  autoAll: true,
+  flipAnim: null, // { axis: THREE.Vector3, angle: number, progress: number, targets: [rootIdx] }
+};
+
+// Helper: make a cylinder connecting p1 and p2
+function makeTube(p1, p2, radius, color) {
+  const dir = new THREE.Vector3().subVectors(p2, p1);
+  const len = dir.length();
+  const geom = new THREE.CylinderGeometry(radius, radius, len, 14, 1);
+  const mat = new THREE.MeshStandardMaterial({
+    color,
+    roughness: 0.3,
+    metalness: 0.25,
+    emissive: color,
+    emissiveIntensity: 0.18,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.position.copy(p1).add(p2).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  return mesh;
+}
+
+// Helper: dashed axis line
+function makeAxis(dirVec, halfLen, color) {
+  const p1 = dirVec.clone().multiplyScalar(-halfLen);
+  const p2 = dirVec.clone().multiplyScalar(halfLen);
+  const geom = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+  const mat = new THREE.LineDashedMaterial({ color, dashSize: 0.14, gapSize: 0.09, opacity: 0.85, transparent: true });
+  const line = new THREE.Line(geom, mat);
+  line.computeLineDistances();
+  return line;
+}
+
+// Helper: translucent faces for K4
+function buildK4Group(a, b, c, opts = {}) {
+  const group = new THREE.Group();
+  const verts = [
+    new THREE.Vector3( a,  b,  c), // 0 Blue
+    new THREE.Vector3( a, -b, -c), // 1 Red
+    new THREE.Vector3(-a,  b, -c), // 2 Amber
+    new THREE.Vector3(-a, -b,  c), // 3 Green
+  ];
+
+  // Translucent faces
+  const facePos = [];
+  for (const [i, j, k] of K4_FACES) {
+    facePos.push(
+      verts[i].x, verts[i].y, verts[i].z,
+      verts[j].x, verts[j].y, verts[j].z,
+      verts[k].x, verts[k].y, verts[k].z
+    );
+  }
+  const fGeom = new THREE.BufferGeometry();
+  fGeom.setAttribute('position', new THREE.Float32BufferAttribute(facePos, 3));
+  fGeom.computeVertexNormals();
+  const fMat = new THREE.MeshPhysicalMaterial({
+    color: opts.faceColor ?? 0x64748b,
+    transparent: true,
+    opacity: 0.24,
+    roughness: 0.25,
+    metalness: 0.05,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  group.add(new THREE.Mesh(fGeom, fMat));
+
+  // Highlight one canonical scalene face (0, 3, 2) on the disphenoid to link to Panel 3
+  if (opts.highlightFace) {
+    const hPos = [
+      verts[0].x, verts[0].y, verts[0].z,
+      verts[3].x, verts[3].y, verts[3].z,
+      verts[2].x, verts[2].y, verts[2].z,
+    ];
+    const hGeom = new THREE.BufferGeometry();
+    hGeom.setAttribute('position', new THREE.Float32BufferAttribute(hPos, 3));
+    hGeom.computeVertexNormals();
+    const hMat = new THREE.MeshStandardMaterial({
+      color: 0x38bdf8,
+      transparent: true,
+      opacity: 0.34,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    group.add(new THREE.Mesh(hGeom, hMat));
+  }
+
+  // Wireframe bounding brick
+  if (opts.showBox) {
+    const boxGeom = new THREE.BoxGeometry(2 * a, 2 * b, 2 * c);
+    const edgesGeom = new THREE.EdgesGeometry(boxGeom);
+    const boxLine = new THREE.LineSegments(
+      edgesGeom,
+      new THREE.LineBasicMaterial({ color: 0x7c93c9, transparent: true, opacity: 0.38 })
+    );
+    group.add(boxLine);
+  }
+
+  // Edges coloured by XOR class + midpoint beads
+  const midGeom = new THREE.SphereGeometry(0.085, 16, 16);
+  for (const [i, j, cls] of K4_EDGES) {
+    group.add(makeTube(verts[i], verts[j], 0.052, C_EDGE[cls]));
+    if (opts.showMidpoints) {
+      const mid = verts[i].clone().add(verts[j]).multiplyScalar(0.5);
+      const bead = new THREE.Mesh(
+        midGeom,
+        new THREE.MeshStandardMaterial({ color: C_EDGE[cls], emissive: C_EDGE[cls], emissiveIntensity: 0.5 })
+      );
+      bead.position.copy(mid);
+      group.add(bead);
+    }
+  }
+
+  // Vertex spheres
+  const vGeom = new THREE.SphereGeometry(0.16, 24, 24);
+  for (let i = 0; i < 4; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: C_VERT[i],
+      roughness: 0.25,
+      metalness: 0.15,
+      emissive: C_VERT[i],
+      emissiveIntensity: 0.22,
+    });
+    const sphere = new THREE.Mesh(vGeom, mat);
+    sphere.position.copy(verts[i]);
+    group.add(sphere);
+  }
+
+  // Symmetry axes
+  if (opts.showZ3Axis) {
+    // 3-fold axis through vertex 0 (1,1,1) and opposite face centroid (-1/3,-1/3,-1/3)
+    const z3Dir = new THREE.Vector3(1, 1, 1).normalize();
+    group.add(makeAxis(z3Dir, 2.0, 0xc4b5fd));
+    // Small curved ring indicating 120° spin around (1,1,1)
+    const ringGeom = new THREE.TorusGeometry(0.35, 0.022, 10, 32, Math.PI * 1.45);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xc4b5fd, emissive: 0xa78bfa, emissiveIntensity: 0.45 });
+    const ring = new THREE.Mesh(ringGeom, ringMat);
+    ring.position.copy(z3Dir).multiplyScalar(1.38);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), z3Dir);
+    group.add(ring);
+  }
+  if (opts.showV4Axes) {
+    group.add(makeAxis(new THREE.Vector3(1, 0, 0), a + 0.65, C_EDGE[1]));
+    group.add(makeAxis(new THREE.Vector3(0, 1, 0), b + 0.65, C_EDGE[2]));
+    group.add(makeAxis(new THREE.Vector3(0, 0, 1), c + 0.65, C_EDGE[3]));
+  }
+
+  return group;
+}
+
+// Panel 2: Rhombic Disphenoid with live V4 Quotient Collapse (q in [0, 1])!
+// At q = 0: all 4 faces sit in their normal positions forming K4.
+// As q -> 1:
+//   - Face 0 [0,3,2] (identity e) stays fixed as the fundamental domain seedK3;
+//   - Face 1 [1,2,3] rotates 180°*q around X-axis (θ₁) straight onto Face 0!
+//   - Face 2 [2,1,0] rotates 180°*q around Y-axis (θ₂) straight onto Face 0!
+//   - Face 3 [3,0,1] rotates 180°*q around Z-axis (θ₃) straight onto Face 0!
+// At q = 1: all 4 faces, 4 vertices, and 6 edges have collapsed onto ONE single seedK3 triangle!
+function buildQuotientDisphenoidGroup(a, b, c, q) {
+  const group = new THREE.Group();
+  const verts = [
+    new THREE.Vector3( a,  b,  c), // 0 Blue
+    new THREE.Vector3( a, -b, -c), // 1 Red
+    new THREE.Vector3(-a,  b, -c), // 2 Amber
+    new THREE.Vector3(-a, -b,  c), // 3 Green
+  ];
+
+  // Wireframe bounding brick (fades gently as q -> 1)
+  const boxGeom = new THREE.BoxGeometry(2 * a, 2 * b, 2 * c);
+  const boxLine = new THREE.LineSegments(
+    new THREE.EdgesGeometry(boxGeom),
+    new THREE.LineBasicMaterial({ color: 0x7c93c9, transparent: true, opacity: 0.38 * (1 - 0.65 * q) })
+  );
+  group.add(boxLine);
+
+  // 3 orthogonal V4 Kempe 180° axes
+  group.add(makeAxis(new THREE.Vector3(1, 0, 0), a + 0.65, C_EDGE[1]));
+  group.add(makeAxis(new THREE.Vector3(0, 1, 0), b + 0.65, C_EDGE[2]));
+  group.add(makeAxis(new THREE.Vector3(0, 0, 1), c + 0.65, C_EDGE[3]));
+
+  const eased = q * q * (3 - 2 * q);
+  const angle = Math.PI * eased;
+
+  // Each face carries its 3 vertices, its 3 XOR edge classes, and the V4 axis that maps it onto Face 0!
+  // XOR class of edge (u, v): (u ^ v) is literally 1, 2, or 3!
+  const sheets = [
+    { ids: [0, 3, 2], axis: null,                        faceColor: 0x38bdf8, opacity: 0.36 + 0.25 * eased }, // e (fixed)
+    { ids: [1, 2, 3], axis: new THREE.Vector3(1, 0, 0),  faceColor: 0x06b6d4, opacity: 0.24 * (1 - 0.45 * eased) }, // θ₁ (X)
+    { ids: [2, 1, 0], axis: new THREE.Vector3(0, 1, 0),  faceColor: 0xec4899, opacity: 0.24 * (1 - 0.45 * eased) }, // θ₂ (Y)
+    { ids: [3, 0, 1], axis: new THREE.Vector3(0, 0, 1),  faceColor: 0xeab308, opacity: 0.24 * (1 - 0.45 * eased) }, // θ₃ (Z)
+  ];
+
+  const vGeom = new THREE.SphereGeometry(0.135, 20, 20);
+  const midGeom = new THREE.SphereGeometry(0.08, 14, 14);
+
+  for (let sIdx = 0; sIdx < sheets.length; sIdx++) {
+    const sh = sheets[sIdx];
+    const sheetGroup = new THREE.Group();
+    const [i, j, k] = sh.ids;
+    const pI = verts[i], pJ = verts[j], pK = verts[k];
+
+    // Triangle surface
+    const fGeom = new THREE.BufferGeometry().setFromPoints([pI, pJ, pK]);
+    fGeom.computeVertexNormals();
+    const fMat = new THREE.MeshPhysicalMaterial({
+      color: sh.faceColor,
+      transparent: true,
+      opacity: sh.opacity,
+      roughness: 0.28,
+      metalness: 0.05,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    sheetGroup.add(new THREE.Mesh(fGeom, fMat));
+
+    // 3 edges of this face, each coloured by u ^ v ∈ {1, 2, 3}
+    const edgePairs = [[i, j], [j, k], [k, i]];
+    for (const [u, v] of edgePairs) {
+      const cls = u ^ v;
+      sheetGroup.add(makeTube(verts[u], verts[v], sIdx === 0 ? 0.048 : 0.036, C_EDGE[cls]));
+      if (sIdx === 0 || q < 0.95) {
+        const mid = verts[u].clone().add(verts[v]).multiplyScalar(0.5);
+        const bead = new THREE.Mesh(
+          midGeom,
+          new THREE.MeshStandardMaterial({ color: C_EDGE[cls], emissive: C_EDGE[cls], emissiveIntensity: 0.5 })
+        );
+        bead.position.copy(mid);
+        sheetGroup.add(bead);
+      }
+    }
+
+    // Vertices on each sheet (so as sheets rotate onto Face 0, you literally see all 4 colours collide & merge!)
+    for (const u of sh.ids) {
+      const sp = new THREE.Mesh(
+        vGeom,
+        new THREE.MeshStandardMaterial({
+          color: C_VERT[u],
+          roughness: 0.25,
+          metalness: 0.15,
+          emissive: C_VERT[u],
+          emissiveIntensity: 0.25,
+        })
+      );
+      sp.position.copy(verts[u]);
+      sheetGroup.add(sp);
+    }
+
+    if (sh.axis) {
+      sheetGroup.rotateOnAxis(sh.axis, angle);
+    }
+    group.add(sheetGroup);
+  }
+
+  return group;
+}
+
+// Compute 2D coordinates of one scalene face of the disphenoid (0, 3, 2) with exact side lengths!
+// Edge lengths on disphenoid:
+//   L1 (Cyan,   0-1 & 2-3): 2 * sqrt(b^2 + c^2)
+//   L2 (Magenta,0-2 & 1-3): 2 * sqrt(a^2 + c^2)
+//   L3 (Gold,   0-3 & 1-2): 2 * sqrt(a^2 + b^2)
+function getScaleneTriangle2D(a, b, c) {
+  const L1 = 2 * Math.hypot(b, c); // opposite A (between B and C)
+  const L2 = 2 * Math.hypot(a, c); // between A and C
+  const L3 = 2 * Math.hypot(a, b); // between A and B
+  // Place A=(0,0), B=(L3,0), C=(cx, cy)
+  const cx = (L2 * L2 + L3 * L3 - L1 * L1) / (2 * L3);
+  const cy = Math.sqrt(Math.max(0.01, L2 * L2 - cx * cx));
+  // Center at centroid and scale nicely to fit viewport
+  const gx = (0 + L3 + cx) / 3;
+  const gy = (0 + 0 + cy) / 3;
+  const scale = 0.72;
+  const A = new THREE.Vector3((0 - gx) * scale, (0 - gy) * scale, 0);     // colour 0 (Blue)
+  const B = new THREE.Vector3((L3 - gx) * scale, (0 - gy) * scale, 0);    // colour 3 (Green)
+  const C = new THREE.Vector3((cx - gx) * scale, (cy - gy) * scale, 0);   // colour 2 (Amber)
+  return { A, B, C };
+}
+
+// Panel 3: Flat fundamental domain triangle seedK3 with midpoint creases & Heawood +1 spin ring
+function buildSeedK3Group(a, b, c) {
+  const group = new THREE.Group();
+  const { A, B, C } = getScaleneTriangle2D(a, b, c);
+  const M3 = A.clone().add(B).multiplyScalar(0.5); // Gold   (A-B: 0-3)
+  const M1 = B.clone().add(C).multiplyScalar(0.5); // Cyan   (B-C: 3-2)
+  const M2 = C.clone().add(A).multiplyScalar(0.5); // Magenta(C-A: 2-0)
+
+  // Triangle surface (slightly translucent so creases & Heawood spin arrow stay visible from both sides)
+  const triGeom = new THREE.BufferGeometry().setFromPoints([A, B, C]);
+  triGeom.computeVertexNormals();
+  const triMat = new THREE.MeshStandardMaterial({
+    color: 0x1e3a5f,
+    transparent: true,
+    opacity: 0.78,
+    roughness: 0.35,
+    metalness: 0.1,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+  group.add(new THREE.Mesh(triGeom, triMat));
+
+  // 3 edges coloured by XOR class
+  group.add(makeTube(A, B, 0.055, C_EDGE[3])); // Gold
+  group.add(makeTube(B, C, 0.055, C_EDGE[1])); // Cyan
+  group.add(makeTube(C, A, 0.055, C_EDGE[2])); // Magenta
+
+  // Inner medial triangle (dashed fold lines connecting M1-M2-M3!)
+  const creasePts = [M1, M2, M2, M3, M3, M1];
+  const creaseGeom = new THREE.BufferGeometry().setFromPoints(creasePts);
+  const creaseMat = new THREE.LineDashedMaterial({ color: 0xe2e8f0, dashSize: 0.1, gapSize: 0.07 });
+  const crease = new THREE.LineSegments(creaseGeom, creaseMat);
+  crease.computeLineDistances();
+  crease.position.z = 0.015;
+  group.add(crease);
+
+  // Midpoint cone-point markers (M1 Cyan, M2 Magenta, M3 Gold)
+  const mGeom = new THREE.SphereGeometry(0.115, 20, 20);
+  const mids = [
+    [M1, C_EDGE[1]],
+    [M2, C_EDGE[2]],
+    [M3, C_EDGE[3]],
+  ];
+  for (const [pt, col] of mids) {
+    const m = new THREE.Mesh(mGeom, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.55 }));
+    m.position.copy(pt);
+    group.add(m);
+  }
+
+  // 3 corner vertices (0 Blue, 3 Green, 2 Amber)
+  const vGeom = new THREE.SphereGeometry(0.145, 22, 22);
+  [[A, C_VERT[0]], [B, C_VERT[3]], [C, C_VERT[2]]].forEach(([pt, col]) => {
+    const s = new THREE.Mesh(vGeom, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 }));
+    s.position.copy(pt);
+    group.add(s);
+  });
+
+  // Heawood +1 cyclic spin indicator in the center
+  const spinRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.28, 0.024, 10, 32, Math.PI * 1.55),
+    new THREE.MeshStandardMaterial({ color: 0xc4b5fd, emissive: 0xa78bfa, emissiveIntensity: 0.55 })
+  );
+  spinRing.position.set(0, 0, 0.04);
+  group.add(spinRing);
+
+  // Small cone arrowhead on the spin ring
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.065, 0.16, 12),
+    new THREE.MeshStandardMaterial({ color: 0xddd6fe, emissive: 0xa78bfa, emissiveIntensity: 0.55 })
+  );
+  const ang = Math.PI * 1.55;
+  cone.position.set(0.28 * Math.cos(ang), 0.28 * Math.sin(ang), 0.04);
+  cone.rotation.z = ang;
+  group.add(cone);
+
+  return group;
+}
+
+// Panel 4: Animated folding Pillowcase S²(2,2,2) from flat seedK3 (fold=0) to zipped 3D pillowcase (fold=1)!
+// Geometry: the medial triangle (M1, M2, M3) is the base; the 3 outer corner flaps (A-M3-M2, B-M1-M3, C-M2-M1)
+// fold UP around the 3 medial creases (M2-M3, M3-M1, M1-M2) until A, B, and C all meet at ONE apex point P_top!
+// Because the angles of a triangle sum to 180° (and 360° around the joined vertex), they close seamlessly!
+// When fold = 1, we also add a gentle smooth pillow puff so you can see the 3D 2-sided cushion clearly!
+function rotatePointAroundAxis(pt, axisOrigin, axisDir, angle) {
+  const rel = pt.clone().sub(axisOrigin);
+  rel.applyAxisAngle(axisDir, angle);
+  return rel.add(axisOrigin);
+}
+
+function buildPillowcaseGroup(a, b, c, fold) {
+  const group = new THREE.Group();
+  const { A, B, C } = getScaleneTriangle2D(a, b, c);
+  const M3 = A.clone().add(B).multiplyScalar(0.5); // Gold
+  const M1 = B.clone().add(C).multiplyScalar(0.5); // Cyan
+  const M2 = C.clone().add(A).multiplyScalar(0.5); // Magenta
+
+  // Exact dihedral fold angle for an acute/scalene triangle's 3 flaps to meet at a single point P_top:
+  // Note: the reflected points of A across M2-M3, B across M3-M1, C across M1-M2 all land at the SAME point
+  // (the reflection of the triangle's orthocenter? No—folding by 180° flat sends A, B, C to the SAME point
+  // if we fold flat by π, because M2-M3 is parallel to BC and half its length, so reflecting A across M2-M3
+  // lands at the foot of the altitude, WAIT: in 3D, folding all 3 flaps up by angle θ = π brings A, B, C
+  // to the exact same plane z=0—and when a=b=c they meet at 109.47°? Wait: for a general acute triangle,
+  // the 4 sub-triangles (medial + 3 flaps) ARE the exact net of a TETRAHEDRON whose 4 faces are congruent
+  // to the medial triangle! Its height h > 0 exists whenever the triangle is ACUTE—which EVERY face of a
+  // rhombic disphenoid ALWAYS is!)
+  // Let's compute the EXACT 3D closed disphenoid-half / pillowcase apex P_top!
+  // The 4 sub-triangles are congruent to the medial triangle (M1, M2, M3), with edge lengths l1=L1/2, l2=L2/2, l3=L3/2.
+  //Wait: in a rhombic disphenoid of half-edges (a, b, c), the 3 edge lengths are sqrt(b^2+c^2), sqrt(a^2+c^2), sqrt(a^2+b^2),
+  // so the exact folded 3D figure of the net IS a scaled-down disphenoid (half size)!
+  // Let's find the exact fold angles for each flap by computing the exact 3D apex P_top at distance:
+  //   |P_top - M1| = |B - M1| = L1/2 (actually |B - M1| = |C - M1| = L1/2? Wait: M1 is midpoint of B-C, so |B-M1|=L1/2,
+  //   and |B-M3|=L3/2, |A-M3|=L3/2, |A-M2|=L2/2, |C-M2|=L2/2!)
+  // Wait: to zip B-M1 to C-M1, B and C must coincide! And A must also coincide with them!
+  // Check distances from the merged vertex V* to M1, M2, M3:
+  //   |V* - M1| = |B - M1| = L1/2 = |M2 - M3|
+  //   |V* - M2| = |C - M2| = L2/2 = |M3 - M1|
+  //   |V* - M3| = |A - M3| = L3/2 = |M1 - M2|
+  // Look at those 3 distances:
+  //   |V* - M1| = |M2 - M3|
+  //   |V* - M2| = |M3 - M1|
+  //   |V* - M3| = |M1 - M2|
+  // THAT'S A HALF-SCALE RHOMBIC DISPHENOID! Every pair of opposite edges is equal!
+  // Let's solve for V* = (vx, vy, vz) directly in closed form (2D linear system + z = sqrt(r^2 - ...))!
+  const d1Sq = M2.distanceToSquared(M3);
+  const d2Sq = M3.distanceToSquared(M1);
+  const d3Sq = M1.distanceToSquared(M2);
+
+  // 2 linear equations for (vx, vy):
+  //   2(M2 - M1)·V = |M2|^2 - |M1|^2 + d1Sq - d2Sq
+  //   2(M3 - M1)·V = |M3|^2 - |M1|^2 + d1Sq - d3Sq
+  const a11 = 2 * (M2.x - M1.x), a12 = 2 * (M2.y - M1.y);
+  const b1 = M2.lengthSq() - M1.lengthSq() + d1Sq - d2Sq;
+  const a21 = 2 * (M3.x - M1.x), a22 = 2 * (M3.y - M1.y);
+  const b2 = M3.lengthSq() - M1.lengthSq() + d1Sq - d3Sq;
+  const det = a11 * a22 - a12 * a21;
+  const vx = (b1 * a22 - b2 * a12) / det;
+  const vy = (a11 * b2 - a21 * b1) / det;
+  const rem = d1Sq - (vx - M1.x) ** 2 - (vy - M1.y) ** 2;
+  const vz = Math.sqrt(Math.max(0.0001, rem));
+  const Vstar = new THREE.Vector3(vx, vy, vz);
+
+  // Compute the exact fold angle for each of the 3 flaps around its medial crease!
+  function foldFlapApex(flatPt, E1, E2) {
+    const axis = E2.clone().sub(E1).normalize();
+    // Foot of perpendicular from flatPt to line E1-E2
+    const tFlat = flatPt.clone().sub(E1).dot(axis);
+    const foot = E1.clone().addScaledVector(axis, tFlat);
+    const u0 = flatPt.clone().sub(foot).normalize();
+    const u1 = Vstar.clone().sub(foot).normalize();
+    const targetAngle = Math.acos(THREE.MathUtils.clamp(u0.dot(u1), -1, 1));
+    // Determine sign so rotating u0 around axis by +targetAngle moves toward +z
+    const testPlus = rotatePointAroundAxis(flatPt, E1, axis, targetAngle);
+    const sign = testPlus.z >= 0 ? 1 : -1;
+    // Smooth ease-in-out on fold
+    const eased = fold * fold * (3 - 2 * fold);
+    return rotatePointAroundAxis(flatPt, E1, axis, sign * targetAngle * eased);
+  }
+
+  const A_f = foldFlapApex(A, M3, M2);
+  const B_f = foldFlapApex(B, M1, M3);
+  const C_f = foldFlapApex(C, M2, M1);
+
+  // Center vertically so the pillowcase sits right in the middle of the viewport
+  const zOffset = -vz * 0.35 * fold;
+  const shift = new THREE.Vector3(0, 0, zOffset);
+  const m1 = M1.clone().add(shift);
+  const m2 = M2.clone().add(shift);
+  const m3 = M3.clone().add(shift);
+  const af = A_f.clone().add(shift);
+  const bf = B_f.clone().add(shift);
+  const cf = C_f.clone().add(shift);
+
+  // Build subdivided puffed mesh for each of the 4 triangular patches (subtle pillow puff when fold -> 1)
+  const center3D = m1.clone().add(m2).add(m3).add(af).add(bf).add(cf).multiplyScalar(1 / 6);
+  const puffAmt = 0.24 * fold * fold;
+
+  function addPuffedTri(p0, p1, p2, color) {
+    const N = 8;
+    const positions = [];
+    const indices = [];
+    const idxGrid = [];
+    for (let i = 0; i <= N; i++) {
+      idxGrid[i] = [];
+      for (let j = 0; j <= N - i; j++) {
+        const u = i / N;
+        const v = j / N;
+        const w = 1 - u - v;
+        const pt = new THREE.Vector3()
+          .addScaledVector(p0, u)
+          .addScaledVector(p1, v)
+          .addScaledVector(p2, w);
+        // Smooth pillow puff peaking in face interior (27*u*v*w), zero on boundary edges
+        const bubble = 27 * u * v * w;
+        const radial = pt.clone().sub(center3D).normalize();
+        pt.addScaledVector(radial, puffAmt * bubble);
+        idxGrid[i][j] = positions.length / 3;
+        positions.push(pt.x, pt.y, pt.z);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < N - i; j++) {
+        const a0 = idxGrid[i][j];
+        const b0 = idxGrid[i + 1][j];
+        const c0 = idxGrid[i][j + 1];
+        indices.push(a0, b0, c0);
+        if (j + 1 < N - i) {
+          const d0 = idxGrid[i + 1][j + 1];
+          indices.push(b0, d0, c0);
+        }
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    const mat = new THREE.MeshPhysicalMaterial({
+      color,
+      roughness: 0.28,
+      metalness: 0.08,
+      clearcoat: 0.35,
+      side: THREE.DoubleSide,
+    });
+    group.add(new THREE.Mesh(g, mat));
+  }
+
+  addPuffedTri(m1, m2, m3, 0x1e3a5f);
+  addPuffedTri(af, m3, m2, 0x254878);
+  addPuffedTri(bf, m1, m3, 0x254878);
+  addPuffedTri(cf, m2, m1, 0x254878);
+
+  // Seam edges (coloured by their XOR class!)
+  // Gold (Class 3): A-M3 and B-M3 zip together!
+  group.add(makeTube(af, m3, 0.045, C_EDGE[3]));
+  group.add(makeTube(bf, m3, 0.045, C_EDGE[3]));
+  // Cyan (Class 1): B-M1 and C-M1 zip together!
+  group.add(makeTube(bf, m1, 0.045, C_EDGE[1]));
+  group.add(makeTube(cf, m1, 0.045, C_EDGE[1]));
+  // Magenta (Class 2): C-M2 and A-M2 zip together!
+  group.add(makeTube(cf, m2, 0.045, C_EDGE[2]));
+  group.add(makeTube(af, m2, 0.045, C_EDGE[2]));
+
+  // Subtle medial creases
+  group.add(makeTube(m1, m2, 0.02, 0x64748b));
+  group.add(makeTube(m2, m3, 0.02, 0x64748b));
+  group.add(makeTube(m3, m1, 0.02, 0x64748b));
+
+  // The 3 sharp 180° cone tips (M1 Cyan, M2 Magenta, M3 Gold)
+  const tipGeom = new THREE.SphereGeometry(0.135, 22, 22);
+  [[m1, C_EDGE[1]], [m2, C_EDGE[2]], [m3, C_EDGE[3]]].forEach(([pt, col]) => {
+    const s = new THREE.Mesh(tipGeom, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.65 }));
+    s.position.copy(pt);
+    group.add(s);
+  });
+
+  // The 3 corners merging into ONE flat point!
+  if (fold > 0.96) {
+    // Merged single white/iridescent vertex with a 360° flat halo ring
+    const merged = af.clone().add(bf).add(cf).multiplyScalar(1 / 3);
+    const vMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.13, 22, 22),
+      new THREE.MeshStandardMaterial({ color: 0xf8fafc, emissive: 0x93c5fd, emissiveIntensity: 0.45 })
+    );
+    vMesh.position.copy(merged);
+    group.add(vMesh);
+  } else {
+    const cGeom = new THREE.SphereGeometry(0.11, 18, 18);
+    [[af, C_VERT[0]], [bf, C_VERT[3]], [cf, C_VERT[2]]].forEach(([pt, col]) => {
+      const s = new THREE.Mesh(cGeom, new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.25 }));
+      s.position.copy(pt);
+      group.add(s);
+    });
+  }
+
+  return group;
+}
+
+// Create 4 independent Three.js viewports
+const panels = [];
+const initCamPos = [
+  new THREE.Vector3(3.7, 2.6, 4.2),
+  new THREE.Vector3(4.1, 2.7, 4.5),
+  new THREE.Vector3(0.0, -0.2, 5.5),
+  new THREE.Vector3(2.5, 1.9, 3.2),
+];
+
+for (let i = 0; i < 4; i++) {
+  const container = document.getElementById(`vp${i}`);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+  camera.position.copy(initCamPos[i]);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(container.clientWidth, container.clientHeight);
+  container.appendChild(renderer.domElement);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.enablePan = false;
+  controls.minDistance = 1.8;
+  controls.maxDistance = 10;
+
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+  const dir1 = new THREE.DirectionalLight(0xffffff, 1.3);
+  dir1.position.set(5, 7, 6);
+  scene.add(dir1);
+  const dir2 = new THREE.DirectionalLight(0x93c5fd, 0.6);
+  dir2.position.set(-5, -4, -3);
+  scene.add(dir2);
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  panels.push({
+    idx: i,
+    container,
+    scene,
+    camera,
+    renderer,
+    controls,
+    root,
+    autoSpin: true,
+    userDragging: false,
+  });
+
+  controls.addEventListener('start', () => { panels[i].userDragging = true; });
+  controls.addEventListener('end', () => { panels[i].userDragging = false; });
+}
+
+function clearGroup(g) {
+  while (g.children.length > 0) {
+    const child = g.children[0];
+    g.remove(child);
+    if (child.geometry) child.geometry.dispose();
+    if (child.material) {
+      if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+      else child.material.dispose();
+    }
+  }
+}
+
+function rebuildGeometries() {
+  // Panel 0: Regular K4 (1:1:1)
+  clearGroup(panels[0].root);
+  panels[0].root.add(buildK4Group(1.0, 1.0, 1.0, {
+    showBox: true,
+    showZ3Axis: true,
+    showMidpoints: false,
+    faceColor: 0x6366f1,
+  }));
+
+  // Panel 1: Rhombic Disphenoid (a, b, c) with live V4 Quotient Collapse
+  clearGroup(panels[1].root);
+  panels[1].root.add(buildQuotientDisphenoidGroup(state.a, state.b, state.c, state.quot));
+
+  // Panel 2: Single scalene triangle seedK3
+  clearGroup(panels[2].root);
+  panels[2].root.add(buildSeedK3Group(state.a, state.b, state.c));
+
+  // Panel 3: Pillowcase S²(2,2,2)
+  clearGroup(panels[3].root);
+  panels[3].root.add(buildPillowcaseGroup(state.a, state.b, state.c, state.fold));
+
+  // Update HUD readouts
+  const isReg = Math.abs(state.a - state.b) < 0.03 && Math.abs(state.b - state.c) < 0.03;
+  if (state.quot > 0.98) {
+    document.getElementById('hud1').textContent = 'Quotient / V₄ = 100%: 4 faces merged → 1 seedK3!';
+  } else if (state.quot > 0.01) {
+    document.getElementById('hud1').textContent = `Quotient / V₄: ${Math.round(state.quot * 100)}% (folding 4 faces → 1)`;
+  } else {
+    document.getElementById('hud1').textContent = isReg
+      ? 'Regular (1:1:1): ℤ₃ restored (A₄)'
+      : `Oblong (${state.a.toFixed(2)} : ${state.b.toFixed(2)} : ${state.c.toFixed(2)}) · V₄ only`;
+  }
+  document.getElementById('hud3').textContent = `S²(2,2,2): folded ${Math.round(state.fold * 100)}%`;
+}
+
+rebuildGeometries();
+
+// UI Wiring
+const sA = document.getElementById('sliderA');
+const sB = document.getElementById('sliderB');
+const sC = document.getElementById('sliderC');
+const sQ = document.getElementById('sliderQuot');
+const sF = document.getElementById('sliderFold');
+
+function syncSliders() {
+  state.a = parseFloat(sA.value);
+  state.b = parseFloat(sB.value);
+  state.c = parseFloat(sC.value);
+  state.quot = parseFloat(sQ.value);
+  state.fold = parseFloat(sF.value);
+  document.getElementById('valA').textContent = state.a.toFixed(2);
+  document.getElementById('valB').textContent = state.b.toFixed(2);
+  document.getElementById('valC').textContent = state.c.toFixed(2);
+  document.getElementById('valQuot').textContent = `${Math.round(state.quot * 100)}%`;
+  document.getElementById('valFold').textContent = `${Math.round(state.fold * 100)}%`;
+  rebuildGeometries();
+  if (typeof updateGroupRow === 'function') updateGroupRow();
+}
+
+[sA, sB, sC, sQ, sF].forEach(el => el.addEventListener('input', () => {
+  state.animatingQuot = false;
+  state.animatingFold = false;
+  syncSliders();
+}));
+
+document.getElementById('btnAnimQuot').addEventListener('click', () => {
+  state.animatingQuot = !state.animatingQuot;
+  if (state.quot >= 0.99) state.quotDir = -1;
+  else if (state.quot <= 0.01) state.quotDir = 1;
+});
+
+document.getElementById('btnRegular').addEventListener('click', () => {
+  sA.value = '1.00'; sB.value = '1.00'; sC.value = '1.00';
+  syncSliders();
+});
+document.getElementById('btnOblong').addEventListener('click', () => {
+  sA.value = '1.45'; sB.value = '1.00'; sC.value = '0.62';
+  syncSliders();
+});
+
+function triggerRotation(axis, angle, targetIndices) {
+  state.flipAnim = {
+    axis: axis.clone().normalize(),
+    angle,
+    progress: 0,
+    prevEased: 0,
+    targets: targetIndices,
+  };
+}
+
+// Live Group State in A4 = V4 ⋊ Z3:
+//   gZ3 in {0, 1, 2} (which row / coset of V4: 0=V4, 1=ρ·V4, 2=ρ²·V4)
+//   gV4 in {0, 1, 2, 3} (which element of V4: 0=e, 1=θ₁, 2=θ₂, 3=θ₃)
+// Permutations on {0,1,2,3}:
+//   θ₁ = (01)(23) => x ^ 1, θ₂ = (02)(13) => x ^ 2, θ₃ = (03)(12) => x ^ 3
+//   ρ  = (1 2 3)  (fixes 0, cycles 1->2->3->1, which cycles XOR classes 1->2->3->1!)
+const groupState = { v4: 0, z3: 0 };
+const V4_NAMES = ['e', 'θ₁', 'θ₂', 'θ₃'];
+const Z3_PREFIX = ['', 'ρ·', 'ρ²·'];
+const Z3_LABELS = ['0 (V₄)', '+1 (ρ·V₄)', '−1 (ρ²·V₄)'];
+const VERT_HEX = ['#3b82f6', '#ef4444', '#f59e0b', '#22c55e'];
+
+function applyRho(x, k) {
+  if (x === 0) return 0;
+  // 1->2->3->1
+  const cyc = [1, 2, 3];
+  return cyc[(cyc.indexOf(x) + k) % 3];
+}
+function currentPerm() {
+  // Element is ρ^z3 ∘ θ_{v4}
+  return [0, 1, 2, 3].map(x => applyRho(x ^ groupState.v4, groupState.z3));
+}
+
+function buildA4GridOnce() {
+  const grid = document.getElementById('a4Grid');
+  grid.innerHTML = '';
+  for (let r = 0; r < 3; r++) {
+    const lbl = document.createElement('div');
+    lbl.className = 'a4-row-lbl';
+    lbl.textContent = r === 0 ? '0:' : (r === 1 ? '+1:' : '−1:');
+    grid.appendChild(lbl);
+    for (let c = 0; c < 4; c++) {
+      const cell = document.createElement('div');
+      cell.className = `a4-cell ${r === 0 ? 'v4-row' : (r === 1 ? 'z3-1' : 'z3-2')}`;
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      cell.textContent = r === 0 ? V4_NAMES[c] : (c === 0 ? (r === 1 ? 'ρ' : 'ρ²') : `${Z3_PREFIX[r]}${V4_NAMES[c]}`);
+      cell.addEventListener('click', () => {
+        groupState.z3 = r;
+        groupState.v4 = c;
+        updateGroupRow();
+      });
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function updateGroupRow() {
+  const isReg = Math.abs(state.a - state.b) < 0.03 && Math.abs(state.b - state.c) < 0.03;
+  // Highlight active cell in A4 grid (and dim rows 1,2 when oblong to show Z3 is broken on Panel 2!)
+  document.querySelectorAll('#a4Grid .a4-cell').forEach(cell => {
+    const r = parseInt(cell.dataset.r, 10);
+    const c = parseInt(cell.dataset.c, 10);
+    cell.classList.toggle('active', r === groupState.z3 && c === groupState.v4);
+    cell.classList.toggle('dimmed', false);
+  });
+
+  const elemName = groupState.z3 === 0
+    ? V4_NAMES[groupState.v4]
+    : (groupState.v4 === 0 ? (groupState.z3 === 1 ? 'ρ' : 'ρ²') : `${Z3_PREFIX[groupState.z3]}${V4_NAMES[groupState.v4]}`);
+  document.getElementById('badgeA4').textContent = `state: ${elemName}`;
+
+  // 4-colour permutation strip
+  const p = currentPerm();
+  document.getElementById('permDisplay').innerHTML = p.map(v =>
+    `<span class="pdot" style="background:${VERT_HEX[v]}">${v}</span>`
+  ).join('');
+
+  // Panel 2 V4 diamond active node
+  for (let i = 0; i < 4; i++) {
+    const node = document.getElementById(`v4n${i}`).querySelector('circle');
+    if (i === groupState.v4) {
+      node.setAttribute('fill', '#2563eb');
+      node.setAttribute('stroke-width', '3.5');
+    } else {
+      node.setAttribute('fill', '#17203b');
+      node.setAttribute('stroke-width', '2');
+    }
+  }
+  document.getElementById('badgeV4').textContent = isReg ? '1:1:1 (full A₄)' : 'oblong: V₄ only';
+
+  // Panel 3 Quotient badge synced to sliderQuot
+  document.getElementById('badgeQuot').textContent = state.quot > 0.98
+    ? '100% collapsed!'
+    : `collapse: ${Math.round(state.quot * 100)}%`;
+
+  // Panel 4 Z3 clock needle (rotates 120° per Z3 step; invariant under V4!)
+  document.getElementById('z3Needle').setAttribute('transform', `rotate(${groupState.z3 * 120} 150 76)`);
+  document.getElementById('badgeZ3').textContent = `coset: ${Z3_LABELS[groupState.z3]}`;
+}
+
+buildA4GridOnce();
+updateGroupRow();
+
+document.getElementById('btnFlip1').addEventListener('click', () => {
+  groupState.v4 ^= 1;
+  updateGroupRow();
+  triggerRotation(new THREE.Vector3(1, 0, 0), Math.PI, [0, 1]);
+});
+document.getElementById('btnFlip2').addEventListener('click', () => {
+  groupState.v4 ^= 2;
+  updateGroupRow();
+  triggerRotation(new THREE.Vector3(0, 1, 0), Math.PI, [0, 1]);
+});
+document.getElementById('btnFlip3').addEventListener('click', () => {
+  groupState.v4 ^= 3;
+  updateGroupRow();
+  triggerRotation(new THREE.Vector3(0, 0, 1), Math.PI, [0, 1]);
+});
+document.getElementById('btnSpinZ3').addEventListener('click', () => {
+  groupState.z3 = (groupState.z3 + 1) % 3;
+  updateGroupRow();
+  triggerRotation(new THREE.Vector3(1, 1, 1), (2 * Math.PI) / 3, [0]);
+});
+
+document.getElementById('btnAnimFold').addEventListener('click', () => {
+  state.animatingFold = !state.animatingFold;
+  if (state.fold >= 0.99) state.foldDir = -1;
+  else if (state.fold <= 0.01) state.foldDir = 1;
+});
+
+document.getElementById('btnAutoAll').addEventListener('click', (e) => {
+  state.autoAll = !state.autoAll;
+  e.target.classList.toggle('active', state.autoAll);
+  panels.forEach((p, idx) => {
+    p.autoSpin = state.autoAll;
+    document.querySelector(`button[data-spin="${idx}"]`).classList.toggle('active', state.autoAll);
+  });
+});
+
+document.getElementById('btnResetAll').addEventListener('click', () => {
+  panels.forEach((p, i) => {
+    p.camera.position.copy(initCamPos[i]);
+    p.root.rotation.set(0, 0, 0);
+    p.controls.target.set(0, 0, 0);
+    p.controls.update();
+  });
+});
+
+document.querySelectorAll('button[data-spin]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.spin, 10);
+    panels[idx].autoSpin = !panels[idx].autoSpin;
+    btn.classList.toggle('active', panels[idx].autoSpin);
+  });
+});
+
+document.querySelectorAll('button[data-reset]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const idx = parseInt(btn.dataset.reset, 10);
+    panels[idx].camera.position.copy(initCamPos[idx]);
+    panels[idx].root.rotation.set(0, 0, 0);
+    panels[idx].controls.target.set(0, 0, 0);
+    panels[idx].controls.update();
+  });
+});
+
+// Resize handler
+window.addEventListener('resize', () => {
+  for (const p of panels) {
+    const w = p.container.clientWidth;
+    const h = p.container.clientHeight;
+    p.camera.aspect = w / h;
+    p.camera.updateProjectionMatrix();
+    p.renderer.setSize(w, h);
+  }
+});
+
+// Animation loop
+let lastT = performance.now();
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  // Smooth V4 quotient collapse animation in Panel 2
+  if (state.animatingQuot) {
+    state.quot += state.quotDir * dt * 0.48;
+    if (state.quot <= 0) { state.quot = 0; state.quotDir = 1; }
+    if (state.quot >= 1) { state.quot = 1; state.quotDir = -1; }
+    sQ.value = state.quot.toFixed(3);
+    document.getElementById('valQuot').textContent = `${Math.round(state.quot * 100)}%`;
+    clearGroup(panels[1].root);
+    panels[1].root.add(buildQuotientDisphenoidGroup(state.a, state.b, state.c, state.quot));
+    document.getElementById('hud1').textContent = state.quot > 0.98
+      ? 'Quotient / V₄ = 100%: 4 faces merged → 1 seedK3!'
+      : `Quotient / V₄: ${Math.round(state.quot * 100)}% (folding 4 faces → 1)`;
+  }
+
+  // Smooth fold animation
+  if (state.animatingFold) {
+    state.fold += state.foldDir * dt * 0.55;
+    if (state.fold <= 0) { state.fold = 0; state.foldDir = 1; }
+    if (state.fold >= 1) { state.fold = 1; state.foldDir = -1; }
+    sF.value = state.fold.toFixed(3);
+    document.getElementById('valFold').textContent = `${Math.round(state.fold * 100)}%`;
+    clearGroup(panels[3].root);
+    panels[3].root.add(buildPillowcaseGroup(state.a, state.b, state.c, state.fold));
+    document.getElementById('hud3').textContent = `S²(2,2,2): folded ${Math.round(state.fold * 100)}%`;
+  }
+
+  // Smooth Kempe 180° / Z3 120° animation
+  if (state.flipAnim) {
+    state.flipAnim.progress = Math.min(1, state.flipAnim.progress + dt * 1.45);
+    const t = state.flipAnim.progress;
+    const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const deltaAngle = (eased - state.flipAnim.prevEased) * state.flipAnim.angle;
+    state.flipAnim.prevEased = eased;
+    for (const idx of state.flipAnim.targets) {
+      panels[idx].root.rotateOnAxis(state.flipAnim.axis, deltaAngle);
+    }
+    if (t >= 1) state.flipAnim = null;
+  }
+
+  for (const p of panels) {
+    if (p.autoSpin && !p.userDragging && !(state.flipAnim && state.flipAnim.targets.includes(p.idx))) {
+      p.root.rotation.y += dt * 0.35;
+      if (p.idx === 2) {
+        p.root.rotation.x = Math.sin(now * 0.0008) * 0.25;
+      }
+    }
+    p.controls.update();
+    p.renderer.render(p.scene, p.camera);
+  }
+}
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

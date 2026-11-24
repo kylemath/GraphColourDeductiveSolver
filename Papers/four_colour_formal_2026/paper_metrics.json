@@ -1,6 +1,6 @@
 {
   "repo_lean_files_scanned": 225,
-  "repo_lean_lines_scanned": 106684,
+  "repo_lean_lines_scanned": 107240,
   "cone_files_by_layer": {
     "1": 26,
     "2": 6,
@@ -8,10 +8,10 @@
     "4": 155
   },
   "cone_loc_by_layer": {
-    "1": 8968,
+    "1": 9059,
     "2": 1508,
-    "3": 9229,
-    "4": 81003
+    "3": 8918,
+    "4": 81108
   },
   "cone_files_by_tier": {
     "novel": 9,
@@ -20,15 +20,15 @@
     "classical": 62
   },
   "cone_loc_by_tier": {
-    "novel": 7512,
+    "novel": 7677,
     "data": 35970,
-    "bridge": 37521,
-    "classical": 19705
+    "bridge": 37461,
+    "classical": 19485
   },
   "layer4_proof_files": 24,
-  "layer4_proof_loc": 45033,
+  "layer4_proof_loc": 45138,
   "cone_files_total": 217,
-  "cone_loc_total": 100708,
+  "cone_loc_total": 100593,
   "rules_schemas": 35,
   "rules_count": 66,
   "rule_nU_counts": {
@@ -252,14 +252,13 @@
     "14": 10
   },
   "axioms": {
-    "source": "live_lean_cone",
+    "source": "referee_kit/skeptical_audit_out.txt",
     "total": 3,
     "std": 3,
     "native_decide": 0,
     "other": 0,
     "layer3_nd": 0,
     "layer4_nd": 0,
-    "seedk3_in_main_cone": true,
     "by_ns": {}
   }
 }

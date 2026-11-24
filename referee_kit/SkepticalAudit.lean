@@ -1,5 +1,7 @@
 import UnconditionalFourColor
 import ConstructiveShowcase
+import SimpleEquivalences
+import PlanarSpanFarkas
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Examples
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Icosahedron
 
@@ -75,6 +77,30 @@ theorem audit_K5_not_isPlanar : ¬ (⊤ : SimpleGraph (Fin 5)).IsPlanar :=
 
 theorem audit_K33_not_isPlanar : ¬ (completeBipartiteGraph (Fin 3) (Fin 3)).IsPlanar :=
   kuratowski_K33_not_isPlanar
+
+theorem audit_isPlanar_of_embedding
+    {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+    {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (f : G₁ ↪g G₂) (hG₂ : G₂.IsPlanar) :
+    G₁.IsPlanar :=
+  hG₂.of_embedding f
+
+theorem audit_isPlanar_of_isMinorOf
+    {V₀ V : Type*} [Fintype V₀] [DecidableEq V₀] [Fintype V] [DecidableEq V]
+    {G₀ : SimpleGraph V₀} {G : SimpleGraph V} (hm : IsMinorOf G₀ G) (hG : G.IsPlanar) :
+    G₀.IsPlanar :=
+  hG.of_isMinorOf hm
+
+theorem audit_not_isPlanar_of_k5_minor
+    {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    (hm : IsMinorOf (⊤ : SimpleGraph (Fin 5)) G) :
+    ¬ G.IsPlanar :=
+  not_isPlanar_of_k5_minor hm
+
+theorem audit_not_isPlanar_of_k33_minor
+    {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V}
+    (hm : IsMinorOf (completeBipartiteGraph (Fin 3) (Fin 3)) G) :
+    ¬ G.IsPlanar :=
+  not_isPlanar_of_k33_minor hm
 
 /-! ## 2. Positive Non-Vacuity Probes: Empty, Isolated, Disconnected `K₄ ⊔ K₄`, `Bool × Bool`, `K₄` & Icosahedron -/
 
@@ -725,9 +751,22 @@ end SkepticalAudit
 #print axioms SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3
 #print axioms SkepticalAudit.kernel_synth_marked200_valid_from_seedK3
 #print axioms SkepticalAudit.kernel_rsst633_turn_band_histogram
+#print axioms FourColor.ConstructiveShowcase.autoFourColor_valid
 #print axioms FourColor.ConstructiveShowcase.computeKempeFiveColoring_valid
 #print axioms FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid
 #print axioms FourColor.ConstructiveShowcase.icosahedron_colorable_four
+#print axioms FourColor.SimpleEquivalences.heawood_f3_vertex_sum_eq_zero
+#print axioms FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3
+#print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul
+#print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_mem_colP
+#print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul
+#print axioms FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert
+#print axioms FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe
+#print axioms SimpleGraph.IsPlanar.of_embedding
+#print axioms SimpleGraph.IsPlanar.of_isMinorOf
+#print axioms not_isPlanar_of_k5_minor
+#print axioms not_isPlanar_of_k33_minor
+#print axioms planar_four_color_of_fintype
 #print axioms SimpleGraph.IsPlanar.colorable_four
 #print axioms connected_sphericalMap_iff_planeMap_mapIso
 #print axioms kuratowski_K5_not_isPlanar

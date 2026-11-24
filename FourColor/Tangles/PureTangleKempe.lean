@@ -184,61 +184,11 @@ def sortNatsByLsb : List Nat → List Nat
   | [] => []
   | x :: xs => insertSortedNatByLsb x (sortNatsByLsb xs)
 
-inductive TrieNode where
-  | node (gen : Nat) (isLeaf : Bool) (children : List TrieNode)
-  deriving Inhabited
+/-! ## 3. Static `TrieNode2` Literals (`p = 1..7`, `in`/`ex`)
 
-def insertTrieChild (insertNext : List Nat → List TrieNode → List TrieNode)
-    (g : Nat) (gs : List Nat) : List TrieNode → List TrieNode
-  | [] =>
-      match gs with
-      | [] => [TrieNode.node g true []]
-      | _ => [TrieNode.node g false (insertNext gs [])]
-  | TrieNode.node g0 leaf sub :: rest =>
-      if g == g0 then
-        match gs with
-        | [] => TrieNode.node g0 true sub :: rest
-        | _ => TrieNode.node g0 leaf (insertNext gs sub) :: rest
-      else if g < g0 then
-        let newNode := match gs with
-          | [] => TrieNode.node g true []
-          | _ => TrieNode.node g false (insertNext gs [])
-        newNode :: TrieNode.node g0 leaf sub :: rest
-      else
-        TrieNode.node g0 leaf sub :: insertTrieChild insertNext g gs rest
-
-def insertTrieSeqAux : Nat → List Nat → List TrieNode → List TrieNode
-  | 0, _, nodes => nodes
-  | _, [], nodes => nodes
-  | fuel + 1, g :: gs, nodes => insertTrieChild (insertTrieSeqAux fuel) g gs nodes
-
-def insertTrieSeq (gs : List Nat) (nodes : List TrieNode) : List TrieNode :=
-  insertTrieSeqAux (gs.length + 1) gs nodes
-
-def buildMatchTrie (p : Nat) (isIn0 : Bool) : List TrieNode :=
-  let n := 2 * p
-  let ms := ncm (n + 1) (List.range n)
-  ms.foldl (fun trie M =>
-    let sigs := arcSigs n M
-    let faces := uniqSigs sigs []
-    let lab := sigs.map fun s => indexOfSig faces s 0
-    let gens := (List.range p).map fun b1 =>
-      let b := b1 + 1
-      (List.range n).foldl (fun acc j =>
-        let prev := if j == 0 then n - 1 else j - 1
-        let lPrev := lab.getD prev 0
-        let lCur := lab.getD j 0
-        if (lPrev == b) != (lCur == b) then
-          if isIn0 then
-            if j >= 1 then acc ||| (1 <<< (j - 1)) else acc
-          else
-            if j < n - 1 then acc ||| (1 <<< j) else acc
-        else acc) 0
-    let basis := gens.foldl (fun acc g => rrefInsert g acc) []
-    let seq := sortNatsByLsb basis
-    insertTrieSeq seq trie) []
-
-/-! ## 3. Static `TrieNode2` Literals (`p = 1..7`, `in`/`ex`) -/
+All 14 static RREF Catalan matching tries (`staticTrie2_1_in .. staticTrie2_7_ex`) are verified
+in-kernel (`0` `native_decide`) to cover all Catalan non-crossing matchings `ncm (2 * p)` for
+`p = 1..7` ($C_7 = 429$) by `PureTangleSoundness.checkStaticTriesCover_true` (line 8423). -/
 
 inductive TrieNode2 where
   | node (bits : List Nat) (isLeaf : Bool) (children : List TrieNode2)
@@ -2629,16 +2579,6 @@ def natToBitsAux : Nat → Nat → Nat → List Nat
 
 def natToBits (x : Nat) : List Nat :=
   natToBitsAux 64 0 x
-
-mutual
-def trieNodeToTrie2 : TrieNode → TrieNode2
-  | .node g isLeaf children =>
-      .node (natToBits g) isLeaf (trieListToTrie2 children)
-
-def trieListToTrie2 : List TrieNode → List TrieNode2
-  | [] => []
-  | n :: ns => trieNodeToTrie2 n :: trieListToTrie2 ns
-end
 
 def eqNatList : List Nat → List Nat → Bool
   | [], [] => true

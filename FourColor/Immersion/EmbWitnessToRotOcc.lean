@@ -6,7 +6,7 @@ import GenericRotOccGlue
 
 Completes Workstream C of the unconditional Four-Color Theorem formalization:
 Given an internally 6-connected spherical triangulation `T' : SphericalMap n` (`Internally6 T'`),
-a center dart `D0 : T'.Dart` with `T'.graph.degree D0.fst ≤ 150`, and a pure 2-ball embedding
+a center dart `D0 : T'.Dart` with `T'.graph.degree D0.fst ≤ 100`, and a pure 2-ball embedding
 certificate `ec : EmbCert` accepted by `EmbWitnessPure.verifyEmbPure` whose degree requirements
 `reqs` hold on `T'` (`b2VarDeg`), constructs a genuine `RotOcc T' ρ ι rot` (when `ec.sigma = -1`)
 or `RotOcc T'.mirror ρ ι rot` (when `ec.sigma = 1`).

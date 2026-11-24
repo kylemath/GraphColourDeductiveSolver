@@ -91,6 +91,175 @@ theorem planar_four_color_fintype {V : Type*} [Fintype V] [DecidableEq V]
     G.Colorable 4 :=
   hG.colorable_four
 
+/-- **Typeclass-Minimal `[Fintype V]` Unembedded Planar Four-Color Theorem**:
+Discharges `[DecidableEq V]` via `Classical.decEq V` so callers only need `[Fintype V]`. -/
+theorem planar_four_color_of_fintype {V : Type*} [Fintype V]
+    (G : SimpleGraph V) (hG : @SimpleGraph.IsPlanar V _ (Classical.decEq V) G) :
+    G.Colorable 4 :=
+  @SimpleGraph.IsPlanar.colorable_four V _ (Classical.decEq V) G hG
+
+/-! ### Minor-Closure of `SimpleGraph.IsPlanar` & Forward Wagner/Kuratowski Minor Exclusion -/
+
+/-- **Graph Minor Witness (`G₀` is a minor of `G`)**:
+A finite graph `G₀ : SimpleGraph V₀` is a **minor** of `G : SimpleGraph V` (`IsMinorOf G₀ G`) if
+there exists a subgraph `H ≤ G` and a vertex-assignment `branch : V → Option V₀` whose fibers
+`{v : V | branch v = some x}` are non-empty, `H`-connected branch sets, and such that every edge
+`G₀.Adj x y` of `G₀` is realized by an edge of `G` between the branch set of `x` and the branch
+set of `y`. -/
+structure IsMinorOf {V₀ V : Type*} (G₀ : SimpleGraph V₀) (G : SimpleGraph V) where
+  /-- The forest/subgraph of `G` whose connected components form the branch sets. -/
+  H : SimpleGraph V
+  /-- `H` is a subgraph of `G`. -/
+  hH : H ≤ G
+  /-- Assignment of vertices of `G` to branch sets of `V₀` (`none` for deleted vertices). -/
+  branch : V → Option V₀
+  /-- Every vertex `x : V₀` has a non-empty branch set in `V`. -/
+  nonempty_branch : ∀ x : V₀, ∃ v : V, branch v = some x
+  /-- Two vertices in the same branch set are connected in `H`, and `H`-edges stay within a branch set. -/
+  branch_iff_reachable :
+    ∀ u v : V, (∃ x : V₀, branch u = some x ∧ branch v = some x) → H.Reachable u v
+  /-- Every edge of `H` lies inside a single branch set. -/
+  h_internal : ∀ u v : V, H.Adj u v → branch u = branch v
+  /-- Every edge of `G₀` is realized by an edge of `G` between the corresponding branch sets. -/
+  adj_realized :
+    ∀ x y : V₀, G₀.Adj x y → ∃ u v : V, branch u = some x ∧ branch v = some y ∧ G.Adj u v
+
+/-- **Single-Edge Contraction Closure of `SimpleGraph.IsPlanar`**:
+Contracting any edge `G.Adj b a` of a planar graph `G` (merging `b` into `a`) produces a planar
+graph `G'` on `V` retaining all edges away from `b` and connecting `a` to every neighbor of `b`. -/
+theorem SimpleGraph.IsPlanar.exists_contract_edge {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hG : G.IsPlanar) {a b : V} (hba : G.Adj b a) :
+    ∃ G' : SimpleGraph V, G'.IsPlanar ∧
+      (∀ p q : V, G.Adj p q → p ≠ b → q ≠ b → G'.Adj p q) ∧
+      (∀ y : V, G.Adj b y → y ≠ a → G'.Adj a y) := by
+  let e := Fintype.equivFin V
+  obtain ⟨R, hR⟩ := hG
+  let T : SimpleGraph.SphericalMap (Fintype.card V) := SimpleGraph.SphericalMap.ofEquiv G e R hR
+  have hbaT : T.Adj (e b) (e a) := by
+    change G.Adj (e.symm (e b)) (e.symm (e a))
+    simpa using hba
+  obtain ⟨T', _, hkeep, hnbr⟩ := T.contract_edge' hbaT
+  refine ⟨T'.graph.comap e, T'.isPlanar.of_iso
+    { toEquiv := e
+      map_rel_iff' := Iff.rfl }, ?_, ?_⟩
+  · intro p q hpq hpb hqb
+    have hpqT : T.Adj (e p) (e q) := by
+      change G.Adj (e.symm (e p)) (e.symm (e q))
+      simpa using hpq
+    exact hkeep (e p) (e q) hpqT
+      (fun h => hpb (e.injective h)) (fun h => hqb (e.injective h))
+  · intro y hby hya
+    have hbyT : T.Adj (e b) (e y) := by
+      change G.Adj (e.symm (e b)) (e.symm (e y))
+      simpa using hby
+    exact hnbr (e y) hbyT (fun h => hya (e.injective h))
+
+/-- **Subgraph-Contraction Closure of `SimpleGraph.IsPlanar`**:
+For any planar graph `G : SimpleGraph V` and any subgraph `H ≤ G`, contracting the connected
+components of `H` via `SphericalMap.contract_all` yields a planar graph `G' : SimpleGraph V` and a
+component projection `π : V → V` whose fibers are the `H`-connected components (`H.Reachable x y ↔ π x = π y`)
+and which preserves all inter-component edges of `G`. -/
+theorem SimpleGraph.IsPlanar.exists_contract_subgraph {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hG : G.IsPlanar) (H : SimpleGraph V) (hH : H ≤ G) :
+    ∃ (G' : SimpleGraph V) (π : V → V), G'.IsPlanar ∧
+      (∀ x y : V, H.Reachable x y ↔ π x = π y) ∧
+      (∀ x y : V, G.Adj x y → ¬ H.Reachable x y → G'.Adj (π x) (π y)) := by
+  let e := Fintype.equivFin V
+  obtain ⟨R, hR⟩ := hG
+  let T : SimpleGraph.SphericalMap (Fintype.card V) := SimpleGraph.SphericalMap.ofEquiv G e R hR
+  let H_fin : SimpleGraph (Fin (Fintype.card V)) := SimpleGraph.SphericalMap.equivGraph H e
+  have hH_fin : H_fin ≤ T.graph := fun _ _ h => hH h
+  obtain ⟨T', π_fin, _, _, hr, hk⟩ :=
+    SimpleGraph.SphericalMap.contract_all _ T rfl H_fin hH_fin
+  let G' : SimpleGraph V := T'.graph.comap e
+  let iso : G' ≃g T'.graph :=
+    { toEquiv := e
+      map_rel_iff' := Iff.rfl }
+  let π : V → V := fun v => e.symm (π_fin (e v))
+  let isoH : H ≃g H_fin := SimpleGraph.SphericalMap.equivGraphIso H e
+  have hreach_iff : ∀ x y : V, H.Reachable x y ↔ H_fin.Reachable (e x) (e y) := by
+    intro x y
+    constructor
+    · intro ⟨W⟩
+      exact ⟨W.map isoH.toHom⟩
+    · intro ⟨W⟩
+      have hW : H.Reachable (isoH.symm (e x)) (isoH.symm (e y)) := (W.map isoH.symm.toHom).reachable
+      have hx : isoH.symm (e x) = x := e.symm_apply_apply x
+      have hy : isoH.symm (e y) = y := e.symm_apply_apply y
+      rwa [hx, hy] at hW
+  refine ⟨G', π, T'.isPlanar.of_iso iso, ?_, ?_⟩
+  · intro x y
+    dsimp only [π]
+    rw [hreach_iff x y, hr (e x) (e y), e.symm.injective.eq_iff]
+  · intro x y hxy hnr
+    change T'.Adj (e (e.symm (π_fin (e x)))) (e (e.symm (π_fin (e y))))
+    simp only [Equiv.apply_symm_apply]
+    apply hk (e x) (e y)
+    · change G.Adj (e.symm (e x)) (e.symm (e y))
+      simpa using hxy
+    · exact fun hr' => hnr ((hreach_iff x y).mpr hr')
+
+/-- **Minor-Closure of `SimpleGraph.IsPlanar`**:
+If `G₀` is a minor of a finite planar graph `G` (`IsMinorOf G₀ G`), then `G₀` is planar.
+Proved by contracting the connected branch-set subgraph `H ≤ G`, pulling back the contracted
+planar graph along the injective branch-representative embedding `V₀ ↪ V`, and applying spanning
+subgraph monotonicity (`IsPlanar.mono`). -/
+theorem SimpleGraph.IsPlanar.of_isMinorOf {V₀ V : Type*}
+    [Fintype V₀] [DecidableEq V₀] [Fintype V] [DecidableEq V]
+    {G₀ : SimpleGraph V₀} {G : SimpleGraph V}
+    (hminor : IsMinorOf G₀ G) (hG : G.IsPlanar) :
+    G₀.IsPlanar := by
+  classical
+  obtain ⟨G', π, hG', hπ_iff, hπ_adj⟩ := hG.exists_contract_subgraph hminor.H hminor.hH
+  choose rep hrep using hminor.nonempty_branch
+  have hbranch_reach : ∀ u v : V, hminor.H.Reachable u v → hminor.branch u = hminor.branch v := by
+    intro u v ⟨W⟩
+    induction W with
+    | nil => rfl
+    | @cons p q r hpq W ih =>
+      exact (hminor.h_internal p q hpq).trans ih
+  let f : V₀ → V := fun x => π (rep x)
+  have hf_eq : ∀ (u : V) (x : V₀), hminor.branch u = some x → π u = f x := by
+    intro u x hu
+    exact (hπ_iff u (rep x)).mp (hminor.branch_iff_reachable u (rep x) ⟨x, hu, hrep x⟩)
+  have hf_inj : Function.Injective f := by
+    intro x y hxy
+    have hr : hminor.H.Reachable (rep x) (rep y) := (hπ_iff (rep x) (rep y)).mpr hxy
+    have hb : hminor.branch (rep x) = hminor.branch (rep y) := hbranch_reach (rep x) (rep y) hr
+    rw [hrep x, hrep y] at hb
+    exact Option.some.inj hb
+  let f_emb : G'.comap f ↪g G' :=
+    { toFun := f
+      inj' := hf_inj
+      map_rel_iff' := Iff.rfl }
+  have hP_comap : (G'.comap f).IsPlanar := hG'.of_embedding f_emb
+  have hsub : G₀ ≤ G'.comap f := by
+    intro x y hxy
+    obtain ⟨u, v, hu, hv, huv⟩ := hminor.adj_realized x y hxy
+    change G'.Adj (f x) (f y)
+    rw [← hf_eq u x hu, ← hf_eq v y hv]
+    apply hπ_adj u v huv
+    intro hr
+    have hb := hbranch_reach u v hr
+    rw [hu, hv] at hb
+    exact hxy.ne (Option.some.inj hb)
+  exact hP_comap.mono hsub
+
+/-- **General Forward Wagner/Kuratowski Minor-Exclusion Theorem 1 (`K₅`)**:
+No finite planar graph `G` admits `K₅` (`⊤ : SimpleGraph (Fin 5)`) as a graph minor. -/
+theorem not_isPlanar_of_k5_minor {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hm : IsMinorOf (⊤ : SimpleGraph (Fin 5)) G) :
+    ¬ G.IsPlanar :=
+  fun hG => SimpleGraph.not_isPlanar_completeGraph_five (hG.of_isMinorOf hm)
+
+/-- **General Forward Wagner/Kuratowski Minor-Exclusion Theorem 2 (`K₃,₃`)**:
+No finite planar graph `G` admits `K₃,₃` (`completeBipartiteGraph (Fin 3) (Fin 3)`) as a graph minor. -/
+theorem not_isPlanar_of_k33_minor {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (hm : IsMinorOf (completeBipartiteGraph (Fin 3) (Fin 3)) G) :
+    ¬ G.IsPlanar :=
+  fun hG => SimpleGraph.not_isPlanar_k33 (hG.of_isMinorOf hm)
+
+
 /-- **Specification Equivalence 1 (`Connected SphericalMap ↔ PlaneMap`)**:
 A homological `SphericalMap n` has a connected underlying graph if and only if it is map-isomorphic
 to `SphericalMap.ofPlaneMap P` for an inductively generated `P : PlaneMap n`. -/

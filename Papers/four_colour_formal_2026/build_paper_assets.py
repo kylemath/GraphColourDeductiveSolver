@@ -773,38 +773,27 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     novel_core_mods = {
         "SingleRuleK3",
         "K3SynthDict79",
-        "K3SynthDict74",
         "SphericalKirchhoffKarp",
         "EmbWitnessPure",
         "Window2BallRigidity",
         "Window2BallChords",
         "VerifiedRot633",
-        "VerifiedRot586",
         "UnconditionalDischarging633",
-        "UnconditionalDischarging586",
         "UnconditionalFourColor",
     }
     cert_data_mods = {
         "FastTangleData633",
-        "FastTangleData586",
         "FastTangleCerts633",
-        "FastTangleCerts586",
         "FastTangleRegistry633",
-        "FastTangleRegistry586",
         "K3SynthExec",
         "K3SynthPure79",
         "K3SynthMarked200",
         "VerifiedRotPure633",
         "KarpPure66",
         "DischargingData633",
-        "DischargingData586",
         "RotSpecs633",
-        "RotSpecs586",
-        *(f"CertD{d:02d}" for d in range(5, 15)),
         *(f"CertPure{i}" for i in range(4)),
         *(f"PureCerts{i:02d}" for i in range(64)),
-        *(p.stem for p in (REPO / "FourColor/Discharging").glob("Wild*.lean")
-          if p.stem not in ("WildcardCore", "WildcardSoundness")),
         *(p.stem for p in (REPO / "FourColor/Discharging").glob("Damped*.lean")
           if p.stem not in ("DampedB2Core", "DampedB2Soundness")),
     }
@@ -863,9 +852,8 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     import generate_from_first_principles as gfp
 
     for d in range(5, 16):
-        # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique or Wild* fallback)
+        # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique)
         dr_p = dis_dir / f"DampedRules{d:02d}.lean"
-        wr_p = dis_dir / f"WildRules{d:02d}.lean"
         if dr_p.exists():
             dr_txt = dr_p.read_text(encoding="utf-8")
             dd_txt = (dis_dir / f"DampedDeg{d:02d}.lean").read_text(encoding="utf-8")
@@ -889,19 +877,6 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
                     + gtxt.count("(.G ")
                 )
             n_wfiles = 2 + len(gauge_files) + len(emb_files)
-            wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
-        elif wr_p.exists():
-            wr_txt = wr_p.read_text(encoding="utf-8")
-            n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", wr_txt, re.M))
-            hb_files = sorted(dis_dir.glob(f"WildHb{d:02d}_*.lean"))
-            emb_files = sorted(dis_dir.glob(f"WildEmb{d:02d}_*.lean"))
-            n_whb = 0
-            n_wleaves = 0
-            for hf in hb_files:
-                htxt = hf.read_text(encoding="utf-8")
-                n_whb += len(re.findall(r"^\s*\(\[\(", htxt, re.M))
-                n_wleaves += htxt.count(".Z") + htxt.count(".E ")
-            n_wfiles = 2 + len(hb_files) + len(emb_files)
             wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
         else:
             wild_stats[d] = (0, 0, 0, 0)
