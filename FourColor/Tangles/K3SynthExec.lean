@@ -3,6 +3,11 @@ import FastTangleData633
 
 /-!
 # K3SynthExec: Pure `Std`-Backed Zero-Table `K3Prog` Synthesizer & Formal Equivalence to `SingleRuleK3`
+
+Synthesizes all `79` prime 4-strand boundary tangles (`6 CapL + 42 Bimod + 31 CapR`, `17,620`
+canonical entries) from `SingleRuleK3.K3Prog.seedK3` using `seedK3`, `glueK3`, `forgetVertex`,
+and `54` 2-triangle `spokeGadget` invocations across `52` of the `79` prime tangle programs
+(certifying degree-1 boundary hinge spokes via existential hub projection with zero extra axioms).
 -/
 
 namespace K3SynthExec

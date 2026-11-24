@@ -1,4 +1,5 @@
 import UnconditionalFourColor
+import ConstructiveShowcase
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Examples
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Icosahedron
 
@@ -57,6 +58,23 @@ theorem iso_spherical_admits_proper_4coloring_fn
     ∃ f : V → Fin 4, ∀ u v : V, G.Adj u v → f u ≠ f v := by
   obtain ⟨c⟩ := spherical_four_color_of_iso G M e
   exact ⟨fun v => c v, fun _ _ huv => c.valid huv⟩
+
+theorem isPlanar_admits_proper_4coloring_fn
+    {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) (hG : G.IsPlanar) :
+    ∃ f : V → Fin 4, ∀ u v : V, G.Adj u v → f u ≠ f v := by
+  obtain ⟨c⟩ := hG.colorable_four
+  exact ⟨fun v => c v, fun _ _ huv => c.valid huv⟩
+
+theorem audit_connected_sphericalMap_iff_planeMap {n : ℕ} (M : SphericalMap n) :
+    M.graph.Connected ↔
+      ∃ P : PlaneMap n, Nonempty (M.MapIso (SphericalMap.ofPlaneMap P)) :=
+  connected_sphericalMap_iff_planeMap_mapIso M
+
+theorem audit_K5_not_isPlanar : ¬ (⊤ : SimpleGraph (Fin 5)).IsPlanar :=
+  kuratowski_K5_not_isPlanar
+
+theorem audit_K33_not_isPlanar : ¬ (completeBipartiteGraph (Fin 3) (Fin 3)).IsPlanar :=
+  kuratowski_K33_not_isPlanar
 
 /-! ## 2. Positive Non-Vacuity Probes: Empty, Isolated, Disconnected `K₄ ⊔ K₄`, `Bool × Bool`, `K₄` & Icosahedron -/
 
@@ -654,6 +672,14 @@ theorem kernel_synth_dict79_valid_from_seedK3 :
     FastTangleExec.checkPrimeDictValid K3SynthExec.synthDict79FromSeedK3 = true :=
   synth_dict79_valid_from_seedK3
 
+theorem kernel_synth_wheel4_valid_from_seedK3 :
+    K3SynthMarked200.wheelDict4.all FastTangleExec.checkBimodAtomValid = true :=
+  synth_wheel4_valid_from_seedK3
+
+theorem kernel_synth_marked200_valid_from_seedK3 :
+    K3SynthMarked200.checkMarkedK3Dict FastTangleData633.dict79Exec K3SynthMarked200.mdict200 = true :=
+  synth_marked200_valid_from_seedK3
+
 /-- Counts interior-interior consecutive cyclic corners across all interior vertices of `c`;
 equals `3 * f_int` when all bounded interior faces are triangles. -/
 private def countIntCorners (rotL : List (List (Bool × Nat))) : Nat :=
@@ -696,7 +722,16 @@ end SkepticalAudit
 #print axioms SkepticalAudit.kernel_cpVal_le_six
 #print axioms SkepticalAudit.kernel_all79_k3progs_cover_atom_graphs
 #print axioms SkepticalAudit.kernel_synth_dict79_valid_from_seedK3
+#print axioms SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3
+#print axioms SkepticalAudit.kernel_synth_marked200_valid_from_seedK3
 #print axioms SkepticalAudit.kernel_rsst633_turn_band_histogram
+#print axioms FourColor.ConstructiveShowcase.computeKempeFiveColoring_valid
+#print axioms FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid
+#print axioms FourColor.ConstructiveShowcase.icosahedron_colorable_four
+#print axioms SimpleGraph.IsPlanar.colorable_four
+#print axioms connected_sphericalMap_iff_planeMap_mapIso
+#print axioms kuratowski_K5_not_isPlanar
+#print axioms kuratowski_K33_not_isPlanar
 #print axioms SingleRuleK3.cert_Birkhoff_dReducible
 #print axioms SingleRuleK3.cert_P00_dReducible
 #print axioms SingleRuleK3.cert_L00_R00_glued_dReducible

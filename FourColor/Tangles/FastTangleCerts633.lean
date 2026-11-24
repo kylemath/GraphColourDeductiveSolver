@@ -67,7 +67,8 @@ import PureCerts63
 # FastTangleCerts633: Aggregated Pure-Kernel 633-Configuration Certificates (`0` `native_decide`)
 
 Re-exports `cert_0 .. cert_632` from `PureCerts00 .. PureCerts63`, each proved via pure
-structural `by decide +kernel` (`[propext]` only, zero `native_decide`, zero `allowUnsafeReducibility`).
+structural `by decide +kernel` (`[propext]` only, zero snapshots, zero hex strings,
+zero `native_decide`, zero `allowUnsafeReducibility`).
 -/
 
 namespace FastTangleCerts633

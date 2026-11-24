@@ -4,9 +4,9 @@ import FastTangleExec
 /-!
 # FastTangleBridge: Exact Soundness & Equivalence Bridge Between `FastTangleExec` and `TangleEngine`
 
-Connects the pure `Std.Data.HashMap` native-compiled functions and schedule-replay Kempe closure
-in `FastTangleExec` to upstream `TangleEngine.TangleDEntry`, `TangleCEntry`, `TangleCEntryF`,
-and `TangleCEntryM` with **zero `sorry`** and **zero custom axioms**.
+Connects the pure executable specifications in `FastTangleExec` to upstream
+`TangleEngine.TangleDEntry`, `TangleCEntry`, `TangleCEntryF`, and `TangleCEntryM`
+with **zero `sorry`**, **zero `native_decide`**, and **zero custom axioms**.
 -/
 
 namespace FastTangleBridge

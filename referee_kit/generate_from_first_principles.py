@@ -47,6 +47,13 @@ DISC_DIR = os.path.join(REPO_ROOT, "FourColor", "Discharging")
 FAST_DIR = os.path.join(REPO_ROOT, "FourColor", "Tangles")
 
 
+def set_repo_root(repo_root: str) -> None:
+    global REPO_ROOT, DISC_DIR, FAST_DIR
+    REPO_ROOT = os.path.abspath(repo_root)
+    DISC_DIR = os.path.join(REPO_ROOT, "FourColor", "Discharging")
+    FAST_DIR = os.path.join(REPO_ROOT, "FourColor", "Tangles")
+
+
 # ==============================================================================
 # 1. Parse Human-Readable `schemas35` & `rsst633Configs` from `DischargingData633.lean`
 # ==============================================================================
@@ -1981,7 +1988,14 @@ def verify_committed_damped_shards(rules, cfgs, count_words: bool = True) -> Tup
     return tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt
 
 
-def run_pipeline(use_cached: bool = False, emit_shards: bool = False, quiet: bool = False):
+def run_pipeline(
+    use_cached: bool = False,
+    emit_shards: bool = False,
+    quiet: bool = False,
+    repo_root: Optional[str] = None,
+):
+    if repo_root is not None:
+        set_repo_root(repo_root)
     t_start = time.time()
     mode_label = "CACHED REPLAY (--use-cached)" if use_cached else "FULL FIRST-PRINCIPLES GENERATION (default)"
     if not quiet:
@@ -2125,8 +2139,18 @@ def main():
         action="store_true",
         help="Overwrite CertD05.lean .. CertD14.lean with freshly generated first-principles 2-ball witnesses.",
     )
+    ap.add_argument(
+        "--repo-root",
+        type=str,
+        default=None,
+        help="Optional override for the repository root path.",
+    )
     args = ap.parse_args()
-    run_pipeline(use_cached=args.use_cached and not args.emit_shards, emit_shards=args.emit_shards)
+    run_pipeline(
+        use_cached=args.use_cached and not args.emit_shards,
+        emit_shards=args.emit_shards,
+        repo_root=args.repo_root,
+    )
 
 
 if __name__ == "__main__":

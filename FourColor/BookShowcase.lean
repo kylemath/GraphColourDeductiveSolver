@@ -9,7 +9,7 @@ import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Icosahedron
 /-!
 # BookShowcase: Companion Five-Colour Proof, Four-Colour Showcase & Non-Vacuity Witnesses
 
-This standalone companion module sits outside the 215-module, 95,085-LOC active proof cone of
+This standalone companion module sits outside the 217-module active proof cone of
 `UnconditionalFourColor.lean` (keeping the reported 4CT proof cone line count untouched) while giving
 readers and referees the complete *"Proofs from THE BOOK"* (`Chapter35`) confidence bridge in a
 single file using the exact same `SphericalMap`, `PlaneMap`, Euler, Jordan, and Kempe tools:

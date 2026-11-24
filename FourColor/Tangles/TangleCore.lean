@@ -6,8 +6,8 @@ import ClassicalPlanarInterface
 Replaces monolithic per-configuration backtracking (`DCheck18.extendsQ` and `DCheck.extCAux`)
 with compositional 4-strand Temperley–Lieb / boundary-pole operator evaluation over the
 canonical (`τ = 0`, `S₄`-first-appearance) Prime Tangle Tables (`77` base tables of `17,610`
-canonical entries + `2` Bowtie-Pinch Bimodules `M_37` & `M_38` = `79` tables / `17,620` entries, plus `BowtieJoin`
-diagonal `c_u = c_v` ear-inversion).
+canonical entries + `2` supplemental linear interior-edge bimodules `M_37` & `M_38` = `79` tables /
+`17,620` entries, plus `BowtieJoin` diagonal `c_u = c_v` ear-inversion).
 
 All soundness and completeness theorems connect directly to upstream `SimpleGraph.SphericalMap`:
 * `TangleDEntry.colorable` → `T.graph.Colorable 4` (via `ConfigOccW.colorable_of_goodT`)

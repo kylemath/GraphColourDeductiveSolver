@@ -1,34 +1,34 @@
 {
-  "repo_lean_files_scanned": 219,
-  "repo_lean_lines_scanned": 97214,
+  "repo_lean_files_scanned": 225,
+  "repo_lean_lines_scanned": 106684,
   "cone_files_by_layer": {
-    "1": 25,
+    "1": 26,
     "2": 6,
     "3": 30,
-    "4": 154
+    "4": 155
   },
   "cone_loc_by_layer": {
-    "1": 7392,
+    "1": 8968,
     "2": 1508,
     "3": 9229,
-    "4": 76956
+    "4": 81003
   },
   "cone_files_by_tier": {
     "novel": 9,
-    "data": 130,
+    "data": 131,
     "bridge": 15,
-    "classical": 61
+    "classical": 62
   },
   "cone_loc_by_tier": {
-    "novel": 7446,
-    "data": 34308,
-    "bridge": 35202,
-    "classical": 18129
+    "novel": 7512,
+    "data": 35970,
+    "bridge": 37521,
+    "classical": 19705
   },
   "layer4_proof_files": 24,
-  "layer4_proof_loc": 42648,
-  "cone_files_total": 215,
-  "cone_loc_total": 95085,
+  "layer4_proof_loc": 45033,
+  "cone_files_total": 217,
+  "cone_loc_total": 100708,
   "rules_schemas": 35,
   "rules_count": 66,
   "rule_nU_counts": {
@@ -51,18 +51,18 @@
     ],
     "6": [
       1505,
-      1003,
-      502
+      1144,
+      361
     ],
     "7": [
       5895,
-      3611,
-      2284
+      3747,
+      2148
     ],
     "8": [
       25395,
-      20861,
-      4534
+      22232,
+      3163
     ],
     "9": [
       2905,
@@ -187,10 +187,10 @@
   "total_words": 39235,
   "words_5_8": 33172,
   "words_9_15": 6063,
-  "total_imm_nonpos": 25823,
+  "total_imm_nonpos": 27471,
   "words_depth_zero": 23855,
-  "words_rule_dfs": 1968,
-  "total_emb_words": 13412,
+  "words_rule_dfs": 3616,
+  "total_emb_words": 11764,
   "active_cfgs": 633,
   "strata": {
     "D": 249,
@@ -252,13 +252,14 @@
     "14": 10
   },
   "axioms": {
-    "source": "referee_kit/skeptical_audit_out.txt",
+    "source": "live_lean_cone",
     "total": 3,
     "std": 3,
     "native_decide": 0,
     "other": 0,
     "layer3_nd": 0,
     "layer4_nd": 0,
+    "seedk3_in_main_cone": true,
     "by_ns": {}
   }
 }

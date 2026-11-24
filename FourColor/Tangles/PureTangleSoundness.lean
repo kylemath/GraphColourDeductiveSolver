@@ -1,23 +1,31 @@
 import TangleCore
 import FastTangleBridge
 import PureTangleKempe
+import K3SynthMarked200
 
 /-!
 # PureTangleSoundness: Deductive Soundness of `PureTangleKempe`
 
-Connects the pure structural-recursive bit-parallel Kempe & tangle certificate verifiers in
-`PureTangleKempe` (`checkPureLinearDCert`, `checkPureBowtieDCert`, `checkPureWheelDCert`,
-`checkPureLinearCFCert`, `checkPureLinearCMCert`) to `DCheck.GoodT (DCheck.matchTableN 10)` and
-`TangleEngine.TangleDEntry` / `TangleCEntryF` / `TangleCEntryM`, keeping
-`hValid : FastTangleExec.checkPrimeDictValid dict = true` (`K3SynthDict79.dict79Exec_valid_from_seedK3`)
-genuinely load-bearing, with **zero `native_decide`**, **zero `sorry`**, **zero `partial`**, and
-**zero custom axioms**.
+Connects the zero-snapshot structural-recursive bit-parallel Kempe & tangle certificate verifiers in
+`PureTangleKempe` (`checkPureLinearDCert`, `checkPureBowtieDCert`, `checkPureTraceDCert`,
+`checkPureLinearCCert`, `checkPureLinearCFCert`, `checkPureLinearCMCert`) to
+`DCheck.GoodT (DCheck.matchTableN 10)` and `TangleEngine.TangleDEntry` / `TangleCEntryF` /
+`TangleCEntryM`, routing all 633 configurations deductively through `seedK3` synthesis:
+- `K3SynthDict79.dict79Exec_valid_from_seedK3` (`hValid` genuinely load-bearing on all 627
+  linear/bowtie words),
+- `K3SynthMarked200.wheelDict4_valid_from_seedK3` (closed cyclic 2-pole wheel-sector traces on all
+  6 buried wheels `cf_11, 20, 99, 104, 108, 240`, with zero `confDfs`/`evalConfG0` fallback),
+- `K3SynthMarked200.mdict200_valid_from_seedK3` (all 200 distinct marked C-quotient atoms across all
+  384 C-reducible configurations, with zero `capHasExt`/`bimodHasExt` DFS fallback),
+- `kempeStepFast_eq_kempeStep` & `runKempeLoopFast_eq_runKempeLoop` (`StrideOp` + `buildPeriodicPack`
+  zero-snapshot Kempe loop equivalence),
+with **zero `native_decide`**, **zero `sorry`**, **zero `partial`**, and **zero custom axioms**.
 -/
 
 namespace PureTangleSoundness
 
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap TangleEngine
-open FastTangleBridge PureTangleKempe
+open FastTangleBridge PureTangleKempe KempeSlide
 
 /-! ## 1. Pure Structural Checkers Equivalence (`Sym`, `Loop`, `RR`, `FoldSafeX`) -/
 
@@ -2217,26 +2225,6 @@ private theorem getD_zip_eq {α β : Type} :
   | _ :: xs, _ :: ys, a + 1, dAB, dA, dB, hx, hy =>
       getD_zip_eq xs ys a dAB dA dB (Nat.lt_of_succ_lt_succ hx) (Nat.lt_of_succ_lt_succ hy)
 
-private theorem testBit_confForbid {r idx a c : Nat} (hr : 2 ≤ r) (hidx : idx < pow3 (r - 1))
-    (hc : c < 4) (ringAdj : List (List Nat)) (ha : a < ringAdj.length)
-    (hadj : ∀ t ∈ ringAdj.getD a [], t < r) :
-    (((confForbid (buildRingCtx r).cm (buildRingCtx r).prop ringAdj).getD a []).getD c 0).testBit idx = true ↔
-      ((buildRingCtx r).prop.testBit idx = true ∧
-       ∀ t ∈ ringAdj.getD a [], colOfIdx idx t ≠ c) := by
-  have hrow : (confForbid (buildRingCtx r).cm (buildRingCtx r).prop ringAdj).getD a [] =
-      [0, 1, 2, 3].map fun c =>
-        (ringAdj.getD a []).foldl (fun acc t =>
-          let mask := ((buildRingCtx r).cm.getD t []).getD c 0
-          acc &&& ((buildRingCtx r).prop ^^^ mask)) (buildRingCtx r).prop := by
-    unfold confForbid
-    rw [List.getD_eq_getElem?_getD, List.getElem?_map,
-        List.getElem?_eq_getElem ha, Option.map_some, Option.getD_some,
-        List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ha, Option.getD_some]
-  rw [hrow, getD_map_0123 _ c hc]
-  have hf := foldl_ringForbid_spec (a := a) hr hidx hc id ([] : List (Nat × Nat))
-    (ringAdj.getD a []) (buildRingCtx r).prop hadj (fun h => h)
-  simpa [containsPair] using hf
-
 private theorem testBit_capForbid {r idx a c : Nat} (hr : 2 ≤ r) (hidx : idx < pow3 (r - 1))
     (hc : c < 4) (ringMap : List Nat) (eqR : List (Nat × Nat)) (ringAdj : List (List Nat))
     (ha : a < ringAdj.length)
@@ -2301,7 +2289,7 @@ private theorem testBit_bimodForbid {r idx a c : Nat} (hr : 2 ≤ r) (hidx : idx
     (botAdj.getD a []) _ hBot (fun h => (hf1.1 h).1)
   rw [hf2, hf1, and_assoc]
 
-/-! ### 4.1 `confDfs` and `evalConfG0_sound` -/
+/-! ### 4.1 List & Extension Helpers -/
 
 private theorem getD_append_left (xs ys : List Nat) (i d : Nat) (hi : i < xs.length) :
     (xs ++ ys).getD i d = xs.getD i d := by
@@ -2312,91 +2300,6 @@ private theorem getD_append_self (xs : List Nat) (c d : Nat) :
   rw [List.getD_eq_getElem?_getD, List.getElem?_append_right (Nat.le_refl _),
       Nat.sub_self, List.getElem?_cons_zero, Option.getD_some]
 
-private theorem confDfs_sound (intAdj forbid : List (List Nat)) (idx : Nat) :
-    ∀ (rem : Nat) (cols : List Nat) (cur m : Nat),
-      cols.length + rem = m →
-      (∀ i, i < cols.length → cols.getD i 4 < 4) →
-      (confDfs intAdj forbid rem cols cur).testBit idx = true →
-      cur.testBit idx = true ∧
-      ∃ full : List Nat,
-        full.length = m ∧
-        (∀ i, i < cols.length → full.getD i 4 = cols.getD i 4) ∧
-        (∀ a, a < m → full.getD a 4 < 4) ∧
-        (∀ a, cols.length ≤ a → a < m →
-          ((forbid.getD a []).getD (full.getD a 4) 0).testBit idx = true ∧
-          ∀ b ∈ intAdj.getD a [], b < a → full.getD b 4 ≠ full.getD a 4)
-  | 0, cols, cur, m, hsz, hlt, hbit => by
-      cases cur with
-      | zero => simp [confDfs] at hbit
-      | succ cur' =>
-          have heq : confDfs intAdj forbid 0 cols (cur' + 1) = cur' + 1 := rfl
-          rw [heq] at hbit
-          exact ⟨hbit, cols, by omega, fun _ _ => rfl, fun a ha => hlt a (by omega),
-            fun a h1 h2 => by omega⟩
-  | rem + 1, cols, cur, m, hsz, hlt, hbit => by
-      cases cur with
-      | zero => simp [confDfs] at hbit
-      | succ cur' =>
-          change ([0, 1, 2, 3].foldl (fun acc c =>
-            if (intAdj.getD cols.length []).all (fun b => b >= cols.length || cols.getD b 4 != c) then
-              acc ||| confDfs intAdj forbid rem (cols ++ [c]) ((cur' + 1) &&& (forbid.getD cols.length []).getD c 0)
-            else acc) 0).testBit idx = true at hbit
-          let stepFn := fun c : Nat =>
-            if (intAdj.getD cols.length []).all (fun b => b >= cols.length || cols.getD b 4 != c) then
-              confDfs intAdj forbid rem (cols ++ [c]) ((cur' + 1) &&& (forbid.getD cols.length []).getD c 0)
-            else 0
-          have hfold_eq : ∀ (xs : List Nat) (init : Nat),
-              xs.foldl (fun acc c =>
-                if (intAdj.getD cols.length []).all (fun b => b >= cols.length || cols.getD b 4 != c) then
-                  acc ||| confDfs intAdj forbid rem (cols ++ [c]) ((cur' + 1) &&& (forbid.getD cols.length []).getD c 0)
-                else acc) init =
-              xs.foldl (fun acc c => acc ||| stepFn c) init := by
-            intro xs
-            induction xs with
-            | nil => intro _; rfl
-            | cons c xs ih =>
-                intro init
-                simp only [List.foldl_cons]
-                cases h : (intAdj.getD cols.length []).all (fun b => b >= cols.length || cols.getD b 4 != c)
-                · simp only [Bool.false_eq_true, ↓reduceIte, stepFn, h, Nat.or_zero]; exact ih init
-                · simp only [↓reduceIte, stepFn, h]; exact ih _
-          rw [hfold_eq, testBit_foldl_or] at hbit
-          rcases hbit with h0 | ⟨c, hc_mem, hc_bit⟩
-          · simp at h0
-          · have hc_lt : c < 4 := TangleEngine.mem_0123_lt hc_mem
-            dsimp only [stepFn] at hc_bit
-            cases hok : (intAdj.getD cols.length []).all (fun b => b >= cols.length || cols.getD b 4 != c)
-            · rw [hok] at hc_bit; simp at hc_bit
-            · simp only [hok, ↓reduceIte] at hc_bit
-              have hlt' : ∀ i, i < (cols ++ [c]).length → (cols ++ [c]).getD i 4 < 4 := by
-                intro i hi; rw [List.length_append, List.length_singleton] at hi
-                by_cases h : i < cols.length
-                · rw [getD_append_left _ _ _ _ h]; exact hlt i h
-                · rw [show i = cols.length by omega, getD_append_self]; exact hc_lt
-              obtain ⟨hcur_and, full, hflen, hfpre, hflt, hfok⟩ :=
-                confDfs_sound intAdj forbid idx rem (cols ++ [c]) _ m
-                  (by rw [List.length_append, List.length_singleton]; omega) hlt' hc_bit
-              rw [Nat.testBit_and, Bool.and_eq_true] at hcur_and
-              refine ⟨hcur_and.1, full, hflen,
-                fun i hi => by
-                  rw [hfpre i (by rw [List.length_append]; omega), getD_append_left _ _ _ _ hi],
-                hflt, ?_⟩
-              intro a ha1 ha2
-              by_cases ha_eq : a = cols.length
-              · subst ha_eq
-                have hfa : full.getD cols.length 4 = c := by
-                  rw [hfpre cols.length (by simp), getD_append_self]
-                rw [hfa]
-                refine ⟨hcur_and.2, fun b hb hbl => ?_⟩
-                rw [List.all_eq_true] at hok
-                have hb_ok := hok b hb
-                simp only [Bool.or_eq_true, decide_eq_true_eq, bne_iff_ne] at hb_ok
-                rcases hb_ok with hge | hne
-                · omega
-                · rw [hfpre b (by simp; omega), getD_append_left _ _ _ _ hbl]
-                  exact hne
-              · exact hfok a (by simp; omega) ha2
-
 private theorem extCAux_nil_eq_extAux' (cf : DCheck.Conf) (k : Nat) :
     ∀ f (cols : Array Nat), DCheck.extCAux cf [] [] k f cols = DCheck.extAux cf k f cols
   | 0, _ => rfl
@@ -2406,55 +2309,6 @@ private theorem extCAux_nil_eq_extAux' (cf : DCheck.Conf) (k : Nat) :
       congr 1; funext x; congr 1
       exact extCAux_nil_eq_extAux' cf k f (cols.push x)
 
-theorem evalConfG0_sound {cf : FastTangleExec.Conf} {idx : Nat}
-    (hShape : checkConfShape cf = true)
-    (hidx : idx < pow3 (cf.r - 1))
-    (hG0 : (evalConfG0 (buildRingCtx cf.r) cf).testBit idx = true) :
-    DCheck.extendsQ (DCheck.Conf.of18 cf.to18) (codeOfIdx cf.r idx) = true := by
-  simp only [checkConfShape, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
-    List.all_eq_true, List.mem_range] at hShape
-  rcases hShape with ⟨⟨⟨⟨⟨⟨hm_pos, hr2⟩, hr14⟩, hrasz⟩, hiasz⟩, hring_lt⟩, hint_lt⟩
-  unfold evalConfG0 at hG0
-  obtain ⟨hprop, full, hflen, _, hflt, hfok⟩ :=
-    confDfs_sound (cf.intAdj.toList.map Array.toList)
-      (confForbid (buildRingCtx cf.r).cm (buildRingCtx cf.r).prop (cf.ringAdj.toList.map Array.toList))
-      idx cf.m [] (buildRingCtx cf.r).prop cf.m (by simp) (by simp) hG0
-  let lam : Nat → Nat := fun a => if a < cf.m then full.getD a 4 else 0
-  have hlam_lt : ∀ a, lam a < 4 := by
-    intro a; dsimp only [lam]; split
-    · rename_i ha; exact hflt a ha
-    · decide
-  dsimp only [DCheck.extendsQ]
-  rw [← extCAux_nil_eq_extAux']
-  refine DCheck.CG.extCAux_complete (DCheck.Conf.of18 cf.to18) [] [] (codeOfIdx cf.r idx)
-    lam hlam_lt ?_ ?_ cf.m #[] (by simp; rfl) (by simp)
-  · intro a ha t ht
-    dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha ht ⊢
-    refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    have ha_ra : a < cf.ringAdj.size := by omega
-    have hforb := (hfok a (Nat.zero_le a) ha).1
-    have hlen_ra : a < (cf.ringAdj.toList.map Array.toList).length := by simp [ha_ra]
-    have hadj_lt : ∀ s ∈ (cf.ringAdj.toList.map Array.toList).getD a [], s < cf.r := by
-      rw [getD_toList_map_toList cf.ringAdj a ha_ra]
-      intro s hs; exact hring_lt a ha s hs
-    have htf := (testBit_confForbid hr2 hidx (hflt a ha) _ hlen_ra hadj_lt).1 hforb
-    rw [getD_toList_map_toList cf.ringAdj a ha_ra] at htf
-    have ht_mem : t ∈ (cf.ringAdj[a]!).toList := Array.mem_toList_iff.2 ht
-    have ht_lt : t < cf.r := hring_lt a ha t ht_mem
-    rw [col_codeOfIdx cf.r idx t ht_lt]
-    dsimp only [lam]; rw [ite_eq_left ha]
-    exact htf.2 t ht_mem
-  · intro a ha b hb hba
-    dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha hb ⊢
-    refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    have ha_ia : a < cf.intAdj.size := by omega
-    have hint := (hfok a (Nat.zero_le a) ha).2
-    rw [getD_toList_map_toList cf.intAdj a ha_ia] at hint
-    have hb_mem : b ∈ (cf.intAdj[a]!).toList := Array.mem_toList_iff.2 hb
-    have hb_lt : b < cf.m := by omega
-    dsimp only [lam]
-    rw [ite_eq_left hb_lt, ite_eq_left ha]
-    exact hint b hb_mem hba
 
 /-! ### 4.2 `capDfs`, `capPinchDfs`, and `bimodDfs` Soundness & Completeness -/
 
@@ -3920,22 +3774,70 @@ private theorem foldl_bimodStepVec_chain {r idx : Nat} (hr : 2 ≤ r) (hidx : id
         rw [hm_eq, hPeq]
         exact ⟨hp1, hp2, hVL⟩
 
+private theorem isProperOpenArc_of_contig (r : Nat) (ringMap : Array Nat) (nArc k : Nat)
+    (hk : ∀ i, i < r → DCheck.col k i ≠ DCheck.col k ((i + 1) % r))
+    (hc : FastTangleExec.checkContigRingArc r ringMap nArc = true) :
+    TangleEngine.isProperOpenArc nArc (TangleEngine.sliceCode nArc (fun s => ringMap[s]!) k) = true := by
+  simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq,
+    decide_eq_true_eq, List.all_eq_true, List.mem_range, and_assoc] at hc
+  obtain ⟨_, hlt, hadj⟩ := hc
+  apply TangleEngine.isProperOpenArc_of_proper
+  intro s hs
+  rw [TangleEngine.col_sliceCode _ _ _ s (by omega), TangleEngine.col_sliceCode _ _ _ (s + 1) hs]
+  rcases hadj s (by omega) with huv | hvu
+  · rw [huv]; exact hk _ (hlt s (by omega))
+  · rw [hvu]; exact (hk _ (hlt (s + 1) hs)).symm
+
+theorem checkWordContigArcs_of_checkMarkedWordEmbed {dict : FastTangleExec.PrimeDict}
+    {W : FastTangleExec.GluingWordSpec} {ms : FastTangleExec.MarkedSlotArgs}
+    {eqR eqI : List (Nat × Nat)} {cf : FastTangleExec.Conf}
+    (hMEmb : FastTangleExec.checkMarkedWordEmbed dict W ms eqR eqI cf = true) :
+    checkWordContigArcs dict W cf = true := by
+  simp only [FastTangleExec.checkMarkedWordEmbed, Bool.and_eq_true, decide_eq_true_eq,
+    Array.all_eq_true, List.all_eq_true, List.mem_range, and_assoc] at hMEmb
+  obtain ⟨hlIdx, hrIdx, hmIdx, _, _, _, _, _, _, _,
+    hContL, hContR, _, _, _, _, _, _, _, _, hMids⟩ := hMEmb
+  unfold checkWordContigArcs
+  rw [array_getD_eq_getElem! dict.capsL W.lIdx hlIdx,
+      array_getD_eq_getElem! dict.capsR W.rIdx hrIdx]
+  simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
+  refine ⟨⟨hContL, hContR⟩, fun i hi => ?_⟩
+  have hm := hMids i hi
+  rcases hm_eq : W.mids[i]! with ⟨mIdx, mTau⟩
+  dsimp only
+  rw [hm_eq] at hm
+  dsimp only at hm ⊢
+  have hmi : mIdx < dict.bimods.size := by
+    have := hmIdx i hi; rw [← getElem!_pos W.mids i hi, hm_eq] at this; exact this
+  rw [array_getD_eq_getElem! dict.bimods mIdx hmi]
+  exact ⟨hm.1, hm.2.1⟩
+
+/-- **3A-1 (`LinearD` & `LinearC` base)**: Routes `evalGluingWordMask` deductively through
+`TangleEngine.lookupCapOp_complete` + `lookupBimodOp_complete` + `evalGluingWord_imp_extendsQ`,
+making `hValid : FastTangleExec.checkPrimeDictValid dict = true` (`seedK3`) 100% load-bearing! -/
 theorem evalGluingWordMask_sound {dict : FastTangleExec.PrimeDict}
     {W : FastTangleExec.GluingWordSpec} {cf : FastTangleExec.Conf} {idx : Nat}
+    (hValid : FastTangleExec.checkPrimeDictValid dict = true)
     (hShape : checkConfShape cf = true)
     (hBounds : checkWordBounds dict W = true)
     (hEmb : FastTangleExec.checkWordEmbed dict W cf = true)
+    (hContig : checkWordContigArcs dict W cf = true)
     (hidx : idx < pow3 (cf.r - 1))
+    (hlast : colOfIdx idx (cf.r - 1) ≠ 0)
     (hG0 : (evalGluingWordMask (buildRingCtx cf.r) dict W).testBit idx = true) :
     DCheck.extendsQ (DCheck.Conf.of18 cf.to18) (codeOfIdx cf.r idx) = true := by
   have hr2 : 2 ≤ cf.r := by
     simp only [checkConfShape, Bool.and_eq_true, decide_eq_true_eq] at hShape
     exact hShape.1.1.1.1.1.2
+  have hkProp := codeOfIdx_proper hr2 hlast
+  have hValidTE : TangleEngine.checkPrimeDictValid dict.toTE = true := by
+    rwa [FastTangleBridge.checkPrimeDictValid_eq]
+  have hEmbTE : TangleEngine.checkWordEmbed dict.toTE W.toTE cf.to18 = true := by
+    rwa [FastTangleBridge.checkWordEmbed_eq]
+  have hEmbTE0 := hEmbTE
   simp only [checkWordBounds, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
     Array.mem_toList_iff] at hBounds
   rcases hBounds with ⟨⟨⟨⟨⟨hlIdxB, hrIdxB⟩, hmIdxB⟩, hlBounds⟩, hrBounds⟩, hmBounds⟩
-  have hEmbTE : TangleEngine.checkWordEmbed dict.toTE W.toTE cf.to18 = true := by
-    rwa [FastTangleBridge.checkWordEmbed_eq]
   simp only [TangleEngine.checkWordEmbed, Bool.and_eq_true, decide_eq_true_eq,
     Array.all_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, and_assoc] at hEmbTE
   dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.GluingWordSpec.toTE,
@@ -3944,9 +3846,13 @@ theorem evalGluingWordMask_sound {dict : FastTangleExec.PrimeDict}
     FastTangleBridge.getElem!_map_eq dict.capsL FastTangleExec.CapAtomSpec.toTE rfl,
     FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl,
     FastTangleBridge.getElem!_map_eq dict.bimods FastTangleExec.BimodAtomSpec.toTE rfl] at hEmbTE
-  obtain ⟨hlIdx, hrIdx, hmIdx, htm_sz, hbm_sz, him_sz, hpp_sz, hown_sz,
-    hlRSz, hlRLt, hlISz, hlILt, hrRSz, hrRLt, hrISz, hrILt,
-    hLPu, hLPv, hRPu, hRPv, hOwnL, hOwnR, hMids, _, hCfCov⟩ := hEmbTE
+  obtain ⟨hlIdx, hrIdx, hmIdx, htm_sz, hbm_sz, _, _, _,
+    hlRSz, hlRLt, _, _, hrRSz, hrRLt, _, _,
+    _, _, _, _, _, _, hMids, _, _⟩ := hEmbTE
+  simp only [checkWordContigArcs, Bool.and_eq_true, List.all_eq_true, List.mem_range,
+    array_getD_eq_getElem! dict.capsL W.lIdx hlIdx,
+    array_getD_eq_getElem! dict.capsR W.rIdx hrIdx] at hContig
+  rcases hContig with ⟨⟨hContL, hContR⟩, hContM⟩
   unfold evalGluingWordMask at hG0
   dsimp only at hG0
   rw [array_getD_eq_getElem! dict.capsL W.lIdx hlIdx,
@@ -3977,14 +3883,12 @@ theorem evalGluingWordMask_sound {dict : FastTangleExec.PrimeDict}
       (W.emb.mTopMaps[i]!).size = (dict.bimods[(W.mids[i]!).1]!.orient (W.mids[i]!).2).nTop := by
     intro i hi
     have h := (hMids i hi).1
-    have hMo := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2
-    rw [hMo] at h; exact h
+    rw [FastTangleBridge.BimodAtomSpec_orient_toTE] at h; exact h
   have hbSz_i : ∀ i, i < W.mids.size →
       (W.emb.mBotMaps[i]!).size = (dict.bimods[(W.mids[i]!).1]!.orient (W.mids[i]!).2).nBot := by
     intro i hi
     have h := (hMids i hi).2.2.1
-    have hMo := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2
-    rw [hMo] at h; exact h
+    rw [FastTangleBridge.BimodAtomSpec_orient_toTE] at h; exact h
   have htLt_i : ∀ i, i < W.mids.size → ∀ s, s < (W.emb.mTopMaps[i]!).size → (W.emb.mTopMaps[i]!)[s]! < cf.r := by
     intro i hi s hs; rw [getElem!_pos _ s hs]; exact (hMids i hi).2.1 s hs
   have hbLt_i : ∀ i, i < W.mids.size → ∀ s, s < (W.emb.mBotMaps[i]!).size → (W.emb.mBotMaps[i]!)[s]! < cf.r := by
@@ -3993,184 +3897,265 @@ theorem evalGluingWordMask_sound {dict : FastTangleExec.PrimeDict}
     foldl_bimodStepVec_chain hr2 hidx dict W _ (capMaskVec_length _ _ _ _ _ _)
       hmIdx_i hmB_i htSz_i hbSz_i htLt_i hbLt_i W.mids.size jF (Nat.le_refl _) hFHit
   have hlRSz' : W.emb.lRingMap.size = (dict.capsL[W.lIdx]!.orient W.lTau).nRing := by
-    have hCo := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsL[W.lIdx]! W.lTau
-    rw [hCo] at hlRSz; exact hlRSz
+    rw [FastTangleBridge.CapAtomSpec_orient_toTE] at hlRSz; exact hlRSz
   have hrRSz' : W.emb.rRingMap.size = (dict.capsR[W.rIdx]!.orient W.rTau).nRing := by
-    have hCo := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[W.rIdx]! W.rTau
-    rw [hCo] at hrRSz; exact hrRSz
-  obtain ⟨_, colsL, hLPole, hVL⟩ :=
+    rw [FastTangleBridge.CapAtomSpec_orient_toTE] at hrRSz; exact hrRSz
+  obtain ⟨hp0_lt, colsL, hLPole, hVL⟩ :=
     capMaskVec_sound hr2 hidx dict.capsL[W.lIdx]! W.lTau W.emb.lRingMap [] [] hlBounds hlRSz'
       (fun s hs => by rw [getElem!_pos _ s hs]; exact hlRLt s hs) hLHit
-  obtain ⟨_, colsR, hRPole, hVR⟩ :=
+  obtain ⟨hjF_lt, colsR, hRPole, hVR⟩ :=
     capMaskVec_sound hr2 hidx dict.capsR[W.rIdx]! W.rTau W.emb.rRingMap [] [] hrBounds hrRSz'
       (fun s hs => by rw [getElem!_pos _ s hs]; exact hrRLt s hs) hRHit
-  let CL := dict.capsL[W.lIdx]!.toTE.orient W.lTau
-  let CR := dict.capsR[W.rIdx]!.toTE.orient W.rTau
-  let k := codeOfIdx cf.r idx
-  let colsSlot : Nat → Nat → TangleEngine.Col4 := fun s x =>
-    if s == 0 then colsL x
-    else if s ≤ W.mids.size then colsM (s - 1) x
-    else colsR x
-  let lam : Nat → Nat := fun a =>
-    let (s, x) := W.emb.owner[a]!
-    (colsSlot s x).val
-  have hlam_lt : ∀ a, lam a < 4 := fun a => (colsSlot _ _).isLt
-  simp only [TangleEngine.checkSlotOwned, List.all_eq_true, List.mem_range, Bool.and_eq_true,
-    Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at hOwnL hOwnR
-  have hL_agree : ∀ x, x < CL.mLocal → lam (W.emb.lIntMap[x]!) = (colsL x).val := by
-    intro x hx
-    have ho := (hOwnL x (by simpa [hlISz] using hx)).2
-    simp only [Bool.false_eq_true, or_false] at ho
-    dsimp only [lam]; rw [ho]; simp [colsSlot]
-  have hLO := checkCapAtomBounds_orient dict.capsL[W.lIdx]! W.lTau hlBounds
-  have hRO := checkCapAtomBounds_orient dict.capsR[W.rIdx]! W.rTau hrBounds
-  have hCL_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsL[W.lIdx]! W.lTau
-  have hCR_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[W.rIdx]! W.rTau
-  have hM_step : ∀ i (hi : i ≤ W.mids.size),
-      (lam (W.emb.polePairs[i]!).1 = pIdx i / 4 ∧
-       lam (W.emb.polePairs[i]!).2 = pIdx i % 4) ∧
-      (∀ j, j < i → ∀ x, x < ((dict.bimods[(W.mids[j]!).1]!).toTE.orient (W.mids[j]!).2).mLocal →
-        lam ((W.emb.mIntMaps[j]!)[x]!) = (colsM j x).val) := by
-    intro i
-    induction i with
+  -- Deductive K3 dictionary lookup completeness (`hValidTE` load-bearing!):
+  have hlValid : TangleEngine.checkCapAtomValid dict.capsL[W.lIdx]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.1.1 W.lIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hlIdx)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsL W.lIdx hlIdx] using this
+  have hrValid : TangleEngine.checkCapAtomValid dict.capsR[W.rIdx]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.2 W.rIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hrIdx)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsR W.rIdx hrIdx] using this
+  set k := codeOfIdx cf.r idx
+  have hnL : (dict.capsL[W.lIdx]!.orient W.lTau).nRing = dict.capsL[W.lIdx]!.toTE.nRing := by
+    cases W.lTau <;> rfl
+  have hnR : (dict.capsR[W.rIdx]!.orient W.rTau).nRing = dict.capsR[W.rIdx]!.toTE.nRing := by
+    cases W.rTau <;> rfl
+  have hnLo : (dict.capsL[W.lIdx]!.toTE.orient W.lTau).nRing = dict.capsL[W.lIdx]!.toTE.nRing := by
+    cases W.lTau <;> rfl
+  have hnRo : (dict.capsR[W.rIdx]!.toTE.orient W.rTau).nRing = dict.capsR[W.rIdx]!.toTE.nRing := by
+    cases W.rTau <;> rfl
+  have hlProp : TangleEngine.isProperOpenArc dict.capsL[W.lIdx]!.toTE.nRing
+      (TangleEngine.sliceCode (dict.capsL[W.lIdx]!.toTE.orient W.lTau).nRing (fun s => W.emb.lRingMap[s]!) k) = true := by
+    rw [hnLo]; exact isProperOpenArc_of_contig cf.r W.emb.lRingMap _ k hkProp (hnL ▸ hContL)
+  have hrProp : TangleEngine.isProperOpenArc dict.capsR[W.rIdx]!.toTE.nRing
+      (TangleEngine.sliceCode (dict.capsR[W.rIdx]!.toTE.orient W.rTau).nRing (fun s => W.emb.rRingMap[s]!) k) = true := by
+    rw [hnRo]; exact isProperOpenArc_of_contig cf.r W.emb.rRingMap _ k hkProp (hnR ▸ hContR)
+  have hL_op := TangleEngine.lookupCapOp_complete dict.capsL[W.lIdx]!.toTE hlValid W.lTau _ hlProp colsL hVL
+  have hR_op := TangleEngine.lookupCapOp_complete dict.capsR[W.rIdx]!.toTE hrValid W.rTau _ hrProp colsR hVR
+  have hpIdx_lt : ∀ i, i ≤ W.mids.size → pIdx i < 16 := by
+    intro i hi
+    by_cases h0 : i = 0
+    · subst h0; exact hp0_lt
+    · have hm := (hMValid (i - 1) (by omega)).2.1
+      rw [show i - 1 + 1 = i by omega] at hm
+      let Mo := (dict.bimods[(W.mids[i - 1]!).1]!).toTE.orient (W.mids[i - 1]!).2
+      have := (colsM (i - 1) Mo.lu2).isLt
+      have := (colsM (i - 1) Mo.lv2).isLt
+      omega
+  let pColU : (i : Nat) → i ≤ W.mids.size → TangleEngine.Col4 := fun i hi =>
+    ⟨pIdx i / 4, by have := hpIdx_lt i hi; omega⟩
+  let pColV : (i : Nat) → i ≤ W.mids.size → TangleEngine.Col4 := fun i hi =>
+    ⟨pIdx i % 4, by have := hpIdx_lt i hi; omega⟩
+  have hChain : ∀ len (hle : len ≤ W.mids.size),
+      ((List.range len).foldl (fun mask i =>
+        let (mIdx, mTau) := W.mids[i]!
+        let M := dict.bimods[mIdx]!.toTE
+        let Mo := M.orient mTau
+        let topCode := TangleEngine.sliceCode Mo.nTop (fun s => (W.emb.mTopMaps[i]!)[s]!) k
+        let botCode := TangleEngine.sliceCode Mo.nBot (fun s => (W.emb.mBotMaps[i]!)[s]!) k
+        TangleEngine.applyTrans (TangleEngine.lookupBimodOp M mTau topCode botCode) mask)
+        (TangleEngine.lookupCapOp dict.capsL[W.lIdx]!.toTE W.lTau
+          (TangleEngine.sliceCode (dict.capsL[W.lIdx]!.toTE.orient W.lTau).nRing
+            (fun s => W.emb.lRingMap[s]!) k))) (pColU len hle) (pColV len hle) = true := by
+    intro len
+    induction len with
     | zero =>
-        intro _
-        have hpu_lt : CL.poleU < CL.mLocal := by dsimp [CL]; rw [hCL_eq]; exact hLO.2.2.1
-        have hpv_lt : CL.poleV < CL.mLocal := by dsimp [CL]; rw [hCL_eq]; exact hLO.2.2.2.1
-        refine ⟨⟨?_, ?_⟩, fun j hj => by omega⟩
-        · rw [← hLPu, hL_agree CL.poleU hpu_lt]
-          have := (colsL CL.poleU).isLt; have := (colsL CL.poleV).isLt; dsimp [CL] at *; omega
-        · rw [← hLPv, hL_agree CL.poleV hpv_lt]
-          have := (colsL CL.poleU).isLt; have := (colsL CL.poleV).isLt; dsimp [CL] at *; omega
-    | succ i ih =>
-        intro hi
-        obtain ⟨⟨hp1, hp2⟩, hprev⟩ := ih (by omega)
-        have hi_lt : i < W.mids.size := by omega
-        have hm_i := hMids i hi_lt
-        rcases hm_i with ⟨_, _, _, _, imSz, _, imu1, imv1, imu2, imv2, hOwn_i⟩
-        simp only [TangleEngine.checkSlotOwned, List.all_eq_true, List.mem_range, Bool.and_eq_true,
-          Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at hOwn_i
-        have hMO_i := checkBimodAtomBounds_orient dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2 (hmB_i i hi_lt)
-        have hMo_eq := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2
-        have hMV_i := hMValid i hi_lt
-        dsimp only at hMV_i
-        have hcu1_eq : (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu1).val = pIdx i / 4 := by
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu1).isLt
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv1).isLt
-          have hsum := hMV_i.1; omega
-        have hcv1_eq : (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv1).val = pIdx i % 4 := by
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu1).isLt
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv1).isLt
-          have hsum := hMV_i.1; omega
-        have hm_agree : ∀ x, x < ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).mLocal →
-            lam ((W.emb.mIntMaps[i]!)[x]!) = (colsM i x).val := by
-          intro x hx
-          have ho := (hOwn_i x (by simpa [imSz] using hx)).2
-          rcases ho with (ho | ⟨hxu, hpu⟩) | ⟨hxv, hpv⟩
-          · have hle : i + 1 ≤ W.mids.size := hi_lt
-            dsimp only [lam]; rw [ho]; simp [colsSlot, hle]
-          · rw [hpu, hp1, hxu, hcu1_eq]
-          · rw [hpv, hp2, hxv, hcv1_eq]
-        have hlu2_lt : ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu2 <
-            ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).mLocal := by
-          rw [hMo_eq]; exact hMO_i.2.2.2.2.2.1
-        have hlv2_lt : ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv2 <
-            ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).mLocal := by
-          rw [hMo_eq]; exact hMO_i.2.2.2.2.2.2.1
-        refine ⟨⟨?_, ?_⟩, fun j hj => ?_⟩
-        · rw [← imu2, hm_agree _ hlu2_lt]
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu2).isLt
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv2).isLt
-          have hsum := hMV_i.2.1; omega
-        · rw [← imv2, hm_agree _ hlv2_lt]
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lu2).isLt
-          have := (colsM i ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).lv2).isLt
-          have hsum := hMV_i.2.1; omega
-        · by_cases hjlt : j < i
-          · exact hprev j hjlt
-          · have : j = i := by omega
-            subst this; exact hm_agree
-  obtain ⟨⟨hpF1, hpF2⟩, hM_agree⟩ := hM_step W.mids.size (Nat.le_refl _)
-  have hR_agree : ∀ x, x < CR.mLocal → lam (W.emb.rIntMap[x]!) = (colsR x).val := by
-    intro x hx
-    have ho := (hOwnR x (by simpa [hrISz] using hx)).2
-    rcases ho with (ho | ⟨hxu, hpu⟩) | ⟨hxv, hpv⟩
-    · dsimp only [lam]; rw [ho]
-      have hne2 : ¬ (W.mids.size + 1 ≤ W.mids.size) := by omega
-      simp [colsSlot, hne2]
-    · rw [hpu, hpF1, hxu, hPeq]
-      have := (colsR CR.poleU).isLt; have := (colsR CR.poleV).isLt; dsimp [CR] at *; omega
-    · rw [hpv, hpF2, hxv, hPeq]
-      have := (colsR CR.poleU).isLt; have := (colsR CR.poleV).isLt; dsimp [CR] at *; omega
-  dsimp only [DCheck.extendsQ]
-  rw [← extCAux_nil_eq_extAux']
-  refine DCheck.CG.extCAux_complete (DCheck.Conf.of18 cf.to18) [] [] k lam hlam_lt
-    ?_ ?_ cf.m #[] (by simp; rfl) (by simp)
-  · intro a ha t ht
-    dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha ht ⊢
-    refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    obtain ⟨idxE, hidxE, rfl⟩ := Array.mem_iff_getElem.1 ht
-    have hcov := (hCfCov a ha).1 idxE hidxE
-    simp only [Bool.or_eq_true, List.any_eq_true, List.mem_range] at hcov
-    rcases hcov with (hc | hc) | ⟨i, hi, hmc⟩
-    · exact checkRingEdgeInSlotFrom_spec' 0 W.emb.lIntMap W.emb.lRingMap CL.ringAdj CL.mLocal CL.nRing k a _
-        lam colsL hlISz (fun x _ hx => hL_agree x hx) (fun x hx tLoc htLoc => ⟨by
-          dsimp [CL] at hx htLoc ⊢; rw [hCL_eq] at hx htLoc ⊢; exact hLO.2.2.2.2 x hx tLoc htLoc,
-          fun he => (hVL.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hc
-    · exact checkRingEdgeInSlotFrom_spec' 0 W.emb.rIntMap W.emb.rRingMap CR.ringAdj CR.mLocal CR.nRing k a _
-        lam colsR hrISz (fun x _ hx => hR_agree x hx) (fun x hx tLoc htLoc => ⟨by
-          dsimp [CR] at hx htLoc ⊢; rw [hCR_eq] at hx htLoc ⊢; exact hRO.2.2.2.2 x hx tLoc htLoc,
-          fun he => (hVR.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hc
-    · have hm_i := hMids i hi
-      rcases hm_i with ⟨_, _, _, _, imSz, _, _, _, _, _, _⟩
-      let Mo := (dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2
-      have hMO_i := checkBimodAtomBounds_orient dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2 (hmB_i i hi)
-      have hMo_eq := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[(W.mids[i]!).1]! (W.mids[i]!).2
-      have hMV := (hMValid i hi).2.2
-      rcases hmc with htop | hbot
-      · exact checkRingEdgeInSlotFrom_spec' 0 (W.emb.mIntMaps[i]!) (W.emb.mTopMaps[i]!) Mo.topAdj Mo.mLocal Mo.nTop k a _
-          lam (colsM i) imSz (fun x _ hx => hM_agree i hi x hx) (fun x hx tLoc htLoc => ⟨by
-            dsimp [Mo] at hx htLoc ⊢; rw [hMo_eq] at hx htLoc ⊢; exact hMO_i.2.2.2.2.2.2.2.1 x hx tLoc htLoc,
-            fun he => (hMV.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) htop
-      · exact checkRingEdgeInSlotFrom_spec' 0 (W.emb.mIntMaps[i]!) (W.emb.mBotMaps[i]!) Mo.botAdj Mo.mLocal Mo.nBot k a _
-          lam (colsM i) imSz (fun x _ hx => hM_agree i hi x hx) (fun x hx tLoc htLoc => ⟨by
-            dsimp [Mo] at hx htLoc ⊢; rw [hMo_eq] at hx htLoc ⊢; exact hMO_i.2.2.2.2.2.2.2.2 x hx tLoc htLoc,
-            fun he => (hMV.2.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hbot
-  · intro a ha b hb hba
-    dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha hb ⊢
-    refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    obtain ⟨idxE, hidxE, rfl⟩ := Array.mem_iff_getElem.1 hb
-    have hcov := (hCfCov a ha).2 idxE hidxE
-    simp only [Bool.or_eq_true, List.any_eq_true, List.mem_range] at hcov
-    rcases hcov with ((hge | hc) | hc) | ⟨i, hi, hmc⟩
-    · have := of_decide_eq_true hge; omega
-    · exact checkIntEdgeInSlotFrom_spec' 0 W.emb.lIntMap CL.intAdj CL.mLocal a _ lam colsL hlISz
-        (fun x _ hx => hL_agree x hx) (fun x hx y hy hyx => (hVL.2 x hx y hy hyx).2 rfl) hc
-    · exact checkIntEdgeInSlotFrom_spec' 0 W.emb.rIntMap CR.intAdj CR.mLocal a _ lam colsR hrISz
-        (fun x _ hx => hR_agree x hx) (fun x hx y hy hyx => (hVR.2 x hx y hy hyx).2 rfl) hc
-    · have hm_i := hMids i hi
-      rcases hm_i with ⟨_, _, _, _, imSz, _, _, _, _, _, _⟩
-      exact checkIntEdgeInSlotFrom_spec' 0 (W.emb.mIntMaps[i]!)
-        ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).intAdj
-        ((dict.bimods[(W.mids[i]!).1]!).toTE.orient (W.mids[i]!).2).mLocal a _ lam (colsM i) imSz
-        (fun x _ hx => hM_agree i hi x hx)
-        (fun x hx y hy hyx => ((hMValid i hi).2.2.2.2 x hx y hy hyx).2 rfl) hmc
+        intro hle
+        dsimp only [List.range_zero, List.foldl_nil]
+        have hu : colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleU = pColU 0 hle := by
+          apply Fin.ext; dsimp [pColU]
+          have := (colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleU).isLt
+          have := (colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleV).isLt; omega
+        have hv : colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleV = pColV 0 hle := by
+          apply Fin.ext; dsimp [pColV]
+          have := (colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleU).isLt
+          have := (colsL (dict.capsL[W.lIdx]!.toTE.orient W.lTau).poleV).isLt; omega
+        rwa [← hu, ← hv]
+    | succ len ih =>
+        intro hle
+        have hlen_lt : len < W.mids.size := by omega
+        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        rcases hm_eq : W.mids[len]! with ⟨mIdx, mTau⟩
+        dsimp only
+        rw [TangleEngine.applyTrans_iff]
+        refine ⟨pColU len (by omega), pColV len (by omega), ih (by omega), ?_⟩
+        have hmi : mIdx < dict.bimods.size := by have := hmIdx_i len hlen_lt; rwa [hm_eq] at this
+        have hbValid : TangleEngine.checkBimodAtomValid dict.bimods[mIdx]!.toTE = true := by
+          simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+          have := hValidTE.1.2 mIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hmi)
+          simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.bimods mIdx hmi] using this
+        have hcm := hContM len hlen_lt
+        rw [hm_eq, array_getD_eq_getElem! dict.bimods mIdx hmi] at hcm
+        have hMo_eq := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[mIdx]! mTau
+        have hnt : (dict.bimods[mIdx]!.toTE.orient mTau).nTop = (dict.bimods[mIdx]!.orient mTau).nTop := by
+          rw [hMo_eq]; rfl
+        have hnb : (dict.bimods[mIdx]!.toTE.orient mTau).nBot = (dict.bimods[mIdx]!.orient mTau).nBot := by
+          rw [hMo_eq]; rfl
+        have htP := isProperOpenArc_of_contig cf.r (W.emb.mTopMaps[len]!) _ k hkProp (hnt.symm ▸ hcm.1)
+        have hbP := isProperOpenArc_of_contig cf.r (W.emb.mBotMaps[len]!) _ k hkProp (hnb.symm ▸ hcm.2)
+        have hmv := hMValid len hlen_lt
+        rw [hm_eq] at hmv; dsimp only at hmv
+        have hop := TangleEngine.lookupBimodOp_complete dict.bimods[mIdx]!.toTE hbValid mTau _ _
+          htP hbP (colsM len) hmv.2.2
+        have e1 : colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu1 = pColU len (by omega) := by
+          apply Fin.ext; dsimp [pColU]
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu1).isLt
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv1).isLt
+          have := hmv.1; omega
+        have e2 : colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv1 = pColV len (by omega) := by
+          apply Fin.ext; dsimp [pColV]
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu1).isLt
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv1).isLt
+          have := hmv.1; omega
+        have e3 : colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu2 = pColU (len + 1) hle := by
+          apply Fin.ext; dsimp [pColU]
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu2).isLt
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv2).isLt
+          have := hmv.2.1; omega
+        have e4 : colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv2 = pColV (len + 1) hle := by
+          apply Fin.ext; dsimp [pColV]
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lu2).isLt
+          have := (colsM len (dict.bimods[mIdx]!.toTE.orient mTau).lv2).isLt
+          have := hmv.2.1; omega
+        rwa [← e1, ← e2, ← e3, ← e4]
+  have hEvalTE : TangleEngine.evalGluingWord dict.toTE W.toTE k = true := by
+    unfold TangleEngine.evalGluingWord
+    dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.GluingWordSpec.toTE,
+      FastTangleExec.WordEmbed.toTE]
+    simp only [FastTangleBridge.getElem!_map_eq dict.capsL FastTangleExec.CapAtomSpec.toTE rfl,
+      FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl,
+      FastTangleBridge.getElem!_map_eq dict.bimods FastTangleExec.BimodAtomSpec.toTE rfl]
+    rw [TangleEngine.pairContract_iff]
+    refine ⟨pColU W.mids.size (Nat.le_refl _), pColV W.mids.size (Nat.le_refl _),
+      hChain W.mids.size (Nat.le_refl _), ?_⟩
+    have er1 : colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleU = pColU W.mids.size (Nat.le_refl _) := by
+      apply Fin.ext; dsimp [pColU]; rw [hPeq]
+      have := (colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleU).isLt
+      have := (colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleV).isLt; omega
+    have er2 : colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleV = pColV W.mids.size (Nat.le_refl _) := by
+      apply Fin.ext; dsimp [pColV]; rw [hPeq]
+      have := (colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleU).isLt
+      have := (colsR (dict.capsR[W.rIdx]!.toTE.orient W.rTau).poleV).isLt; omega
+    rwa [← er1, ← er2]
+  have hExt18 := TangleEngine.evalGluingWord_imp_extendsQ dict.toTE W.toTE cf.to18 hValidTE hEmbTE0 k hEvalTE
+  rwa [DCheck.extendsQ18_eq] at hExt18
 
+/-- Helper for `3A-2`: if `C` satisfies `checkCapIsolatedEar C = true` and `checkCapEarStructure C.toTE = true`,
+any valid cap coloring with `cols 2 = cp` recolors poles `(0, 1)` to `earWitnessPair` and hits `pinchMaskOfCap`! -/
+private theorem pinchMaskOfCap_of_isolatedEar (C : FastTangleExec.CapAtomSpec)
+    (hValid : TangleEngine.checkCapAtomValid C.toTE = true)
+    (hEar : TangleEngine.checkCapEarStructure C.toTE = true)
+    (hIso : checkCapIsolatedEar C = true)
+    (arcCode : Nat) (hProp : TangleEngine.isProperOpenArc C.nRing arcCode = true)
+    (cols : Nat → TangleEngine.Col4)
+    (hVC : TangleEngine.CapValidCol (C.toTE.orient false) [] [] arcCode cols) :
+    TangleEngine.pinchMaskOfCap C.toTE false arcCode (cols 2) = true := by
+  simp only [checkCapIsolatedEar, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
+    beq_iff_eq, List.all_eq_true, List.mem_range, Bool.not_eq_true', and_assoc] at hIso
+  obtain ⟨hm3, hn2, hpu0, hpv1, hra0, hra1, _, _, _, _, _, _, hia_hi⟩ := hIso
+  simp only [TangleEngine.checkCapEarStructure, Bool.and_eq_true, decide_eq_true_eq] at hEar
+  have hr2_0 : 0 ∈ C.ringAdj[2]! := Array.contains_iff_mem.1 hEar.1.1.1.2
+  have hr2_n1 : C.nRing - 1 ∈ C.ringAdj[2]! := Array.contains_iff_mem.1 hEar.1.1.2
+  have hCo : C.toTE.orient false = C.toTE := rfl
+  have hne0 : cols 2 ≠ TangleEngine.colFin arcCode 0 :=
+    Ne.symm ((hVC.1 2 (by show 2 < C.mLocal; omega) 0 hr2_0).2 rfl)
+  have hnen1 : cols 2 ≠ TangleEngine.colFin arcCode (C.nRing - 1) :=
+    Ne.symm ((hVC.1 2 (by show 2 < C.mLocal; omega) (C.nRing - 1) hr2_n1).2 rfl)
+  unfold TangleEngine.pinchMaskOfCap
+  have hn_eq : (C.toTE.orient false).nRing = C.nRing := rfl
+  rw [hn_eq]
+  dsimp only
+  have hcond_f : ((cols 2 == TangleEngine.colFin arcCode 0) ||
+      (cols 2 == TangleEngine.colFin arcCode (C.nRing - 1))) = false := by
+    simp only [Bool.or_eq_false_iff, beq_eq_false_iff_ne]; exact ⟨hne0, hnen1⟩
+  rw [hcond_f]
+  simp only [Bool.false_eq_true, ↓reduceIte]
+  have hspec := TangleEngine.earWitnessPair_spec
+    (TangleEngine.colFin arcCode 0) (TangleEngine.colFin arcCode (C.nRing - 1)) (cols 2) hne0 hnen1
+  generalize TangleEngine.earWitnessPair
+    (TangleEngine.colFin arcCode 0) (TangleEngine.colFin arcCode (C.nRing - 1)) (cols 2) = p at hspec ⊢
+  rcases p with ⟨cu, cv⟩
+  rcases hspec with ⟨hcuv, hcu0, hcup, hcvn1, hcvp, _⟩
+  let cols' : Nat → TangleEngine.Col4 := fun x =>
+    if x = 0 then cu else if x = 1 then cv else cols x
+  have hVC' : TangleEngine.CapValidCol (C.toTE.orient false) [] [] arcCode cols' := by
+    refine ⟨?_, ?_⟩
+    · intro x hx t ht
+      change x < C.mLocal at hx
+      change t ∈ C.ringAdj[x]! at ht
+      refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
+      by_cases hx0 : x = 0
+      · subst hx0; rw [hra0] at ht
+        have ht0 : t = 0 := by simpa using ht
+        subst ht0; simp [cols', Ne.symm hcu0]
+      · by_cases hx1 : x = 1
+        · subst hx1; rw [hra1] at ht
+          have htn1 : t = C.nRing - 1 := by simpa using ht
+          subst htn1; simp [cols', hx0, Ne.symm hcvn1]
+        · dsimp [cols']; rw [ite_eq_right hx0, ite_eq_right hx1]
+          exact (hVC.1 x hx t ht).2 rfl
+    · intro x hx y hy hyx
+      change x < C.mLocal at hx
+      change y ∈ C.intAdj[x]! at hy
+      refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
+      rcases (show x = 0 ∨ x = 1 ∨ x = 2 ∨ 3 ≤ x by omega) with rfl | rfl | rfl | hx3
+      · omega
+      · have hy0 : y = 0 := by omega
+        subst hy0; simp [cols', hcuv]
+      · rcases (show y = 0 ∨ y = 1 by omega) with rfl | rfl
+        · simp [cols', hcup]
+        · simp [cols', hcvp]
+      · have hhi := hia_hi (x - 3) (by omega)
+        rw [show x - 3 + 3 = x by omega] at hhi
+        have hy_ne0 : y ≠ 0 := by
+          intro h0; subst h0
+          have hm : (0 : Nat) ∈ (C.intAdj[x]!).toList := Array.mem_toList_iff.2 hy
+          have hc : (C.intAdj[x]!).toList.contains 0 = true := List.contains_iff_mem.2 hm
+          rw [hhi.1] at hc; cases hc
+        have hy_ne1 : y ≠ 1 := by
+          intro h1; subst h1
+          have hm : (1 : Nat) ∈ (C.intAdj[x]!).toList := Array.mem_toList_iff.2 hy
+          have hc : (C.intAdj[x]!).toList.contains 1 = true := List.contains_iff_mem.2 hm
+          rw [hhi.2] at hc; cases hc
+        dsimp [cols']
+        rw [ite_eq_right hy_ne0, ite_eq_right hy_ne1, ite_eq_right (by omega : x ≠ 0), ite_eq_right (by omega : x ≠ 1)]
+        exact (hVC.2 x hx y hy hyx).2 rfl
+  have hop := TangleEngine.lookupCapOp_complete C.toTE hValid false arcCode hProp cols' hVC'
+  have hu_eq : cols' (C.toTE.orient false).poleU = cu := by
+    show cols' C.poleU = cu; rw [hpu0]; rfl
+  have hv_eq : cols' (C.toTE.orient false).poleV = cv := by
+    show cols' C.poleV = cv; rw [hpv1]; rfl
+  rwa [← hu_eq, ← hv_eq]
+
+/-- **3A-2 (`BowtieD`)**: Routes `evalBowtieWordMask` deductively through
+`pinchMaskOfCap_of_isolatedEar` + `TangleEngine.evalBowtieWord_imp_extendsQ`,
+making `hValid : FastTangleExec.checkPrimeDictValid dict = true` (`seedK3`) 100% load-bearing! -/
 theorem evalBowtieWordMask_sound {dict : FastTangleExec.PrimeDict}
     {B : FastTangleExec.BowtieWordSpec} {cf : FastTangleExec.Conf} {idx : Nat}
+    (hValid : FastTangleExec.checkPrimeDictValid dict = true)
     (hShape : checkConfShape cf = true)
     (hBounds : checkBowtieBounds dict B = true)
     (hEmb : FastTangleExec.checkBowtieEmbed dict B cf = true)
+    (hContigEar : checkBowtieContigAndEar dict B cf = true)
     (hidx : idx < pow3 (cf.r - 1))
+    (hlast : colOfIdx idx (cf.r - 1) ≠ 0)
     (hG0 : (evalBowtieWordMask (buildRingCtx cf.r) dict B).testBit idx = true) :
     DCheck.extendsQ (DCheck.Conf.of18 cf.to18) (codeOfIdx cf.r idx) = true := by
   have hr2 : 2 ≤ cf.r := by
     simp only [checkConfShape, Bool.and_eq_true, decide_eq_true_eq] at hShape
     exact hShape.1.1.1.1.1.2
-  simp only [checkBowtieBounds, Bool.and_eq_true, decide_eq_true_eq] at hBounds
-  rcases hBounds with ⟨⟨⟨hr1B, hr2B⟩, hB1⟩, hB2⟩
+  have hkProp := codeOfIdx_proper hr2 hlast
+  have hValidTE : TangleEngine.checkPrimeDictValid dict.toTE = true := by
+    rwa [FastTangleBridge.checkPrimeDictValid_eq]
   have hEmbTE : TangleEngine.checkBowtieEmbed dict.toTE B.toTE cf.to18 = true := by
     rwa [FastTangleBridge.checkBowtieEmbed_eq]
+  have hEmbTE0 := hEmbTE
+  simp only [checkBowtieBounds, Bool.and_eq_true, decide_eq_true_eq] at hBounds
+  rcases hBounds with ⟨⟨⟨hr1B, hr2B⟩, hB1⟩, hB2⟩
+  simp only [checkBowtieContigAndEar, Bool.and_eq_true, Bool.not_eq_true',
+    array_getD_eq_getElem! dict.capsR B.rIdx1 hr1B,
+    array_getD_eq_getElem! dict.capsR B.rIdx2 hr2B] at hContigEar
+  rcases hContigEar with ⟨⟨htau1, htau2⟩, ⟨⟨hIso1, hIso2⟩, hCont1⟩, hCont2⟩
   simp only [TangleEngine.checkBowtieEmbed, Bool.and_eq_true, decide_eq_true_eq,
     Array.all_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, and_assoc] at hEmbTE
   dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.BowtieWordSpec.toTE,
@@ -4178,61 +4163,375 @@ theorem evalBowtieWordMask_sound {dict : FastTangleExec.PrimeDict}
   simp only [Array.size_map,
     FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl] at hEmbTE
   obtain ⟨hr1, hr2_idx, _, _, hEar1, hEar2, hr1Sz, hr1Lt,
-    hi1Sz, _, hr2Sz, hr2Lt, hi2Sz, _, hP1, _, hOwn1, hOwn2, _, hCfCov⟩ := hEmbTE
+    _, _, hr2Sz, hr2Lt, _, _, _, _, _, _, _, _⟩ := hEmbTE
   unfold evalBowtieWordMask at hG0
   dsimp only at hG0
   rw [array_getD_eq_getElem! dict.capsR B.rIdx1 hr1,
-      array_getD_eq_getElem! dict.capsR B.rIdx2 hr2_idx] at hG0
+      array_getD_eq_getElem! dict.capsR B.rIdx2 hr2_idx,
+      htau1, htau2] at hG0
   rw [testBit_zip_and _ _ 0 idx (by rw [capPinchVec_length, capPinchVec_length])] at hG0
   rcases hG0 with h0 | ⟨cpVal, _, hHit1, hHit2⟩
   · simp at h0
-  have hm3_1 : 3 ≤ (dict.capsR[B.rIdx1]!.orient B.tau1).mLocal := by
+  rw [htau1] at hr1Sz; rw [htau2] at hr2Sz
+  have hm3_1 : 3 ≤ (dict.capsR[B.rIdx1]!.orient false).mLocal := by
     simp only [TangleEngine.checkCapEarStructure, Bool.and_eq_true, decide_eq_true_eq] at hEar1
-    cases B.tau1 <;> simp [FastTangleExec.CapAtomSpec.orient] <;> exact hEar1.1.1.1.1.1.1.1.1
-  have hm3_2 : 3 ≤ (dict.capsR[B.rIdx2]!.orient B.tau2).mLocal := by
+    exact hEar1.1.1.1.1.1.1.1.1
+  have hm3_2 : 3 ≤ (dict.capsR[B.rIdx2]!.orient false).mLocal := by
     simp only [TangleEngine.checkCapEarStructure, Bool.and_eq_true, decide_eq_true_eq] at hEar2
-    cases B.tau2 <;> simp [FastTangleExec.CapAtomSpec.orient] <;> exact hEar2.1.1.1.1.1.1.1.1
-  have hr1Sz' : B.rRingMap1.size = (dict.capsR[B.rIdx1]!.orient B.tau1).nRing := by
-    rw [FastTangleBridge.CapAtomSpec_orient_toTE] at hr1Sz; exact hr1Sz
-  have hr2Sz' : B.rRingMap2.size = (dict.capsR[B.rIdx2]!.orient B.tau2).nRing := by
-    rw [FastTangleBridge.CapAtomSpec_orient_toTE] at hr2Sz; exact hr2Sz
-  obtain ⟨_, cols1, hc1, hVC1⟩ :=
-    capPinchVec_sound hr2 hidx dict.capsR[B.rIdx1]! B.tau1 B.rRingMap1 hB1 hm3_1 hr1Sz'
+    exact hEar2.1.1.1.1.1.1.1.1
+  obtain ⟨hcp_lt, cols1, hc1, hVC1⟩ :=
+    capPinchVec_sound hr2 hidx dict.capsR[B.rIdx1]! false B.rRingMap1 hB1 hm3_1 hr1Sz
       (fun s hs => by rw [getElem!_pos _ s hs]; exact hr1Lt s hs) hHit1
   obtain ⟨_, cols2, hc2, hVC2⟩ :=
-    capPinchVec_sound hr2 hidx dict.capsR[B.rIdx2]! B.tau2 B.rRingMap2 hB2 hm3_2 hr2Sz'
+    capPinchVec_sound hr2 hidx dict.capsR[B.rIdx2]! false B.rRingMap2 hB2 hm3_2 hr2Sz
       (fun s hs => by rw [getElem!_pos _ s hs]; exact hr2Lt s hs) hHit2
-  let C1o := dict.capsR[B.rIdx1]!.toTE.orient B.tau1
-  let C2o := dict.capsR[B.rIdx2]!.toTE.orient B.tau2
-  let k := codeOfIdx cf.r idx
+  have hV1 : TangleEngine.checkCapAtomValid dict.capsR[B.rIdx1]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.2 B.rIdx1 (by simpa [FastTangleExec.PrimeDict.toTE] using hr1)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsR B.rIdx1 hr1] using this
+  have hV2 : TangleEngine.checkCapAtomValid dict.capsR[B.rIdx2]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.2 B.rIdx2 (by simpa [FastTangleExec.PrimeDict.toTE] using hr2_idx)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsR B.rIdx2 hr2_idx] using this
+  set k := codeOfIdx cf.r idx
+  have hProp1 := isProperOpenArc_of_contig cf.r B.rRingMap1 dict.capsR[B.rIdx1]!.nRing k hkProp hCont1
+  have hProp2 := isProperOpenArc_of_contig cf.r B.rRingMap2 dict.capsR[B.rIdx2]!.nRing k hkProp hCont2
+  have hp1 := pinchMaskOfCap_of_isolatedEar dict.capsR[B.rIdx1]! hV1 hEar1 hIso1 _ hProp1 cols1 hVC1
+  have hp2 := pinchMaskOfCap_of_isolatedEar dict.capsR[B.rIdx2]! hV2 hEar2 hIso2 _ hProp2 cols2 hVC2
+  have hc12 : cols2 2 = cols1 2 := Fin.ext (by rw [hc1, hc2])
+  rw [hc12] at hp2
+  have hEvalTE : TangleEngine.evalBowtieWord dict.toTE B.toTE k = true := by
+    unfold TangleEngine.evalBowtieWord
+    dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.BowtieWordSpec.toTE]
+    simp only [FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl,
+      htau1, htau2, List.any_eq_true, Bool.and_eq_true]
+    refine ⟨cols1 2, ?_, hp1, hp2⟩
+    rcases cols1 2 with ⟨v, hv⟩
+    rcases (show v = 0 ∨ v = 1 ∨ v = 2 ∨ v = 3 by omega) with rfl | rfl | rfl | rfl <;>
+      simp [TangleEngine.fin4List]
+  have hExt18 := TangleEngine.evalBowtieWord_imp_extendsQ dict.toTE B.toTE cf.to18 hValidTE hEmbTE0 k hEvalTE
+  rwa [DCheck.extendsQ18_eq] at hExt18
+
+/-- Helper for `3B`: `foldTraceSteps` reduces to `List.range` `foldl`. -/
+private theorem foldTraceSteps_drop (ctx : RingCtx) (wdict : Array FastTangleExec.BimodAtomSpec)
+    (steps : Array TraceStep) :
+    ∀ (rem off : Nat) (mask : List Nat),
+      off + rem = steps.size →
+      foldTraceSteps ctx wdict (steps.toList.drop off) mask =
+        (List.range' off rem).foldl (fun m i =>
+          let st := steps[i]!
+          let M := wdict.getD st.bIdx default
+          bimodStepVec ctx M false st.topMap.toList [] m [] [] []) mask
+  | 0, off, mask, hsz => by
+      have hoff : off = steps.size := by omega
+      subst hoff
+      have hd : steps.toList.drop steps.size = [] := by simp
+      rw [hd]; rfl
+  | rem + 1, off, mask, hsz => by
+      have hoff : off < steps.size := by omega
+      rw [array_toList_drop_succ steps off hoff]
+      simp only [foldTraceSteps, List.range'_succ, List.foldl_cons]
+      exact foldTraceSteps_drop ctx wdict steps rem (off + 1) _ (by omega)
+
+private theorem foldTraceSteps_eq_foldl (ctx : RingCtx) (wdict : Array FastTangleExec.BimodAtomSpec)
+    (steps : Array TraceStep) (mask : List Nat) :
+    foldTraceSteps ctx wdict steps.toList mask =
+      (List.range steps.size).foldl (fun m i =>
+        let st := steps[i]!
+        let M := wdict.getD st.bIdx default
+        bimodStepVec ctx M false st.topMap.toList [] m [] [] []) mask := by
+  rw [List.range_eq_range']
+  simpa using foldTraceSteps_drop ctx wdict steps steps.size 0 mask (Nat.zero_add _)
+
+private theorem foldl_trace_chain {r idx : Nat} (hr : 2 ≤ r) (hidx : idx < pow3 (r - 1))
+    (wdict : Array FastTangleExec.BimodAtomSpec) (steps : Array TraceStep)
+    (initM : List Nat) (hinit_len : initM.length = 16)
+    (hbIdx : ∀ i, i < steps.size → steps[i]!.bIdx < wdict.size)
+    (hmB : ∀ i, i < steps.size → checkBimodAtomBounds wdict[steps[i]!.bIdx]! = true)
+    (hnb0 : ∀ i, i < steps.size → wdict[steps[i]!.bIdx]!.nBot = 0)
+    (htSz : ∀ i, i < steps.size → steps[i]!.topMap.size = wdict[steps[i]!.bIdx]!.nTop)
+    (htLt : ∀ i, i < steps.size → ∀ s, s < steps[i]!.topMap.size → steps[i]!.topMap[s]! < r) :
+    ∀ (len jF : Nat), len ≤ steps.size →
+      (((List.range len).foldl (fun m i =>
+        let st := steps[i]!
+        let M := wdict.getD st.bIdx default
+        bimodStepVec (buildRingCtx r) M false st.topMap.toList [] m [] [] []) initM).getD jF 0).testBit idx = true →
+      ∃ (pIdx : Nat → Nat) (colsRaw : Nat → Nat → TangleEngine.Col4),
+        pIdx 0 < 16 ∧
+        (initM.getD (pIdx 0) 0).testBit idx = true ∧
+        pIdx len = jF ∧
+        (∀ i, i < len →
+          let st := steps[i]!
+          let M := wdict[st.bIdx]!.toTE
+          let topCode := TangleEngine.sliceCode M.nTop (fun s => st.topMap[s]!) (codeOfIdx r idx)
+          let botCode := TangleEngine.sliceCode M.nBot (fun s => (#[] : Array Nat)[s]!) (codeOfIdx r idx)
+          pIdx (i + 1) < 16 ∧
+          (colsRaw i M.lu1).val * 4 + (colsRaw i M.lv1).val = pIdx i ∧
+          (colsRaw i M.lu2).val * 4 + (colsRaw i M.lv2).val = pIdx (i + 1) ∧
+          TangleEngine.BimodValidCol M [] [] [] topCode botCode (colsRaw i))
+  | 0, jF, _, hbit => by
+      dsimp only [List.range_zero, List.foldl_nil] at hbit
+      have hjF_lt : jF < 16 := by
+        by_contra hge
+        have h0 : initM.getD jF 0 = 0 := by
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega), Option.getD_none]
+        rw [h0] at hbit; simp at hbit
+      exact ⟨fun _ => jF, fun _ _ => 0, hjF_lt, hbit, rfl, fun _ hi => by omega⟩
+  | len + 1, jF, hle, hbit => by
+      have hlen_lt : len < steps.size := by omega
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil] at hbit
+      dsimp only at hbit
+      have hprev_len : ∀ l, ((List.range l).foldl (fun m i =>
+          let st := steps[i]!
+          let M := wdict.getD st.bIdx default
+          bimodStepVec (buildRingCtx r) M false st.topMap.toList [] m [] [] []) initM).length = 16 := by
+        intro l; induction l with
+        | zero => exact hinit_len
+        | succ l _ =>
+            rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+            exact bimodStepVec_length _ _ _ _ _ _ _ _ _
+      rw [array_getD_eq_getElem! wdict steps[len]!.bIdx (hbIdx len hlen_lt)] at hbit
+      have hempty_toList : ([] : List Nat) = (#[] : Array Nat).toList := rfl
+      rw [hempty_toList] at hbit
+      obtain ⟨hjF_lt, j1, colsL, hj1_lt, hprev_hit, hp1, hp2, hVL⟩ :=
+        bimodStepVec_sound hr hidx wdict[steps[len]!.bIdx]! false steps[len]!.topMap #[]
+          _ [] [] [] (hprev_len len) (hmB len hlen_lt)
+          (by simpa [FastTangleExec.BimodAtomSpec.orient] using htSz len hlen_lt)
+          (by simp [FastTangleExec.BimodAtomSpec.orient, hnb0 len hlen_lt])
+          (htLt len hlen_lt) (by simp) hbit
+      obtain ⟨pIdx, colsRaw, hp0_lt, hInit, hPeq, hRest⟩ :=
+        foldl_trace_chain hr hidx wdict steps initM hinit_len hbIdx hmB hnb0 htSz htLt
+          len j1 (by omega) hprev_hit
+      refine ⟨fun s => if s ≤ len then pIdx s else jF,
+              fun s => if s < len then colsRaw s else colsL,
+              hp0_lt, hInit, by simp, fun i hi => ?_⟩
+      by_cases hil : i < len
+      · have h1 : i ≤ len := by omega
+        have h2 : i + 1 ≤ len := by omega
+        simpa [hil, h1, h2] using hRest i hil
+      · have hieq : i = len := by omega
+        subst hieq
+        have hle1 : ¬ (i + 1 ≤ i) := by omega
+        simp only [Nat.lt_irrefl, ↓reduceIte, Nat.le_refl, hle1]
+        rw [hPeq]
+        exact ⟨hjF_lt, hp1, hp2, hVL⟩
+
+private theorem traceFollowBack_eq (wdict : Array FastTangleExec.BimodAtomSpec)
+    (steps : Array TraceStep) (colsK3 : Nat → Nat → TangleEngine.Col4)
+    (hL : 1 ≤ steps.size)
+    (hGlue : ∀ i, i < steps.size →
+      let M := wdict[steps[i]!.bIdx]!
+      let prev := (i + steps.size - 1) % steps.size
+      let Mprev := wdict[steps[prev]!.bIdx]!
+      colsK3 i M.lu1 = colsK3 prev Mprev.lu2 ∧
+      colsK3 i M.lv1 = colsK3 prev Mprev.lv2)
+    (target : Nat × Nat) :
+    ∀ (fuel : Nat) (cur : Nat × Nat),
+      cur.1 < steps.size →
+      traceFollowBack wdict steps target fuel cur = true →
+      colsK3 cur.1 cur.2 = colsK3 target.1 target.2
+  | 0, cur, _, hfb => by
+      unfold traceFollowBack at hfb
+      rw [beq_iff_eq] at hfb; rw [hfb]
+  | fuel + 1, ⟨i, x⟩, hi, hfb => by
+      unfold traceFollowBack at hfb
+      by_cases heq : ((i, x) == target) = true
+      · rw [beq_iff_eq] at heq; cases heq; rfl
+      · rw [ite_eq_right heq] at hfb
+        dsimp only at hfb
+        have hprev_lt : (i + steps.size - 1) % steps.size < steps.size := Nat.mod_lt _ (by omega)
+        have hgl := hGlue i hi
+        dsimp only at hgl
+        by_cases hxu : (x == wdict[steps[i]!.bIdx]!.lu1) = true
+        · rw [ite_eq_left hxu] at hfb
+          rw [beq_iff_eq.1 hxu, hgl.1]
+          exact traceFollowBack_eq wdict steps colsK3 hL hGlue target fuel _ hprev_lt hfb
+        · rw [ite_eq_right hxu] at hfb
+          by_cases hxv : (x == wdict[steps[i]!.bIdx]!.lv1) = true
+          · rw [ite_eq_left hxv] at hfb
+            rw [beq_iff_eq.1 hxv, hgl.2]
+            exact traceFollowBack_eq wdict steps colsK3 hL hGlue target fuel _ hprev_lt hfb
+          · rw [ite_eq_right hxv] at hfb; cases hfb
+
+/-- **3B (`TraceD` — 6 Buried Wheels)**: Synthesizes valid configuration extensions for closed
+cyclic wheel-sector traces deductively from `hWValid : wdict.all checkBimodAtomValid = true`
+(`K3SynthMarked200.wheelDict4_valid_from_seedK3`) via `lookupBimodOp_complete` → `lookupBimodOp_sound`
+and `traceFollowBack_eq`! -/
+theorem evalTraceWordMask_sound {wdict : Array FastTangleExec.BimodAtomSpec}
+    {T : TraceWordSpec} {cf : FastTangleExec.Conf} {idx : Nat}
+    (hWValid : wdict.all FastTangleExec.checkBimodAtomValid = true)
+    (hShape : checkConfShape cf = true)
+    (hBounds : checkTraceBounds wdict T = true)
+    (hEmb : checkTraceEmbed wdict T cf = true)
+    (hidx : idx < pow3 (cf.r - 1))
+    (hlast : colOfIdx idx (cf.r - 1) ≠ 0)
+    (hG0 : (evalTraceWordMask (buildRingCtx cf.r) wdict T).testBit idx = true) :
+    DCheck.extendsQ (DCheck.Conf.of18 cf.to18) (codeOfIdx cf.r idx) = true := by
+  have hr2 : 2 ≤ cf.r := by
+    simp only [checkConfShape, Bool.and_eq_true, decide_eq_true_eq] at hShape
+    exact hShape.1.1.1.1.1.2
+  have hkProp := codeOfIdx_proper hr2 hlast
+  simp only [checkTraceBounds, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.all_eq_true, Array.mem_toList_iff] at hBounds
+  rcases hBounds with ⟨hL_pos, hStBounds⟩
+  simp only [checkTraceEmbed, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq,
+    List.all_eq_true, List.mem_range, Array.mem_toList_iff, and_assoc] at hEmb
+  obtain ⟨_, hown_sz, hStEmb, hOwnBack, hCfCov⟩ := hEmb
+  set L := T.steps.size
+  unfold evalTraceWordMask at hG0
+  dsimp only at hG0
+  rw [testBit_foldl_or] at hG0
+  rcases hG0 with h0 | ⟨p0, hp0_mem, hp0_hit⟩
+  · simp at h0
+  rw [List.mem_range] at hp0_mem
+  rw [foldTraceSteps_eq_foldl] at hp0_hit
+  have hbIdx : ∀ i, i < L → T.steps[i]!.bIdx < wdict.size := fun i hi => (hStEmb i hi).1
+  have hmB : ∀ i, i < L → checkBimodAtomBounds wdict[T.steps[i]!.bIdx]! = true := by
+    intro i hi
+    exact (hStBounds T.steps[i]! (by rw [getElem!_pos T.steps i hi]; exact Array.getElem_mem hi)).1.2
+  have hnb0 : ∀ i, i < L → wdict[T.steps[i]!.bIdx]!.nBot = 0 := fun i hi => (hStEmb i hi).2.1
+  have htSz : ∀ i, i < L → T.steps[i]!.topMap.size = wdict[T.steps[i]!.bIdx]!.nTop := by
+    intro i hi
+    have hc := (hStEmb i hi).2.2.1
+    simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, beq_iff_eq] at hc
+    exact hc.1.1
+  have htLt : ∀ i, i < L → ∀ s, s < T.steps[i]!.topMap.size → T.steps[i]!.topMap[s]! < cf.r := by
+    intro i hi s hs
+    have hc := (hStEmb i hi).2.2.1
+    simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, beq_iff_eq,
+      List.all_eq_true, List.mem_range, decide_eq_true_eq] at hc
+    exact hc.1.2 s (by rw [← hc.1.1]; exact hs)
+  have hinit_len : (setNth p0 (buildRingCtx cf.r).prop (List.replicate 16 0)).length = 16 := by
+    rw [length_setNth]; simp
+  obtain ⟨pIdx, colsRaw, hpIdx0_lt, hInitHit, hPeqL, hRawValid⟩ :=
+    foldl_trace_chain hr2 hidx wdict T.steps _ hinit_len hbIdx hmB hnb0 htSz htLt L p0 (Nat.le_refl _) hp0_hit
+  have hpIdx0_eq : pIdx 0 = p0 := by
+    rw [getD_setNth_any] at hInitHit
+    split at hInitHit
+    · rename_i hc; exact hc.2
+    · rw [getD_replicate_zero] at hInitHit; simp at hInitHit
+  have hpIdx_lt : ∀ i, i ≤ L → pIdx i < 16 := by
+    intro i hi
+    by_cases h0 : i = 0
+    · subst h0; exact hpIdx0_lt
+    · have hm := (hRawValid (i - 1) (by omega)).1
+      rwa [show i - 1 + 1 = i by omega] at hm
+  set k := codeOfIdx cf.r idx
+  -- K3 round-trip on every step `i < L` via `lookupBimodOp_complete` -> `lookupBimodOp_sound`!
+  have hK3Step : ∀ i (hi : i < L),
+      let st := T.steps[i]!
+      let M := wdict[st.bIdx]!.toTE
+      let topCode := TangleEngine.sliceCode M.nTop (fun s => st.topMap[s]!) k
+      let botCode := TangleEngine.sliceCode M.nBot (fun s => (#[] : Array Nat)[s]!) k
+      ∃ cols : Nat → TangleEngine.Col4,
+        cols M.lu1 = ⟨pIdx i / 4, by have := hpIdx_lt i (by omega); omega⟩ ∧
+        cols M.lv1 = ⟨pIdx i % 4, by have := hpIdx_lt i (by omega); omega⟩ ∧
+        cols M.lu2 = ⟨pIdx (i + 1) / 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ ∧
+        cols M.lv2 = ⟨pIdx (i + 1) % 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ ∧
+        TangleEngine.BimodValidCol M [] [] [] topCode botCode cols := by
+    intro i hi
+    have hVi_exec : FastTangleExec.checkBimodAtomValid wdict[T.steps[i]!.bIdx]! = true := by
+      rw [Array.all_eq_true] at hWValid
+      have hbi := hbIdx i hi
+      rw [getElem!_pos wdict _ hbi]
+      exact hWValid _ hbi
+    have hVi : TangleEngine.checkBimodAtomValid wdict[T.steps[i]!.bIdx]!.toTE = true := by
+      rwa [FastTangleBridge.checkBimodAtomValid_eq]
+    have htP := isProperOpenArc_of_contig cf.r T.steps[i]!.topMap _ k hkProp (hStEmb i hi).2.2.1
+    have hbP : TangleEngine.isProperOpenArc (wdict[T.steps[i]!.bIdx]!.toTE.orient false).nBot
+        (TangleEngine.sliceCode wdict[T.steps[i]!.bIdx]!.toTE.nBot (fun s => (#[] : Array Nat)[s]!) k) = true := by
+      have h0 : wdict[T.steps[i]!.bIdx]!.toTE.nBot = 0 := hnb0 i hi
+      show TangleEngine.isProperOpenArc wdict[T.steps[i]!.bIdx]!.toTE.nBot _ = true
+      rw [h0]; rfl
+    have hrv := hRawValid i hi
+    dsimp only at hrv
+    have hop := TangleEngine.lookupBimodOp_complete wdict[T.steps[i]!.bIdx]!.toTE hVi false _ _
+      htP hbP (colsRaw i) hrv.2.2.2
+    have e1 : colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu1 = ⟨pIdx i / 4, by have := hpIdx_lt i (by omega); omega⟩ := by
+      apply Fin.ext; dsimp only
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu1).isLt
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv1).isLt
+      have := hrv.2.1; omega
+    have e2 : colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv1 = ⟨pIdx i % 4, by have := hpIdx_lt i (by omega); omega⟩ := by
+      apply Fin.ext; dsimp only
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu1).isLt
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv1).isLt
+      have := hrv.2.1; omega
+    have e3 : colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu2 = ⟨pIdx (i + 1) / 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ := by
+      apply Fin.ext; dsimp only
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu2).isLt
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv2).isLt
+      have := hrv.2.2.1; omega
+    have e4 : colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv2 = ⟨pIdx (i + 1) % 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ := by
+      apply Fin.ext; dsimp only
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lu2).isLt
+      have := (colsRaw i wdict[T.steps[i]!.bIdx]!.toTE.lv2).isLt
+      have := hrv.2.2.1; omega
+    rw [show (wdict[T.steps[i]!.bIdx]!.toTE.orient false) = wdict[T.steps[i]!.bIdx]!.toTE from rfl] at hop
+    rw [e1, e2, e3, e4] at hop
+    exact TangleEngine.lookupBimodOp_sound wdict[T.steps[i]!.bIdx]!.toTE hVi false _ _ _ _ _ _ hop
+  classical
+  let colsK3 : Nat → Nat → TangleEngine.Col4 := fun i x =>
+    if hi : i < L then Classical.choose (hK3Step i hi) x else 0
+  have hK3_spec : ∀ i (hi : i < L),
+      let st := T.steps[i]!
+      let M := wdict[st.bIdx]!.toTE
+      let topCode := TangleEngine.sliceCode M.nTop (fun s => st.topMap[s]!) k
+      let botCode := TangleEngine.sliceCode M.nBot (fun s => (#[] : Array Nat)[s]!) k
+      colsK3 i M.lu1 = ⟨pIdx i / 4, by have := hpIdx_lt i (by omega); omega⟩ ∧
+      colsK3 i M.lv1 = ⟨pIdx i % 4, by have := hpIdx_lt i (by omega); omega⟩ ∧
+      colsK3 i M.lu2 = ⟨pIdx (i + 1) / 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ ∧
+      colsK3 i M.lv2 = ⟨pIdx (i + 1) % 4, by have := hpIdx_lt (i + 1) (by omega); omega⟩ ∧
+      TangleEngine.BimodValidCol M [] [] [] topCode botCode (colsK3 i) := by
+    intro i hi
+    have hc_eq : colsK3 i = Classical.choose (hK3Step i hi) := by
+      funext x; dsimp [colsK3]; exact dite_eq_left hi
+    dsimp only
+    rw [hc_eq]
+    exact Classical.choose_spec (hK3Step i hi)
+  have hGlue : ∀ i, i < L →
+      let M := wdict[T.steps[i]!.bIdx]!
+      let prev := (i + L - 1) % L
+      let Mprev := wdict[T.steps[prev]!.bIdx]!
+      colsK3 i M.lu1 = colsK3 prev Mprev.lu2 ∧
+      colsK3 i M.lv1 = colsK3 prev Mprev.lv2 := by
+    intro i hi
+    set prev := (i + L - 1) % L
+    have hprev_lt : prev < L := Nat.mod_lt _ (by omega)
+    have hs_cur := hK3_spec i hi
+    have hs_prev := hK3_spec prev hprev_lt
+    dsimp only at hs_cur hs_prev ⊢
+    have hp_eq : pIdx i = pIdx (prev + 1) := by
+      by_cases hi0 : i = 0
+      · subst hi0
+        have hpv : prev = L - 1 := by
+          dsimp [prev]; rw [Nat.zero_add]; exact Nat.mod_eq_of_lt (by omega)
+        rw [hpv, show L - 1 + 1 = L by omega, hpIdx0_eq, hPeqL]
+      · have hpv : prev = i - 1 := by
+          dsimp [prev]
+          rw [show i + L - 1 = (i - 1) + 1 * L by omega,
+              Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+        rw [hpv, show i - 1 + 1 = i by omega]
+    refine ⟨?_, ?_⟩
+    · apply Fin.ext
+      change (colsK3 i wdict[T.steps[i]!.bIdx]!.toTE.lu1).val =
+             (colsK3 prev wdict[T.steps[prev]!.bIdx]!.toTE.lu2).val
+      rw [hs_cur.1, hs_prev.2.2.1]; dsimp only; rw [hp_eq]
+    · apply Fin.ext
+      change (colsK3 i wdict[T.steps[i]!.bIdx]!.toTE.lv1).val =
+             (colsK3 prev wdict[T.steps[prev]!.bIdx]!.toTE.lv2).val
+      rw [hs_cur.2.1, hs_prev.2.2.2.1]; dsimp only; rw [hp_eq]
   let lam : Nat → Nat := fun a =>
-    let (s, x) := B.owner[a]!
-    if s == 0 then (cols1 x).val else (cols2 x).val
-  have hlam_lt : ∀ a, lam a < 4 := fun a => by dsimp only [lam]; split <;> exact Fin.isLt _
-  have h1_agree : ∀ x, 2 ≤ x → x < C1o.mLocal → lam (B.rIntMap1[x]!) = (cols1 x).val := by
-    intro x hx2 hxm
-    have ho := hOwn1 (x - 2) (by dsimp only [C1o] at hxm; omega)
-    have hxeq : x - 2 + 2 = x := by omega
-    rw [hxeq] at ho
-    dsimp only [lam]; rw [ho]; simp
-  have h2_agree : ∀ x, 2 ≤ x → x < C2o.mLocal → lam (B.rIntMap2[x]!) = (cols2 x).val := by
-    intro x hx2 hxm
-    have ho := hOwn2 (x - 2) (by dsimp only [C2o] at hxm; omega)
-    have hxeq : x - 2 + 2 = x := by omega
-    rw [hxeq] at ho
-    simp only [Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq] at ho
-    rcases ho with ⟨rfl, hpg⟩ | ho
-    · have hml1 : 3 ≤ (dict.capsR[B.rIdx1]!.toTE.orient B.tau1).mLocal := by
-        rw [FastTangleBridge.CapAtomSpec_orient_toTE]; exact hm3_1
-      have h0 := hOwn1 0 (by omega)
-      rw [hpg, ← hP1]
-      dsimp only [lam]; rw [h0]; simp [hc1, hc2]
-    · have h10 : (1 == 0) = false := rfl
-      dsimp only [lam]; rw [ho]; dsimp only; rw [h10]; rfl
-  have hO1 := checkCapAtomBounds_orient dict.capsR[B.rIdx1]! B.tau1 hB1
-  have hO2 := checkCapAtomBounds_orient dict.capsR[B.rIdx2]! B.tau2 hB2
-  have hC1_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[B.rIdx1]! B.tau1
-  have hC2_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[B.rIdx2]! B.tau2
+    let (s, x) := T.owner[a]!
+    (colsK3 s x).val
+  have hlam_lt : ∀ a, lam a < 4 := fun a => (colsK3 _ _).isLt
+  have hAgree : ∀ i, i < L → ∀ x, x < wdict[T.steps[i]!.bIdx]!.mLocal →
+      lam (T.steps[i]!.intMap[x]!) = (colsK3 i x).val := by
+    intro i hi x hx
+    have hfb := (hStEmb i hi).2.2.2.2.2 x hx
+    have heq := traceFollowBack_eq wdict T.steps colsK3 hL_pos hGlue (T.owner[T.steps[i]!.intMap[x]!]!) L (i, x) hi hfb
+    dsimp only [lam]
+    exact congrArg Fin.val heq.symm
   dsimp only [DCheck.extendsQ]
   rw [← extCAux_nil_eq_extAux']
   refine DCheck.CG.extCAux_complete (DCheck.Conf.of18 cf.to18) [] [] k lam hlam_lt
@@ -4240,92 +4539,307 @@ theorem evalBowtieWordMask_sound {dict : FastTangleExec.PrimeDict}
   · intro a ha t ht
     dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha ht ⊢
     refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    obtain ⟨idxE, hidxE, rfl⟩ := Array.mem_iff_getElem.1 ht
-    have hcov := (hCfCov a ha).1 idxE hidxE
-    rw [Bool.or_eq_true] at hcov
-    rcases hcov with hc | hc
-    · exact checkRingEdgeInSlotFrom_spec' 2 B.rIntMap1 B.rRingMap1 C1o.ringAdj C1o.mLocal C1o.nRing k a _
-        lam cols1 hi1Sz h1_agree (fun x hx tLoc htLoc => ⟨by
-          dsimp [C1o] at hx htLoc ⊢; rw [hC1_eq] at hx htLoc ⊢; exact hO1.2.2.2.2 x hx tLoc htLoc,
-          fun he => (hVC1.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hc
-    · exact checkRingEdgeInSlotFrom_spec' 2 B.rIntMap2 B.rRingMap2 C2o.ringAdj C2o.mLocal C2o.nRing k a _
-        lam cols2 hi2Sz h2_agree (fun x hx tLoc htLoc => ⟨by
-          dsimp [C2o] at hx htLoc ⊢; rw [hC2_eq] at hx htLoc ⊢; exact hO2.2.2.2.2 x hx tLoc htLoc,
-          fun he => (hVC2.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hc
+    have hcov := (hCfCov a ha).1 t ht
+    rw [List.any_eq_true] at hcov
+    obtain ⟨i, hi_mem, hslot⟩ := hcov
+    rw [List.mem_range] at hi_mem
+    have hO := checkBimodAtomBounds_orient wdict[T.steps[i]!.bIdx]! false (hmB i hi_mem)
+    have hspec_i := hK3_spec i hi_mem
+    dsimp only at hspec_i
+    have him_sz : T.steps[i]!.intMap.size = wdict[T.steps[i]!.bIdx]!.mLocal :=
+      (hStEmb i hi_mem).2.2.2.1
+    have hslot_te : TangleEngine.checkRingEdgeInSlotFrom 0 T.steps[i]!.intMap T.steps[i]!.topMap
+        wdict[T.steps[i]!.bIdx]!.toTE.topAdj a t = true := hslot
+    exact checkRingEdgeInSlotFrom_spec' 0 T.steps[i]!.intMap T.steps[i]!.topMap
+      wdict[T.steps[i]!.bIdx]!.toTE.topAdj wdict[T.steps[i]!.bIdx]!.mLocal wdict[T.steps[i]!.bIdx]!.nTop
+      k a t lam (colsK3 i) him_sz (fun x _ hx => hAgree i hi_mem x hx)
+      (fun x hx tLoc htLoc => ⟨hO.2.2.2.2.2.2.2.1 x hx tLoc htLoc,
+        fun he => (hspec_i.2.2.2.2.1 x hx tLoc htLoc).2 rfl (Fin.ext he)⟩) hslot_te
   · intro a ha b hb hba
     dsimp only [DCheck.Conf.of18, FastTangleExec.Conf.to18] at ha hb ⊢
     refine ⟨fun h => False.elim (Bool.false_ne_true h), fun _ => ?_⟩
-    obtain ⟨idxE, hidxE, rfl⟩ := Array.mem_iff_getElem.1 hb
-    have hcov := (hCfCov a ha).2 idxE hidxE
-    simp only [Bool.or_eq_true] at hcov
-    rcases hcov with (hge | hc) | hc
-    · have := of_decide_eq_true hge; omega
-    · exact checkIntEdgeInSlotFrom_spec' 2 B.rIntMap1 C1o.intAdj C1o.mLocal a _ lam cols1 hi1Sz h1_agree
-        (fun x hx y hy hyx => (hVC1.2 x hx y hy hyx).2 rfl) hc
-    · exact checkIntEdgeInSlotFrom_spec' 2 B.rIntMap2 C2o.intAdj C2o.mLocal a _ lam cols2 hi2Sz h2_agree
-        (fun x hx y hy hyx => (hVC2.2 x hx y hy hyx).2 rfl) hc
+    have hcov := (hCfCov a ha).2 b hb
+    simp only [Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true, List.mem_range] at hcov
+    rcases hcov with hge | ⟨i, hi_mem, hslot⟩
+    · omega
+    · have hspec_i := hK3_spec i hi_mem
+      dsimp only at hspec_i
+      have him_sz : T.steps[i]!.intMap.size = wdict[T.steps[i]!.bIdx]!.mLocal :=
+        (hStEmb i hi_mem).2.2.2.1
+      have hslot_te : TangleEngine.checkIntEdgeInSlotFrom 0 T.steps[i]!.intMap
+          wdict[T.steps[i]!.bIdx]!.toTE.intAdj a b = true := hslot
+      exact checkIntEdgeInSlotFrom_spec' 0 T.steps[i]!.intMap wdict[T.steps[i]!.bIdx]!.toTE.intAdj
+        wdict[T.steps[i]!.bIdx]!.mLocal a b lam (colsK3 i) him_sz
+        (fun x _ hx => hAgree i hi_mem x hx)
+        (fun x hx y hy hyx => (hspec_i.2.2.2.2.2.2 x hx y hy hyx).2 rfl) hslot_te
 
-private theorem evalMarkedCap_sound (C : TangleEngine.CapAtomSpec)
-    (hValid : TangleEngine.checkCapAtomValid C = true)
-    (tau : Bool) (eqR eqI : List (Nat × Nat)) (arcCode : Nat)
-    (cu cv : TangleEngine.Col4)
-    (hHit : TangleEngine.evalMarkedCap C tau eqR eqI arcCode cu cv = true) :
-    ∃ cols : Nat → TangleEngine.Col4,
-      cols (C.orient tau).poleU = cu ∧
-      cols (C.orient tau).poleV = cv ∧
-      TangleEngine.CapValidCol (C.orient tau) eqR eqI arcCode cols := by
-  unfold TangleEngine.evalMarkedCap at hHit
-  by_cases hem : (eqR.isEmpty && eqI.isEmpty) = true
-  · rw [ite_eq_left hem] at hHit
-    simp only [Bool.and_eq_true, List.isEmpty_iff] at hem
-    rcases hem with ⟨rfl, rfl⟩
-    exact TangleEngine.lookupCapOp_sound C hValid tau arcCode cu cv hHit
-  · rw [ite_eq_right hem] at hHit
-    simp only [TangleEngine.checkCapAtomValid, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hValid
-    have hpu : (C.orient tau).poleU < (C.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.CapAtomSpec.orient, hValid.2.1, hValid.2.2.1]
-    have hpv : (C.orient tau).poleV < (C.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.CapAtomSpec.orient, hValid.2.1, hValid.2.2.1]
-    exact TangleEngine.capHasExt_sound (C.orient tau) eqR eqI arcCode cu cv hpu hpv hHit
+private theorem slotRingCompat_pullback_k3 {n : Nat} (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat))
+    (ρ : Nat → Fin n) (c : Fin n → Fin 4) (lam : Fin cf.to18.m → Fin 4)
+    (hX : XCompat (DCheck.Conf.of18 cf.to18) eqR eqI ρ c lam)
+    (g : Fin 4 → Fin 4) (hg : Function.Injective g) (kCan : Nat)
+    (hkCol : ∀ t, t < cf.r → DCheck.col kCan t = (g (c (ρ t))).val)
+    (intMap ringMap : Array Nat) (mLocal nArc : Nat)
+    (slotRingAdj : Array (Array Nat)) (slotEqR : List (Nat × Nat))
+    (hContig : FastTangleExec.checkContigRingArc cf.r ringMap nArc = true)
+    (hRC : FastTangleExec.checkSlotRingCompat cf eqR intMap ringMap mLocal slotRingAdj slotEqR = true)
+    (hArcLt : ∀ x, x < mLocal → ∀ tLoc ∈ slotRingAdj[x]!, tLoc < nArc) :
+    let globalCol : Nat → TangleEngine.Col4 := fun a => if ha : a < cf.to18.m then g (lam ⟨a, ha⟩) else 0
+    ∀ x, x < mLocal → ∀ tLoc ∈ slotRingAdj[x]!,
+      (slotEqR.contains (tLoc, x) = true →
+        TangleEngine.colFin (TangleEngine.sliceCode nArc (fun s => ringMap[s]!) kCan) tLoc = globalCol (intMap[x]!)) ∧
+      (slotEqR.contains (tLoc, x) = false →
+        TangleEngine.colFin (TangleEngine.sliceCode nArc (fun s => ringMap[s]!) kCan) tLoc ≠ globalCol (intMap[x]!)) := by
+  intro globalCol x hx tLoc htLoc
+  have htLoc_lt := hArcLt x hx tLoc htLoc
+  simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.mem_range, and_assoc] at hContig
+  have ht_lt : ringMap[tLoc]! < cf.r := hContig.2.1 tLoc htLoc_lt
+  simp only [FastTangleExec.checkSlotRingCompat, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Array.all_eq_true, List.mem_range, beq_iff_eq] at hRC
+  obtain ⟨hax, hrx⟩ := hRC.2 x hx
+  obtain ⟨idx, hidx, rfl⟩ := Array.mem_iff_getElem.1 htLoc
+  obtain ⟨hmem_cf, heq_c⟩ := hrx idx hidx
+  have hat : ringAdjOf (DCheck.Conf.of18 cf.to18) ⟨intMap[x]!, hax⟩ (ringMap[(slotRingAdj[x]!)[idx]]!) = true :=
+    decide_eq_true (Array.contains_iff_mem.1 hmem_cf)
+  have hx1 := hX.1 ⟨intMap[x]!, hax⟩ _ hat
+  have hcol_eq : TangleEngine.colFin (TangleEngine.sliceCode nArc (fun s => ringMap[s]!) kCan) ((slotRingAdj[x]!)[idx]) =
+      g (c (ρ (ringMap[(slotRingAdj[x]!)[idx]]!))) := by
+    apply Fin.ext; show DCheck.col (TangleEngine.sliceCode nArc (fun s => ringMap[s]!) kCan) _ = _
+    rw [TangleEngine.col_sliceCode _ _ _ _ htLoc_lt, hkCol _ ht_lt]
+  have hg_eq : globalCol (intMap[x]!) = g (lam ⟨intMap[x]!, hax⟩) := dite_eq_left hax
+  rw [hcol_eq, hg_eq]
+  exact ⟨fun hc => congrArg g (hx1.1 (heq_c ▸ hc)),
+         fun hc hge => hx1.2 (heq_c ▸ hc) (hg hge)⟩
 
-private theorem evalMarkedBimod_sound (M : TangleEngine.BimodAtomSpec)
-    (hValid : TangleEngine.checkBimodAtomValid M = true)
-    (tau : Bool) (eqT eqB eqI : List (Nat × Nat)) (topCode botCode : Nat)
-    (cu1 cv1 cu2 cv2 : TangleEngine.Col4)
-    (hHit : TangleEngine.evalMarkedBimod M tau eqT eqB eqI topCode botCode cu1 cv1 cu2 cv2 = true) :
-    ∃ cols : Nat → TangleEngine.Col4,
-      cols (M.orient tau).lu1 = cu1 ∧ cols (M.orient tau).lv1 = cv1 ∧
-      cols (M.orient tau).lu2 = cu2 ∧ cols (M.orient tau).lv2 = cv2 ∧
-      TangleEngine.BimodValidCol (M.orient tau) eqT eqB eqI topCode botCode cols := by
-  unfold TangleEngine.evalMarkedBimod at hHit
-  by_cases hem : (eqT.isEmpty && eqB.isEmpty && eqI.isEmpty) = true
-  · rw [ite_eq_left hem] at hHit
-    simp only [Bool.and_eq_true, List.isEmpty_iff, and_assoc] at hem
-    rcases hem with ⟨rfl, rfl, rfl⟩
-    exact TangleEngine.lookupBimodOp_sound M hValid tau topCode botCode cu1 cv1 cu2 cv2 hHit
-  · rw [ite_eq_right hem] at hHit
-    simp only [TangleEngine.checkBimodAtomValid, Bool.and_eq_true, decide_eq_true_eq, and_assoc] at hValid
-    obtain ⟨_, _, hu1, hv1, hu2, hv2, _⟩ := hValid
-    have h1 : (M.orient tau).lu1 < (M.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.BimodAtomSpec.orient, hu1, hv1]
-    have h2 : (M.orient tau).lv1 < (M.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.BimodAtomSpec.orient, hu1, hv1]
-    have h3 : (M.orient tau).lu2 < (M.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.BimodAtomSpec.orient, hu2, hv2]
-    have h4 : (M.orient tau).lv2 < (M.orient tau).mLocal := by
-      cases tau <;> simp [TangleEngine.BimodAtomSpec.orient, hu2, hv2]
-    exact TangleEngine.bimodHasExt_sound (M.orient tau) eqT eqB eqI topCode botCode cu1 cv1 cu2 cv2
-      h1 h2 h3 h4 hHit
+private theorem slotIntCompat_pullback_k3 {n : Nat} (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat))
+    (ρ : Nat → Fin n) (c : Fin n → Fin 4) (lam : Fin cf.to18.m → Fin 4)
+    (hX : XCompat (DCheck.Conf.of18 cf.to18) eqR eqI ρ c lam)
+    (g : Fin 4 → Fin 4) (hg : Function.Injective g)
+    (intMap : Array Nat) (mLocal : Nat)
+    (slotIntAdj : Array (Array Nat)) (slotEqI : List (Nat × Nat))
+    (hIC : FastTangleExec.checkSlotIntCompat cf eqI intMap mLocal slotIntAdj slotEqI = true) :
+    let globalCol : Nat → TangleEngine.Col4 := fun a => if ha : a < cf.to18.m then g (lam ⟨a, ha⟩) else 0
+    ∀ x, x < mLocal → ∀ y ∈ slotIntAdj[x]!, y < x →
+      ((slotEqI.contains (y, x) || slotEqI.contains (x, y)) = true →
+        globalCol (intMap[y]!) = globalCol (intMap[x]!)) ∧
+      ((slotEqI.contains (y, x) || slotEqI.contains (x, y)) = false →
+        globalCol (intMap[y]!) ≠ globalCol (intMap[x]!)) := by
+  intro globalCol x hx y hy hyx
+  simp only [FastTangleExec.checkSlotIntCompat, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Array.all_eq_true, List.mem_range] at hIC
+  obtain ⟨hax, hix⟩ := hIC.2 x hx
+  obtain ⟨idx, hidx, rfl⟩ := Array.mem_iff_getElem.1 hy
+  have hiy := hix idx hidx
+  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hiy
+  rcases hiy with hge | ⟨⟨hby, hmem_cf⟩, heq_c⟩
+  · omega
+  · have hab : intAdjOf (DCheck.Conf.of18 cf.to18) ⟨intMap[x]!, hax⟩ ⟨intMap[(slotIntAdj[x]!)[idx]]!, hby⟩ = true :=
+      decide_eq_true (Array.contains_iff_mem.1 hmem_cf)
+    have hx2 := hX.2 ⟨intMap[x]!, hax⟩ ⟨intMap[(slotIntAdj[x]!)[idx]]!, hby⟩ hab
+    have hgx : globalCol (intMap[x]!) = g (lam ⟨intMap[x]!, hax⟩) := dite_eq_left hax
+    have hgy : globalCol (intMap[(slotIntAdj[x]!)[idx]]!) = g (lam ⟨intMap[(slotIntAdj[x]!)[idx]]!, hby⟩) := dite_eq_left hby
+    rw [hgx, hgy]
+    exact ⟨fun hc => congrArg g (hx2.1 (heq_c ▸ hc)),
+           fun hc hge' => hx2.2 (heq_c ▸ hc) (hg hge')⟩
 
-theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
+/-- **3C-1 (`evalMarkedWordK3` completeness on `XCompat`, `0` DFS fallback)**:
+Any `XCompat` witness evaluates to `true` under `K3SynthMarked200.evalMarkedWordK3`! -/
+theorem evalMarkedWordK3_complete_XCompat {n : Nat} {T G : SphericalMap n} {ρ : Nat → Fin n}
+    (dict : FastTangleExec.PrimeDict) (md : K3SynthMarked200.MarkedK3Dict)
+    (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
+    (eqR eqI : List (Nat × Nat)) (cf : FastTangleExec.Conf) (hr2 : 2 ≤ cf.to18.r)
+    (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
+    (hMSlots : K3SynthMarked200.checkWordMarkedInK3Dict md W ms = true)
+    (hBounds : checkWordBounds dict W = true)
+    (hMEmb : FastTangleExec.checkMarkedWordEmbed dict W ms eqR eqI cf = true)
+    {ι : Fin cf.to18.m → Fin n}
+    (O : ConfigOccW T G cf.to18.r cf.to18.m ρ ι
+      (intAdjOf (DCheck.Conf.of18 cf.to18)) (ringAdjOf (DCheck.Conf.of18 cf.to18)))
+    {c : Fin n → Fin 4} (hc : KempeSlide.ProperOff G.graph O.hole c) (lam : Fin cf.to18.m → Fin 4)
+    (hX : XCompat (DCheck.Conf.of18 cf.to18) eqR eqI ρ c lam) :
+    K3SynthMarked200.evalMarkedWordK3 dict md W ms
+      (DCheck.canon cf.to18.r (DCheck.R2.code (ringSeq ρ c) cf.to18.r)) = true := by
+  have hr_eq : cf.to18.r = cf.r := rfl
+  have hr2' : 2 ≤ cf.r := hr2
+  set kCan := DCheck.canon cf.to18.r (DCheck.R2.code (ringSeq ρ c) cf.to18.r)
+  obtain ⟨g, hg, heq⟩ := DCheck.R2.canon_rename cf.to18.r (ringSeq ρ c) (ringSeq_lt ρ c)
+  have hkCol : ∀ t, t < cf.r → DCheck.col kCan t = (g (c (ρ t))).val := by
+    intro t ht
+    have e1 : (⟨ringSeq ρ c t % 4, Nat.mod_lt _ (by decide)⟩ : Fin 4) = c (ρ t) :=
+      Fin.ext (Nat.mod_eq_of_lt (c (ρ t)).isLt)
+    show DCheck.col (DCheck.canon cf.to18.r (DCheck.R2.code (ringSeq ρ c) cf.to18.r)) t = _
+    rw [heq, DCheck.R2.col_code (fun t => (g ⟨ringSeq ρ c t % 4, Nat.mod_lt _ (by decide)⟩).val)
+      (fun _ => Fin.isLt _) cf.to18.r t ht]
+    exact congrArg (fun x => (g x).val) e1
+  have hkProp : ∀ i, i < cf.r → DCheck.col kCan i ≠ DCheck.col kCan ((i + 1) % cf.r) := by
+    intro i hi
+    rw [hkCol i hi, hkCol ((i + 1) % cf.r) (Nat.mod_lt _ (by omega))]
+    intro h
+    have hce : c (ρ i) = c (ρ ((i + 1) % cf.r)) := hg (Fin.ext h)
+    by_cases hi1 : i + 1 < cf.r
+    · rw [Nat.mod_eq_of_lt hi1] at hce; exact O.ring_proper hc i hce
+    · rw [show (i + 1) % cf.r = 0 by rw [show i + 1 = cf.r by omega, Nat.mod_self]] at hce
+      exact O.ring_proper_wrap hc i (by rw [hr_eq]; omega) hce
+  simp only [checkWordBounds, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    Array.mem_toList_iff] at hBounds
+  rcases hBounds with ⟨⟨⟨⟨⟨_, _⟩, _⟩, hlBounds⟩, hrBounds⟩, hmBounds⟩
+  have hValidTE : TangleEngine.checkPrimeDictValid dict.toTE = true := by
+    rwa [FastTangleBridge.checkPrimeDictValid_eq]
+  simp only [K3SynthMarked200.checkMarkedK3Dict, Bool.and_eq_true] at hMValid
+  rcases hMValid with ⟨⟨hMLValid, hMBValid⟩, hMRValid⟩
+  simp only [K3SynthMarked200.checkWordMarkedInK3Dict, Bool.and_eq_true, List.all_eq_true,
+    List.mem_range] at hMSlots
+  rcases hMSlots with ⟨⟨hSlotL, hSlotR⟩, hSlotM⟩
+  simp only [FastTangleExec.checkMarkedWordEmbed, Bool.and_eq_true, decide_eq_true_eq,
+    Array.all_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, and_assoc] at hMEmb
+  obtain ⟨hlIdx, hrIdx, hmIdx, _, _, _, _, _, _, _,
+    hContL, hContR, hRCL, hICL, hRCR, hICR, hLPu, hLPv, hRPu, hRPv, hMids⟩ := hMEmb
+  have hlValid : TangleEngine.checkCapAtomValid dict.capsL[W.lIdx]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.1.1 W.lIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hlIdx)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsL W.lIdx hlIdx] using this
+  have hrValid : TangleEngine.checkCapAtomValid dict.capsR[W.rIdx]!.toTE = true := by
+    simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+    have := hValidTE.2 W.rIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hrIdx)
+    simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsR W.rIdx hrIdx] using this
+  let globalCol : Nat → TangleEngine.Col4 := fun a => if ha : a < cf.to18.m then g (lam ⟨a, ha⟩) else 0
+  let CL := dict.capsL[W.lIdx]!.toTE.orient W.lTau
+  let CR := dict.capsR[W.rIdx]!.toTE.orient W.rTau
+  have hCL_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsL[W.lIdx]! W.lTau
+  have hCR_eq := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[W.rIdx]! W.rTau
+  have hLHit : K3SynthMarked200.evalMarkedCapSlotK3 dict.capsL md.capsL W.lIdx W.lTau ms.lEqR ms.lEqI
+      (TangleEngine.sliceCode CL.nRing (fun s => W.emb.lRingMap[s]!) kCan)
+      (globalCol (W.emb.polePairs[0]!).1) (globalCol (W.emb.polePairs[0]!).2) = true := by
+    have hpu_eq : CL.poleU = (dict.capsL[W.lIdx]!.orient W.lTau).poleU := by dsimp [CL]; rw [hCL_eq]; rfl
+    have hpv_eq : CL.poleV = (dict.capsL[W.lIdx]!.orient W.lTau).poleV := by dsimp [CL]; rw [hCL_eq]; rfl
+    have hnr_eq : CL.nRing = (dict.capsL[W.lIdx]!.orient W.lTau).nRing := by dsimp [CL]; rw [hCL_eq]; rfl
+    have hm_eq : CL.mLocal = (dict.capsL[W.lIdx]!.orient W.lTau).mLocal := by dsimp [CL]; rw [hCL_eq]; rfl
+    have hra_eq : CL.ringAdj = (dict.capsL[W.lIdx]!.orient W.lTau).ringAdj := by dsimp [CL]; rw [hCL_eq]; rfl
+    have hia_eq : CL.intAdj = (dict.capsL[W.lIdx]!.orient W.lTau).intAdj := by dsimp [CL]; rw [hCL_eq]; rfl
+    rw [← hLPu, ← hLPv, ← hpu_eq, ← hpv_eq]
+    refine K3SynthMarked200.evalMarkedCapSlotK3_complete hlValid hMLValid hSlotL
+      (by dsimp [CL]; rw [hnr_eq]; exact isProperOpenArc_of_contig cf.r W.emb.lRingMap _ kCan hkProp hContL)
+      (fun x => globalCol (W.emb.lIntMap[x]!)) ⟨?_, ?_⟩
+    · show ∀ x < CL.mLocal, ∀ tLoc ∈ CL.ringAdj[x]!, _
+      rw [hm_eq, hra_eq, hnr_eq]
+      exact slotRingCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg kCan hkCol
+        W.emb.lIntMap W.emb.lRingMap _ _ _ ms.lEqR hContL hRCL
+        (checkCapAtomBounds_orient _ W.lTau hlBounds).2.2.2.2
+    · show ∀ x < CL.mLocal, ∀ y ∈ CL.intAdj[x]!, _
+      rw [hm_eq, hia_eq]
+      exact slotIntCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg
+        W.emb.lIntMap _ _ ms.lEqI hICL
+  have hRHit : K3SynthMarked200.evalMarkedCapSlotK3 dict.capsR md.capsR W.rIdx W.rTau ms.rEqR ms.rEqI
+      (TangleEngine.sliceCode CR.nRing (fun s => W.emb.rRingMap[s]!) kCan)
+      (globalCol (W.emb.polePairs[W.mids.size]!).1) (globalCol (W.emb.polePairs[W.mids.size]!).2) = true := by
+    have hpu_eq : CR.poleU = (dict.capsR[W.rIdx]!.orient W.rTau).poleU := by dsimp [CR]; rw [hCR_eq]; rfl
+    have hpv_eq : CR.poleV = (dict.capsR[W.rIdx]!.orient W.rTau).poleV := by dsimp [CR]; rw [hCR_eq]; rfl
+    have hnr_eq : CR.nRing = (dict.capsR[W.rIdx]!.orient W.rTau).nRing := by dsimp [CR]; rw [hCR_eq]; rfl
+    have hm_eq : CR.mLocal = (dict.capsR[W.rIdx]!.orient W.rTau).mLocal := by dsimp [CR]; rw [hCR_eq]; rfl
+    have hra_eq : CR.ringAdj = (dict.capsR[W.rIdx]!.orient W.rTau).ringAdj := by dsimp [CR]; rw [hCR_eq]; rfl
+    have hia_eq : CR.intAdj = (dict.capsR[W.rIdx]!.orient W.rTau).intAdj := by dsimp [CR]; rw [hCR_eq]; rfl
+    rw [← hRPu, ← hRPv, ← hpu_eq, ← hpv_eq]
+    refine K3SynthMarked200.evalMarkedCapSlotK3_complete hrValid hMRValid hSlotR
+      (by dsimp [CR]; rw [hnr_eq]; exact isProperOpenArc_of_contig cf.r W.emb.rRingMap _ kCan hkProp hContR)
+      (fun x => globalCol (W.emb.rIntMap[x]!)) ⟨?_, ?_⟩
+    · show ∀ x < CR.mLocal, ∀ tLoc ∈ CR.ringAdj[x]!, _
+      rw [hm_eq, hra_eq, hnr_eq]
+      exact slotRingCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg kCan hkCol
+        W.emb.rIntMap W.emb.rRingMap _ _ _ ms.rEqR hContR hRCR
+        (checkCapAtomBounds_orient _ W.rTau hrBounds).2.2.2.2
+    · show ∀ x < CR.mLocal, ∀ y ∈ CR.intAdj[x]!, _
+      rw [hm_eq, hia_eq]
+      exact slotIntCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg
+        W.emb.rIntMap _ _ ms.rEqI hICR
+  have hChain : ∀ len, len ≤ W.mids.size →
+      ((List.range len).foldl (fun mask i =>
+        let (mIdx, mTau) := W.mids[i]!
+        let Mo := (dict.bimods[mIdx]!.toTE).orient mTau
+        let topCode := TangleEngine.sliceCode Mo.nTop (fun s => (W.emb.mTopMaps[i]!)[s]!) kCan
+        let botCode := TangleEngine.sliceCode Mo.nBot (fun s => (W.emb.mBotMaps[i]!)[s]!) kCan
+        TangleEngine.applyTrans
+          (K3SynthMarked200.evalMarkedBimodSlotK3 dict.bimods md.bimods mIdx mTau
+            (ms.mEqT[i]!) (ms.mEqB[i]!) (ms.mEqI[i]!) topCode botCode) mask)
+        (K3SynthMarked200.evalMarkedCapSlotK3 dict.capsL md.capsL W.lIdx W.lTau ms.lEqR ms.lEqI
+          (TangleEngine.sliceCode CL.nRing (fun s => W.emb.lRingMap[s]!) kCan)))
+        (globalCol (W.emb.polePairs[len]!).1) (globalCol (W.emb.polePairs[len]!).2) = true := by
+    intro len
+    induction len with
+    | zero => intro _; exact hLHit
+    | succ len ih =>
+        intro hle
+        have hlen : len < W.mids.size := by omega
+        rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+        rcases hm_pair : W.mids[len]! with ⟨mIdx, mTau⟩
+        dsimp only
+        rw [TangleEngine.applyTrans_iff]
+        refine ⟨globalCol (W.emb.polePairs[len]!).1, globalCol (W.emb.polePairs[len]!).2, ih (by omega), ?_⟩
+        have hm_i := hMids len hlen
+        have hsl_i := hSlotM len hlen
+        rw [hm_pair] at hm_i hsl_i
+        dsimp only at hm_i hsl_i ⊢
+        obtain ⟨hContT, hContB, hRCT, hRCB, hICM, imu1, imv1, imu2, imv2⟩ := hm_i
+        have hmi : mIdx < dict.bimods.size := by
+          have := hmIdx len hlen; rw [← getElem!_pos W.mids len hlen, hm_pair] at this; exact this
+        have hbValid : TangleEngine.checkBimodAtomValid dict.bimods[mIdx]!.toTE = true := by
+          simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
+          have := hValidTE.1.2 mIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hmi)
+          simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.bimods mIdx hmi] using this
+        have hbBounds : checkBimodAtomBounds dict.bimods[mIdx]! = true := by
+          have hmem : (mIdx, mTau) ∈ W.mids := by
+            rw [← hm_pair, getElem!_pos W.mids len hlen]; exact Array.getElem_mem hlen
+          exact hmBounds (mIdx, mTau) hmem
+        have hMo_eq := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[mIdx]! mTau
+        let Mo := dict.bimods[mIdx]!.toTE.orient mTau
+        have hu1_eq : Mo.lu1 = (dict.bimods[mIdx]!.orient mTau).lu1 := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hv1_eq : Mo.lv1 = (dict.bimods[mIdx]!.orient mTau).lv1 := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hu2_eq : Mo.lu2 = (dict.bimods[mIdx]!.orient mTau).lu2 := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hv2_eq : Mo.lv2 = (dict.bimods[mIdx]!.orient mTau).lv2 := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hnt_eq : Mo.nTop = (dict.bimods[mIdx]!.orient mTau).nTop := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hnb_eq : Mo.nBot = (dict.bimods[mIdx]!.orient mTau).nBot := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hm_eq : Mo.mLocal = (dict.bimods[mIdx]!.orient mTau).mLocal := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hta_eq : Mo.topAdj = (dict.bimods[mIdx]!.orient mTau).topAdj := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hba_eq : Mo.botAdj = (dict.bimods[mIdx]!.orient mTau).botAdj := by dsimp [Mo]; rw [hMo_eq]; rfl
+        have hia_eq : Mo.intAdj = (dict.bimods[mIdx]!.orient mTau).intAdj := by dsimp [Mo]; rw [hMo_eq]; rfl
+        rw [← imu1, ← imv1, ← imu2, ← imv2, ← hu1_eq, ← hv1_eq, ← hu2_eq, ← hv2_eq]
+        refine K3SynthMarked200.evalMarkedBimodSlotK3_complete hbValid hMBValid hsl_i
+          (hnt_eq ▸ isProperOpenArc_of_contig cf.r (W.emb.mTopMaps[len]!) _ kCan hkProp hContT)
+          (hnb_eq ▸ isProperOpenArc_of_contig cf.r (W.emb.mBotMaps[len]!) _ kCan hkProp hContB)
+          (fun x => globalCol ((W.emb.mIntMaps[len]!)[x]!)) ⟨?_, ?_, ?_⟩
+        · show ∀ x < Mo.mLocal, ∀ tLoc ∈ Mo.topAdj[x]!, _
+          rw [hm_eq, hta_eq, hnt_eq]
+          exact slotRingCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg kCan hkCol
+            (W.emb.mIntMaps[len]!) (W.emb.mTopMaps[len]!) _ _ _ (ms.mEqT[len]!) hContT hRCT
+            (checkBimodAtomBounds_orient _ mTau hbBounds).2.2.2.2.2.2.2.1
+        · show ∀ x < Mo.mLocal, ∀ tLoc ∈ Mo.botAdj[x]!, _
+          rw [hm_eq, hba_eq, hnb_eq]
+          exact slotRingCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg kCan hkCol
+            (W.emb.mIntMaps[len]!) (W.emb.mBotMaps[len]!) _ _ _ (ms.mEqB[len]!) hContB hRCB
+            (checkBimodAtomBounds_orient _ mTau hbBounds).2.2.2.2.2.2.2.2
+        · show ∀ x < Mo.mLocal, ∀ y ∈ Mo.intAdj[x]!, _
+          rw [hm_eq, hia_eq]
+          exact slotIntCompat_pullback_k3 cf eqR eqI ρ c lam hX g hg
+            (W.emb.mIntMaps[len]!) _ _ (ms.mEqI[len]!) hICM
+  unfold K3SynthMarked200.evalMarkedWordK3
+  dsimp only
+  rw [TangleEngine.pairContract_iff]
+  exact ⟨_, _, hChain W.mids.size (Nat.le_refl _), hRHit⟩
+
+/-- **3C-2 (`evalMarkedWordMask` completeness from `evalMarkedWordK3`, `0` DFS fallback)**:
+Routes `evalMarkedWordK3` into bit-parallel `evalMarkedWordMask` purely via
+`K3SynthMarked200.evalMarkedCapSlotK3_sound` and `evalMarkedBimodSlotK3_sound`! -/
+theorem evalMarkedWordMask_of_evalMarkedWordK3 {dict : FastTangleExec.PrimeDict}
+    {md : K3SynthMarked200.MarkedK3Dict}
     {W : FastTangleExec.GluingWordSpec} {ms : FastTangleExec.MarkedSlotArgs}
     {cf : FastTangleExec.Conf} {eqR eqI : List (Nat × Nat)} {k : Nat}
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
     (hShape : checkConfShape cf = true)
     (hBounds : checkWordBounds dict W = true)
     (hMEmb : FastTangleExec.checkMarkedWordEmbed dict W ms eqR eqI cf = true)
     (hk : k ∈ DCheck.ringColourings cf.to18.r)
-    (heval : TangleEngine.evalMarkedWord16 dict.toTE W.toTE ms.toTE k = true) :
+    (heval : K3SynthMarked200.evalMarkedWordK3 dict md W ms k = true) :
     (evalMarkedWordMask (buildRingCtx cf.r) dict W ms).testBit (idxOfCode k (cf.r - 1)) = true := by
   have hr2 : 2 ≤ cf.r := by
     simp only [checkConfShape, Bool.and_eq_true, decide_eq_true_eq] at hShape
@@ -4333,16 +4847,12 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
   have hkProps := ringColourings_props cf.r hr2 k hk
   rcases hkProps with ⟨hk0, hkHigh, hkProp, _⟩
   have hstep_ne : ∀ t, t + 1 < cf.r → DCheck.col k t ≠ DCheck.col k (t + 1) := by
-    intro t ht
-    have h := hkProp t (by omega)
-    rwa [Nat.mod_eq_of_lt ht] at h
+    intro t ht; have h := hkProp t (by omega); rwa [Nat.mod_eq_of_lt ht] at h
   set idx := idxOfCode k (cf.r - 1)
-  have hidx : idx < pow3 (cf.r - 1) :=
-    idxOfCode_lt k (cf.r - 1) (fun t ht => hstep_ne t (by omega))
-  have hk_eq : codeOfIdx cf.r idx = k :=
-    codeOfIdx_idxOfCode (r := cf.r) (k := k) hk0 hkHigh hstep_ne
+  have hidx : idx < pow3 (cf.r - 1) := idxOfCode_lt k (cf.r - 1) (fun t ht => hstep_ne t (by omega))
+  have hk_eq : codeOfIdx cf.r idx = k := codeOfIdx_idxOfCode hk0 hkHigh hstep_ne
   have hcol_last : colOfIdx idx (cf.r - 1) ≠ 0 := by
-    rw [colOfIdx_idxOfCode (r := cf.r) (k := k) hk0 hstep_ne (cf.r - 1) (by omega), ← hk0]
+    rw [colOfIdx_idxOfCode hk0 hstep_ne (cf.r - 1) (by omega), ← hk0]
     have h := hkProp (cf.r - 1) (by omega)
     rwa [show (cf.r - 1 + 1) % cf.r = 0 by rw [show cf.r - 1 + 1 = cf.r by omega, Nat.mod_self]] at h
   have hprop_bit : (buildRingCtx cf.r).prop.testBit idx = true := by
@@ -4352,19 +4862,12 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
   rcases hBounds with ⟨⟨⟨⟨⟨_, _⟩, _⟩, hlBounds⟩, hrBounds⟩, hmBounds⟩
   have hValidTE : TangleEngine.checkPrimeDictValid dict.toTE = true := by
     rwa [FastTangleBridge.checkPrimeDictValid_eq]
-  have hMEmbTE : TangleEngine.checkMarkedWordEmbed dict.toTE W.toTE ms.toTE eqR eqI cf.to18 = true := by
-    rwa [FastTangleBridge.checkMarkedWordEmbed_eq]
-  simp only [TangleEngine.checkMarkedWordEmbed, Bool.and_eq_true, decide_eq_true_eq,
-    Array.all_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, and_assoc] at hMEmbTE
-  dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.GluingWordSpec.toTE,
-    FastTangleExec.WordEmbed.toTE, FastTangleExec.MarkedSlotArgs.toTE,
-    FastTangleExec.Conf.to18] at hMEmbTE
-  simp only [Array.size_map,
-    FastTangleBridge.getElem!_map_eq dict.capsL FastTangleExec.CapAtomSpec.toTE rfl,
-    FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl,
-    FastTangleBridge.getElem!_map_eq dict.bimods FastTangleExec.BimodAtomSpec.toTE rfl] at hMEmbTE
+  simp only [K3SynthMarked200.checkMarkedK3Dict, Bool.and_eq_true] at hMValid
+  rcases hMValid with ⟨⟨hMLValid, hMBValid⟩, hMRValid⟩
+  simp only [FastTangleExec.checkMarkedWordEmbed, Bool.and_eq_true, decide_eq_true_eq,
+    Array.all_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq, and_assoc] at hMEmb
   obtain ⟨hlIdx, hrIdx, hmIdx, htm_sz, hbm_sz, _, heqT_sz, heqB_sz, heqI_sz, _,
-    hContL, hContR, _, _, _, _, _, _, _, _, hMids⟩ := hMEmbTE
+    hContL, hContR, _, _, _, _, _, _, _, _, hMids⟩ := hMEmb
   have hlValid : TangleEngine.checkCapAtomValid dict.capsL[W.lIdx]!.toTE = true := by
     simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
     have := hValidTE.1.1 W.lIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hlIdx)
@@ -4373,41 +4876,31 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
     simp only [TangleEngine.checkPrimeDictValid, Bool.and_eq_true, Array.all_eq_true] at hValidTE
     have := hValidTE.2 W.rIdx (by simpa [FastTangleExec.PrimeDict.toTE] using hrIdx)
     simpa [FastTangleExec.PrimeDict.toTE, getElem!_pos dict.capsR W.rIdx hrIdx] using this
-  unfold TangleEngine.evalMarkedWord16 at heval
-  dsimp only [FastTangleExec.PrimeDict.toTE, FastTangleExec.GluingWordSpec.toTE,
-    FastTangleExec.WordEmbed.toTE, FastTangleExec.MarkedSlotArgs.toTE] at heval
-  simp only [FastTangleBridge.getElem!_map_eq dict.capsL FastTangleExec.CapAtomSpec.toTE rfl,
-    FastTangleBridge.getElem!_map_eq dict.capsR FastTangleExec.CapAtomSpec.toTE rfl,
-    FastTangleBridge.getElem!_map_eq dict.bimods FastTangleExec.BimodAtomSpec.toTE rfl] at heval
+  unfold K3SynthMarked200.evalMarkedWordK3 at heval
+  dsimp only at heval
   rw [TangleEngine.pairContract_iff] at heval
   obtain ⟨cuF, cvF, hChain, hRHit⟩ := heval
   rw [← hk_eq] at hChain hRHit
-  simp only [TangleEngine.checkContigRingArc, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
+  simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range, decide_eq_true_eq] at hContL hContR
-  have hlRSz' : W.emb.lRingMap.size = (dict.capsL[W.lIdx]!.orient W.lTau).nRing := by
-    have hCo := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsL[W.lIdx]! W.lTau
-    have h1 := hContL.1.1; rw [hCo] at h1; exact h1
-  have hrRSz' : W.emb.rRingMap.size = (dict.capsR[W.rIdx]!.orient W.rTau).nRing := by
-    have hCo := FastTangleBridge.CapAtomSpec_orient_toTE dict.capsR[W.rIdx]! W.rTau
-    have h1 := hContR.1.1; rw [hCo] at h1; exact h1
   obtain ⟨colsR, hRu, hRv, hVR⟩ :=
-    evalMarkedCap_sound dict.capsR[W.rIdx]!.toTE hrValid W.rTau ms.rEqR ms.rEqI _ cuF cvF hRHit
+    K3SynthMarked200.evalMarkedCapSlotK3_sound hrValid hMRValid hRHit
   have hrVecHit : ((capMaskVec (buildRingCtx cf.r) dict.capsR[W.rIdx]! W.rTau W.emb.rRingMap.toList
       ms.rEqR ms.rEqI).getD (cuF.val * 4 + cvF.val) 0).testBit idx = true := by
     rw [← hRu, ← hRv]
     exact capMaskVec_complete hr2 hidx hprop_bit dict.capsR[W.rIdx]! W.rTau W.emb.rRingMap
-      ms.rEqR ms.rEqI hrBounds hrRSz' (fun s hs => hContR.1.2 s (by rw [← hContR.1.1]; exact hs)) colsR hVR
+      ms.rEqR ms.rEqI hrBounds hContR.1.1 (fun s hs => hContR.1.2 s (by rw [← hContR.1.1]; exact hs)) colsR hVR
   let initM := capMaskVec (buildRingCtx cf.r) dict.capsL[W.lIdx]! W.lTau W.emb.lRingMap.toList ms.lEqR ms.lEqI
   have hStepComplete : ∀ len, len ≤ W.mids.size → ∀ (cu cv : TangleEngine.Col4),
       ((List.range len).foldl (fun mask i =>
         let (mIdx, mTau) := W.mids[i]!
-        let M := dict.bimods[mIdx]!.toTE
-        let Mo := M.orient mTau
+        let Mo := (dict.bimods[mIdx]!.toTE).orient mTau
         let topCode := TangleEngine.sliceCode Mo.nTop (fun s => (W.emb.mTopMaps[i]!)[s]!) (codeOfIdx cf.r idx)
         let botCode := TangleEngine.sliceCode Mo.nBot (fun s => (W.emb.mBotMaps[i]!)[s]!) (codeOfIdx cf.r idx)
-        TangleEngine.applyTrans (TangleEngine.evalMarkedBimod M mTau (ms.mEqT[i]!) (ms.mEqB[i]!) (ms.mEqI[i]!)
-          topCode botCode) mask)
-        (TangleEngine.evalMarkedCap dict.capsL[W.lIdx]!.toTE W.lTau ms.lEqR ms.lEqI
+        TangleEngine.applyTrans
+          (K3SynthMarked200.evalMarkedBimodSlotK3 dict.bimods md.bimods mIdx mTau
+            (ms.mEqT[i]!) (ms.mEqB[i]!) (ms.mEqI[i]!) topCode botCode) mask)
+        (K3SynthMarked200.evalMarkedCapSlotK3 dict.capsL md.capsL W.lIdx W.lTau ms.lEqR ms.lEqI
           (TangleEngine.sliceCode (dict.capsL[W.lIdx]!.toTE.orient W.lTau).nRing
             (fun s => W.emb.lRingMap[s]!) (codeOfIdx cf.r idx)))) cu cv = true →
       (((List.range len).foldl (fun m i =>
@@ -4421,10 +4914,10 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
         intro _ cu cv hHitL
         dsimp only [List.range_zero, List.foldl_nil] at hHitL ⊢
         obtain ⟨colsL, hLu, hLv, hVL⟩ :=
-          evalMarkedCap_sound dict.capsL[W.lIdx]!.toTE hlValid W.lTau ms.lEqR ms.lEqI _ cu cv hHitL
+          K3SynthMarked200.evalMarkedCapSlotK3_sound hlValid hMLValid hHitL
         rw [← hLu, ← hLv]
         exact capMaskVec_complete hr2 hidx hprop_bit dict.capsL[W.lIdx]! W.lTau W.emb.lRingMap
-          ms.lEqR ms.lEqI hlBounds hlRSz' (fun s hs => hContL.1.2 s (by rw [← hContL.1.1]; exact hs)) colsL hVL
+          ms.lEqR ms.lEqI hlBounds hContL.1.1 (fun s hs => hContL.1.2 s (by rw [← hContL.1.1]; exact hs)) colsL hVL
     | succ len ih =>
         intro hle cu cv hHitM
         have hlen_lt : len < W.mids.size := by omega
@@ -4447,19 +4940,14 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
         rw [hm_eq] at hStep
         dsimp only at hStep
         obtain ⟨colsM, e1, e2, e3, e4, hVM⟩ :=
-          evalMarkedBimod_sound dict.bimods[mIdx]!.toTE hbValid mTau
-            (ms.mEqT[len]!) (ms.mEqB[len]!) (ms.mEqI[len]!) _ _ cuP cvP cu cv hStep
+          K3SynthMarked200.evalMarkedBimodSlotK3_sound hbValid hMBValid hStep
         rw [array_getD_eq_getElem! dict.bimods mIdx hmi, ← e3, ← e4]
         have hm_len := hMids len hlen_lt
         rw [hm_eq] at hm_len
+        dsimp only at hm_len
         rcases hm_len with ⟨hContT, hContB, _, _, _, _, _, _, _⟩
-        simp only [TangleEngine.checkContigRingArc, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
+        simp only [FastTangleExec.checkContigRingArc, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
           List.mem_range, decide_eq_true_eq] at hContT hContB
-        have hMo_eq := FastTangleBridge.BimodAtomSpec_orient_toTE dict.bimods[mIdx]! mTau
-        have htsz : (W.emb.mTopMaps[len]!).size = (dict.bimods[mIdx]!.orient mTau).nTop := by
-          have h1 := hContT.1.1; rw [hMo_eq] at h1; exact h1
-        have hbsz : (W.emb.mBotMaps[len]!).size = (dict.bimods[mIdx]!.orient mTau).nBot := by
-          have h1 := hContB.1.1; rw [hMo_eq] at h1; exact h1
         have hprev_len : ∀ l, ((List.range l).foldl (fun m i =>
             let (mIdx, mTau) := W.mids[i]!
             let M := dict.bimods.getD mIdx default
@@ -4473,7 +4961,7 @@ theorem evalMarkedWordMask_of_evalMarkedWord16 {dict : FastTangleExec.PrimeDict}
               exact bimodStepVec_length _ _ _ _ _ _ _ _ _
         exact bimodStepVec_complete hr2 hidx hprop_bit dict.bimods[mIdx]! mTau
           (W.emb.mTopMaps[len]!) (W.emb.mBotMaps[len]!) _
-          (ms.mEqT[len]!) (ms.mEqB[len]!) (ms.mEqI[len]!) (hprev_len len) hbBounds htsz hbsz
+          (ms.mEqT[len]!) (ms.mEqB[len]!) (ms.mEqI[len]!) (hprev_len len) hbBounds hContT.1.1 hContB.1.1
           (fun s hs => hContT.1.2 s (by rw [← hContT.1.1]; exact hs))
           (fun s hs => hContB.1.2 s (by rw [← hContB.1.1]; exact hs))
           colsM (by rw [e1, e2]; exact hPrevVec) hVM
@@ -8935,6 +9423,2024 @@ theorem runKempeLoop_sound {cf : DCheck.Conf} {target : Nat}
           exact runKempeLoop_sound hr2 hr14 hrr fuel (kempeStep (buildRingCtx cf.r) B)
             hnext_high hnext_good hloop idx hidx hlast htarget
 
+/-! ### 6.4 Zero-Snapshot `StrideOp` + `PeriodicPack` Fast Kempe Equivalence -/
+
+-- 1. Unified StrideOp theorem
+theorem testBit_applyStride {nb w sIn sOut X : Nat}
+    (hw : 1 ≤ w) (hwIn : w ≤ sIn) (hwOut : w ≤ sOut)
+    (hnb : 1 ≤ nb) (hnb32 : nb ≤ 2 ^ 32)
+    (hX : ∀ j, X.testBit j = true → j / sIn < nb ∧ j % sIn < w) (j : Nat) :
+    (applyStride (buildStrideOp nb sIn sOut) X).testBit j =
+      if j / sOut < nb ∧ j % sOut < w then X.testBit ((j / sOut) * sIn + j % sOut)
+      else false := by
+  unfold buildStrideOp applyStride
+  by_cases hsle : sOut ≤ sIn
+  · rw [ite_eq_left hsle]
+    dsimp only
+    obtain ⟨h_in, h_out⟩ := testBit_applyPack (nb := nb) (W := sOut) (stride := sIn) (X := X)
+      (by omega) hsle hnb hnb32
+    have hX_sOut : ∀ k, X.testBit k = true → k / sIn < nb ∧ k % sIn < sOut := by
+      intro k hk; obtain ⟨h1, h2⟩ := hX k hk; exact ⟨h1, by omega⟩
+    by_cases hj : j / sOut < nb ∧ j % sOut < w
+    · rw [ite_eq_left hj]
+      have hdm := Nat.div_add_mod j sOut
+      have hj_eq : j = (j / sOut) * sOut + j % sOut := by rw [Nat.mul_comm] at hdm; exact hdm.symm
+      conv_lhs => rw [hj_eq]
+      exact h_in (j / sOut) (j % sOut) hj.1 (by omega)
+    · rw [ite_eq_right hj]
+      by_cases hq : j / sOut < nb
+      · have hrem_lt : j % sOut < sOut := Nat.mod_lt _ (by omega)
+        have hdm := Nat.div_add_mod j sOut
+        have hj_eq : j = (j / sOut) * sOut + j % sOut := by rw [Nat.mul_comm] at hdm; exact hdm.symm
+        conv_lhs => rw [hj_eq]
+        rw [h_in (j / sOut) (j % sOut) hq hrem_lt]
+        cases hbit : X.testBit ((j / sOut) * sIn + j % sOut)
+        · rfl
+        · exfalso
+          obtain ⟨_, hmod⟩ := hX _ hbit
+          have heq_pos : (j / sOut) * sIn + j % sOut = (j % sOut) + (j / sOut) * sIn := by ring
+          rw [heq_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hmod
+          omega
+      · have hge : nb * sOut ≤ j := (Nat.le_div_iff_mul_le (by omega)).1 (by omega)
+        exact h_out hX_sOut j hge
+  · rw [ite_eq_right hsle]
+    dsimp only
+    have hX_high : ∀ i, nb * sIn ≤ i → X.testBit i = false := by
+      intro i hi
+      cases hb : X.testBit i
+      · rfl
+      · exfalso
+        obtain ⟨hq, _⟩ := hX i hb
+        have := (Nat.div_lt_iff_lt_mul (by omega)).1 hq
+        omega
+    rw [testBit_applyUnpack (by omega) (by omega) hnb hnb32 hX_high j]
+    by_cases hj : j / sOut < nb ∧ j % sOut < w
+    · rw [ite_eq_left hj, ite_eq_left ⟨hj.1, by omega⟩]
+    · rw [ite_eq_right hj]
+      by_cases hj' : j / sOut < nb ∧ j % sOut < sIn
+      · rw [ite_eq_left hj']
+        cases hb : X.testBit ((j / sOut) * sIn + j % sOut)
+        · rfl
+        · exfalso
+          obtain ⟨_, hmod⟩ := hX _ hb
+          have heq_pos : (j / sOut) * sIn + j % sOut = (j % sOut) + (j / sOut) * sIn := by ring
+          rw [heq_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj'.2] at hmod
+          exact hj ⟨hj'.1, hmod⟩
+      · rw [ite_eq_right hj']
+
+-- 2. Block-slice reduction for buildPeriodicPackAux
+def blockSlice (P p X : Nat) : Nat := (X >>> (p * P)) % (2 ^ P)
+
+theorem testBit_blockSlice (P p X r : Nat) :
+    (blockSlice P p X).testBit r = (decide (r < P) && X.testBit (p * P + r)) := by
+  unfold blockSlice
+  rw [Nat.testBit_mod_two_pow, Nat.testBit_shiftRight, Nat.add_comm (p * P) r]
+
+private theorem mask_lt_two_pow (X w : Nat) : (X &&& ((1 <<< w) - 1)) < 2 ^ w := by
+  apply Nat.lt_pow_two_of_testBit
+  intro i hi
+  rw [Nat.testBit_and, Nat.shiftLeft_eq 1 w, Nat.one_mul, Nat.testBit_two_pow_sub_one,
+      decide_eq_false (by omega), Bool.and_false]
+
+private theorem testBit_clip (X w i : Nat) :
+    (X &&& ((1 <<< w) - 1)).testBit i = (X.testBit i && decide (i < w)) := by
+  rw [Nat.testBit_and, Nat.shiftLeft_eq 1 w, Nat.one_mul, Nat.testBit_two_pow_sub_one]
+
+theorem periodicPackAux_spec :
+    ∀ (fuel nb curW bw nB X : Nat),
+      1 ≤ curW → 1 ≤ bw → 1 ≤ nb → (nb - 1) * curW < bw →
+      1 ≤ nB → nB < 2 ^ 64 →
+      (∀ j, nB * (3 * bw) ≤ j → X.testBit j = false) →
+      (∀ p, p < nB → ∀ r, 2 * bw ≤ r → (blockSlice (3 * bw) p X).testBit r = false) →
+      let stepsP := buildPeriodicPackAux fuel nb curW (2 * curW) (2 * bw) (repUnit (3 * bw) nB)
+      let steps0 := buildPackStepsAux fuel nb curW (2 * curW)
+      let out := applyPackLoop stepsP X
+      (∀ j, nB * (3 * bw) ≤ j → out.testBit j = false) ∧
+      (∀ p, p < nB → blockSlice (3 * bw) p out = applyPackLoop steps0 (blockSlice (3 * bw) p X))
+  | 0, _, _, _, _, X, _, _, _, _, _, _, hX_hi, _ => by
+      dsimp only [buildPeriodicPackAux, buildPackStepsAux, applyPackLoop]
+      exact ⟨hX_hi, fun _ _ => rfl⟩
+  | fuel + 1, nb, curW, bw, nB, X, hw, hbw, hnb, hspan, hnB, hnB64, hX_hi, hX_act => by
+      unfold buildPeriodicPackAux buildPackStepsAux
+      by_cases hstop : (decide (nb ≤ 1) || (curW == 2 * curW)) = true
+      · rw [ite_eq_left hstop, ite_eq_left hstop]
+        dsimp only [applyPackLoop]
+        exact ⟨hX_hi, fun _ _ => rfl⟩
+      · rw [ite_eq_right hstop, ite_eq_right hstop]
+        simp only [Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq, not_or] at hstop
+        have hnb2 : 2 ≤ nb := by omega
+        have hcurW_lt_bw : curW < bw := by
+          have h1 : 1 * curW ≤ (nb - 1) * curW := Nat.mul_le_mul_right curW (by omega)
+          omega
+        set P := 3 * bw
+        set gap := 2 * curW - curW
+        have hgap_eq : gap = curW := by dsimp [gap]; omega
+        set nEven := (nb + 1) / 2
+        set nOdd := nb / 2
+        set mE_raw := combMask (2 * (2 * curW)) curW nEven
+        set mO_raw := combMask (2 * (2 * curW)) curW nOdd <<< curW
+        set mE0 := mE_raw &&& ((1 <<< (2 * bw)) - 1)
+        set mO0 := mO_raw &&& ((1 <<< (2 * bw - gap)) - 1)
+        have hmE0_lt : mE0 < 2 ^ P :=
+          lt_of_lt_of_le (mask_lt_two_pow mE_raw (2 * bw)) (Nat.pow_le_pow_right (by decide) (by dsimp [P]; omega))
+        have hmO0_lt : mO0 < 2 ^ P :=
+          lt_of_lt_of_le (mask_lt_two_pow mO_raw (2 * bw - gap)) (Nat.pow_le_pow_right (by decide) (by dsimp [P]; omega))
+        have hrepE := testBit_repUnit_mul (P := P) (count := nB) (M := mE0) (by dsimp [P]; omega) hmE0_lt hnB64
+        have hrepO := testBit_repUnit_mul (P := P) (count := nB) (M := mO0) (by dsimp [P]; omega) hmO0_lt hnB64
+        set X1 := (X &&& (repUnit P nB * mE0)) ||| ((X >>> gap) &&& (repUnit P nB * mO0))
+        have hX1_hi : ∀ j, nB * P ≤ j → X1.testBit j = false := by
+          intro j hj
+          have hdiv_ge : nB ≤ j / P := (Nat.le_div_iff_mul_le (by dsimp [P]; omega)).2 hj
+          dsimp only [X1]
+          rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_and, hrepE j, hrepO j]
+          have hd : decide (j / P < nB) = false := decide_eq_false (by omega)
+          simp [hd]
+        have hX1_act : ∀ p, p < nB → ∀ r, 2 * bw ≤ r → (blockSlice P p X1).testBit r = false := by
+          intro p hp r hr
+          rw [testBit_blockSlice]
+          by_cases hrP : r < P
+          · rw [decide_eq_true hrP, Bool.true_and]
+            dsimp only [X1]
+            have hpos : p * P + r = r + p * P := by ring
+            have hdiv : (p * P + r) / P = p := by
+              rw [hpos, Nat.add_mul_div_right _ _ (by dsimp [P]; omega), Nat.div_eq_of_lt hrP, Nat.zero_add]
+            have hmod : (p * P + r) % P = r := by
+              rw [hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrP]
+            rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_and, hrepE, hrepO, hdiv, hmod,
+                decide_eq_true hp, Bool.true_and]
+            dsimp only [mE0, mO0]
+            rw [testBit_clip, testBit_clip]
+            have hd1 : decide (r < 2 * bw) = false := decide_eq_false (by omega)
+            have hd2 : decide (r < 2 * bw - gap) = false := decide_eq_false (by omega)
+            simp [hd1, hd2]
+          · simp [hrP]
+        have hX1_slice : ∀ p, p < nB →
+            blockSlice P p X1 =
+              ((blockSlice P p X) &&& mE_raw) ||| (((blockSlice P p X) >>> gap) &&& mO_raw) := by
+          intro p hp
+          apply Nat.eq_of_testBit_eq
+          intro r
+          by_cases hr2bw : r < 2 * bw
+          · have hrP : r < P := by dsimp [P]; omega
+            rw [testBit_blockSlice, decide_eq_true hrP, Bool.true_and]
+            dsimp only [X1]
+            have hpos : p * P + r = r + p * P := by ring
+            have hdiv : (p * P + r) / P = p := by
+              rw [hpos, Nat.add_mul_div_right _ _ (by dsimp [P]; omega), Nat.div_eq_of_lt hrP, Nat.zero_add]
+            have hmod : (p * P + r) % P = r := by
+              rw [hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrP]
+            simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftRight,
+                hrepE, hrepO, hdiv, hmod, decide_eq_true hp, Bool.true_and]
+            have hlhs1 : (X.testBit (p * P + r) && mE0.testBit r) =
+                ((blockSlice P p X).testBit r && mE_raw.testBit r) := by
+              dsimp only [mE0]
+              rw [testBit_clip, decide_eq_true hr2bw, Bool.and_true,
+                  testBit_blockSlice, decide_eq_true hrP, Bool.true_and]
+            rw [hlhs1]
+            congr 1
+            by_cases hr_gap : r < 2 * bw - gap
+            · have hrgP : gap + r < P := by dsimp [P]; omega
+              dsimp only [mO0]
+              rw [testBit_clip, decide_eq_true hr_gap, Bool.and_true,
+                  testBit_blockSlice, decide_eq_true hrgP, Bool.true_and,
+                  show gap + (p * P + r) = p * P + (gap + r) by ring]
+            · dsimp only [mO0]
+              rw [testBit_clip, decide_eq_false hr_gap, Bool.and_false, Bool.and_false,
+                  hX_act p hp (gap + r) (by omega), Bool.false_and]
+          · rw [hX1_act p hp r (by omega)]
+            rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_and, Nat.testBit_shiftRight,
+                hX_act p hp r (by omega), hX_act p hp (gap + r) (by omega)]
+            simp
+        have hspan' : ((nb + 1) / 2 - 1) * (curW * 2) < bw := by
+          have h1 : ((nb + 1) / 2 - 1) * 2 ≤ nb - 1 := by omega
+          calc ((nb + 1) / 2 - 1) * (curW * 2)
+              = (((nb + 1) / 2 - 1) * 2) * curW := by ring
+            _ ≤ (nb - 1) * curW := Nat.mul_le_mul_right curW h1
+            _ < bw := hspan
+        have ih := periodicPackAux_spec fuel ((nb + 1) / 2) (curW * 2) bw nB X1
+          (by omega) hbw (by omega) hspan' hnB hnB64 hX1_hi hX1_act
+        dsimp only at ih ⊢
+        dsimp only [applyPackLoop]
+        have hmul2 : 2 * curW * 2 = 2 * (curW * 2) := by ring
+        rw [hmul2]
+        exact ⟨ih.1, fun p hp => by rw [ih.2 p hp, hX1_slice p hp]⟩
+
+theorem periodicUnpackAux_spec :
+    ∀ (fuel nb curW bw nB X : Nat),
+      1 ≤ curW → 1 ≤ bw → 1 ≤ nb → nb ≤ 2 ^ fuel → fuel ≤ 32 → (nb - 1) * curW < bw →
+      1 ≤ nB → nB < 2 ^ 64 →
+      (∀ j, nB * (3 * bw) ≤ j → X.testBit j = false) →
+      (∀ p, p < nB → ∀ r, bw ≤ r → (blockSlice (3 * bw) p X).testBit r = false) →
+      (∀ p, p < nB → ∀ r, nb * curW ≤ r → (blockSlice (3 * bw) p X).testBit r = false) →
+      let stepsP := buildPeriodicPackAux fuel nb curW (2 * curW) (2 * bw) (repUnit (3 * bw) nB)
+      let steps0 := buildPackStepsAux fuel nb curW (2 * curW)
+      let out := unpackRec stepsP X
+      (∀ j, nB * (3 * bw) ≤ j → out.testBit j = false) ∧
+      (∀ p, p < nB → blockSlice (3 * bw) p out = unpackRec steps0 (blockSlice (3 * bw) p X))
+  | 0, _, _, _, _, _, _, _, _, _, _, _, _, _, hX_hi, _, _ => by
+      dsimp only [buildPeriodicPackAux, buildPackStepsAux, unpackRec]
+      exact ⟨hX_hi, fun _ _ => rfl⟩
+  | fuel + 1, nb, curW, bw, nB, X, hw, hbw, hnb, hpow, hfuel, hspan, hnB, hnB64, hX_hi, hX_bw, hX_nb => by
+      unfold buildPeriodicPackAux buildPackStepsAux
+      by_cases hstop : (decide (nb ≤ 1) || (curW == 2 * curW)) = true
+      · rw [ite_eq_left hstop, ite_eq_left hstop]
+        dsimp only [unpackRec]
+        exact ⟨hX_hi, fun _ _ => rfl⟩
+      · rw [ite_eq_right hstop, ite_eq_right hstop]
+        simp only [Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq, not_or] at hstop
+        have hnb2 : 2 ≤ nb := by omega
+        have hcurW_lt_bw : curW < bw := by
+          have h1 : 1 * curW ≤ (nb - 1) * curW := Nat.mul_le_mul_right curW (by omega)
+          omega
+        have hpow' : (nb + 1) / 2 ≤ 2 ^ fuel := by rw [Nat.pow_succ] at hpow; omega
+        have hspan' : ((nb + 1) / 2 - 1) * (curW * 2) < bw := by
+          have h1 : ((nb + 1) / 2 - 1) * 2 ≤ nb - 1 := by omega
+          calc ((nb + 1) / 2 - 1) * (curW * 2)
+              = (((nb + 1) / 2 - 1) * 2) * curW := by ring
+            _ ≤ (nb - 1) * curW := Nat.mul_le_mul_right curW h1
+            _ < bw := hspan
+        have hX_nb' : ∀ p, p < nB → ∀ r, ((nb + 1) / 2) * (curW * 2) ≤ r → (blockSlice (3 * bw) p X).testBit r = false := by
+          intro p hp r hr
+          apply hX_nb p hp r
+          have h1 : nb ≤ 2 * ((nb + 1) / 2) := by omega
+          have h2 : nb * curW ≤ (2 * ((nb + 1) / 2)) * curW := Nat.mul_le_mul_right curW h1
+          have h3 : (2 * ((nb + 1) / 2)) * curW = ((nb + 1) / 2) * (curW * 2) := by ring
+          omega
+        have ih := periodicUnpackAux_spec fuel ((nb + 1) / 2) (curW * 2) bw nB X
+          (by omega) hbw (by omega) hpow' (by omega) hspan' hnB hnB64 hX_hi hX_bw hX_nb'
+        dsimp only at ih ⊢
+        dsimp only [unpackRec]
+        have hmul2 : 2 * curW * 2 = 2 * (curW * 2) := by ring
+        rw [hmul2]
+        set P := 3 * bw
+        set gap := 2 * curW - curW
+        have hgap_eq : gap = curW := by dsimp [gap]; omega
+        set nEven := (nb + 1) / 2
+        set nOdd := nb / 2
+        set mE_raw := combMask (2 * (2 * curW)) curW nEven
+        set mO_raw := combMask (2 * (2 * curW)) curW nOdd <<< curW
+        set mE0 := mE_raw &&& ((1 <<< (2 * bw)) - 1)
+        set mO0 := mO_raw &&& ((1 <<< (2 * bw - gap)) - 1)
+        have hmE0_lt : mE0 < 2 ^ P :=
+          lt_of_lt_of_le (mask_lt_two_pow mE_raw (2 * bw)) (Nat.pow_le_pow_right (by decide) (by dsimp [P]; omega))
+        have hmO0_lt : mO0 < 2 ^ P :=
+          lt_of_lt_of_le (mask_lt_two_pow mO_raw (2 * bw - gap)) (Nat.pow_le_pow_right (by decide) (by dsimp [P]; omega))
+        have hrepE := testBit_repUnit_mul (P := P) (count := nB) (M := mE0) (by dsimp [P]; omega) hmE0_lt hnB64
+        have hrepO := testBit_repUnit_mul (P := P) (count := nB) (M := mO0) (by dsimp [P]; omega) hmO0_lt hnB64
+        set Y := unpackRec (buildPeriodicPackAux fuel ((nb + 1) / 2) (curW * 2) (2 * (curW * 2)) (2 * bw) (repUnit P nB)) X
+        set Y1 := (Y &&& (repUnit P nB * mE0)) ||| ((Y &&& (repUnit P nB * mO0)) <<< gap)
+        have hYp_bounds : ∀ p, p < nB →
+            (∀ r, 2 * bw ≤ r → ((blockSlice P p Y) &&& mE_raw).testBit r = false) ∧
+            (∀ r, 2 * bw - gap ≤ r → ((blockSlice P p Y) &&& mO_raw).testBit r = false) := by
+          intro p hp
+          have hYeq := ih.2 p hp
+          have hu_spec := unpackRecAux_spec fuel ((nb + 1) / 2) (curW * 2) (2 * (curW * 2))
+            (blockSlice P p X) (by omega) (by omega) (by omega) hpow' (by omega) (hX_nb' p hp)
+          have hnb64 : nb < 2 ^ 64 := by
+            calc nb ≤ 2 ^ (fuel + 1) := hpow
+              _ ≤ 2 ^ 33 := Nat.pow_le_pow_right (by decide) (by omega)
+              _ < 2 ^ 64 := by decide
+          have hmO_bit := testBit_combMask (2 * (2 * curW)) curW nOdd (by omega) (by omega) (by omega)
+          refine ⟨?_, ?_⟩
+          · intro r hr
+            rw [Nat.testBit_and, hYeq, hu_spec r]
+            by_cases hc : r / (2 * (curW * 2)) < (nb + 1) / 2 ∧ r % (2 * (curW * 2)) < curW * 2
+            · rw [ite_eq_left hc]
+              have hdm := Nat.div_add_mod r (2 * (curW * 2))
+              set q := r / (2 * (curW * 2))
+              set rem := r % (2 * (curW * 2))
+              have hidx_bw : bw ≤ q * (curW * 2) + rem := by
+                have h2 : 2 * (q * (curW * 2) + rem) = 2 * (curW * 2) * q + 2 * rem := by ring
+                omega
+              rw [hX_bw p hp _ hidx_bw, Bool.false_and]
+            · rw [ite_eq_right hc, Bool.false_and]
+          · intro r hr
+            rw [Nat.testBit_and, hYeq, hu_spec r]
+            by_cases hc : r / (2 * (curW * 2)) < (nb + 1) / 2 ∧ r % (2 * (curW * 2)) < curW * 2
+            · rw [ite_eq_left hc]
+              dsimp only [mO_raw]
+              rw [Nat.testBit_shiftLeft]
+              by_cases hgeW : r ≥ curW
+              · rw [decide_eq_true hgeW, Bool.true_and, hmO_bit (r - curW)]
+                by_cases hm : (r - curW) / (2 * (2 * curW)) < nOdd ∧ (r - curW) % (2 * (2 * curW)) < curW
+                · rw [decide_eq_true hm, Bool.and_true]
+                  have h4 : 2 * (curW * 2) = 2 * (2 * curW) := by ring
+                  have hdm_sub := Nat.div_add_mod (r - curW) (2 * (2 * curW))
+                  rw [Nat.mul_comm] at hdm_sub
+                  set q0 := (r - curW) / (2 * (2 * curW))
+                  set rem0 := (r - curW) % (2 * (2 * curW))
+                  have hr_eq : r = (curW + rem0) + q0 * (2 * (2 * curW)) := by omega
+                  have hdiv_r : r / (2 * (curW * 2)) = q0 := by
+                    rw [h4, hr_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+                  have hmod_r : r % (2 * (curW * 2)) = curW + rem0 := by
+                    rw [h4, hr_eq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+                  rw [hdiv_r, hmod_r]
+                  have hidx_bw : bw ≤ q0 * (curW * 2) + (curW + rem0) := by
+                    rw [hgap_eq] at hr
+                    have h2 : 2 * (q0 * (curW * 2) + (curW + rem0)) =
+                        q0 * (2 * (2 * curW)) + 2 * curW + 2 * rem0 := by ring
+                    omega
+                  exact hX_bw p hp _ hidx_bw
+                · rw [decide_eq_false hm, Bool.and_false]
+              · simp [hgeW]
+            · rw [ite_eq_right hc, Bool.false_and]
+        refine ⟨?_, ?_⟩
+        · intro j hj
+          have hdiv_ge : nB ≤ j / P := (Nat.le_div_iff_mul_le (by dsimp [P]; omega)).2 hj
+          dsimp only [Y1]
+          rw [Nat.testBit_or, Nat.testBit_and, hrepE j]
+          have hd : decide (j / P < nB) = false := decide_eq_false (by omega)
+          rw [hd, Bool.false_and, Bool.and_false, Bool.false_or, Nat.testBit_shiftLeft]
+          by_cases hjg : j ≥ gap
+          · rw [decide_eq_true hjg, Bool.true_and, Nat.testBit_and, hrepO (j - gap)]
+            by_cases hdiv_lt : (j - gap) / P < nB
+            · have hdm := Nat.div_add_mod (j - gap) P
+              have hle : ((j - gap) / P + 1) * P ≤ nB * P := Nat.mul_le_mul_right P hdiv_lt
+              have h1 : ((j - gap) / P + 1) * P = P * ((j - gap) / P) + 3 * bw := by dsimp [P]; ring
+              dsimp only [mO0]
+              rw [testBit_clip]
+              have hd2 : decide ((j - gap) % P < 2 * bw - gap) = false := decide_eq_false (by omega)
+              simp [hd2]
+            · simp [hdiv_lt]
+          · simp [hjg]
+        · intro p hp
+          apply Nat.eq_of_testBit_eq
+          intro r
+          set Yp := unpackRec (buildPackStepsAux fuel nEven (curW * 2) (2 * (curW * 2))) (blockSlice P p X)
+          have hYeq : blockSlice P p Y = Yp := ih.2 p hp
+          have hYb := hYp_bounds p hp
+          rw [hYeq] at hYb
+          by_cases hrP : r < P
+          · rw [testBit_blockSlice, decide_eq_true hrP, Bool.true_and]
+            dsimp only [Y1]
+            have hpos : p * P + r = r + p * P := by ring
+            have hdiv : (p * P + r) / P = p := by
+              rw [hpos, Nat.add_mul_div_right _ _ (by dsimp [P]; omega), Nat.div_eq_of_lt hrP, Nat.zero_add]
+            have hmod : (p * P + r) % P = r := by
+              rw [hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrP]
+            rw [Nat.testBit_or, Nat.testBit_and, hrepE, hdiv, hmod, decide_eq_true hp, Bool.true_and]
+            rw [Nat.testBit_or, Nat.testBit_shiftLeft, Nat.testBit_shiftLeft]
+            have heven_eq : (Y.testBit (p * P + r) && mE0.testBit r) = (Yp &&& mE_raw).testBit r := by
+              by_cases hr2 : r < 2 * bw
+              · dsimp only [mE0]
+                rw [testBit_clip, decide_eq_true hr2, Bool.and_true, Nat.testBit_and,
+                    ← hYeq, testBit_blockSlice, decide_eq_true hrP, Bool.true_and]
+              · dsimp only [mE0]
+                rw [testBit_clip, decide_eq_false hr2, Bool.and_false, Bool.and_false, hYb.1 r (by omega)]
+            rw [heven_eq]
+            congr 1
+            by_cases hrg : r ≥ gap
+            · have hpPrg : p * P + r ≥ gap := by omega
+              rw [decide_eq_true hpPrg, decide_eq_true hrg, Bool.true_and, Bool.true_and]
+              have hsub_eq : p * P + r - gap = p * P + (r - gap) := by omega
+              have hrg_lt : r - gap < P := by omega
+              have hsub_pos : p * P + (r - gap) = (r - gap) + p * P := by ring
+              have hdiv_sub : (p * P + (r - gap)) / P = p := by
+                rw [hsub_pos, Nat.add_mul_div_right _ _ (by dsimp [P]; omega), Nat.div_eq_of_lt hrg_lt, Nat.zero_add]
+              have hmod_sub : (p * P + (r - gap)) % P = r - gap := by
+                rw [hsub_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrg_lt]
+              rw [hsub_eq, Nat.testBit_and, hrepO, hdiv_sub, hmod_sub, decide_eq_true hp, Bool.true_and]
+              by_cases hr2g : r - gap < 2 * bw - gap
+              · dsimp only [mO0]
+                rw [testBit_clip, decide_eq_true hr2g, Bool.and_true, Nat.testBit_and,
+                    ← hYeq, testBit_blockSlice, decide_eq_true hrg_lt, Bool.true_and]
+              · dsimp only [mO0]
+                rw [testBit_clip, decide_eq_false hr2g, Bool.and_false, Bool.and_false, hYb.2 (r - gap) (by omega)]
+            · rw [decide_eq_false hrg, Bool.false_and]
+              by_cases hpPrg : p * P + r ≥ gap
+              · rw [decide_eq_true hpPrg, Bool.true_and, Nat.testBit_and, hrepO]
+                have hp_pos : 1 ≤ p := by
+                  cases p with
+                  | zero => simp at hpPrg; omega
+                  | succ p' => omega
+                have hsub_prev : p * P + r - gap = (P + r - gap) + (p - 1) * P := by
+                  have hp1 : p * P = (p - 1) * P + P := by
+                    conv_lhs => rw [show p = (p - 1) + 1 by omega, Nat.succ_mul]
+                  omega
+                have hrem_lt : P + r - gap < P := by omega
+                have hmod_prev : (p * P + r - gap) % P = P + r - gap := by
+                  rw [hsub_prev, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrem_lt]
+                rw [hmod_prev]
+                dsimp only [mO0]
+                rw [testBit_clip]
+                have hd2 : decide (P + r - gap < 2 * bw - gap) = false := decide_eq_false (by dsimp [P]; omega)
+                simp [hd2]
+              · simp [hpPrg]
+          · rw [testBit_blockSlice, decide_eq_false hrP, Bool.false_and]
+            rw [Nat.testBit_or, hYb.1 r (by dsimp [P] at hrP; omega), Bool.false_or,
+                Nat.testBit_shiftLeft]
+            by_cases hrg : r ≥ gap
+            · rw [decide_eq_true hrg, Bool.true_and, hYb.2 (r - gap) (by dsimp [P] at hrP; omega)]
+            · simp [hrg]
+
+theorem PascalStageInv_unique {d t : Nat} {f : Nat → Bool} {A1 A2 : List Nat}
+    (h1 : PascalStageInv d t f A1) (h2 : PascalStageInv d t f A2) : A1 = A2 := by
+  have hl1 := h1.1
+  have hl2 := h2.1
+  apply List.ext_getElem (by omega)
+  intro k hk1 hk2
+  have hkt : k ≤ t := by omega
+  have hg1 : A1[k] = A1.getD k 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk1]; rfl
+  have hg2 : A2[k] = A2.getD k 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk2]; rfl
+  rw [hg1, hg2]
+  apply Nat.eq_of_testBit_eq
+  intro j
+  set kS := 1 <<< k
+  set ck := Nat.choose t k
+  set w := ck * kS
+  have hkS_pos : 1 ≤ kS := by dsimp [kS]; rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.one_le_two_pow
+  have hck_pos : 1 ≤ ck := Nat.choose_pos hkt
+  have hw_pos : 1 ≤ w := Nat.mul_pos hck_pos hkS_pos
+  by_cases hj : j < pow3 (d - t) * w
+  · set hi := j / w
+    set r := j % w
+    set c := r / kS
+    set u := r % kS
+    have hhi : hi < pow3 (d - t) := (Nat.div_lt_iff_lt_mul hw_pos).2 hj
+    have hr : r < w := Nat.mod_lt _ hw_pos
+    have hc : c < ck := (Nat.div_lt_iff_lt_mul hkS_pos).2 hr
+    have hu : u < kS := Nat.mod_lt _ hkS_pos
+    have hdm1 := Nat.div_add_mod j w
+    have hdm2 := Nat.div_add_mod r kS
+    have hj_eq : j = hi * w + (c * kS + u) := by
+      rw [Nat.mul_comm w hi] at hdm1
+      rw [Nat.mul_comm kS c] at hdm2
+      omega
+    rw [hj_eq, h1.2.2 hi k c u hhi hkt hc hu, h2.2.2 hi k c u hhi hkt hc hu]
+  · dsimp [w, ck, kS] at hj
+    rw [h1.2.1 k hkt j (by omega), h2.2.1 k hkt j (by omega)]
+
+def mkFwdRowS (d t k : Nat) : FwdRowS :=
+  let p3Rem := pow3 (d - 1 - t)
+  let prows := pascalRows d
+  let ckRow := prows.getD t []
+  let nextRow := prows.getD (t + 1) []
+  let ck := ckRow.getD k 0
+  let kShift := 1 <<< k
+  let bw := kShift * ck
+  let sIn := 3 * bw
+  let wCurTot := (nextRow.getD k 0) <<< k
+  let wNextTot := (nextRow.getD (k + 1) 0) <<< (k + 1)
+  let wNext0 := (ckRow.getD (k + 1) 0) <<< (k + 1)
+  let ms1 := combMask sIn bw p3Rem
+  let mLo3 := combMask sIn bw p3Rem
+  let mHi3 := mLo3 <<< bw
+  let unpackCk3 := (buildPeriodicPack ck kShift (2 * kShift) (2 * bw) sIn p3Rem).reverse
+  let stride1 := buildStrideOp p3Rem sIn wCurTot
+  let stride23 := buildStrideOp p3Rem sIn wNextTot
+  { bw, kShift, wPrev0 := wNext0, ms1, mLo3, mHi3, unpackCk3, stride1, stride23 }
+
+def mkFwdStepS (d t : Nat) : FwdStepS :=
+  { rows := (List.range (t + 1)).map (mkFwdRowS d t) }
+
+def mkInvBuildS (d idx k : Nat) : InvBuildS :=
+  let t := d - 1 - idx
+  let p3Rem := pow3 idx
+  let prows := pascalRows d
+  let prevC := prows.getD t []
+  let nextC := prows.getD (t + 1) []
+  let ck := prevC.getD k 0
+  let kShift := 1 <<< k
+  let bw := kShift * ck
+  let sOut := 3 * bw
+  let wCurTot := (nextC.getD k 0) <<< k
+  let wNextTot := (nextC.getD (k + 1) 0) <<< (k + 1)
+  let wNext0 := (prevC.getD (k + 1) 0) <<< (k + 1)
+  let mk0 := combMask wCurTot bw p3Rem
+  let mk1 := combMask wNextTot (2 * bw) p3Rem <<< wNext0
+  let mE0 := combMask (2 * kShift) kShift ck &&& ((1 <<< (2 * bw)) - 1)
+  let mEven3 := repUnit sOut p3Rem * mE0
+  let mOdd3 := mEven3 <<< kShift
+  let packCk3 := buildPeriodicPack ck kShift (2 * kShift) (2 * bw) sOut p3Rem
+  let stride1 := buildStrideOp p3Rem wCurTot sOut
+  let stride23 := buildStrideOp p3Rem wNextTot sOut
+  { bw, kShift, wPrev0 := wNext0, mk0, mk1, mEven3, mOdd3, packCk3, stride1, stride23 }
+
+def mkInvStepS (d idx : Nat) : InvStepS :=
+  let t := d - 1 - idx
+  { t, builds := (List.range (t + 1)).map (mkInvBuildS d idx) }
+
+theorem fastCtx_fwdS_eq (r : Nat) :
+    (buildFastCtx r).fwdS = (List.range (r - 1)).map (mkFwdStepS (r - 1)) := rfl
+
+theorem fastCtx_invS_eq (r : Nat) :
+    (buildFastCtx r).invS = (List.range (r - 1)).map (mkInvStepS (r - 1)) := rfl
+
+private theorem choose_le_succ_left (t k : Nat) : Nat.choose t k ≤ Nat.choose (t + 1) k := by
+  cases k with
+  | zero => simp
+  | succ k' =>
+      have : (t + 1).choose (k' + 1) = t.choose k' + t.choose (k' + 1) := Nat.choose_succ_succ t k'
+      omega
+
+theorem fwdCellS_spec {d t k : Nat} {f : Nat → Bool} {ak : Nat}
+    (hd : d ≤ 13) (ht : t < d) (hk : k ≤ t)
+    (_hak_high : ∀ j, pow3 (d - t) * (Nat.choose t k * (1 <<< k)) ≤ j → ak.testBit j = false)
+    (hak_val : ∀ hi c u, hi < pow3 (d - t) → c < Nat.choose t k → u < 1 <<< k →
+      ak.testBit (hi * (Nat.choose t k * (1 <<< k)) + (c * (1 <<< k) + u)) =
+        f (hi * pow3 t + pascalComp t k c u)) :
+    let (x1s, ys) := fwdCellS (mkFwdRowS d t k) ak
+    let p3Rem := pow3 (d - 1 - t)
+    let wCur := Nat.choose (t + 1) k * (1 <<< k)
+    let wNext := Nat.choose (t + 1) (k + 1) * (1 <<< (k + 1))
+    let cNext0 := Nat.choose t (k + 1)
+    (∀ j, p3Rem * wCur ≤ j → x1s.testBit j = false) ∧
+    (∀ hi' c u, hi' < p3Rem → c < Nat.choose (t + 1) k → u < 1 <<< k →
+      x1s.testBit (hi' * wCur + (c * (1 <<< k) + u)) =
+        if c < Nat.choose t k then f ((3 * hi') * pow3 t + pascalComp t k c u) else false) ∧
+    (∀ j, p3Rem * wNext ≤ j → ys.testBit j = false) ∧
+    (∀ hi' c u', hi' < p3Rem → c < Nat.choose (t + 1) (k + 1) → u' < 1 <<< (k + 1) →
+      ys.testBit (hi' * wNext + (c * (1 <<< (k + 1)) + u')) =
+        if c < cNext0 then false
+        else f ((3 * hi' + (1 + u' / (1 <<< k))) * pow3 t + pascalComp t k (c - cNext0) (u' % (1 <<< k)))) := by
+  set p3Rem := pow3 (d - 1 - t)
+  set ck := Nat.choose t k
+  set kShift := 1 <<< k
+  set bw := kShift * ck
+  have hpr_t := (pascalRows_spec d).2 t (by omega)
+  have hpr_t1 := (pascalRows_spec d).2 (t + 1) (by omega)
+  have hck_eq : ((pascalRows d).getD t []).getD k 0 = ck := hpr_t.2 k
+  have hck_next : ((pascalRows d).getD t []).getD (k + 1) 0 = Nat.choose t (k + 1) := hpr_t.2 (k + 1)
+  have hc1_cur : ((pascalRows d).getD (t + 1) []).getD k 0 = Nat.choose (t + 1) k := hpr_t1.2 k
+  have hc1_next : ((pascalRows d).getD (t + 1) []).getD (k + 1) 0 = Nat.choose (t + 1) (k + 1) := hpr_t1.2 (k + 1)
+  have hck_pos : 1 ≤ ck := Nat.choose_pos hk
+  have hkS_pos : 1 ≤ kShift := by
+    dsimp [kShift]; rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.one_le_two_pow
+  have hbw_pos : 1 ≤ bw := Nat.mul_pos hkS_pos hck_pos
+  have hp3_pos : 1 ≤ p3Rem := pow3_pos (d - 1 - t)
+  have hp3_32 : p3Rem ≤ 2 ^ 32 := pow3_le_32 (by omega)
+  have hp3_64 : p3Rem < 2 ^ 64 := by omega
+  have hck_32 : ck ≤ 2 ^ 32 :=
+    le_trans (choose_le_two_pow t k) (Nat.pow_le_pow_right (by decide) (by omega))
+  have hbw_comm : ck * kShift = bw := Nat.mul_comm ck kShift
+  have hp3_step : pow3 (d - t) = 3 * p3Rem := by
+    have hsub : d - t = (d - 1 - t) + 1 := by omega
+    rw [hsub]; rfl
+  have hkS_succ : 1 <<< (k + 1) = 2 * kShift := by
+    dsimp [kShift]; simp [Nat.shiftLeft_eq, Nat.pow_succ]; ring
+  set wCur := Nat.choose (t + 1) k * kShift
+  set wNext0 := Nat.choose t (k + 1) * (1 <<< (k + 1))
+  set wNext := Nat.choose (t + 1) (k + 1) * (1 <<< (k + 1))
+  have hsh_cur : Nat.choose (t + 1) k <<< k = wCur := by dsimp [wCur, kShift]; simp [Nat.shiftLeft_eq]
+  have hsh_n0 : Nat.choose t (k + 1) <<< (k + 1) = wNext0 := by dsimp [wNext0]; simp [Nat.shiftLeft_eq]
+  have hsh_next : Nat.choose (t + 1) (k + 1) <<< (k + 1) = wNext := by dsimp [wNext]; simp [Nat.shiftLeft_eq]
+  have hwCur_ge : bw ≤ wCur := by
+    rw [← hbw_comm]; exact Nat.mul_le_mul_right kShift (choose_le_succ_left t k)
+  have hwNext_eq : wNext = wNext0 + 2 * bw := by
+    dsimp [wNext, wNext0, bw]
+    rw [Nat.choose_succ_succ t k, hkS_succ]
+    ring
+  unfold fwdCellS mkFwdRowS
+  dsimp only
+  rw [hck_eq, hck_next, hc1_cur, hc1_next, hsh_cur, hsh_n0, hsh_next]
+  by_cases hak0 : ak = 0
+  · subst hak0
+    simp only [beq_self_eq_true, ↓reduceIte, Nat.zero_testBit, true_and, implies_true]
+    refine ⟨?_, ?_⟩
+    · intro hi' c u hhi' _ hu
+      by_cases hc_lt : c < ck
+      · rw [ite_eq_left hc_lt]
+        have h0 := hak_val (3 * hi') c u (by rw [hp3_step]; omega) hc_lt hu
+        simpa using h0.symm
+      · rw [ite_eq_right hc_lt]
+    · intro hi' c u' hhi' hc hu'
+      by_cases hc_lt : c < Nat.choose t (k + 1)
+      · rw [ite_eq_left hc_lt]
+      · rw [ite_eq_right hc_lt]
+        have hc_sub : c - Nat.choose t (k + 1) < ck := by
+          have : (t + 1).choose (k + 1) = t.choose k + t.choose (k + 1) := Nat.choose_succ_succ t k
+          omega
+        have hu_div_lt : u' / kShift < 2 :=
+          (Nat.div_lt_iff_lt_mul hkS_pos).2 (by rw [← hkS_succ]; exact hu')
+        have hu_mod : u' % kShift < kShift := Nat.mod_lt _ hkS_pos
+        have h0 := hak_val (3 * hi' + (1 + u' / kShift)) (c - Nat.choose t (k + 1)) (u' % kShift)
+          (by rw [hp3_step]; omega) hc_sub hu_mod
+        simpa using h0.symm
+  · rw [beq_false_of_ne hak0]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    set ms1 := combMask (3 * bw) bw p3Rem
+    have hms1 : ∀ j, ms1.testBit j = decide (j / (3 * bw) < p3Rem ∧ j % (3 * bw) < bw) :=
+      testBit_combMask (3 * bw) bw p3Rem (by omega) (by omega) hp3_64
+    have hclean1 : ∀ j, (ak &&& ms1).testBit j = true → j / (3 * bw) < p3Rem ∧ j % (3 * bw) < bw := by
+      intro j hj; rw [Nat.testBit_and, hms1 j, Bool.and_eq_true, decide_eq_true_eq] at hj; exact hj.2
+    have hst1 := testBit_applyStride (nb := p3Rem) (w := bw) (sIn := 3 * bw) (sOut := wCur)
+      (X := ak &&& ms1) hbw_pos (by omega) hwCur_ge hp3_pos hp3_32 hclean1
+    -- Next, prove the uniform yLoc spec!
+    set akShift := ak >>> bw
+    set mHi3 := ms1 <<< bw
+    set uCk := (buildPeriodicPack ck kShift (2 * kShift) (2 * bw) (3 * bw) p3Rem).reverse
+    set yLoc : Nat :=
+      match uCk with
+      | .nil => akShift &&& (ms1 ||| mHi3)
+      | uCk' =>
+          let lo := akShift &&& ms1
+          let hi := (akShift &&& mHi3) >>> bw
+          applyUnpack uCk' lo ||| (applyUnpack uCk' hi <<< kShift)
+    have hyLoc_spec :
+        (∀ j, yLoc.testBit j = true → j / (3 * bw) < p3Rem ∧ j % (3 * bw) < 2 * bw) ∧
+        (∀ hi' c u', hi' < p3Rem → c < ck → u' < 2 * kShift →
+          yLoc.testBit (hi' * (3 * bw) + (c * (2 * kShift) + u')) =
+            f ((3 * hi' + (1 + u' / kShift)) * pow3 t + pascalComp t k c (u' % kShift))) := by
+      by_cases hck1 : ck ≤ 1
+      · have hck_eq1 : ck = 1 := by omega
+        have huCk_nil : uCk = .nil := by
+          dsimp [uCk, buildPeriodicPack]
+          rw [ite_eq_left (by simp [hck1])]; rfl
+        have hy_def : yLoc = akShift &&& (ms1 ||| mHi3) := by dsimp [yLoc]; rw [huCk_nil]
+        rw [hy_def]
+        have hbw_kS : bw = kShift := by dsimp [bw]; rw [hck_eq1, Nat.mul_one]
+        refine ⟨?_, ?_⟩
+        · intro j hj
+          rw [Nat.testBit_and, Nat.testBit_or, Bool.and_eq_true, Bool.or_eq_true] at hj
+          rcases hj.2 with hm1 | hm2
+          · rw [hms1 j, decide_eq_true_eq] at hm1
+            exact ⟨hm1.1, by omega⟩
+          · dsimp only [mHi3] at hm2
+            rw [Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq, hms1 (j - bw),
+                decide_eq_true_eq] at hm2
+            have hdm := Nat.div_add_mod (j - bw) (3 * bw)
+            set q := (j - bw) / (3 * bw)
+            set r0 := (j - bw) % (3 * bw)
+            have hj_eq : j = (bw + r0) + q * (3 * bw) := by rw [Nat.mul_comm] at hdm; omega
+            rw [hj_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add,
+                Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            exact ⟨hm2.2.1, by omega⟩
+        · intro hi' c u' hhi' hc hu'
+          have hc0 : c = 0 := by omega
+          subst hc0
+          simp only [Nat.zero_mul, Nat.zero_add]
+          set pos := hi' * (3 * bw) + u'
+          have hpos_eq : pos = u' + hi' * (3 * bw) := by dsimp [pos]; ring
+          have hu'_3bw : u' < 3 * bw := by omega
+          have hdiv_pos : pos / (3 * bw) = hi' := by
+            rw [hpos_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hu'_3bw, Nat.zero_add]
+          have hmod_pos : pos % (3 * bw) = u' := by
+            rw [hpos_eq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu'_3bw]
+          rw [Nat.testBit_and, Nat.testBit_or, hms1 pos, hdiv_pos, hmod_pos]
+          by_cases hu_lo : u' < kShift
+          · rw [decide_eq_true ⟨hhi', by omega⟩, Bool.true_or, Bool.and_true]
+            dsimp [akShift]
+            rw [Nat.testBit_shiftRight]
+            have hidx : bw + pos = (3 * hi' + 1) * (ck * kShift) + (0 * kShift + u') := by
+              dsimp [pos, bw]; ring
+            rw [hidx, hak_val (3 * hi' + 1) 0 u' (by rw [hp3_step]; omega) hc hu_lo,
+                Nat.div_eq_of_lt hu_lo, Nat.mod_eq_of_lt hu_lo, Nat.add_zero]
+          · rw [decide_eq_false (by omega), Bool.false_or]
+            dsimp only [mHi3]
+            rw [Nat.testBit_shiftLeft]
+            have hge_bw : pos ≥ bw := by dsimp [pos]; omega
+            have hsub : pos - bw = (u' - bw) + hi' * (3 * bw) := by dsimp [pos]; omega
+            have hdiv_s : (pos - bw) / (3 * bw) = hi' := by
+              rw [hsub, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+            have hmod_s : (pos - bw) % (3 * bw) = u' - bw := by
+              rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            rw [decide_eq_true hge_bw, Bool.true_and, hms1 (pos - bw), hdiv_s, hmod_s,
+                decide_eq_true ⟨hhi', by omega⟩, Bool.and_true]
+            dsimp [akShift]
+            rw [Nat.testBit_shiftRight]
+            have hu_2kS : u' < 2 * kShift := hu'
+            have hu_div1 : u' / kShift = 1 := by
+              rw [show u' = (u' - kShift) + 1 * kShift by omega,
+                  Nat.add_mul_div_right _ _ hkS_pos, Nat.div_eq_of_lt (by omega), Nat.zero_add]
+            have hu_mod1 : u' % kShift = u' - kShift := by
+              conv_lhs => rw [show u' = (u' - kShift) + 1 * kShift by omega]
+              rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            have hidx : bw + pos = (3 * hi' + 2) * (ck * kShift) + (0 * kShift + (u' - kShift)) := by
+              have hpos_def : pos = hi' * (3 * bw) + u' := rfl
+              rw [hpos_def, hbw_kS, hck_eq1]
+              have hlin : (3 * hi' + 2) * (1 * kShift) = hi' * (3 * kShift) + 2 * kShift := by ring
+              omega
+            rw [hidx, hak_val (3 * hi' + 2) 0 (u' - kShift) (by rw [hp3_step]; omega) hc (by omega),
+                hu_div1, hu_mod1]
+      · have hck2 : 2 ≤ ck := by omega
+        have hnot_stop : (decide (ck ≤ 1) || (kShift == 2 * kShift)) = false := by
+          simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not, beq_eq_false_iff_ne]; omega
+        have huCk_eq : uCk = (buildPeriodicPackAux 32 ck kShift (2 * kShift) (2 * bw) (repUnit (3 * bw) p3Rem)).reverse := by
+          dsimp [uCk, buildPeriodicPack]; rw [ite_eq_right (by rw [hnot_stop]; decide)]
+        set stepsP := buildPeriodicPackAux 32 ck kShift (2 * kShift) (2 * bw) (repUnit (3 * bw) p3Rem)
+        set steps0 := buildPackStepsAux 32 ck kShift (2 * kShift)
+        set lo := akShift &&& ms1
+        set hi := (akShift &&& mHi3) >>> bw
+        have hy_def : yLoc = applyUnpack stepsP.reverse lo ||| (applyUnpack stepsP.reverse hi <<< kShift) := by
+          dsimp [yLoc]; rw [huCk_eq]
+          cases hrev : stepsP.reverse with
+          | nil =>
+              -- impossible since ck >= 2 and fuel = 32, stepsP is .cons ...
+              exfalso
+              have hcons : ∃ g me mo rest, stepsP = .cons g me mo rest := by
+                dsimp [stepsP, buildPeriodicPackAux]
+                rw [ite_eq_right (by rw [hnot_stop]; decide)]
+                exact ⟨_, _, _, _, rfl⟩
+              rcases hcons with ⟨g, me, mo, rest, hsp⟩
+              rw [hsp] at hrev
+              have hne : ∀ s a b c d, PackSteps.reverseAux s (.cons a b c d) ≠ .nil := by
+                intro s; induction s with
+                | nil => intros; simp [PackSteps.reverseAux]
+                | cons g' me' mo' r' ih => intros; simp [PackSteps.reverseAux]; exact ih _ _ _ _
+              exact absurd hrev (hne rest g me mo .nil)
+          | cons g me mo rest => rfl
+        rw [hy_def]
+        have hspan : (ck - 1) * kShift < bw := by
+          have : (ck - 1) * kShift + kShift = ck * kShift := by
+            conv_rhs => rw [show ck = (ck - 1) + 1 by omega, Nat.succ_mul]
+          omega
+        have hlo_hi : ∀ j, p3Rem * (3 * bw) ≤ j → lo.testBit j = false := by
+          intro j hj
+          have hdiv_ge : p3Rem ≤ j / (3 * bw) := (Nat.le_div_iff_mul_le (by omega)).2 hj
+          dsimp [lo]; rw [Nat.testBit_and, hms1 j, decide_eq_false (by omega), Bool.and_false]
+        have hlo_bw : ∀ p, p < p3Rem → ∀ r, bw ≤ r → (blockSlice (3 * bw) p lo).testBit r = false := by
+          intro p hp r hr
+          rw [testBit_blockSlice]
+          by_cases hr3 : r < 3 * bw
+          · rw [decide_eq_true hr3, Bool.true_and]
+            dsimp [lo]
+            have hpos : p * (3 * bw) + r = r + p * (3 * bw) := by ring
+            rw [Nat.testBit_and, hms1, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr3,
+                decide_eq_false (by omega), Bool.and_false]
+          · simp [hr3]
+        have hhi_hi : ∀ j, p3Rem * (3 * bw) ≤ j → hi.testBit j = false := by
+          intro j hj
+          dsimp [hi, mHi3]
+          rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+              decide_eq_true (by omega), Bool.true_and, show bw + j - bw = j by omega,
+              hms1 j]
+          have hdiv_ge : p3Rem ≤ j / (3 * bw) := (Nat.le_div_iff_mul_le (by omega)).2 hj
+          rw [decide_eq_false (by omega), Bool.and_false]
+        have hhi_bw : ∀ p, p < p3Rem → ∀ r, bw ≤ r → (blockSlice (3 * bw) p hi).testBit r = false := by
+          intro p hp r hr
+          rw [testBit_blockSlice]
+          by_cases hr3 : r < 3 * bw
+          · rw [decide_eq_true hr3, Bool.true_and]
+            dsimp [hi, mHi3]
+            have hpos : p * (3 * bw) + r = r + p * (3 * bw) := by ring
+            rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+                decide_eq_true (by omega), Bool.true_and,
+                show bw + (p * (3 * bw) + r) - bw = p * (3 * bw) + r by omega,
+                hms1, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr3,
+                decide_eq_false (by omega), Bool.and_false]
+          · simp [hr3]
+        have hpu_lo := periodicUnpackAux_spec 32 ck kShift bw p3Rem lo
+          hkS_pos hbw_pos hck_pos hck_32 (Nat.le_refl 32) hspan hp3_pos hp3_64
+          hlo_hi hlo_bw (by rw [hbw_comm]; exact hlo_bw)
+        have hpu_hi := periodicUnpackAux_spec 32 ck kShift bw p3Rem hi
+          hkS_pos hbw_pos hck_pos hck_32 (Nat.le_refl 32) hspan hp3_pos hp3_64
+          hhi_hi hhi_bw (by rw [hbw_comm]; exact hhi_bw)
+        dsimp only at hpu_lo hpu_hi
+        have happ_eq : ∀ X, applyUnpack stepsP.reverse X = unpackRec stepsP X := by
+          intro X; unfold applyUnpack
+          by_cases hX0 : X = 0
+          · subst hX0
+            simp only [beq_self_eq_true, ↓reduceIte]
+            suffices ∀ s, unpackRec s 0 = 0 from (this stepsP).symm
+            intro s; induction s with
+            | nil => rfl
+            | cons g me mo rest ih => simp [unpackRec, ih]
+          · rw [beq_false_of_ne hX0]; simp [applyUnpackLoop_reverse]
+        rw [happ_eq lo, happ_eq hi]
+        -- Characterization of (unpackRec stepsP X).testBit (p * (3 * bw) + r) for p < p3Rem, r < 3 * bw
+        have hslice_lo : ∀ p, p < p3Rem → ∀ r, r < 3 * bw →
+            (unpackRec stepsP lo).testBit (p * (3 * bw) + r) =
+              if r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift then
+                lo.testBit (p * (3 * bw) + ((r / (2 * kShift)) * kShift + r % (2 * kShift)))
+              else false := by
+          intro p hp r hr
+          have h1 : (unpackRec stepsP lo).testBit (p * (3 * bw) + r) =
+              (blockSlice (3 * bw) p (unpackRec stepsP lo)).testBit r := by
+            rw [testBit_blockSlice, decide_eq_true hr, Bool.true_and]
+          rw [h1, hpu_lo.2 p hp, unpackRecAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega)
+              hck_pos hck_32 (Nat.le_refl 32) (by rw [hbw_comm]; exact hlo_bw p hp) r]
+          by_cases hc : r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift
+          · simp only [ite_eq_left hc, testBit_blockSlice]
+            have hlt3 : (r / (2 * kShift)) * kShift + r % (2 * kShift) < 3 * bw := by
+              have hle : (r / (2 * kShift) + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc.1
+              have h2 : (r / (2 * kShift) + 1) * kShift = (r / (2 * kShift)) * kShift + kShift := Nat.succ_mul _ _
+              rw [hbw_comm] at hle; omega
+            rw [decide_eq_true hlt3, Bool.true_and]
+          · simp only [ite_eq_right hc]
+        have hslice_hi : ∀ p, p < p3Rem → ∀ r, r < 3 * bw →
+            (unpackRec stepsP hi).testBit (p * (3 * bw) + r) =
+              if r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift then
+                hi.testBit (p * (3 * bw) + ((r / (2 * kShift)) * kShift + r % (2 * kShift)))
+              else false := by
+          intro p hp r hr
+          have h1 : (unpackRec stepsP hi).testBit (p * (3 * bw) + r) =
+              (blockSlice (3 * bw) p (unpackRec stepsP hi)).testBit r := by
+            rw [testBit_blockSlice, decide_eq_true hr, Bool.true_and]
+          rw [h1, hpu_hi.2 p hp, unpackRecAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega)
+              hck_pos hck_32 (Nat.le_refl 32) (by rw [hbw_comm]; exact hhi_bw p hp) r]
+          by_cases hc : r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift
+          · simp only [ite_eq_left hc, testBit_blockSlice]
+            have hlt3 : (r / (2 * kShift)) * kShift + r % (2 * kShift) < 3 * bw := by
+              have hle : (r / (2 * kShift) + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc.1
+              have h2 : (r / (2 * kShift) + 1) * kShift = (r / (2 * kShift)) * kShift + kShift := Nat.succ_mul _ _
+              rw [hbw_comm] at hle; omega
+            rw [decide_eq_true hlt3, Bool.true_and]
+          · simp only [ite_eq_right hc]
+        -- Notice: for ANY j, if (unpackRec stepsP X).testBit j = true, then j / (3 * bw) < p3Rem and j % (3 * bw) < 2 * bw - kShift!
+        have hsupp_hi : ∀ j, (unpackRec stepsP hi).testBit j = true →
+            j / (3 * bw) < p3Rem ∧ j % (3 * bw) + kShift < 2 * bw := by
+          intro j hj
+          have hj_lt : j < p3Rem * (3 * bw) := by
+            by_contra hge; rw [hpu_hi.1 j (by omega)] at hj; cases hj
+          set p := j / (3 * bw)
+          set r := j % (3 * bw)
+          have hp : p < p3Rem := (Nat.div_lt_iff_lt_mul (by omega)).2 hj_lt
+          have hr : r < 3 * bw := Nat.mod_lt _ (by omega)
+          have hdm := Nat.div_add_mod j (3 * bw)
+          have hj_eq : j = p * (3 * bw) + r := by dsimp [p, r]; rw [Nat.mul_comm] at hdm; exact hdm.symm
+          rw [hj_eq, hslice_hi p hp r hr] at hj
+          by_cases hc : r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift
+          · refine ⟨hp, ?_⟩
+            have hdm_r := Nat.div_add_mod r (2 * kShift)
+            have hle : (r / (2 * kShift) + 1) * (2 * kShift) ≤ ck * (2 * kShift) :=
+              Nat.mul_le_mul_right (2 * kShift) hc.1
+            have h1 : (r / (2 * kShift) + 1) * (2 * kShift) = (2 * kShift) * (r / (2 * kShift)) + 2 * kShift := by ring
+            have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+            omega
+          · rw [ite_eq_right hc] at hj; cases hj
+        refine ⟨?_, ?_⟩
+        · intro j hj
+          rw [Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true] at hj
+          rcases hj with hj1 | hj2
+          · have hj_lt : j < p3Rem * (3 * bw) := by
+              by_contra hge; rw [hpu_lo.1 j (by omega)] at hj1; cases hj1
+            set p := j / (3 * bw)
+            set r := j % (3 * bw)
+            have hp : p < p3Rem := (Nat.div_lt_iff_lt_mul (by omega)).2 hj_lt
+            have hr : r < 3 * bw := Nat.mod_lt _ (by omega)
+            have hdm := Nat.div_add_mod j (3 * bw)
+            have hj_eq : j = p * (3 * bw) + r := by dsimp [p, r]; rw [Nat.mul_comm] at hdm; exact hdm.symm
+            rw [hj_eq, hslice_lo p hp r hr] at hj1
+            by_cases hc : r / (2 * kShift) < ck ∧ r % (2 * kShift) < kShift
+            · refine ⟨hp, ?_⟩
+              have hdm_r := Nat.div_add_mod r (2 * kShift)
+              have hle : (r / (2 * kShift) + 1) * (2 * kShift) ≤ ck * (2 * kShift) :=
+                Nat.mul_le_mul_right (2 * kShift) hc.1
+              have h1 : (r / (2 * kShift) + 1) * (2 * kShift) = (2 * kShift) * (r / (2 * kShift)) + 2 * kShift := by ring
+              have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+              omega
+            · rw [ite_eq_right hc] at hj1; cases hj1
+          · rw [Bool.and_eq_true, decide_eq_true_eq] at hj2
+            obtain ⟨hp0, hr0⟩ := hsupp_hi (j - kShift) hj2.2
+            have hdm := Nat.div_add_mod (j - kShift) (3 * bw)
+            set p0 := (j - kShift) / (3 * bw)
+            set r0 := (j - kShift) % (3 * bw)
+            have hj_eq : j = (r0 + kShift) + p0 * (3 * bw) := by rw [Nat.mul_comm] at hdm; omega
+            rw [hj_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add,
+                Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            exact ⟨hp0, hr0⟩
+        · intro hi' c u' hhi' hc hu'
+          set r := c * (2 * kShift) + u'
+          have hr_2bw : r < 2 * bw := by
+            have hle : (c + 1) * (2 * kShift) ≤ ck * (2 * kShift) := Nat.mul_le_mul_right _ hc
+            have h1 : (c + 1) * (2 * kShift) = c * (2 * kShift) + 2 * kShift := Nat.succ_mul _ _
+            have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+            omega
+          have hr_pos : r = u' + c * (2 * kShift) := by dsimp [r]; ring
+          have hdiv_r : r / (2 * kShift) = c := by
+            rw [hr_pos, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hu', Nat.zero_add]
+          have hmod_r : r % (2 * kShift) = u' := by
+            rw [hr_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu']
+          rw [Nat.testBit_or, Nat.testBit_shiftLeft, show hi' * (3 * bw) + (c * (2 * kShift) + u') = hi' * (3 * bw) + r from rfl,
+              hslice_lo hi' hhi' r (by omega), hdiv_r, hmod_r]
+          by_cases hu_lo : u' < kShift
+          · rw [ite_eq_left ⟨hc, hu_lo⟩]
+            have hrhs0 : (decide (hi' * (3 * bw) + r ≥ kShift) &&
+                (unpackRec stepsP hi).testBit (hi' * (3 * bw) + r - kShift)) = false := by
+              cases hb_chk : (decide (hi' * (3 * bw) + r ≥ kShift) &&
+                  (unpackRec stepsP hi).testBit (hi' * (3 * bw) + r - kShift))
+              · rfl
+              · exfalso
+                rw [Bool.and_eq_true, decide_eq_true_eq] at hb_chk
+                by_cases hr_ge : r ≥ kShift
+                · have hc_pos : 1 ≤ c := by
+                    cases c with
+                    | zero => dsimp [r] at hr_ge; omega
+                    | succ _ => omega
+                  have hsub : hi' * (3 * bw) + r - kShift = hi' * (3 * bw) + (r - kShift) := by omega
+                  rw [hsub, hslice_hi hi' hhi' (r - kShift) (by omega)] at hb_chk
+                  have hr_sub : r - kShift = (kShift + u') + (c - 1) * (2 * kShift) := by
+                    dsimp [r]
+                    have : c * (2 * kShift) = (c - 1) * (2 * kShift) + 2 * kShift := by
+                      conv_lhs => rw [show c = (c - 1) + 1 by omega, Nat.succ_mul]
+                    omega
+                  have hmod_sub : (r - kShift) % (2 * kShift) = kShift + u' := by
+                    rw [hr_sub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+                  rw [ite_eq_right (by rw [hmod_sub]; omega)] at hb_chk
+                  cases hb_chk.2
+                · have hhi_pos : 1 ≤ hi' := by
+                    cases hi' with
+                    | zero => simp at hb_chk; omega
+                    | succ _ => omega
+                  obtain ⟨_, hmod_lt⟩ := hsupp_hi (hi' * (3 * bw) + r - kShift) hb_chk.2
+                  have hsub : hi' * (3 * bw) + r - kShift = (3 * bw + r - kShift) + (hi' - 1) * (3 * bw) := by
+                    have : hi' * (3 * bw) = (hi' - 1) * (3 * bw) + 3 * bw := by
+                      conv_lhs => rw [show hi' = (hi' - 1) + 1 by omega, Nat.succ_mul]
+                    omega
+                  rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hmod_lt
+                  omega
+            rw [hrhs0, Bool.or_false]
+            dsimp [lo, akShift]
+            have hlt_bw : c * kShift + u' < bw := by
+              have hle : (c + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc
+              have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+              rw [hbw_comm] at hle; omega
+            have hpos_lo : hi' * (3 * bw) + (c * kShift + u') = (c * kShift + u') + hi' * (3 * bw) := by ring
+            rw [Nat.testBit_and, hms1, hpos_lo, Nat.add_mul_div_right _ _ (by omega),
+                Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+                Nat.mod_eq_of_lt (by omega), decide_eq_true ⟨hhi', hlt_bw⟩, Bool.and_true,
+                Nat.testBit_shiftRight]
+            have hidx : bw + ((c * kShift + u') + hi' * (3 * bw)) =
+                (3 * hi' + 1) * (ck * kShift) + (c * kShift + u') := by dsimp [bw]; ring
+            rw [hidx, hak_val (3 * hi' + 1) c u' (by rw [hp3_step]; omega) hc hu_lo,
+                Nat.div_eq_of_lt hu_lo, Nat.mod_eq_of_lt hu_lo, Nat.add_zero]
+          · rw [ite_eq_right (by omega), Bool.false_or]
+            have hge_kS : hi' * (3 * bw) + r ≥ kShift := by dsimp [r]; omega
+            have hsub : hi' * (3 * bw) + r - kShift = hi' * (3 * bw) + (c * (2 * kShift) + (u' - kShift)) := by
+              dsimp [r]; omega
+            have hsub_pos : c * (2 * kShift) + (u' - kShift) = (u' - kShift) + c * (2 * kShift) := by ring
+            have hdiv_s : (c * (2 * kShift) + (u' - kShift)) / (2 * kShift) = c := by
+              rw [hsub_pos, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+            have hmod_s : (c * (2 * kShift) + (u' - kShift)) % (2 * kShift) = u' - kShift := by
+              rw [hsub_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            rw [decide_eq_true hge_kS, Bool.true_and, hsub,
+                hslice_hi hi' hhi' _ (by omega), hdiv_s, hmod_s, ite_eq_left ⟨hc, by omega⟩]
+            dsimp [hi, mHi3, akShift]
+            have hlt_bw : c * kShift + (u' - kShift) < bw := by
+              have hle : (c + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc
+              have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+              rw [hbw_comm] at hle; omega
+            set pos_hi := hi' * (3 * bw) + (c * kShift + (u' - kShift))
+            have hpos_hi_eq : pos_hi = (c * kShift + (u' - kShift)) + hi' * (3 * bw) := by dsimp [pos_hi]; ring
+            rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+                decide_eq_true (by omega), Bool.true_and,
+                show bw + pos_hi - bw = pos_hi by omega,
+                hms1 pos_hi, hpos_hi_eq, Nat.add_mul_div_right _ _ (by omega),
+                Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+                Nat.mod_eq_of_lt (by omega), decide_eq_true ⟨hhi', hlt_bw⟩, Bool.and_true,
+                Nat.testBit_shiftRight]
+            have hu_div1 : u' / kShift = 1 := by
+              rw [show u' = (u' - kShift) + 1 * kShift by omega,
+                  Nat.add_mul_div_right _ _ hkS_pos, Nat.div_eq_of_lt (by omega), Nat.zero_add]
+            have hu_mod1 : u' % kShift = u' - kShift := by
+              conv_lhs => rw [show u' = (u' - kShift) + 1 * kShift by omega]
+              rw [Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+            have hidx : bw + (bw + ((c * kShift + (u' - kShift)) + hi' * (3 * bw))) =
+                (3 * hi' + 2) * (ck * kShift) + (c * kShift + (u' - kShift)) := by dsimp [bw]; ring
+            rw [hidx, hak_val (3 * hi' + 2) c (u' - kShift) (by rw [hp3_step]; omega) hc (by omega),
+                hu_div1, hu_mod1]
+    -- Now conclude all 4 postconditions using `hst1` and `testBit_applyStride` on `yLoc`!
+    have hst23 := testBit_applyStride (nb := p3Rem) (w := 2 * bw) (sIn := 3 * bw) (sOut := wNext)
+      (X := yLoc) (by omega) (by omega) (by omega) hp3_pos hp3_32 hyLoc_spec.1
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro j hj
+      rw [hst1 j]
+      have hdiv_ge : p3Rem ≤ j / wCur := (Nat.le_div_iff_mul_le (by omega)).2 hj
+      exact ite_eq_right (by omega)
+    · intro hi' c u hhi' hc hu
+      have hr_wCur : c * kShift + u < wCur := by
+        have hle : (c + 1) * kShift ≤ Nat.choose (t + 1) k * kShift := Nat.mul_le_mul_right kShift hc
+        have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+        dsimp [wCur]; omega
+      set pos := hi' * wCur + (c * kShift + u)
+      have hpos_eq : pos = (c * kShift + u) + hi' * wCur := by dsimp [pos]; ring
+      have hdiv_pos : pos / wCur = hi' := by
+        rw [hpos_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hr_wCur, Nat.zero_add]
+      have hmod_pos : pos % wCur = c * kShift + u := by
+        rw [hpos_eq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr_wCur]
+      rw [hst1 pos, hdiv_pos, hmod_pos]
+      by_cases hc_lt : c < ck
+      · have hr_bw : c * kShift + u < bw := by
+          have hle : (c + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc_lt
+          have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+          rw [hbw_comm] at hle; omega
+        rw [ite_eq_left ⟨hhi', hr_bw⟩, ite_eq_left hc_lt, Nat.testBit_and]
+        have hpos3 : hi' * (3 * bw) + (c * kShift + u) = (c * kShift + u) + hi' * (3 * bw) := by ring
+        rw [hms1, hpos3, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega),
+            Nat.zero_add, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega),
+            decide_eq_true ⟨hhi', hr_bw⟩, Bool.and_true]
+        have hidx : (c * kShift + u) + hi' * (3 * bw) = (3 * hi') * (ck * kShift) + (c * kShift + u) := by
+          dsimp [bw]; ring
+        rw [hidx, hak_val (3 * hi') c u (by rw [hp3_step]; omega) hc_lt hu]
+      · have hr_ge : bw ≤ c * kShift + u := by
+          have hle : ck * kShift ≤ c * kShift := Nat.mul_le_mul_right kShift (by omega)
+          rw [hbw_comm] at hle; omega
+        rw [ite_eq_right (by omega), ite_eq_right hc_lt]
+    · intro j hj
+      change (applyStride _ yLoc <<< wNext0).testBit j = false
+      rw [Nat.testBit_shiftLeft]
+      by_cases hj_ge : j ≥ wNext0
+      · rw [decide_eq_true hj_ge, Bool.true_and, hst23 (j - wNext0), ite_eq_right]
+        rintro ⟨hdiv_lt, hmod_lt⟩
+        have hdm := Nat.div_add_mod (j - wNext0) wNext
+        have hle : ((j - wNext0) / wNext + 1) * wNext ≤ p3Rem * wNext :=
+          Nat.mul_le_mul_right wNext hdiv_lt
+        have h1 : ((j - wNext0) / wNext + 1) * wNext = wNext * ((j - wNext0) / wNext) + (wNext0 + 2 * bw) := by
+          rw [hwNext_eq]; ring
+        omega
+      · simp [hj_ge]
+    · intro hi' c u' hhi' hc hu'
+      change (applyStride _ yLoc <<< wNext0).testBit (hi' * wNext + (c * (1 <<< (k + 1)) + u')) = _
+      rw [Nat.testBit_shiftLeft]
+      have hr_wNext : c * (1 <<< (k + 1)) + u' < wNext := by
+        have hle : (c + 1) * (1 <<< (k + 1)) ≤ Nat.choose (t + 1) (k + 1) * (1 <<< (k + 1)) :=
+          Nat.mul_le_mul_right _ hc
+        have h1 : (c + 1) * (1 <<< (k + 1)) = c * (1 <<< (k + 1)) + (1 <<< (k + 1)) := Nat.succ_mul _ _
+        dsimp [wNext]; omega
+      set pos := hi' * wNext + (c * (1 <<< (k + 1)) + u')
+      by_cases hc_lt : c < Nat.choose t (k + 1)
+      · rw [ite_eq_left hc_lt]
+        have hr_n0 : c * (1 <<< (k + 1)) + u' < wNext0 := by
+          have hle : (c + 1) * (1 <<< (k + 1)) ≤ Nat.choose t (k + 1) * (1 <<< (k + 1)) :=
+            Nat.mul_le_mul_right _ hc_lt
+          have h1 : (c + 1) * (1 <<< (k + 1)) = c * (1 <<< (k + 1)) + (1 <<< (k + 1)) := Nat.succ_mul _ _
+          dsimp [wNext0]; omega
+        by_cases hp_ge : pos ≥ wNext0
+        · have hhi_pos : 1 ≤ hi' := by
+            cases hi' with
+            | zero => dsimp [pos] at hp_ge; omega
+            | succ _ => omega
+          rw [decide_eq_true hp_ge, Bool.true_and, hst23 (pos - wNext0), ite_eq_right]
+          rintro ⟨_, hmod_lt⟩
+          have hsub : pos - wNext0 = (2 * bw + (c * (1 <<< (k + 1)) + u')) + (hi' - 1) * wNext := by
+            dsimp [pos]
+            have hmul_hi : hi' * wNext = (hi' - 1) * wNext + wNext := by
+              conv_lhs => rw [show hi' = (hi' - 1) + 1 by omega, Nat.succ_mul]
+            omega
+          rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hmod_lt
+          omega
+        · simp [hp_ge]
+      · rw [ite_eq_right hc_lt]
+        have hr_ge_n0 : wNext0 ≤ c * (1 <<< (k + 1)) + u' := by
+          have hle : Nat.choose t (k + 1) * (1 <<< (k + 1)) ≤ c * (1 <<< (k + 1)) :=
+            Nat.mul_le_mul_right _ (by omega)
+          dsimp [wNext0]; omega
+        have hp_ge : pos ≥ wNext0 := by dsimp [pos]; omega
+        set c' := c - Nat.choose t (k + 1)
+        have hc'_lt : c' < ck := by
+          have : (t + 1).choose (k + 1) = t.choose k + t.choose (k + 1) := Nat.choose_succ_succ t k
+          omega
+        have hsub_r : c * (1 <<< (k + 1)) + u' - wNext0 = c' * (2 * kShift) + u' := by
+          dsimp [c', wNext0]
+          have h1 : c = Nat.choose t (k + 1) + (c - Nat.choose t (k + 1)) := by omega
+          conv_lhs => rw [h1, Nat.add_mul]
+          rw [hkS_succ]; omega
+        have hr'_lt : c' * (2 * kShift) + u' < 2 * bw := by
+          have hle : (c' + 1) * (2 * kShift) ≤ ck * (2 * kShift) := Nat.mul_le_mul_right _ hc'_lt
+          have h1 : (c' + 1) * (2 * kShift) = c' * (2 * kShift) + 2 * kShift := Nat.succ_mul _ _
+          have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+          rw [hkS_succ] at hu'; omega
+        have hsub_pos : pos - wNext0 = (c' * (2 * kShift) + u') + hi' * wNext := by
+          dsimp [pos]; omega
+        have hdiv_sub : (pos - wNext0) / wNext = hi' := by
+          rw [hsub_pos, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add]
+        have hmod_sub : (pos - wNext0) % wNext = c' * (2 * kShift) + u' := by
+          rw [hsub_pos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+        rw [decide_eq_true hp_ge, Bool.true_and, hst23 (pos - wNext0), hdiv_sub, hmod_sub,
+            ite_eq_left ⟨hhi', hr'_lt⟩,
+            hyLoc_spec.2 hi' c' u' hhi' hc'_lt (by rw [← hkS_succ]; exact hu')]
+
+theorem fwdTailS_spec :
+    ∀ (len off d t : Nat) (f : Nat → Bool) (prevYs : Nat) (A : List Nat),
+      d ≤ 13 → t < d → off + len = t →
+      PascalStageInv d t f A →
+      (∀ j, pow3 (d - 1 - t) * (Nat.choose (t + 1) (off + 1) * (1 <<< (off + 1))) ≤ j →
+        prevYs.testBit j = false) →
+      (∀ hi' c u', hi' < pow3 (d - 1 - t) → c < Nat.choose (t + 1) (off + 1) → u' < 1 <<< (off + 1) →
+        prevYs.testBit (hi' * (Nat.choose (t + 1) (off + 1) * (1 <<< (off + 1))) + (c * (1 <<< (off + 1)) + u')) =
+          if c < Nat.choose t (off + 1) then false
+          else f ((3 * hi' + (1 + u' / (1 <<< off))) * pow3 t + pascalComp t off (c - Nat.choose t (off + 1)) (u' % (1 <<< off)))) →
+      let out := fwdTailS prevYs
+        ((List.range len).map (fun i => mkFwdRowS d t (off + 1 + i)))
+        (A.drop (off + 1))
+      out.length = len + 1 ∧
+      ∀ idx, idx ≤ len →
+        let kp := off + 1 + idx
+        (∀ j, pow3 (d - 1 - t) * (Nat.choose (t + 1) kp * (1 <<< kp)) ≤ j →
+          (out.getD idx 0).testBit j = false) ∧
+        (∀ hi' c u, hi' < pow3 (d - 1 - t) → c < Nat.choose (t + 1) kp → u < 1 <<< kp →
+          (out.getD idx 0).testBit (hi' * (Nat.choose (t + 1) kp * (1 <<< kp)) + (c * (1 <<< kp) + u)) =
+            f (hi' * pow3 (t + 1) + pascalComp (t + 1) kp c u))
+  | 0, off, d, t, f, prevYs, A, _hd, _ht, hoff, hInv, hy_high, hy_val => by
+      have hoff_eq : off = t := by omega
+      subst hoff_eq
+      have hdrop_nil : A.drop (off + 1) = [] := List.drop_eq_nil_of_le (by rw [hInv.1])
+      simp only [List.range_zero, List.map_nil, hdrop_nil, fwdTailS]
+      refine ⟨rfl, fun idx hidx => ?_⟩
+      have hidx0 : idx = 0 := by omega
+      subst hidx0
+      simp only [Nat.add_zero, List.getD_cons_zero]
+      refine ⟨hy_high, fun hi' c u hhi' hc hu => ?_⟩
+      rw [hy_val hi' c u hhi' hc hu, pascalComp_succ_succ]
+      have hcz : Nat.choose off (off + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
+      rw [hcz, ite_eq_right (by omega), ite_eq_right (by omega)]
+      have hk0_pos : 0 < 1 <<< off := by
+        rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.two_pow_pos off
+      have hsh_succ : 1 <<< (off + 1) = (1 <<< off) * 2 := by
+        simp [Nat.shiftLeft_eq, Nat.pow_succ]
+      have hu_div_lt : u / (1 <<< off) < 2 :=
+        (Nat.div_lt_iff_lt_mul hk0_pos).2 (by rw [Nat.mul_comm, ← hsh_succ]; exact hu)
+      rw [Nat.mod_eq_of_lt hu_div_lt]
+      congr 1
+      set dt := 1 + u / (1 <<< off)
+      show (3 * hi' + dt) * pow3 off + _ = hi' * (3 * pow3 off) + (dt * pow3 off + _)
+      ring
+  | len + 1, off, d, t, f, prevYs, A, hd, ht, hoff, hInv, hy_high, hy_val => by
+      have hoff_lt : off < t := by omega
+      have hA_len : off + 1 < A.length := by rw [hInv.1]; omega
+      have hdrop_cons : A.drop (off + 1) = A.getD (off + 1) 0 :: A.drop ((off + 1) + 1) := by
+        rw [List.drop_eq_getElem_cons hA_len, List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem hA_len]
+        rfl
+      have hrows_cons : (List.range (len + 1)).map (fun i => mkFwdRowS d t (off + 1 + i)) =
+          mkFwdRowS d t (off + 1) :: (List.range len).map (fun i => mkFwdRowS d t ((off + 1) + 1 + i)) := by
+        rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+        refine congrArg₂ List.cons rfl ?_
+        apply List.map_congr_left
+        intro i _; dsimp only [Function.comp_apply]; congr 1; omega
+      have hcell := fwdCellS_spec (d := d) (t := t) (k := off + 1) (f := f) (ak := A.getD (off + 1) 0)
+        hd ht (by omega) (hInv.2.1 (off + 1) (by omega))
+        (fun hi c u hhi hc hu => hInv.2.2 hi (off + 1) c u hhi (by omega) hc hu)
+      dsimp only at hcell
+      rcases hcell with ⟨hx1_high, hx1_val, hyk_high, hyk_val⟩
+      set cy := fwdCellS (mkFwdRowS d t (off + 1)) (A.getD (off + 1) 0)
+      have ih := fwdTailS_spec len (off + 1) d t f cy.2 A hd ht (by omega) hInv hyk_high hyk_val
+      dsimp only at ih
+      rw [hrows_cons, hdrop_cons]
+      unfold fwdTailS
+      set tail0 := fwdTailS cy.2
+        ((List.range len).map (fun i => mkFwdRowS d t ((off + 1) + 1 + i)))
+        (List.drop ((off + 1) + 1) A)
+      change ((cy.1 ||| prevYs) :: tail0).length = len + 1 + 1 ∧ _
+      refine ⟨by rw [List.length_cons, ih.1], fun idx hidx => ?_⟩
+      cases idx with
+      | zero =>
+          simp only [Nat.add_zero, List.getD_cons_zero]
+          refine ⟨fun j hj => by rw [Nat.testBit_or, hx1_high j hj, hy_high j hj, Bool.or_false], ?_⟩
+          intro hi' c u hhi' hc hu
+          rw [Nat.testBit_or, hx1_val hi' c u hhi' hc hu, hy_val hi' c u hhi' hc hu, pascalComp_succ_succ]
+          by_cases hc_lt : c < Nat.choose t (off + 1)
+          · simp only [ite_eq_left hc_lt, Bool.or_false]
+            congr 1
+            show (3 * hi') * pow3 t + _ = hi' * (3 * pow3 t) + _
+            ring
+          · simp only [ite_eq_right hc_lt, Bool.false_or]
+            have hk0_pos : 0 < 1 <<< off := by
+              rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.two_pow_pos off
+            have hsh_succ : 1 <<< (off + 1) = (1 <<< off) * 2 := by
+              simp [Nat.shiftLeft_eq, Nat.pow_succ]
+            have hu_div_lt : u / (1 <<< off) < 2 :=
+              (Nat.div_lt_iff_lt_mul hk0_pos).2 (by rw [Nat.mul_comm, ← hsh_succ]; exact hu)
+            rw [Nat.mod_eq_of_lt hu_div_lt]
+            congr 1
+            set dt := 1 + u / (1 <<< off)
+            show (3 * hi' + dt) * pow3 t + _ = hi' * (3 * pow3 t) + (dt * pow3 t + _)
+            ring
+      | succ idx' =>
+          simp only [List.getD_cons_succ, show off + 1 + (idx' + 1) = (off + 1) + 1 + idx' by omega]
+          exact ih.2 idx' (by omega)
+
+theorem fwdExecS_spec {d t : Nat} {f : Nat → Bool} {A : List Nat}
+    (hd : d ≤ 13) (ht : t < d) (hInv : PascalStageInv d t f A) :
+    PascalStageInv d (t + 1) f (fwdExecS (mkFwdStepS d t) A) := by
+  have hA_pos : 0 < A.length := by rw [hInv.1]; omega
+  have hA_cons : A = A.getD 0 0 :: A.drop (0 + 1) := by
+    rcases A with _ | ⟨a0, as⟩
+    · simp at hA_pos
+    · rfl
+  have hrows_cons : (mkFwdStepS d t).rows =
+      mkFwdRowS d t 0 :: (List.range t).map (fun i => mkFwdRowS d t (0 + 1 + i)) := by
+    dsimp [mkFwdStepS]
+    rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+    refine congrArg₂ List.cons rfl ?_
+    apply List.map_congr_left
+    intro i _; dsimp only [Function.comp_apply]; congr 1; omega
+  have hcell0 := fwdCellS_spec (d := d) (t := t) (k := 0) (f := f) (ak := A.getD 0 0)
+    hd ht (Nat.zero_le t) (hInv.2.1 0 (Nat.zero_le t))
+    (fun hi c u hhi hc hu => hInv.2.2 hi 0 c u hhi (Nat.zero_le t) hc hu)
+  dsimp only at hcell0
+  rcases hcell0 with ⟨hx10_high, hx10_val, hy0_high, hy0_val⟩
+  set c0 := fwdCellS (mkFwdRowS d t 0) (A.getD 0 0)
+  have htail := fwdTailS_spec t 0 d t f c0.2 A hd ht (Nat.zero_add t) hInv hy0_high hy0_val
+  dsimp only at htail
+  have hexec : fwdExecS (mkFwdStepS d t) A =
+      c0.1 :: fwdTailS c0.2
+        ((List.range t).map (fun i => mkFwdRowS d t (0 + 1 + i)))
+        (A.drop (0 + 1)) := by
+    unfold fwdExecS
+    rw [hrows_cons]
+    conv_lhs => rw [hA_cons]
+  rw [hexec]
+  have hd_sub : d - (t + 1) = d - 1 - t := by omega
+  refine ⟨by rw [List.length_cons, htail.1], ?_, ?_⟩
+  · intro k hk j hj
+    rw [hd_sub] at hj
+    cases k with
+    | zero =>
+        simp only [List.getD_cons_zero]
+        exact hx10_high j hj
+    | succ idx =>
+        simp only [List.getD_cons_succ]
+        exact (htail.2 idx (by omega)).1 j (by simpa [show 0 + 1 + idx = idx + 1 by omega] using hj)
+  · intro hi k c u hhi hk hc hu
+    rw [hd_sub] at hhi
+    cases k with
+    | zero =>
+        simp only [List.getD_cons_zero]
+        have hc0_z : c = 0 := by simp at hc; omega
+        have hu0_z : u = 0 := by simp at hu; omega
+        subst hc0_z; subst hu0_z
+        have hv := hx10_val hi 0 0 hhi (by simp) (by simp)
+        simp only [Nat.choose_zero_right, Nat.shiftLeft_zero, Nat.mul_one, Nat.zero_add,
+          pascalComp_zero_k] at hv ⊢
+        rw [hv, ite_eq_left (by decide)]
+        congr 1
+        show 3 * hi * pow3 t + 0 = hi * (3 * pow3 t) + 0
+        ring
+    | succ idx =>
+        simp only [List.getD_cons_succ]
+        have hv := (htail.2 idx (by omega)).2 hi c u hhi
+          (by simpa [show 0 + 1 + idx = idx + 1 by omega] using hc)
+          (by simpa [show 0 + 1 + idx = idx + 1 by omega] using hu)
+        simpa [show 0 + 1 + idx = idx + 1 by omega] using hv
+
+theorem invBuildS_spec {d idx k : Nat} {f : Nat → Bool} {aCur aNext : Nat}
+    (hd : d ≤ 13) (hidx : idx < d) (hk : k ≤ d - 1 - idx)
+    (_hCur_high : ∀ j, pow3 idx * (Nat.choose (d - 1 - idx + 1) k * (1 <<< k)) ≤ j → aCur.testBit j = false)
+    (hCur_val : ∀ hi' c u, hi' < pow3 idx → c < Nat.choose (d - 1 - idx + 1) k → u < 1 <<< k →
+      aCur.testBit (hi' * (Nat.choose (d - 1 - idx + 1) k * (1 <<< k)) + (c * (1 <<< k) + u)) =
+        f (hi' * pow3 (d - 1 - idx + 1) + pascalComp (d - 1 - idx + 1) k c u))
+    (_hNext_high : ∀ j, pow3 idx * (Nat.choose (d - 1 - idx + 1) (k + 1) * (1 <<< (k + 1))) ≤ j → aNext.testBit j = false)
+    (hNext_val : ∀ hi' c u, hi' < pow3 idx → c < Nat.choose (d - 1 - idx + 1) (k + 1) → u < 1 <<< (k + 1) →
+      aNext.testBit (hi' * (Nat.choose (d - 1 - idx + 1) (k + 1) * (1 <<< (k + 1))) + (c * (1 <<< (k + 1)) + u)) =
+        f (hi' * pow3 (d - 1 - idx + 1) + pascalComp (d - 1 - idx + 1) (k + 1) c u)) :
+    let t := d - 1 - idx
+    let out := invBuildS (mkInvBuildS d idx k) aCur aNext
+    (∀ j, pow3 (d - t) * (Nat.choose t k * (1 <<< k)) ≤ j → out.testBit j = false) ∧
+    (∀ hi c u, hi < pow3 (d - t) → c < Nat.choose t k → u < 1 <<< k →
+      out.testBit (hi * (Nat.choose t k * (1 <<< k)) + (c * (1 <<< k) + u)) =
+        f (hi * pow3 t + pascalComp t k c u)) := by
+  set t := d - 1 - idx
+  set p3Rem := pow3 idx
+  have hp3_step : pow3 (d - t) = 3 * p3Rem := by
+    have : d - t = idx + 1 := by omega
+    rw [this]; rfl
+  set ck := Nat.choose t k
+  set kShift := 1 <<< k
+  set bw := kShift * ck
+  have hbw_comm : ck * kShift = bw := Nat.mul_comm ck kShift
+  have hpr_t := (pascalRows_spec d).2 t (by omega)
+  have hpr_t1 := (pascalRows_spec d).2 (t + 1) (by omega)
+  have hck_eq : ((pascalRows d).getD t []).getD k 0 = ck := hpr_t.2 k
+  have hck_next : ((pascalRows d).getD t []).getD (k + 1) 0 = Nat.choose t (k + 1) := hpr_t.2 (k + 1)
+  have hc1_cur : ((pascalRows d).getD (t + 1) []).getD k 0 = Nat.choose (t + 1) k := hpr_t1.2 k
+  have hc1_next : ((pascalRows d).getD (t + 1) []).getD (k + 1) 0 = Nat.choose (t + 1) (k + 1) := hpr_t1.2 (k + 1)
+  have hck_pos : 1 ≤ ck := Nat.choose_pos hk
+  have hkS_pos : 1 ≤ kShift := by
+    dsimp [kShift]; rw [Nat.shiftLeft_eq, Nat.one_mul]; exact Nat.one_le_two_pow
+  have hbw_pos : 1 ≤ bw := Nat.mul_pos hkS_pos hck_pos
+  have hp3_pos : 1 ≤ p3Rem := pow3_pos idx
+  have hp3_32 : p3Rem ≤ 2 ^ 32 := pow3_le_32 (by omega)
+  have hp3_64 : p3Rem < 2 ^ 64 := by omega
+  have hck_32 : ck ≤ 2 ^ 32 :=
+    le_trans (choose_le_two_pow t k) (Nat.pow_le_pow_right (by decide) (by omega))
+  have hck_64 : ck < 2 ^ 64 := by omega
+  have hkS_succ : 1 <<< (k + 1) = 2 * kShift := by
+    dsimp [kShift]; simp [Nat.shiftLeft_eq, Nat.pow_succ]; ring
+  set wCur := Nat.choose (t + 1) k * kShift
+  set wNext0 := Nat.choose t (k + 1) * (1 <<< (k + 1))
+  set wNext := Nat.choose (t + 1) (k + 1) * (1 <<< (k + 1))
+  have hsh_cur : Nat.choose (t + 1) k <<< k = wCur := by dsimp [wCur, kShift]; simp [Nat.shiftLeft_eq]
+  have hsh_n0 : Nat.choose t (k + 1) <<< (k + 1) = wNext0 := by dsimp [wNext0]; simp [Nat.shiftLeft_eq]
+  have hsh_next : Nat.choose (t + 1) (k + 1) <<< (k + 1) = wNext := by dsimp [wNext]; simp [Nat.shiftLeft_eq]
+  have hwCur_ge : bw ≤ wCur := by
+    rw [← hbw_comm]; exact Nat.mul_le_mul_right kShift (choose_le_succ_left t k)
+  have hwNext_eq : wNext = wNext0 + 2 * bw := by
+    dsimp [wNext, wNext0, bw]
+    rw [Nat.choose_succ_succ t k, hkS_succ]
+    ring
+  unfold invBuildS mkInvBuildS
+  dsimp only
+  change (let ck0 := ((pascalRows d).getD t []).getD k 0; _)
+  -- simplify row lookups
+  simp only [show d - 1 - idx = t from rfl, hck_eq, hck_next, hc1_cur, hc1_next, hsh_cur, hsh_n0, hsh_next]
+  set mk0 := combMask wCur bw p3Rem
+  set mk1_base := combMask wNext (2 * bw) p3Rem
+  set mk1 := mk1_base <<< wNext0
+  have hmk0 : ∀ j, mk0.testBit j = decide (j / wCur < p3Rem ∧ j % wCur < bw) :=
+    testBit_combMask wCur bw p3Rem (by omega) hwCur_ge hp3_64
+  have hmk1_b : ∀ j, mk1_base.testBit j = decide (j / wNext < p3Rem ∧ j % wNext < 2 * bw) :=
+    testBit_combMask wNext (2 * bw) p3Rem (by omega) (by omega) hp3_64
+  have hclean0 : ∀ j, (aCur &&& mk0).testBit j = true → j / wCur < p3Rem ∧ j % wCur < bw := by
+    intro j hj; rw [Nat.testBit_and, hmk0 j, Bool.and_eq_true, decide_eq_true_eq] at hj; exact hj.2
+  have hclean1 : ∀ j, (((aNext &&& mk1) >>> wNext0)).testBit j = true → j / wNext < p3Rem ∧ j % wNext < 2 * bw := by
+    intro j hj
+    dsimp [mk1] at hj
+    rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+        Bool.and_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+        show wNext0 + j - wNext0 = j by omega, hmk1_b j, decide_eq_true_eq] at hj
+    exact hj.2.2
+  have hst1 := testBit_applyStride (nb := p3Rem) (w := bw) (sIn := wCur) (sOut := 3 * bw)
+    (X := aCur &&& mk0) hbw_pos hwCur_ge (by omega) hp3_pos hp3_32 hclean0
+  have hst23 := testBit_applyStride (nb := p3Rem) (w := 2 * bw) (sIn := wNext) (sOut := 3 * bw)
+    (X := (aNext &&& mk1) >>> wNext0) (by omega) (by omega) (by omega) hp3_pos hp3_32 hclean1
+  set x1s := applyStride (buildStrideOp p3Rem wCur (3 * bw)) (aCur &&& mk0)
+  set ys := applyStride (buildStrideOp p3Rem wNext (3 * bw)) ((aNext &&& mk1) >>> wNext0)
+  have hys_val : ∀ hi' c u', hi' < p3Rem → c < ck → u' < 2 * kShift →
+      ys.testBit (hi' * (3 * bw) + (c * (2 * kShift) + u')) =
+        f ((3 * hi' + (1 + u' / kShift)) * pow3 t + pascalComp t k c (u' % kShift)) := by
+    intro hi' c u' hhi' hc hu'
+    have hr_2bw : c * (2 * kShift) + u' < 2 * bw := by
+      have hle : (c + 1) * (2 * kShift) ≤ ck * (2 * kShift) := Nat.mul_le_mul_right _ hc
+      have h1 : (c + 1) * (2 * kShift) = c * (2 * kShift) + 2 * kShift := Nat.succ_mul _ _
+      have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+      omega
+    set pos3 := hi' * (3 * bw) + (c * (2 * kShift) + u')
+    have hp3_eq : pos3 = (c * (2 * kShift) + u') + hi' * (3 * bw) := by dsimp [pos3]; ring
+    rw [hst23 pos3, hp3_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega),
+        Nat.zero_add, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega),
+        ite_eq_left ⟨hhi', hr_2bw⟩, Nat.testBit_shiftRight, Nat.testBit_and]
+    dsimp [mk1]
+    set posN := hi' * wNext + (c * (2 * kShift) + u')
+    have hpN_eq : posN = (c * (2 * kShift) + u') + hi' * wNext := by dsimp [posN]; ring
+    rw [Nat.testBit_shiftLeft, decide_eq_true (by omega),
+        Bool.true_and, show wNext0 + posN - wNext0 = posN by omega,
+        hmk1_b posN, hpN_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega),
+        Nat.zero_add, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega),
+        decide_eq_true ⟨hhi', hr_2bw⟩, Bool.and_true]
+    set c' := Nat.choose t (k + 1) + c
+    have hc'_lt : c' < Nat.choose (t + 1) (k + 1) := by
+      dsimp [c']
+      have : (t + 1).choose (k + 1) = t.choose k + t.choose (k + 1) := Nat.choose_succ_succ t k
+      omega
+    have hw_idx : wNext0 + posN = hi' * (Nat.choose (t + 1) (k + 1) * (1 <<< (k + 1))) + (c' * (1 <<< (k + 1)) + u') := by
+      dsimp [posN, wNext0, wNext, c']; rw [hkS_succ]; ring
+    rw [← hpN_eq, hw_idx, hNext_val hi' c' u' hhi' hc'_lt (by rw [hkS_succ]; exact hu'),
+        pascalComp_succ_succ, ite_eq_right (by dsimp [c']; omega),
+        show c' - Nat.choose t (k + 1) = c by dsimp [c']; omega]
+    have hu_div_lt : u' / kShift < 2 := (Nat.div_lt_iff_lt_mul hkS_pos).2 hu'
+    rw [Nat.mod_eq_of_lt hu_div_lt]
+    congr 1
+    set dt := 1 + u' / kShift
+    show hi' * (3 * pow3 t) + (dt * pow3 t + _) = (3 * hi' + dt) * pow3 t + _
+    ring
+  -- Now prove uniform spec of `p23`!
+  set mE0 := combMask (2 * kShift) kShift ck &&& ((1 <<< (2 * bw)) - 1)
+  set mEven3 := repUnit (3 * bw) p3Rem * mE0
+  set mOdd3 := mEven3 <<< kShift
+  set pCk := buildPeriodicPack ck kShift (2 * kShift) (2 * bw) (3 * bw) p3Rem
+  set p23 : Nat :=
+    match pCk with
+    | .nil => ys
+    | pCk' =>
+        let lo := applyPack pCk' (ys &&& mEven3)
+        let hi := applyPack pCk' ((ys &&& mOdd3) >>> kShift)
+        lo ||| (hi <<< bw)
+  have hp23_spec :
+      (∀ j, p23.testBit j = true → j / (3 * bw) < p3Rem ∧ j % (3 * bw) < 2 * bw) ∧
+      (∀ hi' s c u, hi' < p3Rem → s < 2 → c < ck → u < kShift →
+        p23.testBit (hi' * (3 * bw) + (s * bw + (c * kShift + u))) =
+          f ((3 * hi' + (1 + s)) * pow3 t + pascalComp t k c u)) := by
+    by_cases hck1 : ck ≤ 1
+    · have hck_eq1 : ck = 1 := by omega
+      have hpCk_nil : pCk = .nil := by
+        dsimp [pCk, buildPeriodicPack]; rw [ite_eq_left (by simp [hck1])]
+      have hp23_eq : p23 = ys := by dsimp [p23]; rw [hpCk_nil]
+      rw [hp23_eq]
+      have hbw_kS : bw = kShift := by dsimp [bw]; rw [hck_eq1, Nat.mul_one]
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        rw [hst23 j] at hj
+        by_cases hc : j / (3 * bw) < p3Rem ∧ j % (3 * bw) < 2 * bw
+        · exact hc
+        · rw [ite_eq_right hc] at hj; cases hj
+      · intro hi' s c u hhi' hs hc hu
+        have hc0 : c = 0 := by omega
+        subst hc0
+        simp only [Nat.zero_mul, Nat.zero_add]
+        rcases (show s = 0 ∨ s = 1 by omega) with rfl | rfl
+        · have h1 : 0 * bw + u = 0 * (2 * kShift) + u := by simp
+          rw [h1, hys_val hi' 0 u hhi' hc (by omega)]
+          simp [Nat.div_eq_of_lt hu, Nat.mod_eq_of_lt hu]
+        · have h1 : 1 * bw + u = 0 * (2 * kShift) + (kShift + u) := by rw [hbw_kS]; omega
+          rw [h1, hys_val hi' 0 (kShift + u) hhi' hc (by omega)]
+          have hu_div : (kShift + u) / kShift = 1 := by
+            rw [Nat.add_comm, show u + kShift = u + 1 * kShift by omega,
+                Nat.add_mul_div_right _ _ hkS_pos, Nat.div_eq_of_lt hu, Nat.zero_add]
+          have hu_mod : (kShift + u) % kShift = u := by
+            rw [Nat.add_comm, show u + kShift = u + 1 * kShift by omega,
+                Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu]
+          rw [hu_div, hu_mod]
+    · have hck2 : 2 ≤ ck := by omega
+      have hnot_stop : (decide (ck ≤ 1) || (kShift == 2 * kShift)) = false := by
+        simp only [Bool.or_eq_false_iff, decide_eq_false_iff_not, beq_eq_false_iff_ne]; omega
+      set stepsP := buildPeriodicPackAux 32 ck kShift (2 * kShift) (2 * bw) (repUnit (3 * bw) p3Rem)
+      have hpCk_eq : pCk = stepsP := by
+        dsimp [pCk, buildPeriodicPack]; rw [ite_eq_right (by rw [hnot_stop]; decide)]
+      have hp23_eq : p23 = applyPack stepsP (ys &&& mEven3) ||| (applyPack stepsP ((ys &&& mOdd3) >>> kShift) <<< bw) := by
+        dsimp [p23]; rw [hpCk_eq]
+        have hcons : ∃ g me mo rest, stepsP = .cons g me mo rest := by
+          dsimp [stepsP, buildPeriodicPackAux]
+          rw [ite_eq_right (by rw [hnot_stop]; decide)]
+          exact ⟨_, _, _, _, rfl⟩
+        rcases hcons with ⟨g, me, mo, rest, hsp⟩
+        rw [hsp]
+      rw [hp23_eq]
+      have hmE0_lt : mE0 < 2 ^ (3 * bw) := by
+        apply Nat.lt_pow_two_of_testBit
+        intro i hi
+        dsimp [mE0]
+        rw [Nat.testBit_and, Nat.shiftLeft_eq 1 (2 * bw), Nat.one_mul, Nat.testBit_two_pow_sub_one,
+            decide_eq_false (by omega), Bool.and_false]
+      have hrepE := testBit_repUnit_mul (P := 3 * bw) (count := p3Rem) (M := mE0) (by omega) hmE0_lt hp3_64
+      have hmE_bit := testBit_combMask (2 * kShift) kShift ck (by omega) (by omega) hck_64
+      have happ_pack : ∀ X, applyPack stepsP X = applyPackLoop stepsP X := by
+        intro X; unfold applyPack
+        by_cases hX0 : X = 0
+        · subst hX0; simp only [beq_self_eq_true, ↓reduceIte]
+          suffices ∀ s, applyPackLoop s 0 = 0 from (this stepsP).symm
+          intro s; induction s with
+          | nil => rfl
+          | cons g me mo rest ih => simp [applyPackLoop, ih]
+        · rw [beq_false_of_ne hX0]; simp
+      rw [happ_pack, happ_pack]
+      have hspan : (ck - 1) * kShift < bw := by
+        have : (ck - 1) * kShift + kShift = ck * kShift := by
+          conv_rhs => rw [show ck = (ck - 1) + 1 by omega, Nat.succ_mul]
+        omega
+      set Xlo := ys &&& mEven3
+      set Xhi := (ys &&& mOdd3) >>> kShift
+      have hXlo_hi : ∀ j, p3Rem * (3 * bw) ≤ j → Xlo.testBit j = false := by
+        intro j hj
+        have hdiv_ge : p3Rem ≤ j / (3 * bw) := (Nat.le_div_iff_mul_le (by omega)).2 hj
+        dsimp [Xlo, mEven3]; rw [Nat.testBit_and, hrepE j, decide_eq_false (by omega), Bool.false_and, Bool.and_false]
+      have hXlo_act : ∀ p, p < p3Rem → ∀ r, 2 * bw ≤ r → (blockSlice (3 * bw) p Xlo).testBit r = false := by
+        intro p hp r hr
+        rw [testBit_blockSlice]
+        by_cases hr3 : r < 3 * bw
+        · rw [decide_eq_true hr3, Bool.true_and]
+          dsimp [Xlo, mEven3, mE0]
+          have hpos : p * (3 * bw) + r = r + p * (3 * bw) := by ring
+          rw [Nat.testBit_and, hrepE, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr3,
+              Nat.testBit_and, Nat.shiftLeft_eq 1 (2 * bw), Nat.one_mul, Nat.testBit_two_pow_sub_one,
+              decide_eq_false (show ¬ (r < 2 * bw) by omega)]
+          simp
+        · simp [hr3]
+      have hXhi_hi : ∀ j, p3Rem * (3 * bw) ≤ j → Xhi.testBit j = false := by
+        intro j hj
+        dsimp [Xhi, mOdd3, mEven3]
+        rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+            decide_eq_true (by omega), Bool.true_and, show kShift + j - kShift = j by omega,
+            hrepE j]
+        have hdiv_ge : p3Rem ≤ j / (3 * bw) := (Nat.le_div_iff_mul_le (by omega)).2 hj
+        simp [show ¬ (j / (3 * bw) < p3Rem) by omega]
+      have hXhi_act : ∀ p, p < p3Rem → ∀ r, 2 * bw ≤ r → (blockSlice (3 * bw) p Xhi).testBit r = false := by
+        intro p hp r hr
+        rw [testBit_blockSlice]
+        by_cases hr3 : r < 3 * bw
+        · rw [decide_eq_true hr3, Bool.true_and]
+          dsimp [Xhi, mOdd3, mEven3, mE0]
+          have hpos : p * (3 * bw) + r = r + p * (3 * bw) := by ring
+          rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+              decide_eq_true (by omega), Bool.true_and,
+              show kShift + (p * (3 * bw) + r) - kShift = p * (3 * bw) + r by omega,
+              hrepE, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr3,
+              Nat.testBit_and, Nat.shiftLeft_eq 1 (2 * bw), Nat.one_mul, Nat.testBit_two_pow_sub_one,
+              decide_eq_false (show ¬ (r < 2 * bw) by omega)]
+          simp
+        · simp [hr3]
+      have hpp_lo := periodicPackAux_spec 32 ck kShift bw p3Rem Xlo hkS_pos hbw_pos hck_pos hspan hp3_pos hp3_64 hXlo_hi hXlo_act
+      have hpp_hi := periodicPackAux_spec 32 ck kShift bw p3Rem Xhi hkS_pos hbw_pos hck_pos hspan hp3_pos hp3_64 hXhi_hi hXhi_act
+      dsimp only at hpp_lo hpp_hi
+      have hclean_slice_lo : ∀ p, p < p3Rem → ∀ j, (blockSlice (3 * bw) p Xlo).testBit j = true →
+          j / (2 * kShift) < ck ∧ j % (2 * kShift) < kShift := by
+        intro p hp j hj
+        rw [testBit_blockSlice, Bool.and_eq_true, decide_eq_true_eq] at hj
+        dsimp [Xlo, mEven3, mE0] at hj
+        have hpos : p * (3 * bw) + j = j + p * (3 * bw) := by ring
+        rw [Nat.testBit_and, hrepE, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj.1,
+            Nat.testBit_and, hmE_bit j, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hj
+        exact of_decide_eq_true hj.2.2.2.1
+      have hclean_slice_hi : ∀ p, p < p3Rem → ∀ j, (blockSlice (3 * bw) p Xhi).testBit j = true →
+          j / (2 * kShift) < ck ∧ j % (2 * kShift) < kShift := by
+        intro p hp j hj
+        rw [testBit_blockSlice, Bool.and_eq_true, decide_eq_true_eq] at hj
+        dsimp [Xhi, mOdd3, mEven3, mE0] at hj
+        have hpos : p * (3 * bw) + j = j + p * (3 * bw) := by ring
+        rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+            decide_eq_true (by omega), Bool.true_and,
+            show kShift + (p * (3 * bw) + j) - kShift = p * (3 * bw) + j by omega,
+            hrepE, hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hj.1,
+            Nat.testBit_and, hmE_bit j, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true] at hj
+        exact of_decide_eq_true hj.2.2.2.1
+      -- Prove each packed output has support < bw inside every 3 * bw block!
+      have hlo_supp : ∀ j, (applyPackLoop stepsP Xlo).testBit j = true →
+          j / (3 * bw) < p3Rem ∧ j % (3 * bw) < bw := by
+        intro j hj
+        have hj_lt : j < p3Rem * (3 * bw) := by
+          by_contra hge; rw [hpp_lo.1 j (by omega)] at hj; cases hj
+        set p := j / (3 * bw)
+        set r := j % (3 * bw)
+        have hp : p < p3Rem := (Nat.div_lt_iff_lt_mul (by omega)).2 hj_lt
+        have hr : r < 3 * bw := Nat.mod_lt _ (by omega)
+        have hdm := Nat.div_add_mod j (3 * bw)
+        have hj_eq : j = p * (3 * bw) + r := by dsimp [p, r]; rw [Nat.mul_comm] at hdm; exact hdm.symm
+        refine ⟨hp, ?_⟩
+        by_contra hr_ge
+        have hbs : (blockSlice (3 * bw) p (applyPackLoop stepsP Xlo)).testBit r = true := by
+          rw [testBit_blockSlice, decide_eq_true hr, Bool.true_and, ← hj_eq]; exact hj
+        rw [hpp_lo.2 p hp, (applyPackAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega) hck_pos hck_32 (Nat.le_refl 32)).2
+            (hclean_slice_lo p hp) r (by rw [hbw_comm]; omega)] at hbs
+        cases hbs
+      have hhi_supp : ∀ j, (applyPackLoop stepsP Xhi).testBit j = true →
+          j / (3 * bw) < p3Rem ∧ j % (3 * bw) < bw := by
+        intro j hj
+        have hj_lt : j < p3Rem * (3 * bw) := by
+          by_contra hge; rw [hpp_hi.1 j (by omega)] at hj; cases hj
+        set p := j / (3 * bw)
+        set r := j % (3 * bw)
+        have hp : p < p3Rem := (Nat.div_lt_iff_lt_mul (by omega)).2 hj_lt
+        have hr : r < 3 * bw := Nat.mod_lt _ (by omega)
+        have hdm := Nat.div_add_mod j (3 * bw)
+        have hj_eq : j = p * (3 * bw) + r := by dsimp [p, r]; rw [Nat.mul_comm] at hdm; exact hdm.symm
+        refine ⟨hp, ?_⟩
+        by_contra hr_ge
+        have hbs : (blockSlice (3 * bw) p (applyPackLoop stepsP Xhi)).testBit r = true := by
+          rw [testBit_blockSlice, decide_eq_true hr, Bool.true_and, ← hj_eq]; exact hj
+        rw [hpp_hi.2 p hp, (applyPackAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega) hck_pos hck_32 (Nat.le_refl 32)).2
+            (hclean_slice_hi p hp) r (by rw [hbw_comm]; omega)] at hbs
+        cases hbs
+      refine ⟨?_, ?_⟩
+      · intro j hj
+        rw [Nat.testBit_or, Nat.testBit_shiftLeft, Bool.or_eq_true] at hj
+        rcases hj with hj1 | hj2
+        · obtain ⟨h1, h2⟩ := hlo_supp j hj1; exact ⟨h1, by omega⟩
+        · rw [Bool.and_eq_true, decide_eq_true_eq] at hj2
+          obtain ⟨hp0, hr0⟩ := hhi_supp (j - bw) hj2.2
+          have hdm := Nat.div_add_mod (j - bw) (3 * bw)
+          set p0 := (j - bw) / (3 * bw)
+          set r0 := (j - bw) % (3 * bw)
+          have hj_eq : j = (bw + r0) + p0 * (3 * bw) := by rw [Nat.mul_comm] at hdm; omega
+          rw [hj_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt (by omega), Nat.zero_add,
+              Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]
+          exact ⟨hp0, by omega⟩
+      · intro hi' s c u hhi' hs hc hu
+        have hr_bw : c * kShift + u < bw := by
+          have hle : (c + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc
+          have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+          rw [hbw_comm] at hle; omega
+        have hr_2bw : c * (2 * kShift) + u < 2 * bw := by
+          have hle : (c + 1) * (2 * kShift) ≤ ck * (2 * kShift) := Nat.mul_le_mul_right _ hc
+          have h1 : (c + 1) * (2 * kShift) = c * (2 * kShift) + 2 * kShift := Nat.succ_mul _ _
+          have h2 : ck * (2 * kShift) = 2 * bw := by dsimp [bw]; ring
+          omega
+        rcases (show s = 0 ∨ s = 1 by omega) with rfl | rfl
+        · simp only [Nat.zero_mul, Nat.zero_add]
+          rw [Nat.testBit_or, Nat.testBit_shiftLeft]
+          have hrhs0 : (decide (hi' * (3 * bw) + (c * kShift + u) ≥ bw) &&
+              (applyPackLoop stepsP Xhi).testBit (hi' * (3 * bw) + (c * kShift + u) - bw)) = false := by
+            cases hb_chk : (decide (hi' * (3 * bw) + (c * kShift + u) ≥ bw) &&
+                (applyPackLoop stepsP Xhi).testBit (hi' * (3 * bw) + (c * kShift + u) - bw))
+            · rfl
+            · exfalso
+              rw [Bool.and_eq_true, decide_eq_true_eq] at hb_chk
+              have hhi_pos : 1 ≤ hi' := by
+                cases hi' with
+                | zero => simp at hb_chk; omega
+                | succ _ => omega
+              obtain ⟨_, hmod_lt⟩ := hhi_supp _ hb_chk.2
+              have hsub : hi' * (3 * bw) + (c * kShift + u) - bw =
+                  (2 * bw + (c * kShift + u)) + (hi' - 1) * (3 * bw) := by
+                have : hi' * (3 * bw) = (hi' - 1) * (3 * bw) + 3 * bw := by
+                  conv_lhs => rw [show hi' = (hi' - 1) + 1 by omega, Nat.succ_mul]
+                omega
+              rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hmod_lt
+              omega
+          rw [hrhs0, Bool.or_false]
+          have hbs : (applyPackLoop stepsP Xlo).testBit (hi' * (3 * bw) + (c * kShift + u)) =
+              (blockSlice (3 * bw) hi' (applyPackLoop stepsP Xlo)).testBit (c * kShift + u) := by
+            rw [testBit_blockSlice, decide_eq_true (by omega), Bool.true_and]
+          rw [hbs, hpp_lo.2 hi' hhi',
+              (applyPackAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega) hck_pos hck_32 (Nat.le_refl 32)).1 c u hc hu,
+              testBit_blockSlice, decide_eq_true (by omega), Bool.true_and]
+          dsimp [Xlo, mEven3, mE0]
+          have hpos : hi' * (3 * bw) + (c * (2 * kShift) + u) = (c * (2 * kShift) + u) + hi' * (3 * bw) := by ring
+          have hc_pos : c * (2 * kShift) + u = u + c * (2 * kShift) := by ring
+          rw [Nat.testBit_and, hrepE, hpos, Nat.add_mul_div_right _ _ (by omega),
+              Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+              Nat.mod_eq_of_lt (by omega), decide_eq_true hhi', Bool.true_and,
+              Nat.testBit_and, hmE_bit, hc_pos, Nat.add_mul_div_right _ _ (by omega),
+              Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+              Nat.mod_eq_of_lt (by omega), decide_eq_true ⟨hc, hu⟩, Bool.true_and,
+              Nat.shiftLeft_eq 1 (2 * bw), Nat.one_mul, Nat.testBit_two_pow_sub_one,
+              decide_eq_true (by omega), Bool.and_true]
+          have hys0 := hys_val hi' c u hhi' hc (by omega)
+          rw [Nat.div_eq_of_lt hu, Nat.mod_eq_of_lt hu, Nat.add_zero] at hys0
+          rw [show u + c * (2 * kShift) + hi' * (3 * bw) = hi' * (3 * bw) + (c * (2 * kShift) + u) by ring, hys0]
+        · simp only [Nat.one_mul]
+          rw [Nat.testBit_or, Nat.testBit_shiftLeft]
+          have hlhs0 : (applyPackLoop stepsP Xlo).testBit (hi' * (3 * bw) + (bw + (c * kShift + u))) = false := by
+            cases hb_chk : (applyPackLoop stepsP Xlo).testBit (hi' * (3 * bw) + (bw + (c * kShift + u)))
+            · rfl
+            · exfalso
+              obtain ⟨_, hmod_lt⟩ := hlo_supp _ hb_chk
+              have hpos : hi' * (3 * bw) + (bw + (c * kShift + u)) = (bw + (c * kShift + u)) + hi' * (3 * bw) := by ring
+              rw [hpos, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hmod_lt
+              omega
+          have hge_bw : hi' * (3 * bw) + (bw + (c * kShift + u)) ≥ bw := by omega
+          have hsub : hi' * (3 * bw) + (bw + (c * kShift + u)) - bw = hi' * (3 * bw) + (c * kShift + u) := by omega
+          rw [hlhs0, Bool.false_or, decide_eq_true hge_bw, Bool.true_and, hsub]
+          have hbs : (applyPackLoop stepsP Xhi).testBit (hi' * (3 * bw) + (c * kShift + u)) =
+              (blockSlice (3 * bw) hi' (applyPackLoop stepsP Xhi)).testBit (c * kShift + u) := by
+            rw [testBit_blockSlice, decide_eq_true (by omega), Bool.true_and]
+          rw [hbs, hpp_hi.2 hi' hhi',
+              (applyPackAux_spec 32 ck kShift (2 * kShift) _ hkS_pos (by omega) hck_pos hck_32 (Nat.le_refl 32)).1 c u hc hu,
+              testBit_blockSlice, decide_eq_true (by omega), Bool.true_and]
+          dsimp [Xhi, mOdd3, mEven3, mE0]
+          have hpos : hi' * (3 * bw) + (c * (2 * kShift) + u) = (c * (2 * kShift) + u) + hi' * (3 * bw) := by ring
+          have hc_pos : c * (2 * kShift) + u = u + c * (2 * kShift) := by ring
+          rw [Nat.testBit_shiftRight, Nat.testBit_and, Nat.testBit_shiftLeft,
+              decide_eq_true (by omega), Bool.true_and,
+              show kShift + (hi' * (3 * bw) + (c * (2 * kShift) + u)) - kShift = hi' * (3 * bw) + (c * (2 * kShift) + u) by omega,
+              hrepE, hpos, Nat.add_mul_div_right _ _ (by omega),
+              Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+              Nat.mod_eq_of_lt (by omega), decide_eq_true hhi', Bool.true_and,
+              Nat.testBit_and, hmE_bit, hc_pos, Nat.add_mul_div_right _ _ (by omega),
+              Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+              Nat.mod_eq_of_lt (by omega), decide_eq_true ⟨hc, hu⟩, Bool.true_and,
+              Nat.shiftLeft_eq 1 (2 * bw), Nat.one_mul, Nat.testBit_two_pow_sub_one,
+              decide_eq_true (by omega), Bool.and_true]
+          have hys1 := hys_val hi' c (kShift + u) hhi' hc (by omega)
+          have hu_div1 : (kShift + u) / kShift = 1 := by
+            rw [Nat.add_comm, show u + kShift = u + 1 * kShift by omega,
+                Nat.add_mul_div_right _ _ hkS_pos, Nat.div_eq_of_lt hu, Nat.zero_add]
+          have hu_mod1 : (kShift + u) % kShift = u := by
+            rw [Nat.add_comm, show u + kShift = u + 1 * kShift by omega,
+                Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hu]
+          rw [hu_div1, hu_mod1] at hys1
+          rw [show kShift + (u + c * (2 * kShift) + hi' * (3 * bw)) =
+              hi' * (3 * bw) + (c * (2 * kShift) + (kShift + u)) by ring, hys1]
+  -- Combine `x1s` and `p23 <<< bw`!
+  change (∀ j, pow3 (d - t) * (ck * kShift) ≤ j → (x1s ||| (p23 <<< bw)).testBit j = false) ∧
+    (∀ hi c u, hi < pow3 (d - t) → c < ck → u < kShift →
+      (x1s ||| (p23 <<< bw)).testBit (hi * (ck * kShift) + (c * kShift + u)) =
+        f (hi * pow3 t + pascalComp t k c u))
+  refine ⟨?_, ?_⟩
+  · intro j hj
+    rw [hp3_step, hbw_comm] at hj
+    have hj_3bw : p3Rem * (3 * bw) ≤ j := by
+      have : (3 * p3Rem) * bw = p3Rem * (3 * bw) := by ring
+      omega
+    have hdiv_ge : p3Rem ≤ j / (3 * bw) := (Nat.le_div_iff_mul_le (by omega)).2 hj_3bw
+    rw [Nat.testBit_or, hst1 j, ite_eq_right (by omega), Bool.false_or, Nat.testBit_shiftLeft]
+    cases hb_chk : (decide (j ≥ bw) && p23.testBit (j - bw))
+    · rfl
+    · exfalso
+      rw [Bool.and_eq_true, decide_eq_true_eq] at hb_chk
+      obtain ⟨hp0, hr0⟩ := hp23_spec.1 (j - bw) hb_chk.2
+      have hdm := Nat.div_add_mod (j - bw) (3 * bw)
+      have hle : ((j - bw) / (3 * bw) + 1) * (3 * bw) ≤ p3Rem * (3 * bw) :=
+        Nat.mul_le_mul_right (3 * bw) hp0
+      have h1 : ((j - bw) / (3 * bw) + 1) * (3 * bw) = (3 * bw) * ((j - bw) / (3 * bw)) + 3 * bw := by ring
+      omega
+  · intro hi c u hhi hc hu
+    rw [hp3_step] at hhi
+    have hdm_hi := Nat.div_add_mod hi 3
+    set hi' := hi / 3
+    set dt := hi % 3
+    have hhi'_lt : hi' < p3Rem :=
+      (Nat.div_lt_iff_lt_mul (by decide)).2 (by rw [Nat.mul_comm]; exact hhi)
+    have hdt_lt : dt < 3 := Nat.mod_lt _ (by decide)
+    have hr_lt : c * kShift + u < bw := by
+      have hle : (c + 1) * kShift ≤ ck * kShift := Nat.mul_le_mul_right kShift hc
+      have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+      rw [hbw_comm] at hle; omega
+    set pos := hi * (ck * kShift) + (c * kShift + u)
+    have hpos_3 : pos = (dt * bw + (c * kShift + u)) + hi' * (3 * bw) := by
+      dsimp [pos]; rw [hbw_comm, ← hdm_hi]; ring
+    rw [Nat.testBit_or, Nat.testBit_shiftLeft]
+    rcases (show dt = 0 ∨ dt = 1 ∨ dt = 2 by omega) with hd0 | hd12 | hd12
+    · have hhi_eq : hi = 3 * hi' := by omega
+      have hpos0 : pos = (c * kShift + u) + hi' * (3 * bw) := by
+        rw [hd0, Nat.zero_mul, Nat.zero_add] at hpos_3; exact hpos_3
+      have hrhs0 : (decide (pos ≥ bw) && p23.testBit (pos - bw)) = false := by
+        cases hb_chk : (decide (pos ≥ bw) && p23.testBit (pos - bw))
+        · rfl
+        · exfalso
+          rw [Bool.and_eq_true, decide_eq_true_eq] at hb_chk
+          have hhi_pos : 1 ≤ hi' := by
+            cases hhi_c : hi' with
+            | zero => rw [hhi_c] at hpos0; simp at hpos0; omega
+            | succ _ => omega
+          obtain ⟨_, hr0⟩ := hp23_spec.1 (pos - bw) hb_chk.2
+          have hsub : pos - bw = (2 * bw + (c * kShift + u)) + (hi' - 1) * (3 * bw) := by
+            have : hi' * (3 * bw) = (hi' - 1) * (3 * bw) + 3 * bw := by
+              conv_lhs => rw [show hi' = (hi' - 1) + 1 by omega, Nat.succ_mul]
+            omega
+          rw [hsub, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)] at hr0
+          omega
+      rw [hrhs0, Bool.or_false, hst1 pos, hpos0, Nat.add_mul_div_right _ _ (by omega),
+          Nat.div_eq_of_lt (by omega), Nat.zero_add, Nat.add_mul_mod_self_right,
+          Nat.mod_eq_of_lt (by omega), ite_eq_left ⟨hhi'_lt, hr_lt⟩, Nat.testBit_and]
+      have hc_t1 : c < Nat.choose (t + 1) k := lt_of_lt_of_le hc (choose_le_succ_left t k)
+      have hr_wCur : c * kShift + u < wCur := by
+        have hle : (c + 1) * kShift ≤ Nat.choose (t + 1) k * kShift := Nat.mul_le_mul_right kShift hc_t1
+        have h1 : (c + 1) * kShift = c * kShift + kShift := Nat.succ_mul _ _
+        dsimp [wCur]; omega
+      set posC := hi' * wCur + (c * kShift + u)
+      have hpC_eq : posC = (c * kShift + u) + hi' * wCur := by dsimp [posC]; ring
+      rw [hmk0 posC, hpC_eq, Nat.add_mul_div_right _ _ (by omega), Nat.div_eq_of_lt hr_wCur,
+          Nat.zero_add, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr_wCur,
+          decide_eq_true ⟨hhi'_lt, hr_lt⟩, Bool.and_true, ← hpC_eq,
+          hCur_val hi' c u hhi'_lt hc_t1 hu]
+      cases k with
+      | zero =>
+          simp only [pascalComp_zero_k]
+          rw [hhi_eq]; congr 1; show hi' * (3 * pow3 t) + 0 = 3 * hi' * pow3 t + 0; ring
+      | succ kp0 =>
+          rw [pascalComp_succ_succ, ite_eq_left hc, hhi_eq]
+          congr 1; show hi' * (3 * pow3 t) + _ = 3 * hi' * pow3 t + _; ring
+    · have hhi_eq : hi = 3 * hi' + 1 := by omega
+      have hbad0 : ¬ (pos % (3 * bw) < bw) := by
+        rw [hpos_3, hd12, Nat.one_mul, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
+      rw [hst1 pos, ite_eq_right (fun h => hbad0 h.2), Bool.false_or]
+      have hge : pos ≥ bw := by rw [hpos_3, hd12, Nat.one_mul]; omega
+      have hsub : pos - bw = hi' * (3 * bw) + (0 * bw + (c * kShift + u)) := by
+        rw [hpos_3, hd12, Nat.one_mul, Nat.zero_mul, Nat.zero_add]; omega
+      rw [decide_eq_true hge, Bool.true_and, hsub, hp23_spec.2 hi' 0 c u hhi'_lt (by decide) hc hu, hhi_eq]
+    · have hhi_eq : hi = 3 * hi' + 2 := by omega
+      have hbad0 : ¬ (pos % (3 * bw) < bw) := by
+        rw [hpos_3, hd12, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
+      rw [hst1 pos, ite_eq_right (fun h => hbad0 h.2), Bool.false_or]
+      have hge : pos ≥ bw := by rw [hpos_3, hd12]; omega
+      have hsub : pos - bw = hi' * (3 * bw) + (1 * bw + (c * kShift + u)) := by
+        rw [hpos_3, hd12, Nat.one_mul]; omega
+      rw [decide_eq_true hge, Bool.true_and, hsub, hp23_spec.2 hi' 1 c u hhi'_lt (by decide) hc hu, hhi_eq]
+
+theorem invLoopSStep_spec :
+    ∀ (len off d idx : Nat) (f : Nat → Bool) (A : List Nat),
+      d ≤ 13 → idx < d → off + len = d - 1 - idx →
+      PascalStageInv d (d - 1 - idx + 1) f A →
+      let t := d - 1 - idx
+      let out := invLoopSStep
+        ((List.range (len + 1)).map (fun i => mkInvBuildS d idx (off + i)))
+        (A.drop off)
+      out.length = len + 1 ∧
+      ∀ m, m ≤ len →
+        let k := off + m
+        (∀ j, pow3 (d - t) * (Nat.choose t k * (1 <<< k)) ≤ j →
+          (out.getD m 0).testBit j = false) ∧
+        (∀ hi c u, hi < pow3 (d - t) → c < Nat.choose t k → u < 1 <<< k →
+          (out.getD m 0).testBit (hi * (Nat.choose t k * (1 <<< k)) + (c * (1 <<< k) + u)) =
+            f (hi * pow3 t + pascalComp t k c u))
+  | 0, off, d, idx, f, A, hd, hidx, hoff, hInv => by
+      have hoff_eq : off = d - 1 - idx := by omega
+      subst hoff_eq
+      set t := d - 1 - idx
+      have hA_len0 : t < A.length := by rw [hInv.1]; omega
+      have hA_len1 : t + 1 < A.length := by rw [hInv.1]; omega
+      have hA_len2 : A.length ≤ t + 2 := by rw [hInv.1]
+      have hdrop_two : A.drop t = [A.getD t 0, A.getD (t + 1) 0] := by
+        rw [List.drop_eq_getElem_cons hA_len0, List.drop_eq_getElem_cons hA_len1,
+            List.drop_eq_nil_of_le hA_len2]
+        simp [List.getD_eq_getElem?_getD, hA_len0, hA_len1]
+      have hbuilds_one : (List.range 1).map (fun i => mkInvBuildS d idx (t + i)) =
+          [mkInvBuildS d idx t] := by simp
+      have hp3_eq : pow3 (d - (t + 1)) = pow3 idx := by
+        have : d - (t + 1) = idx := by omega
+        rw [this]
+      have hbd := invBuildS_spec (d := d) (idx := idx) (k := t) (f := f)
+        (aCur := A.getD t 0) (aNext := A.getD (t + 1) 0) hd hidx (Nat.le_refl t)
+        (fun j hj => hInv.2.1 t (by omega) j (by rw [hp3_eq]; exact hj))
+        (fun hi' c u hhi' hc hu => hInv.2.2 hi' t c u (by rw [hp3_eq]; exact hhi') (by omega) hc hu)
+        (fun j hj => hInv.2.1 (t + 1) (Nat.le_refl _) j (by rw [hp3_eq]; exact hj))
+        (fun hi' c u hhi' hc hu => hInv.2.2 hi' (t + 1) c u (by rw [hp3_eq]; exact hhi') (Nat.le_refl _) hc hu)
+      dsimp only at hbd
+      rw [hbuilds_one, hdrop_two]
+      simp only [invLoopSStep]
+      refine ⟨rfl, fun m hm => ?_⟩
+      have hm0 : m = 0 := by omega
+      subst hm0
+      simp only [Nat.add_zero, List.getD_cons_zero]
+      exact hbd
+  | len + 1, off, d, idx, f, A, hd, hidx, hoff, hInv => by
+      set t := d - 1 - idx
+      have hA_len0 : off < A.length := by rw [hInv.1]; omega
+      have hA_len1 : off + 1 < A.length := by rw [hInv.1]; omega
+      have hdrop1 : A.drop (off + 1) = A.getD (off + 1) 0 :: A.drop ((off + 1) + 1) := by
+        rw [List.drop_eq_getElem_cons hA_len1, List.getD_eq_getElem?_getD,
+            List.getElem?_eq_getElem hA_len1]
+        rfl
+      have hdrop0 : A.drop off = A.getD off 0 :: A.getD (off + 1) 0 :: A.drop ((off + 1) + 1) := by
+        have h0 : A[off] = A.getD off 0 := by
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hA_len0]; rfl
+        rw [List.drop_eq_getElem_cons hA_len0, h0, hdrop1]
+      have hbuilds_cons : (List.range (len + 1 + 1)).map (fun i => mkInvBuildS d idx (off + i)) =
+          mkInvBuildS d idx off :: (List.range (len + 1)).map (fun i => mkInvBuildS d idx ((off + 1) + i)) := by
+        rw [List.range_succ_eq_map, List.map_cons, List.map_map]
+        refine congrArg₂ List.cons rfl ?_
+        apply List.map_congr_left
+        intro i _; dsimp only [Function.comp_apply]; congr 1; omega
+      have hp3_eq : pow3 (d - (t + 1)) = pow3 idx := by
+        have : d - (t + 1) = idx := by omega
+        rw [this]
+      have hbd := invBuildS_spec (d := d) (idx := idx) (k := off) (f := f)
+        (aCur := A.getD off 0) (aNext := A.getD (off + 1) 0) hd hidx (by omega)
+        (fun j hj => hInv.2.1 off (by omega) j (by rw [hp3_eq]; exact hj))
+        (fun hi' c u hhi' hc hu => hInv.2.2 hi' off c u (by rw [hp3_eq]; exact hhi') (by omega) hc hu)
+        (fun j hj => hInv.2.1 (off + 1) (by omega) j (by rw [hp3_eq]; exact hj))
+        (fun hi' c u hhi' hc hu => hInv.2.2 hi' (off + 1) c u (by rw [hp3_eq]; exact hhi') (by omega) hc hu)
+      dsimp only at hbd
+      have ih := invLoopSStep_spec len (off + 1) d idx f A hd hidx (by omega) hInv
+      dsimp only at ih
+      have hstep_unfold : invLoopSStep
+          ((List.range (len + 1 + 1)).map (fun i => mkInvBuildS d idx (off + i))) (A.drop off) =
+          invBuildS (mkInvBuildS d idx off) (A.getD off 0) (A.getD (off + 1) 0) ::
+            invLoopSStep ((List.range (len + 1)).map (fun i => mkInvBuildS d idx ((off + 1) + i)))
+              (A.drop (off + 1)) := by
+        rw [hbuilds_cons, hdrop0]
+        rcases htl : (List.range (len + 1)).map (fun i => mkInvBuildS d idx ((off + 1) + i)) with _ | ⟨b1, bs⟩
+        · have := congrArg List.length htl; simp at this
+        · simp only [invLoopSStep, hdrop1]
+      rw [hstep_unfold]
+      refine ⟨by rw [List.length_cons, ih.1], fun m hm => ?_⟩
+      cases m with
+      | zero =>
+          simp only [Nat.add_zero, List.getD_cons_zero]
+          exact hbd
+      | succ m' =>
+          simp only [List.getD_cons_succ, show off + (m' + 1) = (off + 1) + m' by omega]
+          exact ih.2 m' (by omega)
+
+theorem invStepExecS_spec {d idx : Nat} {f : Nat → Bool} {A : List Nat}
+    (hd : d ≤ 13) (hidx : idx < d)
+    (hInv : PascalStageInv d (d - 1 - idx + 1) f A) :
+    PascalStageInv d (d - 1 - idx) f (invLoopSStep (mkInvStepS d idx).builds A) := by
+  set t := d - 1 - idx
+  have hloop := invLoopSStep_spec t 0 d idx f A hd hidx (Nat.zero_add t) hInv
+  dsimp only [List.drop_zero] at hloop
+  have hbuilds_eq : (mkInvStepS d idx).builds =
+      (List.range (t + 1)).map (fun i => mkInvBuildS d idx (0 + i)) := by
+    dsimp [mkInvStepS, t]
+    apply List.map_congr_left; intro i _; congr 1; omega
+  rw [hbuilds_eq]
+  refine ⟨hloop.1, ?_, ?_⟩
+  · intro k hk j hj
+    have h := (hloop.2 k hk).1
+    rw [Nat.zero_add] at h
+    exact h j hj
+  · intro hi k c u hhi hk hc hu
+    have h := (hloop.2 k hk).2 hi c u hhi
+    rw [Nat.zero_add] at h
+    exact h hc hu
+
+private theorem fwdLoopS_append (xs ys : List FwdStepS) (A : List Nat) :
+    fwdLoopS (xs ++ ys) A = fwdLoopS ys (fwdLoopS xs A) := by
+  induction xs generalizing A with
+  | nil => rfl
+  | cons s xs ih => simp [fwdLoopS, ih]
+
+private theorem invLoopS_append (xs ys : List InvStepS) (A : List Nat) :
+    invLoopS (xs ++ ys) A = invLoopS ys (invLoopS xs A) := by
+  induction xs generalizing A with
+  | nil => rfl
+  | cons s xs ih => simp [invLoopS, ih]
+
+theorem forwardPascalFast_eq {r B : Nat} (_hr2 : 2 ≤ r) (hr14 : r ≤ 14)
+    (hB_high : ∀ j, pow3 (r - 1) ≤ j → B.testBit j = false) :
+    forwardPascalFast (buildFastCtx r) B = forwardPascal (buildRingCtx r) B := by
+  set d := r - 1
+  have hd13 : d ≤ 13 := by omega
+  have hInit : PascalStageInv d 0 B.testBit [B] := by
+    refine ⟨rfl, ?_, ?_⟩
+    · intro k hk j hj
+      have hk0 : k = 0 := by omega
+      subst hk0
+      exact hB_high j (by simpa using hj)
+    · intro hi k c u _ hk hc hu
+      have hk0 : k = 0 := by omega
+      subst hk0
+      have hc0 : c = 0 := by simp at hc; exact hc
+      have hu0 : u = 0 := by simp at hu; exact hu
+      subst hc0; subst hu0
+      simp [pow3, pascalComp_zero_k]
+  have hBoth : ∀ s, s ≤ d →
+      PascalStageInv d s B.testBit (fwdLoopS ((List.range s).map (mkFwdStepS d)) [B]) ∧
+      PascalStageInv d s B.testBit (fwdLoop ((List.range s).map (mkFwdStep d)) [B]) := by
+    intro s
+    induction s with
+    | zero => intro _; exact ⟨hInit, hInit⟩
+    | succ s ih =>
+        intro hs
+        obtain ⟨hS, hR⟩ := ih (by omega)
+        rw [List.range_succ, List.map_append, List.map_singleton, fwdLoopS_append,
+            List.map_append, List.map_singleton, fwdLoop_append]
+        exact ⟨fwdExecS_spec hd13 (by omega) hS, fwdStepExec_spec hd13 (by omega) hR⟩
+  obtain ⟨hFinS, hFinR⟩ := hBoth d (Nat.le_refl d)
+  unfold forwardPascalFast forwardPascal
+  rw [fastCtx_fwdS_eq r, ringCtx_fwdSteps_eq r]
+  exact PascalStageInv_unique hFinS hFinR
+
+theorem inversePascalFast_eq {r : Nat} {A : List Nat} (_hr2 : 2 ≤ r) (hr14 : r ≤ 14)
+    (hlen : A.length = (r - 1) + 1)
+    (hhigh : ∀ k, k ≤ r - 1 → ∀ j, Nat.choose (r - 1) k * (1 <<< k) ≤ j →
+      (A.getD k 0).testBit j = false) :
+    inversePascalFast (buildFastCtx r) A = inversePascal (buildRingCtx r) A := by
+  set d := r - 1
+  have hd13 : d ≤ 13 := by omega
+  let f : Nat → Bool := fun idx =>
+    let p := pascalDecomp d idx
+    (A.getD p.1 0).testBit (p.2.1 * (1 <<< p.1) + p.2.2)
+  have hInit : PascalStageInv d d f A := by
+    have hp0 : pow3 (d - d) = 1 := by rw [Nat.sub_self]; rfl
+    refine ⟨hlen, ?_, ?_⟩
+    · intro k hk j hj
+      rw [hp0, Nat.one_mul] at hj
+      exact hhigh k hk j hj
+    · intro hi k c u hhi hk hc hu
+      rw [hp0] at hhi
+      have hhi0 : hi = 0 := by omega
+      subst hhi0
+      simp only [Nat.zero_mul, Nat.zero_add]
+      dsimp only [f]
+      rw [pascalDecomp_pascalComp d k c u hk hc hu]
+  have hBoth : ∀ s, s ≤ d →
+      PascalStageInv d (d - s) f (invLoopS ((List.range s).map (mkInvStepS d)) A) ∧
+      PascalStageInv d (d - s) f (invLoop ((List.range s).map (mkInvStep d)) A) := by
+    intro s
+    induction s with
+    | zero => intro _; exact ⟨hInit, hInit⟩
+    | succ s ih =>
+        intro hs
+        obtain ⟨hS, hR⟩ := ih (by omega)
+        have hsub1 : d - s = d - 1 - s + 1 := by omega
+        have hsub2 : d - 1 - s = d - (s + 1) := by omega
+        rw [hsub1] at hS hR
+        rw [List.range_succ, List.map_append, List.map_singleton, invLoopS_append,
+            List.map_append, List.map_singleton, invLoop_append, ← hsub2]
+        exact ⟨invStepExecS_spec hd13 (by omega) hS, invStepExec_spec hd13 (by omega) hR⟩
+  obtain ⟨hFinS, hFinR⟩ := hBoth d (Nat.le_refl d)
+  unfold inversePascalFast inversePascal
+  rw [fastCtx_invS_eq r, ringCtx_invSteps_eq r, PascalStageInv_unique hFinS hFinR]
+
+theorem oneThetaFast_eq {r B : Nat} (hr2 : 2 ≤ r) (hr14 : r ≤ 14)
+    (hB_high : ∀ j, pow3 (r - 1) ≤ j → B.testBit j = false) :
+    oneThetaFast (buildFastCtx r) B = oneTheta (buildRingCtx r) B := by
+  unfold oneThetaFast oneTheta
+  rw [forwardPascalFast_eq hr2 hr14 hB_high]
+  have hbase : (buildFastCtx r).base = buildRingCtx r := rfl
+  rw [hbase]
+  set d := r - 1
+  have hd13 : d ≤ 13 := by omega
+  obtain ⟨hA_len, hA_high, _⟩ := forwardPascal_spec hr2 hr14 hB_high
+  set A := forwardPascal (buildRingCtx r) B
+  rcases hA_eq : A with _ | ⟨a0, aTail⟩
+  · rfl
+  · have hA_drop : A.drop 1 = aTail := by rw [hA_eq]; rfl
+    have hpLayers_eq : (buildRingCtx r).pLayers =
+        (List.range (r / 2)).map (fun i => mkPLayer d (0 + i)) := by
+      rw [ringCtx_pLayers_eq]; apply List.map_congr_left; intro i _; congr 1; omega
+    have hl := oneThetaLayers_loop (r / 2) 0 d A hd13 hA_len (by omega) (by omega) hA_high
+    dsimp only at hl
+    rw [← hpLayers_eq, show 2 * 0 + 1 = 1 by rfl, hA_drop, Nat.sub_zero] at hl
+    apply inversePascalFast_eq hr2 hr14
+    · rw [List.length_cons, hl.1]
+    · intro k hk
+      cases k with
+      | zero =>
+          have ha0 : a0 = A.getD 0 0 := by rw [hA_eq]; rfl
+          rw [List.getD_cons_zero, ha0]
+          exact hA_high 0 (Nat.zero_le d)
+      | succ m =>
+          rw [List.getD_cons_succ]
+          simpa [show 2 * 0 + 1 + m = m + 1 by omega] using (hl.2 m (by omega)).1
+
+theorem kempeStepFast_eq_kempeStep {r B : Nat} (hr2 : 2 ≤ r) (hr14 : r ≤ 14)
+    (hB_high : ∀ j, pow3 (r - 1) ≤ j → B.testBit j = false) :
+    kempeStepFast (buildFastCtx r) B = kempeStep (buildRingCtx r) B := by
+  unfold kempeStepFast kempeStep
+  have hbase : (buildFastCtx r).base = buildRingCtx r := rfl
+  rw [oneThetaFast_eq hr2 hr14 hB_high, hbase]
+
+theorem runKempeLoopFast_eq_runKempeLoop {r target : Nat} (hr2 : 2 ≤ r) (hr14 : r ≤ 14) :
+    ∀ (fuel B : Nat), (∀ j, pow3 (r - 1) ≤ j → B.testBit j = false) →
+      runKempeLoopFast (buildFastCtx r) target fuel B = runKempeLoop (buildRingCtx r) target fuel B
+  | 0, _, _ => rfl
+  | fuel + 1, B, hB_high => by
+      unfold runKempeLoopFast runKempeLoop
+      by_cases hdone : ((B &&& target) == 0) = true
+      · rw [ite_eq_left hdone, ite_eq_left hdone]
+      · rw [ite_eq_right hdone, ite_eq_right hdone]
+        dsimp only
+        rw [kempeStepFast_eq_kempeStep hr2 hr14 hB_high]
+        by_cases hfix : (kempeStep (buildRingCtx r) B == B) = true
+        · rw [ite_eq_left hfix, ite_eq_left hfix]
+        · rw [ite_eq_right hfix, ite_eq_right hfix]
+          apply runKempeLoopFast_eq_runKempeLoop hr2 hr14 fuel
+          intro j hj
+          unfold kempeStep
+          simp only [Nat.testBit_and, hB_high j hj, Bool.false_and]
+
 /-! ## 7. Pure Entry Smart Constructors (`mkPure*Entry`) -/
 
 private theorem checkConfShape_props {cf : FastTangleExec.Conf} (h : checkConfShape cf = true) :
@@ -8984,7 +11490,7 @@ private theorem ringColourings_to_idx {r k : Nat} (hr2 : 2 ≤ r) (hk : k ∈ DC
 
 theorem pure_linearD_good (dict : FastTangleExec.PrimeDict)
     (W : FastTangleExec.GluingWordSpec) (cf : FastTangleExec.Conf)
-    (_hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hValid : FastTangleExec.checkPrimeDictValid dict = true)
     (hCert : checkPureLinearDCert dict W cf = true) :
     (2 ≤ cf.r ∧ cf.r ≤ 14 ∧
       FastTangleExec.checkSym cf = true ∧ FastTangleExec.checkLoop cf = true) ∧
@@ -8994,10 +11500,13 @@ theorem pure_linearD_good (dict : FastTangleExec.PrimeDict)
   split at hCert <;> try cases hCert
   rename_i hShape
   unfold checkPureLinearDCertWithCtx at hCert
+  have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
+  dsimp only at hCert
+  rw [hbase] at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
   simp only [checkStaticLinearD, Bool.and_eq_true, beq_iff_eq] at hSt
-  rcases hSt with ⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hSym⟩, hLoop⟩
+  rcases hSt with ⟨⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hContig⟩, hSym⟩, hLoop⟩
   simp only [Bool.and_eq_true] at hCert
   obtain ⟨hr2, hr14, hrr⟩ := checkConfShape_props hShape
   rw [pureCheckSym_eq] at hSym
@@ -9006,15 +11515,17 @@ theorem pure_linearD_good (dict : FastTangleExec.PrimeDict)
   intro k hk
   obtain ⟨hidx, hlast, hk_eq, hprop_bit⟩ := ringColourings_to_idx hr2 hk
   obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalGluingWordMask (buildRingCtx cf.r) dict W) (by omega)
+  have hloop := hCert.2
+  rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hloop
   have hg := runKempeLoop_sound (cf := DCheck.Conf.of18 cf.to18) hr2 hr14 hrr 200 _ hB_high
     (fun j hj hcol hbf => DCheck.GoodT.base _
-      (evalGluingWordMask_sound hShape hBounds hEmb hj (hB_G0 j hj hcol hbf)))
-    hCert.2 (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
+      (evalGluingWordMask_sound hValid hShape hBounds hEmb hContig hj hcol (hB_G0 j hj hcol hbf)))
+    hloop (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
   exact hk_eq ▸ hg
 
 theorem pure_bowtieD_good (dict : FastTangleExec.PrimeDict)
     (B : FastTangleExec.BowtieWordSpec) (cf : FastTangleExec.Conf)
-    (_hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hValid : FastTangleExec.checkPrimeDictValid dict = true)
     (hCert : checkPureBowtieDCert dict B cf = true) :
     (2 ≤ cf.r ∧ cf.r ≤ 14 ∧
       FastTangleExec.checkSym cf = true ∧ FastTangleExec.checkLoop cf = true) ∧
@@ -9024,10 +11535,13 @@ theorem pure_bowtieD_good (dict : FastTangleExec.PrimeDict)
   split at hCert <;> try cases hCert
   rename_i hShape
   unfold checkPureBowtieDCertWithCtx at hCert
+  have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
+  dsimp only at hCert
+  rw [hbase] at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
   simp only [checkStaticBowtieD, Bool.and_eq_true, beq_iff_eq] at hSt
-  rcases hSt with ⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hSym⟩, hLoop⟩
+  rcases hSt with ⟨⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hContigEar⟩, hSym⟩, hLoop⟩
   simp only [Bool.and_eq_true] at hCert
   obtain ⟨hr2, hr14, hrr⟩ := checkConfShape_props hShape
   rw [pureCheckSym_eq] at hSym
@@ -9036,26 +11550,33 @@ theorem pure_bowtieD_good (dict : FastTangleExec.PrimeDict)
   intro k hk
   obtain ⟨hidx, hlast, hk_eq, hprop_bit⟩ := ringColourings_to_idx hr2 hk
   obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalBowtieWordMask (buildRingCtx cf.r) dict B) (by omega)
+  have hloop := hCert.2
+  rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hloop
   have hg := runKempeLoop_sound (cf := DCheck.Conf.of18 cf.to18) hr2 hr14 hrr 200 _ hB_high
     (fun j hj hcol hbf => DCheck.GoodT.base _
-      (evalBowtieWordMask_sound hShape hBounds hEmb hj (hB_G0 j hj hcol hbf)))
-    hCert.2 (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
+      (evalBowtieWordMask_sound hValid hShape hBounds hEmb hContigEar hj hcol (hB_G0 j hj hcol hbf)))
+    hloop (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
   exact hk_eq ▸ hg
 
-theorem pure_wheelD_good (cf : FastTangleExec.Conf)
-    (hCert : checkPureWheelDCert cf = true) :
+theorem pure_traceD_good (wdict : Array FastTangleExec.BimodAtomSpec)
+    (T : TraceWordSpec) (cf : FastTangleExec.Conf)
+    (hWValid : wdict.all FastTangleExec.checkBimodAtomValid = true)
+    (hCert : checkPureTraceDCert wdict T cf = true) :
     (2 ≤ cf.r ∧ cf.r ≤ 14 ∧
       FastTangleExec.checkSym cf = true ∧ FastTangleExec.checkLoop cf = true) ∧
     ∀ k, k ∈ DCheck.ringColourings cf.to18.r →
       DCheck.GoodT (DCheck.matchTableN 10) (DCheck.Conf.of18 cf.to18) k := by
-  unfold checkPureWheelDCert at hCert
+  unfold checkPureTraceDCert at hCert
   split at hCert <;> try cases hCert
   rename_i hShape
-  unfold checkPureWheelDCertWithCtx at hCert
+  unfold checkPureTraceDCertWithCtx at hCert
+  have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
+  dsimp only at hCert
+  rw [hbase] at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
-  simp only [checkStaticWheelD, Bool.and_eq_true, beq_iff_eq] at hSt
-  rcases hSt with ⟨⟨_, hSym⟩, hLoop⟩
+  simp only [checkStaticTraceD, Bool.and_eq_true, beq_iff_eq] at hSt
+  rcases hSt with ⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hSym⟩, hLoop⟩
   simp only [Bool.and_eq_true] at hCert
   obtain ⟨hr2, hr14, hrr⟩ := checkConfShape_props hShape
   rw [pureCheckSym_eq] at hSym
@@ -9063,85 +11584,105 @@ theorem pure_wheelD_good (cf : FastTangleExec.Conf)
   refine ⟨⟨hr2, hr14, hSym, hLoop⟩, ?_⟩
   intro k hk
   obtain ⟨hidx, hlast, hk_eq, hprop_bit⟩ := ringColourings_to_idx hr2 hk
-  obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalConfG0 (buildRingCtx cf.r) cf) (by omega)
+  obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalTraceWordMask (buildRingCtx cf.r) wdict T) (by omega)
+  have hloop := hCert.2
+  rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hloop
   have hg := runKempeLoop_sound (cf := DCheck.Conf.of18 cf.to18) hr2 hr14 hrr 200 _ hB_high
     (fun j hj hcol hbf => DCheck.GoodT.base _
-      (evalConfG0_sound hShape hj (hB_G0 j hj hcol hbf)))
-    hCert.2 (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
+      (evalTraceWordMask_sound hWValid hShape hBounds hEmb hj hcol (hB_G0 j hj hcol hbf)))
+    hloop (idxOfCode k (cf.r - 1)) hidx hlast hprop_bit
   exact hk_eq ▸ hg
 
 theorem pure_linearC_good (dict : FastTangleExec.PrimeDict)
+    (md : K3SynthMarked200.MarkedK3Dict)
     (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
     (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
     (hCert : checkPureLinearCCert dict W ms cf eqR eqI lbl = true) :
     (2 ≤ cf.r ∧ cf.r ≤ 14 ∧
       FastTangleExec.admissibleX cf eqR eqI lbl = true ∧
       FastTangleExec.checkSym cf = true ∧ FastTangleExec.checkLoop cf = true ∧
       FastTangleExec.checkRR cf = true ∧
+      checkWordBounds dict W = true ∧
       FastTangleExec.checkMarkedWordEmbed dict W ms eqR eqI cf = true) ∧
     ∀ k, k ∈ DCheck.ringColourings cf.to18.r →
-      TangleEngine.evalMarkedWord16 dict.toTE W.toTE ms.toTE k = true →
+      K3SynthMarked200.evalMarkedWordK3 dict md W ms k = true →
       DCheck.GoodT (DCheck.matchTableN 10) (DCheck.Conf.of18 cf.to18) k := by
   unfold checkPureLinearCCert at hCert
   split at hCert <;> try cases hCert
   rename_i hShape
   unfold checkPureLinearCCertWithCtx at hCert
+  have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
+  dsimp only at hCert
+  rw [hbase] at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
   simp only [checkStaticLinearC, Bool.and_eq_true, beq_iff_eq] at hSt
   rcases hSt with ⟨⟨⟨⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hMEmb⟩, hAdm⟩, hSym⟩, hLoop⟩, hRR⟩
   simp only [Bool.and_eq_true] at hCert
   obtain ⟨hr2, hr14, hrr⟩ := checkConfShape_props hShape
+  have hContig := checkWordContigArcs_of_checkMarkedWordEmbed hMEmb
   rw [pureCheckSym_eq] at hSym
   rw [pureCheckLoop_eq] at hLoop
   rw [pureCheckRR_eq] at hRR
-  refine ⟨⟨hr2, hr14, hAdm, hSym, hLoop, hRR, hMEmb⟩, ?_⟩
+  refine ⟨⟨hr2, hr14, hAdm, hSym, hLoop, hRR, hBounds, hMEmb⟩, ?_⟩
   intro k hk hextX
   obtain ⟨hidx, hlast, hk_eq, _⟩ := ringColourings_to_idx hr2 hk
-  have htarget := evalMarkedWordMask_of_evalMarkedWord16 hValid hShape hBounds hMEmb hk hextX
+  have htarget := evalMarkedWordMask_of_evalMarkedWordK3 hValid hMValid hShape hBounds hMEmb hk hextX
   obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalGluingWordMask (buildRingCtx cf.r) dict W) (by omega)
+  have hloop := hCert.2
+  rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hloop
   have hg := runKempeLoop_sound (cf := DCheck.Conf.of18 cf.to18) hr2 hr14 hrr 200 _ hB_high
     (fun j hj hcol hbf => DCheck.GoodT.base _
-      (evalGluingWordMask_sound hShape hBounds hEmb hj (hB_G0 j hj hcol hbf)))
-    hCert.2 (idxOfCode k (cf.r - 1)) hidx hlast htarget
+      (evalGluingWordMask_sound hValid hShape hBounds hEmb hContig hj hcol (hB_G0 j hj hcol hbf)))
+    hloop (idxOfCode k (cf.r - 1)) hidx hlast htarget
   exact hk_eq ▸ hg
 
 theorem pure_linearCM_good (dict : FastTangleExec.PrimeDict)
+    (md : K3SynthMarked200.MarkedK3Dict)
     (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
     (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
     (hCert : checkPureLinearCMCert dict W ms cf eqR eqI lbl = true) :
     (2 ≤ cf.r ∧ cf.r ≤ 14 ∧
       FastTangleExec.admissibleXM cf eqR eqI lbl = true ∧
       FastTangleExec.checkSym cf = true ∧ FastTangleExec.checkLoop cf = true ∧
       FastTangleExec.checkRR cf = true ∧
+      checkWordBounds dict W = true ∧
       FastTangleExec.checkMarkedWordEmbed dict W ms eqR eqI cf = true) ∧
     ∀ k, k ∈ DCheck.ringColourings cf.to18.r →
-      TangleEngine.evalMarkedWord16 dict.toTE W.toTE ms.toTE k = true →
+      K3SynthMarked200.evalMarkedWordK3 dict md W ms k = true →
       DCheck.GoodT (DCheck.matchTableN 10) (DCheck.Conf.of18 cf.to18) k := by
   unfold checkPureLinearCMCert at hCert
   split at hCert <;> try cases hCert
   rename_i hShape
   unfold checkPureLinearCMCertWithCtx at hCert
+  have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
+  dsimp only at hCert
+  rw [hbase] at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
   simp only [checkStaticLinearCM, Bool.and_eq_true, beq_iff_eq] at hSt
   rcases hSt with ⟨⟨⟨⟨⟨⟨⟨_, hBounds⟩, hEmb⟩, hMEmb⟩, hAdmM⟩, hSym⟩, hLoop⟩, hRR⟩
   simp only [Bool.and_eq_true] at hCert
   obtain ⟨hr2, hr14, hrr⟩ := checkConfShape_props hShape
+  have hContig := checkWordContigArcs_of_checkMarkedWordEmbed hMEmb
   rw [pureCheckSym_eq] at hSym
   rw [pureCheckLoop_eq] at hLoop
   rw [pureCheckRR_eq] at hRR
-  refine ⟨⟨hr2, hr14, hAdmM, hSym, hLoop, hRR, hMEmb⟩, ?_⟩
+  refine ⟨⟨hr2, hr14, hAdmM, hSym, hLoop, hRR, hBounds, hMEmb⟩, ?_⟩
   intro k hk hextX
   obtain ⟨hidx, hlast, hk_eq, _⟩ := ringColourings_to_idx hr2 hk
-  have htarget := evalMarkedWordMask_of_evalMarkedWord16 hValid hShape hBounds hMEmb hk hextX
+  have htarget := evalMarkedWordMask_of_evalMarkedWordK3 hValid hMValid hShape hBounds hMEmb hk hextX
   obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r) (initG0 := evalGluingWordMask (buildRingCtx cf.r) dict W) (by omega)
+  have hloop := hCert.2
+  rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hloop
   have hg := runKempeLoop_sound (cf := DCheck.Conf.of18 cf.to18) hr2 hr14 hrr 200 _ hB_high
     (fun j hj hcol hbf => DCheck.GoodT.base _
-      (evalGluingWordMask_sound hShape hBounds hEmb hj (hB_G0 j hj hcol hbf)))
-    hCert.2 (idxOfCode k (cf.r - 1)) hidx hlast htarget
+      (evalGluingWordMask_sound hValid hShape hBounds hEmb hContig hj hcol (hB_G0 j hj hcol hbf)))
+    hloop (idxOfCode k (cf.r - 1)) hidx hlast htarget
   exact hk_eq ▸ hg
 
 def mkPureLinearDEntry (poolId : Nat) (dict : FastTangleExec.PrimeDict)
@@ -9168,20 +11709,25 @@ def mkPureBowtieDEntry (poolId : Nat) (dict : FastTangleExec.PrimeDict)
     hloop := loop_of_checkLoop (pure_bowtieD_good dict B cf hValid hCert).1.2.2.2
     hGood := (pure_bowtieD_good dict B cf hValid hCert).2 }
 
-def mkPureWheelDEntry (poolId : Nat) (cf : FastTangleExec.Conf)
-    (hCert : checkPureWheelDCert cf = true) : TangleEngine.TangleDEntry :=
+def mkPureTraceDEntry (poolId : Nat) (wdict : Array FastTangleExec.BimodAtomSpec)
+    (T : TraceWordSpec) (cf : FastTangleExec.Conf)
+    (hWValid : wdict.all FastTangleExec.checkBimodAtomValid = true)
+    (hCert : checkPureTraceDCert wdict T cf = true) : TangleEngine.TangleDEntry :=
   { poolId := poolId
     cf := cf.to18
-    hr2 := (pure_wheelD_good cf hCert).1.1
-    hr := Nat.le_trans (pure_wheelD_good cf hCert).1.2.1 (by decide)
-    hsym := sym_of_checkSym (pure_wheelD_good cf hCert).1.2.2.1
-    hloop := loop_of_checkLoop (pure_wheelD_good cf hCert).1.2.2.2
-    hGood := (pure_wheelD_good cf hCert).2 }
+    hr2 := (pure_traceD_good wdict T cf hWValid hCert).1.1
+    hr := Nat.le_trans (pure_traceD_good wdict T cf hWValid hCert).1.2.1 (by decide)
+    hsym := sym_of_checkSym (pure_traceD_good wdict T cf hWValid hCert).1.2.2.1
+    hloop := loop_of_checkLoop (pure_traceD_good wdict T cf hWValid hCert).1.2.2.2
+    hGood := (pure_traceD_good wdict T cf hWValid hCert).2 }
 
 def mkPureLinearCEntry (poolId : Nat) (dict : FastTangleExec.PrimeDict)
+    (md : K3SynthMarked200.MarkedK3Dict)
     (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
     (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
+    (hMSlots : K3SynthMarked200.checkWordMarkedInK3Dict md W ms = true)
     (hCert : checkPureLinearCCert dict W ms cf eqR eqI lbl = true) :
     TangleEngine.TangleCEntry :=
   { poolId := poolId
@@ -9191,14 +11737,14 @@ def mkPureLinearCEntry (poolId : Nat) (dict : FastTangleExec.PrimeDict)
     lbl := lbl
     hadm := by
       rw [admissibleX_eq]
-      exact (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.1
-    hr2 := (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.1
-    hr := Nat.le_trans (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.2.1 (by decide)
-    hsym := sym_of_checkSym (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.1
-    hloop := loop_of_checkLoop (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.2.1
-    hrr := rr_of_checkRR (pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.2.2.1
+      exact (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.1
+    hr2 := (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.1
+    hr := Nat.le_trans (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.1 (by decide)
+    hsym := sym_of_checkSym (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.1
+    hloop := loop_of_checkLoop (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.2.1
+    hrr := rr_of_checkRR (pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.2.2.1
     hGoodX := fun {n T G ρ ι} O {c} hc lam hX => by
-      have hp := pure_linearC_good dict W ms cf eqR eqI lbl hValid hCert
+      have hp := pure_linearC_good dict md W ms cf eqR eqI lbl hValid hMValid hCert
       have hr2 : 2 ≤ cf.to18.r := hp.1.1
       have hprop : ∀ i, i < cf.to18.r →
           DCheck.col (DCheck.R2.code (ringSeq ρ c) cf.to18.r) i ≠
@@ -9214,11 +11760,9 @@ def mkPureLinearCEntry (poolId : Nat) (dict : FastTangleExec.PrimeDict)
       have hmem : DCheck.canon cf.to18.r (DCheck.R2.code (ringSeq ρ c) cf.to18.r) ∈
           DCheck.ringColourings cf.to18.r :=
         canon_mem cf.to18.r _ hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
-      have hextX := TangleEngine.evalMarkedWord16_complete_XCompat
-        dict.toTE W.toTE ms.toTE eqR eqI cf.to18 hr2
-        (by rwa [checkPrimeDictValid_eq])
-        (by rw [checkMarkedWordEmbed_eq]; exact hp.1.2.2.2.2.2.2)
-        O hc lam hX
+      have hextX := evalMarkedWordK3_complete_XCompat
+        dict md W ms eqR eqI cf hr2 hValid hMValid hMSlots
+        hp.1.2.2.2.2.2.2.1 hp.1.2.2.2.2.2.2.2 O hc lam hX
       exact hp.2 _ hmem hextX }
 
 private theorem pure_linearCF_split {dict : FastTangleExec.PrimeDict}
@@ -9231,6 +11775,7 @@ private theorem pure_linearCF_split {dict : FastTangleExec.PrimeDict}
   split at hCert <;> try cases hCert
   rename_i hShape
   unfold checkPureLinearCFCertWithCtx at hCert
+  dsimp only at hCert
   split at hCert <;> try cases hCert
   rename_i hSt
   simp only [checkStaticLinearCF, Bool.and_eq_true] at hSt
@@ -9238,25 +11783,32 @@ private theorem pure_linearCF_split {dict : FastTangleExec.PrimeDict}
   · unfold checkPureLinearCCert
     rw [ite_eq_left hShape]
     unfold checkPureLinearCCertWithCtx
+    dsimp only
     rw [ite_eq_left hSt.1]
     exact hCert
   · rw [foldSafeX_eq, ← pureFoldSafeX_eq]
     exact hSt.2
 
 def mkPureLinearCEntryF (poolId : Nat) (dict : FastTangleExec.PrimeDict)
+    (md : K3SynthMarked200.MarkedK3Dict)
     (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
     (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
+    (hMSlots : K3SynthMarked200.checkWordMarkedInK3Dict md W ms = true)
     (hCert : checkPureLinearCFCert dict W ms cf eqR eqI lbl = true) :
     TangleEngine.TangleCEntryF :=
-  { toTangleCEntry := mkPureLinearCEntry poolId dict W ms cf eqR eqI lbl hValid
+  { toTangleCEntry := mkPureLinearCEntry poolId dict md W ms cf eqR eqI lbl hValid hMValid hMSlots
       (pure_linearCF_split hCert).1
     hfold := (pure_linearCF_split hCert).2 }
 
 def mkPureLinearCEntryM (poolId : Nat) (dict : FastTangleExec.PrimeDict)
+    (md : K3SynthMarked200.MarkedK3Dict)
     (W : FastTangleExec.GluingWordSpec) (ms : FastTangleExec.MarkedSlotArgs)
     (cf : FastTangleExec.Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
     (hValid : FastTangleExec.checkPrimeDictValid dict = true)
+    (hMValid : K3SynthMarked200.checkMarkedK3Dict dict md = true)
+    (hMSlots : K3SynthMarked200.checkWordMarkedInK3Dict md W ms = true)
     (hCert : checkPureLinearCMCert dict W ms cf eqR eqI lbl = true) :
     TangleEngine.TangleCEntryM :=
   { poolId := poolId
@@ -9266,14 +11818,14 @@ def mkPureLinearCEntryM (poolId : Nat) (dict : FastTangleExec.PrimeDict)
     lbl := lbl
     hadmM := by
       rw [admissibleXM_eq]
-      exact (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.1
-    hr2 := (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.1
-    hr := Nat.le_trans (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.2.1 (by decide)
-    hsym := sym_of_checkSym (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.1
-    hloop := loop_of_checkLoop (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.2.1
-    hrr := rr_of_checkRR (pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert).1.2.2.2.2.2.1
+      exact (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.1
+    hr2 := (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.1
+    hr := Nat.le_trans (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.1 (by decide)
+    hsym := sym_of_checkSym (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.1
+    hloop := loop_of_checkLoop (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.2.1
+    hrr := rr_of_checkRR (pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert).1.2.2.2.2.2.1
     hGoodX := fun {n T G ρ ι} O {c} hc lam hX => by
-      have hp := pure_linearCM_good dict W ms cf eqR eqI lbl hValid hCert
+      have hp := pure_linearCM_good dict md W ms cf eqR eqI lbl hValid hMValid hCert
       have hr2 : 2 ≤ cf.to18.r := hp.1.1
       have hprop : ∀ i, i < cf.to18.r →
           DCheck.col (DCheck.R2.code (ringSeq ρ c) cf.to18.r) i ≠
@@ -9289,17 +11841,9 @@ def mkPureLinearCEntryM (poolId : Nat) (dict : FastTangleExec.PrimeDict)
       have hmem : DCheck.canon cf.to18.r (DCheck.R2.code (ringSeq ρ c) cf.to18.r) ∈
           DCheck.ringColourings cf.to18.r :=
         canon_mem cf.to18.r _ hr2 hprop (code_lt _ (ringSeq_lt ρ c) _)
-      have hextX := TangleEngine.evalMarkedWord16_complete_XCompat
-        dict.toTE W.toTE ms.toTE eqR eqI cf.to18 hr2
-        (by rwa [checkPrimeDictValid_eq])
-        (by rw [checkMarkedWordEmbed_eq]; exact hp.1.2.2.2.2.2.2)
-        O hc lam hX
+      have hextX := evalMarkedWordK3_complete_XCompat
+        dict md W ms eqR eqI cf hr2 hValid hMValid hMSlots
+        hp.1.2.2.2.2.2.2.1 hp.1.2.2.2.2.2.2.2 O hc lam hX
       exact hp.2 _ hmem hextX }
 
 end PureTangleSoundness
-
-
-
-
-
-

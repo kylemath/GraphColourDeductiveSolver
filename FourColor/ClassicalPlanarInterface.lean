@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.PlaneMap.EulerSharp
+import Mathlib.Combinatorics.SimpleGraph.PlaneMap.SphericalEquiv
 import CGlueMerge
 import COccBridge
 import DCheckMirror
@@ -6,12 +6,14 @@ import DCheckMirror
 /-!
 # ClassicalPlanarInterface: Single Chokepoint for Classical Planar-Graph Theory
 
-Isolates all **61 background planar-graph modules (`18,035` LOC)**—formalizing classical 18th- to
+Isolates all **62 background planar-graph modules**—formalizing classical 18th- to
 20th-century theorems not yet present in `Mathlib.Combinatorics.SimpleGraph`—behind a single import
 boundary so that Layer 4 contains **only** the novel proof components:
 
-1. **Tutte / Mac Lane Planar Carriers (Mac Lane 1937, Tutte 1963):**
-   `SimpleGraph.PlaneMap`, `SimpleGraph.SphericalMap`, and `SphericalMap.ofPlaneMap`.
+1. **Tutte / Mac Lane Planar Carriers & Specification Equivalence (Mac Lane 1937, Tutte 1963):**
+   `SimpleGraph.PlaneMap`, `SimpleGraph.SphericalMap`, `SimpleGraph.IsPlanar`,
+   `SphericalMap.connected_iff_exists_planeMap_mapIso`, `not_isPlanar_completeGraph_five`, and
+   `not_isPlanar_k33`.
 2. **Euler's Triangulation Charge Sum (Euler 1752):**
    `spherical_euler_charge_sum_ge_twelve : 12 ≤ ∑ v, (6 - deg v)` on any `Internally6`
    spherical triangulation.

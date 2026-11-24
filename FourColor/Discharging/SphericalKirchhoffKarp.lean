@@ -8,10 +8,10 @@ Contains the two core discharging theorems above `ClassicalPlanarInterface`:
    satisfying `∀ d, φ d.symm + φ d = 0` and any `scale_M > 0`, total net transfer vanishes
    (`∑ v, dartNet T φ v = 0`), forcing at least one vertex `v₀ : Fin m` with strictly positive
    discharged charge `scale_M * (6 - deg v₀) + dartNet T φ v₀ > 0`.
-2. `karp_tail_eliminates_deg_ge_16`: Under the 66-rule (`35` mirror-paired) RSST-633 discharging
+2. `karp_tail_eliminates_deg_ge_15`: Under the 66-rule (`35` mirror-paired) RSST-633 discharging
    system at `scale = 10`, the sector transfer upper bound `cpVal` is a closed-form 3-gram function
-   bounded pointwise by `6` (`φ ≡ 0`), so every hub of degree `d ≥ 16` satisfies
-   `10 * (6 - d) + net ≤ 60 - 4 * d < 0`.
+   bounded pointwise by `6` (`φ ≡ 0`), so every hub of degree `d ≥ 15` satisfies
+   `10 * (6 - d) + net ≤ 60 - 4 * d ≤ 0`.
 
 Zero `sorry`, zero custom axioms, zero `decide` / `native_decide`.
 -/

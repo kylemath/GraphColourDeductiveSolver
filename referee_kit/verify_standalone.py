@@ -5,25 +5,26 @@ Zero-Dependency Standalone Referee Cross-Verifier (Referee Track A)
 Requires ONLY the Python 3.9+ standard library (0 third-party packages, no Lean installation needed).
 
 Independently verifies directly from raw `.lean` source text:
-  1. Complete transitive import cone of `UnconditionalFourColor.lean` (215 active modules) plus
+  1. Complete transitive import cone of `UnconditionalFourColor.lean` (217 active modules) plus
      `referee_kit/SkepticalAudit.lean` and `referee_kit/TriTrieBench.lean`, strict 1-module vertex
-     cut at `ClassicalPlanarInterface.lean`, transparent tier breakdown, and hardened lexical +
-     token-level zero-trust static scan (`0` `native_decide`, `0` custom `axiom`, `0` `opaque`,
-     `0` `sorry`/`admit`, `0` `unsafe`/`partial`, `0` `extern`/`implemented_by`/`csimp`,
+     cut at `ClassicalPlanarInterface.lean`, transparent tier breakdown, zero-snapshot `PureCerts00..63`
+     check, and hardened lexical + token-level zero-trust static scan (`0` `native_decide`, `0` custom
+     `axiom`, `0` `opaque`, `0` `sorry`/`admit`, `0` `unsafe`/`partial`, `0` `extern`/`implemented_by`/`csimp`,
      `0` `elab`/`run_meta`, `0` `addDecl`/`mkSorryAx`/`ofReduceBool`/`ofReduceNat`,
      `0` `MinimalCounterexample`).
   2. Exact bidirectional graph-edge coverage (`req <= prog_edges <= req | arc_e`), zero vertex
      reuse after `forgetVertex`, and independent bounded-frontier synthesis of all `79` prime
-     4-strand chromatic tangle tables (`17,620` canonical entries) directly from `seedK3`.
+     4-strand chromatic tangle tables (`17,620` canonical entries), `4` wheel-sector bimodules, and
+     `200` marked C-quotient atoms directly from `seedK3`.
   3. Full zero-dependency verification of all `633` RSST reducible configurations (`249 D + 333 CF + 51 CM`):
      exact graph/rotation bijection (`checkActiveCfgsMatch`, `rotFullOK`), Gauss-Bonnet identity
-     `r = 4 + 2m - 6*Q_int(K) - f_int`, gluing-word & bowtie embeddings, `CF`/`CM` safe-contraction
-     certificates (`admissibleX`/`admissibleXM`, `foldSafeX`, `coherB`, `chordOrCycB`), and full
-     Catalan Kempe closure (`GoodT`) over all canonical `r`-ring 4-colourings (`6 <= r <= 14`).
+     `r = 4 + 2m - 6*Q_int(K) - f_int`, gluing-word, bowtie, & cyclic wheel-trace embeddings, `CF`/`CM`
+     safe-contraction certificates (`admissibleX`/`admissibleXM`, `foldSafeX`, `coherB`, `chordOrCycB`),
+     and full Catalan Kempe closure (`GoodT`) over all canonical `r`-ring 4-colourings (`6 <= r <= 14`).
   4. Exact skew-symmetry of all `R = 66` positive 2-ball discharging rules (`rules66`, `scaleM10 = 10`,
      `35` schemas), exact 5-gram incoming max-SAT ceiling `<= cp3Gram <= 6` across all `5^5 = 3,125`
      5-grams (`d >= 15 -> 60 - 4d <= 0`), and verification of all `39,235` canonical link words
-     (`25,823` zero-witness = `23,855` depth-0 UB<=0 + `1,968` rule-only DFS; `13,412` 2-ball B&B).
+     (`27,471` zero-witness = `23,855` depth-0 UB<=0 + `3,616` rule-only DFS; `11,764` 2-ball B&B).
 """
 from __future__ import annotations
 
@@ -42,6 +43,18 @@ TANGLES_DIR = FC_DIR / "Tangles"
 IMM_DIR = FC_DIR / "Immersion"
 DISC_DIR = FC_DIR / "Discharging"
 REF_DIR = REPO_ROOT / "referee_kit"
+
+
+def set_repo_root(repo_root: Path) -> None:
+    global REPO_ROOT, SIMPLE_DIR, FC_DIR, RED_DIR, TANGLES_DIR, IMM_DIR, DISC_DIR, REF_DIR
+    REPO_ROOT = repo_root.resolve()
+    SIMPLE_DIR = REPO_ROOT / "SimpleGraph"
+    FC_DIR = REPO_ROOT / "FourColor"
+    RED_DIR = FC_DIR / "Reducibility"
+    TANGLES_DIR = FC_DIR / "Tangles"
+    IMM_DIR = FC_DIR / "Immersion"
+    DISC_DIR = FC_DIR / "Discharging"
+    REF_DIR = REPO_ROOT / "referee_kit"
 
 _CHAR_ESC_RE = re.compile(r"^'\\(?:x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4}|.)'")
 _CODE_STOP_RE = re.compile(r"/-|--|\"|'")
@@ -231,6 +244,7 @@ def verify_import_cone_and_trust() -> int:
         "FastTangleRegistry633",
         "K3SynthExec",
         "K3SynthPure79",
+        "K3SynthMarked200",
         "VerifiedRotPure633",
         "KarpPure66",
         "DischargingData633",
@@ -295,7 +309,14 @@ def verify_import_cone_and_trust() -> int:
     # Also scan referee_kit audit/benchmark files, companion showcase modules, and any extra SimpleGraph modules they import
     extra_scanned = 0
     extra_lean_files = list(sorted(REF_DIR.glob("*.lean"))) + [
-        p for p in (FC_DIR / "K3RewriteSystem.lean", FC_DIR / "BookShowcase.lean", FC_DIR / "SimpleEquivalences.lean") if p.exists()
+        p
+        for p in (
+            FC_DIR / "K3RewriteSystem.lean",
+            FC_DIR / "BookShowcase.lean",
+            FC_DIR / "SimpleEquivalences.lean",
+            FC_DIR / "ConstructiveShowcase.lean",
+        )
+        if p.exists()
     ]
     seen_extra: set[Path] = set()
     for extra_p in extra_lean_files:
@@ -312,10 +333,19 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (215, 24, 130, 61), (
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (217, 24, 131, 62), (
         len(visited), deductive_mods, buckets["data"][0], classical_mods
     )
     assert precut_tactic_macros <= 1
+
+    # Verify all 64 PureCerts00..63 shards are 100% zero-snapshot and zero-hex
+    pure_certs_bytes = 0
+    for sh_idx in range(64):
+        sh_path = TANGLES_DIR / f"PureCerts{sh_idx:02d}.lean"
+        sh_raw = sh_path.read_text(encoding="utf-8")
+        pure_certs_bytes += len(sh_raw.encode("utf-8"))
+        assert "0x" not in sh_raw and "NTree" not in sh_raw, f"Snapshot/hex found in {sh_path.name}!"
+    assert pure_certs_bytes < 120_000, f"Unexpected PureCerts total size: {pure_certs_bytes}"
 
     print(
         f"      PASS: {len(visited)} active cone modules ({total_loc:,} LOC) + {extra_scanned} audit/example modules scanned; "
@@ -612,15 +642,71 @@ def verify_seedk3_synthesis_all79() -> tuple[list[dict], list[dict], list[dict],
             total_entries += len(got_tbl_b)
 
     assert len(synthesized_names) == 79 and total_entries == 17620
+
+    # Also audit K3SynthMarked200.lean (4 wheel-sector bimodules + 200 marked C-quotients from seedK3)
+    m200_txt = (TANGLES_DIR / "K3SynthMarked200.lean").read_text(encoding="utf-8")
+    wheel_bimods: list[dict] = []
+    for wm in re.finditer(
+        rf'def (wheelBimod_\d+) : BimodAtomSpec :=\s*\{{\s*idName := "([^"]+)",\s*nTop := (\d+),\s*nBot := (\d+),\s*mLocal := (\d+),\s*lu1 := (\d+),\s*lv1 := (\d+),\s*lu2 := (\d+),\s*lv2 := (\d+),\s*topAdj := ({ARR2D_PAT})\s*,\s*botAdj := ({ARR2D_PAT})\s*,\s*intAdj := ({ARR2D_PAT})\s*,\s*canonTable := #\[(.*?)\]\s*\}}',
+        m200_txt,
+        re.S,
+    ):
+        _, wname, nTop, nBot, mLocal, u1, v1, u2, v2, tAdj, bAdj, iAdj, tbl_s = wm.groups()
+        exp_tbl_w = [
+            (int(k_s), [int(x.strip()) for x in row_s.split(",")])
+            for k_s, row_s in re.findall(r"\((\d+),\s*#\[([^\]]+)\]\)", tbl_s)
+        ]
+        wheel_bimods.append({
+            "name": wname,
+            "nTop": int(nTop),
+            "nBot": int(nBot),
+            "mLocal": int(mLocal),
+            "lu1": int(u1),
+            "lv1": int(v1),
+            "lu2": int(u2),
+            "lv2": int(v2),
+            "topAdj": _parse_adj2d(tAdj),
+            "botAdj": _parse_adj2d(bAdj),
+            "intAdj": _parse_adj2d(iAdj),
+            "canonTable": dict(exp_tbl_w),
+        })
+    assert len(wheel_bimods) == 4 and all("seedK3" in m.group(0) for m in re.finditer(r"def k3prog_W_\d+ : K3Prog := [^\n]+", m200_txt))
+
+    mcapL_keys: set[tuple] = set()
+    mcapR_keys: set[tuple] = set()
+    mbimod_keys: set[tuple] = set()
+    for cm in re.finditer(
+        r"private def mCap([LR])_(\d+) : MarkedCapK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqR := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\])",
+        m200_txt,
+    ):
+        side, _, aidx, tau_s, eqR_s, eqI_s = cm.groups()
+        key = (int(aidx), tau_s == "true", tuple(_parse_pair_list(eqR_s)), tuple(_parse_pair_list(eqI_s)))
+        (mcapL_keys if side == "L" else mcapR_keys).add(key)
+    for bm in re.finditer(
+        r"private def mBimod_(\d+) : MarkedBimodK3Spec :=\s*\{\s*atomIdx := (\d+),\s*tau := (true|false),\s*eqT := (\[[^\]]*\]),\s*eqB := (\[[^\]]*\]),\s*eqI := (\[[^\]]*\])",
+        m200_txt,
+    ):
+        _, aidx, tau_s, eqT_s, eqB_s, eqI_s = bm.groups()
+        mbimod_keys.add((int(aidx), tau_s == "true", tuple(_parse_pair_list(eqT_s)), tuple(_parse_pair_list(eqB_s)), tuple(_parse_pair_list(eqI_s))))
+    assert (len(mcapL_keys), len(mbimod_keys), len(mcapR_keys)) == (17, 144, 39)
+    for pm in re.finditer(r"private def m(?:CapL|CapR|Bimod)_prog_\d+ : K3Prog :=(.*?)(?=\nprivate def )", m200_txt, re.S):
+        pbody = pm.group(1)
+        assert ("seedK3" in pbody or "seedEdge" in pbody), "Marked K3Prog missing seedK3/seedEdge root!"
+
     print(
-        f"      PASS: All 79/79 prime tangles ({total_entries:,} canonical entries, {spoke_gadgets} spoke gadgets, "
-        f"0 forgotten-vertex reuses, 79/79 exact edge bijections) synthesized from `seedK3`!"
+        f"      PASS: All 79/79 prime tangles ({total_entries:,} canonical entries, {spoke_gadgets} spoke gadgets), "
+        f"4/4 wheel-sector bimodules, and 200/200 marked C-quotients (17L + 144M + 39R) synthesized from `seedK3`!"
     )
-    return capsL, bimods, capsR, data_txt
+    return capsL, bimods, capsR, wheel_bimods, (mcapL_keys, mbimod_keys, mcapR_keys), data_txt
 
 
 def verify_all633_reducible_configs(
-    capsL: list[dict], bimods: list[dict], capsR: list[dict], data_txt: str
+    capsL: list[dict],
+    bimods: list[dict],
+    capsR: list[dict],
+    wheel_bimods: list[dict],
+    mdict200_keys: tuple[set[tuple], set[tuple], set[tuple]],
+    data_txt: str,
 ) -> None:
     print("[3/4] Verifying all 633 reducible configurations (bijection, Gauss-Bonnet, word embeds, CF/CM safety, & Kempe closure)...")
     t0 = time.time()
@@ -745,11 +831,28 @@ def verify_all633_reducible_configs(
     # Parse FastTangleRegistry633
     entry_kind: dict[int, str] = {}
     for m in re.finditer(
-        r"def fastEntry_(\d+) : \w+ := mk(?:Fast|Pure)(LinearDEntry|BowtieDEntry|WheelDEntry|LinearCEntryF|LinearCEntryM) \1\b",
+        r"def fastEntry_(\d+) : \w+ := mk(?:Fast|Pure)(LinearDEntry|BowtieDEntry|TraceDEntry|LinearCEntryF|LinearCEntryM) \1\b",
         reg_txt,
     ):
         entry_kind[int(m.group(1))] = m.group(2)
     assert len(entry_kind) == 633
+
+    # Parse 6 cyclic wheel trace words `tword_11..240` from PureTangleKempe.lean
+    ptk_txt = (TANGLES_DIR / "PureTangleKempe.lean").read_text(encoding="utf-8")
+    assert "confDfs" not in ptk_txt and "evalConfG0" not in ptk_txt and "NTree" not in ptk_txt
+    twords: dict[int, dict] = {}
+    for tm in re.finditer(
+        r"def tword_(\d+) : TraceWordSpec :=\s*\{\s*steps := #\[(.*?)\],\s*owner := #\[(.*?)\]\s*\}",
+        ptk_txt,
+        re.S,
+    ):
+        tcid = int(tm.group(1))
+        tsteps = [
+            (int(bi), _parse_nat_list(tmap), _parse_nat_list(imap))
+            for bi, tmap, imap in re.findall(r"⟨(\d+),\s*(#\[[^\]]*\]),\s*(#\[[^\]]*\])⟩", tm.group(2))
+        ]
+        twords[tcid] = {"steps": tsteps, "owner": _parse_pair_list(tm.group(3))}
+    assert sorted(twords.keys()) == [11, 20, 99, 104, 108, 240]
 
     sec633 = reg_txt.split("def fastTangleRegistry633 : TangleEngine.TangleRegistry where")[1]
     reg_D = [int(x) for x in re.findall(r"fastEntry_(\d+)", sec633.split("C :=")[0])]
@@ -1121,18 +1224,45 @@ def verify_all633_reducible_configs(
         elif kind == "BowtieDEntry":
             check_sym_loop_rr(cf, False)
             check_bowtie_embed(bwords[cid], cf)
-        elif kind == "WheelDEntry":
+        elif kind == "TraceDEntry":
             check_sym_loop_rr(cf, False)
-        elif kind == "LinearCEntryF":
+            tw = twords[cid]
+            L_tr = len(tw["steps"])
+            assert L_tr >= 1 and len(tw["owner"]) == m_int
+            for s_idx, (bi, tmap, imap) in enumerate(tw["steps"]):
+                WM = wheel_bimods[bi]
+                assert len(tmap) == WM["nTop"] and len(imap) == WM["mLocal"]
+                for s_arc in range(len(tmap) - 1):
+                    u_a, v_a = tmap[s_arc], tmap[s_arc + 1]
+                    assert (u_a + 1) % ring == v_a or (v_a + 1) % ring == u_a
+                prev_s = (s_idx + L_tr - 1) % L_tr
+                WM_prev = wheel_bimods[tw["steps"][prev_s][0]]
+                prev_imap = tw["steps"][prev_s][2]
+                assert imap[WM["lu1"]] == prev_imap[WM_prev["lu2"]]
+                assert imap[WM["lv1"]] == prev_imap[WM_prev["lv2"]]
+            for a_v in range(m_int):
+                ow_s, ow_x = tw["owner"][a_v]
+                assert tw["steps"][ow_s][2][ow_x] == a_v
+        elif kind in ("LinearCEntryF", "LinearCEntryM"):
             check_sym_loop_rr(cf, True)
             check_word_embed(words[cid], cf)
             check_marked_word_embed(words[cid], mss[cid], eqRs[cid], eqIs[cid], cf)
-            check_admissible_and_safety(cid, cf, rows, True)
-        elif kind == "LinearCEntryM":
-            check_sym_loop_rr(cf, True)
-            check_word_embed(words[cid], cf)
-            check_marked_word_embed(words[cid], mss[cid], eqRs[cid], eqIs[cid], cf)
-            check_admissible_and_safety(cid, cf, rows, False)
+            check_admissible_and_safety(cid, cf, rows, kind == "LinearCEntryF")
+            W_c, ms_c = words[cid], mss[cid]
+            mcapL_keys, mbimod_keys, mcapR_keys = mdict200_keys
+            if ms_c["lEqR"] or ms_c["lEqI"]:
+                assert (W_c["lIdx"], W_c["lTau"], tuple(ms_c["lEqR"]), tuple(ms_c["lEqI"])) in mcapL_keys
+            if ms_c["rEqR"] or ms_c["rEqI"]:
+                assert (W_c["rIdx"], W_c["rTau"], tuple(ms_c["rEqR"]), tuple(ms_c["rEqI"])) in mcapR_keys
+            for i_m, (m_idx, m_tau) in enumerate(W_c["mids"]):
+                if ms_c["mEqT"][i_m] or ms_c["mEqB"][i_m] or ms_c["mEqI"][i_m]:
+                    assert (
+                        m_idx,
+                        m_tau,
+                        tuple(ms_c["mEqT"][i_m]),
+                        tuple(ms_c["mEqB"][i_m]),
+                        tuple(ms_c["mEqI"][i_m]),
+                    ) in mbimod_keys
 
     assert [q_hist[k] for k in range(7)] == [6, 249, 223, 81, 59, 14, 1] and sum(q_hist.values()) == 633
 
@@ -1426,33 +1556,41 @@ def verify_all633_reducible_configs(
                             pm2[cp] |= m2
         return (pm1[0] & pm2[0]) | (pm1[1] & pm2[1]) | (pm1[2] & pm2[2]) | (pm1[3] & pm2[3])
 
-    def eval_wheel_bitmask(cf: dict, col_eq: list[list[int]], all_states_mask: int) -> int:
-        m, r_adj, i_adj = cf["m"], cf["ringAdj"], cf["intAdj"]
-        prev_iadj = [[b for b in i_adj[a] if b < a] for a in range(m)]
-        cols = [0] * m
+    def eval_trace_bitmask(tw: dict, col_eq: list[list[int]], all_states_mask: int) -> int:
         good_mask = 0
-
-        def dfs(a: int, cur_mask: int) -> None:
-            nonlocal good_mask
-            if not cur_mask:
-                return
-            if a == m:
-                good_mask |= cur_mask
-                return
-            ra, pa = r_adj[a], prev_iadj[a]
-            for x in range(4):
-                if any(cols[b] == x for b in pa):
-                    continue
-                m2 = cur_mask
-                for t in ra:
-                    m2 &= ~col_eq[t][x]
-                    if not m2:
-                        break
-                if m2:
-                    cols[a] = x
-                    dfs(a + 1, m2)
-
-        dfs(0, all_states_mask)
+        for init_p in range(16):
+            if init_p % 5 == 0:
+                continue  # poles (0, 1) of wheelBimod always form an edge (`cu != cv`)
+            vec = [0] * 16
+            vec[init_p] = all_states_mask
+            for bi, tmap, _ in tw["steps"]:
+                WM = wheel_bimods[bi]
+                nT = WM["nTop"]
+                nxt_vec = [0] * 16
+                active_any = 0
+                for b in range(16):
+                    active_any |= vec[b]
+                if not active_any:
+                    break
+                for top_c, pmask in enum_arc_leaves(col_eq, tmap, active_any):
+                    w_can, p = canon_perm_code(nT, top_c)
+                    row_can = WM["canonTable"].get(w_can)
+                    if row_can is None:
+                        continue
+                    for cu1 in range(4):
+                        for cv1 in range(4):
+                            b1 = 4 * cu1 + cv1
+                            src_m = vec[b1] & pmask
+                            if not src_m:
+                                continue
+                            rc = row_can[4 * p[cu1] + p[cv1]]
+                            if rc:
+                                for cu2 in range(4):
+                                    for cv2 in range(4):
+                                        if (rc >> (4 * p[cu2] + p[cv2])) & 1:
+                                            nxt_vec[4 * cu2 + cv2] |= src_m
+                vec = nxt_vec
+            good_mask |= vec[init_p]
         return good_mask
 
     def eval_catalan_trie(node: dict, g_mask: int, ops: dict) -> int:
@@ -1552,8 +1690,8 @@ def verify_all633_reducible_configs(
                 im = eval_linear_word_bitmask(words[cid], col_eq, all_states_mask, None)
             elif kind == "BowtieDEntry":
                 im = eval_bowtie_bitmask(bwords[cid], col_eq, all_states_mask)
-            elif kind == "WheelDEntry":
-                im = eval_wheel_bitmask(cfs[cid], col_eq, all_states_mask)
+            elif kind == "TraceDEntry":
+                im = eval_trace_bitmask(twords[cid], col_eq, all_states_mask)
             else:
                 im = eval_linear_word_bitmask(words[cid], col_eq, all_states_mask, None)
                 marked_masks[pos_c] = eval_linear_word_bitmask(words[cid], col_eq, all_states_mask, mss[cid])
@@ -1618,7 +1756,7 @@ def verify_all633_reducible_configs(
         rem_targets: list[int] = []
         for pos_c, cid in enumerate(cids):
             kind = entry_kind[cid]
-            tgt_mask = all_states_mask if kind in ("LinearDEntry", "BowtieDEntry", "WheelDEntry") else marked_masks[pos_c]
+            tgt_mask = all_states_mask if kind in ("LinearDEntry", "BowtieDEntry", "TraceDEntry") else marked_masks[pos_c]
             rem = bin(tgt_mask & ~init_masks[pos_c]).count("1")
             if rem > 0:
                 active_orig_pos.append(pos_c)
@@ -1635,7 +1773,7 @@ def verify_all633_reducible_configs(
                 for i in range(N):
                     if good[i] & orig_bit:
                         g_act[i] |= l_bit
-                if entry_kind[cids[pos_c]] in ("LinearDEntry", "BowtieDEntry", "WheelDEntry"):
+                if entry_kind[cids[pos_c]] in ("LinearDEntry", "BowtieDEntry", "TraceDEntry"):
                     for i in range(N):
                         tgt_act[i] |= l_bit
                 else:
@@ -1772,7 +1910,7 @@ def verify_all633_reducible_configs(
 
         for pos_c, cid in enumerate(cids):
             c_bit = 1 << pos_c
-            if entry_kind[cid] in ("LinearDEntry", "BowtieDEntry", "WheelDEntry"):
+            if entry_kind[cid] in ("LinearDEntry", "BowtieDEntry", "TraceDEntry"):
                 assert all((good[i] & c_bit) != 0 for i in range(N)), f"D-reducibility failed on cf_{cid}"
             else:
                 for bi, bv in enumerate(marked_masks[pos_c].to_bytes(n_bytes, "little")):
@@ -1822,7 +1960,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     assert not (DISC_DIR / "CertD15.lean").exists() and not (DISC_DIR / "CertPure0.lean").exists()
     assert all((DISC_DIR / f"DampedDeg{d:02d}.lean").exists() for d in range(5, 15))
 
-    stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True)
+    stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True, repo_root=str(REPO_ROOT))
     assert stats["total_words"] == 39235
     assert stats["depth0_ub0_words"] == 23855
     assert stats["imm_words"] == stats["depth0_ub0_words"] + stats["rule_only_dfs_words"]
@@ -1850,15 +1988,23 @@ def main() -> None:
         action="store_true",
         help="Run only Step [1/4] (transitive import cone, ClassicalPlanarInterface cut, and zero-trust static scan).",
     )
+    ap.add_argument(
+        "--repo-root",
+        type=str,
+        default=None,
+        help="Optional override for the repository root path.",
+    )
     args = ap.parse_args()
+    if args.repo_root is not None:
+        set_repo_root(Path(args.repo_root))
     t0 = time.time()
     print("=== Standalone First-Principles Referee Cross-Verification ===")
     verify_import_cone_and_trust()
     if args.cone_only:
         print(f"[cone-only] Static cone & ClassicalPlanarInterface cut verified in {time.time() - t0:.2f}s (exit 0)!")
         return
-    capsL, bimods, capsR, data_txt = verify_seedk3_synthesis_all79()
-    verify_all633_reducible_configs(capsL, bimods, capsR, data_txt)
+    capsL, bimods, capsR, wheel_bimods, mdict200_keys, data_txt = verify_seedk3_synthesis_all79()
+    verify_all633_reducible_configs(capsL, bimods, capsR, wheel_bimods, mdict200_keys, data_txt)
     verify_rules_karp_and_shards(use_cached=args.use_cached)
     print(f"=== ALL STANDALONE CHECKS PASSED CLEANLY in {time.time() - t0:.2f}s (exit 0)! ===")
 

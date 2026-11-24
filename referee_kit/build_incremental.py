@@ -306,7 +306,14 @@ def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
         compile_src.parent.mkdir(parents=True, exist_ok=True)
         compile_src.write_bytes(src.read_bytes())
 
-    cmd = [str(TC / "bin/lean"), "-R", str(root_dir), "-o", str(olean), "-i", str(ilean), str(compile_src)]
+    cmd = [
+        str(TC / "bin/lean"),
+        "-M", "0", "-s", "65536",
+        "-R", str(root_dir),
+        "-o", str(olean),
+        "-i", str(ilean),
+        str(compile_src),
+    ]
 
     t0 = time.time()
     res = subprocess.run(cmd, env=env, capture_output=True, text=True)
@@ -326,7 +333,10 @@ def main() -> None:
         roots = [m for m in sys.argv[1:] if m in mods]
     else:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
-        companion_roots = [m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences") if m in mods]
+        companion_roots = [
+            m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences", "ConstructiveShowcase")
+            if m in mods
+        ]
         roots = ["UnconditionalFourColor"] + companion_roots + [m for m in parse_imports(sa_src) if m in mods]
 
     deps: dict[str, list[str]] = {}
@@ -363,7 +373,12 @@ def main() -> None:
                 to_compile.append(m)
 
         if to_compile:
-            workers = min(8, os.cpu_count() or 4)
+            heavy_certs = any(
+                m.startswith(("DampedGauge", "DampedDeg", "K3SynthPure", "K3SynthMarked"))
+                for m in to_compile
+            )
+            heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))
+            workers = min(heavy_cap if heavy_certs else 4, os.cpu_count() or 4)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(build_module, m, mods[m], lp) for m in to_compile]
                 for fut in futs:

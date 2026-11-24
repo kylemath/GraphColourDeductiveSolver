@@ -21,6 +21,7 @@ import collections
 import json
 import math
 import re
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -792,6 +793,7 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         "FastTangleRegistry586",
         "K3SynthExec",
         "K3SynthPure79",
+        "K3SynthMarked200",
         "VerifiedRotPure633",
         "KarpPure66",
         "DischargingData633",
@@ -855,12 +857,10 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     empirical_max_c1: dict[int, float] = {}
     wild_stats: dict[int, tuple[int, int, int, int]] = {}
 
-    prev_metrics_path = PAPER_DIR / "paper_metrics.json"
-    prev_metrics = (
-        json.loads(prev_metrics_path.read_text(encoding="utf-8"))
-        if prev_metrics_path.exists()
-        else {}
-    )
+    ref_dir = REPO / "referee_kit"
+    if str(ref_dir) not in sys.path:
+        sys.path.insert(0, str(ref_dir))
+    import generate_from_first_principles as gfp
 
     for d in range(5, 16):
         # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique or Wild* fallback)
@@ -901,71 +901,45 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
                 htxt = hf.read_text(encoding="utf-8")
                 n_whb += len(re.findall(r"^\s*\(\[\(", htxt, re.M))
                 n_wleaves += htxt.count(".Z") + htxt.count(".E ")
-            n_wfiles = 2 + len(hb_files) + len(emb_files)  # WildRules + WildDeg + WildHb* + WildEmb*
+            n_wfiles = 2 + len(hb_files) + len(emb_files)
             wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
         else:
             wild_stats[d] = (0, 0, 0, 0)
 
-        p = dis_dir / f"CertD{d:02d}.lean"
-        if p.exists():
-            s_m = re.search(r'certHexD\d+\s*:\s*String\s*:=\s*"([0-9a-fA-F]+)"', p.read_text(encoding="utf-8"))
-            if s_m:
-                s = s_m.group(1)
-                idx = 0
-                n_words = int(s[idx : idx + 6], 16)
-                idx += 6
-                imm_nonpos = 0
-                with_embs = 0
-                # Evaluate [5^d] first to seed tight pruning for exact_max_c1_for_word
-                best_c1 = exact_max_c1_for_word(d, *build_symbolic_ub(rules, d, [5] * d), -10**9)
-                for _ in range(n_words):
-                    lk = [int(s[idx + 3 * k : idx + 3 * (k + 1)], 16) for k in range(d)]
-                    idx += 3 * d
-                    n_emb, idx = h3(s, idx)
-                    if n_emb == 0:
-                        imm_nonpos += 1
-                        plus_l, minus_l = build_symbolic_ub(rules, d, lk)
-                        ub0 = (
-                            10 * (6 - d)
-                            + sum(w for w, _ in plus_l)
-                            - sum(w for w, cs in minus_l if not cs)
-                        )
-                        if ub0 <= 0:
-                            words_depth_zero += 1
-                        else:
-                            words_rule_dfs += 1
-                    else:
-                        with_embs += 1
-                        for _ in range(n_emb):
-                            _, idx = h3(s, idx)
-                            m_len, idx = h3(s, idx)
-                            _, idx = h3(s, idx)
-                            idx += 6 * m_len
-                        plus_l = None
-                        minus_l = None
-
-                    # Prune via 3-gram incoming bound before exact symbolic max-SAT
-                    cyc_ceil = 10 * (6 - d) + sum(
-                        cp3_val(lk[(i - 1) % d] - 5, lk[i] - 5, lk[(i + 1) % d] - 5)
-                        for i in range(d)
-                    )
-                    if cyc_ceil > best_c1:
-                        if plus_l is None:
-                            plus_l, minus_l = build_symbolic_ub(rules, d, lk)
-                        best_c1 = exact_max_c1_for_word(d, plus_l, minus_l, best_c1)
-
-                shard_stats[d] = (n_words, imm_nonpos, with_embs)
-                empirical_max_c1[d] = best_c1 / float(scale_M)
-        elif str(d) in prev_metrics.get("shard_stats", {}):
-            shard_stats[d] = tuple(prev_metrics["shard_stats"][str(d)])
-            if str(d) in prev_metrics.get("empirical_max_c1", {}):
-                empirical_max_c1[d] = float(prev_metrics["empirical_max_c1"][str(d)])
-        else:
+        words_d = gfp.gen_expected_words(d)
+        n_words = len(words_d)
+        if n_words == 0:
             shard_stats[d] = (0, 0, 0)
+        else:
+            imm_nonpos = 0
+            with_embs = 0
+            best_c1 = exact_max_c1_for_word(d, *build_symbolic_ub(rules, d, [5] * d), -10**9)
+            for lk in words_d:
+                lk_list = list(lk)
+                plus_l, minus_l = build_symbolic_ub(rules, d, lk_list)
+                ub0 = (
+                    10 * (6 - d)
+                    + sum(w for w, _ in plus_l)
+                    - sum(w for w, cs in minus_l if not cs)
+                )
+                if ub0 <= 0:
+                    imm_nonpos += 1
+                    words_depth_zero += 1
+                elif exact_max_c1_for_word(d, plus_l, minus_l, 0) <= 0:
+                    imm_nonpos += 1
+                    words_rule_dfs += 1
+                else:
+                    with_embs += 1
 
-    if not (dis_dir / "CertD05.lean").exists() and prev_metrics:
-        words_depth_zero = int(prev_metrics.get("words_depth_zero", 0))
-        words_rule_dfs = int(prev_metrics.get("words_rule_dfs", 0))
+                cyc_ceil = 10 * (6 - d) + sum(
+                    cp3_val(lk_list[(i - 1) % d] - 5, lk_list[i] - 5, lk_list[(i + 1) % d] - 5)
+                    for i in range(d)
+                )
+                if cyc_ceil > best_c1:
+                    best_c1 = exact_max_c1_for_word(d, plus_l, minus_l, best_c1)
+
+            shard_stats[d] = (n_words, imm_nonpos, with_embs)
+            empirical_max_c1[d] = best_c1 / float(scale_M)
 
     # FastTangleRegistry633 & FastTangleData633
     freg_path = find_visited_mod(visited, "FastTangleRegistry633", "FastTangleRegistry586")[1]
@@ -991,7 +965,7 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
 
     linear_d = len(re.findall(r"mkFastLinearDEntry|mkPureLinearDEntry", freg_txt))
     bowtie_d = len(re.findall(r"mkFastBowtieDEntry|mkPureBowtieDEntry", freg_txt))
-    wheel_d = len(re.findall(r"mkFastWheelDEntry|mkPureWheelDEntry", freg_txt))
+    wheel_d = len(re.findall(r"mkFastWheelDEntry|mkPureWheelDEntry|mkPureTraceDEntry", freg_txt))
 
     ring_d = collections.Counter(cf_rm[i][0] for i in d_ids)
     ring_cf = collections.Counter(cf_rm[i][0] for i in cf_ids)
@@ -1393,7 +1367,7 @@ def make_fig1(metrics: dict) -> None:
     add_dag_box(
         0.08, 1.50, 4.80, 1.18,
         f"SimpleGraph/ ({l12_files} modules)",
-        f"{l12_loc:,} LOC  |  \U0001d53d$_2$ Jordan, Euler, 5CT",
+        f"{l12_loc:,} LOC  |  IsPlanar, \U0001d53d$_2$ Jordan, Euler",
         "#eff6ff", "#2563eb",
     )
     add_dag_box(
@@ -1415,7 +1389,7 @@ def make_fig1(metrics: dict) -> None:
     add_dag_box(
         0.08, 4.50, 4.80, 1.18,
         f"Certificate Data ({t_files['data']} modules)",
-        f"{t_loc['data']:,} LOC  |  79 tangles, 633 cfgs, 66 rules",
+        f"{t_loc['data']:,} LOC  |  79+200 K$_3$, 633 cfgs, 66 rules",
         "#f8fafc", "#64748b",
     )
     add_dag_box(
@@ -1428,8 +1402,8 @@ def make_fig1(metrics: dict) -> None:
     # Row 5: Top-Level Proof Specs & Algebra (keep clean; full per-module breakdown in Table 1)
     add_dag_box(
         0.08, 6.08, 9.84, 1.24,
-        f"Top-Level Proof Specs & Algebra ({t_files['novel']} modules; breakdown in Table 1)",
-        f"{t_loc['novel']:,} LOC  |  ~516-LOC novel core + rigidity, K$_3$ & Rot633 $\\Rightarrow$ sphericalMap_four_color",
+        f"Top-Level Proof Specs & Algebra ({t_files['novel']} modules; breakdown in Table 2)",
+        f"{t_loc['novel']:,} LOC  |  K$_3$, 2-ball rigidity & Rot633 $\\Rightarrow$ IsPlanar.colorable_four",
         "#ecfdf5", "#15803d", lw=1.2, title_fs=6.85,
     )
 

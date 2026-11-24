@@ -1,13 +1,14 @@
 import FastTangleExec
 
 /-!
-# PureTangleKempe: Pure-Kernel Bit-Parallel Kempe & Tangle Certificate Engine
+# PureTangleKempe: Zero-Snapshot Pure-Kernel Bit-Parallel Kempe & Tangle Certificate Engine
 
 Implements a purely structural-recursive (`[propext]`-only under `decide +kernel`)
-GMP `Nat` Pascal-Comb + `ButterflyXor` Kempe evaluator, static `TrieNode2` -> `TrieNode3`
-matching tries (`p = 1..7`), all 5 configuration evaluators (`LinearD`, `BowtieD`, `WheelD`,
-`LinearCF`, `LinearCM`) parameterized over `dict : FastTangleExec.PrimeDict`, pure-`[propext]`
-structural checks, and `NTree` + `KempeChunkChain` checkpoint soundness bridges.
+GMP `Nat` Pascal-Comb + `StrideOp` + `PeriodicPack` + `ButterflyXor` Kempe evaluator,
+static `TrieNode2` -> `TrieNode3` matching tries (`p = 1..7`), and all 5 configuration
+evaluators (`LinearD`, `BowtieD`, `TraceD` over `wheelDict4Exec`, `LinearCF`, `LinearCM`)
+parameterized over `SingleRuleK3.K3Prog.seedK3`-synthesized dictionaries with zero checkpoint
+snapshots and zero hexadecimal literals.
 -/
 
 namespace PureTangleKempe
@@ -3045,6 +3046,215 @@ def kempeStepN (ctx : RingCtx) : Nat → Nat → Nat
 def checkS3Invariant (ctx : RingCtx) (X : Nat) : Bool :=
   (combSwap213 ctx.swapSteps X == X) && (combSwap321 ctx.swapSteps X == X)
 
+/-! ### 5.1 Fused `StrideOp` + `PeriodicPack` Fast Kempe Engine (`FastCtx`) -/
+
+inductive StrideOp where
+  | pack (steps : PackSteps)
+  | unpack (revSteps : PackSteps)
+  deriving Repr, Inhabited
+
+def buildStrideOp (nb sIn sOut : Nat) : StrideOp :=
+  if sOut <= sIn then .pack (buildPackSteps nb sOut sIn)
+  else .unpack (buildPackSteps nb sIn sOut).reverse
+
+@[inline] def applyStride (op : StrideOp) (X : Nat) : Nat :=
+  match op with
+  | .pack steps => applyPack steps X
+  | .unpack revSteps => applyUnpack revSteps X
+
+def buildPeriodicPackAux : Nat → Nat → Nat → Nat → Nat → Nat → PackSteps
+  | 0, _, _, _, _, _ => .nil
+  | fuel + 1, nb, curW, curStride, activeW, repBlock =>
+      if nb <= 1 || curW == curStride then .nil
+      else
+        let gap := curStride - curW
+        let nEven := (nb + 1) / 2
+        let nOdd := nb / 2
+        let mE0 := combMask (2 * curStride) curW nEven &&& ((1 <<< activeW) - 1)
+        let mO0 := (combMask (2 * curStride) curW nOdd <<< curW) &&& ((1 <<< (activeW - gap)) - 1)
+        .cons gap (repBlock * mE0) (repBlock * mO0)
+          (buildPeriodicPackAux fuel ((nb + 1) / 2) (curW * 2) (curStride * 2) activeW repBlock)
+
+def buildPeriodicPack (nb W stride activeW blockW nBlocks : Nat) : PackSteps :=
+  if nb <= 1 || W == stride then .nil
+  else buildPeriodicPackAux 32 nb W stride activeW (repUnit blockW nBlocks)
+
+structure FwdRowS where
+  bw : Nat
+  kShift : Nat
+  wPrev0 : Nat
+  ms1 : Nat
+  mLo3 : Nat
+  mHi3 : Nat
+  unpackCk3 : PackSteps
+  stride1 : StrideOp
+  stride23 : StrideOp
+  deriving Repr
+
+structure InvBuildS where
+  bw : Nat
+  kShift : Nat
+  wPrev0 : Nat
+  mk0 : Nat
+  mk1 : Nat
+  mEven3 : Nat
+  mOdd3 : Nat
+  packCk3 : PackSteps
+  stride1 : StrideOp
+  stride23 : StrideOp
+  deriving Repr
+
+structure FwdStepS where
+  rows : List FwdRowS
+  deriving Repr
+
+structure InvStepS where
+  t : Nat
+  builds : List InvBuildS
+  deriving Repr
+
+structure FastCtx where
+  base : RingCtx
+  fwdS : List FwdStepS
+  invS : List InvStepS
+
+def buildFastCtx (r : Nat) : FastCtx :=
+  let base := buildRingCtx r
+  let d := r - 1
+  let prows := pascalRows d
+  let fwdS := (List.range d).map fun t =>
+    let p3Rem := pow3 (d - 1 - t)
+    let ckRow := prows.getD t []
+    let nextRow := prows.getD (t + 1) []
+    let rows := (List.range (t + 1)).map fun k =>
+      let ck := ckRow.getD k 0
+      let kShift := 1 <<< k
+      let bw := kShift * ck
+      let sIn := 3 * bw
+      let wCurTot := (nextRow.getD k 0) <<< k
+      let wNextTot := (nextRow.getD (k + 1) 0) <<< (k + 1)
+      let wNext0 := (ckRow.getD (k + 1) 0) <<< (k + 1)
+      let ms1 := combMask sIn bw p3Rem
+      let mLo3 := combMask sIn bw p3Rem
+      let mHi3 := mLo3 <<< bw
+      let unpackCk3 := (buildPeriodicPack ck kShift (2 * kShift) (2 * bw) sIn p3Rem).reverse
+      let stride1 := buildStrideOp p3Rem sIn wCurTot
+      let stride23 := buildStrideOp p3Rem sIn wNextTot
+      { bw, kShift, wPrev0 := wNext0, ms1, mLo3, mHi3, unpackCk3, stride1, stride23 }
+    { rows }
+  let invS := (List.range d).map fun idx =>
+    let t := d - 1 - idx
+    let p3Rem := pow3 idx
+    let prevC := prows.getD t []
+    let nextC := prows.getD (t + 1) []
+    let builds := (List.range (t + 1)).map fun k =>
+      let ck := prevC.getD k 0
+      let kShift := 1 <<< k
+      let bw := kShift * ck
+      let sOut := 3 * bw
+      let wCurTot := (nextC.getD k 0) <<< k
+      let wNextTot := (nextC.getD (k + 1) 0) <<< (k + 1)
+      let wNext0 := (prevC.getD (k + 1) 0) <<< (k + 1)
+      let mk0 := combMask wCurTot bw p3Rem
+      let mk1 := combMask wNextTot (2 * bw) p3Rem <<< wNext0
+      let mE0 := combMask (2 * kShift) kShift ck &&& ((1 <<< (2 * bw)) - 1)
+      let mEven3 := repUnit sOut p3Rem * mE0
+      let mOdd3 := mEven3 <<< kShift
+      let packCk3 := buildPeriodicPack ck kShift (2 * kShift) (2 * bw) sOut p3Rem
+      let stride1 := buildStrideOp p3Rem wCurTot sOut
+      let stride23 := buildStrideOp p3Rem wNextTot sOut
+      { bw, kShift, wPrev0 := wNext0, mk0, mk1, mEven3, mOdd3, packCk3, stride1, stride23 }
+    { t, builds }
+  { base, fwdS, invS }
+
+@[inline] def fwdCellS (row : FwdRowS) (ak : Nat) : Nat × Nat :=
+  if ak == 0 then (0, 0)
+  else
+    let x1s := applyStride row.stride1 (ak &&& row.ms1)
+    let akShift := ak >>> row.bw
+    let yLoc :=
+      match row.unpackCk3 with
+      | .nil => akShift &&& (row.mLo3 ||| row.mHi3)
+      | uCk =>
+          let lo := akShift &&& row.mLo3
+          let hi := (akShift &&& row.mHi3) >>> row.bw
+          applyUnpack uCk lo ||| (applyUnpack uCk hi <<< row.kShift)
+    let ys := applyStride row.stride23 yLoc <<< row.wPrev0
+    (x1s, ys)
+
+def fwdTailS (prevYs : Nat) : List FwdRowS → List Nat → List Nat
+  | [], [] => [prevYs]
+  | row :: rows, ak :: as =>
+      let (x1s, ys) := fwdCellS row ak
+      (x1s ||| prevYs) :: fwdTailS ys rows as
+  | _, _ => [prevYs]
+
+def fwdExecS (step : FwdStepS) (A : List Nat) : List Nat :=
+  match step.rows, A with
+  | row0 :: rows, a0 :: as =>
+      let (x10, ys0) := fwdCellS row0 a0
+      x10 :: fwdTailS ys0 rows as
+  | _, _ => []
+
+def fwdLoopS : List FwdStepS → List Nat → List Nat
+  | [], A => A
+  | step :: steps, A => fwdLoopS steps (fwdExecS step A)
+
+def forwardPascalFast (fctx : FastCtx) (B : Nat) : List Nat :=
+  fwdLoopS fctx.fwdS [B]
+
+@[inline] def invBuildS (bd : InvBuildS) (aCur aNext : Nat) : Nat :=
+  let x1s := applyStride bd.stride1 (aCur &&& bd.mk0)
+  let ys := applyStride bd.stride23 ((aNext &&& bd.mk1) >>> bd.wPrev0)
+  let p23 :=
+    match bd.packCk3 with
+    | .nil => ys
+    | pCk =>
+        let lo := applyPack pCk (ys &&& bd.mEven3)
+        let hi := applyPack pCk ((ys &&& bd.mOdd3) >>> bd.kShift)
+        lo ||| (hi <<< bd.bw)
+  x1s ||| (p23 <<< bd.bw)
+
+def invLoopSStep : List InvBuildS → List Nat → List Nat
+  | [bd], [aCur, aLast] => [invBuildS bd aCur aLast]
+  | bd :: bds, aCur :: aNext :: rest =>
+      invBuildS bd aCur aNext :: invLoopSStep bds (aNext :: rest)
+  | _, _ => []
+
+def invLoopS : List InvStepS → List Nat → List Nat
+  | [], A => A
+  | step :: steps, A => invLoopS steps (invLoopSStep step.builds A)
+
+def inversePascalFast (fctx : FastCtx) (A : List Nat) : Nat :=
+  match invLoopS fctx.invS A with
+  | [] => 0
+  | x :: _ => x
+
+def oneThetaFast (fctx : FastCtx) (B : Nat) : Nat :=
+  match forwardPascalFast fctx B with
+  | [] => 0
+  | a0 :: aTail =>
+      inversePascalFast fctx (a0 :: oneThetaLayers fctx.base.pLayers aTail)
+
+def kempeStepFast (fctx : FastCtx) (B : Nat) : Nat :=
+  let s1 := oneThetaFast fctx B
+  let s2 := combSwap213 fctx.base.swapSteps s1
+  let s3 := combSwap321 fctx.base.swapSteps s1
+  B &&& s1 &&& s2 &&& s3
+
+def runKempeLoopFast (fctx : FastCtx) (target : Nat) : Nat → Nat → Bool
+  | 0, B => (B &&& target) == 0
+  | fuel + 1, B =>
+      if (B &&& target) == 0 then true
+      else
+        let Bnext := kempeStepFast fctx B
+        if Bnext == B then false
+        else runKempeLoopFast fctx target fuel Bnext
+
+def kempeStepNFast (fctx : FastCtx) : Nat → Nat → Nat
+  | 0, B => B
+  | n + 1, B => kempeStepNFast fctx n (kempeStepFast fctx B)
+
 /-! ## 6. All 5 Bit-Parallel Configuration & Word Evaluators + Bounds Checks -/
 
 def setNth {α : Type} : Nat → α → List α → List α
@@ -3206,30 +3416,111 @@ def evalBowtieWordMask (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec) :
   let p2 := capPinchVec ctx C2 B.tau2 B.rRingMap2.toList
   (p1.zip p2).foldl (fun acc (a, b) => acc ||| (a &&& b)) 0
 
-def confForbid (cm : List (List Nat)) (prop : Nat) (ringAdj : List (List Nat)) : List (List Nat) :=
-  ringAdj.map fun adj =>
-    [0, 1, 2, 3].map fun c =>
-      adj.foldl (fun acc t =>
-        let mask := (cm.getD t []).getD c 0
-        acc &&& (prop ^^^ mask)) prop
+def wheelBimodExec_0 : BimodAtomSpec :=
+  { idName := "W_piv0", nTop := 0, nBot := 0, mLocal := 3,
+    lu1 := 0, lv1 := 1, lu2 := 2, lv2 := 1,
+    topAdj := #[#[], #[], #[]],
+    botAdj := #[#[], #[], #[]],
+    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
+    canonTable := #[(0, #[0, 8704, 16448, 2176, 4352, 0, 16388, 2056, 4112, 8194, 0, 136, 272, 514, 68, 0])] }
 
-def confDfs (intAdj forbid : List (List Nat)) : Nat → List Nat → Nat → Nat
-  | _, _, 0 => 0
-  | 0, _, cur => cur
-  | rem + 1, cols, cur =>
-      let a := cols.length
-      let adj := intAdj.getD a []
-      let forbA := forbid.getD a []
-      [0, 1, 2, 3].foldl (fun acc c =>
-        let okInt := adj.all fun b => b >= a || cols.getD b 4 != c
-        if okInt then
-          acc ||| confDfs intAdj forbid rem (cols ++ [c]) (cur &&& forbA.getD c 0)
-        else acc) 0
+def wheelBimodExec_1 : BimodAtomSpec :=
+  { idName := "W_fan1", nTop := 1, nBot := 0, mLocal := 3,
+    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
+    topAdj := #[#[], #[], #[0]],
+    botAdj := #[#[], #[], #[]],
+    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
+    canonTable := #[(0, #[0, 12, 10, 6, 192, 0, 128, 64, 2560, 2048, 0, 512, 24576, 16384, 8192, 0])] }
 
-def evalConfG0 (ctx : RingCtx) (cf : Conf) : Nat :=
-  let forbid := confForbid ctx.cm ctx.prop (cf.ringAdj.toList.map Array.toList)
-  let intAdjL := cf.intAdj.toList.map Array.toList
-  confDfs intAdjL forbid cf.m [] ctx.prop
+def wheelBimodExec_2 : BimodAtomSpec :=
+  { idName := "W_fan2", nTop := 2, nBot := 0, mLocal := 3,
+    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
+    topAdj := #[#[], #[], #[0, 1]],
+    botAdj := #[#[], #[], #[]],
+    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
+    canonTable := #[(4, #[0, 12, 8, 4, 192, 0, 128, 64, 2048, 2048, 0, 0, 16384, 16384, 0, 0])] }
+
+def wheelBimodExec_3 : BimodAtomSpec :=
+  { idName := "W_fan3", nTop := 3, nBot := 0, mLocal := 3,
+    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
+    topAdj := #[#[], #[], #[0, 1, 2]],
+    botAdj := #[#[], #[], #[]],
+    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
+    canonTable := #[(4, #[0, 12, 8, 4, 192, 0, 128, 64, 2048, 2048, 0, 0, 16384, 16384, 0, 0]),
+                    (36, #[0, 8, 8, 0, 128, 0, 128, 0, 2048, 2048, 0, 0, 0, 0, 0, 0])] }
+
+def wheelDict4Exec : Array BimodAtomSpec :=
+  #[wheelBimodExec_0, wheelBimodExec_1, wheelBimodExec_2, wheelBimodExec_3]
+
+structure TraceStep where
+  bIdx : Nat
+  topMap : Array Nat
+  intMap : Array Nat
+  deriving Repr, Inhabited
+
+structure TraceWordSpec where
+  steps : Array TraceStep
+  owner : Array (Nat × Nat)
+  deriving Repr, Inhabited
+
+def tword_11 : TraceWordSpec :=
+  { steps := #[⟨3, #[1, 2, 3], #[0, 1, 2]⟩, ⟨3, #[3, 4, 5], #[0, 2, 3]⟩,
+               ⟨3, #[5, 6, 7], #[0, 3, 4]⟩, ⟨3, #[7, 8, 0], #[0, 4, 5]⟩,
+               ⟨2, #[0, 1], #[0, 5, 1]⟩],
+    owner := #[(0, 0), (4, 2), (0, 2), (1, 2), (2, 2), (3, 2)] }
+
+def tword_20 : TraceWordSpec :=
+  { steps := #[⟨3, #[1, 2, 3], #[0, 1, 2]⟩, ⟨3, #[3, 4, 5], #[0, 2, 3]⟩,
+               ⟨3, #[5, 6, 7], #[0, 3, 4]⟩, ⟨3, #[7, 8, 9], #[0, 4, 5]⟩,
+               ⟨3, #[9, 10, 0], #[0, 5, 6]⟩, ⟨2, #[0, 1], #[0, 6, 1]⟩],
+    owner := #[(0, 0), (5, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2)] }
+
+def tword_99 : TraceWordSpec :=
+  { steps := #[⟨2, #[1, 2], #[0, 1, 2]⟩, ⟨3, #[2, 3, 4], #[0, 2, 3]⟩,
+               ⟨3, #[4, 5, 6], #[0, 3, 4]⟩, ⟨3, #[6, 7, 8], #[0, 4, 5]⟩,
+               ⟨3, #[8, 9, 10], #[0, 5, 6]⟩, ⟨3, #[10, 11, 0], #[0, 6, 7]⟩,
+               ⟨2, #[0, 1], #[0, 7, 1]⟩],
+    owner := #[(0, 0), (6, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2)] }
+
+def tword_104 : TraceWordSpec :=
+  { steps := #[⟨3, #[0, 1, 2], #[0, 1, 2]⟩, ⟨3, #[2, 3, 4], #[0, 2, 3]⟩,
+               ⟨3, #[4, 5, 6], #[0, 3, 4]⟩, ⟨3, #[6, 7, 8], #[0, 4, 5]⟩,
+               ⟨0, #[], #[0, 5, 6]⟩, ⟨3, #[8, 9, 10], #[6, 5, 7]⟩,
+               ⟨2, #[10, 0], #[6, 7, 8]⟩, ⟨1, #[0], #[6, 8, 1]⟩,
+               ⟨0, #[], #[6, 1, 0]⟩],
+    owner := #[(8, 2), (7, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2)] }
+
+def tword_108 : TraceWordSpec :=
+  { steps := #[⟨3, #[1, 2, 3], #[0, 2, 3]⟩, ⟨3, #[3, 4, 5], #[0, 3, 4]⟩,
+               ⟨3, #[5, 6, 7], #[0, 4, 5]⟩, ⟨3, #[7, 8, 9], #[0, 5, 6]⟩,
+               ⟨0, #[], #[0, 6, 1]⟩, ⟨3, #[9, 10, 11], #[1, 6, 8]⟩,
+               ⟨2, #[11, 0], #[1, 8, 7]⟩, ⟨2, #[0, 1], #[1, 7, 2]⟩,
+               ⟨0, #[], #[1, 2, 0]⟩],
+    owner := #[(8, 2), (4, 2), (7, 2), (0, 2), (1, 2), (2, 2), (3, 2), (6, 2), (5, 2)] }
+
+def tword_240 : TraceWordSpec :=
+  { steps := #[⟨2, #[0, 1], #[0, 1, 2]⟩, ⟨2, #[1, 2], #[0, 2, 3]⟩,
+               ⟨3, #[2, 3, 4], #[0, 3, 4]⟩, ⟨3, #[4, 5, 6], #[0, 4, 5]⟩,
+               ⟨3, #[6, 7, 8], #[0, 5, 6]⟩, ⟨0, #[], #[0, 6, 7]⟩,
+               ⟨3, #[8, 9, 10], #[7, 6, 8]⟩, ⟨3, #[10, 11, 12], #[7, 8, 10]⟩,
+               ⟨3, #[12, 13, 0], #[7, 10, 9]⟩, ⟨1, #[0], #[7, 9, 1]⟩,
+               ⟨0, #[], #[7, 1, 0]⟩],
+    owner := #[(10, 2), (9, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (8, 2), (7, 2)] }
+
+def foldTraceSteps (ctx : RingCtx) (wdict : Array BimodAtomSpec) :
+    List TraceStep → List Nat → List Nat
+  | [], mask => mask
+  | st :: sts, mask =>
+      let M := wdict.getD st.bIdx default
+      let mask' := bimodStepVec ctx M false st.topMap.toList [] mask [] [] []
+      foldTraceSteps ctx wdict sts mask'
+
+def evalTraceWordMask (ctx : RingCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) : Nat :=
+  let stepsL := T.steps.toList
+  (List.range 16).foldl (fun acc p0 =>
+    let initM := setNth p0 ctx.prop (List.replicate 16 0)
+    let outM := foldTraceSteps ctx wdict stepsL initM
+    acc ||| outM.getD p0 0) 0
 
 def checkCapAtomBounds (C : CapAtomSpec) : Bool :=
   decide (C.mLocal ≤ C.ringAdj.size) &&
@@ -3259,11 +3550,97 @@ def checkWordBounds (dict : PrimeDict) (W : GluingWordSpec) : Bool :=
   checkCapAtomBounds (dict.capsR[W.rIdx]!) &&
   W.mids.toList.all (fun p => checkBimodAtomBounds (dict.bimods[p.1]!))
 
+def checkWordContigArcs (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
+  let emb := W.emb
+  let CL := (dict.capsL.getD W.lIdx default).orient W.lTau
+  let CR := (dict.capsR.getD W.rIdx default).orient W.rTau
+  checkContigRingArc cf.r emb.lRingMap CL.nRing &&
+  checkContigRingArc cf.r emb.rRingMap CR.nRing &&
+  (List.range W.mids.size).all fun i =>
+    let (mIdx, mTau) := W.mids[i]!
+    let Mo := (dict.bimods.getD mIdx default).orient mTau
+    checkContigRingArc cf.r (emb.mTopMaps[i]!) Mo.nTop &&
+    checkContigRingArc cf.r (emb.mBotMaps[i]!) Mo.nBot
+
 def checkBowtieBounds (dict : PrimeDict) (B : BowtieWordSpec) : Bool :=
   decide (B.rIdx1 < dict.capsR.size) &&
   decide (B.rIdx2 < dict.capsR.size) &&
   checkCapAtomBounds (dict.capsR[B.rIdx1]!) &&
   checkCapAtomBounds (dict.capsR[B.rIdx2]!)
+
+def checkCapIsolatedEar (C : CapAtomSpec) : Bool :=
+  decide (3 ≤ C.mLocal) && decide (2 ≤ C.nRing) &&
+  (C.poleU == 0) && (C.poleV == 1) &&
+  (C.ringAdj[0]! == #[0]) && (C.ringAdj[1]! == #[C.nRing - 1]) &&
+  (C.intAdj[0]!).toList.contains 1 && (C.intAdj[0]!).toList.contains 2 &&
+  ((C.intAdj[0]!).toList.all fun b => b == 1 || b == 2) &&
+  (C.intAdj[1]!).toList.contains 0 && (C.intAdj[1]!).toList.contains 2 &&
+  ((C.intAdj[1]!).toList.all fun b => b == 0 || b == 2) &&
+  ((List.range (C.mLocal - 3)).all fun d =>
+    let a := d + 3
+    !(C.intAdj[a]!).toList.contains 0 && !(C.intAdj[a]!).toList.contains 1)
+
+def checkBowtieContigAndEar (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
+  (!B.tau1) && (!B.tau2) &&
+  (let C1 := dict.capsR.getD B.rIdx1 default
+   let C2 := dict.capsR.getD B.rIdx2 default
+   checkCapIsolatedEar C1 && checkCapIsolatedEar C2 &&
+   checkContigRingArc cf.r B.rRingMap1 C1.nRing &&
+   checkContigRingArc cf.r B.rRingMap2 C2.nRing)
+
+def checkTraceBounds (wdict : Array BimodAtomSpec) (T : TraceWordSpec) : Bool :=
+  decide (1 ≤ T.steps.size) &&
+  T.steps.toList.all fun st =>
+    decide (st.bIdx < wdict.size) &&
+    checkBimodAtomBounds (wdict[st.bIdx]!) &&
+    (wdict[st.bIdx]!.nBot == 0)
+
+def traceFollowBack (wdict : Array BimodAtomSpec) (steps : Array TraceStep)
+    (target : Nat × Nat) : Nat → Nat × Nat → Bool
+  | 0, cur => cur == target
+  | fuel + 1, (i, x) =>
+      if (i, x) == target then true
+      else
+        let L := steps.size
+        let M := wdict[steps[i]!.bIdx]!
+        let prev := (i + L - 1) % L
+        let Mprev := wdict[steps[prev]!.bIdx]!
+        if x == M.lu1 then traceFollowBack wdict steps target fuel (prev, Mprev.lu2)
+        else if x == M.lv1 then traceFollowBack wdict steps target fuel (prev, Mprev.lv2)
+        else false
+
+def checkTraceEmbed (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
+  let L := T.steps.size
+  decide (1 ≤ L) &&
+  (T.owner.size == cf.m) &&
+  ((List.range L).all fun i =>
+    let st := T.steps[i]!
+    decide (st.bIdx < wdict.size) &&
+    let M := wdict[st.bIdx]!
+    (M.nBot == 0) &&
+    checkContigRingArc cf.r st.topMap M.nTop &&
+    (st.intMap.size == M.mLocal) &&
+    (st.intMap.toList.all fun a => decide (a < cf.m)) &&
+    ((List.range M.mLocal).all fun x =>
+      traceFollowBack wdict T.steps (T.owner[st.intMap[x]!]!) L (i, x))) &&
+  ((List.range cf.m).all fun a =>
+    let (s, x) := T.owner[a]!
+    decide (s < L) &&
+    let st := T.steps[s]!
+    let M := wdict[st.bIdx]!
+    decide (x < M.mLocal) && (st.intMap[x]! == a)) &&
+  ((List.range cf.m).all fun a =>
+    ((cf.ringAdj[a]!).toList.all fun t =>
+      (List.range L).any fun i =>
+        let st := T.steps[i]!
+        let M := wdict[st.bIdx]!
+        checkRingEdgeInSlot st.intMap st.topMap M.topAdj a t) &&
+    ((cf.intAdj[a]!).toList.all fun b =>
+      decide (b ≥ a) ||
+      (List.range L).any fun i =>
+        let st := T.steps[i]!
+        let M := wdict[st.bIdx]!
+        checkIntEdgeInSlot st.intMap M.intAdj a b))
 
 /-! ## 7. Pure-`[propext]` Structural Checks -/
 
@@ -3338,410 +3715,68 @@ def pureFoldSafeX (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : B
           L (cf.m + t) != L a || L (cf.m + t') != L b ||
           t == t' || pureExclB cf t t' || pureCycEx cf t t'))))
 
-/-! ## 8. `NTree` Checkpoints & Constructive Kempe Soundness Bridge -/
+/-! ## 8. Zero-Snapshot Top-Level Certificate Checkers -/
 
-inductive NTree where
-  | v (n : Nat)
-  | j (sh : Nat) (l r : NTree)
-  deriving Repr, Inhabited
-
-def NTree.eval : NTree → Nat
-  | .v n => n
-  | .j sh l r => l.eval ||| (r.eval <<< sh)
-
-def kempeStepLoopChunk (ctx : RingCtx) (n : Nat) (init : Nat) (snap : NTree) : Bool :=
-  kempeStepN ctx n init == snap.eval
-
-def checkKempeChunks (ctx : RingCtx) (target initB : Nat) : List (Nat × NTree) → Nat → Bool
-  | [], lastN => (kempeStepN ctx lastN initB &&& target) == 0
-  | (n, snap) :: rest, lastN =>
-      kempeStepLoopChunk ctx n initB snap &&
-      checkKempeChunks ctx target snap.eval rest lastN
-
-def chunkTotalSteps : List (Nat × NTree) → Nat → Nat
-  | [], lastN => lastN
-  | (n, _) :: rest, lastN => n + chunkTotalSteps rest lastN
-
-inductive KempeChunkChain (ctx : RingCtx) : Nat → Nat → Nat → Prop where
-  | done (n B target : Nat)
-      (h : ((kempeStepN ctx n B &&& target) == 0) = true) :
-      KempeChunkChain ctx B target n
-  | step (n : Nat) (B : Nat) (snap : NTree) (target totalRest : Nat)
-      (hStep : kempeStepLoopChunk ctx n B snap = true)
-      (hRest : KempeChunkChain ctx snap.eval target totalRest) :
-      KempeChunkChain ctx B target (n + totalRest)
-
-theorem kempeStepN_add (ctx : RingCtx) : ∀ m n B,
-    kempeStepN ctx (m + n) B = kempeStepN ctx n (kempeStepN ctx m B)
-  | 0, n, B => by rw [Nat.zero_add]; rfl
-  | m + 1, n, B => by
-      rw [Nat.succ_add]
-      exact kempeStepN_add ctx m n (kempeStep ctx B)
-
-theorem kempeStepN_fixed (ctx : RingCtx) {B : Nat} (hfix : kempeStep ctx B = B) :
-    ∀ n, kempeStepN ctx n B = B
-  | 0 => rfl
-  | n + 1 => by
-      change kempeStepN ctx n (kempeStep ctx B) = B
-      rw [hfix]
-      exact kempeStepN_fixed ctx hfix n
-
-theorem runKempeLoop_fixed_false (ctx : RingCtx) (target : Nat) {B : Nat}
-    (hfix : kempeStep ctx B = B) (hne : ((B &&& target) == 0) = false) :
-    ∀ fuel, runKempeLoop ctx target fuel B = false
-  | 0 => hne
-  | fuel + 1 => by
-      change (if ((B &&& target) == 0) = true then true
-        else if (kempeStep ctx B == B) = true then false
-        else runKempeLoop ctx target fuel (kempeStep ctx B)) = false
-      rw [hne]
-      have hbfix : (kempeStep ctx B == B) = true := by
-        rw [hfix]; exact Nat.beq_refl B
-      rw [hbfix]; rfl
-
-theorem runKempeLoop_of_kempeStepN (ctx : RingCtx) (target : Nat) :
-    ∀ (n fuel B : Nat), n ≤ fuel → ((kempeStepN ctx n B &&& target) == 0) = true →
-      runKempeLoop ctx target fuel B = true
-  | 0, 0, B, _, h => h
-  | 0, fuel + 1, B, _, h => by
-      change ((B &&& target) == 0) = true at h
-      change (if ((B &&& target) == 0) = true then true else _) = true
-      rw [h]; rfl
-  | n + 1, 0, _, hle, _ => absurd hle (Nat.not_succ_le_zero n)
-  | n + 1, fuel + 1, B, hle, h => by
-      change (if ((B &&& target) == 0) = true then true
-        else if (kempeStep ctx B == B) = true then false
-        else runKempeLoop ctx target fuel (kempeStep ctx B)) = true
-      cases hdone : (B &&& target) == 0
-      · cases hfix : (kempeStep ctx B == B)
-        · exact runKempeLoop_of_kempeStepN ctx target n fuel (kempeStep ctx B)
-            (Nat.le_of_succ_le_succ hle) h
-        · have hEq : kempeStep ctx B = B := Nat.eq_of_beq_eq_true hfix
-          have hN : kempeStepN ctx (n + 1) B = B := kempeStepN_fixed ctx hEq (n + 1)
-          rw [hN] at h
-          rw [h] at hdone
-          cases hdone
-      · rfl
-
-theorem runKempeLoop_mono (ctx : RingCtx) (target : Nat) :
-    ∀ (fuel1 fuel2 B : Nat), fuel1 ≤ fuel2 →
-      runKempeLoop ctx target fuel1 B = true →
-      runKempeLoop ctx target fuel2 B = true
-  | 0, 0, B, _, h => h
-  | 0, fuel2 + 1, B, _, h => by
-      change ((B &&& target) == 0) = true at h
-      change (if ((B &&& target) == 0) = true then true else _) = true
-      rw [h]; rfl
-  | fuel1 + 1, 0, _, hle, _ => absurd hle (Nat.not_succ_le_zero fuel1)
-  | fuel1 + 1, fuel2 + 1, B, hle, h => by
-      change (if ((B &&& target) == 0) = true then true
-        else if (kempeStep ctx B == B) = true then false
-        else runKempeLoop ctx target fuel1 (kempeStep ctx B)) = true at h
-      change (if ((B &&& target) == 0) = true then true
-        else if (kempeStep ctx B == B) = true then false
-        else runKempeLoop ctx target fuel2 (kempeStep ctx B)) = true
-      cases hdone : ((B &&& target) == 0)
-      · rw [hdone] at h
-        cases hfix : (kempeStep ctx B == B)
-        · rw [hfix] at h
-          exact runKempeLoop_mono ctx target fuel1 fuel2 (kempeStep ctx B)
-            (Nat.le_of_succ_le_succ hle) h
-        · rw [hfix] at h; cases h
-      · rfl
-
-theorem kempeChunkChain_imp_kempeStepN (ctx : RingCtx) :
-    ∀ {B target total : Nat}, KempeChunkChain ctx B target total →
-      ((kempeStepN ctx total B &&& target) == 0) = true
-  | _, _, _, .done _ _ _ h => h
-  | B, target, _, .step n _ snap _ totalRest hStep hRest => by
-      have hEq : kempeStepN ctx n B = snap.eval := Nat.eq_of_beq_eq_true hStep
-      rw [kempeStepN_add, hEq]
-      exact kempeChunkChain_imp_kempeStepN ctx hRest
-
-theorem runKempeLoop_chunk_sound (ctx : RingCtx) (target fuel initB total : Nat)
-    (hChain : KempeChunkChain ctx initB target total)
-    (hFuel : total ≤ fuel) :
-    runKempeLoop ctx target fuel initB = true :=
-  runKempeLoop_of_kempeStepN ctx target total fuel initB hFuel
-    (kempeChunkChain_imp_kempeStepN ctx hChain)
-
-theorem checkKempeChunks_imp_kempeStepN (ctx : RingCtx) (target : Nat) :
-    ∀ (chunks : List (Nat × NTree)) (lastN initB : Nat),
-      checkKempeChunks ctx target initB chunks lastN = true →
-      ((kempeStepN ctx (chunkTotalSteps chunks lastN) initB &&& target) == 0) = true
-  | [], lastN, initB, hOk => hOk
-  | (n, snap) :: rest, lastN, initB, hOk => by
-      change (kempeStepLoopChunk ctx n initB snap &&
-        checkKempeChunks ctx target snap.eval rest lastN) = true at hOk
-      cases hStep : kempeStepLoopChunk ctx n initB snap
-      · rw [hStep] at hOk; cases hOk
-      · rw [hStep] at hOk
-        have hEq : kempeStepN ctx n initB = snap.eval := Nat.eq_of_beq_eq_true hStep
-        change ((kempeStepN ctx (n + chunkTotalSteps rest lastN) initB &&& target) == 0) = true
-        rw [kempeStepN_add, hEq]
-        exact checkKempeChunks_imp_kempeStepN ctx target rest lastN snap.eval hOk
-
-theorem runKempeLoop_chunks_sound (ctx : RingCtx) (target fuel : Nat)
-    (chunks : List (Nat × NTree)) (lastN initB : Nat)
-    (hOk : checkKempeChunks ctx target initB chunks lastN = true)
-    (hFuel : chunkTotalSteps chunks lastN ≤ fuel) :
-    runKempeLoop ctx target fuel initB = true :=
-  runKempeLoop_of_kempeStepN ctx target (chunkTotalSteps chunks lastN) fuel initB hFuel
-    (checkKempeChunks_imp_kempeStepN ctx target chunks lastN initB hOk)
-
-private theorem bool_and_elim {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a
-  · cases h
-  · exact ⟨rfl, h⟩
-
-private theorem bool_and_intro {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]; rfl
-
-/-! ## 9. Top-Level Certificate Checkers, `WithCtx`, `Pre`, & Chunk Bridges -/
-
-/-! ### 9.1 `LinearD` -/
+/-! ### 8.1 `LinearD` -/
 
 def checkStaticLinearD (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
   checkConfShape cf && (ctx.r == cf.r) &&
   checkWordBounds dict W && checkWordEmbed dict W cf &&
+  checkWordContigArcs dict W cf &&
   pureCheckSym cf && pureCheckLoop cf
 
-def checkPureLinearDCertWithCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
+def checkPureLinearDCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
+  let ctx := fctx.base
   if checkStaticLinearD ctx dict W cf then
     let initG0 := evalGluingWordMask ctx dict W
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB &&
-    runKempeLoop ctx ctx.prop 200 initB
+    runKempeLoopFast fctx ctx.prop 200 initB
   else false
 
 def checkPureLinearDCert (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureLinearDCertWithCtx (buildRingCtx cf.r) dict W cf else false
+  if checkConfShape cf then checkPureLinearDCertWithCtx (buildFastCtx cf.r) dict W cf else false
 
-def checkPureLinearDPre (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (cf : Conf) (initSnap : NTree) : Bool :=
-  if checkStaticLinearD ctx dict W cf then
-    let initG0 := evalGluingWordMask ctx dict W
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && checkS3Invariant ctx initSnap.eval
-  else false
-
-theorem checkPureLinearDCert_of_withCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (cf : Conf) (r : Nat) (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureLinearDCertWithCtx ctx dict W cf = true) :
-    checkPureLinearDCert dict W cf = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticLinearD ctx dict W cf then _ else false) = true at h
-    have hSt : checkStaticLinearD ctx dict W cf = false := by
-      change (((((checkConfShape cf && (ctx.r == cf.r)) && checkWordBounds dict W) &&
-        checkWordEmbed dict W cf) && pureCheckSym cf) && pureCheckLoop cf) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then checkPureLinearDCertWithCtx (buildRingCtx cf.r) dict W cf else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureLinearDCertWithCtx_of_parts (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (cf : Conf) (initSnap : NTree)
-    (hPre : checkPureLinearDPre ctx dict W cf initSnap = true)
-    (hLoop : runKempeLoop ctx ctx.prop 200 initSnap.eval = true) :
-    checkPureLinearDCertWithCtx ctx dict W cf = true := by
-  change (if checkStaticLinearD ctx dict W cf then _ else false) = true at hPre
-  cases hSt : checkStaticLinearD ctx dict W cf
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨hEqB, hS3⟩ := bool_and_elim hPre
-    have hEq : (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    change (if checkStaticLinearD ctx dict W cf then _ else false) = true
-    rw [hSt]
-    change (checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) &&
-      runKempeLoop ctx ctx.prop 200 (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W))) = true
-    rw [hEq]
-    exact bool_and_intro hS3 hLoop
-
-theorem checkPureLinearDCertWithCtx_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (cf : Conf) (initSnap : NTree) (total : Nat)
-    (hPre : checkPureLinearDPre ctx dict W cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearDCertWithCtx ctx dict W cf = true :=
-  checkPureLinearDCertWithCtx_of_parts ctx dict W cf initSnap hPre
-    (runKempeLoop_chunk_sound ctx ctx.prop 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureLinearDCert_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (cf : Conf) (r : Nat) (initSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearDPre ctx dict W cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearDCert dict W cf = true :=
-  checkPureLinearDCert_of_withCtx ctx dict W cf r hr hctx
-    (checkPureLinearDCertWithCtx_of_chunks ctx dict W cf initSnap total hPre hChain hFuel)
-
-theorem checkPureLinearDCert_of_chunkList (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (cf : Conf) (r : Nat) (initSnap : NTree)
-    (chunks : List (Nat × NTree)) (lastN : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearDPre ctx dict W cf initSnap = true)
-    (hOk : checkKempeChunks ctx ctx.prop initSnap.eval chunks lastN = true)
-    (hFuel : chunkTotalSteps chunks lastN ≤ 200) :
-    checkPureLinearDCert dict W cf = true :=
-  checkPureLinearDCert_of_withCtx ctx dict W cf r hr hctx
-    (checkPureLinearDCertWithCtx_of_parts ctx dict W cf initSnap hPre
-      (runKempeLoop_chunks_sound ctx ctx.prop 200 chunks lastN initSnap.eval hOk hFuel))
-
-/-! ### 9.2 `BowtieD` -/
+/-! ### 8.2 `BowtieD` -/
 
 def checkStaticBowtieD (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
   checkConfShape cf && (ctx.r == cf.r) &&
   checkBowtieBounds dict B && checkBowtieEmbed dict B cf &&
+  checkBowtieContigAndEar dict B cf &&
   pureCheckSym cf && pureCheckLoop cf
 
-def checkPureBowtieDCertWithCtx (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
+def checkPureBowtieDCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
+  let ctx := fctx.base
   if checkStaticBowtieD ctx dict B cf then
     let initG0 := evalBowtieWordMask ctx dict B
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB &&
-    runKempeLoop ctx ctx.prop 200 initB
+    runKempeLoopFast fctx ctx.prop 200 initB
   else false
 
 def checkPureBowtieDCert (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureBowtieDCertWithCtx (buildRingCtx cf.r) dict B cf else false
+  if checkConfShape cf then checkPureBowtieDCertWithCtx (buildFastCtx cf.r) dict B cf else false
 
-def checkPureBowtieDPre (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec)
-    (cf : Conf) (initSnap : NTree) : Bool :=
-  if checkStaticBowtieD ctx dict B cf then
-    let initG0 := evalBowtieWordMask ctx dict B
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && checkS3Invariant ctx initSnap.eval
-  else false
+/-! ### 8.3 `TraceD` (Closed Cyclic Wheel-Sector Traces) -/
 
-theorem checkPureBowtieDCert_of_withCtx (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec)
-    (cf : Conf) (r : Nat) (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureBowtieDCertWithCtx ctx dict B cf = true) :
-    checkPureBowtieDCert dict B cf = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticBowtieD ctx dict B cf then _ else false) = true at h
-    have hSt : checkStaticBowtieD ctx dict B cf = false := by
-      change (((((checkConfShape cf && (ctx.r == cf.r)) && checkBowtieBounds dict B) &&
-        checkBowtieEmbed dict B cf) && pureCheckSym cf) && pureCheckLoop cf) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then checkPureBowtieDCertWithCtx (buildRingCtx cf.r) dict B cf else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureBowtieDCertWithCtx_of_parts (ctx : RingCtx) (dict : PrimeDict)
-    (B : BowtieWordSpec) (cf : Conf) (initSnap : NTree)
-    (hPre : checkPureBowtieDPre ctx dict B cf initSnap = true)
-    (hLoop : runKempeLoop ctx ctx.prop 200 initSnap.eval = true) :
-    checkPureBowtieDCertWithCtx ctx dict B cf = true := by
-  change (if checkStaticBowtieD ctx dict B cf then _ else false) = true at hPre
-  cases hSt : checkStaticBowtieD ctx dict B cf
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨hEqB, hS3⟩ := bool_and_elim hPre
-    have hEq : (ctx.prop &&& (ctx.prop ^^^ evalBowtieWordMask ctx dict B)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    change (if checkStaticBowtieD ctx dict B cf then _ else false) = true
-    rw [hSt]
-    change (checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalBowtieWordMask ctx dict B)) &&
-      runKempeLoop ctx ctx.prop 200 (ctx.prop &&& (ctx.prop ^^^ evalBowtieWordMask ctx dict B))) = true
-    rw [hEq]
-    exact bool_and_intro hS3 hLoop
-
-theorem checkPureBowtieDCertWithCtx_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (B : BowtieWordSpec) (cf : Conf) (initSnap : NTree) (total : Nat)
-    (hPre : checkPureBowtieDPre ctx dict B cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureBowtieDCertWithCtx ctx dict B cf = true :=
-  checkPureBowtieDCertWithCtx_of_parts ctx dict B cf initSnap hPre
-    (runKempeLoop_chunk_sound ctx ctx.prop 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureBowtieDCert_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (B : BowtieWordSpec) (cf : Conf) (r : Nat) (initSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureBowtieDPre ctx dict B cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureBowtieDCert dict B cf = true :=
-  checkPureBowtieDCert_of_withCtx ctx dict B cf r hr hctx
-    (checkPureBowtieDCertWithCtx_of_chunks ctx dict B cf initSnap total hPre hChain hFuel)
-
-/-! ### 9.3 `WheelD` -/
-
-def checkStaticWheelD (ctx : RingCtx) (cf : Conf) : Bool :=
+def checkStaticTraceD (ctx : RingCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
   checkConfShape cf && (ctx.r == cf.r) &&
+  checkTraceBounds wdict T && checkTraceEmbed wdict T cf &&
   pureCheckSym cf && pureCheckLoop cf
 
-def checkPureWheelDCertWithCtx (ctx : RingCtx) (cf : Conf) : Bool :=
-  if checkStaticWheelD ctx cf then
-    let initG0 := evalConfG0 ctx cf
+def checkPureTraceDCertWithCtx (fctx : FastCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
+  let ctx := fctx.base
+  if checkStaticTraceD ctx wdict T cf then
+    let initG0 := evalTraceWordMask ctx wdict T
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB &&
-    runKempeLoop ctx ctx.prop 200 initB
+    runKempeLoopFast fctx ctx.prop 200 initB
   else false
 
-def checkPureWheelDCert (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureWheelDCertWithCtx (buildRingCtx cf.r) cf else false
+def checkPureTraceDCert (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
+  if checkConfShape cf then checkPureTraceDCertWithCtx (buildFastCtx cf.r) wdict T cf else false
 
-def checkPureWheelDPre (ctx : RingCtx) (cf : Conf) (initSnap : NTree) : Bool :=
-  if checkStaticWheelD ctx cf then
-    let initG0 := evalConfG0 ctx cf
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && checkS3Invariant ctx initSnap.eval
-  else false
-
-theorem checkPureWheelDCert_of_withCtx (ctx : RingCtx) (cf : Conf) (r : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureWheelDCertWithCtx ctx cf = true) :
-    checkPureWheelDCert cf = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticWheelD ctx cf then _ else false) = true at h
-    have hSt : checkStaticWheelD ctx cf = false := by
-      change (((checkConfShape cf && (ctx.r == cf.r)) && pureCheckSym cf) && pureCheckLoop cf) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then checkPureWheelDCertWithCtx (buildRingCtx cf.r) cf else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureWheelDCertWithCtx_of_parts (ctx : RingCtx) (cf : Conf) (initSnap : NTree)
-    (hPre : checkPureWheelDPre ctx cf initSnap = true)
-    (hLoop : runKempeLoop ctx ctx.prop 200 initSnap.eval = true) :
-    checkPureWheelDCertWithCtx ctx cf = true := by
-  change (if checkStaticWheelD ctx cf then _ else false) = true at hPre
-  cases hSt : checkStaticWheelD ctx cf
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨hEqB, hS3⟩ := bool_and_elim hPre
-    have hEq : (ctx.prop &&& (ctx.prop ^^^ evalConfG0 ctx cf)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    change (if checkStaticWheelD ctx cf then _ else false) = true
-    rw [hSt]
-    change (checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalConfG0 ctx cf)) &&
-      runKempeLoop ctx ctx.prop 200 (ctx.prop &&& (ctx.prop ^^^ evalConfG0 ctx cf))) = true
-    rw [hEq]
-    exact bool_and_intro hS3 hLoop
-
-theorem checkPureWheelDCertWithCtx_of_chunks (ctx : RingCtx) (cf : Conf)
-    (initSnap : NTree) (total : Nat)
-    (hPre : checkPureWheelDPre ctx cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureWheelDCertWithCtx ctx cf = true :=
-  checkPureWheelDCertWithCtx_of_parts ctx cf initSnap hPre
-    (runKempeLoop_chunk_sound ctx ctx.prop 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureWheelDCert_of_chunks (ctx : RingCtx) (cf : Conf) (r : Nat)
-    (initSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureWheelDPre ctx cf initSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval ctx.prop total)
-    (hFuel : total ≤ 200) :
-    checkPureWheelDCert cf = true :=
-  checkPureWheelDCert_of_withCtx ctx cf r hr hctx
-    (checkPureWheelDCertWithCtx_of_chunks ctx cf initSnap total hPre hChain hFuel)
-
-/-! ### 9.4 `LinearC` -/
+/-! ### 8.4 `LinearC` -/
 
 def checkStaticLinearC (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
@@ -3751,218 +3786,48 @@ def checkStaticLinearC (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
   admissibleX cf eqR eqI lbl &&
   pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf
 
-def checkPureLinearCCertWithCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
+def checkPureLinearCCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+  let ctx := fctx.base
   if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then
     let initG0 := evalGluingWordMask ctx dict W
     let target := evalMarkedWordMask ctx dict W ms
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB && checkS3Invariant ctx target &&
-    runKempeLoop ctx target 200 initB
+    runKempeLoopFast fctx target 200 initB
   else false
 
 def checkPureLinearCCert (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
   if checkConfShape cf then
-    checkPureLinearCCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl
+    checkPureLinearCCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
   else false
 
-def checkPureLinearCPre (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) : Bool :=
-  if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && (target == targetSnap.eval) &&
-    checkS3Invariant ctx initSnap.eval && checkS3Invariant ctx targetSnap.eval
-  else false
-
-theorem checkPureLinearCCert_of_withCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureLinearCCertWithCtx ctx dict W ms cf eqR eqI lbl = true) :
-    checkPureLinearCCert dict W ms cf eqR eqI lbl = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then _ else false) = true at h
-    have hSt : checkStaticLinearC ctx dict W ms cf eqR eqI lbl = false := by
-      change ((((((((checkConfShape cf && (ctx.r == cf.r)) && checkWordBounds dict W) &&
-        checkWordEmbed dict W cf) && checkMarkedWordEmbed dict W ms eqR eqI cf) &&
-        admissibleX cf eqR eqI lbl) && pureCheckSym cf) && pureCheckLoop cf) &&
-        pureCheckRR cf) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then
-      checkPureLinearCCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureLinearCCertWithCtx_of_parts (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat) (initSnap targetSnap : NTree)
-    (hPre : checkPureLinearCPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hLoop : runKempeLoop ctx targetSnap.eval 200 initSnap.eval = true) :
-    checkPureLinearCCertWithCtx ctx dict W ms cf eqR eqI lbl = true := by
-  change (if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then _ else false) = true at hPre
-  cases hSt : checkStaticLinearC ctx dict W ms cf eqR eqI lbl
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨h123, hS3t⟩ := bool_and_elim hPre
-    have ⟨h12, hS3i⟩ := bool_and_elim h123
-    have ⟨hEqB, hEqT⟩ := bool_and_elim h12
-    have hB : (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    have hT : evalMarkedWordMask ctx dict W ms = targetSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqT
-    change (if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then _ else false) = true
-    rw [hSt]
-    change ((checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) &&
-      checkS3Invariant ctx (evalMarkedWordMask ctx dict W ms)) &&
-      runKempeLoop ctx (evalMarkedWordMask ctx dict W ms) 200
-        (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W))) = true
-    rw [hB, hT]
-    exact bool_and_intro (bool_and_intro hS3i hS3t) hLoop
-
-theorem checkPureLinearCCertWithCtx_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) (total : Nat)
-    (hPre : checkPureLinearCPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCCertWithCtx ctx dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCCertWithCtx_of_parts ctx dict W ms cf eqR eqI lbl initSnap targetSnap hPre
-    (runKempeLoop_chunk_sound ctx targetSnap.eval 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureLinearCCert_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (initSnap targetSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearCPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCCert dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCCert_of_withCtx ctx dict W ms cf eqR eqI lbl r hr hctx
-    (checkPureLinearCCertWithCtx_of_chunks ctx dict W ms cf eqR eqI lbl initSnap targetSnap total
-      hPre hChain hFuel)
-
-/-! ### 9.5 `LinearCF` -/
+/-! ### 8.5 `LinearCF` -/
 
 def checkStaticLinearCF (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
   checkStaticLinearC ctx dict W ms cf eqR eqI lbl &&
   pureFoldSafeX cf eqR eqI lbl
 
-def checkPureLinearCFCertWithCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
+def checkPureLinearCFCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+  let ctx := fctx.base
   if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then
     let initG0 := evalGluingWordMask ctx dict W
     let target := evalMarkedWordMask ctx dict W ms
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB && checkS3Invariant ctx target &&
-    runKempeLoop ctx target 200 initB
+    runKempeLoopFast fctx target 200 initB
   else false
 
 def checkPureLinearCFCert (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
   if checkConfShape cf then
-    checkPureLinearCFCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl
+    checkPureLinearCFCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
   else false
 
-def checkPureLinearCFPre (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) : Bool :=
-  if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && (target == targetSnap.eval) &&
-    checkS3Invariant ctx initSnap.eval && checkS3Invariant ctx targetSnap.eval
-  else false
-
-theorem checkPureLinearCFCert_of_withCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureLinearCFCertWithCtx ctx dict W ms cf eqR eqI lbl = true) :
-    checkPureLinearCFCert dict W ms cf eqR eqI lbl = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then _ else false) = true at h
-    have hSt : checkStaticLinearCF ctx dict W ms cf eqR eqI lbl = false := by
-      change (((((((((checkConfShape cf && (ctx.r == cf.r)) && checkWordBounds dict W) &&
-        checkWordEmbed dict W cf) && checkMarkedWordEmbed dict W ms eqR eqI cf) &&
-        admissibleX cf eqR eqI lbl) && pureCheckSym cf) && pureCheckLoop cf) &&
-        pureCheckRR cf) && pureFoldSafeX cf eqR eqI lbl) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then
-      checkPureLinearCFCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureLinearCFCertWithCtx_of_parts (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat) (initSnap targetSnap : NTree)
-    (hPre : checkPureLinearCFPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hLoop : runKempeLoop ctx targetSnap.eval 200 initSnap.eval = true) :
-    checkPureLinearCFCertWithCtx ctx dict W ms cf eqR eqI lbl = true := by
-  change (if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then _ else false) = true at hPre
-  cases hSt : checkStaticLinearCF ctx dict W ms cf eqR eqI lbl
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨h123, hS3t⟩ := bool_and_elim hPre
-    have ⟨h12, hS3i⟩ := bool_and_elim h123
-    have ⟨hEqB, hEqT⟩ := bool_and_elim h12
-    have hB : (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    have hT : evalMarkedWordMask ctx dict W ms = targetSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqT
-    change (if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then _ else false) = true
-    rw [hSt]
-    change ((checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) &&
-      checkS3Invariant ctx (evalMarkedWordMask ctx dict W ms)) &&
-      runKempeLoop ctx (evalMarkedWordMask ctx dict W ms) 200
-        (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W))) = true
-    rw [hB, hT]
-    exact bool_and_intro (bool_and_intro hS3i hS3t) hLoop
-
-theorem checkPureLinearCFCertWithCtx_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) (total : Nat)
-    (hPre : checkPureLinearCFPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCFCertWithCtx ctx dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCFCertWithCtx_of_parts ctx dict W ms cf eqR eqI lbl initSnap targetSnap hPre
-    (runKempeLoop_chunk_sound ctx targetSnap.eval 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureLinearCFCert_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (initSnap targetSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearCFPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCFCert dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCFCert_of_withCtx ctx dict W ms cf eqR eqI lbl r hr hctx
-    (checkPureLinearCFCertWithCtx_of_chunks ctx dict W ms cf eqR eqI lbl initSnap targetSnap total
-      hPre hChain hFuel)
-
-theorem checkPureLinearCFCert_of_chunkList (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (initSnap targetSnap : NTree)
-    (chunks : List (Nat × NTree)) (lastN : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearCFPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hOk : checkKempeChunks ctx targetSnap.eval initSnap.eval chunks lastN = true)
-    (hFuel : chunkTotalSteps chunks lastN ≤ 200) :
-    checkPureLinearCFCert dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCFCert_of_withCtx ctx dict W ms cf eqR eqI lbl r hr hctx
-    (checkPureLinearCFCertWithCtx_of_parts ctx dict W ms cf eqR eqI lbl initSnap targetSnap hPre
-      (runKempeLoop_chunks_sound ctx targetSnap.eval 200 chunks lastN initSnap.eval hOk hFuel))
-
-/-! ### 9.6 `LinearCM` -/
+/-! ### 8.6 `LinearCM` -/
 
 def checkStaticLinearCM (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
@@ -3972,113 +3837,21 @@ def checkStaticLinearCM (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
   admissibleXM cf eqR eqI lbl &&
   pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf
 
-def checkPureLinearCMCertWithCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
+def checkPureLinearCMCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+  let ctx := fctx.base
   if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then
     let initG0 := evalGluingWordMask ctx dict W
     let target := evalMarkedWordMask ctx dict W ms
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
     checkS3Invariant ctx initB && checkS3Invariant ctx target &&
-    runKempeLoop ctx target 200 initB
+    runKempeLoopFast fctx target 200 initB
   else false
 
 def checkPureLinearCMCert (dict : PrimeDict) (W : GluingWordSpec)
     (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
   if checkConfShape cf then
-    checkPureLinearCMCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl
+    checkPureLinearCMCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
   else false
-
-def checkPureLinearCMPre (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) : Bool :=
-  if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    (initB == initSnap.eval) && (target == targetSnap.eval) &&
-    checkS3Invariant ctx initSnap.eval && checkS3Invariant ctx targetSnap.eval
-  else false
-
-theorem checkPureLinearCMCert_of_withCtx (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (h : checkPureLinearCMCertWithCtx ctx dict W ms cf eqR eqI lbl = true) :
-    checkPureLinearCMCert dict W ms cf eqR eqI lbl = true := by
-  cases hShape : checkConfShape cf
-  · change (if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then _ else false) = true at h
-    have hSt : checkStaticLinearCM ctx dict W ms cf eqR eqI lbl = false := by
-      change ((((((((checkConfShape cf && (ctx.r == cf.r)) && checkWordBounds dict W) &&
-        checkWordEmbed dict W cf) && checkMarkedWordEmbed dict W ms eqR eqI cf) &&
-        admissibleXM cf eqR eqI lbl) && pureCheckSym cf) && pureCheckLoop cf) &&
-        pureCheckRR cf) = false
-      rw [hShape]; rfl
-    rw [hSt] at h; cases h
-  · change (if checkConfShape cf then
-      checkPureLinearCMCertWithCtx (buildRingCtx cf.r) dict W ms cf eqR eqI lbl else false) = true
-    rw [hShape, hr, ← hctx]; exact h
-
-theorem checkPureLinearCMCertWithCtx_of_parts (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat) (initSnap targetSnap : NTree)
-    (hPre : checkPureLinearCMPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hLoop : runKempeLoop ctx targetSnap.eval 200 initSnap.eval = true) :
-    checkPureLinearCMCertWithCtx ctx dict W ms cf eqR eqI lbl = true := by
-  change (if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then _ else false) = true at hPre
-  cases hSt : checkStaticLinearCM ctx dict W ms cf eqR eqI lbl
-  · rw [hSt] at hPre; cases hPre
-  · rw [hSt] at hPre
-    have ⟨h123, hS3t⟩ := bool_and_elim hPre
-    have ⟨h12, hS3i⟩ := bool_and_elim h123
-    have ⟨hEqB, hEqT⟩ := bool_and_elim h12
-    have hB : (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) = initSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqB
-    have hT : evalMarkedWordMask ctx dict W ms = targetSnap.eval :=
-      Nat.eq_of_beq_eq_true hEqT
-    change (if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then _ else false) = true
-    rw [hSt]
-    change ((checkS3Invariant ctx (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W)) &&
-      checkS3Invariant ctx (evalMarkedWordMask ctx dict W ms)) &&
-      runKempeLoop ctx (evalMarkedWordMask ctx dict W ms) 200
-        (ctx.prop &&& (ctx.prop ^^^ evalGluingWordMask ctx dict W))) = true
-    rw [hB, hT]
-    exact bool_and_intro (bool_and_intro hS3i hS3t) hLoop
-
-theorem checkPureLinearCMCertWithCtx_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (initSnap targetSnap : NTree) (total : Nat)
-    (hPre : checkPureLinearCMPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCMCertWithCtx ctx dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCMCertWithCtx_of_parts ctx dict W ms cf eqR eqI lbl initSnap targetSnap hPre
-    (runKempeLoop_chunk_sound ctx targetSnap.eval 200 initSnap.eval total hChain hFuel)
-
-theorem checkPureLinearCMCert_of_chunks (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (initSnap targetSnap : NTree) (total : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearCMPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hChain : KempeChunkChain ctx initSnap.eval targetSnap.eval total)
-    (hFuel : total ≤ 200) :
-    checkPureLinearCMCert dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCMCert_of_withCtx ctx dict W ms cf eqR eqI lbl r hr hctx
-    (checkPureLinearCMCertWithCtx_of_chunks ctx dict W ms cf eqR eqI lbl initSnap targetSnap total
-      hPre hChain hFuel)
-
-theorem checkPureLinearCMCert_of_chunkList (ctx : RingCtx) (dict : PrimeDict)
-    (W : GluingWordSpec) (ms : MarkedSlotArgs) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (r : Nat) (initSnap targetSnap : NTree)
-    (chunks : List (Nat × NTree)) (lastN : Nat)
-    (hr : cf.r = r) (hctx : ctx = buildRingCtx r)
-    (hPre : checkPureLinearCMPre ctx dict W ms cf eqR eqI lbl initSnap targetSnap = true)
-    (hOk : checkKempeChunks ctx targetSnap.eval initSnap.eval chunks lastN = true)
-    (hFuel : chunkTotalSteps chunks lastN ≤ 200) :
-    checkPureLinearCMCert dict W ms cf eqR eqI lbl = true :=
-  checkPureLinearCMCert_of_withCtx ctx dict W ms cf eqR eqI lbl r hr hctx
-    (checkPureLinearCMCertWithCtx_of_parts ctx dict W ms cf eqR eqI lbl initSnap targetSnap hPre
-      (runKempeLoop_chunks_sound ctx targetSnap.eval 200 chunks lastN initSnap.eval hOk hFuel))
 
 end PureTangleKempe

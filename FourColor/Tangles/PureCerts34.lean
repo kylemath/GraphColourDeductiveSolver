@@ -2,16 +2,19 @@ import PureTangleKempe
 import FastTangleData633
 
 /-!
-# PureCerts34 (Tier C_light, 7 configs, 49 total Kempe rounds, chunked=false)
+# PureCerts34 (Tier C_light, 7 configs, 49 total Kempe rounds, zero-snapshot)
 -/
 
 namespace PureCerts633
 open PureTangleKempe FastTangleData633
 
+set_option maxRecDepth 2000000
+set_option maxHeartbeats 0
+
 theorem cert_237 : checkPureLinearDCert dict79Exec word_237 cf_237 = true := by
   decide +kernel
 
-theorem cert_240 : checkPureWheelDCert cf_240 = true := by
+theorem cert_240 : checkPureTraceDCert wheelDict4Exec tword_240 cf_240 = true := by
   decide +kernel
 
 theorem cert_312 : checkPureLinearDCert dict79Exec word_312 cf_312 = true := by

@@ -1,16 +1,33 @@
 /-!
-# TriTrieBench: Pure-Kernel Structural Ternary Trie (`TriTrie`) D-Reducibility Benchmark (`0` `native_decide`)
+# TriTrieBench: Pure-Kernel Structural Ternary Trie (`TriTrie`) & Coupled Dual-Trie (`ChromTrie`) Benchmark (`0` `native_decide`, `0` `libgmp`)
 
-Standalone empirical benchmark referenced in Section 7.2 and Table 9 of the manuscript.
-Eliminates `Array`, `Std.HashMap`, `Nat` bit-shifts, `Decidable` proof objects, and `WellFounded.fix`
-completely by encoding ring-coloring classes and Gonthier signed-chromogram Kempe closures as pure
-structural recursion over a ternary color-step radix trie:
-```
-inductive TriTrie where
-  | empty : TriTrie
-  | full  : TriTrie
-  | branch (t1 t2 t3 : TriTrie) : TriTrie
-```
+Standalone empirical benchmark referenced in Section 7.3 and Table 9 of the manuscript.
+Eliminates `Array`, `Std.HashMap`, `Nat` bit-shifts, `libgmp` bignums, `Decidable` proof objects,
+and `WellFounded.fix` completely by encoding ring-coloring classes and Gonthier signed-chromogram
+Kempe closures as pure structural recursion over inductive constructor trees:
+
+1. **`TriTrie` (How the Ring-Coloring Tree Is Made):**
+   Fixing ring vertex `0` to color `c0`, every proper 4-coloring of an `r`-ring steps along `r - 1`
+   edges by one of the three non-zero Klein-four differences `s1, s2, s3 ∈ (ℤ₂ × ℤ₂) \ {0}`.
+   A set of proper `r`-ring colorings is therefore a depth-`(r - 1)` ternary radix tree:
+   ```
+   inductive TriTrie where
+     | empty : TriTrie                         -- 0 colorings in this subtree
+     | full  : TriTrie                         -- all completions in this subtree present
+     | branch (t1 t2 t3 : TriTrie) : TriTrie   -- branch on next edge step δ ∈ {s1, s2, s3}
+   ```
+2. **`ChromTrie` (How the Coupled Catalan Chromogram Tree Is Made — Gonthier's `ctree`):**
+   For a fixed Kempe color-pair `s1`, a planar non-crossing matching of exterior `{0,1}` / `{2,3}`
+   Kempe chains around the `r`-ring is encoded by a balanced Dyck/Catalan bracket word of length
+   `r - 1` over `{same, openSame, openDiff, close, openWrap}`.
+   - **Part A (One-Sided `TriTrie` Baseline):** Re-enumerates valid chromogram words every round
+     against the surviving bad-coloring trie `B` (`foldSurvivingS1`), isolating the `4.46×` per-step
+     non-VM WHNF scaling reported in Table 9.
+   - **Part B (Coupled Dual-Trie `TriTrie × ChromTrie`):** Builds `ChromTrie` **once** for ring size
+     `r` (`buildChromTrie`) and restricts `(B, C) ↦ (B', C')` synchronously each Kempe round
+     (`restrictCoupledS1`), permanently pruning dead chromogram subtrees whose surviving bad-coloring
+     intersection becomes `.empty`—mirroring Coq 2005's coupled `gtree` + `ctree` (`ctree_restrict`)
+     purely in constructor logic without `Nat` bignums or `libgmp`.
 
 Across representative RSST D-reducible configurations from `FastTangleData633` at consecutive ring
 sizes `r = 6, 7, 8, 9, 10` (plus a negative C-reducible control `cf_3` at `r = 8` that is *not*
@@ -483,6 +500,129 @@ theorem tritrie_cf3_r8_not_dReducible : checkDReducibleTriTrie cf3_r8_onlyC = fa
 theorem tritrie_cf11_r9_dReducible : checkDReducibleTriTrie cf11_r9 = true := by decide +kernel
 theorem tritrie_cf18_r10_dReducible : checkDReducibleTriTrie cf18_r10 = true := by decide +kernel
 
+/-! ## Part B: Human-Readable Coupled Dual-Trie Engine (`TriTrie × ChromTrie`, Zero `libgmp`)
+
+How the coupled Catalan chromogram tree (`ChromTrie`, analogous to Coq 2005's `ctree`) is built
+and restricted synchronously alongside `TriTrie`:
+
+1. **Construction (`buildChromTrie`):** Built *once* for ring size `r` (`depth = r - 1`) by tracking
+   only the stack depth `sdepth` of open Kempe chords and whether a wrap-around chord `wrapUsed`
+   was opened at depth `0`:
+   - `cSame`     : ring edge stays on the `s1`-chain (`sdepth` unchanged);
+   - `cOpenSame` : push a new chord starting with identical color parity (`sdepth ↦ sdepth + 1`);
+   - `cOpenDiff` : push a new chord starting with opposite color parity (`sdepth ↦ sdepth + 1`);
+   - `cClose`    : pop and close the innermost open chord (`sdepth + 1 ↦ sdepth`);
+   - `cOpenWrap` : open the outer wrap-around region at `sdepth = 0` (`wrapUsed ↦ true`).
+2. **Dynamic Round-by-Round Pruning (`restrictCoupledS1`):**
+   Because the bad-coloring set shrinks monotonically (`B_{t+1} ⊆ B_t`), any chromogram prefix for
+   which some Kempe swap image already has empty intersection with `B_t` (`anyEmptyPtr ptrs = true`)
+   remains empty in *all* subsequent rounds `t' > t`. Walking `(B_t, C_t)` together therefore emits
+   both the surviving bad colorings `acc` and the pruned chromogram tree `C_{t+1}` (`mkChromBranch`),
+   using `dupChrom2` to force constructor evaluation without WHNF `ζ`-duplication. -/
+
+/-- Five-way radix trie of balanced planar Kempe chromograms (`0` `Nat` bignums, `0` `Array`). -/
+inductive ChromTrie where
+  | empty : ChromTrie
+  | leaf  : ChromTrie
+  | branch (cSame cOpenSame cOpenDiff cClose cOpenWrap : ChromTrie) : ChromTrie
+
+def mkChromBranch : ChromTrie → ChromTrie → ChromTrie → ChromTrie → ChromTrie → ChromTrie
+  | .empty, .empty, .empty, .empty, .empty => .empty
+  | c1,     c2,     c3,     c4,     c5     => .branch c1 c2 c3 c4 c5
+
+/-- Single-pass constructor normalizer preventing kernel `ζ`-duplication on `ChromTrie`. -/
+def dupChrom2 : ChromTrie → ChromTrie × ChromTrie
+  | .empty => (.empty, .empty)
+  | .leaf  => (.leaf, .leaf)
+  | .branch c1 c2 c3 c4 c5 =>
+      match dupChrom2 c1, dupChrom2 c2, dupChrom2 c3, dupChrom2 c4, dupChrom2 c5 with
+      | (a1, b1), (a2, b2), (a3, b3), (a4, b4), (a5, b5) =>
+          (.branch a1 a2 a3 a4 a5, .branch b1 b2 b3 b4 b5)
+
+/-- Builds the complete balanced Catalan chromogram trie of depth `rem = r - 1` once. -/
+def buildChromTrie : Nat → Nat → Bool → ChromTrie
+  | 0, sdepth, _ =>
+      if natIsZero sdepth then .leaf else .empty
+  | rem + 1, sdepth, wrapUsed =>
+      let cSame :=
+        if natLe sdepth rem then buildChromTrie rem sdepth wrapUsed else .empty
+      let cOpenSame :=
+        if natLe (sdepth + 1) rem then buildChromTrie rem (sdepth + 1) wrapUsed else .empty
+      let cOpenDiff :=
+        if natLe (sdepth + 1) rem then buildChromTrie rem (sdepth + 1) wrapUsed else .empty
+      let cClose :=
+        match sdepth with
+        | 0 => .empty
+        | d + 1 => if natLe d rem then buildChromTrie rem d wrapUsed else .empty
+      let cWrap :=
+        if natIsZero sdepth && !wrapUsed then buildChromTrie rem 0 true else .empty
+      mkChromBranch cSame cOpenSame cOpenDiff cClose cWrap
+
+/-- Synchronously restricts `ChromTrie` against `ptrs` into `B`, returning `(survivingBad, nextChromTrie)`. -/
+def restrictCoupledS1 :
+    ChromTrie → List (List Step × TriTrie) → List GramOp → TriTrie → TriTrie × ChromTrie
+  | .empty, _, _, acc => (acc, .empty)
+  | .leaf, ptrs, rgram, acc =>
+      if anyEmptyPtr ptrs then (acc, .empty)
+      else (trieUnion acc (gramToTrieS1 (revGram rgram []) []), .leaf)
+  | .branch cSame cOpenSame cOpenDiff cClose cWrap, ptrs, rgram, acc =>
+      if anyEmptyPtr ptrs then (acc, .empty)
+      else
+        match restrictCoupledS1 cSame (stepPtrsSame ptrs) (.same :: rgram) acc with
+        | (acc1, cSame') =>
+          match restrictCoupledS1 cOpenSame (stepPtrsOpenSame ptrs) (.openSame :: rgram) acc1 with
+          | (acc2, cOpenSame') =>
+            match restrictCoupledS1 cOpenDiff (stepPtrsOpenDiff ptrs) (.openDiff :: rgram) acc2 with
+            | (acc3, cOpenDiff') =>
+              match restrictCoupledS1 cClose (stepPtrsClose ptrs) (.close :: rgram) acc3 with
+              | (acc4, cClose') =>
+                match restrictCoupledS1 cWrap (stepPtrsWrap ptrs) (.openWrap :: rgram) acc4 with
+                | (acc5, cWrap') =>
+                    (acc5, mkChromBranch cSame' cOpenSame' cOpenDiff' cClose' cWrap')
+
+def kempeRoundCoupled (B : TriTrie) (C : ChromTrie) : TriTrie × ChromTrie :=
+  match restrictCoupledS1 C [([], B)] [] .empty with
+  | (survS1, C') =>
+      let next_t1 :=
+        match survS1 with
+        | .empty => .empty
+        | .full  => trieChild B .s1
+        | .branch t1 t2 t3 =>
+            trieInter (trieChild B .s1) (trieInter t1 (trieInter (swap12 t2) (swap13 t3)))
+      match tripleS3 next_t1 with
+      | (.empty, _, _) => (.empty, .empty)
+      | (n0, n12, n13) => (mkBranch n0 n12 n13, C')
+
+def kempeLoopCoupled : Nat → TriTrie → ChromTrie → Bool
+  | 0, .empty, _ => true
+  | 0, _, _ => false
+  | fuel + 1, B, C =>
+      match B with
+      | .empty => true
+      | _ =>
+          match kempeRoundCoupled B C with
+          | (Bnext, Cnext) =>
+              match dup2 Bnext, dupChrom2 Cnext with
+              | (.empty, _), _ => true
+              | (B1, B2), (_, C2) =>
+                  if trieEq B1 B then false
+                  else kempeLoopCoupled fuel B2 C2
+
+/-- Pure-kernel coupled dual-trie (`TriTrie × ChromTrie`) D-reducibility checker (`0` `libgmp`). -/
+def checkDReducibleCoupled (cf : PureConf) : Bool :=
+  let d := predNat cf.r
+  let allProper := properRingsTrie d .c0
+  let g0 := buildG0 cf
+  match dup2 (trieDiff allProper g0), dupChrom2 (buildChromTrie d 0 false) with
+  | (b0, _), (c0, _) => kempeLoopCoupled (cf.r + 4) b0 c0
+
+theorem coupled_cf0_r6_dReducible : checkDReducibleCoupled cf0_r6 = true := by decide +kernel
+theorem coupled_cf1_r7_dReducible : checkDReducibleCoupled cf1_r7 = true := by decide +kernel
+theorem coupled_cf2_r8_dReducible : checkDReducibleCoupled cf2_r8 = true := by decide +kernel
+theorem coupled_cf3_r8_not_dReducible : checkDReducibleCoupled cf3_r8_onlyC = false := by decide +kernel
+theorem coupled_cf11_r9_dReducible : checkDReducibleCoupled cf11_r9 = true := by decide +kernel
+theorem coupled_cf18_r10_dReducible : checkDReducibleCoupled cf18_r10 = true := by decide +kernel
+
 end TriTrieBench
 
 #print axioms TriTrieBench.tritrie_cf0_r6_dReducible
@@ -491,3 +631,6 @@ end TriTrieBench
 #print axioms TriTrieBench.tritrie_cf3_r8_not_dReducible
 #print axioms TriTrieBench.tritrie_cf11_r9_dReducible
 #print axioms TriTrieBench.tritrie_cf18_r10_dReducible
+#print axioms TriTrieBench.coupled_cf0_r6_dReducible
+#print axioms TriTrieBench.coupled_cf3_r8_not_dReducible
+#print axioms TriTrieBench.coupled_cf18_r10_dReducible

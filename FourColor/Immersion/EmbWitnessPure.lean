@@ -5,7 +5,7 @@ import DischargingCore
 
 Provides a 100% pure, `List`-based, `Id.run`-free, `forIn`-free, `Array.qsort`-free specification
 `verifyEmbPure` of 2-ball `RotOcc` witnesses, importing ONLY `DischargingCore` (`Init`-only) so it
-also compiles to native C (`libEmbWitnessPure.dylib`) for sub-second `native_decide` reflection!
+evaluates directly inside Lean 4's pure C++ kernel (`by decide +kernel`, zero `native_decide`).
 
 Zero `sorry`, zero custom axioms.
 -/

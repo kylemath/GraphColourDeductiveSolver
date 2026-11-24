@@ -7,7 +7,7 @@ import Mathlib.Algebra.Module.Pi
 /-!
 # SimpleEquivalences: Whole-Theorem `𝔽₂` & Bipartite Reductions of the Four-Colour Problem
 
-This standalone, pure-kernel companion module sits outside the 215-module active proof cone of
+This standalone, pure-kernel companion module sits outside the 217-module active proof cone of
 `UnconditionalFourColor.lean` and imports **zero** 633-configuration, discharging, or tangle files
 (resting solely on `SimpleGraph/PlaneMap/`).
 
