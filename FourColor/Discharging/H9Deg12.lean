@@ -1,10 +1,20 @@
-import DampedB2Core
+import H9CircularDP
+
+/-!
+# H9Deg12: Witness-Free Circular FST DP Discharging Shard for Degree `12`
+
+Replaces the legacy `B2Node` decision trees and dihedral gauge tables for `d = 12` with
+`2` H9 canonical dihedral embedding pattern(s) (down from `47`),
+verified across all `266` canonical positive-charge link words by `H9CircularDP.checkDegDP`
+via `by decide +kernel` (internally split across two prefix branches for low peak RAM).
+Zero `B2Node` trees, zero gauges, zero `native_decide`, zero `sorry`.
+-/
 
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-namespace DampedD12
-open DampedB2Core
+namespace H9D12
+open DampedB2Core H9CircularDP
 
 def outR : List OutRule := []
 
@@ -659,62 +669,70 @@ def inB : List SecBuckets := [([(1, [[(0, 5, 5), (1, 5, 6), (12, 5, 5)]]),
 
 def embs : List EmbWildItem := [
   (0, [16, 4, 5, 17], false, [3, 2, 1, 2], [(3, 5, 5), (4, 5, 5), (5, 5, 5)], [(15, 5, 5), (16, 5, 5)]),
-  (0, [23, 11, 12, 24], false, [3, 2, 1, 2], [(0, 5, 5), (10, 5, 5), (11, 5, 5)], [(22, 5, 5), (23, 5, 5)]),
-  (0, [22, 10, 11, 23], false, [3, 2, 1, 2], [(9, 5, 5), (10, 5, 5), (11, 5, 5)], [(21, 5, 5), (22, 5, 5)]),
-  (0, [14, 2, 3, 15], false, [3, 2, 1, 2], [(1, 5, 5), (2, 5, 5), (3, 5, 5)], [(13, 5, 5), (14, 5, 5)]),
-  (0, [21, 9, 10, 22], false, [3, 2, 1, 2], [(8, 5, 5), (9, 5, 5), (10, 5, 5)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [20, 8, 9, 21], false, [3, 2, 1, 2], [(7, 5, 5), (8, 5, 5), (9, 5, 5)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [19, 7, 8, 20], false, [3, 2, 1, 2], [(6, 5, 5), (7, 5, 5), (8, 5, 5)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [15, 3, 4, 16], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 5, 5)], [(14, 5, 5), (15, 5, 5)]),
-  (0, [13, 1, 2, 14], false, [3, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(12, 5, 5), (13, 5, 5)]),
-  (0, [18, 6, 7, 19], false, [3, 2, 1, 2], [(5, 5, 5), (6, 5, 5), (7, 5, 5)], [(17, 5, 5), (18, 5, 5)]),
-  (0, [17, 5, 6, 18], false, [3, 2, 1, 2], [(4, 5, 5), (5, 5, 5), (6, 5, 5)], [(16, 5, 5), (17, 5, 5)]),
-  (1, [13, 1, 2, 14], false, [4, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(12, 6, 6), (13, 5, 5)]),
-  (0, [22, 10, 11, 23], false, [3, 2, 1, 2], [(9, 5, 5), (10, 5, 5), (11, 6, 9)], [(21, 5, 5), (22, 5, 5)]),
-  (0, [21, 9, 10, 22], false, [3, 2, 1, 2], [(8, 5, 5), (9, 5, 5), (10, 6, 9)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [20, 8, 9, 21], false, [3, 2, 1, 2], [(7, 5, 5), (8, 5, 5), (9, 6, 9)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [10, 11, 22, 21], false, [0, 0, 1, 0], [(8, 6, 6), (9, 5, 5), (10, 5, 5)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [19, 7, 8, 20], false, [3, 2, 1, 2], [(6, 5, 5), (7, 5, 5), (8, 6, 9)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [10, 11, 22, 21], false, [0, 0, 1, 0], [(8, 7, 7), (9, 5, 5), (10, 5, 5)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [9, 10, 21, 20], false, [0, 0, 1, 0], [(7, 6, 6), (8, 5, 5), (9, 5, 5)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [18, 6, 7, 19], false, [3, 2, 1, 2], [(5, 5, 5), (6, 5, 5), (7, 6, 9)], [(17, 5, 5), (18, 5, 5)]),
-  (1, [18, 6, 7, 19], false, [4, 2, 1, 2], [(5, 5, 5), (6, 5, 5), (7, 6, 9)], [(17, 6, 6), (18, 5, 5)]),
-  (1, [9, 10, 21, 49], false, [1, 0, 1, 0], [(8, 6, 6), (9, 5, 5)], [(20, 5, 5), (48, 5, 5)]),
-  (1, [8, 7, 19, 46], true, [5, 0, 2, 2], [(6, 5, 5), (7, 6, 6)], [(18, 5, 5), (45, 5, 5)]),
-  (0, [9, 10, 21, 20], false, [0, 0, 1, 0], [(7, 7, 7), (8, 5, 5), (9, 5, 5)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [8, 9, 20, 19], false, [0, 0, 1, 0], [(6, 6, 6), (7, 5, 5), (8, 5, 5)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [17, 5, 6, 18], false, [3, 2, 1, 2], [(4, 5, 5), (5, 5, 5), (6, 6, 9)], [(16, 5, 5), (17, 5, 5)]),
-  (1, [8, 9, 20, 46], false, [1, 0, 1, 0], [(7, 6, 6), (8, 5, 5)], [(19, 5, 5), (45, 5, 5)]),
-  (1, [7, 6, 18, 43], true, [5, 0, 2, 2], [(5, 5, 5), (6, 6, 6)], [(17, 5, 5), (42, 5, 5)]),
-  (0, [8, 9, 20, 19], false, [0, 0, 1, 0], [(6, 7, 7), (7, 5, 5), (8, 5, 5)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [16, 4, 5, 17], false, [3, 2, 1, 2], [(3, 5, 5), (4, 5, 5), (5, 6, 9)], [(15, 5, 5), (16, 5, 5)]),
-  (0, [7, 8, 19, 18], false, [0, 0, 1, 0], [(5, 6, 6), (6, 5, 5), (7, 5, 5)], [(17, 5, 5), (18, 5, 5)]),
-  (5, [6, 18, 7, 5, 17, 19, 16], true, [5, 4, 0, 1, 5, 3, 1], [(3, 5, 5), (4, 5, 5), (5, 6, 6), (6, 5, 5), (7, 6, 9)], [(15, 5, 5), (16, 6, 6), (17, 5, 5), (18, 5, 5)]),
-  (1, [6, 5, 17, 40], true, [5, 0, 2, 2], [(4, 5, 5), (5, 6, 6)], [(16, 5, 5), (39, 5, 5)]),
-  (1, [7, 8, 19, 43], false, [1, 0, 1, 0], [(6, 6, 6), (7, 5, 5)], [(18, 5, 5), (42, 5, 5)]),
-  (0, [7, 8, 19, 18], false, [0, 0, 1, 0], [(5, 7, 7), (6, 5, 5), (7, 5, 5)], [(17, 5, 5), (18, 5, 5)]),
-  (0, [15, 3, 4, 16], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 6, 9)], [(14, 5, 5), (15, 5, 5)]),
-  (0, [6, 7, 18, 17], false, [0, 0, 1, 0], [(4, 6, 6), (5, 5, 5), (6, 5, 5)], [(16, 5, 5), (17, 5, 5)]),
-  (5, [5, 17, 6, 4, 16, 18, 15], true, [5, 4, 0, 1, 5, 3, 1], [(2, 5, 5), (3, 5, 5), (4, 6, 6), (5, 5, 5), (6, 6, 9)], [(14, 5, 5), (15, 6, 6), (16, 5, 5), (17, 5, 5)]),
-  (1, [6, 7, 18, 40], false, [1, 0, 1, 0], [(5, 6, 6), (6, 5, 5)], [(17, 5, 5), (39, 5, 5)]),
-  (1, [5, 4, 16, 37], true, [5, 0, 2, 2], [(3, 5, 5), (4, 6, 6)], [(15, 5, 5), (36, 5, 5)]),
-  (1, [14, 3, 2, 13], true, [5, 3, 4, 1], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(12, 5, 5), (13, 6, 6)]),
-  (0, [14, 2, 3, 15], false, [3, 2, 1, 2], [(1, 5, 5), (2, 5, 5), (3, 6, 9)], [(13, 5, 5), (14, 5, 5)]),
-  (0, [5, 6, 17, 16], false, [0, 0, 1, 0], [(3, 6, 6), (4, 5, 5), (5, 5, 5)], [(15, 5, 5), (16, 5, 5)]),
-  (1, [18, 7, 6, 17], true, [5, 3, 4, 1], [(4, 5, 5), (5, 5, 5), (6, 5, 5)], [(16, 5, 5), (17, 6, 6)]),
-  (1, [17, 5, 6, 18], false, [4, 2, 1, 2], [(4, 5, 5), (5, 5, 5), (6, 5, 5)], [(16, 6, 6), (17, 5, 5)]),
-  (0, [4, 5, 16, 15], false, [0, 0, 1, 0], [(2, 6, 6), (3, 5, 5), (4, 5, 5)], [(14, 5, 5), (15, 5, 5)]),
-  (0, [13, 1, 2, 14], false, [3, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 6, 9)], [(12, 5, 5), (13, 5, 5)]),
+  (0, [22, 10, 11, 23], false, [3, 2, 1, 2], [(9, 5, 5), (10, 5, 5), (11, 6, 9)], [(21, 5, 5), (22, 5, 5)])
 ]
 
-def embT : BinTrie (List CondIv) := (.node (.node (.node (.node (.node (.node (.leaf [(3, 5, 5), (4, 5, 5), (5, 5, 5), (15, 5, 5), (16, 5, 5)]) (.leaf [(0, 5, 5), (10, 5, 5), (11, 5, 5), (22, 5, 5), (23, 5, 5)])) (.node (.leaf [(9, 5, 5), (10, 5, 5), (11, 5, 5), (21, 5, 5), (22, 5, 5)]) (.leaf [(1, 5, 5), (2, 5, 5), (3, 5, 5), (13, 5, 5), (14, 5, 5)]))) (.node (.node (.leaf [(8, 5, 5), (9, 5, 5), (10, 5, 5), (20, 5, 5), (21, 5, 5)]) (.leaf [(7, 5, 5), (8, 5, 5), (9, 5, 5), (19, 5, 5), (20, 5, 5)])) (.node (.leaf [(6, 5, 5), (7, 5, 5), (8, 5, 5), (18, 5, 5), (19, 5, 5)]) (.leaf [(2, 5, 5), (3, 5, 5), (4, 5, 5), (14, 5, 5), (15, 5, 5)])))) (.node (.node (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (12, 5, 5), (13, 5, 5)]) (.leaf [(5, 5, 5), (6, 5, 5), (7, 5, 5), (17, 5, 5), (18, 5, 5)])) (.node (.leaf [(4, 5, 5), (5, 5, 5), (6, 5, 5), (16, 5, 5), (17, 5, 5)]) (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (12, 6, 6), (13, 5, 5)]))) (.node (.node (.leaf [(9, 5, 5), (10, 5, 5), (11, 6, 9), (21, 5, 5), (22, 5, 5)]) (.leaf [(8, 5, 5), (9, 5, 5), (10, 6, 9), (20, 5, 5), (21, 5, 5)])) (.node (.leaf [(7, 5, 5), (8, 5, 5), (9, 6, 9), (19, 5, 5), (20, 5, 5)]) (.leaf [(8, 6, 6), (9, 5, 5), (10, 5, 5), (20, 5, 5), (21, 5, 5)]))))) (.node (.node (.node (.node (.leaf [(6, 5, 5), (7, 5, 5), (8, 6, 9), (18, 5, 5), (19, 5, 5)]) (.leaf [(8, 7, 7), (9, 5, 5), (10, 5, 5), (20, 5, 5), (21, 5, 5)])) (.node (.leaf [(7, 6, 6), (8, 5, 5), (9, 5, 5), (19, 5, 5), (20, 5, 5)]) (.leaf [(5, 5, 5), (6, 5, 5), (7, 6, 9), (17, 5, 5), (18, 5, 5)]))) (.node (.node (.leaf [(5, 5, 5), (6, 5, 5), (7, 6, 9), (17, 6, 6), (18, 5, 5)]) (.leaf [(8, 6, 6), (9, 5, 5), (20, 5, 5), (48, 5, 5)])) (.node (.leaf [(6, 5, 5), (7, 6, 6), (18, 5, 5), (45, 5, 5)]) (.leaf [(7, 7, 7), (8, 5, 5), (9, 5, 5), (19, 5, 5), (20, 5, 5)])))) (.node (.node (.node (.leaf [(6, 6, 6), (7, 5, 5), (8, 5, 5), (18, 5, 5), (19, 5, 5)]) (.leaf [(4, 5, 5), (5, 5, 5), (6, 6, 9), (16, 5, 5), (17, 5, 5)])) (.node (.leaf [(7, 6, 6), (8, 5, 5), (19, 5, 5), (45, 5, 5)]) (.leaf [(5, 5, 5), (6, 6, 6), (17, 5, 5), (42, 5, 5)]))) (.node (.node (.leaf [(6, 7, 7), (7, 5, 5), (8, 5, 5), (18, 5, 5), (19, 5, 5)]) (.leaf [(3, 5, 5), (4, 5, 5), (5, 6, 9), (15, 5, 5), (16, 5, 5)])) (.node (.leaf [(5, 6, 6), (6, 5, 5), (7, 5, 5), (17, 5, 5), (18, 5, 5)]) (.leaf [(3, 5, 5), (4, 5, 5), (5, 6, 6), (6, 5, 5), (7, 6, 9), (15, 5, 5), (16, 6, 6), (17, 5, 5), (18, 5, 5)])))))) (.node (.node (.node (.node (.node (.leaf [(4, 5, 5), (5, 6, 6), (16, 5, 5), (39, 5, 5)]) (.leaf [(6, 6, 6), (7, 5, 5), (18, 5, 5), (42, 5, 5)])) (.node (.leaf [(5, 7, 7), (6, 5, 5), (7, 5, 5), (17, 5, 5), (18, 5, 5)]) (.leaf [(2, 5, 5), (3, 5, 5), (4, 6, 9), (14, 5, 5), (15, 5, 5)]))) (.node (.node (.leaf [(4, 6, 6), (5, 5, 5), (6, 5, 5), (16, 5, 5), (17, 5, 5)]) (.leaf [(2, 5, 5), (3, 5, 5), (4, 6, 6), (5, 5, 5), (6, 6, 9), (14, 5, 5), (15, 6, 6), (16, 5, 5), (17, 5, 5)])) (.node (.leaf [(5, 6, 6), (6, 5, 5), (17, 5, 5), (39, 5, 5)]) (.leaf [(3, 5, 5), (4, 6, 6), (15, 5, 5), (36, 5, 5)])))) (.node (.node (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (12, 5, 5), (13, 6, 6)]) (.leaf [(1, 5, 5), (2, 5, 5), (3, 6, 9), (13, 5, 5), (14, 5, 5)])) (.node (.leaf [(3, 6, 6), (4, 5, 5), (5, 5, 5), (15, 5, 5), (16, 5, 5)]) (.leaf [(4, 5, 5), (5, 5, 5), (6, 5, 5), (16, 5, 5), (17, 6, 6)]))) (.node (.node (.leaf [(4, 5, 5), (5, 5, 5), (6, 5, 5), (16, 6, 6), (17, 5, 5)]) (.leaf [(2, 6, 6), (3, 5, 5), (4, 5, 5), (14, 5, 5), (15, 5, 5)])) (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 6, 9), (12, 5, 5), (13, 5, 5)]) (.leaf []))))) (.node (.node (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf []))) (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf [])))) (.node (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf []))) (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf [])))))))
+def embReqs : List (List CondIv) := embs.map reqsOfEmbItem
 
 theorem outR_ok : (compileOutRules 12 DischargingExec.rules66.toList == outR) = true := by decide +kernel
 theorem inB_ok : (compileInBuckets 12 DischargingExec.rules66.toList == inB) = true := by decide +kernel
-theorem embT_ok : embTrieMatches embT (halvesOf 6) embs = true := by decide +kernel
-theorem embs_len : embs.length ≤ 2 ^ 6 := by decide +kernel
+theorem ok_embs : checkEmbListTrie 12 cfgTrie10 embs = true := by decide +kernel
 
-def gaugeCheck : List Iv × B2Node → Bool := fun p =>
-  checkGaugeCheckpoint 12 embs.length (halvesOf 6) (List.replicate (4 * 12) (5, 9)) outR inB embT p.1 p.2
+private theorem ok_55555 :
+    enumTryVal 12 60 7 [5, 5, 5, 5] 12 5 (enumDegDPAux 12 outR inB embReqs 60 7) = true := by
+  decide +kernel
 
-end DampedD12
+private theorem ok_5555_6 :
+    enumTryVal 12 60 7 [5, 5, 5, 5] 12 6 (enumDegDPAux 12 outR inB embReqs 60 7) = true := by
+  decide +kernel
+
+private theorem ok_5555_789 :
+    enumTryVal 12 60 7 [5, 5, 5, 5] 12 7 (enumDegDPAux 12 outR inB embReqs 60 7) = true ∧
+    enumTryVal 12 60 7 [5, 5, 5, 5] 12 8 (enumDegDPAux 12 outR inB embReqs 60 7) = true ∧
+    enumTryVal 12 60 7 [5, 5, 5, 5] 12 9 (enumDegDPAux 12 outR inB embReqs 60 7) = true := by
+  decide +kernel
+
+private theorem ok_555_rest :
+    enumTryVal 12 60 8 [5, 5, 5] 6 6 (enumDegDPAux 12 outR inB embReqs 60 8) = true ∧
+    enumTryVal 12 60 8 [5, 5, 5] 6 7 (enumDegDPAux 12 outR inB embReqs 60 8) = true ∧
+    enumTryVal 12 60 8 [5, 5, 5] 6 8 (enumDegDPAux 12 outR inB embReqs 60 8) = true ∧
+    enumTryVal 12 60 8 [5, 5, 5] 6 9 (enumDegDPAux 12 outR inB embReqs 60 8) = true := by
+  decide +kernel
+
+private theorem ok_55_rest :
+    enumTryVal 12 60 9 [5, 5] 0 6 (enumDegDPAux 12 outR inB embReqs 60 9) = true ∧
+    enumTryVal 12 60 9 [5, 5] 0 7 (enumDegDPAux 12 outR inB embReqs 60 9) = true ∧
+    enumTryVal 12 60 9 [5, 5] 0 8 (enumDegDPAux 12 outR inB embReqs 60 9) = true ∧
+    enumTryVal 12 60 9 [5, 5] 0 9 (enumDegDPAux 12 outR inB embReqs 60 9) = true := by
+  decide +kernel
+
+private theorem ok_5_rest :
+    enumTryVal 12 60 10 [5] 0 6 (enumDegDPAux 12 outR inB embReqs 60 10) = true ∧
+    enumTryVal 12 60 10 [5] 0 7 (enumDegDPAux 12 outR inB embReqs 60 10) = true ∧
+    enumTryVal 12 60 10 [5] 0 8 (enumDegDPAux 12 outR inB embReqs 60 10) = true ∧
+    enumTryVal 12 60 10 [5] 0 9 (enumDegDPAux 12 outR inB embReqs 60 10) = true := by
+  decide +kernel
+
+private theorem ok_top_rest :
+    enumTryVal 12 60 11 [] 0 6 (enumDegDPAux 12 outR inB embReqs 60 11) = true ∧
+    enumTryVal 12 60 11 [] 0 7 (enumDegDPAux 12 outR inB embReqs 60 11) = true ∧
+    enumTryVal 12 60 11 [] 0 8 (enumDegDPAux 12 outR inB embReqs 60 11) = true ∧
+    enumTryVal 12 60 11 [] 0 9 (enumDegDPAux 12 outR inB embReqs 60 11) = true := by
+  decide +kernel
+
+theorem ok_dp : checkDegDP 12 outR inB embs = true := by
+  have h5555 : enumDegDPAux 12 outR inB embReqs 60 8 [5, 5, 5, 5] 12 = true :=
+    enumDegDPAux_of_vals ok_55555 ok_5555_6 ok_5555_789.1 ok_5555_789.2.1 ok_5555_789.2.2
+  have h555 : enumDegDPAux 12 outR inB embReqs 60 9 [5, 5, 5] 6 = true :=
+    enumDegDPAux_of_vals (enumTryVal_of_cont h5555)
+      ok_555_rest.1 ok_555_rest.2.1 ok_555_rest.2.2.1 ok_555_rest.2.2.2
+  have h55 : enumDegDPAux 12 outR inB embReqs 60 10 [5, 5] 0 = true :=
+    enumDegDPAux_of_vals (enumTryVal_of_cont h555)
+      ok_55_rest.1 ok_55_rest.2.1 ok_55_rest.2.2.1 ok_55_rest.2.2.2
+  have h5 : enumDegDPAux 12 outR inB embReqs 60 11 [5] 0 = true :=
+    enumDegDPAux_of_vals (enumTryVal_of_cont h55)
+      ok_5_rest.1 ok_5_rest.2.1 ok_5_rest.2.2.1 ok_5_rest.2.2.2
+  exact enumDegDPAux_of_vals (enumTryVal_of_cont h5)
+    ok_top_rest.1 ok_top_rest.2.1 ok_top_rest.2.2.1 ok_top_rest.2.2.2
+
+end H9D12

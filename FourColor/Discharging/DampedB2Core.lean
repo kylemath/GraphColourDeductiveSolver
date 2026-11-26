@@ -35,7 +35,7 @@ abbrev SecBuckets := List InRule × List InRule × List InRule × List InRule
 /-- Unified 2-ball relaxation node starting from `[5..9]^{5d}` (no separate `SpokeCoverTree`). -/
 inductive B2Node where
   | Z : B2Node
-  | E : Nat → B2Node
+  | E : Nat → Nat → Bool → B2Node
   | C : Nat → Bool → B2Node
   | G : Nat → Nat → Bool → B2Node
   | S : Nat → Nat → B2Node → B2Node → B2Node
@@ -362,6 +362,46 @@ def dihIdxFast (d s : Nat) (isRev : Bool) (k : Nat) : Nat :=
     let ks := k + s
     if Nat.blt ks d then ks else ks - d
 
+def divMod3Fast : Nat → Nat × Nat
+  | 0 => (0, 0)
+  | 1 => (0, 1)
+  | 2 => (0, 2)
+  | n + 3 => let p := divMod3Fast n; (p.1 + 1, p.2)
+
+/-- Dihedral 2-ball coordinate pullback from frame `(T'', D')` rotated by `rot` (and optionally
+mirrored when `isRev = true`) back into `(T', D0)`'s 2-ball coordinate space `0 .. 5 * d - 1`. -/
+def dihB2Coord (d rot : Nat) (isRev : Bool) (box : List Iv) (k : Nat) : Option Nat :=
+  if Nat.blt k d then
+    some (dihIdxFast d rot isRev k)
+  else if Nat.blt k (2 * d) then
+    let i := k - d
+    let i' :=
+      if isRev then dihIdxFast d rot true (if Nat.beq (i + 1) d then 0 else i + 1)
+      else dihIdxFast d rot false i
+    some (d + i')
+  else if Nat.blt k (5 * d) then
+    let (i, r) := divMod3Fast (k - 2 * d)
+    let ni := dihIdxFast d rot isRev i
+    if !isRev then
+      some (2 * d + 3 * ni + r)
+    else
+      let (splo, sphi) := getIv box ni
+      if Nat.beq splo sphi && Nat.ble 6 splo && Nat.ble splo 8 && Nat.blt (r + 5) splo then
+        some (2 * d + 3 * ni + (splo - 6 - r))
+      else none
+  else none
+
+/-- Checks whether every condition `(k, clo, chi)` of a canonical embedding holds on `box`
+after applying the dihedral orientation `(rot, isRev)`. -/
+def condForcedDih (d rot : Nat) (isRev : Bool) (box : List Iv) : List CondIv → Bool
+  | [] => true
+  | (k, clo, chi) :: rest =>
+      match dihB2Coord d rot isRev box k with
+      | none => false
+      | some tk =>
+          let (blo, bhi) := getIv box tk
+          if Nat.ble clo blo && Nat.ble bhi chi then condForcedDih d rot isRev box rest else false
+
 def checkCanonPrune (d : Nat) (box : List Iv) (s : Nat) (isRev : Bool) : Bool :=
   Nat.blt s d &&
   let rec go : Nat → Nat → Bool
@@ -400,8 +440,9 @@ def verifyB2Node (allowRoot : Bool) (d embCount gaugeCount : Nat)
     (gHalves : List Nat) (gTree : BinTrie (List Iv))
     (box : List Iv) (outAcc : Nat) (ao : List OutRule) (ai : List (List InClique)) : B2Node → Bool
   | .Z => dampedLeafCheck d box outAcc ai
-  | .E eid =>
-      Nat.blt eid embCount && condForced box (lookupTrie [] embTree embHalves eid)
+  | .E eid rot isRev =>
+      Nat.blt eid embCount && Nat.blt rot d &&
+      condForcedDih d rot isRev box (lookupTrie [] embTree embHalves eid)
   | .C s isRev =>
       allowRoot && checkCanonPrune d box s isRev
   | .G gid rot isRev =>

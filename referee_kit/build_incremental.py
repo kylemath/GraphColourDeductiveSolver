@@ -252,8 +252,9 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
         (FC_DIR, BBUILD),
     ]:
         if d.exists():
-            for p in d.glob("*.lean"):
-                mods[p.stem] = (p, d, bdir / f"{p.stem}.olean")
+            for p in list(d.glob("*.lean")):
+                if p.exists():
+                    mods[p.stem] = (p, d, bdir / f"{p.stem}.olean")
 
     return mods
 
@@ -287,10 +288,13 @@ def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
                             p.with_suffix(ext).unlink(missing_ok=True)
 
     for bdir in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD]:
-        for p in bdir.glob("*.olean"):
-            if p.resolve() not in valid_oleans:
-                p.unlink(missing_ok=True)
-                p.with_suffix(".ilean").unlink(missing_ok=True)
+        for p in list(bdir.glob("*.olean")):
+            try:
+                if p.resolve() not in valid_oleans:
+                    p.unlink(missing_ok=True)
+                    p.with_suffix(".ilean").unlink(missing_ok=True)
+            except FileNotFoundError:
+                pass
 
 
 def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
@@ -384,7 +388,7 @@ def main() -> None:
 
         if to_compile:
             heavy_certs = any(
-                m.startswith(("DampedGauge", "DampedDeg"))
+                m.startswith(("DampedGauge", "DampedDeg", "H9Deg", "PureCerts"))
                 for m in to_compile
             )
             heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))

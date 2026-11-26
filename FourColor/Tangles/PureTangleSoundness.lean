@@ -12,11 +12,13 @@ Connects the pure-kernel structural-recursive verifiers in `PureTangleKempe` (`c
    extendability bitmasks across all `V_4`-normalized proper ring colourings, handling all `633`
    D-patches (`checkDProg_sound`) and all `384` C-quotients (`checkCProg_complete`) with zero
    intermediate lookup tables.
-2. **Direct `ThreeConeFarkas.InKempeBasin` Kempe Soundness (`oneTheta_sound`, `kempeStep_sound`,
-   `runKempeLoop_sound`)**:
-   Proves that every round of the Pascal-Comb + static Catalan trie Kempe engine steps strictly
-   inside `FourColor.ThreeConeFarkas.InKempeBasin`, which compiles in closed form (`basinFarkasWeight`)
-   into a static zero-round Three-Cone Farkas certificate (`w₁ + w₂ + w₃ = -1` on the basin outside `S₀`).
+2. **Direct `ThreeConeFarkas.InTwoConeBasin` 2-Cone Kempe Soundness (`oneTheta_sound`,
+   `kempeStep_sound`, `runKempeLoop_sound`)**:
+   Proves that every round of the Pascal-Comb + static Catalan trie 2-cone Kempe engine
+   (`B &&& s1 &&& combSwap213 s1`, using strictly `θ ∈ {1, 2}` and dropping `combSwap321`) steps
+   strictly inside `FourColor.ThreeConeFarkas.InTwoConeBasin`, which compiles in closed form
+   (`twoConeBasinFarkasWeight`) into a static zero-round Two-Cone Farkas certificate
+   (`w₁ + w₂ = -1` on the basin outside `S₀`, `w₃ ≡ 0`).
 
 Zero `native_decide`, zero `sorry`, zero `partial`, zero custom axioms, zero `GoodT`.
 -/
@@ -26,7 +28,7 @@ namespace PureTangleSoundness
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap TangleEngine
 open PureTangleKempe SingleRuleK3
 open FourColor.ThreeConeFarkas
-  (V4ProperRingCol InKempeBasin ExtendsConf ExtendsConfX
+  (V4ProperRingCol InTwoConeBasin ExtendsConf ExtendsConfX
    listTransitions listArcOf regBit selRegB cubeCorner xorFin4 ringNatSeq
    ringNatSeq_lt ringNatSeq_eq_val)
 
@@ -950,7 +952,7 @@ theorem testBit_ringCtx_prop (r idx : Nat) (hr : 1 ≤ r) :
   have hlt4 := colOfIdx_lt idx (r - 1)
   omega
 
-/-! ### 3.4 $S_3$ Ternary Digit Swaps (`combSwap213`, `combSwap321`) -/
+/-! ### 3.4 $\mathbb{Z}_2$ Ternary Digit Swap (`combSwap213`, swapping `θ = 1 ↔ θ = 2`) -/
 
 def perm213 (c : Fin 4) : Fin 4 :=
   match c.val with
@@ -959,22 +961,7 @@ def perm213 (c : Fin 4) : Fin 4 :=
   | 2 => 1
   | _ => 3
 
-def perm321 (c : Fin 4) : Fin 4 :=
-  match c.val with
-  | 0 => 0
-  | 1 => 3
-  | 2 => 2
-  | _ => 1
-
 theorem perm213_bijective : Function.Bijective perm213 := by
-  refine Finite.injective_iff_bijective.1 ?_
-  intro x y hxy
-  rcases x with ⟨vx, hx⟩; rcases y with ⟨vy, hy⟩
-  rcases (show vx = 0 ∨ vx = 1 ∨ vx = 2 ∨ vx = 3 by omega) with rfl | rfl | rfl | rfl <;>
-  rcases (show vy = 0 ∨ vy = 1 ∨ vy = 2 ∨ vy = 3 by omega) with rfl | rfl | rfl | rfl <;>
-  cases hxy <;> rfl
-
-theorem perm321_bijective : Function.Bijective perm321 := by
   refine Finite.injective_iff_bijective.1 ?_
   intro x y hxy
   rcases x with ⟨vx, hx⟩; rcases y with ⟨vy, hy⟩
@@ -989,24 +976,11 @@ def swapDigit213 (w idx : Nat) : Nat :=
   else if dig == 1 then idx - w
   else idx
 
-/-- Swap ternary digit at position `pos` (`w = pow3 pos`) according to `(0 2)` (`s`: `1 ↔ 3`). -/
-def swapDigit321 (w idx : Nat) : Nat :=
-  let dig := (idx / w) % 3
-  if dig == 0 then idx + 2 * w
-  else if dig == 2 then idx - 2 * w
-  else idx
-
 def swapIdx213Aux : Nat → Nat → Nat → Nat
   | 0, _, idx => idx
   | i + 1, w, idx => swapDigit213 w (swapIdx213Aux i (3 * w) idx)
 
 def swapIdx213 (d idx : Nat) : Nat := swapIdx213Aux d 1 idx
-
-def swapIdx321Aux : Nat → Nat → Nat → Nat
-  | 0, _, idx => idx
-  | i + 1, w, idx => swapDigit321 w (swapIdx321Aux i (3 * w) idx)
-
-def swapIdx321 (d idx : Nat) : Nat := swapIdx321Aux d 1 idx
 
 private theorem swapDigit213_props {w m idx : Nat} (hw : 0 < w) (_hm : 0 < m)
     (hidx : idx < 3 * w * m) :
@@ -1075,77 +1049,6 @@ private theorem swapDigit213_props {w m idx : Nat} (hw : 0 < w) (_hm : 0 < m)
     have hb1 : ((idx / w) % 3 == 1) = false := by rw [hd]; rfl
     simp only [hb0, hb1, Bool.false_eq_true, ↓reduceIte]
     exact ⟨hidx, by simp, by simp, by simp, by simp [hd]⟩
-
-private theorem swapDigit321_props {w m idx : Nat} (hw : 0 < w) (_hm : 0 < m)
-    (hidx : idx < 3 * w * m) :
-    swapDigit321 w idx < 3 * w * m ∧
-    swapDigit321 w (swapDigit321 w idx) = idx ∧
-    (swapDigit321 w idx) % w = idx % w ∧
-    (swapDigit321 w idx) / (3 * w) = idx / (3 * w) ∧
-    ((swapDigit321 w idx) / w) % 3 =
-      (if (idx / w) % 3 = 0 then 2 else if (idx / w) % 3 = 2 then 0 else 1) := by
-  unfold swapDigit321
-  dsimp only
-  have hq : idx = (idx / (3 * w)) * (3 * w) + ((idx / w) % 3) * w + idx % w := by
-    have h1 := Nat.div_add_mod idx w
-    have h2 := Nat.div_add_mod (idx / w) 3
-    calc idx = w * (3 * (idx / w / 3) + (idx / w) % 3) + idx % w := by rw [h2]; exact h1.symm
-      _ = (idx / (3 * w)) * (3 * w) + ((idx / w) % 3) * w + idx % w := by
-          rw [Nat.div_div_eq_div_mul, show 3 * w = w * 3 by ring]; ring
-  have hmod_lt : idx % w < w := Nat.mod_lt _ hw
-  have hq_lt : idx / (3 * w) < m :=
-    (Nat.div_lt_iff_lt_mul (by positivity)).2 (by linarith)
-  have hdig3 : (idx / w) % 3 < 3 := Nat.mod_lt _ (by decide)
-  rcases (show (idx / w) % 3 = 0 ∨ (idx / w) % 3 = 1 ∨ (idx / w) % 3 = 2 by omega)
-    with hd | hd | hd
-  · have hb0 : ((idx / w) % 3 == 0) = true := beq_iff_eq.2 hd
-    simp only [hb0, ↓reduceIte]
-    have hdiv_add : (idx + 2 * w) / w = idx / w + 2 :=
-      Nat.add_mul_div_right idx 2 hw
-    have hmod2 : ((idx + 2 * w) / w) % 3 = 2 := by rw [hdiv_add, Nat.add_mod, hd]
-    have hb0' : (((idx + 2 * w) / w) % 3 == 0) = false := by rw [hmod2]; rfl
-    have hb2' : (((idx + 2 * w) / w) % 3 == 2) = true := by rw [hmod2]; rfl
-    simp only [hb0', hb2', Bool.false_eq_true, ↓reduceIte]
-    rw [hd, Nat.zero_mul, Nat.add_zero] at hq
-    have hlt_new : idx + 2 * w < 3 * w * m := by
-      have hle_m : (idx / (3 * w)) * (3 * w) + 3 * w ≤ m * (3 * w) := by
-        calc (idx / (3 * w)) * (3 * w) + 3 * w = (idx / (3 * w) + 1) * (3 * w) := by ring
-          _ ≤ m * (3 * w) := Nat.mul_le_mul_right _ hq_lt
-      linarith
-    have hdiv3_new : (idx + 2 * w) / (3 * w) = idx / (3 * w) := by
-      have hsum : idx + 2 * w = (2 * w + idx % w) + (idx / (3 * w)) * (3 * w) := by omega
-      rw [hsum, Nat.add_mul_div_right _ _ (by positivity),
-          Nat.div_eq_of_lt (by omega), Nat.zero_add]
-    exact ⟨hlt_new, Nat.add_sub_cancel idx (2 * w), Nat.add_mul_mod_self_right idx 2 w,
-           hdiv3_new, by simp [hd, hmod2]⟩
-  · have hb0 : ((idx / w) % 3 == 0) = false := by rw [hd]; rfl
-    have hb2 : ((idx / w) % 3 == 2) = false := by rw [hd]; rfl
-    simp only [hb0, hb2, Bool.false_eq_true, ↓reduceIte]
-    exact ⟨hidx, by simp, by simp, by simp, by simp [hd]⟩
-  · have hb0 : ((idx / w) % 3 == 0) = false := by rw [hd]; rfl
-    have hb2 : ((idx / w) % 3 == 2) = true := beq_iff_eq.2 hd
-    simp only [hb0, hb2, Bool.false_eq_true, ↓reduceIte]
-    rw [hd] at hq
-    set prod := (idx / (3 * w)) * (3 * w)
-    have hge_2w : 2 * w ≤ idx := by omega
-    have hdiv_sub : (idx - 2 * w) / w = idx / w - 2 := by
-      have heq : idx = (idx - 2 * w) + 2 * w := by omega
-      conv_rhs => rw [heq, Nat.add_mul_div_right _ 2 hw, Nat.add_sub_cancel]
-    have hmod0 : ((idx - 2 * w) / w) % 3 = 0 := by
-      have h2 := Nat.div_add_mod (idx / w) 3
-      rw [hd] at h2
-      have heq : idx / w - 2 = 3 * (idx / w / 3) := by omega
-      rw [hdiv_sub, heq, Nat.mul_mod_right]
-    have hb0' : (((idx - 2 * w) / w) % 3 == 0) = true := by rw [hmod0]; rfl
-    simp only [hb0', ↓reduceIte]
-    have hmod_sub : (idx - 2 * w) % w = idx % w := by
-      have heq : idx = (idx - 2 * w) + 2 * w := by omega
-      conv_rhs => rw [heq, Nat.add_mul_mod_self_right]
-    have hdiv3_sub : (idx - 2 * w) / (3 * w) = idx / (3 * w) := by
-      have hsum : idx - 2 * w = idx % w + (idx / (3 * w)) * (3 * w) := by omega
-      rw [hsum, Nat.add_mul_div_right _ _ (by positivity),
-          Nat.div_eq_of_lt (by omega), Nat.zero_add]
-    exact ⟨by omega, by omega, hmod_sub, hdiv3_sub, by simp [hd, hmod0]⟩
 
 private theorem idx_decomp_3w (w idx : Nat) :
     idx = (idx / (3 * w)) * (3 * w) + ((idx / w) % 3) * w + idx % w := by
@@ -1248,94 +1151,6 @@ private theorem combSwap213One_testBit (w m X idx : Nat) (hw : 0 < w) (_hm : 0 <
           hc0 (idx - w), hsub_mod, hc0 idx, hm_idx,
           hc0 (idx - w - w), hsub2_div, hsub2_mod]
 
-private theorem combSwap321One_testBit (w m X idx : Nat) (hw : 0 < w) (_hm : 0 < m)
-    (hm64 : m < 2 ^ 64) (hidx : idx < 3 * w * m) :
-    let c0 := combMask (3 * w) w m
-    let c1 := c0 <<< w
-    (((X &&& c0) <<< (2 * w)) ||| (X &&& c1) ||| ((X >>> (2 * w)) &&& c0)).testBit idx =
-      X.testBit (swapDigit321 w idx) := by
-  intro c0 c1
-  have hc0 : ∀ j, c0.testBit j = decide (j / (3 * w) < m ∧ j % (3 * w) < w) :=
-    testBit_combMask (3 * w) w m (by positivity) (by omega) hm64
-  have hq := idx_decomp_3w w idx
-  have hmod3w := mod_three_mul w idx
-  have hrem_lt : idx % w < w := Nat.mod_lt _ hw
-  have hq_lt : idx / (3 * w) < m :=
-    (Nat.div_lt_iff_lt_mul (by positivity)).2 (by linarith)
-  have hdig3 : (idx / w) % 3 < 3 := Nat.mod_lt _ (by decide)
-  dsimp only [c1]
-  simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
-  unfold swapDigit321
-  dsimp only
-  rcases (show (idx / w) % 3 = 0 ∨ (idx / w) % 3 = 1 ∨ (idx / w) % 3 = 2 by omega)
-    with hd | hd | hd
-  · have hb0 : ((idx / w) % 3 == 0) = true := beq_iff_eq.2 hd
-    simp only [hb0, ↓reduceIte]
-    rw [hd, Nat.zero_mul, Nat.add_zero] at hq
-    have hm_idx : idx % (3 * w) < w := by rw [hmod3w, hd]; omega
-    cases hq0 : idx / (3 * w) with
-    | zero =>
-        rw [hq0, Nat.zero_mul, Nat.zero_add] at hq
-        simp [show ¬ idx ≥ 2 * w by omega, show ¬ idx ≥ w by omega,
-              hc0 idx, hq_lt, hm_idx, Nat.add_comm (2 * w) idx]
-    | succ q' =>
-        rw [hq0] at hq
-        have h3w_succ : (q' + 1) * (3 * w) = q' * (3 * w) + 3 * w := Nat.succ_mul q' (3 * w)
-        have hsub1 : idx - w = (2 * w + idx % w) + q' * (3 * w) := by omega
-        have hsub2 : idx - 2 * w = (w + idx % w) + q' * (3 * w) := by omega
-        have hm1 : ¬ ((idx - w) % (3 * w) < w) := by
-          rw [hsub1, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
-        have hm2 : ¬ ((idx - 2 * w) % (3 * w) < w) := by
-          rw [hsub2, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
-        simp [show idx ≥ 2 * w by omega, show idx ≥ w by omega,
-              hc0 (idx - 2 * w), hm2, hc0 (idx - w), hm1,
-              hc0 idx, hq_lt, hm_idx, Nat.add_comm (2 * w) idx]
-  · have hb0 : ((idx / w) % 3 == 0) = false := by rw [hd]; rfl
-    have hb2 : ((idx / w) % 3 == 2) = false := by rw [hd]; rfl
-    simp only [hb0, hb2, Bool.false_eq_true, ↓reduceIte]
-    rw [hd, Nat.one_mul] at hq
-    have hge_w : w ≤ idx := by omega
-    have hm_idx : ¬ (idx % (3 * w) < w) := by rw [hmod3w, hd]; omega
-    have hsub1 : idx - w = idx % w + (idx / (3 * w)) * (3 * w) := by omega
-    have hsub_div : (idx - w) / (3 * w) < m := by
-      rw [hsub1, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt (by omega), Nat.zero_add]
-      exact hq_lt
-    have hsub_mod : (idx - w) % (3 * w) < w := by
-      rw [hsub1, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; exact hrem_lt
-    cases hq0 : idx / (3 * w) with
-    | zero =>
-        rw [hq0, Nat.zero_mul, Nat.zero_add] at hq
-        simp [show ¬ idx ≥ 2 * w by omega, hge_w,
-              hc0 (idx - w), hsub_div, hsub_mod, hc0 idx, hm_idx]
-    | succ q' =>
-        rw [hq0] at hq
-        have h3w_succ : (q' + 1) * (3 * w) = q' * (3 * w) + 3 * w := Nat.succ_mul q' (3 * w)
-        have hsub2 : idx - 2 * w = (2 * w + idx % w) + q' * (3 * w) := by omega
-        have hm2 : ¬ ((idx - 2 * w) % (3 * w) < w) := by
-          rw [hsub2, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
-        simp [show idx ≥ 2 * w by omega, hge_w,
-              hc0 (idx - 2 * w), hm2,
-              hc0 (idx - w), hsub_div, hsub_mod, hc0 idx, hm_idx]
-  · have hb0 : ((idx / w) % 3 == 0) = false := by rw [hd]; rfl
-    have hb2 : ((idx / w) % 3 == 2) = true := beq_iff_eq.2 hd
-    simp only [hb0, hb2, Bool.false_eq_true, ↓reduceIte]
-    rw [hd] at hq
-    set prod := (idx / (3 * w)) * (3 * w)
-    have hge_2w : 2 * w ≤ idx := by omega
-    have hm_idx : ¬ (idx % (3 * w) < w) := by rw [hmod3w, hd]; omega
-    have hsub1 : idx - w = (w + idx % w) + (idx / (3 * w)) * (3 * w) := by omega
-    have hsub_mod : ¬ ((idx - w) % (3 * w) < w) := by
-      rw [hsub1, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; omega
-    have hsub2 : idx - 2 * w = idx % w + (idx / (3 * w)) * (3 * w) := by omega
-    have hsub2_div : (idx - 2 * w) / (3 * w) < m := by
-      rw [hsub2, Nat.add_mul_div_right _ _ (by positivity), Nat.div_eq_of_lt (by omega), Nat.zero_add]
-      exact hq_lt
-    have hsub2_mod : (idx - 2 * w) % (3 * w) < w := by
-      rw [hsub2, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt (by omega)]; exact hrem_lt
-    simp [hge_2w, show idx ≥ w by omega,
-          hc0 (idx - 2 * w), hsub2_div, hsub2_mod,
-          hc0 (idx - w), hsub_mod, hc0 idx, hm_idx]
-
 private theorem combSwap213Aux_spec :
     ∀ (rem pos p3arg X : Nat),
       rem + pos ≤ 30 →
@@ -1429,98 +1244,6 @@ private theorem combSwap213Aux_spec :
         rw [hw_next, ih_bit]
         exact combSwap213One_testBit (pow3 pos) (pow3 rem) X y hw hm hm64 hy_lt
 
-private theorem combSwap321Aux_spec :
-    ∀ (rem pos p3arg X : Nat),
-      rem + pos ≤ 30 →
-      (rem = 0 ∨ p3arg = pow3 (rem - 1)) →
-      ∀ idx, idx < pow3 (pos + rem) →
-        swapIdx321Aux rem (pow3 pos) idx < pow3 (pos + rem) ∧
-        (swapIdx321Aux rem (pow3 pos) idx) % pow3 pos = idx % pow3 pos ∧
-        (∀ t, pos ≤ t → t < pos + rem →
-          stepAt (swapIdx321Aux rem (pow3 pos) idx) t =
-            (perm321 ⟨stepAt idx t, by have := stepAt_le_three idx t; omega⟩).val) ∧
-        (combSwap321Loop (buildSwapStepsAux rem (pow3 pos) p3arg) X).testBit idx =
-          X.testBit (swapIdx321Aux rem (pow3 pos) idx)
-  | 0, _, _, _, _, _, idx, hidx => ⟨hidx, rfl, fun _ h1 h2 => by omega, rfl⟩
-  | rem + 1, pos, p3arg, X, hbound, hp3arg, idx, hidx => by
-      have hp3_eq : p3arg = pow3 rem := by
-        rcases hp3arg with h0 | heq
-        · cases h0
-        · simpa using heq
-      subst hp3_eq
-      have hw : 0 < pow3 pos := pow3_pos pos
-      have hm : 0 < pow3 rem := pow3_pos rem
-      have hm64 : pow3 rem < 2 ^ 64 := by
-        rw [pow3_eq_pow]
-        have hle : rem ≤ 30 := by omega
-        calc 3 ^ rem ≤ 3 ^ 30 := Nat.pow_le_pow_right (by decide) hle
-          _ < 2 ^ 64 := by decide
-      have hp_tot : pow3 (pos + (rem + 1)) = 3 * pow3 pos * pow3 rem := by
-        rw [pow3_eq_pow, pow3_eq_pow, pow3_eq_pow]
-        calc 3 ^ (pos + (rem + 1)) = 3 ^ 1 * 3 ^ pos * 3 ^ rem := by
-              rw [← Nat.pow_add, ← Nat.pow_add]; congr 1; omega
-          _ = 3 * 3 ^ pos * 3 ^ rem := by simp
-      have hp_div : rem = 0 ∨ pow3 rem / 3 = pow3 (rem - 1) := by
-        cases rem with
-        | zero => exact Or.inl rfl
-        | succ r' =>
-            right
-            show (3 * pow3 r') / 3 = pow3 r'
-            exact Nat.mul_div_right (pow3 r') (by decide)
-      have hw_next : 3 * pow3 pos = pow3 (pos + 1) := rfl
-      have htot_eq : pos + 1 + rem = pos + (rem + 1) := by omega
-      let c0 := combMask (3 * pow3 pos) (pow3 pos) (pow3 rem)
-      let c1 := c0 <<< pow3 pos
-      let X1 := ((X &&& c0) <<< (2 * pow3 pos)) ||| (X &&& c1) ||| ((X >>> (2 * pow3 pos)) &&& c0)
-      have ih := combSwap321Aux_spec rem (pos + 1) (pow3 rem / 3) X1 (by omega) hp_div idx
-        (by rw [htot_eq]; exact hidx)
-      rcases ih with ⟨ih_lt, ih_mod, ih_step, ih_bit⟩
-      set y := swapIdx321Aux rem (pow3 (pos + 1)) idx
-      have hy_lt : y < 3 * pow3 pos * pow3 rem := by rw [← hp_tot, ← htot_eq]; exact ih_lt
-      have hs := swapDigit321_props hw hm hy_lt
-      refine ⟨by change swapDigit321 (pow3 pos) y < _; rw [hp_tot]; exact hs.1, ?_, ?_, ?_⟩
-      · change (swapDigit321 (pow3 pos) y) % pow3 pos = idx % pow3 pos
-        rw [hs.2.2.1]
-        have h1 : y % pow3 (pos + 1) = idx % pow3 (pos + 1) := ih_mod
-        have h2 : pow3 (pos + 1) = pow3 pos * 3 := by
-          rw [pow3_eq_pow, pow3_eq_pow, Nat.pow_succ]
-        rw [h2] at h1
-        have := congrArg (· % pow3 pos) h1
-        simpa [Nat.mod_mul_right_mod] using this
-      · intro t ht1 ht2
-        change stepAt (swapDigit321 (pow3 pos) y) t = _
-        by_cases htp : t = pos
-        · subst htp
-          unfold stepAt
-          rw [hs.2.2.2.2]
-          have hy_dig : (y / pow3 t) % 3 = (idx / pow3 t) % 3 := by
-            have h1 := stepAt_mod_pow3 y t (t + 1) (Nat.lt_succ_self t)
-            have h2 := stepAt_mod_pow3 idx t (t + 1) (Nat.lt_succ_self t)
-            rw [ih_mod] at h1
-            unfold stepAt at h1 h2
-            omega
-          rw [hy_dig]
-          have hd3 : (idx / pow3 t) % 3 < 3 := Nat.mod_lt _ (by decide)
-          rcases (show (idx / pow3 t) % 3 = 0 ∨ (idx / pow3 t) % 3 = 1 ∨ (idx / pow3 t) % 3 = 2 by omega)
-            with hd | hd | hd <;> simp [hd, perm321]
-        · have ht_gt : pos + 1 ≤ t := by omega
-          have hdiv_t : (swapDigit321 (pow3 pos) y) / pow3 t = y / pow3 t := by
-            have hp_split : pow3 t = (3 * pow3 pos) * pow3 (t - (pos + 1)) := by
-              rw [pow3_eq_pow, pow3_eq_pow, pow3_eq_pow]
-              rw [show (3 : Nat) * 3 ^ pos = 3 ^ (pos + 1) by rw [Nat.pow_succ, Nat.mul_comm],
-                  ← Nat.pow_add, Nat.add_sub_of_le ht_gt]
-            rw [hp_split,
-                ← Nat.div_div_eq_div_mul (swapDigit321 (pow3 pos) y) (3 * pow3 pos),
-                ← Nat.div_div_eq_div_mul y (3 * pow3 pos), hs.2.2.2.1]
-          have hstep_eq : stepAt (swapDigit321 (pow3 pos) y) t = stepAt y t := by
-            unfold stepAt; rw [hdiv_t]
-          rw [hstep_eq]
-          exact ih_step t ht_gt (by omega)
-      · change (combSwap321Loop (buildSwapStepsAux rem (3 * pow3 pos) (pow3 rem / 3)) X1).testBit idx =
-          X.testBit (swapDigit321 (pow3 pos) y)
-        rw [hw_next, ih_bit]
-        exact combSwap321One_testBit (pow3 pos) (pow3 rem) X y hw hm hm64 hy_lt
-
 theorem swapIdx213_spec {d idx : Nat} (hd : d ≤ 30) (hidx : idx < pow3 d) (X : Nat) :
     swapIdx213 d idx < pow3 d ∧
     (∀ v, v ≤ d → colOfIdx (swapIdx213 d idx) v =
@@ -1548,33 +1271,6 @@ theorem swapIdx213_spec {d idx : Nat} (hd : d ≤ 30) (hidx : idx < pow3 d) (X :
     · subst hX; simp
     · rw [beq_false_of_ne hX]; exact hbit
 
-theorem swapIdx321_spec {d idx : Nat} (hd : d ≤ 30) (hidx : idx < pow3 d) (X : Nat) :
-    swapIdx321 d idx < pow3 d ∧
-    (∀ v, v ≤ d → colOfIdx (swapIdx321 d idx) v =
-      (perm321 ⟨colOfIdx idx v, colOfIdx_lt idx v⟩).val) ∧
-    (combSwap321 (buildSwapSteps d) X).testBit idx = X.testBit (swapIdx321 d idx) := by
-  have h := combSwap321Aux_spec d 0 (pow3 (d - 1)) X (by omega) (Or.inr rfl) idx (by simpa using hidx)
-  simp only [Nat.zero_add] at h
-  have hp0 : pow3 0 = 1 := rfl
-  rw [hp0] at h
-  rcases h with ⟨hlt, _, hstep, hbit⟩
-  refine ⟨hlt, ?_, ?_⟩
-  · intro v hv
-    induction v with
-    | zero => rfl
-    | succ v ih =>
-        rw [colOfIdx, ih (by omega), show stepAt (swapIdx321 d idx) v = _ from hstep v (Nat.zero_le v) (by omega)]
-        have haff := bij_fin4_xor perm321 perm321_bijective
-          ⟨colOfIdx idx v, colOfIdx_lt idx v⟩
-          ⟨stepAt idx v, by have := stepAt_le_three idx v; omega⟩
-        have hp0_z : (perm321 0).val = 0 := rfl
-        rw [hp0_z, Nat.xor_zero] at haff
-        exact haff
-  · unfold combSwap321 buildSwapSteps
-    by_cases hX : X = 0
-    · subst hX; simp
-    · rw [beq_false_of_ne hX]; exact hbit
-
 theorem codeOfIdx_swapIdx213 {r idx : Nat} (hr1 : 1 ≤ r) (hr30 : r - 1 ≤ 30)
     (hidx : idx < pow3 (r - 1)) :
     codeOfIdx r (swapIdx213 (r - 1) idx) = permCode perm213 r (codeOfIdx r idx) := by
@@ -1583,15 +1279,6 @@ theorem codeOfIdx_swapIdx213 {r idx : Nat} (hr1 : 1 ≤ r) (hr30 : r - 1 ≤ 30)
   intro v hv
   rw [col_codeOfIdx r _ v hv, col_permCode perm213 r _ v hv, hs v (by omega)]
   exact congrArg (fun z : Fin 4 => (perm213 z).val) (Fin.ext (col_codeOfIdx r idx v hv).symm)
-
-theorem codeOfIdx_swapIdx321 {r idx : Nat} (hr1 : 1 ≤ r) (hr30 : r - 1 ≤ 30)
-    (hidx : idx < pow3 (r - 1)) :
-    codeOfIdx r (swapIdx321 (r - 1) idx) = permCode perm321 r (codeOfIdx r idx) := by
-  have hs := (swapIdx321_spec hr30 hidx 0).2.1
-  apply DCheck.R2.code_ext _ _ r (codeOfIdx_high r _) (permCode_high perm321 r _)
-  intro v hv
-  rw [col_codeOfIdx r _ v hv, col_permCode perm321 r _ v hv, hs v (by omega)]
-  exact congrArg (fun z : Fin 4 => (perm321 z).val) (Fin.ext (col_codeOfIdx r idx v hv).symm)
 
 
 /-! ## 4. Unified Bit-Parallel `SingleRuleK3.K3Prog` Evaluator Soundness & Completeness -/
@@ -7120,11 +6807,11 @@ theorem oneTheta_sound {r t : Nat} {S0 : (Fin r → Fin 4) → Prop} {B : Nat}
     (hr2 : 2 ≤ r) (hr14 : r ≤ 14)
     (hB_high : ∀ j, pow3 (r - 1) ≤ j → B.testBit j = false)
     (hB_bas : ∀ j, j < pow3 (r - 1) → colOfIdx j (r - 1) ≠ 0 → B.testBit j = false →
-      InKempeBasin r S0 t (κOfIdx r j)) :
+      InTwoConeBasin r S0 t (κOfIdx r j)) :
     let B1 := oneTheta (buildRingCtx r) B
     (∀ j, pow3 (r - 1) ≤ j → B1.testBit j = false) ∧
     (∀ idx, idx < pow3 (r - 1) → colOfIdx idx (r - 1) ≠ 0 → B1.testBit idx = false →
-      InKempeBasin r S0 (t + 1) (κOfIdx r idx)) := by
+      InTwoConeBasin r S0 (t + 1) (κOfIdx r idx)) := by
   set d := r - 1
   have hd13 : d ≤ 13 := by omega
   obtain ⟨hA_len, hA_high, hA_val⟩ := forwardPascal_spec hr2 hr14 hB_high
@@ -7334,19 +7021,15 @@ private theorem perm213_inv (x : Fin 4) : perm213 (perm213 x) = x := by
   rcases x with ⟨vx, hx⟩
   rcases (show vx = 0 ∨ vx = 1 ∨ vx = 2 ∨ vx = 3 by omega) with rfl | rfl | rfl | rfl <;> rfl
 
-private theorem perm321_inv (x : Fin 4) : perm321 (perm321 x) = x := by
-  rcases x with ⟨vx, hx⟩
-  rcases (show vx = 0 ∨ vx = 1 ∨ vx = 2 ∨ vx = 3 by omega) with rfl | rfl | rfl | rfl <;> rfl
-
 theorem kempeStep_sound {cf : DCheck.Conf} {t : Nat} {B : Nat}
     (hr2 : 2 ≤ cf.r) (hr14 : cf.r ≤ 14)
     (hB_high : ∀ j, pow3 (cf.r - 1) ≤ j → B.testBit j = false)
     (hB_bas : ∀ j, j < pow3 (cf.r - 1) → colOfIdx j (cf.r - 1) ≠ 0 → B.testBit j = false →
-      InKempeBasin cf.r (ExtendsConf cf) t (κOfIdx cf.r j)) :
+      InTwoConeBasin cf.r (ExtendsConf cf) t (κOfIdx cf.r j)) :
     let B' := kempeStep (buildRingCtx cf.r) B
     (∀ j, pow3 (cf.r - 1) ≤ j → B'.testBit j = false) ∧
     (∀ idx, idx < pow3 (cf.r - 1) → colOfIdx idx (cf.r - 1) ≠ 0 → B'.testBit idx = false →
-      InKempeBasin cf.r (ExtendsConf cf) (t + 1) (κOfIdx cf.r idx)) := by
+      InTwoConeBasin cf.r (ExtendsConf cf) (t + 1) (κOfIdx cf.r idx)) := by
   set d := cf.r - 1
   obtain ⟨_, hs1_bas⟩ := oneTheta_sound hr2 hr14 hB_high hB_bas
   set s1 := oneTheta (buildRingCtx cf.r) B
@@ -7359,7 +7042,7 @@ theorem kempeStep_sound {cf : DCheck.Conf} {t : Nat} {B : Nat}
     unfold kempeStep at hfalse
     rw [hsw_eq] at hfalse
     simp only [Nat.testBit_and, Bool.and_eq_false_iff] at hfalse
-    rcases hfalse with ((hB0 | hs1_0) | hs2_0) | hs3_0
+    rcases hfalse with (hB0 | hs1_0) | hs2_0
     · exact Or.inl (hB_bas idx hidx hlast hB0)
     · exact hs1_bas idx hidx hlast hs1_0
     · obtain ⟨hidx2, hcol2, hbit2⟩ := swapIdx213_spec (d := d) (idx := idx) (by omega) hidx s1
@@ -7373,30 +7056,12 @@ theorem kempeStep_sound {cf : DCheck.Conf} {t : Nat} {B : Nat}
       have hκ2 : κOfIdx cf.r (swapIdx213 d idx) = perm213 ∘ κOfIdx cf.r idx := by
         funext i; apply Fin.ext; exact hcol2 i.val (by omega)
       rw [hκ2] at hb2
-      have hb2' : InKempeBasin cf.r (fun κ' => ExtendsConf cf (perm213 ∘ κ')) (t + 1)
+      have hb2' : InTwoConeBasin cf.r (fun κ' => ExtendsConf cf (perm213 ∘ κ')) (t + 1)
           (perm213 ∘ κOfIdx cf.r idx) :=
         hb2.congr_pred (fun _ h => (ExtendsConf_comp_perm perm213_bijective).2 h)
-      have hb_inv := InKempeBasin.map_perm perm213 perm213_bijective rfl hb2'
+      have hb_inv := InTwoConeBasin.map_perm_fix3 perm213 perm213_bijective rfl rfl hb2'
       have hcomp_id : perm213 ∘ (perm213 ∘ κOfIdx cf.r idx) = κOfIdx cf.r idx := by
         funext i; exact perm213_inv (κOfIdx cf.r idx i)
-      rwa [hcomp_id] at hb_inv
-    · obtain ⟨hidx3, hcol3, hbit3⟩ := swapIdx321_spec (d := d) (idx := idx) (by omega) hidx s1
-      rw [hbit3] at hs3_0
-      have hlast3 : colOfIdx (swapIdx321 d idx) d ≠ 0 := by
-        rw [hcol3 d (Nat.le_refl d)]
-        have hc4 := colOfIdx_lt idx d
-        rcases (show colOfIdx idx d = 1 ∨ colOfIdx idx d = 2 ∨ colOfIdx idx d = 3 by omega)
-          with h | h | h <;> simp [h, perm321]
-      have hb3 := hs1_bas (swapIdx321 d idx) hidx3 hlast3 hs3_0
-      have hκ3 : κOfIdx cf.r (swapIdx321 d idx) = perm321 ∘ κOfIdx cf.r idx := by
-        funext i; apply Fin.ext; exact hcol3 i.val (by omega)
-      rw [hκ3] at hb3
-      have hb3' : InKempeBasin cf.r (fun κ' => ExtendsConf cf (perm321 ∘ κ')) (t + 1)
-          (perm321 ∘ κOfIdx cf.r idx) :=
-        hb3.congr_pred (fun _ h => (ExtendsConf_comp_perm perm321_bijective).2 h)
-      have hb_inv := InKempeBasin.map_perm perm321 perm321_bijective rfl hb3'
-      have hcomp_id : perm321 ∘ (perm321 ∘ κOfIdx cf.r idx) = κOfIdx cf.r idx := by
-        funext i; exact perm321_inv (κOfIdx cf.r idx i)
       rwa [hcomp_id] at hb_inv
 
 theorem runKempeLoop_sound {cf : DCheck.Conf} {target : Nat}
@@ -7404,10 +7069,10 @@ theorem runKempeLoop_sound {cf : DCheck.Conf} {target : Nat}
     ∀ (fuel t B : Nat),
       (∀ j, pow3 (cf.r - 1) ≤ j → B.testBit j = false) →
       (∀ j, j < pow3 (cf.r - 1) → colOfIdx j (cf.r - 1) ≠ 0 → B.testBit j = false →
-        InKempeBasin cf.r (ExtendsConf cf) t (κOfIdx cf.r j)) →
+        InTwoConeBasin cf.r (ExtendsConf cf) t (κOfIdx cf.r j)) →
       runKempeLoop (buildRingCtx cf.r) target fuel B = true →
       ∀ idx, idx < pow3 (cf.r - 1) → colOfIdx idx (cf.r - 1) ≠ 0 → target.testBit idx = true →
-        InKempeBasin cf.r (ExtendsConf cf) (t + fuel) (κOfIdx cf.r idx)
+        InTwoConeBasin cf.r (ExtendsConf cf) (t + fuel) (κOfIdx cf.r idx)
   | 0, t, B, _, hB_bas, hloop, idx, hidx, hlast, htarget => by
       unfold runKempeLoop at hloop
       have hz := Nat.eq_of_beq_eq_true hloop
@@ -9528,7 +9193,7 @@ private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
     (∀ a, intAdjOf (Conf.of18 cf.to18) a a = false) ∧
     (∃ t : Nat, ∀ κ : Fin cf.to18.r → Fin 4,
       V4ProperRingCol cf.to18.r κ →
-      InKempeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
+      InTwoConeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureDCert at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
@@ -9539,7 +9204,7 @@ private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
   dsimp only at hCert
   rw [hbase] at hCert
   have hBasin_cf : ∃ fuel, ∀ κ : Fin cf.r → Fin 4, V4ProperRingCol cf.r κ →
-      InKempeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
+      InTwoConeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
     refine ⟨200, fun κ hV4 => ?_⟩
     obtain ⟨hidx, hlast, hκ_eq, hprop_bit⟩ := v4Proper_to_idx hr2 hV4
     obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r)
@@ -9548,7 +9213,7 @@ private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
     have hbas := runKempeLoop_sound (cf := cf.toDC) hr2 hr14 200 0 _ hB_high
       (fun j hj hcol hbf => checkDProg_sound (by omega) hDProg (hB_G0 j hj hcol hbf))
       hCert _ hidx hlast hprop_bit
-    change InKempeBasin cf.r (ExtendsConf cf.toDC) (0 + 200) (κOfIdx cf.r _) at hbas
+    change InTwoConeBasin cf.r (ExtendsConf cf.toDC) (0 + 200) (κOfIdx cf.r _) at hbas
     rw [Nat.zero_add, hκ_eq] at hbas
     exact hbas
   exact ⟨hr2, pureCheckSym_sound hSym, pureCheckLoop_sound hLoop, hBasin_cf⟩
@@ -9574,7 +9239,7 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
     (∃ t : Nat, ∀ κ : Fin cf.to18.r → Fin 4,
       V4ProperRingCol cf.to18.r κ →
       ExtendsConfX (Conf.of18 cf.to18) eqR eqI κ →
-      InKempeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
+      InTwoConeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureCCert at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
@@ -9585,7 +9250,7 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
   dsimp only at hCert
   rw [hbase] at hCert
   have hBasin_cf : ∃ fuel, ∀ κ : Fin cf.r → Fin 4, V4ProperRingCol cf.r κ →
-      ExtendsConfX cf.toDC eqR eqI κ → InKempeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
+      ExtendsConfX cf.toDC eqR eqI κ → InTwoConeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
     refine ⟨200, fun κ hV4 hExtX => ?_⟩
     obtain ⟨hidx, hlast, hκ_eq, _⟩ := v4Proper_to_idx hr2 hV4
     have htarget := checkCProg_complete hShape hAdm hCProg hV4 hExtX hidx hlast hκ_eq
@@ -9595,7 +9260,7 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
     have hbas := runKempeLoop_sound (cf := cf.toDC) hr2 hr14 200 0 _ hB_high
       (fun j hj hcol hbf => checkDProg_sound (by omega) hDProg (hB_G0 j hj hcol hbf))
       hCert _ hidx hlast htarget
-    change InKempeBasin cf.r (ExtendsConf cf.toDC) (0 + 200) (κOfIdx cf.r _) at hbas
+    change InTwoConeBasin cf.r (ExtendsConf cf.toDC) (0 + 200) (κOfIdx cf.r _) at hbas
     rw [Nat.zero_add, hκ_eq] at hbas
     exact hbas
   exact

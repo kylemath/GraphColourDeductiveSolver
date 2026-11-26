@@ -2943,32 +2943,13 @@ def combSwap213Loop : SwapSteps → Nat → Nat
 @[inline] def combSwap213 (steps : SwapSteps) (X : Nat) : Nat :=
   if X == 0 then 0 else combSwap213Loop steps X
 
-def combSwap321Loop : SwapSteps → Nat → Nat
-  | .nil, x => x
-  | .cons w c0 c1 _ rest, x =>
-      let x' := ((x &&& c0) <<< (2 * w)) ||| (x &&& c1) ||| ((x >>> (2 * w)) &&& c0)
-      combSwap321Loop rest x'
-
-@[inline] def combSwap321 (steps : SwapSteps) (X : Nat) : Nat :=
-  if X == 0 then 0 else combSwap321Loop steps X
-
-def combSwapLoop (p1 p2 p3 : Nat) : SwapSteps → Nat → Nat
-  | .nil, x => x
-  | .cons w c0 _ _ rest, x =>
-      let s1 := x &&& c0
-      let s2 := (x >>> w) &&& c0
-      let s3 := (x >>> (2 * w)) &&& c0
-      let x' := (s1 <<< ((p1 - 1) * w)) ||| (s2 <<< ((p2 - 1) * w)) ||| (s3 <<< ((p3 - 1) * w))
-      combSwapLoop p1 p2 p3 rest x'
-
-@[inline] def combSwap (p1 p2 p3 : Nat) (steps : SwapSteps) (X : Nat) : Nat :=
-  if X == 0 then 0 else combSwapLoop p1 p2 p3 steps X
-
+/-- Pure **2-cone** Kempe step (`θ ∈ {1, 2}` only, dropping `θ = 3` / `combSwap321`):
+since `combSwap213` swaps `θ = 1 ↔ θ = 2` as an involution on `V₄`-normalized masks,
+`B &&& s1 &&& combSwap213 s1` preserves `perm213`-invariance and computes exact `{1, 2}`-closure. -/
 def kempeStep (ctx : RingCtx) (B : Nat) : Nat :=
   let s1 := oneTheta ctx B
   let s2 := combSwap213 ctx.swapSteps s1
-  let s3 := combSwap321 ctx.swapSteps s1
-  B &&& s1 &&& s2 &&& s3
+  B &&& s1 &&& s2
 
 def runKempeLoop (ctx : RingCtx) (target : Nat) : Nat → Nat → Bool
   | 0, B => (B &&& target) == 0
@@ -2982,9 +2963,6 @@ def runKempeLoop (ctx : RingCtx) (target : Nat) : Nat → Nat → Bool
 def kempeStepN (ctx : RingCtx) : Nat → Nat → Nat
   | 0, B => B
   | n + 1, B => kempeStepN ctx n (kempeStep ctx B)
-
-def checkS3Invariant (ctx : RingCtx) (X : Nat) : Bool :=
-  (combSwap213 ctx.swapSteps X == X) && (combSwap321 ctx.swapSteps X == X)
 
 /-! ### 5.1 Fused `StrideOp` + `PeriodicPack` Fast Kempe Engine (`FastCtx`) -/
 
@@ -3179,8 +3157,7 @@ def oneThetaFast (fctx : FastCtx) (B : Nat) : Nat :=
 def kempeStepFast (fctx : FastCtx) (B : Nat) : Nat :=
   let s1 := oneThetaFast fctx B
   let s2 := combSwap213 fctx.base.swapSteps s1
-  let s3 := combSwap321 fctx.base.swapSteps s1
-  B &&& s1 &&& s2 &&& s3
+  B &&& s1 &&& s2
 
 def runKempeLoopFast (fctx : FastCtx) (target : Nat) : Nat → Nat → Bool
   | 0, B => (B &&& target) == 0

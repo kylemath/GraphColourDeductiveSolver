@@ -388,10 +388,16 @@ Arbitrary trees of degree-5 `T_6` tiles (`TileTree K`) carry a non-negative `{0,
 abbrev one_cone_farkas_fails_deg14 :=
   @FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction
 
-/-- **Trilogy Part III — 3-Cone Static Farkas Completeness (`ThreeConeFarkas`)**:
-Every finite-fuel Kempe basin `InKempeBasin r S₀ fuel` (covering all `249 D + 384 C = 633` RSST
-configurations in `UnconditionalFourColor`) compiles in closed form via `basinFarkasWeight` into a
-static zero-round Three-Cone Farkas certificate `(w₁, w₂, w₃)` with `w₁ + w₂ + w₃ = -1` outside `S₀`. -/
+/-- **Trilogy Part III — Sharp 2-Cone Static Farkas Completeness (`ThreeConeFarkas`, `w₃ ≡ 0`)**:
+Every finite-fuel 2-cone Kempe basin `InTwoConeBasin r S₀ fuel` (using strictly `θ ∈ {1, 2}` and
+covering all `249 D + 384 C = 633` RSST configurations in `UnconditionalFourColor`) compiles in
+closed form via `twoConeBasinFarkasWeight` into a static zero-round Two-Cone Farkas certificate
+`(w₁, w₂)` (`w₃ ≡ 0`, `w₁ + w₂ = -1` outside `S₀`). -/
+abbrev two_cone_farkas_of_basin :=
+  @FourColor.ThreeConeFarkas.relative_two_cone_farkas_of_basin
+
+/-- **3-Cone Static Farkas Completeness (`ThreeConeFarkas`)**:
+Symmetric 3-cone generalization (`w₁ + w₂ + w₃ = -1` outside `S₀`). -/
 abbrev three_cone_farkas_of_basin :=
   @FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin
 

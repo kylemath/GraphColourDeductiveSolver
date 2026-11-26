@@ -106,7 +106,7 @@
   <line x1="1220" y1="453" x2="1162" y2="429" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)"/>
   <circle cx="1220.0" cy="453.0" r="14" fill="#dc2626" stroke="#ffffff" stroke-width="2.8" filter="url(#cardShadow)"/>
   <text x="1220.0" y="457.8" text-anchor="middle" fill="#ffffff" font-size="12.5" font-weight="800">c</text>
-  <text x="1120" y="555" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">GoodT Bullseye</text>
+  <text x="1120" y="555" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">Kempe Basin Bullseye</text>
   <rect x="703.0" y="628.0" width="549.0" height="46.0" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
   <text x="977.5" y="656.0" text-anchor="middle" fill="#92400e" font-size="15" font-weight="800">(B_k &amp;&amp;&amp; target) == 0   ⇒   ∀ c,  ∃ m ≤ k,  c ∈ Sₘ</text>
   <!-- PANEL 3: Exterior Kempe Flips -->
@@ -150,7 +150,7 @@
   <text x="495" y="1018" text-anchor="middle" fill="#059669" font-size="13" font-weight="800">extendsQ = true</text>
   <text x="495" y="1132" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">r₀: 0→2 ,  r₅: 2→0</text>
   <rect x="68.0" y="1205.0" width="549.0" height="46.0" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="342.5" y="1233.0" text-anchor="middle" fill="#1e40af" font-size="15" font-weight="800">good_soundT :  GoodT mt cf c   ⇒   ∃ c* ∈ S₀  (m Exterior Swaps)</text>
+  <text x="342.5" y="1233.0" text-anchor="middle" fill="#1e40af" font-size="13.6" font-weight="800">colorable_of_three_cone_basin :  InKempeBasin r S₀ k c  ⇒  ∃ c* ∈ S₀ (3-Cone Farkas)</text>
   <!-- PANEL 4: Paint 633 Interior -->
   <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
   <text x="703" y="765" fill="#0f172a" font-size="20" font-weight="800">4. Paint 633 Interior K</text>

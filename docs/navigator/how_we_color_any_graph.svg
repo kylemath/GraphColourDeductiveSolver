@@ -303,7 +303,7 @@
   <rect x="699" y="1020" width="557" height="74" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.3"/>
   <text x="977.5" y="1043" text-anchor="middle" fill="#0f172a" font-size="12.5" font-weight="800">Formalized in K3RewriteSystem.lean (four_color_of_reducesToTrivialK3):</text>
   <text x="977.5" y="1063" text-anchor="middle" fill="#475569" font-size="11.5">Every step of Pass 1 records a K3RingSplice certificate; Pass 2 walks that tree back up,</text>
-  <text x="977.5" y="1081" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">applying exterior Kempe swaps (good_soundT) until the entire original graph is properly 4-colored.</text>
+  <text x="977.5" y="1081" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="700">applying static Three-Cone Farkas Kempe closure (ThreeConeFarkas) until the entire graph is 4-colored.</text>
   <rect x="695" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="700">Takeaway: Finite exterior Kempe swaps adjust the ring into S₀ so the 633 patch drops right back in.</text>
 </svg>

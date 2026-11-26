@@ -210,6 +210,139 @@ theorem condForced_sound {v : Nat → Nat} {box : List Iv} (hbox : inBox v box) 
       · have hcf : (Nat.ble clo blo && Nat.ble bhi chi) = false := Bool.eq_false_iff.mpr hc
         simp [hcf] at h
 
+/-- Value-level dihedral 2-ball coordinate pullback (box-independent semantics of `dihB2Coord`). -/
+def dihB2CoordV (d rot : Nat) (isRev : Bool) (v : Nat → Nat) (k : Nat) : Option Nat :=
+  if Nat.blt k d then
+    some (dihIdxFast d rot isRev k)
+  else if Nat.blt k (2 * d) then
+    let i := k - d
+    let i' :=
+      if isRev then dihIdxFast d rot true (if Nat.beq (i + 1) d then 0 else i + 1)
+      else dihIdxFast d rot false i
+    some (d + i')
+  else if Nat.blt k (5 * d) then
+    let (i, r) := divMod3Fast (k - 2 * d)
+    let ni := dihIdxFast d rot isRev i
+    if !isRev then
+      some (2 * d + 3 * ni + r)
+    else
+      let L := v ni
+      if Nat.ble 6 L && Nat.ble L 8 && Nat.blt (r + 5) L then
+        some (2 * d + 3 * ni + (L - 6 - r))
+      else none
+  else none
+
+/-- Concrete dihedral pullback evaluation of `cs : List CondIv` on `v` at `(rot, isRev)`. -/
+def evalCondIvDihV (d rot : Nat) (isRev : Bool) (v : Nat → Nat) : List CondIv → Bool
+  | [] => true
+  | (k, clo, chi) :: rest =>
+      match dihB2CoordV d rot isRev v k with
+      | none => false
+      | some tk =>
+          if Nat.ble clo (v tk) && Nat.ble (v tk) chi then
+            evalCondIvDihV d rot isRev v rest
+          else false
+
+theorem dihB2Coord_eq_V {d rot : Nat} {isRev : Bool} {v : Nat → Nat} {box : List Iv}
+    (hbox : ∀ k < d, (getIv box k).1 ≤ v k ∧ v k ≤ (getIv box k).2)
+    {k tk : Nat} (hrot : rot < d) (_hd : 0 < d)
+    (h : dihB2Coord d rot isRev box k = some tk) :
+    dihB2CoordV d rot isRev v k = some tk := by
+  unfold dihB2Coord at h
+  unfold dihB2CoordV
+  by_cases h1 : Nat.blt k d = true
+  · simp only [h1, ite_true] at h ⊢; exact h
+  · have h1f : Nat.blt k d = false := Bool.eq_false_iff.mpr h1
+    simp only [h1f, Bool.false_eq_true, ite_false] at h ⊢
+    by_cases h2 : Nat.blt k (2 * d) = true
+    · simp only [h2, ite_true] at h ⊢; exact h
+    · have h2f : Nat.blt k (2 * d) = false := Bool.eq_false_iff.mpr h2
+      simp only [h2f, Bool.false_eq_true, ite_false] at h ⊢
+      by_cases h3 : Nat.blt k (5 * d) = true
+      · simp only [h3, ite_true] at h ⊢
+        rcases hdm : divMod3Fast (k - 2 * d) with ⟨i, r⟩
+        rw [hdm] at h
+        dsimp only at h ⊢
+        cases isRev
+        · simp only [Bool.not_false, ite_true] at h ⊢; exact h
+        · simp only [Bool.not_true, Bool.false_eq_true, ite_false] at h ⊢
+          have hk5 : k < 5 * d := Nat.blt_eq.mp h3
+          have hk2 : 2 * d ≤ k := Nat.le_of_not_lt fun hlt => h2 (Nat.blt_eq.mpr hlt)
+          have hdmSpec : ∀ n, (divMod3Fast n).1 * 3 + (divMod3Fast n).2 = n := by
+            intro n
+            induction n using Nat.strongRecOn with
+            | ind n ih =>
+              match n with
+              | 0 => rfl
+              | 1 => rfl
+              | 2 => rfl
+              | m + 3 =>
+                unfold divMod3Fast
+                have h := ih m (by omega)
+                dsimp only
+                omega
+          have hiLt : i < d := by
+            have := hdmSpec (k - 2 * d)
+            rw [hdm] at this; dsimp only at this; omega
+          have hniLt : dihIdxFast d rot true i < d := by
+            unfold dihIdxFast; simp only [ite_true]
+            by_cases h0 : Nat.beq i 0 = true
+            · simp [h0, hrot]
+            · simp only [Bool.eq_false_iff.mpr h0, Bool.false_eq_true, ite_false]
+              by_cases hle : Nat.ble i rot = true
+              · simp only [hle, ite_true]; omega
+              · simp only [Bool.eq_false_iff.mpr hle, Bool.false_eq_true, ite_false]
+                have : rot < i := Nat.lt_of_not_ge fun hc => hle (Nat.ble_eq.mpr hc)
+                omega
+          rcases hsp : getIv box (dihIdxFast d rot true i) with ⟨splo, sphi⟩
+          rw [hsp] at h
+          dsimp only at h
+          by_cases hcond : (Nat.beq splo sphi && Nat.ble 6 splo && Nat.ble splo 8 && Nat.blt (r + 5) splo) = true
+          · simp only [hcond, ite_true] at h
+            simp only [Bool.and_eq_true, Nat.beq_eq, Nat.ble_eq, Nat.blt_eq] at hcond
+            have hv := hbox (dihIdxFast d rot true i) hniLt
+            rw [hsp] at hv
+            have hvEq : v (dihIdxFast d rot true i) = splo := by omega
+            rw [hvEq]
+            have hcond' : (Nat.ble 6 splo && Nat.ble splo 8 && Nat.blt (r + 5) splo) = true := by
+              simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq]; omega
+            simp only [hcond', ite_true]
+            exact h
+          · simp only [Bool.eq_false_iff.mpr hcond, Bool.false_eq_true, ite_false] at h
+            cases h
+      · have h3f : Nat.blt k (5 * d) = false := Bool.eq_false_iff.mpr h3
+        simp only [h3f, Bool.false_eq_true, ite_false] at h
+        cases h
+
+theorem condForcedDih_sound {d rot : Nat} {isRev : Bool} {v : Nat → Nat} {box : List Iv}
+    (hd : 0 < d) (hrot : rot < d) (hbox : inBox v box) :
+    ∀ cs : List CondIv, condForcedDih d rot isRev box cs = true →
+      evalCondIvDihV d rot isRev v cs = true
+  | [], _ => rfl
+  | (k, clo, chi) :: rest, h => by
+      unfold condForcedDih at h
+      unfold evalCondIvDihV
+      cases hc : dihB2Coord d rot isRev box k with
+      | none => rw [hc] at h; cases h
+      | some tk =>
+        rw [hc] at h
+        have hV := dihB2Coord_eq_V (fun j _ => hbox j) hrot hd hc
+        rw [hV]
+        dsimp only at h ⊢
+        rcases hbk : getIv box tk with ⟨blo, bhi⟩
+        rw [hbk] at h
+        dsimp only at h
+        by_cases hle : (Nat.ble clo blo && Nat.ble bhi chi) = true
+        · simp only [hle, ite_true] at h
+          rw [Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at hle
+          have hvt := hbox tk; rw [hbk] at hvt
+          have hv1 : Nat.ble clo (v tk) = true := Nat.ble_eq.mpr (by omega)
+          have hv2 : Nat.ble (v tk) chi = true := Nat.ble_eq.mpr (by omega)
+          simp only [hv1, hv2, Bool.and_self, ite_true]
+          exact condForcedDih_sound hd hrot hbox rest h
+        · have hlef : (Nat.ble clo blo && Nat.ble bhi chi) = false := Bool.eq_false_iff.mpr hle
+          simp [hlef] at h
+
 theorem narrowCondsFast_sound {v : Nat → Nat} {x blo bhi : Nat}
     (hvx : blo ≤ v x ∧ v x ≤ bhi) :
     ∀ cs : List CondIv,
@@ -1429,7 +1562,8 @@ theorem verifyB2Node_sound {allowRoot : Bool} {d embCount gaugeCount : Nat} (hd5
       verifyB2Node allowRoot d embCount gaugeCount embHalves embTree gHalves gTree box outAcc ao ai tr = true →
       ((d ≤ 8 ∧ 10 * (6 - (d : Int)) + (evalAllSmallCliques v ai : Int) - ((outAcc + evalOutList v ao : Nat) : Int) ≤ 0) ∨
        (9 ≤ d ∧ ai.length = d ∧ 10 * (6 - (d : Int)) + (evalLargeCliquesSuffix d v ai d 0 : Int) ≤ 0) ∨
-       (∃ eid < embCount, evalCondIv v (lookupTrie [] embTree embHalves eid) = true) ∨
+       (∃ eid < embCount, ∃ rot < d, ∃ isRev : Bool,
+          evalCondIvDihV d rot isRev v (lookupTrie [] embTree embHalves eid) = true) ∨
        (allowRoot = true ∧ ∃ gid < gaugeCount, ∃ rot < d, ∃ isRev : Bool,
           let gSp := lookupTrie [] gTree gHalves gid
           validSpokeBox d gSp = true ∧
@@ -1441,11 +1575,11 @@ theorem verifyB2Node_sound {allowRoot : Bool} {d embCount gaugeCount : Nat} (hd5
       rcases dampedLeafCheck_sound hd5 hbox hlen outAcc ai hmutex htr with ⟨hd8, h1⟩ | ⟨hd9, hai, h2⟩
       · left; exact ⟨hd8, by omega⟩
       · right; left; exact ⟨hd9, hai, h2⟩
-  | .E eid, box, _, _, _, hbox, _, _, htr => by
+  | .E eid rot isRev, box, _, _, _, hbox, _, _, htr => by
       unfold verifyB2Node at htr
-      rw [Bool.and_eq_true, Nat.blt_eq] at htr
+      rw [Bool.and_eq_true, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq] at htr
       right; right; left
-      exact ⟨eid, htr.1, condForced_sound hbox _ htr.2⟩
+      exact ⟨eid, htr.1.1, rot, htr.1.2, isRev, condForcedDih_sound (by omega) htr.1.2 hbox _ htr.2⟩
   | .C s isRev, box, _, _, _, hbox, _, _, htr => by
       unfold verifyB2Node at htr
       rw [Bool.and_eq_true] at htr
@@ -1590,7 +1724,8 @@ theorem checkGaugeCheckpoint_sound {d embCount : Nat} (hd5 : 5 ≤ d)
      (9 ≤ d ∧ 10 * (6 - (d : Int)) +
         (evalLargeSuffix d v ((List.range d).map fun i =>
           selectBuckets (getIv sp i).1 (getIv sp i).2 (secBuckets.getD i ([], [], [], []))) d 0 : Int) ≤ 0) ∨
-     (∃ eid < embCount, evalCondIv v (lookupTrie [] embTree embHalves eid) = true)) := by
+     (∃ eid < embCount, ∃ rot < d, ∃ isRev : Bool,
+        evalCondIvDihV d rot isRev v (lookupTrie [] embTree embHalves eid) = true)) := by
   unfold checkGaugeCheckpoint at hcheck
   rcases hino : initNarrowOut d sp outRules 0 with ⟨ao0, acc0⟩
   rw [hino] at hcheck
@@ -7004,7 +7139,7 @@ theorem damped_root_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     (hOutR : (compileOutRules d DischargingExec.rules66.toList == outR) = true)
     (hInB : (compileInBuckets d DischargingExec.rules66.toList == inB) = true)
     (hEmbT : embTrieMatches embT (halvesOf depEmb) embs = true)
-    (hEmbs : checkEmbListTrie d cfgTrie10 embs = true)
+    (_hEmbs : checkEmbListTrie d cfgTrie10 embs = true)
     (hGaugeT : gaugeTrieMatches gaugeT (halvesOf depGauge) allGauges = true)
     (hRoot : checkRootB2 d embs.length allGauges.length
       (halvesOf depEmb) embT (halvesOf depGauge) gaugeT
@@ -7022,8 +7157,9 @@ theorem damped_root_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
       (evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
         selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
           ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 : Int)) :
-    (∃ ec reqPure, EmbWitnessPure.verifyEmbPure d link activeCfgs633 ec = some reqPure ∧
-      ∀ vc degReq, (vc, degReq) ∈ reqPure → α vc = degReq) ∨
+    (∃ eid < embs.length, ∃ rot < d, ∃ isRev : Bool,
+      evalCondIvDihV d rot isRev (valAt d link α)
+        (reqsOfEmbItem (embs.getD eid (0, [], false, [], [], []))) = true) ∨
     (∃ gid < allGauges.length, ∃ rot < d, ∃ isRev : Bool,
       let sp := (allGauges.getD gid ([], .Z)).1
       validSpokeBox d sp = true ∧
@@ -7102,7 +7238,7 @@ theorem damped_root_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
   rw [hino, Nat.zero_add] at hout0
   rcases verifyB2Node_sound hd5 (halvesOf depEmb) embT (halvesOf depGauge) gaugeT hNoCanon
       rootNode (spInit ++ b2Init) acc0 ao0 ai0 hbox hboxLen hmut0 htr with
-    ⟨hd8, h1⟩ | ⟨hd9, _, h2⟩ | ⟨eid, heid, heval⟩ | ⟨_, gid, hgid, rot, hrot, isRev, hvSpG, hspInG⟩
+    ⟨hd8, h1⟩ | ⟨hd9, _, h2⟩ | ⟨eid, heid, rot, hrot, isRev, heval⟩ | ⟨_, gid, hgid, rot, hrot, isRev, hvSpG, hspInG⟩
   · exfalso
     rw [hout0] at h1
     have hleSmall : evalAllInSmall (valAt d link α) selList ≤ evalAllSmallCliques (valAt d link α) ai0 := by
@@ -7146,12 +7282,7 @@ theorem damped_root_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     omega
   · left
     rw [embTrieMatches_spec hEmbT heid] at heval
-    have hmemEmb : embs.getD eid (0, [], false, [], [], []) ∈ embs := by
-      simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]
-      exact List.getElem_mem heid
-    have hchkE := checkEmbListTrie_mem hEmbs _ hmemEmb
-    obtain ⟨reqs, hv, hsat⟩ := checkOneEmbTrie_sound hd5 hd14 hchkE hlen h59 heval
-    exact ⟨toEmbCert (embs.getD eid (0, [], false, [], [], [])), reqs, hv, hsat⟩
+    exact ⟨eid, heid, rot, hrot, isRev, heval⟩
   · right
     rw [gaugeTrieMatches_spec hGaugeT hgid] at hvSpG hspInG
     refine ⟨gid, hgid, rot, hrot, isRev, hvSpG, fun i hi => ?_⟩
@@ -7162,7 +7293,8 @@ theorem damped_root_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
 
 /-- Step 2 of damped 2-ball discharging: given a concrete spoke link `link'` matching gauge
 checkpoint `sp` at identity orientation `(0, false)` and a 2-ball assignment `α'` whose upper-bound
-charge is strictly positive, extract a verified `EmbCert` satisfied by `(link', α')`. -/
+charge is strictly positive, extract a dihedral orientation `(rot, isRev)` and canonical embedding
+`eid < embs.length` satisfied by `(link', α')`. -/
 theorem damped_gauge_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     (depEmb : Nat)
     (outR : List OutRule) (inB : List SecBuckets)
@@ -7187,8 +7319,10 @@ theorem damped_gauge_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
       (evalLargeSuffix d (valAt d link' α') ((List.range d).map fun i =>
         selectBuckets (getIv sp i).1 (getIv sp i).2
           ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 : Int)) :
-    ∃ ec reqPure, EmbWitnessPure.verifyEmbPure d link' activeCfgs633 ec = some reqPure ∧
-      ∀ vc degReq, (vc, degReq) ∈ reqPure → α' vc = degReq := by
+    ∃ eid < embs.length, ∃ rot < d, ∃ isRev : Bool,
+      evalCondIvDihV d rot isRev (valAt d link' α')
+        (reqsOfEmbItem (embs.getD eid (0, [], false, [], [], []))) = true := by
+  have _ := hd14; have _ := hEmbs
   have houtEq : compileOutRules d DischargingExec.rules66.toList = outR := beq_iff_eq.mp hOutR
   have hinEq : compileInBuckets d DischargingExec.rules66.toList = inB := beq_iff_eq.mp hInB
   subst houtEq; subst hinEq
@@ -7207,15 +7341,10 @@ theorem damped_gauge_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
       (compileInBuckets d DischargingExec.rules66.toList) embT sp tr
       (compileInBuckets_length d DischargingExec.rules66.toList)
       hspV hb2V hoobV hCheckG with
-    ⟨hd8, hle⟩ | ⟨hd9, hle⟩ | ⟨eid, heid, heval⟩
+    ⟨hd8, hle⟩ | ⟨hd9, hle⟩ | ⟨eid, heid, rot, hrot, isRev, heval⟩
   · have := hPosSmall hd8; omega
   · have := hPosLarge hd9; omega
   · rw [embTrieMatches_spec hEmbT heid] at heval
-    have hmemEmb : embs.getD eid (0, [], false, [], [], []) ∈ embs := by
-      simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]
-      exact List.getElem_mem heid
-    have hchkE := checkEmbListTrie_mem hEmbs _ hmemEmb
-    obtain ⟨reqs, hv, hsat⟩ := checkOneEmbTrie_sound hd5 hd14 hchkE hlen' h59' heval
-    exact ⟨toEmbCert (embs.getD eid (0, [], false, [], [], [])), reqs, hv, hsat⟩
+    exact ⟨eid, heid, rot, hrot, isRev, heval⟩
 
 end DampedB2Core

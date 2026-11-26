@@ -1,10 +1,19 @@
-import DampedB2Core
+import H9CircularDP
+
+/-!
+# H9Deg14: Witness-Free Circular FST DP Discharging Shard for Degree `14`
+
+Replaces the legacy `B2Node` decision trees and dihedral gauge tables for `d = 14` with
+`1` H9 canonical dihedral embedding pattern(s) (down from `3`),
+verified across all canonical positive-charge link words by `H9CircularDP.checkDegDP`
+via `by decide +kernel`. Zero `B2Node` trees, zero gauges, zero `native_decide`, zero `sorry`.
+-/
 
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-namespace DampedD14
-open DampedB2Core
+namespace H9D14
+open DampedB2Core H9CircularDP
 
 def outR : List OutRule := []
 
@@ -766,19 +775,12 @@ def inB : List SecBuckets := [([(1, [[(0, 5, 5), (1, 5, 6), (14, 5, 5)]]),
    (1, [[(0, 5, 5), (12, 5, 5), (13, 8, 8), (14, 5, 5), (26, 5, 5), (27, 6, 6), (69, 5, 5)]])])]
 
 def embs : List EmbWildItem := [
-  (0, [15, 1, 2, 16], false, [3, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(14, 5, 5), (15, 5, 5)]),
-  (0, [16, 2, 3, 17], false, [3, 2, 1, 2], [(1, 5, 5), (2, 5, 5), (3, 5, 5)], [(15, 5, 5), (16, 5, 5)]),
-  (0, [17, 3, 4, 18], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 5, 5)], [(16, 5, 5), (17, 5, 5)]),
+  (0, [15, 1, 2, 16], false, [3, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(14, 5, 5), (15, 5, 5)])
 ]
-
-def embT : BinTrie (List CondIv) := (.node (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (14, 5, 5), (15, 5, 5)]) (.leaf [(1, 5, 5), (2, 5, 5), (3, 5, 5), (15, 5, 5), (16, 5, 5)])) (.node (.leaf [(2, 5, 5), (3, 5, 5), (4, 5, 5), (16, 5, 5), (17, 5, 5)]) (.leaf [])))
 
 theorem outR_ok : (compileOutRules 14 DischargingExec.rules66.toList == outR) = true := by decide +kernel
 theorem inB_ok : (compileInBuckets 14 DischargingExec.rules66.toList == inB) = true := by decide +kernel
-theorem embT_ok : embTrieMatches embT (halvesOf 2) embs = true := by decide +kernel
-theorem embs_len : embs.length ≤ 2 ^ 2 := by decide +kernel
+theorem ok_embs : checkEmbListTrie 14 cfgTrie10 embs = true := by decide +kernel
+theorem ok_dp : checkDegDP 14 outR inB embs = true := by decide +kernel
 
-def gaugeCheck : List Iv × B2Node → Bool := fun p =>
-  checkGaugeCheckpoint 14 embs.length (halvesOf 2) (List.replicate (4 * 14) (5, 9)) outR inB embT p.1 p.2
-
-end DampedD14
+end H9D14

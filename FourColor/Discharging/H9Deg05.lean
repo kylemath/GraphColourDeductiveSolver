@@ -1,10 +1,19 @@
-import DampedB2Core
+import H9CircularDP
+
+/-!
+# H9Deg05: Witness-Free Circular FST DP Discharging Shard for Degree `5`
+
+Replaces the legacy `B2Node` decision trees and dihedral gauge tables for `d = 5` with
+`2` H9 canonical dihedral embedding pattern(s) (down from `2`),
+verified across all canonical positive-charge link words by `H9CircularDP.checkDegDP`
+via `by decide +kernel`. Zero `B2Node` trees, zero gauges, zero `native_decide`, zero `sorry`.
+-/
 
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-namespace DampedD05
-open DampedB2Core
+namespace H9D05
+open DampedB2Core H9CircularDP
 
 def outR : List OutRule := [(1, [(0, 6, 9), (3, 5, 5), (4, 5, 6)]),
  (1, [(0, 5, 6), (1, 6, 9), (4, 5, 5)]),
@@ -36,17 +45,12 @@ def inB : List SecBuckets := [([], [], [], []), ([], [], [], []), ([], [], [], [
 
 def embs : List EmbWildItem := [
   (0, [0, 1, 2, 3], true, [4, 1, 1, 1], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], []),
-  (1, [3, 2, 0, 4], false, [3, 3, 1, 0], [(1, 5, 5), (2, 6, 6), (3, 5, 5)], []),
+  (1, [3, 2, 0, 4], false, [3, 3, 1, 0], [(1, 5, 5), (2, 6, 6), (3, 5, 5)], [])
 ]
-
-def embT : BinTrie (List CondIv) := (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5)]) (.leaf [(1, 5, 5), (2, 6, 6), (3, 5, 5)]))
 
 theorem outR_ok : (compileOutRules 5 DischargingExec.rules66.toList == outR) = true := by decide +kernel
 theorem inB_ok : (compileInBuckets 5 DischargingExec.rules66.toList == inB) = true := by decide +kernel
-theorem embT_ok : embTrieMatches embT (halvesOf 1) embs = true := by decide +kernel
-theorem embs_len : embs.length ≤ 2 ^ 1 := by decide +kernel
+theorem ok_embs : checkEmbListTrie 5 cfgTrie10 embs = true := by decide +kernel
+theorem ok_dp : checkDegDP 5 outR inB embs = true := by decide +kernel
 
-def gaugeCheck : List Iv × B2Node → Bool := fun p =>
-  checkGaugeCheckpoint 5 embs.length (halvesOf 1) (List.replicate (4 * 5) (5, 9)) outR inB embT p.1 p.2
-
-end DampedD05
+end H9D05

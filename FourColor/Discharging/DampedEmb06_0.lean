@@ -3,18 +3,6 @@ set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 namespace DampedD06
 open DampedB2Core
-private theorem embs_b_0_0 : checkEmbListTrie 6 cfgTrie10 ((embs.drop 0).take 150) = true := by decide +kernel
-private theorem embs_b_0_1 : checkEmbListTrie 6 cfgTrie10 ((embs.drop 150).take 28) = true := by decide +kernel
-private theorem checkEmb_app {ct : BinTrie FastCfg} :
-    ∀ (xs ys : List EmbWildItem), checkEmbListTrie 6 ct xs = true → checkEmbListTrie 6 ct ys = true →
-      checkEmbListTrie 6 ct (xs ++ ys) = true
-  | [], _, _, hy => hy
-  | _ :: xs, ys, hx, hy => by
-      simp only [List.cons_append, checkEmbListTrie, Bool.and_eq_true] at hx ⊢
-      exact ⟨hx.1, checkEmb_app xs ys hx.2 hy⟩
-private theorem embs_acc_0_178 : checkEmbListTrie 6 cfgTrie10 ((embs.drop 0).take 178) = true := by
-  have hsp : (embs.drop 0).take 178 = (embs.drop 0).take 150 ++ (embs.drop 150).take 28 := by
-    rw [show (178 : Nat) = 150 + 28 from rfl, List.take_add, List.drop_drop]
-  rw [hsp]; exact checkEmb_app _ _ embs_b_0_0 embs_b_0_1
-theorem embs_file_0_ok : checkEmbListTrie 6 cfgTrie10 ((embs.drop 0).take 178) = true := embs_acc_0_178
+private theorem embs_b_0_0 : checkEmbListTrie 6 cfgTrie10 ((embs.drop 0).take 11) = true := by decide +kernel
+theorem embs_file_0_ok : checkEmbListTrie 6 cfgTrie10 ((embs.drop 0).take 11) = true := embs_b_0_0
 end DampedD06

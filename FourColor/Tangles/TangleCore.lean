@@ -1,22 +1,22 @@
 import ThreeConeFarkas
 
 /-!
-# TangleCore: Unified Three-Cone Farkas Reducibility Registry (`D` & `C`)
+# TangleCore: Unified Two-Cone Farkas Reducibility Registry (`D` & `C`, `w₃ ≡ 0`)
 
 Connects verified reducible RSST configuration entries directly to `SphericalMap` 4-colourability
-exclusively through static **Three-Cone Farkas Duality** (`FourColor.ThreeConeFarkas`):
+exclusively through static **Two-Cone Farkas Duality** (`FourColor.ThreeConeFarkas`, `w₃ ≡ 0`):
 
 1. **`TangleDEntry` (`249` D-reducible patches, zero contractions)**:
-   Every `V_4`-normalized proper ring colouring `κ` lies in `InKempeBasin cf.r (ExtendsConf cf) t κ`,
-   which compiles via `basinFarkasWeight` into a static zero-round Three-Cone Farkas certificate
-   (`w₁ + w₂ + w₃ < 0` on the basin outside `S₀`, `≥ 0` on every surviving Catalan `θ`-cube),
-   yielding `T.graph.Colorable 4` via `colorable_of_three_cone_basin` (zero `GoodT`).
+   Every `V_4`-normalized proper ring colouring `κ` lies in `InTwoConeBasin cf.r (ExtendsConf cf) t κ`,
+   which compiles via `twoConeBasinFarkasWeight` into a static zero-round Two-Cone Farkas certificate
+   (`w₁ + w₂ = -1 < 0` on the basin outside `S₀`, `≥ 0` on every surviving Catalan `1`- and `2`-cube,
+   `w₃ ≡ 0`), yielding `T.graph.Colorable 4` via `colorable_of_two_cone_basin` (zero `GoodT`).
 
 2. **`TangleCEntry` (`384` C-reducible patches, unified contraction stratum)**:
    Contracting the loop-free subgraph `X` (`contract_reducer_ofM`) produces a smaller spherical map
-   whose 4-colouring pulls back into `ExtendsConfX cf eqR eqI`; Relative Three-Cone Farkas
-   (`ExtendsConfX ⊆ InKempeBasin cf.r (ExtendsConf cf) t`) then yields `T.graph.Colorable 4` via
-   the exact same `colorable_of_three_cone_basin` theorem.
+   whose 4-colouring pulls back into `ExtendsConfX cf eqR eqI`; Relative Two-Cone Farkas
+   (`ExtendsConfX ⊆ InTwoConeBasin cf.r (ExtendsConf cf) t`, `w₃ ≡ 0`) then yields
+   `T.graph.Colorable 4` via the exact same `colorable_of_two_cone_basin` theorem.
 
 Zero `sorry`, zero custom axioms, zero `native_decide`, zero procedural `GoodT`.
 -/
@@ -27,10 +27,10 @@ open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap
 open KempeSlide ShortCycleFill SphericalTriangulation CliqueLift
 open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable Internally6 OccursW)
 open FourColor.ThreeConeFarkas
-  (V4ProperRingCol InKempeBasin ExtendsConf ExtendsConfX colorable_of_three_cone_basin
+  (V4ProperRingCol InTwoConeBasin ExtendsConf ExtendsConfX colorable_of_two_cone_basin
    v4Shift xorFin4_injective)
 
-/-- Verified D-reducible patch entry: closes directly via Three-Cone Farkas (`S_init = True`). -/
+/-- Verified D-reducible patch entry: closes directly via Two-Cone Farkas (`S_init = True`, `w₃ ≡ 0`). -/
 structure TangleDEntry where
   poolId : Nat
   cf : DCheck18.Conf
@@ -39,19 +39,19 @@ structure TangleDEntry where
   hloop : ∀ a, intAdjOf (Conf.of18 cf) a a = false
   hBasin : ∃ t : Nat, ∀ κ : Fin cf.r → Fin 4,
     V4ProperRingCol cf.r κ →
-    InKempeBasin cf.r (ExtendsConf (Conf.of18 cf)) t κ
+    InTwoConeBasin cf.r (ExtendsConf (Conf.of18 cf)) t κ
 
 theorem TangleDEntry.colorable {n : Nat} (e : TangleDEntry) {T : SphericalMap n}
     (h : OccursW e.cf T) (IH : SmallerColorable T) : T.graph.Colorable 4 := by
   obtain ⟨G, ρ, ι, O, hlt⟩ := h
   obtain ⟨cG⟩ := IH n G (by rw [natCard_support_eq, natCard_support_eq]; exact hlt)
   obtain ⟨t, hB⟩ := e.hBasin
-  exact colorable_of_three_cone_basin (Conf.of18 e.cf) e.hr2 e.hsym O
+  exact colorable_of_two_cone_basin (Conf.of18 e.cf) e.hr2 e.hsym O
     (fun _ => True) (fun κ hκ _ => hB κ hκ)
     (c₀ := fun x => cG x) (fun _ _ huv _ _ => cG.valid huv) trivial
 
 /-- Verified C-reducible patch entry: unified across all 384 C-reducible RSST configurations,
-closing via `contract_reducer_ofM` + Relative Three-Cone Farkas (`S_init = ExtendsConfX`). -/
+closing via `contract_reducer_ofM` + Relative Two-Cone Farkas (`S_init = ExtendsConfX`, `w₃ ≡ 0`). -/
 structure TangleCEntry where
   poolId : Nat
   cf : DCheck18.Conf
@@ -66,7 +66,7 @@ structure TangleCEntry where
   hBasin : ∃ t : Nat, ∀ κ : Fin cf.r → Fin 4,
     V4ProperRingCol cf.r κ →
     ExtendsConfX (Conf.of18 cf) eqR eqI κ →
-    InKempeBasin cf.r (ExtendsConf (Conf.of18 cf)) t κ
+    InTwoConeBasin cf.r (ExtendsConf (Conf.of18 cf)) t κ
 
 def OccursTangleC {n : Nat} (e : TangleCEntry) (T : SphericalMap n) : Prop :=
   ∃ (G : SphericalMap n) (ρ : Nat → Fin n) (ι : Fin e.cf.m → Fin n),
@@ -100,7 +100,7 @@ theorem TangleCEntry.colorable_of_loopFree {n : Nat} (e : TangleCEntry) {T G : S
        ⟨fun h => congrArg (v4Shift b₀) (congrArg col ((hI a b hab).1 h)),
         fun h heq => col.valid ((hI a b hab).2 h) (hb_inj heq)⟩⟩
   obtain ⟨t, hB⟩ := e.hBasin
-  exact colorable_of_three_cone_basin (Conf.of18 e.cf) e.hr2 e.hsym O
+  exact colorable_of_two_cone_basin (Conf.of18 e.cf) e.hr2 e.hsym O
     (ExtendsConfX (Conf.of18 e.cf) e.eqR e.eqI) hB hc₀ hX
 
 theorem TangleCEntry.colorable {n : Nat} (e : TangleCEntry) {T : SphericalMap n}

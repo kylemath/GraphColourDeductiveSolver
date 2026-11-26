@@ -59,15 +59,15 @@ theorem not_isPlanar_of_k33_minor {V : Type*} [Fintype V] [DecidableEq V] {G : S
 
 ## Codebase Decomposition: Novel Mathematics vs. Data vs. Classical Backfill
 
-`referee_kit/verify_standalone.py` enforces that [`ClassicalPlanarInterface.lean`](FourColor/ClassicalPlanarInterface.lean) is a strict 1-module vertex cut in the import DAG and partitions the `213`-module active cone (`83,120` LOC) into four transparent buckets:
+`referee_kit/verify_standalone.py` enforces that [`ClassicalPlanarInterface.lean`](FourColor/ClassicalPlanarInterface.lean) is a strict 1-module vertex cut in the import DAG and partitions the `213`-module active cone (`83,145` LOC) into four transparent buckets:
 
 | Tier | Modules | LOC | Share | Role |
 | :--- | :---: | :---: | :---: | :--- |
 | **1. Top-Level Specs & Algebra** | **`10`** | **`7,739`** | **`9.3%`** | `UnconditionalFourColor` (`285`), `VerifiedRot633` (`370`), `UnconditionalDischarging633` (`28`); `SingleRuleK3` (`1,291`), `PlanarSpanFarkas` (`1,658`), `ThreeConeFarkas` (`2,831`); `SphericalKirchhoffKarp` (`137`) + `EmbWitnessPure` (`166`); `Window2BallRigidity` (`473`) + `Window2BallChords` (`500`) |
-| **2. Soundness Proofs & Bridges** | `13` | `29,441` | `35.4%` | Zero-reflection soundness & walk-equivalence bridges (`TangleCore`, `PureTangleKempe`, `PureTangleSoundness`, `GenericRotOccGlue`, `DischargingCore`, `DischargingPure`, `DischargingWalkEval`, `DampedB2Core`, `DampedB2Soundness`, `DischargingSoundness`, `EmbWitnessB2Geometry`, `EmbWitnessToRotOcc`) + `ClassicalPlanarInterface` (`75`) |
+| **2. Soundness Proofs & Bridges** | `13` | `29,466` | `35.4%` | Zero-reflection soundness & walk-equivalence bridges (`TangleCore`, `PureTangleKempe`, `PureTangleSoundness`, `GenericRotOccGlue`, `DischargingCore`, `DischargingPure`, `DischargingWalkEval`, `DampedB2Core`, `DampedB2Soundness`, `DischargingSoundness`, `EmbWitnessB2Geometry`, `EmbWitnessToRotOcc`) + `ClassicalPlanarInterface` (`75`) |
 | **3. Certificate & Synthesis Data** | `128` | `26,455` | `31.8%` | Explicit `35`-schema rule table + `633` RSST cyclic rotations (`DischargingData633`, `RotSpecs633`), pure-kernel `Rot633` / `Karp66` verifiers (`VerifiedRotPure633`, `KarpPure66`), `1,017` single-rule $K_3$ programs & unified 2-stratum registry (`FastTangleData633`, `FastTangleCerts633`, `FastTangleRegistry633`), `64` zero-snapshot Kempe basin shards (`PureCerts00..63`, `80.3 KB`), and `57` pure-kernel 1-root mutex-clique discharging shards (`Damped*`) |
 | **4. Classical Planar-Graph Library** | `62` | `19,485` | `23.4%` | Zero-reflection planar map theory not yet in `Mathlib4` (`SimpleGraph/` `32` modules, `10,567` LOC including `SphericalEquiv`; `FourColor/Reducibility/` `30` modules, `8,918` LOC: Euler's formula, cellular $\mathbb{F}_2$ homology, Kempe chains, Birkhoff 3/4/5-ring separation, Catalan Kempe closure, triangulation-free contraction) |
-| **Total Active Cone** | **`213`** | **`83,120`** | **`100%`** | **`0` `native_decide`, `0` `sorry`, `0` custom macros, `0` `partial`, `0` custom axioms — strictly Lean 4's `3` standard axioms `[propext, Classical.choice, Quot.sound]` across all `213` modules** |
+| **Total Active Cone** | **`213`** | **`83,145`** | **`100%`** | **`0` `native_decide`, `0` `sorry`, `0` custom macros, `0` `partial`, `0` custom axioms — strictly Lean 4's `3` standard axioms `[propext, Classical.choice, Quot.sound]` across all `213` modules** |
 
 ---
 

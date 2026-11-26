@@ -1,10 +1,19 @@
-import DampedB2Core
+import H9CircularDP
+
+/-!
+# H9Deg13: Witness-Free Circular FST DP Discharging Shard for Degree `13`
+
+Replaces the legacy `B2Node` decision trees and dihedral gauge tables for `d = 13` with
+`1` H9 canonical dihedral embedding pattern(s) (down from `17`),
+verified across all canonical positive-charge link words by `H9CircularDP.checkDegDP`
+via `by decide +kernel`. Zero `B2Node` trees, zero gauges, zero `native_decide`, zero `sorry`.
+-/
 
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-namespace DampedD13
-open DampedB2Core
+namespace H9D13
+open DampedB2Core H9CircularDP
 
 def outR : List OutRule := []
 
@@ -712,33 +721,12 @@ def inB : List SecBuckets := [([(1, [[(0, 5, 5), (1, 5, 6), (13, 5, 5)]]),
    (1, [[(0, 5, 5), (11, 5, 5), (12, 8, 8), (13, 5, 5), (24, 5, 5), (25, 6, 6), (64, 5, 5)]])])]
 
 def embs : List EmbWildItem := [
-  (0, [16, 3, 4, 17], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 5, 5)], [(15, 5, 5), (16, 5, 5)]),
-  (0, [20, 7, 8, 21], false, [3, 2, 1, 2], [(6, 5, 5), (7, 5, 5), (8, 5, 5)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [14, 1, 2, 15], false, [3, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(13, 5, 5), (14, 5, 5)]),
-  (0, [19, 6, 7, 20], false, [3, 2, 1, 2], [(5, 5, 5), (6, 5, 5), (7, 5, 5)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [15, 2, 3, 16], false, [3, 2, 1, 2], [(1, 5, 5), (2, 5, 5), (3, 5, 5)], [(14, 5, 5), (15, 5, 5)]),
-  (0, [17, 4, 5, 18], false, [3, 2, 1, 2], [(3, 5, 5), (4, 5, 5), (5, 5, 5)], [(16, 5, 5), (17, 5, 5)]),
-  (0, [18, 5, 6, 19], false, [3, 2, 1, 2], [(4, 5, 5), (5, 5, 5), (6, 5, 5)], [(17, 5, 5), (18, 5, 5)]),
-  (1, [14, 1, 2, 15], false, [4, 2, 1, 2], [(0, 5, 5), (1, 5, 5), (2, 5, 5)], [(13, 6, 6), (14, 5, 5)]),
-  (0, [21, 8, 9, 22], false, [3, 2, 1, 2], [(7, 5, 5), (8, 5, 5), (9, 5, 5)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [22, 9, 10, 23], false, [3, 2, 1, 2], [(8, 5, 5), (9, 5, 5), (10, 6, 9)], [(21, 5, 5), (22, 5, 5)]),
-  (0, [21, 8, 9, 22], false, [3, 2, 1, 2], [(7, 5, 5), (8, 5, 5), (9, 6, 9)], [(20, 5, 5), (21, 5, 5)]),
-  (0, [20, 7, 8, 21], false, [3, 2, 1, 2], [(6, 5, 5), (7, 5, 5), (8, 6, 9)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [19, 6, 7, 20], false, [3, 2, 1, 2], [(5, 5, 5), (6, 5, 5), (7, 6, 9)], [(18, 5, 5), (19, 5, 5)]),
-  (0, [8, 9, 21, 20], false, [0, 0, 1, 0], [(6, 6, 6), (7, 5, 5), (8, 5, 5)], [(19, 5, 5), (20, 5, 5)]),
-  (0, [18, 5, 6, 19], false, [3, 2, 1, 2], [(4, 5, 5), (5, 5, 5), (6, 6, 9)], [(17, 5, 5), (18, 5, 5)]),
-  (0, [17, 4, 5, 18], false, [3, 2, 1, 2], [(3, 5, 5), (4, 5, 5), (5, 6, 9)], [(16, 5, 5), (17, 5, 5)]),
-  (0, [16, 3, 4, 17], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 6, 9)], [(15, 5, 5), (16, 5, 5)]),
+  (0, [16, 3, 4, 17], false, [3, 2, 1, 2], [(2, 5, 5), (3, 5, 5), (4, 5, 5)], [(15, 5, 5), (16, 5, 5)])
 ]
-
-def embT : BinTrie (List CondIv) := (.node (.node (.node (.node (.node (.leaf [(2, 5, 5), (3, 5, 5), (4, 5, 5), (15, 5, 5), (16, 5, 5)]) (.leaf [(6, 5, 5), (7, 5, 5), (8, 5, 5), (19, 5, 5), (20, 5, 5)])) (.node (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (13, 5, 5), (14, 5, 5)]) (.leaf [(5, 5, 5), (6, 5, 5), (7, 5, 5), (18, 5, 5), (19, 5, 5)]))) (.node (.node (.leaf [(1, 5, 5), (2, 5, 5), (3, 5, 5), (14, 5, 5), (15, 5, 5)]) (.leaf [(3, 5, 5), (4, 5, 5), (5, 5, 5), (16, 5, 5), (17, 5, 5)])) (.node (.leaf [(4, 5, 5), (5, 5, 5), (6, 5, 5), (17, 5, 5), (18, 5, 5)]) (.leaf [(0, 5, 5), (1, 5, 5), (2, 5, 5), (13, 6, 6), (14, 5, 5)])))) (.node (.node (.node (.leaf [(7, 5, 5), (8, 5, 5), (9, 5, 5), (20, 5, 5), (21, 5, 5)]) (.leaf [(8, 5, 5), (9, 5, 5), (10, 6, 9), (21, 5, 5), (22, 5, 5)])) (.node (.leaf [(7, 5, 5), (8, 5, 5), (9, 6, 9), (20, 5, 5), (21, 5, 5)]) (.leaf [(6, 5, 5), (7, 5, 5), (8, 6, 9), (19, 5, 5), (20, 5, 5)]))) (.node (.node (.leaf [(5, 5, 5), (6, 5, 5), (7, 6, 9), (18, 5, 5), (19, 5, 5)]) (.leaf [(6, 6, 6), (7, 5, 5), (8, 5, 5), (19, 5, 5), (20, 5, 5)])) (.node (.leaf [(4, 5, 5), (5, 5, 5), (6, 6, 9), (17, 5, 5), (18, 5, 5)]) (.leaf [(3, 5, 5), (4, 5, 5), (5, 6, 9), (16, 5, 5), (17, 5, 5)]))))) (.node (.node (.node (.node (.leaf [(2, 5, 5), (3, 5, 5), (4, 6, 9), (15, 5, 5), (16, 5, 5)]) (.leaf [])) (.node (.leaf []) (.leaf []))) (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf [])))) (.node (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf []))) (.node (.node (.leaf []) (.leaf [])) (.node (.leaf []) (.leaf []))))))
 
 theorem outR_ok : (compileOutRules 13 DischargingExec.rules66.toList == outR) = true := by decide +kernel
 theorem inB_ok : (compileInBuckets 13 DischargingExec.rules66.toList == inB) = true := by decide +kernel
-theorem embT_ok : embTrieMatches embT (halvesOf 5) embs = true := by decide +kernel
-theorem embs_len : embs.length ≤ 2 ^ 5 := by decide +kernel
+theorem ok_embs : checkEmbListTrie 13 cfgTrie10 embs = true := by decide +kernel
+theorem ok_dp : checkDegDP 13 outR inB embs = true := by decide +kernel
 
-def gaugeCheck : List Iv × B2Node → Bool := fun p =>
-  checkGaugeCheckpoint 13 embs.length (halvesOf 5) (List.replicate (4 * 13) (5, 9)) outR inB embT p.1 p.2
-
-end DampedD13
+end H9D13
