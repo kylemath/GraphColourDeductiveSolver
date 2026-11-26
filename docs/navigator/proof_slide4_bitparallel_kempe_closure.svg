@@ -21,7 +21,7 @@
   </defs>
   <rect width="1320" height="1320" fill="#f8fafc"/>
   <!-- HEADER & LEGEND -->
-  <text x="660" y="48" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">Proof Slide 4 (Block 4): Kempe Basin → 3-Cone Farkas</text>
+  <text x="660" y="48" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">Proof Slide 4 (Block 4): Kempe Basin → Sharp 2-Cone Farkas (w₃ ≡ 0)</text>
   <rect x="40" y="74" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
   <rect x="72" y="86" width="28" height="28" rx="6" fill="#dcfce7" stroke="#059669" stroke-width="2"/>
   <text x="86" y="105" text-anchor="middle" fill="#065f46" font-size="14" font-weight="900">0</text>
@@ -33,7 +33,7 @@
   <text x="392" y="105" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">∃ θ, ∀ M</text>
   <text x="468" y="105" fill="#0f172a" font-size="14" font-weight="700">Step</text>
   <rect x="570" y="86" width="180" height="28" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="660" y="105" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">w₁ + w₂ + w₃ = −1</text>
+  <text x="660" y="105" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">w₁ + w₂ = −1 (w₃ ≡ 0)</text>
   <text x="764" y="105" fill="#5b21b6" font-size="14" font-weight="800">Static</text>
   <rect x="920" y="86" width="335" height="28" rx="7" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
   <text x="1087.5" y="105" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="800">V + F = E + 2  ⇒  Colorable 4 ✓</text>
@@ -158,7 +158,7 @@
   <rect x="40" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
   <text x="64" y="765" fill="#0f172a" font-size="19.5" font-weight="800">3. Basin Closure</text>
   <rect x="442" y="741" width="180" height="34" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
-  <text x="532" y="763" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">64 Shards (80.3 KB)</text>
+  <text x="532" y="763" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">64 Shards (70.5 KB)</text>
   <circle cx="205" cy="990" r="132" fill="#dcfce7" fill-opacity="0.7" stroke="#059669" stroke-width="3.2"/>
   <text x="205" y="885" text-anchor="middle" fill="#065f46" font-size="14" font-weight="900">S_k ✓</text>
   <circle cx="205" cy="990" r="98" fill="#dcfce7" fill-opacity="0.7" stroke="#10b981" stroke-width="2.4" stroke-dasharray="6,3"/>
@@ -189,11 +189,11 @@
   <text x="518" y="1083" text-anchor="middle" fill="#065f46" font-family="ui-monospace, monospace" font-size="14" font-weight="900">0000000000 ✓</text>
   <text x="497" y="1156" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">decide +kernel</text>
   <rect x="64" y="1205" width="557" height="46" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
-  <text x="342.5" y="1233" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">(B_k &amp;&amp;&amp; target) == 0   ⇒   InKempeBasin</text>
+  <text x="342.5" y="1233" text-anchor="middle" fill="#065f46" font-size="15" font-weight="800">(B_k &amp;&amp;&amp; target) == 0   ⇒   InTwoConeBasin</text>
 
-  <!-- PANEL 4: Static 3-Cone Collapse (Pure Geometric Visual!) -->
+  <!-- PANEL 4: Sharp 2-Cone Collapse (Pure Geometric Visual!) -->
   <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="699" y="765" fill="#0f172a" font-size="19.5" font-weight="800">4. 3-Cone Collapse &amp; Q.E.D.</text>
+  <text x="699" y="765" fill="#0f172a" font-size="19.5" font-weight="800">4. Sharp 2-Cone Collapse &amp; Q.E.D.</text>
   <rect x="1076" y="741" width="180" height="34" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
   <text x="1166" y="763" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">ThreeConeFarkas</text>
 
@@ -208,14 +208,14 @@
 
   <circle cx="1164" cy="870" r="46" fill="#dcfce7" stroke="#059669" stroke-width="3" filter="url(#cardShadow)"/>
   <text x="1164" y="866" text-anchor="middle" fill="#065f46" font-size="18" font-weight="900">w₃</text>
-  <text x="1164" y="888" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">≥ 0 on 𝒦₃</text>
+  <text x="1164" y="888" text-anchor="middle" fill="#059669" font-size="12.5" font-weight="800">w₃ ≡ 0</text>
 
   <line x1="825" y1="905" x2="925" y2="965" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arrowBlue)"/>
   <line x1="977" y1="916" x2="977" y2="962" stroke="#d97706" stroke-width="3.5" marker-end="url(#arrowAmber)"/>
   <line x1="1129" y1="905" x2="1029" y2="965" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
 
   <rect x="812" y="968" width="330" height="58" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5" filter="url(#cardShadow)"/>
-  <text x="977" y="1003" text-anchor="middle" fill="#5b21b6" font-size="18" font-weight="900">w₁ + w₂ + w₃ = −1  (Bad)</text>
+  <text x="977" y="1003" text-anchor="middle" fill="#5b21b6" font-size="18" font-weight="900">w₁ + w₂ = −1  (w₃ ≡ 0, Bad)</text>
 
   <line x1="977" y1="1026" x2="977" y2="1062" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)"/>
 

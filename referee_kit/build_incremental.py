@@ -388,7 +388,7 @@ def main() -> None:
 
         if to_compile:
             heavy_certs = any(
-                m.startswith(("DampedGauge", "DampedDeg", "H9Deg", "PureCerts"))
+                m.startswith(("H9Deg", "PureCerts"))
                 for m in to_compile
             )
             heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))

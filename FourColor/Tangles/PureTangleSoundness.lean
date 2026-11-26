@@ -9186,8 +9186,8 @@ private theorem v4Proper_to_idx {r : Nat} {κ : Fin r → Fin 4}
     rw [testBit_ringCtx_prop r idx (by omega), decide_eq_true ⟨hidx, hlast⟩]
   exact ⟨hidx, hlast, hκ_eq, hprop_bit⟩
 
-private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
-    (hCert : checkPureDCert dprog cf = true) :
+private theorem mkPureDEntry_proofs {cf : PureTangleKempe.Conf}
+    (hCert : checkPureDCert cf = true) :
     2 ≤ cf.to18.r ∧
     (∀ a b, intAdjOf (Conf.of18 cf.to18) a b = true → intAdjOf (Conf.of18 cf.to18) b a = true) ∧
     (∀ a, intAdjOf (Conf.of18 cf.to18) a a = false) ∧
@@ -9195,20 +9195,20 @@ private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
       V4ProperRingCol cf.to18.r κ →
       InTwoConeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureDCert at hCert
+  dsimp only at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
   simp only [Bool.and_eq_true] at hCond
   rcases hCond with ⟨⟨⟨hShape, hSym⟩, hLoop⟩, hDProg⟩
   obtain ⟨hr2, hr14⟩ := checkConfShape_bounds hShape
   have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
-  dsimp only at hCert
   rw [hbase] at hCert
   have hBasin_cf : ∃ fuel, ∀ κ : Fin cf.r → Fin 4, V4ProperRingCol cf.r κ →
       InTwoConeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
     refine ⟨200, fun κ hV4 => ?_⟩
     obtain ⟨hidx, hlast, hκ_eq, hprop_bit⟩ := v4Proper_to_idx hr2 hV4
     obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r)
-      (initG0 := evalK3ProgMask (buildRingCtx cf.r) dprog) (by omega)
+      (initG0 := evalK3ProgMask (buildRingCtx cf.r) (synthDProg cf)) (by omega)
     rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hCert
     have hbas := runKempeLoop_sound (cf := cf.toDC) hr2 hr14 200 0 _ hB_high
       (fun j hj hcol hbf => checkDProg_sound (by omega) hDProg (hB_G0 j hj hcol hbf))
@@ -9219,8 +9219,8 @@ private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
   exact ⟨hr2, pureCheckSym_sound hSym, pureCheckLoop_sound hLoop, hBasin_cf⟩
 
 /-- Smart constructor building a verified `TangleDEntry` directly from `checkPureDCert = true`. -/
-def mkPureDEntry (poolId : Nat) (dprog : K3Prog) (cf : PureTangleKempe.Conf)
-    (hCert : checkPureDCert dprog cf = true) : TangleDEntry :=
+def mkPureDEntry (poolId : Nat) (cf : PureTangleKempe.Conf)
+    (hCert : checkPureDCert cf = true) : TangleDEntry :=
   { poolId := poolId
     cf := cf.to18
     hr2 := (mkPureDEntry_proofs hCert).1
@@ -9228,9 +9228,9 @@ def mkPureDEntry (poolId : Nat) (dprog : K3Prog) (cf : PureTangleKempe.Conf)
     hloop := (mkPureDEntry_proofs hCert).2.2.1
     hBasin := (mkPureDEntry_proofs hCert).2.2.2 }
 
-private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe.Conf}
+private theorem mkPureCEntry_proofs {cf : PureTangleKempe.Conf}
     {eqR eqI : List (Nat × Nat)} {lbl : List Nat}
-    (hCert : checkPureCCert dprog cprog cf eqR eqI lbl = true) :
+    (hCert : checkPureCCert cf eqR eqI lbl = true) :
     admissibleXM (Conf.of18 cf.to18) eqR eqI lbl = true ∧
     2 ≤ cf.to18.r ∧
     (∀ a b, intAdjOf (Conf.of18 cf.to18) a b = true → intAdjOf (Conf.of18 cf.to18) b a = true) ∧
@@ -9241,13 +9241,13 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
       ExtendsConfX (Conf.of18 cf.to18) eqR eqI κ →
       InTwoConeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureCCert at hCert
+  dsimp only at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
   simp only [Bool.and_eq_true] at hCond
   rcases hCond with ⟨⟨⟨⟨⟨⟨hShape, hSym⟩, hLoop⟩, hRR⟩, hAdm⟩, hDProg⟩, hCProg⟩
   obtain ⟨hr2, hr14⟩ := checkConfShape_bounds hShape
   have hbase : (buildFastCtx cf.r).base = buildRingCtx cf.r := rfl
-  dsimp only at hCert
   rw [hbase] at hCert
   have hBasin_cf : ∃ fuel, ∀ κ : Fin cf.r → Fin 4, V4ProperRingCol cf.r κ →
       ExtendsConfX cf.toDC eqR eqI κ → InTwoConeBasin cf.r (ExtendsConf cf.toDC) fuel κ := by
@@ -9255,7 +9255,7 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
     obtain ⟨hidx, hlast, hκ_eq, _⟩ := v4Proper_to_idx hr2 hV4
     have htarget := checkCProg_complete hShape hAdm hCProg hV4 hExtX hidx hlast hκ_eq
     obtain ⟨hB_high, hB_G0⟩ := initB_props (r := cf.r)
-      (initG0 := evalK3ProgMask (buildRingCtx cf.r) dprog) (by omega)
+      (initG0 := evalK3ProgMask (buildRingCtx cf.r) (synthDProg cf)) (by omega)
     rw [runKempeLoopFast_eq_runKempeLoop hr2 hr14 200 _ hB_high] at hCert
     have hbas := runKempeLoop_sound (cf := cf.toDC) hr2 hr14 200 0 _ hB_high
       (fun j hj hcol hbf => checkDProg_sound (by omega) hDProg (hB_G0 j hj hcol hbf))
@@ -9269,9 +9269,9 @@ private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe
      pureCheckRR_sound hRR, hBasin_cf⟩
 
 /-- Smart constructor building a verified `TangleCEntry` directly from `checkPureCCert = true`. -/
-def mkPureCEntry (poolId : Nat) (dprog cprog : K3Prog) (cf : PureTangleKempe.Conf)
+def mkPureCEntry (poolId : Nat) (cf : PureTangleKempe.Conf)
     (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (hCert : checkPureCCert dprog cprog cf eqR eqI lbl = true) : TangleCEntry :=
+    (hCert : checkPureCCert cf eqR eqI lbl = true) : TangleCEntry :=
   { poolId := poolId
     cf := cf.to18
     eqR := eqR

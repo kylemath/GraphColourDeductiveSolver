@@ -25,7 +25,7 @@
   <rect x="295" y="86" width="160" height="28" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.8"/>
   <text x="375" y="105" text-anchor="middle" fill="#991b1b" font-size="13.5" font-weight="800">II. Ghost</text>
   <rect x="515" y="86" width="175" height="28" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="602.5" y="105" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="800">III. 3-Cones</text>
+  <text x="602.5" y="105" text-anchor="middle" fill="#5b21b6" font-size="13.5" font-weight="800">III. 2-Cones (w₃ ≡ 0)</text>
   <rect x="760" y="86" width="490" height="28" rx="7" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
   <text x="1005" y="105" text-anchor="middle" fill="#065f46" font-size="13.5" font-weight="800">IV. 60-Line Pure-Mathlib Gate (V + F = E + 2)</text>
 
@@ -81,7 +81,7 @@
 
   <!-- PANEL 3: 3-Cone Collapse -->
   <rect x="40" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="64" y="765" fill="#0f172a" font-size="19.5" font-weight="800">3. 3-Cone Collapse</text>
+  <text x="64" y="765" fill="#0f172a" font-size="19.5" font-weight="800">3. Sharp 2-Cone Collapse</text>
   <rect x="448" y="741" width="174" height="34" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
   <text x="535" y="763" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">ThreeConeFarkas</text>
   <!-- Big 3-Circle Venn -->
@@ -103,7 +103,7 @@
   <text x="562" y="977" text-anchor="middle" fill="#065f46" font-size="16" font-weight="900">633/633</text>
   <text x="562" y="998" text-anchor="middle" fill="#059669" font-size="14" font-weight="900">Closed ✓</text>
   <rect x="68" y="1205" width="549" height="46" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="342.5" y="1233" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">N_ext ∈ 𝒦₁ ∩ 𝒦₂ ∩ 𝒦₃   ⇒   w₁ + w₂ + w₃ = −1</text>
+  <text x="342.5" y="1233" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">N_ext ∈ 𝒦₁ ∩ 𝒦₂   ⇒   w₁ + w₂ = −1  (w₃ ≡ 0)</text>
 
   <!-- PANEL 4: 60-Line Euler Trust Gate (Clean 3-Tier Visual Stack) -->
   <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
@@ -141,7 +141,7 @@
   <!-- Tier 3: Kernel -->
   <rect x="753" y="1078" width="449" height="94" rx="14" fill="#0f172a" stroke="#334155" stroke-width="2.2" filter="url(#cardShadow)"/>
   <text x="977.5" y="1114" text-anchor="middle" fill="#86efac" font-size="17" font-weight="900">Lean 4 Pure Kernel  +  nanoda</text>
-  <text x="977.5" y="1146" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">213 Files   |   0 sorry   |   0 native_decide</text>
+  <text x="977.5" y="1146" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="800">260 Files   |   0 sorry   |   0 native_decide</text>
 
   <rect x="703" y="1205" width="549" height="46" rx="10" fill="#059669" stroke="#047857" stroke-width="1.6"/>
   <text x="977.5" y="1233" text-anchor="middle" fill="#ffffff" font-size="15.5" font-weight="900">V + F = E + 2   ⇒   G.Colorable 4   ✓</text>

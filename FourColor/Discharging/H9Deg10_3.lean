@@ -6,248 +6,277 @@ set_option maxHeartbeats 0
 namespace H9D10
 open DampedB2Core H9CircularDP
 
-private theorem p_55566555 :
-    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 5 (enumDegDPAux 10 outR inB embReqs 40 2) = true := by
+private theorem pruned_ok :
+    enumTryVal 10 40 5 [5, 5, 6, 6] 10 8 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true ∧
+    enumTryVal 10 40 6 [5, 6, 5] 6 5 (enumDegDPAux 10 outR inBClq embReqs 40 6) = true ∧
+    enumTryVal 10 40 5 [5, 6, 5, 6] 10 8 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true ∧
+    enumTryVal 10 40 6 [5, 6, 6] 5 8 (enumDegDPAux 10 outR inBClq embReqs 40 6) = true ∧
+    enumTryVal 10 40 8 [5] 0 7 (enumDegDPAux 10 outR inBClq embReqs 40 8) = true ∧
+    enumTryVal 10 40 9 [] 0 9 (enumDegDPAux 10 outR inBClq embReqs 40 9) = true := by
   decide +kernel
 
-private theorem p_55566556 :
-    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 6 (enumDegDPAux 10 outR inB embReqs 40 2) = true := by
+theorem ok_55668 :
+    enumTryVal 10 40 5 [5, 5, 6, 6] 10 8 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true :=
+  pruned_ok.1
+
+theorem ok_5655 :
+    enumTryVal 10 40 6 [5, 6, 5] 6 5 (enumDegDPAux 10 outR inBClq embReqs 40 6) = true :=
+  pruned_ok.2.1
+
+theorem ok_56568 :
+    enumTryVal 10 40 5 [5, 6, 5, 6] 10 8 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true :=
+  pruned_ok.2.2.1
+
+theorem ok_5668 :
+    enumTryVal 10 40 6 [5, 6, 6] 5 8 (enumDegDPAux 10 outR inBClq embReqs 40 6) = true :=
+  pruned_ok.2.2.2.1
+
+theorem ok_57 :
+    enumTryVal 10 40 8 [5] 0 7 (enumDegDPAux 10 outR inBClq embReqs 40 8) = true :=
+  pruned_ok.2.2.2.2.1
+
+theorem ok_9 :
+    enumTryVal 10 40 9 [] 0 9 (enumDegDPAux 10 outR inBClq embReqs 40 9) = true :=
+  pruned_ok.2.2.2.2.2
+
+private theorem p_55565565 :
+    enumTryVal 10 40 2 [5, 5, 5, 6, 5, 5, 6] 27 5 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
+
+private theorem p_555655665 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 5, 5, 6, 6] 32 5 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555655666 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 5, 5, 6, 6] 32 6 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555655667 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 5, 5, 6, 6] 32 7 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555655668 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 5, 5, 6, 6] 32 8 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555655669 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 5, 5, 6, 6] 32 9 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem aux_55565566 :
+    enumDegDPAux 10 outR inBClq embReqs 40 2 [5, 5, 5, 6, 5, 5, 6, 6] 32 = true :=
+  enumDegDPAux_of_vals p_555655665 p_555655666 p_555655667 p_555655668 p_555655669
+
+private theorem p_55565567 :
+    enumTryVal 10 40 2 [5, 5, 5, 6, 5, 5, 6] 27 7 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
+  decide +kernel
+
+private theorem p_55565568 :
+    enumTryVal 10 40 2 [5, 5, 5, 6, 5, 5, 6] 27 8 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
+  decide +kernel
+
+private theorem p_55565569 :
+    enumTryVal 10 40 2 [5, 5, 5, 6, 5, 5, 6] 27 9 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
+  decide +kernel
+
+private theorem aux_5556556 :
+    enumDegDPAux 10 outR inBClq embReqs 40 3 [5, 5, 5, 6, 5, 5, 6] 27 = true :=
+  enumDegDPAux_of_vals p_55565565 (enumTryVal_of_cont aux_55565566) p_55565567 p_55565568 p_55565569
+
+theorem ok_5556556 :
+    enumTryVal 10 40 3 [5, 5, 5, 6, 5, 5] 22 6 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true :=
+  (enumTryVal_of_cont aux_5556556)
+
+private theorem p_55566555 :
+    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 5 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
+  decide +kernel
+
+private theorem p_555665565 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 6, 5, 5, 6] 31 5 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555665566 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 6, 5, 5, 6] 31 6 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555665567 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 6, 5, 5, 6] 31 7 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555665568 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 6, 5, 5, 6] 31 8 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem p_555665569 :
+    enumTryVal 10 40 1 [5, 5, 5, 6, 6, 5, 5, 6] 31 9 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
+  decide +kernel
+
+private theorem aux_55566556 :
+    enumDegDPAux 10 outR inBClq embReqs 40 2 [5, 5, 5, 6, 6, 5, 5, 6] 31 = true :=
+  enumDegDPAux_of_vals p_555665565 p_555665566 p_555665567 p_555665568 p_555665569
 
 private theorem p_55566557 :
-    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 7 (enumDegDPAux 10 outR inB embReqs 40 2) = true := by
+    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 7 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
 private theorem p_55566558 :
-    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 8 (enumDegDPAux 10 outR inB embReqs 40 2) = true := by
+    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 8 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
 private theorem p_55566559 :
-    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 9 (enumDegDPAux 10 outR inB embReqs 40 2) = true := by
+    enumTryVal 10 40 2 [5, 5, 5, 6, 6, 5, 5] 26 9 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
 private theorem aux_5556655 :
-    enumDegDPAux 10 outR inB embReqs 40 3 [5, 5, 5, 6, 6, 5, 5] 26 = true :=
-  enumDegDPAux_of_vals p_55566555 p_55566556 p_55566557 p_55566558 p_55566559
+    enumDegDPAux 10 outR inBClq embReqs 40 3 [5, 5, 5, 6, 6, 5, 5] 26 = true :=
+  enumDegDPAux_of_vals p_55566555 (enumTryVal_of_cont aux_55566556) p_55566557 p_55566558 p_55566559
 
-private theorem p_5556656 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 6 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_5556655 :
+    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 5 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true :=
+  (enumTryVal_of_cont aux_5556655)
+
+theorem ok_5556658 :
+    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 8 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true := by
   decide +kernel
 
-private theorem p_5556657 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 7 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_555668 :
+    enumTryVal 10 40 4 [5, 5, 5, 6, 6] 16 8 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true := by
   decide +kernel
 
-private theorem p_5556658 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 8 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_55576 :
+    enumTryVal 10 40 5 [5, 5, 5, 7] 10 6 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem p_5556659 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 5] 21 9 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_556558 :
+    enumTryVal 10 40 4 [5, 5, 6, 5, 5] 16 8 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true := by
   decide +kernel
 
-private theorem aux_555665 :
-    enumDegDPAux 10 outR inB embReqs 40 4 [5, 5, 5, 6, 6, 5] 21 = true :=
-  enumDegDPAux_of_vals (enumTryVal_of_cont aux_5556655) p_5556656 p_5556657 p_5556658 p_5556659
-
-private theorem p_5556665 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 6] 20 5 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_556567 :
+    enumTryVal 10 40 4 [5, 5, 6, 5, 6] 15 7 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true := by
   decide +kernel
 
-private theorem p_5556666 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 6] 20 6 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_55665655 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 5] 25 5 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_5556667 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 6] 20 7 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_55665656 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 5] 25 6 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_5556668 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 6] 20 8 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_55665657 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 5] 25 7 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_5556669 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 6, 6] 20 9 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_55665658 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 5] 25 8 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem aux_555666 :
-    enumDegDPAux 10 outR inB embReqs 40 4 [5, 5, 5, 6, 6, 6] 20 = true :=
-  enumDegDPAux_of_vals p_5556665 p_5556666 p_5556667 p_5556668 p_5556669
-
-private theorem p_555667 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 6] 16 7 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem p_55665659 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 5] 25 9 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_555668 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 6] 16 8 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem aux_5566565 :
+    enumDegDPAux 10 outR inBClq embReqs 40 3 [5, 5, 6, 6, 5, 6, 5] 25 = true :=
+  enumDegDPAux_of_vals p_55665655 p_55665656 p_55665657 p_55665658 p_55665659
+
+private theorem p_556656655 :
+    enumTryVal 10 40 1 [5, 5, 6, 6, 5, 6, 6, 5] 29 5 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
   decide +kernel
 
-private theorem p_555669 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 6] 16 9 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem p_556656656 :
+    enumTryVal 10 40 1 [5, 5, 6, 6, 5, 6, 6, 5] 29 6 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
   decide +kernel
 
-private theorem aux_55566 :
-    enumDegDPAux 10 outR inB embReqs 40 5 [5, 5, 5, 6, 6] 16 = true :=
-  enumDegDPAux_of_vals (enumTryVal_of_cont aux_555665) (enumTryVal_of_cont aux_555666) p_555667 p_555668 p_555669
-
-theorem ok_5556_6 :
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 6 (enumDegDPAux 10 outR inB embReqs 40 5) = true :=
-  (enumTryVal_of_cont aux_55566)
-
-private theorem p_5556755 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 7, 5] 19 5 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_556656657 :
+    enumTryVal 10 40 1 [5, 5, 6, 6, 5, 6, 6, 5] 29 7 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
   decide +kernel
 
-private theorem p_5556756 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 7, 5] 19 6 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_556656658 :
+    enumTryVal 10 40 1 [5, 5, 6, 6, 5, 6, 6, 5] 29 8 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
   decide +kernel
 
-private theorem p_5556757 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 7, 5] 19 7 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_556656659 :
+    enumTryVal 10 40 1 [5, 5, 6, 6, 5, 6, 6, 5] 29 9 (enumDegDPAux 10 outR inBClq embReqs 40 1) = true := by
   decide +kernel
 
-private theorem p_5556758 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 7, 5] 19 8 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem aux_55665665 :
+    enumDegDPAux 10 outR inBClq embReqs 40 2 [5, 5, 6, 6, 5, 6, 6, 5] 29 = true :=
+  enumDegDPAux_of_vals p_556656655 p_556656656 p_556656657 p_556656658 p_556656659
+
+private theorem p_55665666 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 6] 24 6 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_5556759 :
-    enumTryVal 10 40 3 [5, 5, 5, 6, 7, 5] 19 9 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_55665667 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 6] 24 7 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem aux_555675 :
-    enumDegDPAux 10 outR inB embReqs 40 4 [5, 5, 5, 6, 7, 5] 19 = true :=
-  enumDegDPAux_of_vals p_5556755 p_5556756 p_5556757 p_5556758 p_5556759
-
-private theorem p_555676 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 7] 14 6 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem p_55665668 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 6] 24 8 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_555677 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 7] 14 7 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem p_55665669 :
+    enumTryVal 10 40 2 [5, 5, 6, 6, 5, 6, 6] 24 9 (enumDegDPAux 10 outR inBClq embReqs 40 2) = true := by
   decide +kernel
 
-private theorem p_555678 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 7] 14 8 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem aux_5566566 :
+    enumDegDPAux 10 outR inBClq embReqs 40 3 [5, 5, 6, 6, 5, 6, 6] 24 = true :=
+  enumDegDPAux_of_vals (enumTryVal_of_cont aux_55665665) p_55665666 p_55665667 p_55665668 p_55665669
+
+private theorem p_5566567 :
+    enumTryVal 10 40 3 [5, 5, 6, 6, 5, 6] 19 7 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true := by
   decide +kernel
 
-private theorem p_555679 :
-    enumTryVal 10 40 4 [5, 5, 5, 6, 7] 14 9 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
+private theorem p_5566568 :
+    enumTryVal 10 40 3 [5, 5, 6, 6, 5, 6] 19 8 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true := by
   decide +kernel
 
-private theorem aux_55567 :
-    enumDegDPAux 10 outR inB embReqs 40 5 [5, 5, 5, 6, 7] 14 = true :=
-  enumDegDPAux_of_vals (enumTryVal_of_cont aux_555675) p_555676 p_555677 p_555678 p_555679
-
-private theorem p_55568 :
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 8 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
+private theorem p_5566569 :
+    enumTryVal 10 40 3 [5, 5, 6, 6, 5, 6] 19 9 (enumDegDPAux 10 outR inBClq embReqs 40 3) = true := by
   decide +kernel
 
-private theorem p_55569 :
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 9 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
+private theorem aux_556656 :
+    enumDegDPAux 10 outR inBClq embReqs 40 4 [5, 5, 6, 6, 5, 6] 19 = true :=
+  enumDegDPAux_of_vals (enumTryVal_of_cont aux_5566565) (enumTryVal_of_cont aux_5566566) p_5566567 p_5566568 p_5566569
+
+theorem ok_556656 :
+    enumTryVal 10 40 4 [5, 5, 6, 6, 5] 15 6 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true :=
+  (enumTryVal_of_cont aux_556656)
+
+theorem ok_556658 :
+    enumTryVal 10 40 4 [5, 5, 6, 6, 5] 15 8 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true := by
   decide +kernel
 
-theorem ok_5556_789 :
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 7 (enumDegDPAux 10 outR inB embReqs 40 5) = true ∧
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 8 (enumDegDPAux 10 outR inB embReqs 40 5) = true ∧
-    enumTryVal 10 40 5 [5, 5, 5, 6] 11 9 (enumDegDPAux 10 outR inB embReqs 40 5) = true :=
-  ⟨(enumTryVal_of_cont aux_55567), ⟨p_55568, p_55569⟩⟩
-
-private theorem p_5557555 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 5] 20 5 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+theorem ok_565667 :
+    enumTryVal 10 40 4 [5, 6, 5, 6, 6] 15 7 (enumDegDPAux 10 outR inBClq embReqs 40 4) = true := by
   decide +kernel
 
-private theorem p_5557556 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 5] 20 6 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_56665 :
+    enumTryVal 10 40 5 [5, 6, 6, 6] 9 5 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem p_5557557 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 5] 20 7 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_56666 :
+    enumTryVal 10 40 5 [5, 6, 6, 6] 9 6 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem p_5557558 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 5] 20 8 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_56667 :
+    enumTryVal 10 40 5 [5, 6, 6, 6] 9 7 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem p_5557559 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 5] 20 9 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_56668 :
+    enumTryVal 10 40 5 [5, 6, 6, 6] 9 8 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem aux_555755 :
-    enumDegDPAux 10 outR inB embReqs 40 4 [5, 5, 5, 7, 5, 5] 20 = true :=
-  enumDegDPAux_of_vals p_5557555 p_5557556 p_5557557 p_5557558 p_5557559
-
-private theorem p_5557565 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 6] 19 5 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
+private theorem p_56669 :
+    enumTryVal 10 40 5 [5, 6, 6, 6] 9 9 (enumDegDPAux 10 outR inBClq embReqs 40 5) = true := by
   decide +kernel
 
-private theorem p_5557566 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 6] 19 6 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
-  decide +kernel
+private theorem aux_5666 :
+    enumDegDPAux 10 outR inBClq embReqs 40 6 [5, 6, 6, 6] 9 = true :=
+  enumDegDPAux_of_vals p_56665 p_56666 p_56667 p_56668 p_56669
 
-private theorem p_5557567 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 6] 19 7 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
-  decide +kernel
-
-private theorem p_5557568 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 6] 19 8 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
-  decide +kernel
-
-private theorem p_5557569 :
-    enumTryVal 10 40 3 [5, 5, 5, 7, 5, 6] 19 9 (enumDegDPAux 10 outR inB embReqs 40 3) = true := by
-  decide +kernel
-
-private theorem aux_555756 :
-    enumDegDPAux 10 outR inB embReqs 40 4 [5, 5, 5, 7, 5, 6] 19 = true :=
-  enumDegDPAux_of_vals p_5557565 p_5557566 p_5557567 p_5557568 p_5557569
-
-private theorem p_555757 :
-    enumTryVal 10 40 4 [5, 5, 5, 7, 5] 16 7 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
-  decide +kernel
-
-private theorem p_555758 :
-    enumTryVal 10 40 4 [5, 5, 5, 7, 5] 16 8 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
-  decide +kernel
-
-private theorem p_555759 :
-    enumTryVal 10 40 4 [5, 5, 5, 7, 5] 16 9 (enumDegDPAux 10 outR inB embReqs 40 4) = true := by
-  decide +kernel
-
-private theorem aux_55575 :
-    enumDegDPAux 10 outR inB embReqs 40 5 [5, 5, 5, 7, 5] 16 = true :=
-  enumDegDPAux_of_vals (enumTryVal_of_cont aux_555755) (enumTryVal_of_cont aux_555756) p_555757 p_555758 p_555759
-
-private theorem p_55576 :
-    enumTryVal 10 40 5 [5, 5, 5, 7] 10 6 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
-  decide +kernel
-
-private theorem p_55577 :
-    enumTryVal 10 40 5 [5, 5, 5, 7] 10 7 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
-  decide +kernel
-
-private theorem p_55578 :
-    enumTryVal 10 40 5 [5, 5, 5, 7] 10 8 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
-  decide +kernel
-
-private theorem p_55579 :
-    enumTryVal 10 40 5 [5, 5, 5, 7] 10 9 (enumDegDPAux 10 outR inB embReqs 40 5) = true := by
-  decide +kernel
-
-private theorem aux_5557 :
-    enumDegDPAux 10 outR inB embReqs 40 6 [5, 5, 5, 7] 10 = true :=
-  enumDegDPAux_of_vals (enumTryVal_of_cont aux_55575) p_55576 p_55577 p_55578 p_55579
-
-private theorem p_5558 :
-    enumTryVal 10 40 6 [5, 5, 5] 6 8 (enumDegDPAux 10 outR inB embReqs 40 6) = true := by
-  decide +kernel
-
-private theorem p_5559 :
-    enumTryVal 10 40 6 [5, 5, 5] 6 9 (enumDegDPAux 10 outR inB embReqs 40 6) = true := by
-  decide +kernel
-
-theorem ok_555_789 :
-    enumTryVal 10 40 6 [5, 5, 5] 6 7 (enumDegDPAux 10 outR inB embReqs 40 6) = true ∧
-    enumTryVal 10 40 6 [5, 5, 5] 6 8 (enumDegDPAux 10 outR inB embReqs 40 6) = true ∧
-    enumTryVal 10 40 6 [5, 5, 5] 6 9 (enumDegDPAux 10 outR inB embReqs 40 6) = true :=
-  ⟨(enumTryVal_of_cont aux_5557), ⟨p_5558, p_5559⟩⟩
+theorem ok_5666 :
+    enumTryVal 10 40 6 [5, 6, 6] 5 6 (enumDegDPAux 10 outR inBClq embReqs 40 6) = true :=
+  (enumTryVal_of_cont aux_5666)
 
 end H9D10

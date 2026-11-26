@@ -27,7 +27,7 @@
   </defs>
   <rect width="1320" height="1320" fill="#f8fafc"/>
   <!-- HEADER & LEGEND -->
-  <text x="660" y="48" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">Proof Slide 2 (Block 2): 35 Discharging Rules &amp; [5..9]⁵ᵈ 2-Ball Trees</text>
+  <text x="660" y="48" text-anchor="middle" fill="#0f172a" font-size="26" font-weight="800">Proof Slide 2 (Block 2): 35 Discharging Rules &amp; Witness-Free Circular DP</text>
   <rect x="40" y="74" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
   <circle cx="80.0" cy="100.0" r="14" fill="#1d4ed8" stroke="#ffffff" stroke-width="3" filter="url(#cardShadow)"/>
   <text x="80.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">5</text>
@@ -38,11 +38,11 @@
   <text x="500.0" y="105.0" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">v</text>
   <text x="523" y="105" fill="#991b1b" font-size="14" font-weight="700">c_final(v) &gt; 0</text>
   <rect x="655" y="86" width="115" height="28" rx="7" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="712.5" y="105" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">.Z (c_final ≤ 0)</text>
+  <text x="712.5" y="105" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">Charge ≤ 0</text>
   <rect x="790" y="86" width="135" height="28" rx="7" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.8"/>
-  <text x="857.5" y="105" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">.C / .G (D₂ᵈ Sym)</text>
+  <text x="857.5" y="105" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">811 topoEmbs</text>
   <rect x="945" y="86" width="310" height="28" rx="7" fill="#dcfce7" stroke="#059669" stroke-width="1.8"/>
-  <text x="1100" y="105" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">.E eid (Embeds 1 of 633 Configs ✓)</text>
+  <text x="1100" y="105" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Forbid Hit (Embeds 1 of 633 Configs ✓)</text>
   <!-- PANEL 1: Skew-Symmetric Kirchhoff Flow -->
   <rect x="40" y="148" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
   <text x="62" y="186" fill="#0f172a" font-size="16.5" font-weight="800">1. Skew-Symmetric Kirchhoff Flow (35 Rules)</text>
@@ -211,38 +211,38 @@
   <text x="342.5" y="1233.0" text-anchor="middle" fill="#0f172a" font-size="13.8" font-weight="800">Triangulation + Internally 6-Connected   ⇒   Degrees in [5..9]⁵ᵈ Fix All Local K₃ Faces</text>
   <!-- PANEL 4: Single-Root Interval Tree -->
   <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="697" y="763" fill="#0f172a" font-size="15.5" font-weight="800">4. Single-Root Interval Tree (439,558 Leaves)</text>
+  <text x="697" y="763" fill="#0f172a" font-size="15.5" font-weight="800">4. Witness-Free Circular DP (0 Trees, 0 Gauges)</text>
   <rect x="1055.0" y="741.0" width="206.0" height="34.0" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="1158.0" y="763.0" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">57 Damped* Shards (decide +kernel)</text>
+  <text x="1158.0" y="763.0" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">H9Deg05..14 (decide +kernel)</text>
   <rect x="842.0" y="805.0" width="270.0" height="44.0" rx="10" fill="#f8fafc" stroke="#334155" stroke-width="1.6"/>
-  <text x="977.0" y="832.0" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="800">Root Box:  B₀ = [5..9]⁵ᵈ   (d ∈ {5..14})</text>
+  <text x="977.0" y="832.0" text-anchor="middle" fill="#0f172a" font-size="13.5" font-weight="800">39,235 Canon Words  (d ∈ {5..14})</text>
   <line x1="977" y1="849" x2="977" y2="898" stroke="#475569" stroke-width="3" marker-end="url(#arrowDark)"/>
   <rect x="862.0" y="898.0" width="230.0" height="44.0" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text x="977.0" y="925.0" text-anchor="middle" fill="#92400e" font-size="14.5" font-weight="800">B2Node.S  x₁  mid</text>
+  <text x="977.0" y="925.0" text-anchor="middle" fill="#92400e" font-size="14" font-weight="800">solvePredBB (5-Bit Masks)</text>
   <line x1="932" y1="942" x2="860" y2="995" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
-  <text x="847" y="970" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">x₁ ∈ [5..mid]</text>
+  <text x="847" y="970" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">Mutex Cliques</text>
   <line x1="1022" y1="942" x2="1095" y2="995" stroke="#d97706" stroke-width="3" marker-end="url(#arrowAmber)"/>
-  <text x="1110" y="970" text-anchor="middle" fill="#b45309" font-size="12.5" font-weight="800">x₁ ∈ [mid+1..9]</text>
+  <text x="1110" y="970" text-anchor="middle" fill="#b45309" font-size="12" font-weight="800">In−Out Cancel</text>
   <rect x="745.0" y="997.0" width="190.0" height="40.0" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text x="840.0" y="1022.0" text-anchor="middle" fill="#92400e" font-size="13.5" font-weight="800">B2Node.S  x₂  mid′</text>
+  <text x="840.0" y="1022.0" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Charge-First Split</text>
   <rect x="1020.0" y="997.0" width="190.0" height="40.0" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text x="1115.0" y="1022.0" text-anchor="middle" fill="#92400e" font-size="13.5" font-weight="800">B2Node.S  x₃  mid″</text>
+  <text x="1115.0" y="1022.0" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Unit Propagation</text>
   <line x1="805" y1="1037" x2="783" y2="1093" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
   <line x1="875" y1="1037" x2="952" y2="1093" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrowPurple)"/>
   <line x1="1080" y1="1037" x2="1002" y2="1093" stroke="#7c3aed" stroke-width="3" marker-end="url(#arrowPurple)"/>
   <line x1="1150" y1="1037" x2="1171" y2="1093" stroke="#059669" stroke-width="3.5" marker-end="url(#arrowGreen)"/>
   <rect x="699" y="1095" width="168" height="76" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2.2" filter="url(#cardShadow)"/>
-  <text x="783" y="1121" text-anchor="middle" fill="#1e40af" font-size="16" font-weight="900">Leaf  .Z</text>
+  <text x="783" y="1121" text-anchor="middle" fill="#1e40af" font-size="15.5" font-weight="900">Charge ≤ 0</text>
   <text x="783" y="1143" text-anchor="middle" fill="#1e40af" font-size="12.5" font-weight="800">c_final(v) ≤ 0</text>
-  <text x="783" y="1161" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="800">(Pruned Box ✓)</text>
+  <text x="783" y="1161" text-anchor="middle" fill="#2563eb" font-size="11.5" font-weight="800">(Pruned Online ✓)</text>
   <rect x="893" y="1095" width="168" height="76" rx="12" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.2" filter="url(#cardShadow)"/>
-  <text x="977" y="1121" text-anchor="middle" fill="#5b21b6" font-size="16" font-weight="900">Leaf  .C / .G</text>
-  <text x="977" y="1143" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Dihedral D₂ᵈ Orbit</text>
-  <text x="977" y="1161" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">(Canonical Jump ✓)</text>
+  <text x="977" y="1121" text-anchor="middle" fill="#5b21b6" font-size="15.5" font-weight="900">811 topoEmbs</text>
+  <text x="977" y="1143" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">expandTopoEmbs</text>
+  <text x="977" y="1161" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="800">(Decoupled Fans ✓)</text>
   <rect x="1087" y="1095" width="168" height="76" rx="12" fill="#dcfce7" stroke="#059669" stroke-width="2.5" filter="url(#cardShadow)"/>
-  <text x="1171" y="1121" text-anchor="middle" fill="#065f46" font-size="16" font-weight="900">Leaf  .E eid</text>
+  <text x="1171" y="1121" text-anchor="middle" fill="#065f46" font-size="15.5" font-weight="900">Forbid Hit</text>
   <text x="1171" y="1143" text-anchor="middle" fill="#065f46" font-size="12.5" font-weight="800">eid ∈ {0..632}</text>
   <text x="1171" y="1161" text-anchor="middle" fill="#059669" font-size="11.5" font-weight="900">(633 Config Match ✓)</text>
   <rect x="699.0" y="1205.0" width="557.0" height="46.0" rx="10" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
-  <text x="977.5" y="1233.0" text-anchor="middle" fill="#065f46" font-size="13.8" font-weight="800">c_final(v) &gt; 0   ⇒   Leaf = .E eid   ⇒   1 of 633 Reducible Configurations Embedded ✓</text>
+  <text x="977.5" y="1233.0" text-anchor="middle" fill="#065f46" font-size="13.8" font-weight="800">c_final(v) &gt; 0   ⇒   10/10 Witness-Free DP   ⇒   1 of 633 Configs Embedded ✓</text>
 </svg>

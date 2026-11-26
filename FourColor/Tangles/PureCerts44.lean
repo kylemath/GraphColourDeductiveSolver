@@ -9,7 +9,7 @@ open PureTangleKempe FastTangleData633
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-theorem cert_561 : checkPureCCert dprog_561 cprog_561 cf_561 eqR_561 eqI_561 lbl_561 = true := by
+theorem cert_561 : checkPureCCert cf_561 eqR_561 eqI_561 lbl_561 = true := by
   decide +kernel
 
 end PureCerts633

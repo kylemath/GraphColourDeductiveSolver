@@ -794,8 +794,11 @@ end SkepticalAudit
 #print axioms PureTangleSoundness.checkDProg_sound
 #print axioms PureTangleSoundness.checkCProg_complete
 #print axioms PureTangleSoundness.oneTheta_sound
+#print axioms FourColor.ThreeConeFarkas.relative_two_cone_farkas_of_basin
+#print axioms FourColor.ThreeConeFarkas.colorable_of_two_cone_basin
 #print axioms FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin
 #print axioms FourColor.ThreeConeFarkas.colorable_of_three_cone_basin
+#print axioms H9CircularDP.h9_circularDP_extract
 #print axioms EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure
 #print axioms SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15
 #print axioms UnconditionalDischarging633.embWitnessUnavoidable633

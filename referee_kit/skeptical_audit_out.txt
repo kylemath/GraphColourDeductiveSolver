@@ -83,10 +83,13 @@
 'PureTangleSoundness.checkDProg_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PureTangleSoundness.checkCProg_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PureTangleSoundness.oneTheta_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ThreeConeFarkas.relative_two_cone_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ThreeConeFarkas.colorable_of_two_cone_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
 'FourColor.ThreeConeFarkas.colorable_of_three_cone_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H9CircularDP.h9_circularDP_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UnconditionalDischarging633.embWitnessUnavoidable633' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -9,40 +9,40 @@ open PureTangleKempe FastTangleData633
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-theorem cert_177 : checkPureCCert dprog_177 cprog_177 cf_177 eqR_177 eqI_177 lbl_177 = true := by
+theorem cert_177 : checkPureCCert cf_177 eqR_177 eqI_177 lbl_177 = true := by
   decide +kernel
 
-theorem cert_219 : checkPureDCert dprog_219 cf_219 = true := by
+theorem cert_219 : checkPureDCert cf_219 = true := by
   decide +kernel
 
-theorem cert_253 : checkPureCCert dprog_253 cprog_253 cf_253 eqR_253 eqI_253 lbl_253 = true := by
+theorem cert_253 : checkPureCCert cf_253 eqR_253 eqI_253 lbl_253 = true := by
   decide +kernel
 
-theorem cert_254 : checkPureCCert dprog_254 cprog_254 cf_254 eqR_254 eqI_254 lbl_254 = true := by
+theorem cert_254 : checkPureCCert cf_254 eqR_254 eqI_254 lbl_254 = true := by
   decide +kernel
 
-theorem cert_266 : checkPureCCert dprog_266 cprog_266 cf_266 eqR_266 eqI_266 lbl_266 = true := by
+theorem cert_266 : checkPureCCert cf_266 eqR_266 eqI_266 lbl_266 = true := by
   decide +kernel
 
-theorem cert_373 : checkPureCCert dprog_373 cprog_373 cf_373 eqR_373 eqI_373 lbl_373 = true := by
+theorem cert_373 : checkPureCCert cf_373 eqR_373 eqI_373 lbl_373 = true := by
   decide +kernel
 
-theorem cert_377 : checkPureCCert dprog_377 cprog_377 cf_377 eqR_377 eqI_377 lbl_377 = true := by
+theorem cert_377 : checkPureCCert cf_377 eqR_377 eqI_377 lbl_377 = true := by
   decide +kernel
 
-theorem cert_381 : checkPureCCert dprog_381 cprog_381 cf_381 eqR_381 eqI_381 lbl_381 = true := by
+theorem cert_381 : checkPureCCert cf_381 eqR_381 eqI_381 lbl_381 = true := by
   decide +kernel
 
-theorem cert_465 : checkPureCCert dprog_465 cprog_465 cf_465 eqR_465 eqI_465 lbl_465 = true := by
+theorem cert_465 : checkPureCCert cf_465 eqR_465 eqI_465 lbl_465 = true := by
   decide +kernel
 
-theorem cert_529 : checkPureDCert dprog_529 cf_529 = true := by
+theorem cert_529 : checkPureDCert cf_529 = true := by
   decide +kernel
 
-theorem cert_538 : checkPureCCert dprog_538 cprog_538 cf_538 eqR_538 eqI_538 lbl_538 = true := by
+theorem cert_538 : checkPureCCert cf_538 eqR_538 eqI_538 lbl_538 = true := by
   decide +kernel
 
-theorem cert_557 : checkPureCCert dprog_557 cprog_557 cf_557 eqR_557 eqI_557 lbl_557 = true := by
+theorem cert_557 : checkPureCCert cf_557 eqR_557 eqI_557 lbl_557 = true := by
   decide +kernel
 
 end PureCerts633

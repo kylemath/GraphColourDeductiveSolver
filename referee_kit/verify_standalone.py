@@ -5,7 +5,7 @@ Zero-Dependency Standalone Referee Cross-Verifier (Referee Track A)
 Requires ONLY the Python 3.9+ standard library (0 third-party packages, no Lean installation needed).
 
 Independently verifies directly from raw `.lean` source text:
-  1. Complete transitive import cone of `UnconditionalFourColor.lean` (213 active modules), pure-Mathlib
+  1. Complete transitive import cone of `UnconditionalFourColor.lean` (260 active modules), pure-Mathlib
      zero-trust specification gate `FourColor/Statements.lean` (0 local imports), `FourColor/Main.lean`,
      Farkas trilogy modules (`PlanarSpanFarkas`, `ThreeConeFarkas`, `ZeroKempeObstruction`), and
      `referee_kit/SkepticalAudit.lean` + `referee_kit/TriTrieBench.lean`, strict 1-module vertex cut at
@@ -252,7 +252,7 @@ def verify_import_cone_and_trust() -> int:
         "DischargingData633",
         "RotSpecs633",
         *(f"PureCerts{i:02d}" for i in range(64)),
-        *(p.stem for p in DISC_DIR.glob("Damped*.lean") if p.stem not in ("DampedB2Core", "DampedB2Soundness")),
+        *(p.stem for p in DISC_DIR.glob("H9Deg*.lean")),
     }
 
     forbidden_re = re.compile(
@@ -334,7 +334,7 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (213, 23, 128, 62), (
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (260, 25, 173, 62), (
         len(visited),
         deductive_mods,
         buckets["data"][0],
@@ -1275,7 +1275,7 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     mode_s = (
         "cached witness replay"
         if use_cached
-        else "first-principles generation from schemas35 + rsst633Configs + DampedDeg05..14 verification"
+        else "first-principles generation from schemas35 + rsst633Configs + H9Deg05..14 verification"
     )
     print(f"[4/4] Cross-checking 35 rule schemas (`rules66`), 5-gram max-SAT ceiling, & 39,235 link words [{mode_s}]...")
 
@@ -1303,7 +1303,8 @@ def verify_rules_karp_and_shards(use_cached: bool = False) -> None:
     skk_txt = (DISC_DIR / "SphericalKirchhoffKarp.lean").read_text(encoding="utf-8")
     assert "theorem cpVal_le_six" in skk_txt and "theorem karp_tail_eliminates_deg_ge_15" in skk_txt
     assert not (DISC_DIR / "CertD15.lean").exists() and not (DISC_DIR / "CertPure0.lean").exists()
-    assert all((DISC_DIR / f"DampedDeg{d:02d}.lean").exists() for d in range(5, 15))
+    assert not any(DISC_DIR.glob("DampedDeg*.lean")) and not any(DISC_DIR.glob("DampedGauge*.lean"))
+    assert all((DISC_DIR / f"H9Deg{d:02d}.lean").exists() for d in range(5, 15))
 
     stats = gfp.run_pipeline(use_cached=use_cached, emit_shards=False, quiet=True, repo_root=str(REPO_ROOT))
     assert stats["total_words"] == 39235

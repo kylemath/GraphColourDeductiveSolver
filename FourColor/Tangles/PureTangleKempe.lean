@@ -3434,9 +3434,533 @@ def checkCProg (cf : Conf) (eqR eqI : List (Nat × Nat)) (p : K3Prog) : Bool :=
   checkNoFreeGe cf.r p &&
   tris.all (checkCTri cf.r cf.m rep edges tris)
 
-/-! ## 8. Unified Top-Level Certificate Checkers (`D` and `C`) -/
+/-! ## 8. In-Kernel Deterministic Min-Fill `K3Prog` Ear-Peeler -/
 
-def checkPureDCert (dprog : K3Prog) (cf : Conf) : Bool :=
+@[inline] def packE (u v : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft u 12) v
+
+@[inline] def packEOrd (u v : Nat) : Nat :=
+  match Nat.ble u v with
+  | true => packE u v
+  | false => packE v u
+
+@[inline] def edgeU (e : Nat) : Nat := Nat.shiftRight e 12
+@[inline] def edgeV (e : Nat) : Nat := Nat.land e 4095
+
+@[inline] def packT (a b c : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft a 12) b) 12) c
+
+@[inline] def triA (t : Nat) : Nat := Nat.shiftRight t 24
+@[inline] def triB (t : Nat) : Nat := Nat.land (Nat.shiftRight t 12) 4095
+@[inline] def triC (t : Nat) : Nat := Nat.land t 4095
+@[inline] def triAB (t : Nat) : Nat := Nat.shiftRight t 12
+@[inline] def triBC (t : Nat) : Nat := Nat.land t 16777215
+@[inline] def triAC (t : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft (Nat.shiftRight t 24) 12) (Nat.land t 4095)
+
+def insertSortedNat (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => y :: ys
+      | false =>
+          match Nat.ble x y with
+          | true => x :: y :: ys
+          | false => y :: insertSortedNat x ys
+
+def memSortedNat (x : Nat) : List Nat → Bool
+  | [] => false
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => true
+      | false =>
+          match Nat.ble x y with
+          | true => false
+          | false => memSortedNat x ys
+
+def removeSortedNat (x : Nat) : List Nat → List Nat
+  | [] => []
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => ys
+      | false =>
+          match Nat.ble x y with
+          | true => y :: ys
+          | false => y :: removeSortedNat x ys
+
+def unionSortedNat : List Nat → List Nat → List Nat
+  | [], ys => ys
+  | x :: xs, ys => unionSortedNat xs (insertSortedNat x ys)
+
+def interSortedNat (ys : List Nat) : List Nat → List Nat
+  | [] => []
+  | x :: xs =>
+      match memSortedNat x ys with
+      | true => x :: interSortedNat ys xs
+      | false => interSortedNat ys xs
+
+def revAppendNat : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | x :: xs, acc => revAppendNat xs (x :: acc)
+
+def buildFwdAdjLoop (curU : Nat) (curVsRev : List Nat) :
+    List Nat → List (Nat × List Nat)
+  | [] => [(curU, revAppendNat curVsRev [])]
+  | e :: rest =>
+      let u := edgeU e
+      let v := edgeV e
+      match Nat.beq u curU with
+      | true => buildFwdAdjLoop curU (v :: curVsRev) rest
+      | false => (curU, revAppendNat curVsRev []) :: buildFwdAdjLoop u [v] rest
+
+def buildFwdAdj : List Nat → List (Nat × List Nat)
+  | [] => []
+  | e :: rest => buildFwdAdjLoop (edgeU e) [edgeV e] rest
+
+def lookupAdj (u : Nat) : List (Nat × List Nat) → List Nat
+  | [] => []
+  | (k, vs) :: rest =>
+      match Nat.beq u k with
+      | true => vs
+      | false =>
+          match Nat.ble u k with
+          | true => []
+          | false => lookupAdj u rest
+
+def appendTrisForEdge (u v : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | w :: ws, acc => appendTrisForEdge u v ws (packT u v w :: acc)
+
+def buildTrisLoop (fwd : List (Nat × List Nat)) : List Nat → List Nat → List Nat
+  | [], acc => revAppendNat acc []
+  | e :: rest, acc =>
+      let u := edgeU e
+      let v := edgeV e
+      let nu := lookupAdj u fwd
+      let nv := lookupAdj v fwd
+      let common := interSortedNat nu nv
+      buildTrisLoop fwd rest (appendTrisForEdge u v common acc)
+
+def scoreTriUncov (uncov : List Nat) (t : Nat) : Nat :=
+  let s1 := match memSortedNat (triAB t) uncov with | true => 1 | false => 0
+  let s2 := match memSortedNat (triBC t) uncov with | true => 1 | false => 0
+  let s3 := match memSortedNat (triAC t) uncov with | true => 1 | false => 0
+  Nat.add (Nat.add s1 s2) s3
+
+def bestTriForEdge (e : Nat) (uncov : List Nat) :
+    List Nat → Nat → Nat → Nat × Nat
+  | [], bestScore, bestTri => (bestScore, bestTri)
+  | t :: rest, bestScore, bestTri =>
+      let hasE :=
+        match Nat.beq e (triAB t) with
+        | true => true
+        | false =>
+            match Nat.beq e (triBC t) with
+            | true => true
+            | false => Nat.beq e (triAC t)
+      match hasE with
+      | false => bestTriForEdge e uncov rest bestScore bestTri
+      | true =>
+          let sc := scoreTriUncov uncov t
+          match Nat.ble sc bestScore with
+          | true => bestTriForEdge e uncov rest bestScore bestTri
+          | false =>
+              match Nat.beq sc 3 with
+              | true => (3, t)
+              | false => bestTriForEdge e uncov rest sc t
+
+def coverReqEdges (tris : List Nat) :
+    List Nat → List Nat → List Nat → List Nat → Nat → List Nat × List Nat
+  | [], _, selRev, ivsRev, _ => (selRev, ivsRev)
+  | e :: rest, uncov, selRev, ivsRev, spokeK =>
+      match memSortedNat e uncov with
+      | false => coverReqEdges tris rest uncov selRev ivsRev spokeK
+      | true =>
+          let (bestScore, bestTri) := bestTriForEdge e uncov tris 0 0
+          match Nat.beq bestScore 0 with
+          | false =>
+              let uncov1 := removeSortedNat (triAB bestTri) uncov
+              let uncov2 := removeSortedNat (triBC bestTri) uncov1
+              let uncov3 := removeSortedNat (triAC bestTri) uncov2
+              coverReqEdges tris rest uncov3 (bestTri :: selRev) ivsRev spokeK
+          | true =>
+              let z := Nat.add 1000 spokeK
+              let t := packT (edgeU e) (edgeV e) z
+              let uncov1 := removeSortedNat e uncov
+              coverReqEdges tris rest uncov1 (t :: selRev) (z :: ivsRev) (Nat.add spokeK 1)
+
+def addEqGadgets : List Nat → Nat → List Nat → List Nat → List Nat × List Nat
+  | [], _, selRev, ivsRev => (revAppendNat selRev [], revAppendNat ivsRev [])
+  | st :: rest, eqK, selRev, ivsRev =>
+      let s := edgeU st
+      let t := edgeV st
+      let z1 := Nat.add 2000 (Nat.mul 3 eqK)
+      let z2 := Nat.add z1 1
+      let z3 := Nat.add z1 2
+      let selRev' :=
+        packT t z2 z3 :: packT t z1 z2 :: packT s z2 z3 :: packT s z1 z2 :: packT z1 z2 z3 :: selRev
+      let ivsRev' := z3 :: z2 :: z1 :: ivsRev
+      addEqGadgets rest (Nat.add eqK 1) selRev' ivsRev'
+
+def addIgDirected (x y : Nat) : List (Nat × List Nat) → List (Nat × List Nat)
+  | [] => []
+  | (k, adj) :: rest =>
+      match Nat.beq x k with
+      | true => (k, insertSortedNat y adj) :: rest
+      | false =>
+          match Nat.ble x k with
+          | true => (k, adj) :: rest
+          | false => (k, adj) :: addIgDirected x y rest
+
+def addIgTri (r : Nat) (t : Nat) (ig : List (Nat × List Nat)) : List (Nat × List Nat) :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let aInt := Nat.ble r a
+  let bInt := Nat.ble r b
+  let cInt := Nat.ble r c
+  let ig1 := match aInt, bInt with
+    | true, true =>
+        match Nat.beq a b with
+        | true => ig
+        | false => addIgDirected b a (addIgDirected a b ig)
+    | _, _ => ig
+  let ig2 := match bInt, cInt with
+    | true, true =>
+        match Nat.beq b c with
+        | true => ig1
+        | false => addIgDirected c b (addIgDirected b c ig1)
+    | _, _ => ig1
+  match aInt, cInt with
+  | true, true =>
+      match Nat.beq a c with
+      | true => ig2
+      | false => addIgDirected c a (addIgDirected a c ig2)
+  | _, _ => ig2
+
+def buildIg (r : Nat) : List Nat → List (Nat × List Nat) → List (Nat × List Nat)
+  | [], ig => ig
+  | t :: rest, ig => buildIg r rest (addIgTri r t ig)
+
+def countMissingFrom (adjX : List Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | y :: ys, acc =>
+      match memSortedNat y adjX with
+      | true => countMissingFrom adjX ys acc
+      | false => countMissingFrom adjX ys (Nat.add acc 1)
+
+def fillOfNb (g : List (Nat × List Nat)) : List Nat → Nat → Nat
+  | [], acc => acc
+  | x :: xs, acc =>
+      let adjX := lookupAdj x g
+      fillOfNb g xs (countMissingFrom adjX xs acc)
+
+def pickMinFillLoop (g : List (Nat × List Nat)) :
+    List (Nat × List Nat) → Nat → Nat → List Nat → Nat × List Nat
+  | [], _, bestV, bestNb => (bestV, bestNb)
+  | (v, nb) :: rest, bestKey, bestV, bestNb =>
+      let deg := nb.length
+      let fill := match Nat.ble deg 1 with
+        | true => 0
+        | false => fillOfNb g nb 0
+      let key := packT fill deg v
+      match Nat.ble bestKey key with
+      | true => pickMinFillLoop g rest bestKey bestV bestNb
+      | false => pickMinFillLoop g rest key v nb
+
+def eliminateVert (v : Nat) (nb : List Nat) :
+    List (Nat × List Nat) → List (Nat × List Nat)
+  | [] => []
+  | (x, adjX) :: rest =>
+      match Nat.beq x v with
+      | true => eliminateVert v nb rest
+      | false =>
+          match memSortedNat x nb with
+          | false => (x, adjX) :: eliminateVert v nb rest
+          | true =>
+              let adj1 := removeSortedNat v adjX
+              let adj2 := unionSortedNat (removeSortedNat x nb) adj1
+              (x, adj2) :: eliminateVert v nb rest
+
+def buildElimOrderAux : Nat → List (Nat × List Nat) → List Nat → List Nat
+  | 0, _, acc => revAppendNat acc []
+  | fuel + 1, g, acc =>
+      match g with
+      | [] => revAppendNat acc []
+      | (v0, nb0) :: rest =>
+          let deg0 := nb0.length
+          let fill0 := match Nat.ble deg0 1 with | true => 0 | false => fillOfNb g nb0 0
+          let (v, nb) := pickMinFillLoop g rest (packT fill0 deg0 v0) v0 nb0
+          let g' := eliminateVert v nb g
+          buildElimOrderAux fuel g' (v :: acc)
+
+def emitTriOpt (prog : Option K3Prog) (t : Nat) : Option K3Prog :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  match prog with
+  | none => some (.seedK3 a b c)
+  | some p => some (.glueK3 p a b c)
+
+def splitAllRing (r : Nat) : List Nat → List Nat → List Nat → List Nat × List Nat
+  | [], ringRev, remRev => (revAppendNat ringRev [], revAppendNat remRev [])
+  | t :: rest, ringRev, remRev =>
+      let allRing :=
+        match Nat.ble r (triA t) with
+        | true => false
+        | false =>
+            match Nat.ble r (triB t) with
+            | true => false
+            | false =>
+                match Nat.ble r (triC t) with
+                | true => false
+                | false => true
+      match allRing with
+      | true => splitAllRing r rest (t :: ringRev) remRev
+      | false => splitAllRing r rest ringRev (t :: remRev)
+
+def emitRingTris : List Nat → Option K3Prog → Option K3Prog
+  | [], prog => prog
+  | t :: rest, prog => emitRingTris rest (emitTriOpt prog t)
+
+def triHasVert (v t : Nat) : Bool :=
+  match Nat.beq v (triA t) with
+  | true => true
+  | false =>
+      match Nat.beq v (triB t) with
+      | true => true
+      | false => Nat.beq v (triC t)
+
+def newActiveCount (r : Nat) (active : List Nat) (t : Nat) : Nat :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let c1 := match Nat.ble r a with
+    | false => 0
+    | true => match memSortedNat a active with | true => 0 | false => 1
+  let c2 := match Nat.ble r b with
+    | false => 0
+    | true => match memSortedNat b active with | true => 0 | false => 1
+  let c3 := match Nat.ble r c with
+    | false => 0
+    | true => match memSortedNat c active with | true => 0 | false => 1
+  Nat.add (Nat.add c1 c2) c3
+
+def splitIncAndBucket (r v : Nat) (active : List Nat) :
+    List Nat → List Nat → List Nat → List Nat → List Nat → List Nat →
+    List Nat × List Nat
+  | [], b0Rev, b1Rev, b2Rev, b3Rev, restRev =>
+      let inc :=
+        revAppendNat b0Rev (revAppendNat b1Rev (revAppendNat b2Rev (revAppendNat b3Rev [])))
+      (inc, revAppendNat restRev [])
+  | t :: ts, b0Rev, b1Rev, b2Rev, b3Rev, restRev =>
+      match triHasVert v t with
+      | false => splitIncAndBucket r v active ts b0Rev b1Rev b2Rev b3Rev (t :: restRev)
+      | true =>
+          match newActiveCount r active t with
+          | 0 => splitIncAndBucket r v active ts (t :: b0Rev) b1Rev b2Rev b3Rev restRev
+          | 1 => splitIncAndBucket r v active ts b0Rev (t :: b1Rev) b2Rev b3Rev restRev
+          | 2 => splitIncAndBucket r v active ts b0Rev b1Rev (t :: b2Rev) b3Rev restRev
+          | _ => splitIncAndBucket r v active ts b0Rev b1Rev b2Rev (t :: b3Rev) restRev
+
+def addTriActive (r : Nat) (t : Nat) (active : List Nat) : List Nat :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let act1 := match Nat.ble r a with | true => insertSortedNat a active | false => active
+  let act2 := match Nat.ble r b with | true => insertSortedNat b act1 | false => act1
+  match Nat.ble r c with | true => insertSortedNat c act2 | false => act2
+
+def emitIncTris (r : Nat) : List Nat → Option K3Prog → List Nat → Option K3Prog × List Nat
+  | [], prog, active => (prog, active)
+  | t :: ts, prog, active =>
+      emitIncTris r ts (emitTriOpt prog t) (addTriActive r t active)
+
+def scheduleElim (r : Nat) :
+    List Nat → List Nat → List Nat → Option K3Prog → Option K3Prog
+  | [], _, _, prog => prog
+  | v :: vs, unsched, active, prog =>
+      let (inc, unsched') := splitIncAndBucket r v active unsched [] [] [] [] []
+      let (prog1, active1) := emitIncTris r inc prog active
+      match memSortedNat v active1 with
+      | true =>
+          let prog2 := match prog1 with
+            | none => none
+            | some p => some (.forgetVertex p v)
+          scheduleElim r vs unsched' (removeSortedNat v active1) prog2
+      | false =>
+          scheduleElim r vs unsched' active1 prog1
+
+def synthMinFillOps (r : Nat) (intVerts reqEdges optRingEdges eqRingPairs : List Nat) : K3Prog :=
+  let availEdges := unionSortedNat optRingEdges reqEdges
+  let fwd := buildFwdAdj availEdges
+  let tris := buildTrisLoop fwd availEdges []
+  let (selRev1, ivsRev1) := coverReqEdges tris reqEdges reqEdges [] (revAppendNat intVerts []) 0
+  let (selTris, allIntVerts) := addEqGadgets eqRingPairs 0 selRev1 ivsRev1
+  let ig0 := allIntVerts.map (fun v => (v, []))
+  let ig := buildIg r selTris ig0
+  let elimOrder := buildElimOrderAux ig.length ig []
+  let (ringTris, remTris) := splitAllRing r selTris [] []
+  let prog0 := emitRingTris ringTris none
+  match scheduleElim r elimOrder remTris [] prog0 with
+  | some p => p
+  | none => .seedK3 0 0 0
+
+def rangeFromAux (start : Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc => rangeFromAux start n (Nat.add start n :: acc)
+
+def rangeFrom (start count : Nat) : List Nat :=
+  rangeFromAux start count []
+
+def buildOptRingEdgesDAux (r : Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let t := n
+      let t2 := match Nat.beq (Nat.add t 1) r with | true => 0 | false => Nat.add t 1
+      let acc' := match Nat.beq t t2 with
+        | true => acc
+        | false => insertSortedNat (packEOrd t t2) acc
+      buildOptRingEdgesDAux r n acc'
+
+def addRingEdgesRow (ra : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | t :: ts, acc => addRingEdgesRow ra ts (insertSortedNat (packEOrd t ra) acc)
+
+def addRingEdgesAll (r : Nat) : Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      addRingEdgesAll r (Nat.add a 1) rows (addRingEdgesRow (Nat.add r a) row.toList acc)
+
+def addIntEdgesRow (r a ra : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | b :: bs, acc =>
+      match Nat.ble b a with
+      | true => addIntEdgesRow r a ra bs acc
+      | false => addIntEdgesRow r a ra bs (insertSortedNat (packE ra (Nat.add r b)) acc)
+
+def addIntEdgesAll (r : Nat) : Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      addIntEdgesAll r (Nat.add a 1) rows (addIntEdgesRow r a (Nat.add r a) row.toList acc)
+
+def synthDProg (cf : Conf) : K3Prog :=
+  let r := cf.r
+  let req1 := addRingEdgesAll r 0 cf.ringAdj.toList []
+  let reqE := addIntEdgesAll r 0 cf.intAdj.toList req1
+  let optRE := buildOptRingEdgesDAux r r []
+  let intVerts := rangeFrom r cf.m
+  synthMinFillOps r intVerts reqE optRE []
+
+def hasNatPair (x y : Nat) : List (Nat × Nat) → Bool
+  | [] => false
+  | (a, b) :: rest =>
+      match Nat.beq x a with
+      | true => match Nat.beq y b with | true => true | false => hasNatPair x y rest
+      | false => hasNatPair x y rest
+
+def hasNatPairSym (x y : Nat) : List (Nat × Nat) → Bool
+  | [] => false
+  | (a, b) :: rest =>
+      let m1 := match Nat.beq x a with | true => Nat.beq y b | false => false
+      match m1 with
+      | true => true
+      | false =>
+          let m2 := match Nat.beq x b with | true => Nat.beq y a | false => false
+          match m2 with
+          | true => true
+          | false => hasNatPairSym x y rest
+
+def listGetNat (idx : Nat) : List Nat → Nat
+  | [] => 0
+  | x :: xs =>
+      match idx with
+      | 0 => x
+      | k + 1 => listGetNat k xs
+
+def buildEqRingPairsAux (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let rt := listGetNat n rep
+      let acc' := match Nat.beq rt n with
+        | true => acc
+        | false => packE rt n :: acc
+      buildEqRingPairsAux rep n acc'
+
+def buildIntRepsAux (r : Nat) (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let ra := listGetNat (Nat.add r n) rep
+      let acc' := match Nat.ble r ra with
+        | true => insertSortedNat ra acc
+        | false => acc
+      buildIntRepsAux r rep n acc'
+
+def addCRingEdgesRow (rep : List Nat) (eqR : List (Nat × Nat)) (a ra : Nat) :
+    List Nat → List Nat → List Nat
+  | [], acc => acc
+  | t :: ts, acc =>
+      match hasNatPair t a eqR with
+      | true => addCRingEdgesRow rep eqR a ra ts acc
+      | false =>
+          let rt := listGetNat t rep
+          addCRingEdgesRow rep eqR a ra ts (insertSortedNat (packEOrd rt ra) acc)
+
+def addCRingEdgesAll (r : Nat) (rep : List Nat) (eqR : List (Nat × Nat)) :
+    Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      let ra := listGetNat (Nat.add r a) rep
+      addCRingEdgesAll r rep eqR (Nat.add a 1) rows
+        (addCRingEdgesRow rep eqR a ra row.toList acc)
+
+def addCIntEdgesRow (r : Nat) (rep : List Nat) (eqI : List (Nat × Nat)) (a ra : Nat) :
+    List Nat → List Nat → List Nat
+  | [], acc => acc
+  | b :: bs, acc =>
+      match Nat.ble b a with
+      | true => addCIntEdgesRow r rep eqI a ra bs acc
+      | false =>
+          match hasNatPairSym a b eqI with
+          | true => addCIntEdgesRow r rep eqI a ra bs acc
+          | false =>
+              let rb := listGetNat (Nat.add r b) rep
+              addCIntEdgesRow r rep eqI a ra bs (insertSortedNat (packEOrd ra rb) acc)
+
+def addCIntEdgesAll (r : Nat) (rep : List Nat) (eqI : List (Nat × Nat)) :
+    Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      let ra := listGetNat (Nat.add r a) rep
+      addCIntEdgesAll r rep eqI (Nat.add a 1) rows
+        (addCIntEdgesRow r rep eqI a ra row.toList acc)
+
+def buildOptRingEdgesCAux (r : Nat) (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let t := n
+      let t2 := match Nat.beq (Nat.add t 1) r with | true => 0 | false => Nat.add t 1
+      let r1 := listGetNat t rep
+      let r2 := listGetNat t2 rep
+      let acc' := match Nat.beq r1 r2 with
+        | true => acc
+        | false => insertSortedNat (packEOrd r1 r2) acc
+      buildOptRingEdgesCAux r rep n acc'
+
+def synthCProg (cf : Conf) (eqR eqI : List (Nat × Nat)) : K3Prog :=
+  let r := cf.r
+  let rep := buildCRep r cf.m eqR eqI
+  let eqRingPairs := buildEqRingPairsAux rep r []
+  let intReps := buildIntRepsAux r rep cf.m []
+  let req1 := addCRingEdgesAll r rep eqR 0 cf.ringAdj.toList []
+  let reqE := addCIntEdgesAll r rep eqI 0 cf.intAdj.toList req1
+  let optRE := buildOptRingEdgesCAux r rep r []
+  synthMinFillOps r intReps reqE optRE eqRingPairs
+
+/-! ## 9. Unified Top-Level Certificate Checkers (`D` and `C`) -/
+
+def checkPureDCert (cf : Conf) : Bool :=
+  let dprog := synthDProg cf
   if checkConfShape cf && pureCheckSym cf && pureCheckLoop cf && checkDProg cf dprog then
     let fctx := buildFastCtx cf.r
     let ctx := fctx.base
@@ -3445,8 +3969,9 @@ def checkPureDCert (dprog : K3Prog) (cf : Conf) : Bool :=
     runKempeLoopFast fctx ctx.prop 200 initB
   else false
 
-def checkPureCCert (dprog cprog : K3Prog) (cf : Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+def checkPureCCert (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+  let dprog := synthDProg cf
+  let cprog := synthCProg cf eqR eqI
   if checkConfShape cf && pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf &&
      pureAdmissibleXM cf eqR eqI lbl &&
      checkDProg cf dprog && checkCProg cf eqR eqI cprog then

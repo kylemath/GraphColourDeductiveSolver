@@ -2,11 +2,11 @@ import H9CircularDP
 import DampedB2Soundness
 
 /-!
-# H9CircularDPSoundness: Complete Deductive Soundness of `H9CircularDP`
+# H9CircularDPSoundness: Complete Deductive Soundness of `H9CircularDP` (`5 ≤ d ≤ 14`)
 
-Connects the pure-kernel witness-free Circular FST DP verifier (`H9CircularDP.checkDegDP`)
-100% deductively to `DampedB2Core.evalCondIvDihV`, closing `d = 5` and all large degrees
-`d = 10, 11, 12, 13, 14` with **zero `B2Node` trees** and **zero gauge checkpoints**.
+Connects the unified pure-kernel witness-free Circular FST DP verifier (`H9CircularDP.checkDegDP`)
+100% deductively to `DampedB2Core.evalCondIvDihV`, closing ALL `10 / 10` degrees `d = 5..14` with
+**zero `B2Node` trees** and **zero gauge checkpoints**.
 
 Zero `sorry`, zero `native_decide`, zero custom axioms.
 -/
@@ -144,25 +144,26 @@ theorem instantiateEmbDih_sound {d rot : Nat} {isRev : Bool} {link : List Nat} {
       have hgetNat : ∀ u < d, getNatD link u 0 = link.getD u 0 := fun u _ => getNatD_eq_getD link u 0
       unfold instantiateEmbDih at h
       by_cases hkd : Nat.blt k d = true
-      · simp only [hkd, ite_true] at h
+      · simp only [hkd] at h
         have hkl : k < d := Nat.blt_eq.mp hkd
         have htk : dihIdxFast d rot isRev k < d := dihIdxFast_lt hd hrot isRev hkl
-        by_cases hok : (Nat.ble clo (getNatD link (dihIdxFast d rot isRev k) 0) &&
-            Nat.ble (getNatD link (dihIdxFast d rot isRev k) 0) chi) = true
-        · simp only [hok, ite_true] at h
-          obtain ⟨hge, hrec⟩ := instantiateEmbDih_sound hd hrot hlen hvSp rest b2 h
-          refine ⟨hge, fun hev => ?_⟩
-          unfold evalCondIvDihV dihB2CoordV
-          simp only [hkd, ite_true]
-          rw [hvSp _ htk, ← hgetNat _ htk, hok]
-          simp only [ite_true]
-          exact hrec hev
-        · have hf : (Nat.ble clo (getNatD link (dihIdxFast d rot isRev k) 0) &&
-              Nat.ble (getNatD link (dihIdxFast d rot isRev k) 0) chi) = false :=
-            Bool.eq_false_iff.mpr hok
-          simp [hf] at h
+        cases hlo : Nat.ble clo (getNatD link (dihIdxFast d rot isRev k) 0) with
+        | false => rw [hlo] at h; cases h
+        | true =>
+          rw [hlo] at h
+          cases hhi : Nat.ble (getNatD link (dihIdxFast d rot isRev k) 0) chi with
+          | false => rw [hhi] at h; cases h
+          | true =>
+            rw [hhi] at h
+            obtain ⟨hge, hrec⟩ := instantiateEmbDih_sound hd hrot hlen hvSp rest b2 h
+            refine ⟨hge, fun hev => ?_⟩
+            unfold evalCondIvDihV dihB2CoordV
+            simp only [hkd, ite_true]
+            rw [hvSp _ htk, ← hgetNat _ htk, hlo, hhi]
+            simp only [Bool.and_self, ite_true]
+            exact hrec hev
       · have hkdf : Nat.blt k d = false := Bool.eq_false_iff.mpr hkd
-        simp only [hkdf, Bool.false_eq_true, ite_false] at h
+        simp only [hkdf] at h
         cases hcd : dihB2Coord d rot isRev (link.map fun x => (x, x)) k with
         | none => rw [hcd] at h; cases h
         | some tk =>
@@ -198,12 +199,13 @@ theorem mem_insertDedupFb {fb x : List CondIv} :
       exact Or.inl h
   | y :: ys, h => by
       unfold insertDedupFb at h
-      by_cases heq : (fb == y) = true
-      · simp only [heq, ite_true] at h
+      cases heq : (fb == y) with
+      | true =>
+        rw [heq] at h
         exact Or.inr h
-      · have hf : (fb == y) = false := Bool.eq_false_iff.mpr heq
-        simp only [hf, Bool.false_eq_true, ite_false, List.mem_cons] at h
-        rcases h with rfl | hrest
+      | false =>
+        rw [heq] at h
+        rcases List.mem_cons.mp h with rfl | hrest
         · exact Or.inr List.mem_cons_self
         · rcases mem_insertDedupFb hrest with rfl | hm
           · exact Or.inl rfl
@@ -336,46 +338,67 @@ theorem collectForbidsAtRot_sound {d : Nat} {link : List Nat} {v : Nat → Nat}
                 · exact Or.inr hnew
 
 theorem collectForbidsLoop_sound {d : Nat} {link : List Nat} {v : Nat → Nat}
-    (hd : 0 < d) (hlen : link.length = d) (hvSp : ∀ k < d, v k = link.getD k 0) :
-    ∀ (reqsList acc : List (List CondIv)),
-      match collectForbidsLoop d (link.map fun x => (x, x)) link reqsList acc with
-      | none => ∃ reqs ∈ reqsList, ∃ rot < d, ∃ isRev : Bool, evalCondIvDihV d rot isRev v reqs = true
+    (hd : 0 < d) (hlen : link.length = d) (hvSp : ∀ k < d, v k = link.getD k 0)
+    (linkCnts : DegCounts) :
+    ∀ (entries : List EmbEntry) (acc : List (List CondIv)),
+      match collectForbidsLoop d (link.map fun x => (x, x)) link linkCnts entries acc with
+      | none => ∃ e ∈ entries, ∃ rot < d, ∃ isRev : Bool, evalCondIvDihV d rot isRev v e.2 = true
       | some fbs =>
           ∀ fb ∈ fbs, fb ∈ acc ∨
             ((∀ c ∈ fb, d ≤ c.1) ∧
              (evalCondIv v fb = true →
-               ∃ reqs ∈ reqsList, ∃ rot < d, ∃ isRev : Bool, evalCondIvDihV d rot isRev v reqs = true))
+               ∃ e ∈ entries, ∃ rot < d, ∃ isRev : Bool, evalCondIvDihV d rot isRev v e.2 = true))
   | [], acc => fun _ h => Or.inl h
-  | reqs :: rest, acc => by
+  | (ec, reqs) :: rest, acc => by
       unfold collectForbidsLoop
-      have h1 := collectForbidsAtRot_sound hd hlen hvSp reqs d acc (Nat.le_refl d)
-      cases hr : collectForbidsAtRot d (link.map fun x => (x, x)) link reqs d acc with
-      | none =>
-        simp only [hr] at h1 ⊢
-        obtain ⟨rot, hrot, isRev, hev⟩ := h1
-        exact ⟨reqs, List.mem_cons_self, rot, hrot, isRev, hev⟩
-      | some acc' =>
-        simp only [hr] at h1 ⊢
-        have ih := collectForbidsLoop_sound hd hlen hvSp rest acc'
-        cases hrec : collectForbidsLoop d (link.map fun x => (x, x)) link rest acc' with
+      cases hle : degCountsLe ec linkCnts with
+      | false =>
+        dsimp only
+        have ih := collectForbidsLoop_sound hd hlen hvSp linkCnts rest acc
+        cases hrec : collectForbidsLoop d (link.map fun x => (x, x)) link linkCnts rest acc with
         | none =>
           simp only [hrec] at ih ⊢
-          obtain ⟨r, hrMem, rot, hrot, isRev, hev⟩ := ih
-          exact ⟨r, List.mem_cons_of_mem _ hrMem, rot, hrot, isRev, hev⟩
+          obtain ⟨e, heMem, rot, hrot, isRev, hev⟩ := ih
+          exact ⟨e, List.mem_cons_of_mem _ heMem, rot, hrot, isRev, hev⟩
         | some fbs =>
           simp only [hrec] at ih ⊢
           intro fb hfb
-          rcases ih fb hfb with hacc' | ⟨hge, himp⟩
-          · rcases h1 fb hacc' with hacc | ⟨hge1, himp1⟩
-            · exact Or.inl hacc
-            · right
-              refine ⟨hge1, fun hev => ?_⟩
-              obtain ⟨rot, hrot, isRev, hevD⟩ := himp1 hev
-              exact ⟨reqs, List.mem_cons_self, rot, hrot, isRev, hevD⟩
+          rcases ih fb hfb with hacc | ⟨hge, himp⟩
+          · exact Or.inl hacc
           · right
             refine ⟨hge, fun hev => ?_⟩
-            obtain ⟨r, hrMem, rot, hrot, isRev, hevD⟩ := himp hev
-            exact ⟨r, List.mem_cons_of_mem _ hrMem, rot, hrot, isRev, hevD⟩
+            obtain ⟨e, heMem, rot, hrot, isRev, hevD⟩ := himp hev
+            exact ⟨e, List.mem_cons_of_mem _ heMem, rot, hrot, isRev, hevD⟩
+      | true =>
+        dsimp only
+        have h1 := collectForbidsAtRot_sound hd hlen hvSp reqs d acc (Nat.le_refl d)
+        cases hr : collectForbidsAtRot d (link.map fun x => (x, x)) link reqs d acc with
+        | none =>
+          simp only [hr] at h1 ⊢
+          obtain ⟨rot, hrot, isRev, hev⟩ := h1
+          exact ⟨(ec, reqs), List.mem_cons_self, rot, hrot, isRev, hev⟩
+        | some acc' =>
+          simp only [hr] at h1 ⊢
+          have ih := collectForbidsLoop_sound hd hlen hvSp linkCnts rest acc'
+          cases hrec : collectForbidsLoop d (link.map fun x => (x, x)) link linkCnts rest acc' with
+          | none =>
+            simp only [hrec] at ih ⊢
+            obtain ⟨e, heMem, rot, hrot, isRev, hev⟩ := ih
+            exact ⟨e, List.mem_cons_of_mem _ heMem, rot, hrot, isRev, hev⟩
+          | some fbs =>
+            simp only [hrec] at ih ⊢
+            intro fb hfb
+            rcases ih fb hfb with hacc' | ⟨hge, himp⟩
+            · rcases h1 fb hacc' with hacc | ⟨hge1, himp1⟩
+              · exact Or.inl hacc
+              · right
+                refine ⟨hge1, fun hev => ?_⟩
+                obtain ⟨rot, hrot, isRev, hevD⟩ := himp1 hev
+                exact ⟨(ec, reqs), List.mem_cons_self, rot, hrot, isRev, hevD⟩
+            · right
+              refine ⟨hge, fun hev => ?_⟩
+              obtain ⟨e, heMem, rot, hrot, isRev, hevD⟩ := himp hev
+              exact ⟨e, List.mem_cons_of_mem _ heMem, rot, hrot, isRev, hevD⟩
 
 theorem evalInSec_append (v : Nat → Nat) :
     ∀ (a b : List InRule), evalInSec v (a ++ b) = evalInSec v a + evalInSec v b
@@ -384,197 +407,426 @@ theorem evalInSec_append (v : Nat → Nat) :
       simp only [List.cons_append, evalInSec, evalInSec_append v rest b]
       omega
 
-theorem sumInW_add : ∀ (rs : List InRule) (acc : Nat), sumInW rs acc = acc + sumInW rs 0
-  | [], acc => by simp [sumInW]
-  | (w, _) :: rest, acc => by
-      simp only [sumInW, Nat.zero_add]
-      rw [sumInW_add rest (acc + w), sumInW_add rest w]
-      omega
+/-! ## 3. Pre-Cliqued Buckets, 5-Bit Domain Masks, Mutex-Clique Narrowing, `cancelOutIn`, & `solvePredBB_sound` -/
 
-theorem evalInSec_le_sumInW (v : Nat → Nat) :
-    ∀ rs : List InRule, evalInSec v rs ≤ sumInW rs 0
-  | [] => Nat.le_refl 0
-  | (w, brs) :: rest => by
-      have ih := evalInSec_le_sumInW v rest
-      simp only [evalInSec, sumInW, Nat.zero_add]
-      rw [sumInW_add rest w]
-      cases evalBrs v brs <;> simp <;> omega
+theorem selectClqBucket_eq_buildMutexCliques {v : Nat} (hv5 : 5 ≤ v) (hv9 : v ≤ 9) (b : SecBuckets) :
+    selectClqBucket v (buildMutexCliques b.1, buildMutexCliques b.2.1,
+      buildMutexCliques b.2.2.1, buildMutexCliques b.2.2.2) =
+    buildMutexCliques (selectBuckets v v b) := by
+  rcases b with ⟨r5, r6, r7, r8⟩
+  rcases (show v = 5 ∨ v = 6 ∨ v = 7 ∨ v = 8 ∨ v = 9 by omega) with rfl | rfl | rfl | rfl | rfl
+  · simp [selectClqBucket, selectBuckets]
+  · simp [selectClqBucket, selectBuckets]
+  · simp [selectClqBucket, selectBuckets]
+  · simp [selectClqBucket, selectBuckets]
+  · simp [selectClqBucket, selectBuckets, buildMutexCliques, sortRulesDescW, buildMutexCliquesAux]
 
-theorem initSelectSimple_length (d : Nat) (spFull : List Iv) :
+theorem initSelectClq_eq (d : Nat) (spFull : List Iv) :
     ∀ (vs : List Nat) (bs : List SecBuckets),
-      vs.length = bs.length → (initSelectSimple d spFull vs bs).length = vs.length
+      (∀ v ∈ vs, 5 ≤ v ∧ v ≤ 9) →
+      initSelectClq d spFull vs (preCliqueInB bs) =
+        initSelectAndClique d spFull (vs.map fun v => (v, v)) bs
   | [], [], _ => rfl
-  | [], _ :: _, h => by simp at h
-  | _ :: _, [], h => by simp at h
-  | _ :: vs, _ :: bs, h => by
-      simp only [initSelectSimple, List.length_cons]
-      exact congrArg Nat.succ (initSelectSimple_length d spFull vs bs (Nat.succ.inj h))
+  | [], _ :: _, _ => rfl
+  | _ :: _, [], _ => rfl
+  | v :: vs, b :: bs, h59 => by
+      have hv := h59 v List.mem_cons_self
+      have hrest : ∀ u ∈ vs, 5 ≤ u ∧ u ≤ 9 := fun u hu => h59 u (List.mem_cons_of_mem _ hu)
+      change initSelectClq d spFull (v :: vs)
+          ((buildMutexCliques b.1, buildMutexCliques b.2.1, buildMutexCliques b.2.2.1, buildMutexCliques b.2.2.2) ::
+            preCliqueInB bs) =
+        initSelectAndClique d spFull ((v, v) :: vs.map fun v => (v, v)) (b :: bs)
+      simp only [initSelectClq, initSelectAndClique]
+      rw [selectClqBucket_eq_buildMutexCliques hv.1 hv.2 b, initSelectClq_eq d spFull vs bs hrest]
 
-theorem initSelectSimple_getD (d : Nat) (spFull : List Iv) :
-    ∀ (vs : List Nat) (bs : List SecBuckets) (i : Nat),
-      i < vs.length → i < bs.length →
-      (initSelectSimple d spFull vs bs).getD i [] =
-        initNarrowInSec d spFull (selectBuckets (vs.getD i 0) (vs.getD i 0) (bs.getD i ([], [], [], [])))
-  | [], _, _, hi, _ => by cases hi
-  | _, [], _, _, hb => by cases hb
-  | v :: vs, b :: bs, 0, _, _ => rfl
-  | v :: vs, b :: bs, i + 1, hi, hb =>
-      initSelectSimple_getD d spFull vs bs i (Nat.lt_of_succ_lt_succ hi) (Nat.lt_of_succ_lt_succ hb)
+def valBit (v : Nat) : Nat :=
+  if v = 5 then 1 else if v = 6 then 2 else if v = 7 then 4
+  else if v = 8 then 8 else if v = 9 then 16 else 0
 
+def inMask (m v : Nat) : Bool :=
+  !Nat.beq (Nat.land m (valBit v)) 0
 
-/-! ## 3. Online Predicate-Narrowing B&B + Unit Propagation Soundness (`solvePredBB_sound`) -/
+def domSat (v : Nat → Nat) (dom : List (Nat × Nat)) : Prop :=
+  ∀ k, inMask (getDom dom k) (v k) = true ∧ getDom dom k ≤ 31
 
-private theorem bool_and_nat_ble_iff (a b c : Nat) :
-    (Nat.ble a b && Nat.ble b c) = true ↔ a ≤ b ∧ b ≤ c := by
-  simp only [Bool.and_eq_true, Nat.ble_eq]
+private theorem ivMask_eq_formula (lo hi : Nat) :
+    ivMask lo hi =
+      (if Nat.ble lo 5 && Nat.ble 5 hi then 1 else 0) +
+      (if Nat.ble lo 6 && Nat.ble 6 hi then 2 else 0) +
+      (if Nat.ble lo 7 && Nat.ble 7 hi then 4 else 0) +
+      (if Nat.ble lo 8 && Nat.ble 8 hi then 8 else 0) +
+      (if Nat.ble lo 9 && Nat.ble 9 hi then 16 else 0) := by
+  unfold ivMask
+  split <;> first | decide | rfl
 
-private theorem bool_and_nat_ble_false_iff (a b c : Nat) :
-    (Nat.ble a b && Nat.ble b c) = false ↔ ¬ (a ≤ b ∧ b ≤ c) := by
-  rw [Bool.eq_false_iff]
-  exact ⟨fun h hc => h ((bool_and_nat_ble_iff a b c).mpr hc),
-         fun h hc => h ((bool_and_nat_ble_iff a b c).mp hc)⟩
+theorem ivMask_le_31 (lo hi : Nat) : ivMask lo hi ≤ 31 := by
+  rw [ivMask_eq_formula]
+  have h1 : (if (Nat.ble lo 5 && Nat.ble 5 hi) = true then 1 else 0) ≤ 1 := by split <;> omega
+  have h2 : (if (Nat.ble lo 6 && Nat.ble 6 hi) = true then 2 else 0) ≤ 2 := by split <;> omega
+  have h3 : (if (Nat.ble lo 7 && Nat.ble 7 hi) = true then 4 else 0) ≤ 4 := by split <;> omega
+  have h4 : (if (Nat.ble lo 8 && Nat.ble 8 hi) = true then 8 else 0) ≤ 8 := by split <;> omega
+  have h5 : (if (Nat.ble lo 9 && Nat.ble 9 hi) = true then 16 else 0) ≤ 16 := by split <;> omega
+  omega
 
-theorem narrowCondsPred_sound (v : Nat → Nat) (x lo hi : Nat) (pos : Bool)
-    (hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = pos) :
+private theorem inMask_formula_aux (b5 b6 b7 b8 b9 : Bool) :
+    inMask ((if b5 then 1 else 0) + (if b6 then 2 else 0) + (if b7 then 4 else 0) +
+      (if b8 then 8 else 0) + (if b9 then 16 else 0)) 5 = b5 ∧
+    inMask ((if b5 then 1 else 0) + (if b6 then 2 else 0) + (if b7 then 4 else 0) +
+      (if b8 then 8 else 0) + (if b9 then 16 else 0)) 6 = b6 ∧
+    inMask ((if b5 then 1 else 0) + (if b6 then 2 else 0) + (if b7 then 4 else 0) +
+      (if b8 then 8 else 0) + (if b9 then 16 else 0)) 7 = b7 ∧
+    inMask ((if b5 then 1 else 0) + (if b6 then 2 else 0) + (if b7 then 4 else 0) +
+      (if b8 then 8 else 0) + (if b9 then 16 else 0)) 8 = b8 ∧
+    inMask ((if b5 then 1 else 0) + (if b6 then 2 else 0) + (if b7 then 4 else 0) +
+      (if b8 then 8 else 0) + (if b9 then 16 else 0)) 9 = b9 := by
+  cases b5 <;> cases b6 <;> cases b7 <;> cases b8 <;> cases b9 <;> decide
+
+theorem ivMask_spec {lo hi v : Nat} (hv5 : 5 ≤ v) (hv9 : v ≤ 9) :
+    inMask (ivMask lo hi) v = (Nat.ble lo v && Nat.ble v hi) := by
+  rw [ivMask_eq_formula]
+  have h := inMask_formula_aux
+    (Nat.ble lo 5 && Nat.ble 5 hi) (Nat.ble lo 6 && Nat.ble 6 hi)
+    (Nat.ble lo 7 && Nat.ble 7 hi) (Nat.ble lo 8 && Nat.ble 8 hi)
+    (Nat.ble lo 9 && Nat.ble 9 hi)
+  rcases (show v = 5 ∨ v = 6 ∨ v = 7 ∨ v = 8 ∨ v = 9 by omega) with rfl | rfl | rfl | rfl | rfl
+  · exact h.1
+  · exact h.2.1
+  · exact h.2.2.1
+  · exact h.2.2.2.1
+  · exact h.2.2.2.2
+
+theorem inMask_31 {v : Nat} (hv5 : 5 ≤ v) (hv9 : v ≤ 9) : inMask 31 v = true := by
+  rcases (show v = 5 ∨ v = 6 ∨ v = 7 ∨ v = 8 ∨ v = 9 by omega) with rfl | rfl | rfl | rfl | rfl <;> decide
+
+theorem inMask_zero (v : Nat) : inMask 0 v = false := by
+  unfold inMask; simp
+
+private def checkMaskTable : Bool :=
+  (List.range 32).all fun m =>
+    (List.range 32).all fun cm =>
+      Nat.ble (Nat.land m cm) 31 &&
+      Nat.ble (Nat.land m (31 - cm)) 31 &&
+      ([5, 6, 7, 8, 9] : List Nat).all fun v =>
+        let bM := inMask m v
+        let bC := inMask cm v
+        let bAnd := inMask (Nat.land m cm) v
+        let bSub := inMask (Nat.land m (31 - cm)) v
+        (bAnd == (bM && bC)) &&
+        (bSub == (bM && !bC)) &&
+        (!Nat.beq (Nat.land m cm) 0 || !bM || !bC) &&
+        (!Nat.beq (Nat.land m cm) m || !bM || bC)
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 40000000 in
+private theorem checkMaskTable_ok : checkMaskTable = true := by decide +kernel
+
+theorem mask_props {m cm v : Nat} (hm : m ≤ 31) (hcm : cm ≤ 31) (hv5 : 5 ≤ v) (hv9 : v ≤ 9) :
+    Nat.land m cm ≤ 31 ∧
+    Nat.land m (31 - cm) ≤ 31 ∧
+    inMask (Nat.land m cm) v = (inMask m v && inMask cm v) ∧
+    inMask (Nat.land m (31 - cm)) v = (inMask m v && !inMask cm v) ∧
+    (Nat.beq (Nat.land m cm) 0 = true → inMask m v = true → inMask cm v = false) ∧
+    (Nat.beq (Nat.land m cm) m = true → inMask m v = true → inMask cm v = true) := by
+  have hok := checkMaskTable_ok
+  unfold checkMaskTable at hok
+  have hmMem : m ∈ List.range 32 := List.mem_range.mpr (by omega)
+  have hcmMem : cm ∈ List.range 32 := List.mem_range.mpr (by omega)
+  have hvMem : v ∈ ([5, 6, 7, 8, 9] : List Nat) := by simp; omega
+  have h1 := List.all_eq_true.mp (List.all_eq_true.mp hok m hmMem) cm hcmMem
+  simp only [Bool.and_eq_true, Nat.ble_eq] at h1
+  have h2 := List.all_eq_true.mp h1.2 v hvMem
+  simp only [Bool.and_eq_true, beq_iff_eq, Bool.or_eq_true, Bool.not_eq_true'] at h2
+  refine ⟨h1.1.1, h1.1.2, h2.1.1.1, h2.1.1.2, ?_, ?_⟩
+  · intro hz hmv
+    rcases h2.1.2 with (h | h) | h
+    · rw [hz] at h; cases h
+    · rw [hmv] at h; cases h
+    · exact h
+  · intro heq hmv
+    rcases h2.2 with (h | h) | h
+    · rw [heq] at h; cases h
+    · rw [hmv] at h; cases h
+    · exact h
+
+theorem getDom_setDom (x nm : Nat) :
+    ∀ (dom : List (Nat × Nat)) (k : Nat),
+      getDom (setDom x nm dom) k = if k = x then nm else getDom dom k
+  | [], k => by
+      unfold setDom getDom
+      by_cases h : k = x
+      · subst h; simp [Nat.beq_refl]
+      · simp [getDom, nat_beq_false (Ne.symm h), h]
+  | (k0, m0) :: rest, k => by
+      unfold setDom
+      by_cases hkx : k0 = x
+      · subst hkx
+        simp only [Nat.beq_refl, getDom]
+        by_cases hk : k = k0
+        · subst hk; simp [Nat.beq_refl]
+        · simp [nat_beq_false (Ne.symm hk), hk]
+      · simp only [nat_beq_false hkx, getDom]
+        by_cases hk0 : k0 = k
+        · subst hk0
+          simp only [Nat.beq_refl]
+          have : k0 ≠ x := hkx
+          simp [this]
+        · simp only [nat_beq_false hk0]
+          exact getDom_setDom x nm rest k
+
+theorem domSat_setDom {v : Nat → Nat} {dom : List (Nat × Nat)} {x nm : Nat}
+    (hdom : domSat v dom) (hnm : inMask nm (v x) = true) (hnm31 : nm ≤ 31) :
+    domSat v (setDom x nm dom) := by
+  intro k
+  rw [getDom_setDom]
+  split
+  · subst_vars; exact ⟨hnm, hnm31⟩
+  · exact hdom k
+
+/-! ### Bitmask-Tagging Soundness (`varMaskOk`) -/
+
+private theorem land_lor_two_pow_ne_zero (a i : Nat) : Nat.land (Nat.lor a (2 ^ i)) (2 ^ i) ≠ 0 := by
+  intro h
+  have hb := congrArg (fun n => n.testBit i) h
+  simp [Nat.testBit_two_pow_self] at hb
+
+private theorem land_lor_left_ne_zero {a b c : Nat} (h : Nat.land a c ≠ 0) :
+    Nat.land (Nat.lor a b) c ≠ 0 := by
+  intro hz
+  apply h
+  apply Nat.eq_of_testBit_eq
+  intro i
+  have hb := congrArg (fun n => n.testBit i) hz
+  simp at hb ⊢
+  exact fun ha => hb (Or.inl ha)
+
+private theorem land_lor_right_ne_zero {a b c : Nat} (h : Nat.land b c ≠ 0) :
+    Nat.land (Nat.lor a b) c ≠ 0 := by
+  intro hz
+  apply h
+  apply Nat.eq_of_testBit_eq
+  intro i
+  have hb := congrArg (fun n => n.testBit i) hz
+  simp at hb ⊢
+  exact fun hb' => hb (Or.inr hb')
+
+def varMaskOk (d m : Nat) (cs : List CondIv) : Prop :=
+  ∀ c ∈ cs, Nat.land m (bitOf d c.1) ≠ 0
+
+def varMaskOkBrs (d m : Nat) (brs : List (List CondIv)) : Prop :=
+  ∀ cs ∈ brs, varMaskOk d m cs
+
+def varMaskOkClq (d m : Nat) (clq : InClique) : Prop :=
+  ∀ r ∈ clq, varMaskOkBrs d m r.2
+
+theorem maskOfConds_mono (d : Nat) :
+    ∀ (cs : List CondIv) (acc c : Nat),
+      Nat.land acc c ≠ 0 → Nat.land (maskOfConds d cs acc) c ≠ 0
+  | [], _, _, h => h
+  | x :: rest, acc, c, h =>
+      maskOfConds_mono d rest (Nat.lor acc (bitOf d x.1)) c (land_lor_left_ne_zero h)
+
+theorem maskOfConds_ok (d : Nat) :
+    ∀ (cs : List CondIv) (acc : Nat), varMaskOk d (maskOfConds d cs acc) cs
+  | [], _ => fun _ hm => by cases hm
+  | x :: rest, acc => by
+      intro c hc
+      rcases List.mem_cons.mp hc with rfl | hrest
+      · exact maskOfConds_mono d rest (Nat.lor acc (bitOf d c.1)) (bitOf d c.1)
+          (land_lor_two_pow_ne_zero acc (c.1 - d))
+      · exact maskOfConds_ok d rest (Nat.lor acc (bitOf d x.1)) c hrest
+
+theorem maskOfBrs_mono (d : Nat) :
+    ∀ (brs : List (List CondIv)) (acc c : Nat),
+      Nat.land acc c ≠ 0 → Nat.land (maskOfBrs d brs acc) c ≠ 0
+  | [], _, _, h => h
+  | cs :: rest, acc, c, h =>
+      maskOfBrs_mono d rest (maskOfConds d cs acc) c (maskOfConds_mono d cs acc c h)
+
+theorem maskOfBrs_ok (d : Nat) :
+    ∀ (brs : List (List CondIv)) (acc : Nat), varMaskOkBrs d (maskOfBrs d brs acc) brs
+  | [], _ => fun _ hm => by cases hm
+  | cs :: rest, acc => by
+      intro x hx
+      rcases List.mem_cons.mp hx with rfl | hrest
+      · intro c hc
+        exact maskOfBrs_mono d rest (maskOfConds d x acc) (bitOf d c.1) (maskOfConds_ok d x acc c hc)
+      · exact maskOfBrs_ok d rest (maskOfConds d cs acc) x hrest
+
+theorem maskOfClq_mono (d : Nat) :
+    ∀ (clq : InClique) (acc c : Nat),
+      Nat.land acc c ≠ 0 → Nat.land (maskOfClq d clq acc) c ≠ 0
+  | [], _, _, h => h
+  | (_, brs) :: rest, acc, c, h =>
+      maskOfClq_mono d rest (maskOfBrs d brs acc) c (maskOfBrs_mono d brs acc c h)
+
+theorem maskOfClq_ok (d : Nat) :
+    ∀ (clq : InClique) (acc : Nat), varMaskOkClq d (maskOfClq d clq acc) clq
+  | [], _ => fun _ hm => by cases hm
+  | (w, brs) :: rest, acc => by
+      intro r hr
+      rcases List.mem_cons.mp hr with rfl | hrest
+      · intro cs hcs c hc
+        exact maskOfClq_mono d rest (maskOfBrs d brs acc) (bitOf d c.1) (maskOfBrs_ok d brs acc cs hcs c hc)
+      · exact maskOfClq_ok d rest (maskOfBrs d brs acc) r hrest
+
+theorem narrowCondsMask_sound {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
     ∀ cs : List CondIv,
-      match narrowCondsPred x lo hi pos cs with
+      match narrowCondsMask x nm cs with
       | none => evalCondIv v cs = false
-      | some r => evalCondIv v r = evalCondIv v cs
-  | [] => rfl
+      | some r => evalCondIv v r = evalCondIv v cs ∧ (∀ c ∈ r, c ∈ cs)
+  | [] => ⟨rfl, fun _ h => h⟩
   | (k, clo, chi) :: rest => by
-      have ih := narrowCondsPred_sound v x lo hi pos hP rest
-      unfold narrowCondsPred
+      have ih := narrowCondsMask_sound hvx hnm31 hnm rest
+      unfold narrowCondsMask
+      dsimp only
       by_cases hkx : Nat.beq k x = true
       · have hkxEq : k = x := Nat.eq_of_beq_eq_true hkx
         subst hkxEq
-        simp only [Nat.beq_refl, Bool.not_true, Bool.false_eq_true, ite_false]
-        cases pos with
+        simp only [Nat.beq_refl]
+        have hmp := mask_props hnm31 (ivMask_le_31 clo chi) hvx.1 hvx.2
+        have hiv := ivMask_spec (lo := clo) (hi := chi) hvx.1 hvx.2
+        cases hz : Nat.beq (Nat.land nm (ivMask clo chi)) 0 with
         | true =>
-          simp only [ite_true]
-          have hlo : lo ≤ v k ∧ v k ≤ hi := (bool_and_nat_ble_iff lo (v k) hi).mp hP
-          by_cases hdisj : (Nat.blt hi clo || Nat.blt chi lo) = true
-          · simp only [hdisj, ite_true, evalCondIv]
-            have hdisjP : hi < clo ∨ chi < lo := by
-              simp only [Bool.or_eq_true, Nat.blt_eq] at hdisj; exact hdisj
-            have hf : (Nat.ble clo (v k) && Nat.ble (v k) chi) = false :=
-              (bool_and_nat_ble_false_iff clo (v k) chi).mpr (by omega)
-            simp [hf]
-          · simp only [Bool.eq_false_iff.mpr hdisj, Bool.false_eq_true, ite_false]
-            by_cases hcov : (Nat.ble clo lo && Nat.ble hi chi) = true
-            · simp only [hcov, ite_true]
-              have hcovP : clo ≤ lo ∧ hi ≤ chi := by
-                simp only [Bool.and_eq_true, Nat.ble_eq] at hcov; exact hcov
-              have ht : (Nat.ble clo (v k) && Nat.ble (v k) chi) = true :=
-                (bool_and_nat_ble_iff clo (v k) chi).mpr (by omega)
-              cases hr : narrowCondsPred k lo hi true rest with
-              | none =>
-                rw [hr] at ih
-                simp only [evalCondIv, ht, ite_true]; exact ih
-              | some r =>
-                rw [hr] at ih
-                simp only [evalCondIv, ht, ite_true]; exact ih
-            · simp only [Bool.eq_false_iff.mpr hcov, Bool.false_eq_true, ite_false]
-              let nlo := if Nat.blt clo lo = true then lo else clo
-              let nhi := if Nat.blt hi chi = true then hi else chi
-              have hEqCond : (Nat.ble nlo (v k) && Nat.ble (v k) nhi) =
-                  (Nat.ble clo (v k) && Nat.ble (v k) chi) := by
-                have hnlo : nlo = max clo lo := by
-                  dsimp only [nlo]
-                  by_cases h : clo < lo <;> simp [Nat.blt_eq, h] <;> omega
-                have hnhi : nhi = min hi chi := by
-                  dsimp only [nhi]
-                  by_cases h : hi < chi <;> simp [Nat.blt_eq, h] <;> omega
-                rw [hnlo, hnhi]
-                apply Bool.eq_iff_iff.mpr
-                simp only [bool_and_nat_ble_iff]
-                omega
-              cases hr : narrowCondsPred k lo hi true rest with
-              | none =>
-                rw [hr] at ih
-                simp only [evalCondIv, ih, ite_self]
-              | some r =>
-                rw [hr] at ih
-                dsimp only at ih
-                change evalCondIv v ((k, nlo, nhi) :: r) = evalCondIv v ((k, clo, chi) :: rest)
-                unfold evalCondIv
-                rw [hEqCond, ih]
+          dsimp only
+          have hcmF : inMask (ivMask clo chi) (v k) = false := hmp.2.2.2.2.1 hz hnm
+          rw [hiv] at hcmF
+          simp [evalCondIv, hcmF]
         | false =>
-          simp only [Bool.false_eq_true, ite_false]
-          have hnotP : ¬ (lo ≤ v k ∧ v k ≤ hi) := (bool_and_nat_ble_false_iff lo (v k) hi).mp hP
-          by_cases hsub : (Nat.ble lo clo && Nat.ble chi hi) = true
-          · simp only [hsub, ite_true, evalCondIv]
-            have hsubP : lo ≤ clo ∧ chi ≤ hi := by
-              simp only [Bool.and_eq_true, Nat.ble_eq] at hsub; exact hsub
-            have hf : (Nat.ble clo (v k) && Nat.ble (v k) chi) = false :=
-              (bool_and_nat_ble_false_iff clo (v k) chi).mpr (by omega)
-            simp [hf]
-          · simp only [Bool.eq_false_iff.mpr hsub, Bool.false_eq_true, ite_false]
-            by_cases hdisj : (Nat.blt hi clo || Nat.blt chi lo) = true
-            · simp only [hdisj, ite_true]
-              cases hr : narrowCondsPred k lo hi false rest with
-              | none => rw [hr] at ih; simp only [evalCondIv, ih, ite_self]
-              | some r => rw [hr] at ih; simp only [evalCondIv, ih]
-            · simp only [Bool.eq_false_iff.mpr hdisj, Bool.false_eq_true, ite_false]
-              have hnd : clo ≤ hi ∧ lo ≤ chi := by
-                simp only [Bool.or_eq_true, Nat.blt_eq, not_or] at hdisj; omega
-              by_cases hL : (Nat.blt clo lo && Nat.ble chi hi) = true
-              · simp only [hL, ite_true]
-                have hLP : clo < lo ∧ chi ≤ hi := by
-                  simp only [Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hL; exact hL
-                have hEqCond : (Nat.ble clo (v k) && Nat.ble (v k) (lo - 1)) =
-                    (Nat.ble clo (v k) && Nat.ble (v k) chi) := by
-                  apply Bool.eq_iff_iff.mpr; simp only [bool_and_nat_ble_iff]; omega
-                cases hr : narrowCondsPred k lo hi false rest with
-                | none => rw [hr] at ih; simp only [evalCondIv, ih, ite_self]
-                | some r => rw [hr] at ih; simp only [evalCondIv, hEqCond, ih]
-              · simp only [Bool.eq_false_iff.mpr hL, Bool.false_eq_true, ite_false]
-                by_cases hR : (Nat.ble lo clo && Nat.blt hi chi) = true
-                · simp only [hR, ite_true]
-                  have hRP : lo ≤ clo ∧ hi < chi := by
-                    simp only [Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hR; exact hR
-                  have hEqCond : (Nat.ble (hi + 1) (v k) && Nat.ble (v k) chi) =
-                      (Nat.ble clo (v k) && Nat.ble (v k) chi) := by
-                    apply Bool.eq_iff_iff.mpr; simp only [bool_and_nat_ble_iff]; omega
-                  cases hr : narrowCondsPred k lo hi false rest with
-                  | none => rw [hr] at ih; simp only [evalCondIv, ih, ite_self]
-                  | some r => rw [hr] at ih; simp only [evalCondIv, hEqCond, ih]
-                · simp only [Bool.eq_false_iff.mpr hR, Bool.false_eq_true, ite_false]
-                  cases hr : narrowCondsPred k lo hi false rest with
-                  | none => rw [hr] at ih; simp only [evalCondIv, ih, ite_self]
-                  | some r => rw [hr] at ih; simp only [evalCondIv, ih]
-      · have hkf : Nat.beq k x = false := Bool.eq_false_iff.mpr hkx
-        simp only [hkf, Bool.not_false, ite_true]
-        cases hr : narrowCondsPred x lo hi pos rest with
-        | none => rw [hr] at ih; simp only [evalCondIv, ih, ite_self]
-        | some r => rw [hr] at ih; simp only [evalCondIv, ih]
+          dsimp only
+          cases hsub : Nat.beq (Nat.land nm (ivMask clo chi)) nm with
+          | true =>
+            dsimp only
+            have hcmT : inMask (ivMask clo chi) (v k) = true := hmp.2.2.2.2.2 hsub hnm
+            rw [hiv] at hcmT
+            cases hr : narrowCondsMask k nm rest <;> rw [hr] at ih
+            · simp only [evalCondIv, hcmT, ite_true]; exact ih
+            · refine ⟨?_, fun c hc => List.mem_cons_of_mem _ (ih.2 c hc)⟩
+              simp only [evalCondIv, hcmT, ite_true]; exact ih.1
+          | false =>
+            dsimp only
+            cases hr : narrowCondsMask k nm rest <;> rw [hr] at ih
+            · simp only [evalCondIv, ih, ite_self]
+            · refine ⟨?_, fun c hc => ?_⟩
+              · simp only [evalCondIv, ih.1]
+              · rcases List.mem_cons.mp hc with rfl | hcr
+                · exact List.mem_cons_self
+                · exact List.mem_cons_of_mem _ (ih.2 c hcr)
+      · simp only [Bool.eq_false_iff.mpr hkx]
+        cases hr : narrowCondsMask x nm rest <;> rw [hr] at ih
+        · simp only [evalCondIv, ih, ite_self]
+        · refine ⟨?_, fun c hc => ?_⟩
+          · simp only [evalCondIv, ih.1]
+          · rcases List.mem_cons.mp hc with rfl | hcr
+            · exact List.mem_cons_self
+            · exact List.mem_cons_of_mem _ (ih.2 c hcr)
 
-theorem narrowBrsPred_sound (v : Nat → Nat) (x lo hi : Nat) (pos : Bool)
-    (hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = pos) :
-    ∀ (brs acc : List (List CondIv)),
-      match narrowBrsPred x lo hi pos brs acc with
+def evalOutListT (v : Nat → Nat) : List OutRuleT → Nat
+  | [] => 0
+  | (_, w, cs) :: rest => (if evalCondIv v cs then w else 0) + evalOutListT v rest
+
+def AllOutMaskOk (d : Nat) (ao : List OutRuleT) : Prop :=
+  ∀ p ∈ ao, varMaskOk d p.1 p.2.2
+
+theorem tagOut_sound (d : Nat) (v : Nat → Nat) :
+    ∀ ao : List OutRule,
+      evalOutListT v (tagOut d ao) = evalOutList v ao ∧ AllOutMaskOk d (tagOut d ao)
+  | [] => ⟨rfl, fun _ h => by cases h⟩
+  | (w, cs) :: rest => by
+      obtain ⟨ih1, ih2⟩ := tagOut_sound d v rest
+      refine ⟨?_, ?_⟩
+      · simp only [tagOut, evalOutListT, evalOutList, ih1]
+      · intro p hp
+        rcases List.mem_cons.mp hp with rfl | hpr
+        · exact maskOfConds_ok d cs 0
+        · exact ih2 p hpr
+
+theorem narrowOutMaskT_sound {d : Nat} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ (ao : List OutRuleT) (acc : Nat),
+      AllOutMaskOk d ao →
+      let p := narrowOutMaskT x (bitOf d x) nm ao acc
+      p.2 + evalOutListT v p.1 = acc + evalOutListT v ao ∧ AllOutMaskOk d p.1
+  | [], acc, _ => ⟨by simp [narrowOutMaskT, evalOutListT], fun _ h => by cases h⟩
+  | (om, w, cs) :: rest, acc, hok => by
+      have hhead : varMaskOk d om cs := hok (om, w, cs) List.mem_cons_self
+      have htail : AllOutMaskOk d rest := fun p hp => hok p (List.mem_cons_of_mem _ hp)
+      unfold narrowOutMaskT
+      cases hz : Nat.beq (Nat.land om (bitOf d x)) 0 with
+      | true =>
+        dsimp only
+        have ih := narrowOutMaskT_sound hvx hnm31 hnm rest acc htail
+        dsimp only at ih
+        refine ⟨?_, ?_⟩
+        · simp only [evalOutListT]; omega
+        · intro p hp
+          rcases List.mem_cons.mp hp with rfl | hpr
+          · exact hhead
+          · exact ih.2 p hpr
+      | false =>
+        dsimp only
+        have hc := narrowCondsMask_sound hvx hnm31 hnm cs
+        cases hnr : narrowCondsMask x nm cs <;> rw [hnr] at hc
+        · dsimp only
+          have ih := narrowOutMaskT_sound hvx hnm31 hnm rest acc htail
+          dsimp only at ih
+          refine ⟨?_, ih.2⟩
+          simp only [evalOutListT, hc, Bool.false_eq_true, ite_false]; omega
+        · rename_i cs2
+          cases cs2 with
+          | nil =>
+            dsimp only
+            have ih := narrowOutMaskT_sound hvx hnm31 hnm rest (acc + w) htail
+            dsimp only at ih
+            refine ⟨?_, ih.2⟩
+            have htrue : evalCondIv v cs = true := by rw [← hc.1]; rfl
+            simp only [evalOutListT, htrue, ite_true]; omega
+          | cons hd tl =>
+            dsimp only
+            have ih := narrowOutMaskT_sound hvx hnm31 hnm rest acc htail
+            dsimp only at ih
+            refine ⟨?_, ?_⟩
+            · simp only [evalOutListT, hc.1]; omega
+            · intro p hp
+              rcases List.mem_cons.mp hp with rfl | hpr
+              · intro c hcMem; exact hhead c (hc.2 c hcMem)
+              · exact ih.2 p hpr
+
+theorem narrowBrsMask_sound {d : Nat} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ (m : Nat) (brs acc : List (List CondIv)),
+      varMaskOkBrs d m brs →
+      varMaskOkBrs d m acc →
+      match narrowBrsMask x nm brs acc with
       | none => evalBrs v brs = true
-      | some res => evalBrs v res = (evalBrs v brs || evalBrs v acc)
-  | [], acc => by simp [narrowBrsPred, evalBrs]
-  | cs :: rest, acc => by
-      have hc := narrowCondsPred_sound v x lo hi pos hP cs
-      unfold narrowBrsPred
-      cases hnc : narrowCondsPred x lo hi pos cs with
+      | some res => evalBrs v res = (evalBrs v brs || evalBrs v acc) ∧ varMaskOkBrs d m res
+  | _, [], acc, _, hacc => ⟨by simp [evalBrs], hacc⟩
+  | m, cs :: rest, acc, hbrs, hacc => by
+      have hcsM : varMaskOk d m cs := hbrs cs List.mem_cons_self
+      have hrestM : varMaskOkBrs d m rest := fun x hx => hbrs x (List.mem_cons_of_mem _ hx)
+      have hc := narrowCondsMask_sound hvx hnm31 hnm cs
+      unfold narrowBrsMask
+      cases hnc : narrowCondsMask x nm cs with
       | none =>
         rw [hnc] at hc
-        have ih := narrowBrsPred_sound v x lo hi pos hP rest acc
-        cases hrec : narrowBrsPred x lo hi pos rest acc with
-        | none => rw [hrec] at ih; simp only [evalBrs, hc, Bool.false_eq_true, ite_false]; exact ih
-        | some res => rw [hrec] at ih; simp only [evalBrs, hc, Bool.false_eq_true, ite_false]; exact ih
+        have ih := narrowBrsMask_sound hvx hnm31 hnm m rest acc hrestM hacc
+        cases hrec : narrowBrsMask x nm rest acc <;> rw [hrec] at ih <;>
+          simp only [evalBrs, hc, Bool.false_eq_true, ite_false] <;> exact ih
       | some r =>
         rw [hnc] at hc
         cases r with
         | nil =>
           simp only [evalCondIv] at hc
-          simp only [evalBrs, ← hc, ite_true]
+          simp only [evalBrs, ← hc.1, ite_true]
         | cons hd tl =>
           dsimp only
-          have ih := narrowBrsPred_sound v x lo hi pos hP rest ((hd :: tl) :: acc)
-          cases hrec : narrowBrsPred x lo hi pos rest ((hd :: tl) :: acc) with
+          have hacc' : varMaskOkBrs d m ((hd :: tl) :: acc) := by
+            intro y hy
+            rcases List.mem_cons.mp hy with rfl | hyA
+            · intro c hcMem; exact hcsM c (hc.2 c hcMem)
+            · exact hacc y hyA
+          have ih := narrowBrsMask_sound hvx hnm31 hnm m rest ((hd :: tl) :: acc) hrestM hacc'
+          cases hrec : narrowBrsMask x nm rest ((hd :: tl) :: acc) with
           | none =>
             rw [hrec] at ih
             dsimp only at ih ⊢
@@ -583,236 +835,782 @@ theorem narrowBrsPred_sound (v : Nat → Nat) (x lo hi : Nat) (pos : Bool)
           | some res =>
             rw [hrec] at ih
             dsimp only at ih hc ⊢
+            refine ⟨?_, ih.2⟩
             simp only [evalBrs] at ih ⊢
-            rw [ih, hc]
+            rw [ih.1, hc.1]
             cases evalCondIv v cs <;> cases evalBrs v rest <;> cases evalBrs v acc <;> rfl
 
-theorem narrowSecPred_sound (v : Nat → Nat) (x lo hi : Nat) (pos : Bool)
-    (hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = pos) :
-    ∀ sec : List InRule, evalInSec v (narrowSecPred x lo hi pos sec) = evalInSec v sec
-  | [] => rfl
-  | (w, brs) :: rest => by
-      have ih := narrowSecPred_sound v x lo hi pos hP rest
-      unfold narrowSecPred
+theorem narrowCliqueMaskAux_sound {d : Nat} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ (m : Nat) (clq acc : List InRule),
+      AtMostOneFires v clq →
+      AtMostOneFires v acc →
+      (∀ r ∈ clq, evalBrs v r.2 = true → ∀ a ∈ acc, evalBrs v a.2 = false) →
+      varMaskOkClq d m clq →
+      varMaskOkClq d m acc →
+      evalInSec v (narrowCliqueMaskAux x nm clq acc) = evalInSec v clq + evalInSec v acc ∧
+      AtMostOneFires v (narrowCliqueMaskAux x nm clq acc) ∧
+      varMaskOkClq d m (narrowCliqueMaskAux x nm clq acc)
+  | _, [], acc, _, hacc, _, _, haccM => ⟨by simp [narrowCliqueMaskAux, evalInSec], hacc, haccM⟩
+  | m, (w, brs) :: rest, acc, ⟨hhead, htail⟩, hacc, hdisj, hclqM, haccM => by
+      have hdisjRest : ∀ r ∈ rest, evalBrs v r.2 = true → ∀ a ∈ acc, evalBrs v a.2 = false :=
+        fun r hr => hdisj r (List.mem_cons_of_mem _ hr)
+      have hbrsM : varMaskOkBrs d m brs := hclqM (w, brs) List.mem_cons_self
+      have hrestM : varMaskOkClq d m rest := fun r hr => hclqM r (List.mem_cons_of_mem _ hr)
+      have hforcedM : varMaskOkClq d m [(w, [[]])] := by
+        intro r hr cs hcs c hc
+        rcases List.mem_singleton.mp hr with rfl
+        rcases List.mem_singleton.mp hcs with rfl
+        cases hc
+      have hforced : evalBrs v brs = true →
+          evalInSec v [(w, [[]])] = evalInSec v ((w, brs) :: rest) + evalInSec v acc ∧
+          AtMostOneFires v [(w, [[]])] ∧
+          varMaskOkClq d m [(w, [[]])] := by
+        intro hbrT
+        have hzRest : evalInSec v rest = 0 := evalInSec_eq_zero_of_all_false (hhead hbrT)
+        have hzAcc : evalInSec v acc = 0 :=
+          evalInSec_eq_zero_of_all_false (hdisj (w, brs) List.mem_cons_self hbrT)
+        refine ⟨?_, ⟨(fun _ _ hm => by cases hm), trivial⟩, hforcedM⟩
+        simp only [evalInSec, evalBrs, evalCondIv, ite_true, hbrT, hzRest, hzAcc, Nat.add_zero]
+      have hgeneral :
+          evalInSec v (match narrowBrsMask x nm brs [] with
+            | none => [(w, [[]])]
+            | some [] => narrowCliqueMaskAux x nm rest acc
+            | some nbrs => narrowCliqueMaskAux x nm rest ((w, nbrs) :: acc)) =
+          evalInSec v ((w, brs) :: rest) + evalInSec v acc ∧
+          AtMostOneFires v (match narrowBrsMask x nm brs [] with
+            | none => [(w, [[]])]
+            | some [] => narrowCliqueMaskAux x nm rest acc
+            | some nbrs => narrowCliqueMaskAux x nm rest ((w, nbrs) :: acc)) ∧
+          varMaskOkClq d m (match narrowBrsMask x nm brs [] with
+            | none => [(w, [[]])]
+            | some [] => narrowCliqueMaskAux x nm rest acc
+            | some nbrs => narrowCliqueMaskAux x nm rest ((w, nbrs) :: acc)) := by
+        have hb := narrowBrsMask_sound hvx hnm31 hnm m brs [] hbrsM (fun _ h => by cases h)
+        cases hnb : narrowBrsMask x nm brs [] with
+        | none =>
+          rw [hnb] at hb
+          exact hforced hb
+        | some nbrs =>
+          rw [hnb] at hb
+          have hbEq : evalBrs v nbrs = evalBrs v brs := by simpa [evalBrs] using hb.1
+          cases nbrs with
+          | nil =>
+            have hbf : evalBrs v brs = false := hbEq.symm
+            have ih := narrowCliqueMaskAux_sound hvx hnm31 hnm m rest acc htail hacc hdisjRest hrestM haccM
+            simpa [evalInSec, hbf] using ih
+          | cons n0 ns =>
+            have hacc' : AtMostOneFires v ((w, n0 :: ns) :: acc) :=
+              ⟨fun hfire a ha => hdisj (w, brs) List.mem_cons_self (hbEq ▸ hfire) a ha, hacc⟩
+            have hdisj' : ∀ r ∈ rest, evalBrs v r.2 = true → ∀ a ∈ ((w, n0 :: ns) :: acc), evalBrs v a.2 = false := by
+              intro r hr hrT a ha
+              rcases List.mem_cons.mp ha with rfl | haAcc
+              · dsimp only
+                rw [hbEq]
+                apply Bool.eq_false_iff.mpr
+                intro hbrT
+                have := hhead hbrT r hr
+                rw [hrT] at this; cases this
+              · exact hdisjRest r hr hrT a haAcc
+            have haccM' : varMaskOkClq d m ((w, n0 :: ns) :: acc) := by
+              intro r hr
+              rcases List.mem_cons.mp hr with rfl | haccMem
+              · exact hb.2
+              · exact haccM r haccMem
+            have ih := narrowCliqueMaskAux_sound hvx hnm31 hnm m rest ((w, n0 :: ns) :: acc) htail hacc' hdisj' hrestM haccM'
+            refine ⟨?_, ih.2.1, ih.2.2⟩
+            rw [ih.1]
+            simp only [evalInSec, hbEq]
+            omega
+      unfold narrowCliqueMaskAux
       cases brs with
-      | nil =>
-        simp only [narrowBrsPred, evalInSec, evalBrs, Bool.false_eq_true, ite_false, Nat.zero_add]
-        exact ih
+      | nil => exact hgeneral
       | cons b0 bs =>
         cases b0 with
         | nil =>
           cases bs with
-          | nil => simp only [evalInSec, ih]
-          | cons b1 bs1 =>
-            dsimp only
-            have hb := narrowBrsPred_sound v x lo hi pos hP ([] :: b1 :: bs1) []
-            cases hnb : narrowBrsPred x lo hi pos ([] :: b1 :: bs1) [] with
-            | none =>
-              rw [hnb] at hb
-              simp only [evalInSec, evalBrs, evalCondIv, ite_true, ih]
-            | some nbrs =>
-              rw [hnb] at hb
-              dsimp only at hb
-              have hbt : evalBrs v nbrs = true := by simpa [evalBrs, evalCondIv] using hb
-              cases nbrs with
-              | nil => simp [evalBrs] at hbt
-              | cons _ _ =>
-                simp only [evalInSec]
-                rw [hbt]
-                simp only [evalBrs, evalCondIv, ite_true, ih]
-        | cons c0 cs0 =>
-          dsimp only
-          have hb := narrowBrsPred_sound v x lo hi pos hP ((c0 :: cs0) :: bs) []
-          cases hnb : narrowBrsPred x lo hi pos ((c0 :: cs0) :: bs) [] with
-          | none =>
-            rw [hnb] at hb
-            dsimp only at hb
-            simp only [evalInSec]
-            rw [hb]
-            simp only [evalBrs, evalCondIv, ite_true, ih]
-          | some nbrs =>
-            rw [hnb] at hb
-            dsimp only at hb
-            have hb' : evalBrs v nbrs = evalBrs v ((c0 :: cs0) :: bs) := by
-              simpa [evalBrs] using hb
-            cases nbrs with
-            | nil =>
-              have hbf : evalBrs v ((c0 :: cs0) :: bs) = false := hb'.symm
-              simp only [evalInSec, hbf, Bool.false_eq_true, ite_false, Nat.zero_add, ih]
-            | cons _ _ =>
-              simp only [evalInSec, hb', ih]
+          | nil => exact hforced (by simp [evalBrs, evalCondIv])
+          | cons _ _ => exact hgeneral
+        | cons _ _ => exact hgeneral
 
-theorem narrowFbsPred_sound (v : Nat → Nat) (x lo hi : Nat) (pos : Bool)
-    (hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = pos) :
-    ∀ (fbs acc : List (List CondIv)),
-      (∀ fb ∈ fbs, evalCondIv v fb = false) →
-      (∀ fb ∈ acc, evalCondIv v fb = false) →
-      match narrowFbsPred x lo hi pos fbs acc with
-      | none => False
-      | some nfbs => ∀ fb ∈ nfbs, evalCondIv v fb = false
-  | [], acc, _, hAcc => hAcc
-  | fb :: rest, acc, hFbs, hAcc => by
-      have hfb0 : evalCondIv v fb = false := hFbs fb List.mem_cons_self
-      have hrest : ∀ f ∈ rest, evalCondIv v f = false := fun f hf => hFbs f (List.mem_cons_of_mem _ hf)
-      have hc := narrowCondsPred_sound v x lo hi pos hP fb
-      unfold narrowFbsPred
-      cases hnc : narrowCondsPred x lo hi pos fb with
-      | none => exact narrowFbsPred_sound v x lo hi pos hP rest acc hrest hAcc
-      | some r =>
-        rw [hnc] at hc
-        cases r with
-        | nil =>
-          simp only [evalCondIv] at hc
-          rw [hfb0] at hc; cases hc
-        | cons hd tl =>
-          refine narrowFbsPred_sound v x lo hi pos hP rest ((hd :: tl) :: acc) hrest fun f hf => ?_
-          rcases List.mem_cons.mp hf with rfl | hmem
-          · exact hc.trans hfb0
-          · exact hAcc f hmem
-
-def evalSecsCap (v : Nat → Nat) : List (Nat × List InRule) → Nat
+def evalClqsT (v : Nat → Nat) : List ClqT → Nat
   | [] => 0
-  | (cap, sec) :: rest => min (evalInSec v sec) cap + evalSecsCap v rest
+  | (_, clq) :: rest => evalInSec v clq + evalClqsT v rest
 
-theorem sumSecUBs_add : ∀ (secs : List (Nat × List InRule)) (acc : Nat),
-    sumSecUBs secs acc = acc + sumSecUBs secs 0
-  | [], acc => by simp [sumSecUBs]
-  | (cap, sec) :: rest, acc => by
-      simp only [sumSecUBs, Nat.zero_add]
-      rw [sumSecUBs_add rest (acc + if Nat.ble (sumInW sec 0) cap then sumInW sec 0 else cap),
-          sumSecUBs_add rest (if Nat.ble (sumInW sec 0) cap then sumInW sec 0 else cap)]
+def ClqsTOk (d sm : Nat) (v : Nat → Nat) (clqs : List ClqT) : Prop :=
+  ∀ p ∈ clqs, AtMostOneFires v p.2 ∧ varMaskOkClq d p.1 p.2 ∧ varMaskOkClq d sm p.2
+
+theorem tagClqs_sound (d : Nat) (v : Nat → Nat) :
+    ∀ clqs : List InClique,
+      SecMutex v clqs →
+      let p := tagClqs d clqs
+      evalClqsT v p.2 = evalCliquesSum v clqs ∧ ClqsTOk d p.1 v p.2
+  | [], _ => ⟨rfl, fun _ h => by cases h⟩
+  | clq :: rest, hmut => by
+      have hhead : AtMostOneFires v clq := hmut clq List.mem_cons_self
+      have htail : SecMutex v rest := fun c hc => hmut c (List.mem_cons_of_mem _ hc)
+      have ih := tagClqs_sound d v rest htail
+      unfold tagClqs
+      rcases hrec : tagClqs d rest with ⟨mr, rs⟩
+      rw [hrec] at ih
+      dsimp only at ih ⊢
+      refine ⟨?_, ?_⟩
+      · simp only [evalClqsT, evalCliquesSum, ih.1]
+      · intro p hp
+        rcases List.mem_cons.mp hp with rfl | hpr
+        · refine ⟨hhead, maskOfClq_ok d clq 0, fun r hr cs hcs c hc => ?_⟩
+          exact land_lor_left_ne_zero (maskOfClq_ok d clq 0 r hr cs hcs c hc)
+        · obtain ⟨h1, h2, h3⟩ := ih.2 p hpr
+          refine ⟨h1, h2, fun r hr cs hcs c hc => ?_⟩
+          exact land_lor_right_ne_zero (h3 r hr cs hcs c hc)
+
+theorem sumClqsMaxT_add :
+    ∀ (clqs : List ClqT) (acc : Nat), sumClqsMaxT clqs acc = acc + sumClqsMaxT clqs 0
+  | [], acc => by simp [sumClqsMaxT]
+  | (_, clq) :: rest, acc => by
+      simp only [sumClqsMaxT, Nat.zero_add]
+      rw [sumClqsMaxT_add rest (acc + maxRuleW clq 0), sumClqsMaxT_add rest (maxRuleW clq 0)]
       omega
 
-theorem evalSecsCap_le_sumSecUBs (v : Nat → Nat) :
-    ∀ secs : List (Nat × List InRule), evalSecsCap v secs ≤ sumSecUBs secs 0
-  | [] => Nat.le_refl 0
-  | (cap, sec) :: rest => by
-      have ih := evalSecsCap_le_sumSecUBs v rest
-      have hle := evalInSec_le_sumInW v sec
-      simp only [evalSecsCap, sumSecUBs, Nat.zero_add]
-      rw [sumSecUBs_add rest]
-      by_cases hb : Nat.ble (sumInW sec 0) cap = true
-      · simp only [hb, ite_true]
-        have := Nat.ble_eq.mp hb; omega
-      · simp only [Bool.eq_false_iff.mpr hb, Bool.false_eq_true, ite_false]; omega
+theorem evalClqsT_le_sumClqsMaxT {d sm : Nat} {v : Nat → Nat} :
+    ∀ clqs : List ClqT, ClqsTOk d sm v clqs → evalClqsT v clqs ≤ sumClqsMaxT clqs 0
+  | [], _ => Nat.le_refl 0
+  | (cm, clq) :: rest, hok => by
+      have h1 : evalInSec v clq ≤ maxRuleW clq 0 := by
+        have h := evalCliquesSum_le_sumCliquesMax (v := v) (s := [clq])
+          (fun c hc => by rcases List.mem_singleton.mp hc with rfl; exact (hok (cm, c) List.mem_cons_self).1)
+        simpa [evalCliquesSum, sumCliquesMax] using h
+      have ih := evalClqsT_le_sumClqsMaxT rest (fun p hp => hok p (List.mem_cons_of_mem _ hp))
+      simp only [evalClqsT, sumClqsMaxT, Nat.zero_add]
+      rw [sumClqsMaxT_add rest]
+      omega
 
-theorem narrowSecsPred_sound (v : Nat → Nat) (d u x lo hi : Nat) (pos : Bool)
-    (hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = pos) :
-    ∀ (j : Nat) (secs : List (Nat × List InRule)),
-      evalSecsCap v (narrowSecsPred d u x lo hi pos j secs) = evalSecsCap v secs
-  | _, [] => rfl
-  | j, (cap, sec) :: rest => by
-      unfold narrowSecsPred evalSecsCap
-      rw [narrowSecsPred_sound v d u x lo hi pos hP (j + 1) rest]
-      split
-      · rw [narrowSecPred_sound v x lo hi pos hP sec]
-      · rfl
+theorem narrowClqsT_sound {d sm : Nat} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ clqs : List ClqT, ClqsTOk d sm v clqs →
+      evalClqsT v (narrowClqsT x (bitOf d x) nm clqs) = evalClqsT v clqs ∧
+      ClqsTOk d sm v (narrowClqsT x (bitOf d x) nm clqs)
+  | [], _ => ⟨rfl, fun _ h => by cases h⟩
+  | (cm, clq) :: rest, hok => by
+      obtain ⟨hheadMut, hheadCm, hheadSm⟩ := hok (cm, clq) List.mem_cons_self
+      have ih := narrowClqsT_sound hvx hnm31 hnm rest (fun p hp => hok p (List.mem_cons_of_mem _ hp))
+      unfold narrowClqsT
+      cases hz : Nat.beq (Nat.land cm (bitOf d x)) 0 with
+      | true =>
+        dsimp only
+        refine ⟨by simp only [evalClqsT, ih.1], fun p hp => ?_⟩
+        rcases List.mem_cons.mp hp with rfl | hpr
+        · exact ⟨hheadMut, hheadCm, hheadSm⟩
+        · exact ih.2 p hpr
+      | false =>
+        dsimp only
+        have h1 := narrowCliqueMaskAux_sound hvx hnm31 hnm cm clq []
+          hheadMut trivial (fun _ _ _ _ ha => by cases ha) hheadCm (fun _ h => by cases h)
+        have h1s := narrowCliqueMaskAux_sound hvx hnm31 hnm sm clq []
+          hheadMut trivial (fun _ _ _ _ ha => by cases ha) hheadSm (fun _ h => by cases h)
+        simp only [evalInSec, Nat.add_zero] at h1
+        have hkeep : ∀ clq2, narrowCliqueMaskAux x nm clq [] = clq2 →
+            evalClqsT v ((cm, clq2) :: narrowClqsT x (bitOf d x) nm rest) = evalClqsT v ((cm, clq) :: rest) ∧
+            ClqsTOk d sm v ((cm, clq2) :: narrowClqsT x (bitOf d x) nm rest) := by
+          intro clq2 heq
+          rw [heq] at h1 h1s
+          refine ⟨by simp only [evalClqsT, h1.1, ih.1], fun p hp => ?_⟩
+          rcases List.mem_cons.mp hp with rfl | hpr
+          · exact ⟨h1.2.1, h1.2.2, h1s.2.2⟩
+          · exact ih.2 p hpr
+        cases hnc : narrowCliqueMaskAux x nm clq [] with
+        | nil =>
+          rw [hnc] at h1
+          refine ⟨?_, ih.2⟩
+          simp only [evalClqsT, ih.1, ← h1.1, evalInSec, Nat.zero_add]
+        | cons r0 rs0 =>
+          cases rs0 with
+          | cons r1 rs1 => simp only; exact hkeep _ hnc
+          | nil =>
+            rcases r0 with ⟨w0, brs0⟩
+            cases brs0 with
+            | nil => simp only; exact hkeep _ hnc
+            | cons b0 bs0 =>
+              cases b0 with
+              | cons _ _ => simp only; exact hkeep _ hnc
+              | nil =>
+                cases bs0 with
+                | cons _ _ => simp only; exact hkeep _ hnc
+                | nil =>
+                  rw [hnc] at h1 h1s
+                  dsimp only
+                  refine ⟨by simp only [evalClqsT, h1.1, ih.1], fun p hp => ?_⟩
+                  rcases List.mem_cons.mp hp with rfl | hpr
+                  · refine ⟨h1.2.1, ?_, h1s.2.2⟩
+                    intro r hr cs hcs c hc
+                    rcases List.mem_singleton.mp hr with rfl
+                    rcases List.mem_singleton.mp hcs with rfl
+                    cases hc
+                  · exact ih.2 p hpr
 
-theorem findUnitFb_mem : ∀ {fbs : List (List CondIv)} {c : CondIv},
-    findUnitFb fbs = some c → [c] ∈ fbs
+def evalSecsT (isLarge : Bool) (v : Nat → Nat) : List SecT → Nat
+  | [] => 0
+  | (cap, _, _, clqs) :: rest =>
+      (if isLarge then min (evalClqsT v clqs) cap else evalClqsT v clqs) +
+        evalSecsT isLarge v rest
+
+def AllSecsOk (d : Nat) (isLarge : Bool) (v : Nat → Nat) (secs : List SecT) : Prop :=
+  ∀ s ∈ secs, ClqsTOk d s.2.1 v s.2.2.2 ∧ s.2.2.1 = secUB isLarge s.1 s.2.2.2
+
+theorem mkSecT_sound (d : Nat) (isLarge : Bool) (v : Nat → Nat) (cap : Nat) (clqs : List InClique)
+    (hmut : SecMutex v clqs) :
+    let s := mkSecT d isLarge cap clqs
+    (if isLarge then min (evalCliquesSum v clqs) cap else evalCliquesSum v clqs) ≤
+      (if isLarge then min (evalClqsT v s.2.2.2) s.1 else evalClqsT v s.2.2.2) ∧
+    ClqsTOk d s.2.1 v s.2.2.2 ∧
+    s.2.2.1 = secUB isLarge s.1 s.2.2.2 := by
+  have ht := tagClqs_sound d v clqs hmut
+  unfold mkSecT
+  cases isLarge with
+  | false =>
+    rcases htc : tagClqs d clqs with ⟨sm, tc⟩
+    rw [htc] at ht
+    dsimp only at ht ⊢
+    refine ⟨by simp [ht.1], ht.2, by unfold secUB; rfl⟩
+  | true =>
+    cases hz : Nat.beq cap 0 with
+    | true =>
+      have hc0 : cap = 0 := Nat.eq_of_beq_eq_true hz
+      subst hc0
+      dsimp only
+      refine ⟨by simp [evalClqsT], (fun _ h => by cases h), ?_⟩
+      unfold secUB sumClqsMaxT; rfl
+    | false =>
+      rcases htc : tagClqs d clqs with ⟨sm, tc⟩
+      rw [htc] at ht
+      dsimp only at ht ⊢
+      cases hcap : Nat.ble cap (sumForcedT tc 0) with
+      | true =>
+        dsimp only
+        refine ⟨?_, ?_, ?_⟩
+        · simp only [ite_true, evalClqsT, evalInSec, evalBrs, evalCondIv, Nat.add_zero]
+          rw [Nat.min_self]; exact Nat.min_le_right _ _
+        · intro p hp
+          rcases List.mem_singleton.mp hp with rfl
+          refine ⟨⟨(fun _ _ h => by cases h), trivial⟩, ?_, ?_⟩
+          · intro r hr cs hcs c hc
+            rcases List.mem_singleton.mp hr with rfl
+            rcases List.mem_singleton.mp hcs with rfl
+            cases hc
+          · intro r hr cs hcs c hc
+            rcases List.mem_singleton.mp hr with rfl
+            rcases List.mem_singleton.mp hcs with rfl
+            cases hc
+        · cases cap with
+          | zero => rfl
+          | succ c' => simp only [secUB, sumClqsMaxT, maxRuleW, Nat.zero_add]; split <;> cases Nat.ble (c' + 1) (c' + 1) <;> rfl
+      | false =>
+        dsimp only
+        refine ⟨by simp [ht.1], ht.2, rfl⟩
+
+theorem narrowSecsMaskT_sound {d : Nat} {isLarge : Bool} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ secs : List SecT, AllSecsOk d isLarge v secs →
+      (if isLarge then evalSecsT true v secs ≤ evalSecsT true v (narrowSecsMaskT true x (bitOf d x) nm secs)
+       else evalSecsT false v (narrowSecsMaskT false x (bitOf d x) nm secs) = evalSecsT false v secs) ∧
+      AllSecsOk d isLarge v (narrowSecsMaskT isLarge x (bitOf d x) nm secs)
+  | [], _ => ⟨by cases isLarge <;> simp [narrowSecsMaskT, evalSecsT], fun _ h => by cases h⟩
+  | (cap, sm, ub, clqs) :: rest, hok => by
+      obtain ⟨hclqsOk, hubEq⟩ := hok (cap, sm, ub, clqs) List.mem_cons_self
+      have ih := narrowSecsMaskT_sound (isLarge := isLarge) hvx hnm31 hnm rest
+        (fun s hs => hok s (List.mem_cons_of_mem _ hs))
+      unfold narrowSecsMaskT
+      cases hz : Nat.beq (Nat.land sm (bitOf d x)) 0 with
+      | true =>
+        dsimp only
+        refine ⟨?_, fun s hs => ?_⟩
+        · cases isLarge with
+          | true =>
+            simp only [ite_true] at ih ⊢
+            simp only [evalSecsT, ite_true]; omega
+          | false =>
+            simp only [Bool.false_eq_true, ite_false] at ih ⊢
+            simp only [evalSecsT, Bool.false_eq_true, ite_false, ih.1]
+        · rcases List.mem_cons.mp hs with rfl | hsr
+          · exact ⟨hclqsOk, hubEq⟩
+          · exact ih.2 s hsr
+      | false =>
+        dsimp only
+        have hnc := narrowClqsT_sound hvx hnm31 hnm clqs hclqsOk
+        cases isLarge with
+        | false =>
+          dsimp only at ih ⊢
+          refine ⟨?_, fun s hs => ?_⟩
+          · simp only [Bool.false_eq_true, ite_false] at ih ⊢
+            simp only [evalSecsT, Bool.false_eq_true, ite_false, hnc.1, ih.1]
+          · rcases List.mem_cons.mp hs with rfl | hsr
+            · exact ⟨hnc.2, by unfold secUB; rfl⟩
+            · exact ih.2 s hsr
+        | true =>
+          dsimp only at ih ⊢
+          cases hcap : Nat.ble cap (sumForcedT (narrowClqsT x (bitOf d x) nm clqs) 0) with
+          | true =>
+            dsimp only
+            refine ⟨?_, fun s hs => ?_⟩
+            · simp only [ite_true] at ih ⊢
+              simp only [evalSecsT, ite_true, evalClqsT, evalInSec, evalBrs, evalCondIv, Nat.add_zero]
+              have hmin : min (evalClqsT v clqs) cap ≤ cap := Nat.min_le_right _ _
+              have hmin2 : min cap cap = cap := Nat.min_self cap
+              omega
+            · rcases List.mem_cons.mp hs with rfl | hsr
+              · refine ⟨?_, ?_⟩
+                · intro p hp
+                  rcases List.mem_singleton.mp hp with rfl
+                  refine ⟨⟨(fun _ _ h => by cases h), trivial⟩, ?_, ?_⟩
+                  · intro r hr cs hcs c hc
+                    rcases List.mem_singleton.mp hr with rfl
+                    rcases List.mem_singleton.mp hcs with rfl
+                    cases hc
+                  · intro r hr cs hcs c hc
+                    rcases List.mem_singleton.mp hr with rfl
+                    rcases List.mem_singleton.mp hcs with rfl
+                    cases hc
+                · cases cap with
+                  | zero => rfl
+                  | succ c' => simp only [secUB, sumClqsMaxT, maxRuleW, Nat.zero_add]; split <;> cases Nat.ble (c' + 1) (c' + 1) <;> rfl
+              · exact ih.2 s hsr
+          | false =>
+            dsimp only
+            refine ⟨?_, fun s hs => ?_⟩
+            · simp only [ite_true] at ih ⊢
+              simp only [evalSecsT, ite_true, hnc.1]; omega
+            · rcases List.mem_cons.mp hs with rfl | hsr
+              · exact ⟨hnc.2, rfl⟩
+              · exact ih.2 s hsr
+
+def FbsTOk (d : Nat) (v : Nat → Nat) (fbs : List FbT) : Prop :=
+  ∀ p ∈ fbs, varMaskOk d p.1 p.2 ∧ evalCondIv v p.2 = false
+
+theorem tagFbs_ok (d : Nat) (v : Nat → Nat) :
+    ∀ fbs : List (List CondIv),
+      (∀ fb ∈ fbs, evalCondIv v fb = false) → FbsTOk d v (tagFbs d fbs)
+  | [], _ => fun _ h => by cases h
+  | fb :: rest, hno => by
+      intro p hp
+      rcases List.mem_cons.mp hp with rfl | hpr
+      · exact ⟨maskOfConds_ok d fb 0, hno fb List.mem_cons_self⟩
+      · exact tagFbs_ok d v rest (fun f hf => hno f (List.mem_cons_of_mem _ hf)) p hpr
+
+theorem narrowFbsMaskT_sound {d : Nat} {v : Nat → Nat} {x nm : Nat}
+    (hvx : 5 ≤ v x ∧ v x ≤ 9) (hnm31 : nm ≤ 31) (hnm : inMask nm (v x) = true) :
+    ∀ (fbs acc : List FbT),
+      FbsTOk d v fbs →
+      FbsTOk d v acc →
+      match narrowFbsMaskT x (bitOf d x) nm fbs acc with
+      | none => False
+      | some nfbs => FbsTOk d v nfbs
+  | [], acc, _, hAcc => hAcc
+  | (fm, fb) :: rest, acc, hFbs, hAcc => by
+      obtain ⟨hfmOk, hfbF⟩ := hFbs (fm, fb) List.mem_cons_self
+      have hrest : FbsTOk d v rest := fun p hp => hFbs p (List.mem_cons_of_mem _ hp)
+      unfold narrowFbsMaskT
+      cases hz : Nat.beq (Nat.land fm (bitOf d x)) 0 with
+      | true =>
+        dsimp only
+        refine narrowFbsMaskT_sound hvx hnm31 hnm rest ((fm, fb) :: acc) hrest fun p hp => ?_
+        rcases List.mem_cons.mp hp with rfl | hpa
+        · exact ⟨hfmOk, hfbF⟩
+        · exact hAcc p hpa
+      | false =>
+        dsimp only
+        have hc := narrowCondsMask_sound hvx hnm31 hnm fb
+        cases hnc : narrowCondsMask x nm fb with
+        | none => exact narrowFbsMaskT_sound hvx hnm31 hnm rest acc hrest hAcc
+        | some r =>
+          rw [hnc] at hc
+          cases r with
+          | nil =>
+            simp only [evalCondIv] at hc
+            rw [hfbF] at hc; cases hc.1
+          | cons hd tl =>
+            refine narrowFbsMaskT_sound hvx hnm31 hnm rest ((fm, hd :: tl) :: acc) hrest fun p hp => ?_
+            rcases List.mem_cons.mp hp with rfl | hpa
+            · exact ⟨fun c hcMem => hfmOk c (hc.2 c hcMem), hc.1.trans hfbF⟩
+            · exact hAcc p hpa
+
+/-! ### Exact Singleton `in - out` Cancellation Soundness (`cancelOutInT_sound`) -/
+
+theorem cancelInClqsT_sound {d sm : Nat} (v : Nat → Nat) (cs : List CondIv) (om : Nat) :
+    ∀ (rem : Nat) (clqs : List ClqT),
+      ClqsTOk d sm v clqs →
+      let p := cancelInClqsT cs om rem clqs
+      p.1 ≤ rem ∧
+      ClqsTOk d sm v p.2 ∧
+      evalClqsT v p.2 + (if evalCondIv v cs then rem - p.1 else 0) = evalClqsT v clqs
+  | 0, clqs, hok => by
+      simp only [cancelInClqsT, Nat.sub_self, ite_self, Nat.add_zero]
+      exact ⟨Nat.le_refl 0, hok, trivial⟩
+  | rem + 1, [], _ => by
+      simp only [cancelInClqsT, Nat.sub_self, ite_self, Nat.add_zero]
+      exact ⟨Nat.le_refl _, (fun _ hm => by cases hm), trivial⟩
+  | rem + 1, (cm, clq) :: rest, hok => by
+      have hhead := hok (cm, clq) List.mem_cons_self
+      have htail : ClqsTOk d sm v rest := fun p hp => hok p (List.mem_cons_of_mem _ hp)
+      have hskip :
+          let p := cancelInClqsT cs om (rem + 1) rest
+          p.1 ≤ rem + 1 ∧
+          ClqsTOk d sm v ((cm, clq) :: p.2) ∧
+          evalClqsT v ((cm, clq) :: p.2) + (if evalCondIv v cs then rem + 1 - p.1 else 0) =
+            evalClqsT v ((cm, clq) :: rest) := by
+        have ih := cancelInClqsT_sound v cs om (rem + 1) rest htail
+        have ih1 := ih.1
+        have ih3 := ih.2.2
+        dsimp only at ih1 ih3 ⊢
+        refine ⟨ih1, fun p hp => ?_, ?_⟩
+        · rcases List.mem_cons.mp hp with rfl | hpr
+          · exact hhead
+          · exact ih.2.1 p hpr
+        · simp only [evalClqsT]; omega
+      cases clq with
+      | nil => simp only [cancelInClqsT]; exact hskip
+      | cons r0 rs0 =>
+        cases rs0 with
+        | cons _ _ => simp only [cancelInClqsT]; exact hskip
+        | nil =>
+          rcases r0 with ⟨wIn, brs⟩
+          cases brs with
+          | nil => simp only [cancelInClqsT]; exact hskip
+          | cons csIn brsRest =>
+            cases brsRest with
+            | cons _ _ => simp only [cancelInClqsT]; exact hskip
+            | nil =>
+              simp only [cancelInClqsT]
+              cases hmask : Nat.beq (Nat.land cm om) om with
+              | false => exact hskip
+              | true =>
+                dsimp only
+                cases heq : (cs == csIn) with
+                | false => exact hskip
+                | true =>
+                  dsimp only
+                  have hcsEq : cs = csIn := eq_of_beq_list eq_of_beq_condiv heq
+                  subst hcsEq
+                  have hstep : ∀ m : Nat, m ≤ rem + 1 → m ≤ wIn →
+                      let r := cancelInClqsT cs om (rem + 1 - m) rest
+                      let p := match Nat.beq wIn m with
+                               | true => (r.1, r.2)
+                               | false => (r.1, (cm, [(wIn - m, [cs])]) :: r.2)
+                      p.1 ≤ rem + 1 ∧
+                      ClqsTOk d sm v p.2 ∧
+                      evalClqsT v p.2 + (if evalCondIv v cs then rem + 1 - p.1 else 0) =
+                        evalClqsT v ((cm, [(wIn, [cs])]) :: rest) := by
+                    intro m hmLe1 hmLe2
+                    have ih := cancelInClqsT_sound v cs om (rem + 1 - m) rest htail
+                    rcases hrec : cancelInClqsT cs om (rem + 1 - m) rest with ⟨rem2, rest2⟩
+                    rw [hrec] at ih
+                    have ih1 := ih.1
+                    have ih3 := ih.2.2
+                    dsimp only at ih1 ih3 ⊢
+                    have hremLe : rem2 ≤ rem + 1 := by omega
+                    have hbrEq : evalBrs v [cs] = evalCondIv v cs := by
+                      unfold evalBrs; cases evalCondIv v cs <;> rfl
+                    cases hwm : Nat.beq wIn m with
+                    | true =>
+                      dsimp only
+                      have hwEq : wIn = m := Nat.eq_of_beq_eq_true hwm
+                      refine ⟨hremLe, ih.2.1, ?_⟩
+                      simp only [evalClqsT, evalInSec, hbrEq, Nat.add_zero]
+                      cases hev : evalCondIv v cs <;> simp only [hev, ite_true, Bool.false_eq_true, ite_false] at ih3 ⊢ <;> omega
+                    | false =>
+                      dsimp only
+                      refine ⟨hremLe, fun p hp => ?_, ?_⟩
+                      · rcases List.mem_cons.mp hp with rfl | hpr
+                        · refine ⟨⟨(fun _ _ h => by cases h), trivial⟩, ?_, ?_⟩
+                          · intro r hr; rcases List.mem_singleton.mp hr with rfl
+                            exact hhead.2.1 (wIn, [cs]) List.mem_cons_self
+                          · intro r hr; rcases List.mem_singleton.mp hr with rfl
+                            exact hhead.2.2 (wIn, [cs]) List.mem_cons_self
+                        · exact ih.2.1 p hpr
+                      · simp only [evalClqsT, evalInSec, hbrEq, Nat.add_zero]
+                        cases hev : evalCondIv v cs <;> simp only [hev, ite_true, Bool.false_eq_true, ite_false] at ih3 ⊢ <;> omega
+                  apply hstep (match Nat.ble (rem + 1) wIn with | true => rem + 1 | false => wIn)
+                  · cases h : Nat.ble (rem + 1) wIn with
+                    | true => exact Nat.le_refl _
+                    | false => exact Nat.le_of_not_ge fun hc => by rw [Nat.ble_eq.mpr hc] at h; cases h
+                  · cases h : Nat.ble (rem + 1) wIn with
+                    | true => exact Nat.ble_eq.mp h
+                    | false => exact Nat.le_refl _
+
+theorem cancelInSecsT_sound {d : Nat} (v : Nat → Nat) (cs : List CondIv) (om : Nat) :
+    ∀ (rem : Nat) (secs : List SecT),
+      AllSecsOk d false v secs →
+      let p := cancelInSecsT cs om rem secs
+      p.1 ≤ rem ∧
+      AllSecsOk d false v p.2 ∧
+      evalSecsT false v p.2 + (if evalCondIv v cs then rem - p.1 else 0) = evalSecsT false v secs
+  | 0, secs, hok => by
+      simp only [cancelInSecsT, Nat.sub_self, ite_self, Nat.add_zero]
+      exact ⟨Nat.le_refl 0, hok, trivial⟩
+  | rem + 1, [], _ => by
+      simp only [cancelInSecsT, Nat.sub_self, ite_self, Nat.add_zero]
+      exact ⟨Nat.le_refl _, (fun _ hm => by cases hm), trivial⟩
+  | rem + 1, (cap, sm, ub, clqs) :: rest, hok => by
+      obtain ⟨hheadClqs, hheadUb⟩ := hok (cap, sm, ub, clqs) List.mem_cons_self
+      have htail : AllSecsOk d false v rest := fun s hs => hok s (List.mem_cons_of_mem _ hs)
+      simp only [cancelInSecsT]
+      cases hmask : Nat.beq (Nat.land sm om) om with
+      | false =>
+        dsimp only
+        have ih := cancelInSecsT_sound v cs om (rem + 1) rest htail
+        rcases hc2 : cancelInSecsT cs om (rem + 1) rest with ⟨rem2, rest2⟩
+        rw [hc2] at ih
+        have iha := ih.1; have ihc := ih.2.2
+        dsimp only at iha ihc ⊢
+        refine ⟨iha, fun s hs => ?_, ?_⟩
+        · rcases List.mem_cons.mp hs with rfl | hsr
+          · exact ⟨hheadClqs, hheadUb⟩
+          · exact ih.2.1 s hsr
+        · simp only [evalSecsT, Bool.false_eq_true, ite_false] at ihc ⊢
+          omega
+      | true =>
+        dsimp only
+        have h1 := cancelInClqsT_sound v cs om (rem + 1) clqs hheadClqs
+        rcases hc1 : cancelInClqsT cs om (rem + 1) clqs with ⟨rem1, clqs1⟩
+        rw [hc1] at h1
+        have h1a := h1.1; have h1c := h1.2.2
+        dsimp only at h1a h1c ⊢
+        have ih := cancelInSecsT_sound v cs om rem1 rest htail
+        rcases hc2 : cancelInSecsT cs om rem1 rest with ⟨rem2, rest2⟩
+        rw [hc2] at ih
+        have iha := ih.1; have ihc := ih.2.2
+        dsimp only at iha ihc ⊢
+        refine ⟨by omega, fun s hs => ?_, ?_⟩
+        · rcases List.mem_cons.mp hs with rfl | hsr
+          · exact ⟨h1.2.1, by unfold secUB; rfl⟩
+          · exact ih.2.1 s hsr
+        · simp only [evalSecsT, Bool.false_eq_true, ite_false] at ihc ⊢
+          cases hev : evalCondIv v cs <;> simp only [hev, ite_true, Bool.false_eq_true, ite_false] at h1c ihc ⊢ <;> omega
+
+theorem cancelOutInT_sound {d : Nat} (v : Nat → Nat) :
+    ∀ (ao : List OutRuleT) (secs : List SecT),
+      AllOutMaskOk d ao →
+      AllSecsOk d false v secs →
+      let p := cancelOutInT ao secs
+      AllOutMaskOk d p.1 ∧
+      AllSecsOk d false v p.2 ∧
+      evalSecsT false v p.2 + evalOutListT v ao = evalSecsT false v secs + evalOutListT v p.1
+  | [], secs, _, hok => ⟨(fun _ h => by cases h), hok, rfl⟩
+  | (om, wOut, cs) :: rest, secs, haoOk, hsecsOk => by
+      have h1 := cancelInSecsT_sound v cs om wOut secs hsecsOk
+      simp only [cancelOutInT]
+      rcases hc1 : cancelInSecsT cs om wOut secs with ⟨rem, secs1⟩
+      rw [hc1] at h1
+      have h1a := h1.1; have h1c := h1.2.2
+      dsimp only at h1a h1c ⊢
+      have ih := cancelOutInT_sound v rest secs1 (fun p hp => haoOk p (List.mem_cons_of_mem _ hp)) h1.2.1
+      rcases hc2 : cancelOutInT rest secs1 with ⟨rest2, secs2⟩
+      rw [hc2] at ih
+      have ih3 := ih.2.2
+      dsimp only at ih3 ⊢
+      cases hrz : Nat.beq rem 0 with
+      | true =>
+        have hr0 : rem = 0 := Nat.eq_of_beq_eq_true hrz
+        dsimp only
+        refine ⟨ih.1, ih.2.1, ?_⟩
+        simp only [evalOutListT]
+        cases hev : evalCondIv v cs <;> simp only [hev, ite_true, Bool.false_eq_true, ite_false] at h1c ⊢ <;> omega
+      | false =>
+        dsimp only
+        refine ⟨fun p hp => ?_, ih.2.1, ?_⟩
+        · rcases List.mem_cons.mp hp with rfl | hpr
+          · exact haoOk (om, wOut, cs) List.mem_cons_self
+          · exact ih.1 p hpr
+        · simp only [evalOutListT]
+          cases hev : evalCondIv v cs <;> simp only [hev, ite_true, Bool.false_eq_true, ite_false] at h1c ⊢ <;> omega
+
+/-! ### `sumSecUBsT` Upper Bound & Unified `solvePredBB_sound` -/
+
+theorem sumSecUBsT_add :
+    ∀ (secs : List SecT) (acc : Nat), sumSecUBsT secs acc = acc + sumSecUBsT secs 0
+  | [], acc => by simp [sumSecUBsT]
+  | (_, _, ub, _) :: rest, acc => by
+      simp only [sumSecUBsT, Nat.zero_add]
+      rw [sumSecUBsT_add rest (acc + ub), sumSecUBsT_add rest ub]
+      omega
+
+theorem evalSecsT_le_sumSecUBsT {d : Nat} (isLarge : Bool) (v : Nat → Nat) :
+    ∀ secs : List SecT, AllSecsOk d isLarge v secs → evalSecsT isLarge v secs ≤ sumSecUBsT secs 0
+  | [], _ => Nat.le_refl 0
+  | (cap, sm, ub, clqs) :: rest, hok => by
+      obtain ⟨hclqsOk, hubEq⟩ := hok (cap, sm, ub, clqs) List.mem_cons_self
+      dsimp only at hclqsOk hubEq
+      have h1 := evalClqsT_le_sumClqsMaxT clqs hclqsOk
+      have ih := evalSecsT_le_sumSecUBsT isLarge v rest (fun s hs => hok s (List.mem_cons_of_mem _ hs))
+      simp only [evalSecsT, sumSecUBsT, Nat.zero_add]
+      rw [sumSecUBsT_add rest, hubEq]
+      unfold secUB
+      cases isLarge with
+      | false =>
+        simp only [Bool.false_eq_true, ite_false]; omega
+      | true =>
+        simp only [ite_true]
+        cases hb : Nat.ble (sumClqsMaxT clqs 0) cap with
+        | true => dsimp only; have := Nat.ble_eq.mp hb; omega
+        | false => dsimp only; omega
+
+theorem findUnitFbT_mem : ∀ {fbs : List FbT} {c : CondIv},
+    findUnitFbT fbs = some c → ∃ fm, (fm, [c]) ∈ fbs
   | [], _, h => by cases h
-  | [] :: rest, c, h => List.mem_cons_of_mem _ (findUnitFb_mem h)
-  | [c0] :: rest, c, h => by
-      simp only [findUnitFb, Option.some.injEq] at h
-      subst h; exact List.mem_cons_self
-  | (_ :: _ :: _) :: rest, c, h => List.mem_cons_of_mem _ (findUnitFb_mem h)
+  | (_, []) :: rest, c, h =>
+      let ⟨fm, hm⟩ := findUnitFbT_mem (fbs := rest) h; ⟨fm, List.mem_cons_of_mem _ hm⟩
+  | (fm0, [c0]) :: rest, c, h => by
+      simp only [findUnitFbT, Option.some.injEq] at h
+      subst h; exact ⟨fm0, List.mem_cons_self⟩
+  | (_, _ :: _ :: _) :: rest, c, h =>
+      let ⟨fm, hm⟩ := findUnitFbT_mem (fbs := rest) h; ⟨fm, List.mem_cons_of_mem _ hm⟩
 
-theorem solvePredBB_sound (v : Nat → Nat) (d thresh : Nat) :
-    ∀ (fuel : Nat) (secs : List (Nat × List InRule)) (fbs : List (List CondIv)),
-      (∀ fb ∈ fbs, evalCondIv v fb = false) →
-      solvePredBB d thresh fuel secs fbs = true →
-      evalSecsCap v secs ≤ thresh
-  | 0, _, _, _, hOk => by cases hOk
-  | fuel + 1, secs, fbs, hNoFb, hOk => by
+theorem solvePredBB_sound {v : Nat → Nat} (hv59 : ∀ k, 5 ≤ v k ∧ v k ≤ 9)
+    (d : Nat) (isLarge : Bool) (needBonus threshBase : Nat) :
+    ∀ (fuel : Nat) (dom : List (Nat × Nat)) (outLB : Nat)
+      (ao : List OutRuleT) (secs : List SecT) (fbs : List FbT),
+      domSat v dom →
+      AllOutMaskOk d ao →
+      AllSecsOk d isLarge v secs →
+      FbsTOk d v fbs →
+      solvePredBB d isLarge needBonus threshBase fuel dom outLB ao secs fbs = true →
+      needBonus + evalSecsT isLarge v secs ≤ threshBase + outLB + evalOutListT v ao
+  | 0, _, _, _, _, _, _, _, _, _, hOk => by cases hOk
+  | fuel + 1, dom, outLB, ao, secs, fbs, hDom, hAoOk, hSecsOk, hFbsOk, hOk => by
       unfold solvePredBB at hOk
-      by_cases hsum : Nat.ble (sumSecUBs secs 0) thresh = true
-      · exact Nat.le_trans (evalSecsCap_le_sumSecUBs v secs) (Nat.ble_eq.mp hsum)
-      · simp only [Bool.eq_false_iff.mpr hsum, Bool.false_eq_true, ite_false] at hOk
-        cases hu : findUnitFb fbs with
+      cases hleaf : Nat.ble (needBonus + sumSecUBsT secs 0) (threshBase + outLB) with
+      | true =>
+        have hle := evalSecsT_le_sumSecUBsT isLarge v secs hSecsOk
+        have hbl := Nat.ble_eq.mp hleaf
+        omega
+      | false =>
+        rw [hleaf] at hOk
+        dsimp only at hOk
+        have hStep : ∀ (x nm : Nat), nm ≤ 31 → inMask nm (v x) = true →
+            (match Nat.beq nm 0 with
+             | true => true
+             | false =>
+                 let xBit := bitOf d x
+                 match narrowFbsMaskT x xBit nm fbs [] with
+                 | none => true
+                 | some nfbs =>
+                     let ndom := setDom x nm dom
+                     let (nao, noutLB) := narrowOutMaskT x xBit nm ao outLB
+                     let nsecs := narrowSecsMaskT isLarge x xBit nm secs
+                     let (nao2, nsecs2) :=
+                       match isLarge with
+                       | true => (nao, nsecs)
+                       | false =>
+                           match nao with
+                           | [] => (nao, nsecs)
+                           | _ => cancelOutInT nao nsecs
+                     solvePredBB d isLarge needBonus threshBase fuel ndom noutLB nao2 nsecs2 nfbs) = true →
+            needBonus + evalSecsT isLarge v secs ≤ threshBase + outLB + evalOutListT v ao := by
+          intro x nm hnm31 hnmT hS
+          cases hnz : Nat.beq nm 0 with
+          | true =>
+            have h0 : nm = 0 := Nat.eq_of_beq_eq_true hnz
+            subst h0; rw [inMask_zero] at hnmT; cases hnmT
+          | false =>
+            rw [hnz] at hS
+            dsimp only at hS
+            have hnf := narrowFbsMaskT_sound (d := d) (hv59 x) hnm31 hnmT fbs [] hFbsOk (fun _ h => by cases h)
+            cases hfb : narrowFbsMaskT x (bitOf d x) nm fbs [] with
+            | none => rw [hfb] at hnf; exact False.elim hnf
+            | some nfbs =>
+              rw [hfb] at hnf hS
+              dsimp only at hS
+              have hndom := domSat_setDom hDom hnmT hnm31
+              have hno := narrowOutMaskT_sound (d := d) (hv59 x) hnm31 hnmT ao outLB hAoOk
+              rcases hnoEq : narrowOutMaskT x (bitOf d x) nm ao outLB with ⟨nao, noutLB⟩
+              rw [hnoEq] at hno hS
+              dsimp only at hno hS
+              have hns := narrowSecsMaskT_sound (d := d) (isLarge := isLarge) (hv59 x) hnm31 hnmT secs hSecsOk
+              let nsecs := narrowSecsMaskT isLarge x (bitOf d x) nm secs
+              cases isLarge with
+              | true =>
+                simp only [ite_true] at hns
+                dsimp only at hS
+                have hrec := solvePredBB_sound hv59 d true needBonus threshBase fuel
+                  (setDom x nm dom) noutLB nao nsecs nfbs hndom hno.2 hns.2 hnf hS
+                have hns1 := hns.1; have hno1 := hno.1
+                dsimp only [nsecs] at hrec
+                omega
+              | false =>
+                simp only [Bool.false_eq_true, ite_false] at hns
+                dsimp only at hS
+                have hns1 := hns.1; have hno1 := hno.1
+                cases nao with
+                | nil =>
+                  dsimp only at hS
+                  have hrec := solvePredBB_sound hv59 d false needBonus threshBase fuel
+                    (setDom x nm dom) noutLB [] nsecs nfbs hndom hno.2 hns.2 hnf hS
+                  dsimp only [nsecs] at hrec
+                  omega
+                | cons r0 rs0 =>
+                  dsimp only at hS
+                  have hco := cancelOutInT_sound v (r0 :: rs0) nsecs hno.2 hns.2
+                  rcases hcoEq : cancelOutInT (r0 :: rs0) nsecs with ⟨nao2, nsecs2⟩
+                  rw [hcoEq] at hco hS
+                  have hco3 := hco.2.2
+                  dsimp only [nsecs] at hco3 hS
+                  have hrec := solvePredBB_sound hv59 d false needBonus threshBase fuel
+                    (setDom x nm dom) noutLB nao2 nsecs2 nfbs hndom hco.1 hco.2.1 hnf hS
+                  omega
+        cases hu : findUnitFbT fbs with
         | some c =>
           rcases c with ⟨x, lo, hi⟩
           rw [hu] at hOk
           dsimp only at hOk
-          have hmem : [(x, lo, hi)] ∈ fbs := findUnitFb_mem hu
-          have hfbF : evalCondIv v [(x, lo, hi)] = false := hNoFb _ hmem
-          have hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) = false := by
+          obtain ⟨fm, hmem⟩ := findUnitFbT_mem hu
+          have hfbF : evalCondIv v [(x, lo, hi)] = false := (hFbsOk _ hmem).2
+          have hcondF : (Nat.ble lo (v x) && Nat.ble (v x) hi) = false := by
             unfold evalCondIv at hfbF
             cases hb : (Nat.ble lo (v x) && Nat.ble (v x) hi) with
             | true => simp [hb, evalCondIv] at hfbF
             | false => rfl
-          have hnf := narrowFbsPred_sound v x lo hi false hP fbs [] hNoFb (fun _ h => by cases h)
-          cases hf : narrowFbsPred x lo hi false fbs [] with
-          | none => rw [hf] at hnf; exact False.elim hnf
-          | some nfbs =>
-            rw [hf] at hnf hOk
-            dsimp only at hOk
-            rw [← narrowSecsPred_sound v d (secOfVar d x) x lo hi false hP 0 secs]
-            exact solvePredBB_sound v d thresh fuel _ nfbs hnf hOk
+          have hcmF : inMask (ivMask lo hi) (v x) = false := by
+            rw [ivMask_spec (hv59 x).1 (hv59 x).2]; exact hcondF
+          have hmp := mask_props (hDom x).2 (ivMask_le_31 lo hi) (hv59 x).1 (hv59 x).2
+          have hnmT : inMask (Nat.land (getDom dom x) (31 - ivMask lo hi)) (v x) = true := by
+            rw [hmp.2.2.2.1, (hDom x).1, hcmF]; rfl
+          exact hStep x _ hmp.2.1 hnmT hOk
         | none =>
           rw [hu] at hOk
           dsimp only at hOk
-          have hBranch : ∀ (x lo hi : Nat),
-              (if (!(match narrowFbsPred x lo hi true fbs [] with
-                     | none => true
-                     | some f1 => solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi true 0 secs) f1)) = true
-               then false
-               else match narrowFbsPred x lo hi false fbs [] with
-                    | none => true
-                    | some f2 => solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi false 0 secs) f2) = true →
-              evalSecsCap v secs ≤ thresh := by
-            intro x lo hi hB
-            cases hP : (Nat.ble lo (v x) && Nat.ble (v x) hi) with
-            | true =>
-              have hnf := narrowFbsPred_sound v x lo hi true hP fbs [] hNoFb (fun _ h => by cases h)
-              cases hf1 : narrowFbsPred x lo hi true fbs [] with
-              | none => rw [hf1] at hnf; exact False.elim hnf
-              | some f1 =>
-                rw [hf1] at hnf hB
-                dsimp only at hnf hB
-                have hok1 : solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi true 0 secs) f1 = true := by
-                  cases h1 : solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi true 0 secs) f1
-                  · simp only [h1, Bool.not_false, ite_true] at hB; cases hB
-                  · rfl
-                rw [← narrowSecsPred_sound v d (secOfVar d x) x lo hi true hP 0 secs]
-                exact solvePredBB_sound v d thresh fuel _ f1 hnf hok1
-            | false =>
-              have hnf := narrowFbsPred_sound v x lo hi false hP fbs [] hNoFb (fun _ h => by cases h)
-              cases hf2 : narrowFbsPred x lo hi false fbs [] with
-              | none => rw [hf2] at hnf; exact False.elim hnf
-              | some f2 =>
-                rw [hf2] at hnf hB
-                dsimp only at hnf hB
-                have hok2 : solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi false 0 secs) f2 = true := by
-                  by_cases h1 : (!match narrowFbsPred x lo hi true fbs [] with
-                      | none => true
-                      | some f1 => solvePredBB d thresh fuel (narrowSecsPred d (secOfVar d x) x lo hi true 0 secs) f1) = true
-                  · simp only [h1, ite_true] at hB; cases hB
-                  · simp only [h1] at hB; exact hB
-                rw [← narrowSecsPred_sound v d (secOfVar d x) x lo hi false hP 0 secs]
-                exact solvePredBB_sound v d thresh fuel _ f2 hnf hok2
-          cases hsf : findShortFb 999 none fbs with
+          cases hpc : pickBranchCand d isLarge ao secs fbs with
+          | none => rw [hpc] at hOk; cases hOk
           | some c =>
-            rw [hsf] at hOk
-            exact hBranch c.1 c.2.1 c.2.2 hOk
-          | none =>
-            rw [hsf] at hOk
-            cases hrc : findFirstRuleCond secs with
-            | none => rw [hrc] at hOk; cases hOk
-            | some c =>
-              rw [hrc] at hOk
-              exact hBranch c.1 c.2.1 c.2.2 hOk
+            rcases c with ⟨x, lo, hi⟩
+            rw [hpc] at hOk
+            dsimp only at hOk
+            have hmp := mask_props (hDom x).2 (ivMask_le_31 lo hi) (hv59 x).1 (hv59 x).2
+            split at hOk
+            · rename_i h1
+              cases hcm : inMask (ivMask lo hi) (v x) with
+              | true =>
+                have hnm1 : inMask (Nat.land (getDom dom x) (ivMask lo hi)) (v x) = true := by
+                  rw [hmp.2.2.1, (hDom x).1, hcm]; rfl
+                exact hStep x _ hmp.1 hnm1 h1
+              | false =>
+                have hnm2 : inMask (Nat.land (getDom dom x) (31 - ivMask lo hi)) (v x) = true := by
+                  rw [hmp.2.2.2.1, (hDom x).1, hcm]; rfl
+                exact hStep x _ hmp.2.1 hnm2 hOk
+            · cases hOk
 
-private theorem evalLargeSuffix_eq_evalSecsCap {d : Nat} (hd : 0 < d) (link : List Nat) (v : Nat → Nat)
-    (hvSp : ∀ u < d, v u = link.getD u 5) (inSecs : List (List InRule)) :
-    evalLargeSuffix d v inSecs d 0 =
-      evalSecsCap v ((List.range d).map fun i =>
-        (cp3Nat (getNatD link ((i + d - 1) % d) 5 - 5) (getNatD link i 5 - 5)
-          (getNatD link ((i + 1) % d) 5 - 5), inSecs.getD i [])) := by
+private theorem evalLargeSuffix_le_evalSecsT {d : Nat} (hd : 0 < d) (link : List Nat) (v : Nat → Nat)
+    (hvSp : ∀ u < d, v u = link.getD u 5)
+    (inRules : List (List InRule)) (ai : List (List InClique))
+    (hmut : AllSecMutex v ai) (haiLen : ai.length = d)
+    (hpt : ∀ i < d, evalInSec v (inRules.getD i []) ≤ evalCliquesSum v (ai.getD i [])) :
+    evalLargeSuffix d v inRules d 0 ≤
+      evalSecsT true v ((List.range d).map fun i =>
+        mkSecT d true (cp3Nat (getNatD link ((i + d - 1) % d) 5 - 5) (getNatD link i 5 - 5)
+          (getNatD link ((i + 1) % d) 5 - 5)) (ai.getD i [])) := by
   have hgen : ∀ rem j, j + rem = d →
-      evalLargeSuffix d v inSecs rem j =
-        evalSecsCap v (((List.range d).drop j).map fun i =>
-          (cp3Nat (getNatD link ((i + d - 1) % d) 5 - 5) (getNatD link i 5 - 5)
-            (getNatD link ((i + 1) % d) 5 - 5), inSecs.getD i [])) := by
+      evalLargeSuffix d v inRules rem j ≤
+        evalSecsT true v (((List.range d).drop j).map fun i =>
+          mkSecT d true (cp3Nat (getNatD link ((i + d - 1) % d) 5 - 5) (getNatD link i 5 - 5)
+            (getNatD link ((i + 1) % d) 5 - 5)) (ai.getD i [])) := by
     intro rem
     induction rem with
     | zero =>
@@ -820,17 +1618,55 @@ private theorem evalLargeSuffix_eq_evalSecsCap {d : Nat} (hd : 0 < d) (link : Li
       have hjd : j = d := by omega
       subst hjd
       have hdrop : (List.range j).drop j = [] := List.drop_eq_nil_iff.mpr (by simp)
-      rw [hdrop]; rfl
+      rw [hdrop]; exact Nat.le_refl 0
     | succ r ih =>
       intro j hj
       have hjLt : j < d := by omega
       have hdrop : (List.range d).drop j = j :: (List.range d).drop (j + 1) := by
-        rw [List.drop_eq_getElem_cons (by simp; exact hjLt)]
-        simp
-      rw [hdrop, List.map_cons, evalSecsCap, evalLargeSuffix, ih (j + 1) (by omega)]
-      rw [getNatD_eq_getD, getNatD_eq_getD, getNatD_eq_getD,
-          hvSp _ (Nat.mod_lt _ hd), hvSp j hjLt, hvSp _ (Nat.mod_lt _ hd)]
+        rw [List.drop_eq_getElem_cons (by simp; exact hjLt)]; simp
+      rw [hdrop, List.map_cons, evalSecsT, evalLargeSuffix]
+      have hmemAi : ai.getD j [] ∈ ai := by
+        have hlt : j < ai.length := by omega
+        simp only [List.getD, List.getElem?_eq_getElem hlt, Option.getD_some]
+        exact List.getElem_mem hlt
+      let capJ := cp3Nat (getNatD link ((j + d - 1) % d) 5 - 5) (getNatD link j 5 - 5)
+        (getNatD link ((j + 1) % d) 5 - 5)
+      have hmk := (mkSecT_sound d true v capJ (ai.getD j []) (hmut _ hmemAi)).1
+      rcases hmkEq : mkSecT d true capJ (ai.getD j []) with ⟨c0, s0, u0, q0⟩
+      rw [hmkEq] at hmk
+      simp only [ite_true] at hmk ⊢
+      have hcapEq : cp3Nat (v ((j + d - 1) % d) - 5) (v j - 5) (v ((j + 1) % d) - 5) = capJ := by
+        dsimp only [capJ]
+        rw [getNatD_eq_getD, getNatD_eq_getD, getNatD_eq_getD,
+            hvSp _ (Nat.mod_lt _ hd), hvSp j hjLt, hvSp _ (Nat.mod_lt _ hd)]
+      rw [hcapEq]
+      have h1 := hpt j hjLt
+      have h2 := ih (j + 1) (by omega)
+      omega
   simpa using hgen d 0 (Nat.zero_add d)
+
+private theorem evalAllInSmall_le_evalSecsT (d : Nat) (v : Nat → Nat) :
+    ∀ (l1 : List (List InRule)) (l2 : List (List InClique)),
+      l1.length = l2.length →
+      AllSecMutex v l2 →
+      (∀ j < l1.length, evalInSec v (l1.getD j []) ≤ evalCliquesSum v (l2.getD j [])) →
+      evalAllInSmall v l1 ≤ evalSecsT false v (l2.map fun clqs => mkSecT d false 1 clqs)
+  | [], [], _, _, _ => Nat.le_refl 0
+  | [], _ :: _, h, _, _ => by simp at h
+  | _ :: _, [], h, _, _ => by simp at h
+  | x :: xs, y :: ys, hlen, hmut, hpt => by
+      simp only [List.map_cons, evalAllInSmall, evalSecsT, Bool.false_eq_true, ite_false]
+      have h0 := hpt 0 (by simp)
+      simp only [List.getD_cons_zero] at h0
+      have hmk := (mkSecT_sound d false v 1 y (hmut y List.mem_cons_self)).1
+      rcases hmkEq : mkSecT d false 1 y with ⟨c0, s0, u0, q0⟩
+      rw [hmkEq] at hmk
+      simp only [Bool.false_eq_true, ite_false] at hmk
+      dsimp only at hmk ⊢
+      have hs := evalAllInSmall_le_evalSecsT d v xs ys (Nat.succ.inj hlen)
+        (fun c hc => hmut c (List.mem_cons_of_mem _ hc))
+        (fun j hj => by simpa [List.getD_cons_succ] using hpt (j + 1) (by simp; omega))
+      omega
 
 /-! ## 5. Exact Canonical-Link & `cp3Nat` Prefix Lemmas -/
 
@@ -940,11 +1776,11 @@ theorem isCanonLinkPure_canonPrefixOk {d : Nat} {link : List Nat}
       have h0 := list_take_getD (xs := link) (k := k) (i := 0) hkPos 0
       rw [htk] at h0; exact h0
     have hge0 : w0 ≤ link.getD k 0 := hw0 ▸ isCanonLinkPure_first_le (by omega) hlen hcan hk
-    simp only [nat_blt_false (show ¬ link.getD k 0 < w0 by omega), Bool.false_eq_true, ite_false]
-    by_cases hk1 : Nat.ble k 1 = true
-    · simp [hk1]
-    · simp only [Bool.eq_false_iff.mpr hk1, Bool.false_eq_true, ite_false]
-      have hkg1 : 1 < k := Nat.lt_of_not_ge fun h => hk1 (Nat.ble_eq.mpr h)
+    simp only [nat_blt_false (show ¬ link.getD k 0 < w0 by omega)]
+    cases hk1 : Nat.ble k 1 with
+    | true => rfl
+    | false =>
+      have hkg1 : 1 < k := Nat.lt_of_not_ge fun h => by rw [Nat.ble_eq.mpr h] at hk1; cases hk1
       have hcmp : ∀ (s : Nat) (hs1 : 1 ≤ s) (hsk : s < k) (jRem : Nat),
           jRem ≤ k - s - 1 →
           (∀ j < (k - s) - jRem, link.getD (s + j) 0 = link.getD j 0) →
@@ -973,9 +1809,11 @@ theorem isCanonLinkPure_canonPrefixOk {d : Nat} {link : List Nat}
           let j := (k - s) - (jRem' + 1)
           have hjLt : j < k - s := by omega
           have hsjLt : s + j < k := by omega
-          change (if Nat.blt (getNatD (w0 :: tl) (s + j) 0) (getNatD (w0 :: tl) j 0) = true then false
-                  else if Nat.blt (getNatD (w0 :: tl) j 0) (getNatD (w0 :: tl) (s + j) 0) = true then true
-                  else canonPrefixCmp (w0 :: tl) k s (link.getD k 0) jRem') = true
+          change (match Nat.blt (getNatD (w0 :: tl) (s + j) 0) (getNatD (w0 :: tl) j 0) with
+                  | true => false
+                  | false => match Nat.blt (getNatD (w0 :: tl) j 0) (getNatD (w0 :: tl) (s + j) 0) with
+                             | true => true
+                             | false => canonPrefixCmp (w0 :: tl) k s (link.getD k 0) jRem') = true
           have hgetSJ : getNatD (w0 :: tl) (s + j) 0 = link.getD (s + j) 0 := by
             rw [getNatD_eq_getD, ← htk, list_take_getD hsjLt]
           have hgetJ : getNatD (w0 :: tl) j 0 = link.getD j 0 := by
@@ -991,10 +1829,10 @@ theorem isCanonLinkPure_canonPrefixOk {d : Nat} {link : List Nat}
               exact hpre i (by omega)
             · rw [list_map_range_getD0 _ (by omega), Nat.mod_eq_of_lt (by omega), Nat.add_comm]
               exact hab
-          · simp only [nat_blt_false hab, Bool.false_eq_true, ite_false]
+          · simp only [nat_blt_false hab]
             by_cases hba : link.getD j 0 < link.getD (s + j) 0
-            · simp only [Nat.blt_eq.mpr hba, ite_true]
-            · simp only [nat_blt_false hba, Bool.false_eq_true, ite_false]
+            · simp only [Nat.blt_eq.mpr hba]
+            · simp only [nat_blt_false hba]
               have heq : link.getD (s + j) 0 = link.getD j 0 := by omega
               exact ih (by omega) fun i hi => by
                 by_cases hij : i < j
@@ -1012,23 +1850,21 @@ theorem isCanonLinkPure_canonPrefixOk {d : Nat} {link : List Nat}
           let s := k - (r' + 1)
           have hs1 : 1 ≤ s := by omega
           have hsk : s < k := by omega
-          change (if Nat.beq (getNatD (w0 :: tl) s 0) w0 = true then
-                    if canonPrefixCmp (w0 :: tl) k s (link.getD k 0) (k - s - 1) = true then
-                      canonPrefixCheckStart (w0 :: tl) k (link.getD k 0) w0 r'
-                    else false
-                  else canonPrefixCheckStart (w0 :: tl) k (link.getD k 0) w0 r') = true
-          by_cases hsw : Nat.beq (getNatD (w0 :: tl) s 0) w0 = true
-          · simp only [hsw, ite_true]
+          change (match Nat.beq (getNatD (w0 :: tl) s 0) w0 with
+                  | true => match canonPrefixCmp (w0 :: tl) k s (link.getD k 0) (k - s - 1) with
+                            | true => canonPrefixCheckStart (w0 :: tl) k (link.getD k 0) w0 r'
+                            | false => false
+                  | false => canonPrefixCheckStart (w0 :: tl) k (link.getD k 0) w0 r') = true
+          cases hsw : Nat.beq (getNatD (w0 :: tl) s 0) w0 with
+          | true =>
             have hEq0 : link.getD s 0 = link.getD 0 0 := by
               rw [getNatD_eq_getD, ← htk, list_take_getD hsk, hw0] at hsw
               exact Nat.eq_of_beq_eq_true hsw
             have hc := hcmp s hs1 hsk (k - s - 1) (Nat.le_refl _) fun j hj => by
               have hj0 : j = 0 := by omega
               subst hj0; simpa using hEq0
-            rw [hc]; simp only [ite_true]
-            exact ih (by omega)
-          · simp only [Bool.eq_false_iff.mpr hsw, Bool.false_eq_true, ite_false]
-            exact ih (by omega)
+            rw [hc]; exact ih (by omega)
+          | false => exact ih (by omega)
       exact hstart (k - 1) (Nat.le_refl _)
 
 theorem cmpDihFast_of_not_lt {d r : Nat} {isRev : Bool} {link : List Nat}
@@ -1051,10 +1887,10 @@ theorem cmpDihFast_of_not_lt {d r : Nat} {isRev : Bool} {link : List Nat}
           exact hpre j hj
         · rw [list_map_range_getD0 _ hiLt]
           exact hab
-      · simp only [nat_blt_false hab, Bool.false_eq_true, ite_false]
+      · simp only [nat_blt_false hab]
         by_cases hba : link.getD i 0 < link.getD (dihIdxFast d r isRev i) 0
-        · simp only [Nat.blt_eq.mpr hba, ite_true]
-        · simp only [nat_blt_false hba, Bool.false_eq_true, ite_false]
+        · simp only [Nat.blt_eq.mpr hba]
+        · simp only [nat_blt_false hba]
           have heq : link.getD (dihIdxFast d r isRev i) 0 = link.getD i 0 := by omega
           exact cmpDihFast_of_not_lt hd hr hlen hnot rem (i + 1) (by omega) fun j hj => by
             by_cases hji : j < i
@@ -1075,13 +1911,15 @@ theorem isCanonLinkPure_imp_fast {d : Nat} {link : List Nat}
       dsimp only
       let r := d - 1 - r'
       have hrLt : r < d := by omega
-      change (if Nat.beq (getNatD link r 0) (getNatD link 0 0) = true then
-                if (cmpDihFast d r false link d 0 && cmpDihFast d r true link d 0) = true then
-                  isCanonLinkFastLoop d (getNatD link 0 0) link r'
-                else false
-              else isCanonLinkFastLoop d (getNatD link 0 0) link r') = true
-      by_cases heq : Nat.beq (getNatD link r 0) (getNatD link 0 0) = true
-      · simp only [heq, ite_true]
+      change (match Nat.beq (getNatD link r 0) (getNatD link 0 0) with
+              | true => match cmpDihFast d r false link d 0 with
+                        | false => false
+                        | true => match cmpDihFast d r true link d 0 with
+                                  | false => false
+                                  | true => isCanonLinkFastLoop d (getNatD link 0 0) link r'
+              | false => isCanonLinkFastLoop d (getNatD link 0 0) link r') = true
+      cases heq : Nat.beq (getNatD link r 0) (getNatD link 0 0) with
+      | true =>
         have hnot := isCanonLinkPure_not_lt hlen hcan hrLt
         have hFlist : ((List.range d).map fun i => link.getD (dihIdxFast d r false i) 0) =
             ((List.range d).map fun i => link.getD ((i + r) % d) 0) :=
@@ -1093,10 +1931,9 @@ theorem isCanonLinkPure_imp_fast {d : Nat} {link : List Nat}
             rw [dihIdxFast_eq_mod hd hrLt true (List.mem_range.mp hi)]; rfl
         have hF := cmpDihFast_of_not_lt hd hrLt hlen (hFlist ▸ hnot.1) d 0 (Nat.zero_add d) (fun _ h => by omega)
         have hT := cmpDihFast_of_not_lt hd hrLt hlen (hTlist ▸ hnot.2) d 0 (Nat.zero_add d) (fun _ h => by omega)
-        simp only [hF, hT, Bool.and_self, ite_true]
+        simp only [hF, hT]
         exact ih (by omega)
-      · simp only [Bool.eq_false_iff.mpr heq, Bool.false_eq_true, ite_false]
-        exact ih (by omega)
+      | false => exact ih (by omega)
   exact hloop d (Nat.le_refl d)
 
 def cp3Term (d : Nat) (link : List Nat) (i : Nat) : Nat :=
@@ -1207,21 +2044,21 @@ theorem cp3PrefixSum_prefix_ub {d k : Nat} {link : List Nat} (hlen : link.length
   have hm := cp3Term_mid_le_maxCpBC hlen h59 hk2 hkd
   omega
 
-theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inB : List SecBuckets}
-    {embReqs : List (List CondIv)} {threshNat : Nat}
+theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClqBuckets}
+    {embEntries : List EmbEntry} {threshNat : Nat}
     {link : List Nat} (hd2 : 2 ≤ d) (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9)
     (hcan : isCanonLinkPure link = true)
     (hcp : 9 ≤ d → threshNat < cp3PrefixSum d link d) :
     ∀ (rem : Nat), rem ≤ d →
-      enumDegDPAux d outR inB embReqs threshNat rem (link.take (d - rem))
+      enumDegDPAux d outR inBClq embEntries threshNat rem (link.take (d - rem))
         (if 9 ≤ d then cp3MidSum d link (d - rem) else 0) = true →
-      checkWordDP d outR inB embReqs link = true
+      checkWordDP d outR inBClq embEntries link = true
   | 0, _, h => by
       rw [Nat.sub_zero, show link.take d = link by rw [← hlen, List.take_length]] at h
       unfold enumDegDPAux at h
       rw [isCanonLinkPure_imp_fast (by omega) hlen hcan] at h
-      simpa using h
+      exact h
   | rem + 1, hle, h => by
       let k := d - 1 - rem
       have hkEq : d - (rem + 1) = k := by omega
@@ -1234,7 +2071,7 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inB : List SecBucket
       have hv59 := h59 k hkLt
       have hvTry : enumTryVal d threshNat rem (link.take k)
           (if 9 ≤ d then cp3MidSum d link k else 0) v
-          (enumDegDPAux d outR inB embReqs threshNat rem) = true := by
+          (enumDegDPAux d outR inBClq embEntries threshNat rem) = true := by
         rcases (show v = 5 ∨ v = 6 ∨ v = 7 ∨ v = 8 ∨ v = 9 by omega) with hv | hv | hv | hv | hv
         · rw [hv]; exact h.1.1.1.1
         · rw [hv]; exact h.1.1.1.2
@@ -1690,7 +2527,7 @@ theorem checkWordDP_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
       (evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
         selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
           ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 : Int))
-    (hWord : checkWordDP d outR inB (embs.map reqsOfEmbItem) link = true) :
+    (hWord : checkWordDP d outR (preCliqueInB inB) (embs.map entryOfEmbItem) link = true) :
     ∃ eid < embs.length, ∃ rot < d, ∃ isRev : Bool,
       evalCondIvDihV d rot isRev (valAt d link α)
         (reqsOfEmbItem (embs.getD eid (0, [], false, [], [], []))) = true := by
@@ -1706,212 +2543,231 @@ theorem checkWordDP_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     rw [getIv_eq_getD]
     simp only [spBox, List.getD, List.getElem?_map, List.getElem?_eq_getElem hu', Option.map_some, Option.getD_some]
   have hvSp : ∀ u < d, v u = link.getD u 0 := fun u hu => valAt_spoke hlen hu
+  have hv59 : ∀ k, 5 ≤ v k ∧ v k ≤ 9 := valAt_bounds hlen h59 hα59
+  have hdom0 : domSat v [] := fun k => ⟨inMask_31 (hv59 k).1 (hv59 k).2, Nat.le_refl 31⟩
   have hspV : ∀ u < d, (getIv spBox u).1 ≤ v u ∧ v u ≤ (getIv spBox u).2 := by
     intro u hu; rw [hspGet u hu, hvSp u hu]; exact ⟨Nat.le_refl _, Nat.le_refl _⟩
-  have hbox : inBox v (spBox ++ List.replicate (4 * d) (5, 9)) := by
-    intro k
-    by_cases hkd : k < d
-    · rw [getIv_append_left spBox _ k (by omega)]; exact hspV k hkd
-    · by_cases hk5 : k < 5 * d
-      · rw [getIv_append_right spBox _ k (by omega), hspLen]
-        have hrep : ∀ n j, j < n → getIv (List.replicate n (5, 9)) j = (5, 9) := by
-          intro n; induction n with
-          | zero => intro _ hj; cases hj
-          | succ n ih => intro j hj; cases j with | zero => rfl | succ j' => exact ih j' (Nat.lt_of_succ_lt_succ hj)
-        rw [hrep (4 * d) (k - d) (by omega)]
-        exact valAt_bounds hlen h59 hα59 k
-      · have hge : (spBox ++ List.replicate (4 * d) (5, 9)).length ≤ k := by simp [hspLen]; omega
-        rw [getIv_eq_getD, List.getD_eq_getElem?_getD, List.getElem?_eq_none hge, Option.getD_none]
-        have := (valAt_bounds hlen h59 hα59 k).2
-        dsimp only [v]
-        exact ⟨Nat.zero_le _, by omega⟩
-  have hboxLen : (spBox ++ List.replicate (4 * d) (5, 9)).length = 5 * d := by simp [hspLen]; omega
+  have hlinkMem59 : ∀ x ∈ link, 5 ≤ x ∧ x ≤ 9 := by
+    intro x hx
+    obtain ⟨u, hu, rfl⟩ := List.getElem_of_mem hx
+    have hgu : link.getD u 0 = link[u] := by
+      simp [List.getD, List.getElem?_eq_getElem hu]
+    rw [← hgu]; exact h59 u (by omega)
   have hSecLen := compileInBuckets_length d DischargingExec.rules66.toList
   have hrep59 : ∀ n j, j < n → getIv (List.replicate n (5, 9)) j = (5, 9) := by
     intro n; induction n with
     | zero => intro _ hj; cases hj
     | succ n ih => intro j hj; cases j with | zero => rfl | succ j' => exact ih j' (Nat.lt_of_succ_lt_succ hj)
-  -- Now unfold checkWordDP and split on `9 ≤ d`
+  have haiEq : initSelectClq d spBox link (preCliqueInB (compileInBuckets d DischargingExec.rules66.toList)) =
+      initSelectAndClique d spBox spBox (compileInBuckets d DischargingExec.rules66.toList) :=
+    initSelectClq_eq d spBox link _ hlinkMem59
+  let ai0 := initSelectAndClique d spBox spBox (compileInBuckets d DischargingExec.rules66.toList)
+  have hai0Len : ai0.length = d := by
+    dsimp only [ai0]; rw [initSelectAndClique_length d spBox spBox _ (by omega), hspLen]
+  have hmut0 : AllSecMutex v ai0 := initSelectAndClique_mutex hspV spBox _
+  have hselectEq : ∀ i < d,
+      evalInSec v (selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+        ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
+      evalCliquesSum v (ai0.getD i []) := by
+    intro i hi
+    rw [hrep59 d i hi]
+    have h2 : ai0.getD i [] =
+        initNarrowCliquesInSec d spBox
+          (buildMutexCliques (selectBuckets (getIv spBox i).1 (getIv spBox i).2
+            ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], [])))) :=
+      initSelectAndClique_getD d spBox spBox _ i (by omega) (by omega)
+    rw [h2]
+    have hnarrow := initNarrowCliquesInSec_sound hspV (buildMutexCliques (selectBuckets (getIv spBox i).1 (getIv spBox i).2
+      ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))))
+    rw [buildMutexCliques_eval] at hnarrow
+    have hvi : 5 ≤ v i ∧ v i ≤ 9 := by rw [hvSp i hi]; exact h59 i hi
+    rw [evalInSec_selectBuckets_singleton_eq v hi hvi DischargingExec.rules66.toList]
+    rw [hspGet i hi, ← hvSp i hi] at hnarrow ⊢
+    exact hnarrow
+  have hExtractEmb : ∀ entry ∈ embs.map entryOfEmbItem, ∀ rot < d, ∀ isRev : Bool,
+      evalCondIvDihV d rot isRev v entry.2 = true →
+      ∃ eid < embs.length, ∃ rot < d, ∃ isRev : Bool,
+        evalCondIvDihV d rot isRev v (reqsOfEmbItem (embs.getD eid (0, [], false, [], [], []))) = true := by
+    intro entry hentryMem rot hrot isRev hev
+    rw [List.mem_map] at hentryMem
+    obtain ⟨e, heMem, rfl⟩ := hentryMem
+    obtain ⟨eid, heid, heEq⟩ := List.getElem_of_mem heMem
+    refine ⟨eid, heid, rot, hrot, isRev, ?_⟩
+    have hgetE : embs.getD eid (0, [], false, [], [], []) = e := by
+      simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]; exact heEq
+    rw [hgetE]
+    simpa [entryOfEmbItem] using hev
   unfold checkWordDP at hWord
   dsimp only at hWord
   by_cases hd9 : 9 ≤ d
-  · simp only [Nat.ble_eq.mpr hd9, Bool.not_true, Bool.false_eq_true, ite_false] at hWord
-    have hfbSpec := collectForbidsLoop_sound (v := v) (by omega) hlen hvSp (embs.map reqsOfEmbItem) []
-    cases hcf : collectForbidsLoop d spBox link (embs.map reqsOfEmbItem) [] with
+  · have hb9 : Nat.ble 9 d = true := Nat.ble_eq.mpr hd9
+    have hb6 : Nat.ble 6 d = true := Nat.ble_eq.mpr (by omega)
+    simp only [hb9, hb6, ite_true] at hWord
+    have hfbSpec := collectForbidsLoop_sound (v := v) (by omega) hlen hvSp
+      (degCountsLinkAux link 0 0 0 0 0) (embs.map entryOfEmbItem) []
+    cases hcf : collectForbidsLoop d spBox link (degCountsLinkAux link 0 0 0 0 0) (embs.map entryOfEmbItem) [] with
     | none =>
       rw [hcf] at hfbSpec
-      obtain ⟨reqs, hreqsMem, rot, hrot, isRev, hev⟩ := hfbSpec
-      rw [List.mem_map] at hreqsMem
-      obtain ⟨e, heMem, rfl⟩ := hreqsMem
-      obtain ⟨eid, heid, heEq⟩ := List.getElem_of_mem heMem
-      refine ⟨eid, heid, rot, hrot, isRev, ?_⟩
-      have hgetE : embs.getD eid (0, [], false, [], [], []) = e := by
-        simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]; exact heEq
-      rwa [hgetE]
+      obtain ⟨entry, heMem, rot, hrot, isRev, hev⟩ := hfbSpec
+      exact hExtractEmb entry heMem rot hrot isRev hev
     | some fbs =>
       rw [hcf] at hfbSpec hWord
       dsimp only at hWord
-      -- Check if any fb ∈ fbs fires on v; if so we're done immediately!
       by_cases hAnyFb : ∃ fb ∈ fbs, evalCondIv v fb = true
       · obtain ⟨fb, hfbMem, hfbTrue⟩ := hAnyFb
         rcases hfbSpec fb hfbMem with hnil | ⟨_, himp⟩
         · cases hnil
-        · obtain ⟨reqs, hreqsMem, rot, hrot, isRev, hev⟩ := himp hfbTrue
-          rw [List.mem_map] at hreqsMem
-          obtain ⟨e, heMem, rfl⟩ := hreqsMem
-          obtain ⟨eid, heid, heEq⟩ := List.getElem_of_mem heMem
-          refine ⟨eid, heid, rot, hrot, isRev, ?_⟩
-          have hgetE : embs.getD eid (0, [], false, [], [], []) = e := by
-            simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]; exact heEq
-          rwa [hgetE]
+        · obtain ⟨entry, heMem, rot, hrot, isRev, hev⟩ := himp hfbTrue
+          exact hExtractEmb entry heMem rot hrot isRev hev
       · exfalso
         have hNoFb : ∀ fb ∈ fbs, evalCondIv v fb = false := fun fb hfb =>
           Bool.eq_false_iff.mpr fun ht => hAnyFb ⟨fb, hfb, ht⟩
-        -- From hPosLarge, total large score > 10 * (d - 6)!
+        rw [haiEq] at hWord
         have hpos := hPosLarge hd9
-        let inSecs : List (List InRule) :=
-          initSelectSimple d spBox link (compileInBuckets d DischargingExec.rules66.toList)
-        have hinSecsLen : inSecs.length = d := by
-          dsimp only [inSecs]
-          rw [initSelectSimple_length d spBox link _ (by omega), hlen]
-        have hselectSimple : ∀ i < d,
-            evalInSec v (selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
-            evalInSec v (inSecs.getD i []) := by
-          intro i hi
-          rw [hrep59 d i hi]
-          have hgetS : inSecs.getD i [] =
-              initNarrowInSec d spBox
-                (selectBuckets (link.getD i 0) (link.getD i 0)
-                  ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) :=
-            initSelectSimple_getD d spBox link _ i (by omega) (by omega)
-          rw [hgetS]
-          have hvi : 5 ≤ v i ∧ v i ≤ 9 := by rw [hvSp i hi]; exact h59 i hi
-          rw [evalInSec_selectBuckets_singleton_eq v hi hvi DischargingExec.rules66.toList, hvSp i hi]
-          exact initNarrowInSec_sound hspV _
-        have hleLarge : evalLargeSuffix d v ((List.range d).map fun i =>
-            selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 ≤
-            evalLargeSuffix d v inSecs d 0 := by
-          have hgen : ∀ rem j, j + rem = d →
-              evalLargeSuffix d v ((List.range d).map fun i =>
-                selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-                  ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) rem j ≤
-              evalLargeSuffix d v inSecs rem j := by
-            intro rem; induction rem with
-            | zero => intros; exact Nat.le_refl 0
-            | succ r ih =>
-              intro j hj; simp only [evalLargeSuffix]
-              have hget : ((List.range d).map fun i =>
-                selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-                  ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))).getD j [] =
-                selectBuckets (getIv (List.replicate d (5, 9)) j).1 (getIv (List.replicate d (5, 9)) j).2
-                  ((compileInBuckets d DischargingExec.rules66.toList).getD j ([], [], [], [])) := by
-                unfold List.getD; rw [List.getElem?_map, List.getElem?_eq_getElem (by simp; omega)]; simp
-              rw [hget]
-              have hpt := hselectSimple j (by omega)
-              have hs := ih (j + 1) (by omega)
-              omega
-          exact hgen d 0 (Nat.zero_add d)
-        -- Solve the 2-ball discharging inequality directly via `solvePredBB_sound`!
+        let secs0 : List SecT :=
+          (List.range d).map fun i =>
+            mkSecT d true (cp3Nat (getNatD link ((i + d - 1) % d) 5 - 5) (getNatD link i 5 - 5)
+              (getNatD link ((i + 1) % d) 5 - 5)) (ai0.getD i [])
+        have hSecsOk : AllSecsOk d true v secs0 := by
+          intro s hs
+          rw [List.mem_map] at hs
+          obtain ⟨i, hi, rfl⟩ := hs
+          have hiLt : i < ai0.length := by rw [hai0Len]; exact List.mem_range.mp hi
+          have hmem : ai0.getD i [] ∈ ai0 := by
+            simp only [List.getD, List.getElem?_eq_getElem hiLt, Option.getD_some]
+            exact List.getElem_mem hiLt
+          exact (mkSecT_sound d true v _ (ai0.getD i []) (hmut0 _ hmem)).2
         have hv5 : ∀ u < d, v u = link.getD u 5 := fun u hu => by unfold v valAt; simp [hu]
-        have hEqCap := evalLargeSuffix_eq_evalSecsCap (by omega : 0 < d) link v hv5 inSecs
-        have hLe := solvePredBB_sound v d (10 * (d - 6)) 60 _ fbs hNoFb hWord
-        rw [← hEqCap] at hLe
-        dsimp only [v] at hleLarge hLe
-        omega
-  · simp only [nat_ble_false hd9, Bool.not_false, ite_true] at hWord
-    let ai0 := initSelectAndClique d spBox spBox (compileInBuckets d DischargingExec.rules66.toList)
-    have hai0Len : ai0.length = d := by
-      dsimp only [ai0]; rw [initSelectAndClique_length d spBox spBox _ (by omega), hspLen]
-    have hmut0 : AllSecMutex v ai0 := initSelectAndClique_mutex hspV spBox _
-    have hselectEq : ∀ i < d,
-        evalInSec v (selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
-        evalCliquesSum v (ai0.getD i []) := by
-      intro i hi
-      rw [hrep59 d i hi]
-      have h2 : ai0.getD i [] =
-          initNarrowCliquesInSec d spBox
-            (buildMutexCliques (selectBuckets (getIv spBox i).1 (getIv spBox i).2
-              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], [])))) :=
-        initSelectAndClique_getD d spBox spBox _ i (by omega) (by omega)
-      rw [h2]
-      have hnarrow := initNarrowCliquesInSec_sound hspV (buildMutexCliques (selectBuckets (getIv spBox i).1 (getIv spBox i).2
-        ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))))
-      rw [buildMutexCliques_eval] at hnarrow
-      have hvi : 5 ≤ v i ∧ v i ≤ 9 := by rw [hvSp i hi]; exact h59 i hi
-      rw [evalInSec_selectBuckets_singleton_eq v hi hvi DischargingExec.rules66.toList]
-      rw [hspGet i hi, ← hvSp i hi] at hnarrow ⊢
-      exact hnarrow
-    rcases hino : initNarrowOut d spBox (compileOutRules d DischargingExec.rules66.toList) 0 with ⟨ao0, acc0⟩
-    rw [hino] at hWord
-    dsimp only at hWord
-    by_cases hfp1 : dampedLeafCheck d (spBox ++ List.replicate (4 * d) (5, 9)) acc0 ai0 = true
-    · exfalso
-      have hout0 := initNarrowOut_sound hspV (compileOutRules d DischargingExec.rules66.toList) 0
-      rw [hino, Nat.zero_add] at hout0
-      dsimp only [v] at hout0
-      rcases dampedLeafCheck_sound hd5 hbox hboxLen acc0 ai0 hmut0 hfp1 with ⟨hd8, h1⟩ | ⟨hd9', _, _⟩
-      · have hpos := hPosSmall hd8
-        have hleSmall : evalAllInSmall v ((List.range d).map fun i =>
+        have hleLarge := evalLargeSuffix_le_evalSecsT (by omega : 0 < d) link v hv5
+          ((List.range d).map fun i =>
             selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
-            evalAllSmallCliques v ai0 := by
-          have hgen : ∀ (l1 : List (List InRule)) (l2 : List (List InClique)),
-              l1.length = l2.length →
-              (∀ j < l1.length, evalInSec v (l1.getD j []) ≤ evalCliquesSum v (l2.getD j [])) →
-              evalAllInSmall v l1 ≤ evalAllSmallCliques v l2 := by
-            intro l1
-            induction l1 with
-            | nil => intro l2 hl _; cases l2 <;> simp [evalAllInSmall, evalAllSmallCliques] at hl ⊢
-            | cons x xs ih =>
-                intro l2 hl hpt
-                rcases l2 with _ | ⟨y, ys⟩
-                · simp at hl
-                · simp only [evalAllInSmall, evalAllSmallCliques]
-                  have h0 := hpt 0 (by simp)
-                  simp only [List.getD_cons_zero] at h0
-                  have hs := ih ys (Nat.succ.inj hl) (fun j hj => by
-                    simpa [List.getD_cons_succ] using hpt (j + 1) (by simp; omega))
-                  omega
-          exact hgen _ ai0 (by simp [hai0Len]) fun j hj => by
-            have hj' : j < d := by simp at hj; exact hj
-            have hget : ((List.range d).map fun i =>
-              selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-                ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))).getD j [] =
+              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], [])))
+          ai0 hmut0 hai0Len (fun i hi => by
+            have hget : ((List.range d).map fun j =>
               selectBuckets (getIv (List.replicate d (5, 9)) j).1 (getIv (List.replicate d (5, 9)) j).2
-                ((compileInBuckets d DischargingExec.rules66.toList).getD j ([], [], [], [])) := by
-              unfold List.getD; rw [List.getElem?_map, List.getElem?_eq_getElem (by simp; exact hj')]; simp
-            rw [hget]; exact hselectEq j hj'
-        dsimp only [v] at hleSmall h1
+                ((compileInBuckets d DischargingExec.rules66.toList).getD j ([], [], [], []))).getD i [] =
+              selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+                ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], [])) := by
+              unfold List.getD; rw [List.getElem?_map, List.getElem?_eq_getElem (by simp; exact hi)]; simp
+            rw [hget]; exact hselectEq i hi)
+        have hLe := solvePredBB_sound hv59 d true 0 (10 * (d - 6)) 60 [] 0 [] secs0 (tagFbs d fbs)
+          hdom0 (fun _ h => by cases h) hSecsOk (tagFbs_ok d v fbs hNoFb) hWord
+        simp only [evalOutListT, Nat.zero_add, Nat.add_zero] at hLe
+        dsimp only [v, secs0] at hleLarge hLe
         omega
-      · exact absurd hd9' hd9
-    · have hfp1F : dampedLeafCheck d (spBox ++ List.replicate (4 * d) (5, 9)) acc0 ai0 = false :=
-        Bool.eq_false_iff.mpr hfp1
-      dsimp only [spBox, ai0] at hfp1F
-      rw [hfp1F] at hWord
-      simp only [Bool.false_eq_true, ite_false] at hWord
-      have hfbSpec := collectForbidsLoop_sound (v := v) (by omega) hlen hvSp (embs.map reqsOfEmbItem) []
-      cases hcf : collectForbidsLoop d spBox link (embs.map reqsOfEmbItem) [] with
-      | none =>
-        rw [hcf] at hfbSpec
-        obtain ⟨reqs, hreqsMem, rot, hrot, isRev, hev⟩ := hfbSpec
-        rw [List.mem_map] at hreqsMem
-        obtain ⟨e, heMem, rfl⟩ := hreqsMem
-        obtain ⟨eid, heid, heEq⟩ := List.getElem_of_mem heMem
-        refine ⟨eid, heid, rot, hrot, isRev, ?_⟩
-        have hgetE : embs.getD eid (0, [], false, [], [], []) = e := by
-          simp only [List.getD, List.getElem?_eq_getElem heid, Option.getD_some]; exact heEq
-        rwa [hgetE]
-      | some fbs =>
-        rw [hcf] at hWord
-        cases hWord
+  · have hb9F : Nat.ble 9 d = false := nat_ble_false hd9
+    simp only [hb9F] at hWord
+    have hd8 : d ≤ 8 := by omega
+    have hpos := hPosSmall hd8
+    rcases hino : initNarrowOut d spBox (compileOutRules d DischargingExec.rules66.toList) 0 with ⟨ao0, acc0⟩
+    rw [hino, haiEq] at hWord
+    dsimp only at hWord
+    have hout0 := initNarrowOut_sound hspV (compileOutRules d DischargingExec.rules66.toList) 0
+    rw [hino, Nat.zero_add] at hout0
+    let secs0 : List SecT := ai0.map fun clqs => mkSecT d false 1 clqs
+    have hSecsOk0 : AllSecsOk d false v secs0 := by
+      intro s hs
+      rw [List.mem_map] at hs
+      obtain ⟨clqs, hclqs, rfl⟩ := hs
+      exact (mkSecT_sound d false v 1 clqs (hmut0 clqs hclqs)).2
+    have hleSmall : evalAllInSmall v ((List.range d).map fun i =>
+        selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
+        evalSecsT false v secs0 := by
+      apply evalAllInSmall_le_evalSecsT d v _ ai0 (by simp [hai0Len]) hmut0
+      intro j hj
+      have hj' : j < d := by simp at hj; exact hj
+      have hget : ((List.range d).map fun i =>
+        selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))).getD j [] =
+        selectBuckets (getIv (List.replicate d (5, 9)) j).1 (getIv (List.replicate d (5, 9)) j).2
+          ((compileInBuckets d DischargingExec.rules66.toList).getD j ([], [], [], [])) := by
+        unfold List.getD; rw [List.getElem?_map, List.getElem?_eq_getElem (by simp; exact hj')]; simp
+      rw [hget]; exact hselectEq j hj'
+    let needBonus := if Nat.beq d 5 then 10 else 0
+    let threshBase := if Nat.ble 6 d then 10 * (d - 6) else 0
+    have hContraBound : needBonus + evalSecsT false v secs0 ≤ threshBase + (acc0 + evalOutList v ao0) → False := by
+      intro hB
+      rw [hout0] at hB
+      dsimp only [needBonus, threshBase, v] at hB hleSmall hpos
+      by_cases hd5Eq : d = 5
+      · subst hd5Eq; simp at hB hpos; omega
+      · have hge6 : 6 ≤ d := by omega
+        simp [nat_beq_false hd5Eq, Nat.ble_eq.mpr hge6] at hB
+        omega
+    cases hfp1 : Nat.ble (needBonus + sumSecUBsT secs0 0) (threshBase + acc0) with
+    | true =>
+      exfalso
+      have h1 := evalSecsT_le_sumSecUBsT false v secs0 hSecsOk0
+      have h2 := Nat.ble_eq.mp hfp1
+      exact hContraBound (by omega)
+    | false =>
+      change (match Nat.ble (needBonus + sumSecUBsT secs0 0) (threshBase + acc0) with
+        | true => true
+        | false =>
+          let aoT0 := tagOut d ao0
+          let (ao1, secs1) := match aoT0 with | [] => (aoT0, secs0) | _ => cancelOutInT aoT0 secs0
+          match Nat.ble (needBonus + sumSecUBsT secs1 0) (threshBase + acc0) with
+          | true => true
+          | false =>
+              let linkCnts := degCountsLinkAux link 0 0 0 0 0
+              match collectForbidsLoop d spBox link linkCnts (embs.map entryOfEmbItem) [] with
+              | none => true
+              | some fbs => solvePredBB d false needBonus threshBase 60 [] acc0 ao1 secs1 (tagFbs d fbs)) = true at hWord
+      rw [hfp1] at hWord
+      dsimp only at hWord
+      have htag0 := tagOut_sound d v ao0
+      let aoT0 := tagOut d ao0
+      have hCancel1 :
+          let (ao1, secs1) := match aoT0 with | [] => (aoT0, secs0) | _ => cancelOutInT aoT0 secs0
+          AllOutMaskOk d ao1 ∧
+          AllSecsOk d false v secs1 ∧
+          evalSecsT false v secs1 + evalOutListT v aoT0 = evalSecsT false v secs0 + evalOutListT v ao1 := by
+        cases haoT : aoT0 with
+        | nil => exact ⟨(fun _ h => by cases h), hSecsOk0, rfl⟩
+        | cons r0 rs0 =>
+          have hok' : AllOutMaskOk d (r0 :: rs0) := haoT ▸ htag0.2
+          exact cancelOutInT_sound v (r0 :: rs0) secs0 hok' hSecsOk0
+      rcases hc1 : (match aoT0 with | [] => (aoT0, secs0) | _ => cancelOutInT aoT0 secs0) with ⟨ao1, secs1⟩
+      rw [hc1] at hCancel1 hWord
+      have hCancel1_3 := hCancel1.2.2
+      dsimp only [aoT0] at hCancel1_3 hWord
+      rw [htag0.1] at hCancel1_3
+      cases hfp2 : Nat.ble (needBonus + sumSecUBsT secs1 0) (threshBase + acc0) with
+      | true =>
+        exfalso
+        have h1 := evalSecsT_le_sumSecUBsT false v secs1 hCancel1.2.1
+        have h2 := Nat.ble_eq.mp hfp2
+        exact hContraBound (by omega)
+      | false =>
+        rw [hfp2] at hWord
+        dsimp only at hWord
+        have hfbSpec := collectForbidsLoop_sound (v := v) (by omega) hlen hvSp
+          (degCountsLinkAux link 0 0 0 0 0) (embs.map entryOfEmbItem) []
+        cases hcf : collectForbidsLoop d spBox link (degCountsLinkAux link 0 0 0 0 0) (embs.map entryOfEmbItem) [] with
+        | none =>
+          rw [hcf] at hfbSpec
+          obtain ⟨entry, heMem, rot, hrot, isRev, hev⟩ := hfbSpec
+          exact hExtractEmb entry heMem rot hrot isRev hev
+        | some fbs =>
+          rw [hcf] at hfbSpec hWord
+          by_cases hAnyFb : ∃ fb ∈ fbs, evalCondIv v fb = true
+          · obtain ⟨fb, hfbMem, hfbTrue⟩ := hAnyFb
+            rcases hfbSpec fb hfbMem with hnil | ⟨_, himp⟩
+            · cases hnil
+            · obtain ⟨entry, heMem, rot, hrot, isRev, hev⟩ := himp hfbTrue
+              exact hExtractEmb entry heMem rot hrot isRev hev
+          · exfalso
+            have hNoFb : ∀ fb ∈ fbs, evalCondIv v fb = false := fun fb hfb =>
+              Bool.eq_false_iff.mpr fun ht => hAnyFb ⟨fb, hfb, ht⟩
+            have hLe := solvePredBB_sound hv59 d false needBonus threshBase 60 [] acc0 ao1 secs1 (tagFbs d fbs)
+              hdom0 hCancel1.1 hCancel1.2.1 (tagFbs_ok d v fbs hNoFb) hWord
+            exact hContraBound (by omega)
 
 /-- **Master Pure-Kernel Circular FST DP Extraction Theorem**:
 Given `checkDegDP d outR inB embs = true` (proved via `by decide +kernel`, with ZERO `B2Node` trees
-and ZERO gauges!), every canonical positive-charge `(link, α)` satisfies one of the `embs` patterns
-at some dihedral orientation `(rot, isRev)`. -/
+and ZERO gauges across all `5 ≤ d ≤ 14`!), every canonical positive-charge `(link, α)` satisfies
+one of the `embs` patterns at some dihedral orientation `(rot, isRev)`. -/
 theorem h9_circularDP_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     (outR : List OutRule) (inB : List SecBuckets) (embs : List EmbWildItem)
     (hOutR : (compileOutRules d DischargingExec.rules66.toList == outR) = true)
@@ -1983,9 +2839,9 @@ theorem h9_circularDP_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     have hb6 : Nat.ble 6 d = true := Nat.ble_eq.mpr (by omega)
     simp only [hb6, ite_true]
     omega
-  have hWord : checkWordDP d outR inB (embs.map reqsOfEmbItem) link = true := by
+  have hWord : checkWordDP d outR (preCliqueInB inB) (embs.map entryOfEmbItem) link = true := by
     unfold checkDegDP at hDP
-    have h0 := enumDegDPAux_sound (outR := outR) (inB := inB) (embReqs := embs.map reqsOfEmbItem)
+    have h0 := enumDegDPAux_sound (outR := outR) (inBClq := preCliqueInB inB) (embEntries := embs.map entryOfEmbItem)
       (by omega : 2 ≤ d) hlen h59 hcan hcp d (Nat.le_refl d)
     simp only [Nat.sub_self, List.take_zero, cp3MidSum, ite_self] at h0
     exact h0 hDP
