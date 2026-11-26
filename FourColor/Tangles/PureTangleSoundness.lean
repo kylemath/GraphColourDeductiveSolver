@@ -9521,9 +9521,14 @@ private theorem v4Proper_to_idx {r : Nat} {κ : Fin r → Fin 4}
     rw [testBit_ringCtx_prop r idx (by omega), decide_eq_true ⟨hidx, hlast⟩]
   exact ⟨hidx, hlast, hκ_eq, hprop_bit⟩
 
-/-- Smart constructor building a verified `TangleDEntry` directly from `checkPureDCert = true`. -/
-def mkPureDEntry (poolId : Nat) (dprog : K3Prog) (cf : PureTangleKempe.Conf)
-    (hCert : checkPureDCert dprog cf = true) : TangleDEntry := by
+private theorem mkPureDEntry_proofs {dprog : K3Prog} {cf : PureTangleKempe.Conf}
+    (hCert : checkPureDCert dprog cf = true) :
+    2 ≤ cf.to18.r ∧
+    (∀ a b, intAdjOf (Conf.of18 cf.to18) a b = true → intAdjOf (Conf.of18 cf.to18) b a = true) ∧
+    (∀ a, intAdjOf (Conf.of18 cf.to18) a a = false) ∧
+    (∃ t : Nat, ∀ κ : Fin cf.to18.r → Fin 4,
+      V4ProperRingCol cf.to18.r κ →
+      InKempeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureDCert at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
@@ -9546,18 +9551,30 @@ def mkPureDEntry (poolId : Nat) (dprog : K3Prog) (cf : PureTangleKempe.Conf)
     change InKempeBasin cf.r (ExtendsConf cf.toDC) (0 + 200) (κOfIdx cf.r _) at hbas
     rw [Nat.zero_add, hκ_eq] at hbas
     exact hbas
-  exact
-    { poolId := poolId
-      cf := cf.to18
-      hr2 := hr2
-      hsym := pureCheckSym_sound hSym
-      hloop := pureCheckLoop_sound hLoop
-      hBasin := hBasin_cf }
+  exact ⟨hr2, pureCheckSym_sound hSym, pureCheckLoop_sound hLoop, hBasin_cf⟩
 
-/-- Smart constructor building a verified `TangleCEntry` directly from `checkPureCCert = true`. -/
-def mkPureCEntry (poolId : Nat) (dprog cprog : K3Prog) (cf : PureTangleKempe.Conf)
-    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
-    (hCert : checkPureCCert dprog cprog cf eqR eqI lbl = true) : TangleCEntry := by
+/-- Smart constructor building a verified `TangleDEntry` directly from `checkPureDCert = true`. -/
+def mkPureDEntry (poolId : Nat) (dprog : K3Prog) (cf : PureTangleKempe.Conf)
+    (hCert : checkPureDCert dprog cf = true) : TangleDEntry :=
+  { poolId := poolId
+    cf := cf.to18
+    hr2 := (mkPureDEntry_proofs hCert).1
+    hsym := (mkPureDEntry_proofs hCert).2.1
+    hloop := (mkPureDEntry_proofs hCert).2.2.1
+    hBasin := (mkPureDEntry_proofs hCert).2.2.2 }
+
+private theorem mkPureCEntry_proofs {dprog cprog : K3Prog} {cf : PureTangleKempe.Conf}
+    {eqR eqI : List (Nat × Nat)} {lbl : List Nat}
+    (hCert : checkPureCCert dprog cprog cf eqR eqI lbl = true) :
+    admissibleXM (Conf.of18 cf.to18) eqR eqI lbl = true ∧
+    2 ≤ cf.to18.r ∧
+    (∀ a b, intAdjOf (Conf.of18 cf.to18) a b = true → intAdjOf (Conf.of18 cf.to18) b a = true) ∧
+    (∀ a, intAdjOf (Conf.of18 cf.to18) a a = false) ∧
+    (∀ a, a < cf.to18.m → ∀ t ∈ cf.to18.ringAdj[a]!, t < cf.to18.r) ∧
+    (∃ t : Nat, ∀ κ : Fin cf.to18.r → Fin 4,
+      V4ProperRingCol cf.to18.r κ →
+      ExtendsConfX (Conf.of18 cf.to18) eqR eqI κ →
+      InKempeBasin cf.to18.r (ExtendsConf (Conf.of18 cf.to18)) t κ) := by
   unfold checkPureCCert at hCert
   split at hCert <;> try cases hCert
   rename_i hCond
@@ -9582,16 +9599,24 @@ def mkPureCEntry (poolId : Nat) (dprog cprog : K3Prog) (cf : PureTangleKempe.Con
     rw [Nat.zero_add, hκ_eq] at hbas
     exact hbas
   exact
-    { poolId := poolId
-      cf := cf.to18
-      eqR := eqR
-      eqI := eqI
-      lbl := lbl
-      hadmM := (pureAdmissibleXM_eq cf eqR eqI lbl) ▸ hAdm
-      hr2 := hr2
-      hsym := pureCheckSym_sound hSym
-      hloop := pureCheckLoop_sound hLoop
-      hrr := pureCheckRR_sound hRR
-      hBasin := hBasin_cf }
+    ⟨(pureAdmissibleXM_eq cf eqR eqI lbl) ▸ hAdm,
+     hr2, pureCheckSym_sound hSym, pureCheckLoop_sound hLoop,
+     pureCheckRR_sound hRR, hBasin_cf⟩
+
+/-- Smart constructor building a verified `TangleCEntry` directly from `checkPureCCert = true`. -/
+def mkPureCEntry (poolId : Nat) (dprog cprog : K3Prog) (cf : PureTangleKempe.Conf)
+    (eqR eqI : List (Nat × Nat)) (lbl : List Nat)
+    (hCert : checkPureCCert dprog cprog cf eqR eqI lbl = true) : TangleCEntry :=
+  { poolId := poolId
+    cf := cf.to18
+    eqR := eqR
+    eqI := eqI
+    lbl := lbl
+    hadmM := (mkPureCEntry_proofs hCert).1
+    hr2 := (mkPureCEntry_proofs hCert).2.1
+    hsym := (mkPureCEntry_proofs hCert).2.2.1
+    hloop := (mkPureCEntry_proofs hCert).2.2.2.1
+    hrr := (mkPureCEntry_proofs hCert).2.2.2.2.1
+    hBasin := (mkPureCEntry_proofs hCert).2.2.2.2.2 }
 
 end PureTangleSoundness

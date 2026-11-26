@@ -38,7 +38,7 @@ open scoped BigOperators
 /-! ## 1. Homological Bridge: Euler's Formula $V + F = E + 2 \iff \ker \partial_1 = \operatorname{im} \partial_2$ -/
 
 private lemma zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  fin_cases a <;> fin_cases b <;> revert h <;> decide
+  revert a b h; decide
 
 private theorem faceRelation_iff_eqvGen {V : Type*} {G : SimpleGraph V}
     (R : RotationSystem G) (d e : G.Dart) :
@@ -89,9 +89,10 @@ Euler's polyhedral formula `n + |Face| = |E| + 2`, then its cellular chain compl
 is exact at `C₁` (`R.Fills`: every even edge subgraph bounds a sum of faces). -/
 theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSystem G)
     (hconn : G.Connected)
-    (heuler : n + Fintype.card R.Face = Fintype.card G.edgeSet + 2) :
+    (heuler : n + Nat.card R.Face = Nat.card G.edgeSet + 2) :
     R.Fills := by
   classical
+  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at heuler
   by_cases hne : Nonempty G.Dart
   · obtain ⟨d₀⟩ := hne
     let B : (R.Face → ZMod 2) →ₗ[ZMod 2] (G.edgeSet → ZMod 2) :=
@@ -176,15 +177,16 @@ theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSyst
         _ ≤ ({oneF} : Set (R.Face → ZMod 2)).toFinset.card := finrank_span_le_card _
         _ = 1 := by simp
     -- (3) n ≤ rank(I) + 1 via walk telescoping on connected G
+    let δ : Fin n → (Fin n → ZMod 2) := fun v => Pi.single (M := fun _ => ZMod 2) v 1
     have hI_edge : ∀ {u w : Fin n} (hab : G.Adj u w),
-        I (Pi.single ⟨s(u, w), hab⟩ 1) = Pi.single u 1 + Pi.single w 1 := by
+        I (Pi.single (M := fun _ => ZMod 2) ⟨s(u, w), hab⟩ 1) = δ u + δ w := by
       intro u w hab
       ext x
-      change edgeIncidence G (Pi.single ⟨s(u, w), hab⟩ (1 : ZMod 2)) x =
-        Pi.single u (1 : ZMod 2) x + Pi.single w (1 : ZMod 2) x
+      change edgeIncidence G (Pi.single (M := fun _ => ZMod 2) ⟨s(u, w), hab⟩ 1) x =
+        δ u x + δ w x
       unfold edgeIncidence
       rw [Finset.sum_eq_single (⟨s(u, w), hab⟩ : G.edgeSet)]
-      · simp only [Pi.single_eq_same, Sym2.mem_iff]
+      · simp only [δ, Pi.single_eq_same, Sym2.mem_iff]
         have hne_uw : u ≠ w := hab.ne
         by_cases hxu : x = u
         · subst hxu; simp [hne_uw]
@@ -196,37 +198,34 @@ theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSyst
       · intro hm
         exact (hm (Finset.mem_univ _)).elim
     have hwalk_mem : ∀ {u v : Fin n}, G.Walk u v →
-        Pi.single u (1 : ZMod 2) + Pi.single v 1 ∈ LinearMap.range I := by
+        δ u + δ v ∈ LinearMap.range I := by
       intro u v p
       induction p with
-      | nil =>
-          have hz : Pi.single u (1 : ZMod 2) + Pi.single u 1 = 0 := by
+      | @nil u' =>
+          have hz : δ u' + δ u' = 0 := by
             ext x
-            by_cases hx : x = u
-            · subst hx; simp; rfl
-            · simp [hx]
+            by_cases hx : x = u'
+            · subst hx; simp [δ]; rfl
+            · simp [δ, hx]
           rw [hz]
           exact (LinearMap.range I).zero_mem
       | @cons a b w hab p ih =>
-          have h1 : Pi.single a (1 : ZMod 2) + Pi.single b 1 ∈ LinearMap.range I :=
-            ⟨Pi.single ⟨s(a, b), hab⟩ 1, hI_edge hab⟩
+          have h1 : δ a + δ b ∈ LinearMap.range I :=
+            ⟨Pi.single (M := fun _ => ZMod 2) ⟨s(a, b), hab⟩ 1, hI_edge hab⟩
           have hadd := (LinearMap.range I).add_mem h1 ih
-          have htel : (Pi.single a (1 : ZMod 2) + Pi.single b 1) +
-              (Pi.single b 1 + Pi.single w 1) = Pi.single a 1 + Pi.single w 1 := by
+          have htel : (δ a + δ b) + (δ b + δ w) = δ a + δ w := by
             ext x
             simp only [Pi.add_apply]
-            generalize Pi.single a (1 : ZMod 2) x = za
-            generalize Pi.single b (1 : ZMod 2) x = zb
-            generalize Pi.single w (1 : ZMod 2) x = zw
-            fin_cases za <;> fin_cases zb <;> fin_cases zw <;> decide
+            have hcancel : ∀ za zb zw : ZMod 2, (za + zb) + (zb + zw) = za + zw := by decide
+            exact hcancel (δ a x) (δ b x) (δ w x)
           rwa [htel] at hadd
     let v₀ : Fin n := d₀.fst
     have htop_le : (⊤ : Submodule (ZMod 2) (Fin n → ZMod 2)) ≤
-        Submodule.span (ZMod 2) {Pi.single v₀ (1 : ZMod 2)} ⊔ LinearMap.range I := by
+        Submodule.span (ZMod 2) {δ v₀} ⊔ LinearMap.range I := by
       intro f _
-      let g₁ : Fin n → ZMod 2 := (∑ v : Fin n, f v) • Pi.single v₀ (1 : ZMod 2)
-      let g₂ : Fin n → ZMod 2 := ∑ v : Fin n, f v • (Pi.single v₀ (1 : ZMod 2) + Pi.single v 1)
-      have hg₁ : g₁ ∈ Submodule.span (ZMod 2) {Pi.single v₀ (1 : ZMod 2)} :=
+      let g₁ : Fin n → ZMod 2 := (∑ v : Fin n, f v) • δ v₀
+      let g₂ : Fin n → ZMod 2 := ∑ v : Fin n, f v • (δ v₀ + δ v)
+      have hg₁ : g₁ ∈ Submodule.span (ZMod 2) {δ v₀} :=
         Submodule.mem_span_singleton.mpr ⟨∑ v : Fin n, f v, rfl⟩
       have hg₂ : g₂ ∈ LinearMap.range I := by
         refine Submodule.sum_mem (LinearMap.range I) fun v _ => ?_
@@ -236,14 +235,14 @@ theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSyst
         ext x
         simp only [g₁, g₂, Pi.add_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul,
           mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
-        have h2 : (∑ i : Fin n, f i) * Pi.single v₀ (1 : ZMod 2) x +
-            (∑ i : Fin n, f i) * Pi.single v₀ (1 : ZMod 2) x = 0 := by
-          generalize (∑ i : Fin n, f i) * Pi.single v₀ (1 : ZMod 2) x = z
-          fin_cases z <;> decide
-        have hfx : (∑ v : Fin n, f v * Pi.single v (1 : ZMod 2) x) = f x := by
+        have h2 : (∑ i : Fin n, f i) * δ v₀ x + (∑ i : Fin n, f i) * δ v₀ x = 0 := by
+          have hzz : ∀ z : ZMod 2, z + z = 0 := by decide
+          exact hzz _
+        have hfx : (∑ v : Fin n, f v * δ v x) = f x := by
           rw [Finset.sum_eq_single x]
-          · simp
+          · simp [δ]
           · intro v _ hvx
+            simp only [δ]
             rw [Pi.single_eq_of_ne (Ne.symm hvx), mul_zero]
           · intro hx
             exact (hx (Finset.mem_univ x)).elim
@@ -254,17 +253,17 @@ theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSyst
       have htop_dim : Module.finrank (ZMod 2) (⊤ : Submodule (ZMod 2) (Fin n → ZMod 2)) = n := by
         simp [Module.finrank_fintype_fun_eq_card]
       have hle_sup := Submodule.finrank_mono htop_le
-      have hsup := Submodule.finrank_sup_le
-        (Submodule.span (ZMod 2) {Pi.single v₀ (1 : ZMod 2)}) (LinearMap.range I)
-      have hsp1 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {Pi.single v₀ (1 : ZMod 2)}) ≤ 1 := by
-        calc Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {Pi.single v₀ (1 : ZMod 2)})
-            ≤ ({Pi.single v₀ (1 : ZMod 2)} : Set (Fin n → ZMod 2)).toFinset.card := finrank_span_le_card _
+      have hsup := Submodule.finrank_sup_add_finrank_inf_eq
+        (Submodule.span (ZMod 2) {δ v₀}) (LinearMap.range I)
+      have hsp1 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {δ v₀}) ≤ 1 := by
+        calc Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {δ v₀})
+            ≤ ({δ v₀} : Set (Fin n → ZMod 2)).toFinset.card := finrank_span_le_card _
           _ = 1 := by simp
       omega
     -- (4) Combine rank-nullity + Euler's formula n + F = E + 2 to force range B = ker I
     have hi := I.finrank_range_add_finrank_ker
     have hb := B.finrank_range_add_finrank_ker
-    simp only [Module.finrank_fintype_fun_eq_card, Fintype.card_fin] at hi hb
+    simp only [Module.finrank_fintype_fun_eq_card] at hi hb
     have hle_rb := Submodule.finrank_mono hsub
     have hfin_eq : Module.finrank (ZMod 2) (LinearMap.range B) =
         Module.finrank (ZMod 2) (LinearMap.ker I) := by omega
@@ -277,7 +276,7 @@ theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSyst
     refine ⟨c, fun d => ?_⟩
     have hd := congrFun hc (RotationSystem.edgeOfDart d)
     exact hd.symm.trans (RotationSystem.faceSum_edgeOfDart R c d)
-  · haveI : IsEmpty G.Dart := not_nonempty_iff.mp hne
+  · have : IsEmpty G.Dart := not_nonempty_iff.mp hne
     exact fun _ _ => ⟨fun _ => 0, fun d => isEmptyElim d⟩
 
 /-- **Exact Two-Way Bridge (`IsEulerSphereMap ↔ IsPlanar ∧ Connected`)**:
@@ -295,13 +294,11 @@ theorem isEulerSphereMap_iff {V : Type*} [Fintype V] [DecidableEq V] (G : Simple
       RotationSystem.MapIso.pullback iso.symm R
     let φ : R₁.MapIso R := RotationSystem.MapIso.pullbackMapIso iso.symm R
     have hV : Nat.card V = Fintype.card V := Nat.card_eq_fintype_card
-    have hE : Nat.card G.edgeSet = Fintype.card (SphericalMap.equivGraph G e).edgeSet := by
-      rw [Nat.card_eq_fintype_card]
-      exact Fintype.card_congr iso.mapEdgeSet
+    have hE : Nat.card G.edgeSet = Nat.card (SphericalMap.equivGraph G e).edgeSet :=
+      Nat.card_congr iso.mapEdgeSet
     have hF : Nat.card (Quotient (Relation.EqvGen.setoid fun a b : G.Dart => b = R.next a.symm) ⊕
-        { _u : Unit // IsEmpty G.Dart }) = Fintype.card R₁.Face := by
-      rw [← Nat.card_congr (faceStmtEquiv R), ← Nat.card_congr (mapIsoFaceEquiv φ),
-          Nat.card_eq_fintype_card]
+        { _u : Unit // IsEmpty G.Dart }) = Nat.card R₁.Face := by
+      rw [← Nat.card_congr (faceStmtEquiv R), ← Nat.card_congr (mapIsoFaceEquiv φ)]
     rw [hV, hF, hE] at heuler
     have hFills₁ : R₁.Fills := fills_of_euler_fin R₁ (iso.connected_iff.mp hconn) heuler
     exact ⟨⟨R, φ.fills hFills₁⟩, hconn⟩
@@ -342,17 +339,18 @@ theorem four_color_of_isPlanarEuler {V : Type*} [Finite V] (G : SimpleGraph V)
   classical
   have hcomp : ∀ C : G.ConnectedComponent, (G.induce C.supp).Colorable 4 :=
     fun C => four_color_of_isEulerSphereMap (G.induce C.supp) (h C)
-  choose colC _ using fun C => hcomp C
+  let colC : ∀ C : G.ConnectedComponent, (G.induce C.supp).Coloring (Fin 4) :=
+    fun C => Classical.choice (hcomp C)
   refine ⟨Coloring.mk (fun v => colC (G.connectedComponentMk v) ⟨v, rfl⟩) ?_⟩
   intro u v huv
   have hC : G.connectedComponentMk u = G.connectedComponentMk v :=
     ConnectedComponent.eq.mpr huv.reachable
-  let C := G.connectedComponentMk u
-  have hu : u ∈ C.supp := rfl
-  have hv : v ∈ C.supp := hC.symm
-  have hadj : (G.induce C.supp).Adj ⟨u, hu⟩ ⟨v, hv⟩ := huv
-  have hne := (colC C).valid hadj
-  simpa [C, hC] using hne
+  have hcongr : ∀ {C₁ C₂ : G.ConnectedComponent} (_ : C₁ = C₂)
+      (hv₁ : v ∈ C₁.supp) (hv₂ : v ∈ C₂.supp),
+      colC C₁ ⟨v, hv₁⟩ = colC C₂ ⟨v, hv₂⟩ := by
+    rintro _ _ rfl _ _; rfl
+  rw [← hcongr hC hC.symm rfl]
+  exact (colC (G.connectedComponentMk u)).valid huv
 
 /-- Universe-polymorphic Euler Five-Color Theorem proved directly via `BookShowcase` (without 4CT). -/
 theorem five_color_of_isPlanarEuler_direct {V : Type*} [Finite V] (G : SimpleGraph V)
@@ -363,17 +361,18 @@ theorem five_color_of_isPlanarEuler_direct {V : Type*} [Finite V] (G : SimpleGra
     intro C
     obtain ⟨⟨R, hFills⟩, _⟩ := (isEulerSphereMap_iff (G.induce C.supp)).mp (h C)
     exact FourColor.BookShowcase.spherical_five_color_fintype (G.induce C.supp) R hFills
-  choose colC _ using fun C => hcomp C
+  let colC : ∀ C : G.ConnectedComponent, (G.induce C.supp).Coloring (Fin 5) :=
+    fun C => Classical.choice (hcomp C)
   refine ⟨Coloring.mk (fun v => colC (G.connectedComponentMk v) ⟨v, rfl⟩) ?_⟩
   intro u v huv
   have hC : G.connectedComponentMk u = G.connectedComponentMk v :=
     ConnectedComponent.eq.mpr huv.reachable
-  let C := G.connectedComponentMk u
-  have hu : u ∈ C.supp := rfl
-  have hv : v ∈ C.supp := hC.symm
-  have hadj : (G.induce C.supp).Adj ⟨u, hu⟩ ⟨v, hv⟩ := huv
-  have hne := (colC C).valid hadj
-  simpa [C, hC] using hne
+  have hcongr : ∀ {C₁ C₂ : G.ConnectedComponent} (_ : C₁ = C₂)
+      (hv₁ : v ∈ C₁.supp) (hv₂ : v ∈ C₂.supp),
+      colC C₁ ⟨v, hv₁⟩ = colC C₂ ⟨v, hv₂⟩ := by
+    rintro _ _ rfl _ _; rfl
+  rw [← hcongr hC hC.symm rfl]
+  exact (colC (G.connectedComponentMk u)).valid huv
 
 /-! ## 3. The Farkas Duality Trilogy (Why Kempe Chains Are Necessary and Sufficient) -/
 
