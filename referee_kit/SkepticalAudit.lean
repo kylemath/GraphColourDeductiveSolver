@@ -1,7 +1,11 @@
+import Statements
+import Main
 import UnconditionalFourColor
 import ConstructiveShowcase
 import SimpleEquivalences
 import PlanarSpanFarkas
+import ThreeConeFarkas
+import ZeroKempeObstruction
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Examples
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Icosahedron
 
@@ -690,21 +694,10 @@ theorem kernel_cpVal_le_six (a b c d e : Fin 5) :
     SimpleGraph.SphericalMap.cpVal a b c d e ≤ 6 :=
   SimpleGraph.SphericalMap.cpVal_le_six a b c d e
 
-theorem kernel_all79_k3progs_cover_atom_graphs :
-    K3SynthExec.checkAll79ProgCover = true :=
-  all_79_k3progs_cover_atom_graphs
-
-theorem kernel_synth_dict79_valid_from_seedK3 :
-    FastTangleExec.checkPrimeDictValid K3SynthExec.synthDict79FromSeedK3 = true :=
-  synth_dict79_valid_from_seedK3
-
-theorem kernel_synth_wheel4_valid_from_seedK3 :
-    K3SynthMarked200.wheelDict4.all FastTangleExec.checkBimodAtomValid = true :=
-  synth_wheel4_valid_from_seedK3
-
-theorem kernel_synth_marked200_valid_from_seedK3 :
-    K3SynthMarked200.checkMarkedK3Dict FastTangleData633.dict79Exec K3SynthMarked200.mdict200 = true :=
-  synth_marked200_valid_from_seedK3
+theorem kernel_registry633_two_strata :
+    FastTangleRegistry633.fastTangleRegistry633.D.length = 249 ∧
+    FastTangleRegistry633.fastTangleRegistry633.C.length = 384 :=
+  FastTangleRegistry633.fastTangleRegistry633_strata
 
 /-- Counts interior-interior consecutive cyclic corners across all interior vertices of `c`;
 equals `3 * f_int` when all bounded interior faces are triangles. -/
@@ -746,11 +739,15 @@ end SkepticalAudit
 
 #print axioms SkepticalAudit.colorable_def_eq
 #print axioms SkepticalAudit.kernel_cpVal_le_six
-#print axioms SkepticalAudit.kernel_all79_k3progs_cover_atom_graphs
-#print axioms SkepticalAudit.kernel_synth_dict79_valid_from_seedK3
-#print axioms SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3
-#print axioms SkepticalAudit.kernel_synth_marked200_valid_from_seedK3
+#print axioms SkepticalAudit.kernel_registry633_two_strata
 #print axioms SkepticalAudit.kernel_rsst633_turn_band_histogram
+#print axioms four_color_euler
+#print axioms four_color_planar
+#print axioms five_color_planar
+#print axioms nonvacuous_K4_spherical
+#print axioms nonvacuous_K5_not_spherical
+#print axioms nonvacuous_K33_not_spherical
+#print axioms FourColor.Main.isEulerSphereMap_iff
 #print axioms FourColor.ConstructiveShowcase.autoFourColor_valid
 #print axioms FourColor.ConstructiveShowcase.computeKempeFiveColoring_valid
 #print axioms FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid
@@ -762,6 +759,25 @@ end SkepticalAudit
 #print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul
 #print axioms FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert
 #print axioms FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe
+#print axioms FourColor.PlanarSpanFarkas.w4_reducible_zero_kempe
+#print axioms FourColor.PlanarSpanFarkas.birkhoffCollar55_reducible_zero_kempe
+#print axioms FourColor.PlanarSpanFarkas.birkhoffCollar56_reducible_zero_kempe
+#print axioms FourColor.PlanarSpanFarkas.birkhoffCollar66_reducible_zero_kempe
+#print axioms FourColor.ThreeConeFarkas.exteriorCountVec_mem_three_catalan_cones
+#print axioms FourColor.ThreeConeFarkas.three_cone_farkas_reducible
+#print axioms FourColor.ThreeConeFarkas.reducible_of_three_cone_farkas_cert
+#print axioms FourColor.ThreeConeFarkas.birkhoff_reducible_three_cone_farkas
+#print axioms FourColor.ThreeConeFarkas.seven_ring_reducible_three_cone_farkas
+#print axioms FourColor.ThreeConeFarkas.three_cone_farkas_of_kempe_levels
+#print axioms FourColor.ZeroKempeObstruction.g6_mem_planarSpan
+#print axioms FourColor.ZeroKempeObstruction.no_zero_kempe_farkas_cert_T6
+#print axioms FourColor.ZeroKempeObstruction.t6_forced_bridge_color
+#print axioms FourColor.ZeroKempeObstruction.TileTree.gTree_mem_planarSpan
+#print axioms FourColor.ZeroKempeObstruction.TileTree.no_zero_kempe_farkas_cert_TileTree
+#print axioms FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction
+#print axioms FourColor.ZeroKempeObstruction.t6_deleted_vertex_colorable
+#print axioms FourColor.ZeroKempeObstruction.G132_triangle_count
+#print axioms FourColor.ZeroKempeObstruction.G132_colorable_four
 #print axioms SimpleGraph.IsPlanar.of_embedding
 #print axioms SimpleGraph.IsPlanar.of_isMinorOf
 #print axioms not_isPlanar_of_k5_minor
@@ -774,10 +790,14 @@ end SkepticalAudit
 #print axioms SingleRuleK3.cert_Birkhoff_dReducible
 #print axioms SingleRuleK3.cert_P00_dReducible
 #print axioms SingleRuleK3.cert_L00_R00_glued_dReducible
-#print axioms K3SynthExec.evalK3ProgCanonFast_iff_validColoring
+#print axioms PureTangleSoundness.evalK3ProgAux_spec
+#print axioms PureTangleSoundness.checkDProg_sound
+#print axioms PureTangleSoundness.checkCProg_complete
+#print axioms PureTangleSoundness.oneTheta_sound
+#print axioms FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin
+#print axioms FourColor.ThreeConeFarkas.colorable_of_three_cone_basin
 #print axioms EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure
 #print axioms SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15
-#print axioms single_K3_generates_all_79_prime_tangles
 #print axioms UnconditionalDischarging633.embWitnessUnavoidable633
 #print axioms sphericalMap_four_color
 #print axioms planeMap_four_color

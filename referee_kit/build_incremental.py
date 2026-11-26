@@ -334,7 +334,17 @@ def main() -> None:
     else:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
         companion_roots = [
-            m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences", "ConstructiveShowcase", "PlanarSpanFarkas")
+            m for m in (
+                "Statements",
+                "Main",
+                "K3RewriteSystem",
+                "BookShowcase",
+                "SimpleEquivalences",
+                "ConstructiveShowcase",
+                "PlanarSpanFarkas",
+                "ThreeConeFarkas",
+                "ZeroKempeObstruction",
+            )
             if m in mods
         ]
         roots = ["UnconditionalFourColor"] + companion_roots + [m for m in parse_imports(sa_src) if m in mods]
@@ -374,11 +384,11 @@ def main() -> None:
 
         if to_compile:
             heavy_certs = any(
-                m.startswith(("DampedGauge", "DampedDeg", "K3SynthPure", "K3SynthMarked"))
+                m.startswith(("DampedGauge", "DampedDeg"))
                 for m in to_compile
             )
             heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))
-            workers = min(heavy_cap if heavy_certs else 4, os.cpu_count() or 4)
+            workers = min(heavy_cap if heavy_certs else 8, os.cpu_count() or 4)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(build_module, m, mods[m], lp) for m in to_compile]
                 for fut in futs:

@@ -10,7 +10,23 @@ if [[ ! -x "$TC/bin/lean" ]]; then
   exit 1
 fi
 
-echo "=== [1/5] Checking / Incrementally Rebuilding Layers 1-4 .olean Caches ==="
+echo "=== [1/5] Checking Pure-Mathlib Zero-Trust Gate & Rebuilding .olean Caches ==="
+python3 - "$REPO_ROOT/FourColor/Statements.lean" << 'PYGATE'
+import re, sys
+src = open(sys.argv[1], encoding="utf-8").read()
+assert "sorry" not in src and "axiom" not in src and "native_decide" not in src
+imps = [
+    tok
+    for m in re.finditer(r"(?m)^\s*(?:public\s+)?import\s+([^\n]+)", src)
+    for tok in m.group(1).split()
+]
+assert imps, "Statements.lean has no imports!"
+for imp in imps:
+    assert imp.startswith("Mathlib."), f"Non-Mathlib import in Statements.lean: {imp}"
+    assert not imp.startswith("Mathlib.Combinatorics.SimpleGraph.PlaneMap"), f"Local PlaneMap override in Statements.lean: {imp}"
+    assert not imp.startswith("Mathlib.Combinatorics.SimpleGraph.Coloring."), f"Local Coloring override in Statements.lean: {imp}"
+print(f"  [PASS] Statements.lean ({len(src.splitlines())} lines) imports ONLY untouched upstream Mathlib ({len(imps)} modules).")
+PYGATE
 python3 "$REPO_ROOT/referee_kit/build_incremental.py"
 
 LP=$(python3 -c 'import sys; sys.path.insert(0, "'"$REPO_ROOT"'/referee_kit"); import build_incremental as bi; print(bi.ensure_dirs_and_mathlib())')
@@ -43,11 +59,15 @@ for name, raw in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, 
 STD_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 for pure_thm in [
+    "four_color_euler",
+    "four_color_planar",
+    "five_color_planar",
+    "nonvacuous_K4_spherical",
+    "nonvacuous_K5_not_spherical",
+    "nonvacuous_K33_not_spherical",
+    "FourColor.Main.isEulerSphereMap_iff",
     "SkepticalAudit.kernel_cpVal_le_six",
-    "SkepticalAudit.kernel_all79_k3progs_cover_atom_graphs",
-    "SkepticalAudit.kernel_synth_dict79_valid_from_seedK3",
-    "SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3",
-    "SkepticalAudit.kernel_synth_marked200_valid_from_seedK3",
+    "SkepticalAudit.kernel_registry633_two_strata",
     "SkepticalAudit.kernel_rsst633_turn_band_histogram",
     "SkepticalAudit.no_sphericalMap_K33",
     "SkepticalAudit.k5TorusRotation_not_fills",
@@ -61,6 +81,27 @@ for pure_thm in [
     "FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul",
     "FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert",
     "FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe",
+    "FourColor.PlanarSpanFarkas.w4_reducible_zero_kempe",
+    "FourColor.PlanarSpanFarkas.birkhoffCollar55_reducible_zero_kempe",
+    "FourColor.PlanarSpanFarkas.birkhoffCollar56_reducible_zero_kempe",
+    "FourColor.PlanarSpanFarkas.birkhoffCollar66_reducible_zero_kempe",
+    "FourColor.ThreeConeFarkas.exteriorCountVec_mem_three_catalan_cones",
+    "FourColor.ThreeConeFarkas.three_cone_farkas_reducible",
+    "FourColor.ThreeConeFarkas.reducible_of_three_cone_farkas_cert",
+    "FourColor.ThreeConeFarkas.birkhoff_reducible_three_cone_farkas",
+    "FourColor.ThreeConeFarkas.seven_ring_reducible_three_cone_farkas",
+    "FourColor.ThreeConeFarkas.three_cone_farkas_of_kempe_levels",
+    "FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin",
+    "FourColor.ThreeConeFarkas.colorable_of_three_cone_basin",
+    "FourColor.ZeroKempeObstruction.g6_mem_planarSpan",
+    "FourColor.ZeroKempeObstruction.no_zero_kempe_farkas_cert_T6",
+    "FourColor.ZeroKempeObstruction.t6_forced_bridge_color",
+    "FourColor.ZeroKempeObstruction.TileTree.gTree_mem_planarSpan",
+    "FourColor.ZeroKempeObstruction.TileTree.no_zero_kempe_farkas_cert_TileTree",
+    "FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction",
+    "FourColor.ZeroKempeObstruction.t6_deleted_vertex_colorable",
+    "FourColor.ZeroKempeObstruction.G132_triangle_count",
+    "FourColor.ZeroKempeObstruction.G132_colorable_four",
     "SimpleGraph.IsPlanar.of_embedding",
     "SimpleGraph.IsPlanar.of_isMinorOf",
     "not_isPlanar_of_k5_minor",
@@ -70,7 +111,10 @@ for pure_thm in [
     "connected_sphericalMap_iff_planeMap_mapIso",
     "kuratowski_K5_not_isPlanar",
     "kuratowski_K33_not_isPlanar",
-    "K3SynthExec.evalK3ProgCanonFast_iff_validColoring",
+    "PureTangleSoundness.evalK3ProgAux_spec",
+    "PureTangleSoundness.checkDProg_sound",
+    "PureTangleSoundness.checkCProg_complete",
+    "PureTangleSoundness.oneTheta_sound",
     "EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure",
     "SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15",
 ]:

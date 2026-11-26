@@ -178,306 +178,249 @@ def expand_schemas_to_rules(schemas):
 
 
 # ==============================================================================
-# 2. First-Principles `K3Prog` Triangle-Ear Compiler & `seedK3` Synthesizer
+# 2. First-Principles Unified `SingleRuleK3.K3Prog` Compiler (`633 D + 384 C = 1,017`)
 # ==============================================================================
 
-ALL_PERMS4 = list(permutations(range(4)))
+ARR2D_PAT = r"#\[(?:#\[[^\]]*\]\s*,?\s*)*\]"
 
 
-def parse_atom_graphs(lean_path: str):
-    """Extracts the 79 prime atom graph topologies + cached canonTables from FastTangleData633.lean."""
-    txt = open(lean_path, encoding="utf-8").read()
-    atoms = []
-    arr_pat = r"#\[(?:#\[[^\]]*\]\s*,?\s*)*\]"
-
-    def parse_arr2d(s: str) -> List[List[int]]:
-        parts = re.findall(r"#\[([^\[\]]*)\]", s.strip()[2:-1])
-        return [[int(x.strip()) for x in p.split(",") if x.strip()] if p.strip() else [] for p in parts]
-
-    for m in re.finditer(
-        rf'def (capL_\d+|capR_\d+) : CapAtomSpec :=\s*\{{\s*'
-        rf'idName := "([^"]+)", nRing := (\d+), mLocal := (\d+), poleU := (\d+), poleV := (\d+),\s*'
-        rf'ringAdj := ({arr_pat})\s*,\s*intAdj := ({arr_pat})\s*,\s*canonTable := #\[(.*?)\]\s*\}}',
-        txt,
-        re.S,
-    ):
-        kind = "L" if m.group(1).startswith("capL") else "R"
-        n_ring, m_loc, pu, pv = map(int, m.group(3, 4, 5, 6))
-        ring_adj = parse_arr2d(m.group(7))
-        int_adj = parse_arr2d(m.group(8))
-        ct = {int(a): int(b) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", m.group(9))}
-        atoms.append((kind, m.group(2), (n_ring, m_loc, pu, pv, ring_adj, int_adj), ct))
-
-    for m in re.finditer(
-        rf'def (bimod_\d+) : BimodAtomSpec :=\s*\{{\s*'
-        rf'idName := "([^"]+)", nTop := (\d+), nBot := (\d+), mLocal := (\d+), '
-        rf'lu1 := (\d+), lv1 := (\d+), lu2 := (\d+), lv2 := (\d+),\s*'
-        rf'topAdj := ({arr_pat})\s*,\s*botAdj := ({arr_pat})\s*,\s*intAdj := ({arr_pat})\s*,\s*'
-        rf'canonTable := #\[(.*?)\]\s*\}}',
-        txt,
-        re.S,
-    ):
-        n_top, n_bot, m_loc, u1, v1, u2, v2 = map(int, m.group(3, 4, 5, 6, 7, 8, 9))
-        top_adj = parse_arr2d(m.group(10))
-        bot_adj = parse_arr2d(m.group(11))
-        int_adj = parse_arr2d(m.group(12))
-        ct = {}
-        for em in re.finditer(r"\((\d+),\s*#\[([^\]]+)\]\)", m.group(13)):
-            ct[int(em.group(1))] = tuple(int(x.strip()) for x in em.group(2).split(","))
-        atoms.append(("M", m.group(2), (n_top, n_bot, m_loc, u1, v1, u2, v2, top_adj, bot_adj, int_adj), ct))
-
-    assert len(atoms) == 79, f"Expected 79 prime atoms, found {len(atoms)}"
-    return atoms
+def _parse_nat_list_fp(s: str) -> List[int]:
+    return [int(x) for x in re.findall(r"\d+", s)]
 
 
-def build_atom_edges_and_ports(kind: str, spec) -> Tuple[Set[Tuple[int, int]], Set[int]]:
-    """Builds the undirected simple graph of an atom and its boundary port set."""
-    edges: Set[Tuple[int, int]] = set()
-
-    def add_e(u: int, v: int):
-        if u != v:
-            edges.add((min(u, v), max(u, v)))
-
-    if kind in ("L", "R"):
-        n_ring, m_loc, pu, pv, ring_adj, int_adj = spec
-        # Vertices: 0..n_ring-1 are open arc vertices; n_ring..n_ring+m_loc-1 are local vertices
-        for i in range(n_ring - 1):
-            add_e(i, i + 1)
-        for u in range(m_loc):
-            for r in ring_adj[u]:
-                add_e(n_ring + u, r)
-            for v in int_adj[u]:
-                add_e(n_ring + u, n_ring + v)
-        ports = set(range(n_ring)) | {n_ring + pu, n_ring + pv}
-        return edges, ports
-    else:
-        n_top, n_bot, m_loc, u1, v1, u2, v2, top_adj, bot_adj, int_adj = spec
-        # Vertices: 0..n_top-1 top arc; n_top..n_top+n_bot-1 bot arc; base..base+m_loc-1 local
-        base = n_top + n_bot
-        for i in range(n_top - 1):
-            add_e(i, i + 1)
-        for i in range(n_bot - 1):
-            add_e(n_top + i, n_top + i + 1)
-        for u in range(m_loc):
-            for r in top_adj[u]:
-                add_e(base + u, r)
-            for r in bot_adj[u]:
-                add_e(base + u, n_top + r)
-            for v in int_adj[u]:
-                add_e(base + u, base + v)
-        ports = set(range(base)) | {base + u1, base + v1, base + u2, base + v2}
-        return edges, ports
+def _parse_adj2d_fp(s: str) -> List[List[int]]:
+    return [_parse_nat_list_fp(m.group(0)) for m in re.finditer(r"#\[[^\]]*\]", s.strip()[2:-1])]
 
 
-def compile_k3prog_from_graph(edges: Set[Tuple[int, int]], ports: Set[int]):
-    """
-    First-principles `K3Prog` compiler from raw atom adjacency:
-    Greedily grows a connected triangle tree from a root triangle `seedK3(u, v, w)`,
-    covering remaining bare chords via the 2-triangle `spokeGadget` (`glueK3` + `glueK3`
-    + `forgetVertex`) and forgetting interior hubs as soon as all incident edges are covered.
-    """
-    adj: Dict[int, Set[int]] = defaultdict(set)
-    for u, v in edges:
-        adj[u].add(v)
-        adj[v].add(u)
+def _parse_pair_list_fp(s: str) -> List[Tuple[int, int]]:
+    return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", s)]
 
-    tris = []
-    verts = sorted(adj.keys())
-    for i, u in enumerate(verts):
-        for v in verts[i + 1 :]:
-            if v in adj[u]:
-                for w in verts[verts.index(v) + 1 :]:
-                    if w in adj[u] and w in adj[v]:
-                        tris.append((u, v, w))
 
-    assert tris, "Every prime tangle atom contains at least one triangle"
-    # Root at triangle with maximum degree sum
-    u0, v0, w0 = max(tris, key=lambda t: len(adj[t[0]]) + len(adj[t[1]]) + len(adj[t[2]]))
-    ops = [("seed", u0, v0, w0)]
-    active_verts = {u0, v0, w0}
-    covered = {(min(u0, v0), max(u0, v0)), (min(v0, w0), max(v0, w0)), (min(u0, w0), max(u0, w0))}
-    used_tris = {(u0, v0, w0)}
-    forgotten: Set[int] = set()
-    fresh_id = (max(verts) + 100) if verts else 100
+def parse_k3prog_ast(expr_s: str) -> List[Tuple]:
+    """Parses a nested `SingleRuleK3.K3Prog` expression (`.seedK3` / `.glueK3` / `.forgetVertex`) into flat ops."""
+    ops: List[Tuple] = []
 
-    def has_uncovered(v: int) -> bool:
-        return any((min(v, y), max(v, y)) not in covered for y in adj[v])
-
-    def maybe_forget():
-        for x in sorted(active_verts - ports - forgotten):
-            if not has_uncovered(x):
-                # Keep `x` if some active neighbor `u` with uncovered edges needs `x` as its spokeGadget anchor
-                needed = any(
-                    has_uncovered(u)
-                    and not any(
-                        z != x and z not in forgotten and (min(u, z), max(u, z)) in covered
-                        for z in adj[u]
-                    )
-                    for u in (adj[x] & (active_verts - forgotten))
-                )
-                if not needed:
-                    ops.append(("forget", x))
-                    forgotten.add(x)
-
-    maybe_forget()
-    while covered < edges:
-        # Prefer gluing a triangle sharing 2 already-active vertices (ear step)
-        best = None
-        for t in tris:
-            if t in used_tris:
-                continue
-            t_set = set(t)
-            if t_set & forgotten:
-                continue
-            shared = t_set & active_verts
-            new_e = sum(
-                1 for a, b in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2]))
-                if (min(a, b), max(a, b)) not in covered
-            )
-            if new_e == 0:
-                used_tris.add(t)
-                continue
-            if len(shared) >= 2:
-                cand = (len(shared), new_e, t)
-                if best is None or cand > best:
-                    best = cand
-        if best is not None:
-            _, _, t = best
-            used_tris.add(t)
-            in_act = [x for x in t if x in active_verts]
-            out_act = [x for x in t if x not in active_verts]
-            if len(in_act) == 3:
-                a, b, w = in_act
+    def walk(s: str) -> None:
+        s = s.strip()
+        while s.startswith("(") and s.endswith(")"):
+            dp = 0
+            ok = True
+            for idx_c, ch in enumerate(s):
+                if ch == "(":
+                    dp += 1
+                elif ch == ")":
+                    dp -= 1
+                    if dp == 0 and idx_c < len(s) - 1:
+                        ok = False
+                        break
+            if ok:
+                s = s[1:-1].strip()
             else:
-                a, b = in_act[0], in_act[1]
-                w = out_act[0]
-            ops.append(("glue", a, b, w))
-            active_verts.update(t)
-            for x, y in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2])):
-                covered.add((min(x, y), max(x, y)))
-            maybe_forget()
-            continue
+                break
+        toks: List[str] = []
+        cur: List[str] = []
+        dp = 0
+        for ch in s:
+            if ch == "(":
+                dp += 1
+                cur.append(ch)
+            elif ch == ")":
+                dp -= 1
+                cur.append(ch)
+            elif ch.isspace() and dp == 0:
+                if cur:
+                    toks.append("".join(cur))
+                    cur = []
+            else:
+                cur.append(ch)
+        if cur:
+            toks.append("".join(cur))
+        tag = toks[0].split(".")[-1]
+        if tag == "seedK3":
+            ops.append(("seed", int(toks[1]), int(toks[2]), int(toks[3])))
+        elif tag == "glueK3":
+            walk(toks[1])
+            ops.append(("glue", int(toks[2]), int(toks[3]), int(toks[4])))
+        elif tag == "forgetVertex":
+            walk(toks[1])
+            ops.append(("forget", int(toks[2])))
+        else:
+            raise AssertionError(f"Unknown K3Prog constructor `{tag}` in: {s[:80]}")
 
-        # Otherwise cover an uncovered edge incident to `active_verts` via 2-triangle `spokeGadget`
-        rem_incident = [
-            (u, v) for (u, v) in sorted(edges - covered)
-            if (u in active_verts or v in active_verts) and u not in forgotten and v not in forgotten
-        ]
-        assert rem_incident, "Disconnected atom graph"
-        u, v = rem_incident[0]
-        if u not in active_verts:
-            u, v = v, u
-        # Pick an active neighbor `r` of `u` already in `covered` to anchor `spokeGadget(u, r, v; aux)`
-        r_cands = [
-            x for x in sorted(active_verts - forgotten)
-            if x != u and x != v and (min(u, x), max(u, x)) in covered
-        ]
-        r = r_cands[0]
-        aux = fresh_id
-        fresh_id += 1
-        # spokeGadget (SingleRuleK3.lean line 316): glue (u, r, aux), glue (u, aux, v), forget aux
-        ops.append(("glue", u, r, aux))
-        ops.append(("glue", u, aux, v))
-        ops.append(("forget", aux))
-        active_verts.add(v)
-        covered.add((min(u, v), max(u, v)))
-        maybe_forget()
-
+    walk(expr_s)
+    assert ops and ops[0][0] == "seed"
     return ops
 
 
-def eval_k3prog_from_seed(ops) -> List[Tuple[Tuple[int, int], ...]]:
-    """Evaluates a `K3Prog` directly from the single canonical `seedK3` root `[(w,2),(v,1),(u,0)]`."""
-    assert ops[0][0] == "seed"
-    _, u0, v0, w0 = ops[0]
-    frontier: List[Tuple[Tuple[int, int], ...]] = [((w0, 2), (v0, 1), (u0, 0))]
-    for op in ops[1:]:
-        if op[0] == "glue":
-            _, a, b, w = op
-            nxt = []
-            for st in frontier:
-                d = dict(st)
-                cas = [d[a]] if a in d else [0, 1, 2, 3]
-                cbs = [d[b]] if b in d else [0, 1, 2, 3]
-                cws = [d[w]] if w in d else [0, 1, 2, 3]
-                for ca in cas:
-                    for cb in cbs:
-                        if ca == cb:
-                            continue
-                        for cw in cws:
-                            if cw == ca or cw == cb:
-                                continue
-                            st2 = list(st)
-                            if a not in d:
-                                st2.append((a, ca))
-                            if b not in d:
-                                st2.append((b, cb))
-                            if w not in d:
-                                st2.append((w, cw))
-                            nxt.append(tuple(st2))
-            frontier = nxt
+def build_c_rep_fp(r: int, m: int, eqR: List[Tuple[int, int]], eqI: List[Tuple[int, int]]) -> List[int]:
+    rep = list(range(r + m))
+
+    def merge_pair(arr: List[int], u: int, v: int) -> List[int]:
+        ru, rv = arr[u], arr[v]
+        if ru == rv:
+            return arr
+        lo, hi = (ru, rv) if ru < rv else (rv, ru)
+        return [lo if x == hi else x for x in arr]
+
+    for t, a in eqR:
+        if t < r and a < m:
+            rep = merge_pair(rep, t, r + a)
+    for b, a in eqI:
+        if b < m and a < m:
+            rep = merge_pair(rep, r + b, r + a)
+    return rep
+
+
+def synth_minfill_ops(
+    r: int,
+    int_verts: List[int],
+    req_edges: Set[Tuple[int, int]],
+    opt_ring_edges: Set[Tuple[int, int]],
+    eq_ring_pairs: List[Tuple[int, int]],
+) -> List[Tuple]:
+    """
+    First-principles `SingleRuleK3.K3Prog` compiler from raw patch/quotient adjacency:
+    Covers every required edge via graph triangles or 2-triangle `spokeGadget`s (`[1000, 2000)`),
+    encodes ring identifications via 3-triangle V_4 equality gadgets (`[2000, inf)`), and schedules
+    `seedK3` / `glueK3` / `forgetVertex` by greedy min-fill elimination.
+    """
+    avail_edges = set(req_edges) | set(opt_ring_edges)
+    adj: Dict[int, Set[int]] = defaultdict(set)
+    for u, v in avail_edges:
+        adj[u].add(v)
+        adj[v].add(u)
+    tris = [(u, v, w) for u, v in sorted(avail_edges) for w in sorted(adj[u] & adj[v]) if v < w]
+    tri_by_edge: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+    for idx_t, (a, b, c) in enumerate(tris):
+        for e in ((a, b), (b, c), (a, c)):
+            tri_by_edge[e].append(idx_t)
+    covered: Set[Tuple[int, int]] = set()
+    selected_tris: List[Tuple[int, int, int]] = []
+    int_verts = list(int_verts)
+    spoke_k = 0
+    for e in sorted(req_edges):
+        if e in covered:
+            continue
+        cands = tri_by_edge[e]
+        if cands:
+            best = max(
+                cands,
+                key=lambda ti: sum(
+                    1
+                    for xy in ((tris[ti][0], tris[ti][1]), (tris[ti][1], tris[ti][2]), (tris[ti][0], tris[ti][2]))
+                    if xy in req_edges and xy not in covered
+                ),
+            )
+            a, b, c = tris[best]
+            selected_tris.append((a, b, c))
+            covered.update([(a, b), (b, c), (a, c)])
         else:
-            _, h = op
-            seen = set()
-            deduped = []
-            for st in frontier:
-                st2 = tuple((k, c) for (k, c) in st if k != h)
-                if st2 not in seen:
-                    seen.add(st2)
-                    deduped.append(st2)
-            frontier = deduped
-    return frontier
+            z = 1000 + spoke_k
+            spoke_k += 1
+            int_verts.append(z)
+            selected_tris.append((e[0], e[1], z))
+            covered.add(e)
+    for eq_k, (s, t) in enumerate(eq_ring_pairs):
+        z1 = 2000 + 3 * eq_k
+        z2, z3 = z1 + 1, z1 + 2
+        int_verts.extend([z1, z2, z3])
+        selected_tris.extend([(z1, z2, z3), (s, z1, z2), (s, z2, z3), (t, z1, z2), (t, z2, z3)])
+
+    ig = {v: set() for v in int_verts}
+    for tri in selected_tris:
+        ivs = [v for v in tri if v >= r]
+        for x in ivs:
+            for y in ivs:
+                if x != y:
+                    ig[x].add(y)
+    elim_order: List[int] = []
+    rem = set(int_verts)
+    g_cur = {v: set(ig[v]) for v in rem}
+    while rem:
+        def fill_key(v: int):
+            nb = list(g_cur[v])
+            fill = sum(1 for i in range(len(nb)) for j in range(i + 1, len(nb)) if nb[j] not in g_cur[nb[i]])
+            return (fill, len(nb), v)
+
+        v = min(rem, key=fill_key)
+        elim_order.append(v)
+        nb = list(g_cur[v])
+        for x in nb:
+            g_cur[x].discard(v)
+        for i in range(len(nb)):
+            for j in range(i + 1, len(nb)):
+                g_cur[nb[i]].add(nb[j])
+                g_cur[nb[j]].add(nb[i])
+        rem.remove(v)
+        del g_cur[v]
+
+    unsched = list(selected_tris)
+    ops: List[Tuple] = []
+
+    def emit_tri(tri: Tuple[int, int, int]) -> None:
+        ops.append(("seed" if not ops else "glue", tri[0], tri[1], tri[2]))
+
+    for t in [t for t in unsched if all(x < r for x in t)]:
+        emit_tri(t)
+    unsched = [t for t in unsched if not all(x < r for x in t)]
+    active: Set[int] = set()
+    for v in elim_order:
+        inc = [t for t in unsched if v in t]
+        inc.sort(key=lambda t: sum(1 for x in t if x >= r and x not in active))
+        unsched = [t for t in unsched if v not in t]
+        for t in inc:
+            emit_tri(t)
+            for x in t:
+                if x >= r:
+                    active.add(x)
+        if v in active:
+            ops.append(("forget", v))
+            active.remove(v)
+    assert not unsched and not active
+    return ops
 
 
-def canon_arc(n: int, cols: Tuple[int, ...]) -> int:
-    mp = [-1, -1, -1, -1]
-    nxt = 0
-    code = 0
-    for i in range(n):
-        c = cols[i]
-        if mp[c] == -1:
-            mp[c] = nxt
-            nxt += 1
-        code |= mp[c] << (2 * i)
-    return code
-
-
-def decode_arc(n: int, code: int) -> Tuple[int, ...]:
-    return tuple((code >> (2 * i)) & 3 for i in range(n))
-
-
-def synth_canon_table(kind: str, spec, frontier):
-    if kind in ("L", "R"):
-        n_ring, _, pu, pv, _, _ = spec
-        acc: Dict[int, int] = {}
-        for st in frontier:
-            d = dict(st)
-            raw_arc = tuple(d[i] for i in range(n_ring))
-            cc = canon_arc(n_ring, raw_arc)
-            dec = decode_arc(n_ring, cc)
-            cu0, cv0 = d[n_ring + pu], d[n_ring + pv]
-            mask = acc.get(cc, 0)
-            for p in ALL_PERMS4:
-                if tuple(p[c] for c in raw_arc) == dec:
-                    mask |= 1 << (4 * p[cu0] + p[cv0])
-            acc[cc] = mask
-        return dict(sorted(acc.items()))
-    else:
-        n_top, n_bot, _, u1, v1, u2, v2, _, _, _ = spec
-        base = n_top + n_bot
-        n_arc = n_top + n_bot
-        acc_m: Dict[int, List[int]] = {}
-        for st in frontier:
-            d = dict(st)
-            raw_arc = tuple(d[i] for i in range(n_arc))
-            cc = canon_arc(n_arc, raw_arc)
-            dec = decode_arc(n_arc, cc)
-            cu1, cv1, cu2, cv2 = d[base + u1], d[base + v1], d[base + u2], d[base + v2]
-            mat = acc_m.setdefault(cc, [0] * 16)
-            for p in ALL_PERMS4:
-                if tuple(p[c] for c in raw_arc) == dec:
-                    mat[4 * p[cu1] + p[cv1]] |= 1 << (4 * p[cu2] + p[cv2])
-        return {k: tuple(v) for k, v in sorted(acc_m.items())}
+def parse_unified_tangle_data(lean_path: str):
+    """Parses `cf_0..632`, `dprog_0..632`, and the 384 `(eqR_i, eqI_i, lbl_i, cprog_i)` from `FastTangleData633.lean`."""
+    txt = open(lean_path, encoding="utf-8").read()
+    cfs, dprogs, eqRs, eqIs, lbls, cprogs = {}, {}, {}, {}, {}, {}
+    for line in txt.splitlines():
+        if line.startswith("def cf_"):
+            m = re.match(
+                rf'def cf_(\d+) : Conf := \{{ name := "([^"]+)", r := (\d+), m := (\d+), ringAdj := ({ARR2D_PAT}), intAdj := ({ARR2D_PAT})\s*\}}',
+                line,
+            )
+            assert m is not None, line[:80]
+            cid = int(m.group(1))
+            cfs[cid] = {
+                "name": m.group(2),
+                "r": int(m.group(3)),
+                "m": int(m.group(4)),
+                "ringAdj": _parse_adj2d_fp(m.group(5)),
+                "intAdj": _parse_adj2d_fp(m.group(6)),
+            }
+        elif line.startswith("def dprog_"):
+            m = re.match(r"def dprog_(\d+) : K3Prog := (.*)", line)
+            assert m is not None
+            dprogs[int(m.group(1))] = parse_k3prog_ast(m.group(2))
+        elif line.startswith("def eqR_"):
+            m = re.match(r"def eqR_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+            assert m is not None
+            eqRs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+        elif line.startswith("def eqI_"):
+            m = re.match(r"def eqI_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+            assert m is not None
+            eqIs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+        elif line.startswith("def lbl_"):
+            m = re.match(r"def lbl_(\d+) : List Nat := (\[.*\])", line)
+            assert m is not None
+            lbls[int(m.group(1))] = _parse_nat_list_fp(m.group(2))
+        elif line.startswith("def cprog_"):
+            m = re.match(r"def cprog_(\d+) : K3Prog := (.*)", line)
+            assert m is not None
+            cprogs[int(m.group(1))] = parse_k3prog_ast(m.group(2))
+    assert len(cfs) == 633 and len(dprogs) == 633 and len(cprogs) == 384
+    return cfs, dprogs, eqRs, eqIs, lbls, cprogs
 
 
 # ==============================================================================
@@ -2013,30 +1956,53 @@ def run_pipeline(
             "exact 5-gram max-SAT <= cp3Gram <= 6 verified across all 3,125 5-grams."
         )
 
-    # 2. Prime tangles: either compile K3Prog from graph topology or check cached `dict79Exec`
-    atoms = parse_atom_graphs(os.path.join(FAST_DIR, "FastTangleData633.lean"))
-    tot_entries = 0
-    tot_gadgets = 0
+    # 2. Unified K3Prog synthesis across all 633 D-patches + 384 C-quotients (1,017 programs)
+    cfs_td, dprogs_td, eqRs_td, eqIs_td, _, cprogs_td = parse_unified_tangle_data(
+        os.path.join(FAST_DIR, "FastTangleData633.lean")
+    )
+    tot_k3progs = len(dprogs_td) + len(cprogs_td)
     if not use_cached:
-        for kind, name, spec, cached_ct in atoms:
-            edges, ports = build_atom_edges_and_ports(kind, spec)
-            ops = compile_k3prog_from_graph(edges, ports)
-            tot_gadgets += sum(1 for op in ops if op[0] == "forget" and op[1] >= 100)
-            frontier = eval_k3prog_from_seed(ops)
-            synth_ct = synth_canon_table(kind, spec, frontier)
-            assert synth_ct == cached_ct, f"Mismatch on prime atom {name}"
-            tot_entries += len(synth_ct)
-        import verify_standalone as _vs
-        _vs.verify_seedk3_synthesis_all79()
+        for cid in range(633):
+            cf = cfs_td[cid]
+            r, m = cf["r"], cf["m"]
+            req_e = {(t, r + a) for a in range(m) for t in cf["ringAdj"][a]} | {
+                (r + a, r + b) for a in range(m) for b in cf["intAdj"][a] if a < b
+            }
+            opt_re = {(min(t, (t + 1) % r), max(t, (t + 1) % r)) for t in range(r)}
+            gen_d = synth_minfill_ops(r, list(range(r, r + m)), req_e, opt_re, [])
+            assert gen_d == dprogs_td[cid], f"dprog_{cid} first-principles synthesis mismatch!"
+            if cid in cprogs_td:
+                eqR, eqI = eqRs_td[cid], eqIs_td[cid]
+                rep = build_c_rep_fp(r, m, eqR, eqI)
+                eq_ring_pairs = [(rep[t], t) for t in range(r) if rep[t] != t]
+                int_reps = sorted({rep[r + a] for a in range(m) if rep[r + a] >= r})
+                eqR_s, eqI_s = set(eqR), set(eqI) | {(b, a) for a, b in eqI}
+                creq_e = set()
+                for a in range(m):
+                    ra = rep[r + a]
+                    for t in cf["ringAdj"][a]:
+                        if (t, a) not in eqR_s:
+                            rt = rep[t]
+                            creq_e.add((min(rt, ra), max(rt, ra)))
+                    for b in cf["intAdj"][a]:
+                        if a < b and (a, b) not in eqI_s:
+                            rb = rep[r + b]
+                            creq_e.add((min(ra, rb), max(ra, rb)))
+                copt_re = {
+                    (min(rep[t], rep[(t + 1) % r]), max(rep[t], rep[(t + 1) % r]))
+                    for t in range(r)
+                    if rep[t] != rep[(t + 1) % r]
+                }
+                gen_c = synth_minfill_ops(r, int_reps, creq_e, copt_re, eq_ring_pairs)
+                assert gen_c == cprogs_td[cid], f"cprog_{cid} first-principles synthesis mismatch!"
         if not quiet:
             print(
-                f"[2/3] Compiled 79 K3Prog derivations from raw atom graphs & synthesized all {tot_entries:,} "
-                f"`dict79Exec` entries + 4 wheel-sector bimodules + 200 marked C-quotients from `seedK3` (0 mismatches)!"
+                f"[2/3] Synthesized all {tot_k3progs:,} `SingleRuleK3.K3Prog` programs "
+                f"(633 `dprog_i` + 384 `cprog_i`) directly from `seedK3` (0 mismatches)!"
             )
     else:
-        tot_entries = sum(len(ct) for _, _, _, ct in atoms)
         if not quiet:
-            print(f"[2/3] Loaded {len(atoms)} cached `dict79Exec` prime tangle tables ({tot_entries:,} entries).")
+            print(f"[2/3] Loaded {tot_k3progs:,} unified `SingleRuleK3.K3Prog` programs from `FastTangleData633.lean`.")
 
     # 3. 39,235 link words across 5 <= d <= 14 + all 57 pure-kernel `Damped*` shards
     if not use_cached:
@@ -2088,8 +2054,7 @@ def run_pipeline(
     return {
         "rules": len(rules),
         "schemas": len(schemas),
-        "prime_tangles": len(atoms),
-        "prime_entries": tot_entries,
+        "k3progs": tot_k3progs,
         "configs": len(cfgs),
         "total_words": tot_words,
         "imm_words": tot_imm,

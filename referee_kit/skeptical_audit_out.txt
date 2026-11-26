@@ -24,6 +24,45 @@
  Classical.choice,
  Quot.sound]
 'FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.w4_reducible_zero_kempe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar55_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar56_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar66_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ThreeConeFarkas.exteriorCountVec_mem_three_catalan_cones' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ThreeConeFarkas.three_cone_farkas_reducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ThreeConeFarkas.reducible_of_three_cone_farkas_cert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ThreeConeFarkas.birkhoff_reducible_three_cone_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ThreeConeFarkas.seven_ring_reducible_three_cone_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ThreeConeFarkas.three_cone_farkas_of_kempe_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.g6_mem_planarSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.no_zero_kempe_farkas_cert_T6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.t6_forced_bridge_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.gTree_mem_planarSpan' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.no_zero_kempe_farkas_cert_TileTree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.t6_deleted_vertex_colorable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.G132_triangle_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.G132_colorable_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.IsPlanar.of_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.IsPlanar.of_isMinorOf' depends on axioms: [propext, Classical.choice, Quot.sound]
 'not_isPlanar_of_k5_minor' depends on axioms: [propext, Classical.choice, Quot.sound]

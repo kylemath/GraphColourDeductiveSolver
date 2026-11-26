@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Three-Cone Farkas 3D Interactive Studio — Four-Colour Reducibility</title>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-glass: rgba(11, 17, 31, 0.80);
+      --bg-card: rgba(17, 25, 44, 0.86);
+      --border: rgba(108, 142, 214, 0.24);
+      --border-hi: rgba(96, 189, 255, 0.55);
+      --text: #edf3ff;
+      --muted: #93a7cc;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --crimson: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #0f1830 0%, #060913 72%);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #canvas-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+    canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+
+    /* 3D Projected World Labels */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .world-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      background: rgba(8, 13, 25, 0.82);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.18s ease;
+    }
+    .world-label code {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+    }
+
+    /* Top Glass Navigation Bar */
+    header.topbar {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: conic-gradient(from 210deg, var(--cyan), var(--emerald), var(--amber), var(--cyan));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+    .brand-orb::after {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: #080d1a;
+    }
+    .brand-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .scene-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 10px;
+      background: rgba(6, 10, 20, 0.72);
+      border: 1px solid rgba(108, 142, 214, 0.18);
+    }
+    .scene-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .scene-tab:hover { color: var(--text); }
+    .scene-tab.active {
+      color: #06101f;
+      background: linear-gradient(135deg, #67e8f9 0%, #34d399 100%);
+      box-shadow: 0 2px 14px rgba(52, 211, 153, 0.35);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      background: rgba(20, 31, 56, 0.85);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--cyan); }
+    .pill-btn.on {
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.16);
+      color: #6ee7b7;
+    }
+
+    /* Left Control Panel */
+    .side-panel {
+      position: fixed;
+      top: 82px;
+      bottom: 16px;
+      width: 336px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .side-left { left: 16px; }
+    .side-right { right: 16px; width: 344px; }
+
+    .glass-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    .card-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--cyan);
+      margin-bottom: 5px;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .card-desc strong { color: var(--text); }
+    .card-desc code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #c4b5fd;
+      font-size: 11.5px;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(13, 20, 36, 0.85);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .seg-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .seg-btn.active-red {
+      color: #ffe4e6;
+      border-color: var(--crimson);
+      background: rgba(251, 113, 133, 0.2);
+    }
+    .seg-btn.active-green {
+      color: #d1fae5;
+      border-color: var(--emerald);
+      background: rgba(52, 211, 153, 0.22);
+    }
+
+    .ctrl-group { margin-top: 10px; }
+    .ctrl-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .ctrl-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .toggle-item input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Telemetry Meters */
+    .meter-row { margin-top: 8px; }
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+    }
+    .meter-zero {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: rgba(255, 255, 255, 0.35);
+    }
+    .meter-bar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 999px;
+      transition: left 0.06s linear, width 0.06s linear;
+    }
+
+    .formula-box {
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(6, 10, 20, 0.78);
+      border: 1px solid rgba(108, 142, 214, 0.22);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+    }
+
+    .status-banner {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .banner-ok {
+      background: rgba(52, 211, 153, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: #6ee7b7;
+    }
+    .banner-err {
+      background: rgba(251, 113, 133, 0.14);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+    }
+
+    .pill-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .mini-btn {
+      padding: 6px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: rgba(13, 20, 36, 0.85);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mini-btn.active {
+      color: #fff;
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .hint-footer {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(8, 13, 25, 0.76);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1024px) {
+      .side-panel { width: 280px; }
+      .hint-footer { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../tile_workshop/vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+  <div id="labels-layer"></div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb"></div>
+      <div>
+        <div class="brand-title">Three-Cone Farkas 3D Explorer</div>
+        <div class="brand-sub">FourColor.ThreeConeFarkas · Pure-Kernel Lean 4</div>
+      </div>
+    </div>
+
+    <div class="scene-tabs">
+      <button class="scene-tab active" id="tabScene1">01 · 3D Catalan Cones &amp; Ghost Void</button>
+      <button class="scene-tab" id="tabScene2">02 · 3D Kempe Staircase → 0-Round Tower</button>
+    </div>
+
+    <div class="top-actions">
+      <button class="pill-btn on" id="btnAutoOrbit">Auto-Orbit</button>
+      <button class="pill-btn" id="btnResetCam">Reset Camera</button>
+    </div>
+  </header>
+
+  <!-- SCENE 1 LEFT CONTROLS -->
+  <aside class="side-panel side-left" id="leftScene1">
+    <div class="glass-card">
+      <div class="card-kicker">Scene 01 · Dual Cone Geometry</div>
+      <div class="card-title">1-Cone Ghost Obstruction vs. 3-Cone Separation</div>
+      <p class="card-desc">
+        In 3D bad-colouring space (apex <code>0</code> = 100% inside <code>S₀</code>, vertical height = bad mass <code>∑X<sub>bad</sub></code>), watch the single <code>Col(Pᵣ)</code> cone split into the <strong>three Klein-four Catalan cones</strong> <code>C₁, C₂, C₃</code> around the stranded crimson ghost ray <code>t·g</code>.
+      </p>
+
+      <div class="seg-row">
+        <button class="seg-btn" id="btnPreset1Cone">1-Cone (PlanarSpan)</button>
+        <button class="seg-btn active-green" id="btnPreset3Cone">3-Cone (V₄ Catalan)</button>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span>V₄ Cone Decomposition Morph</span>
+          <span class="ctrl-val" id="lblMorph">100%</span>
+        </div>
+        <input type="range" id="rngMorph" min="0" max="1" step="0.01" value="1" />
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>3 Separating Planes (<code>w_θ · X = 0</code>)</span>
+          <input type="checkbox" id="chkPlanes" checked />
+        </label>
+        <label class="toggle-item">
+          <span>120° Zero-Sum Normals (<code>w₁+w₂+w₃=0</code>)</span>
+          <input type="checkbox" id="chkVectors" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Crimson Planar Ghost Ray (<code>t·g ≥ 0</code>)</span>
+          <input type="checkbox" id="chkGhost" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Auto-Sweep Test Ray <code>X</code></span>
+          <input type="checkbox" id="chkSweepX" checked />
+        </label>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span>Test Ray Azimuth φ</span>
+          <span class="ctrl-val" id="lblProbeAng">42°</span>
+        </div>
+        <input type="range" id="rngProbeAng" min="0" max="360" step="1" value="42" />
+      </div>
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span>Test Ray Tilt Radius r</span>
+          <span class="ctrl-val" id="lblProbeRad">1.25</span>
+        </div>
+        <input type="range" id="rngProbeRad" min="0" max="2.2" step="0.02" value="1.25" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- SCENE 1 RIGHT TELEMETRY -->
+  <aside class="side-panel side-right" id="rightScene1">
+    <div class="glass-card">
+      <div class="card-kicker">Live 3D Farkas Functional Readout</div>
+      <div class="card-title">120° Tug-of-War on Ray <code>X</code></div>
+      <p class="card-desc">
+        Every real exterior map satisfies <code>X ∈ C₁ ∩ C₂ ∩ C₃</code>, requiring <strong>all three</strong> projections <code>w_θ · X</code> to clear the cone boundary (<code>≥ +0.11</code> at full split).
+      </p>
+
+      <div class="meter-row">
+        <div class="meter-top">
+          <span style="color:var(--cyan)">w₁ · X [01|23]</span>
+          <span id="valW1">+0.00</span>
+        </div>
+        <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="barW1"></div></div>
+      </div>
+
+      <div class="meter-row">
+        <div class="meter-top">
+          <span style="color:var(--emerald)">w₂ · X [02|13]</span>
+          <span id="valW2">+0.00</span>
+        </div>
+        <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="barW2"></div></div>
+      </div>
+
+      <div class="meter-row">
+        <div class="meter-top">
+          <span style="color:var(--amber)">w₃ · X [03|12]</span>
+          <span id="valW3">+0.00</span>
+        </div>
+        <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="barW3"></div></div>
+      </div>
+
+      <div class="formula-box">
+        <div>Identity: <strong>(w₁ + w₂ + w₃) · X = <span id="valWSum">0.000</span></strong></div>
+        <div style="color:var(--muted); margin-top:3px;">
+          Pairwise lenses <code>C₁∩C₂</code> exist, yet central void forces <code>C₁ ∩ C₂ ∩ C₃ = {0}</code>!
+        </div>
+      </div>
+
+      <div class="status-banner banner-ok" id="coneVerdictBox"></div>
+    </div>
+  </aside>
+
+  <!-- SCENE 2 LEFT CONTROLS -->
+  <aside class="side-panel side-left hidden" id="leftScene2">
+    <div class="glass-card">
+      <div class="card-kicker">Scene 02 · Time → Algebra Compiler</div>
+      <div class="card-title">k-Round Staircase → 0-Round Potential</div>
+      <p class="card-desc">
+        Visualizes <code>three_cone_farkas_of_kempe_levels</code>: watch a dynamic <code>k = 3</code> round Kempe funnel (<code>S₃ → S₂ → S₁ → S₀</code>) flatten into <strong>static zero-sum weight towers</strong> <code>(−2B<sup>k−t</sup>, +B<sup>k−t</sup>, +B<sup>k−t</sup>)</code>.
+      </p>
+
+      <div class="seg-row">
+        <button class="seg-btn" id="btnModeStairs">Dynamic k-Round Funnel</button>
+        <button class="seg-btn active-green" id="btnModeTowers">Static 0-Round Towers</button>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-head">
+          <span>Collapse Time → Static Weights</span>
+          <span class="ctrl-val" id="lblCollapse">100%</span>
+        </div>
+        <input type="range" id="rngCollapse" min="0" max="1" step="0.01" value="1" />
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-head"><span>Innermost Cube Corner Level <code>t_min</code></span></div>
+        <div class="pill-3">
+          <button class="mini-btn active" data-tmin="1">t_min = 1 (S₁)</button>
+          <button class="mini-btn" data-tmin="2">t_min = 2 (S₂)</button>
+          <button class="mini-btn" data-tmin="3">t_min = 3 (S₃)</button>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-head"><span>Inspected Cube Pairing <code>θ</code></span></div>
+        <div class="pill-3">
+          <button class="mini-btn active" data-stheta="1">θ = 1</button>
+          <button class="mini-btn" data-stheta="2">θ = 2</button>
+          <button class="mini-btn" data-stheta="3">θ = 3</button>
+        </div>
+      </div>
+
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>Animate Inward Kempe Hop Arcs</span>
+          <input type="checkbox" id="chkPulses" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Show All 3 Zero-Sum Prisms per Node</span>
+          <input type="checkbox" id="chkTriplets" checked />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <!-- SCENE 2 RIGHT TELEMETRY -->
+  <aside class="side-panel side-right hidden" id="rightScene2">
+    <div class="glass-card">
+      <div class="card-kicker">Surviving Catalan θ-Cube Q Audit</div>
+      <div class="card-title">Innermost Corner Dominance (<code>κ*</code>)</div>
+      <p class="card-desc">
+        Let <code>κ* ∈ Q</code> attain the minimum round <code>t_min</code> in a surviving <code>θ</code>-cube <code>Q</code>. Why can't <code>winPair(κ*) = θ</code>? Because if <code>θ</code> won at <code>κ*</code>, <code>Q</code> would step strictly deeper to <code>&lt; t_min</code>!
+      </p>
+
+      <div class="formula-box" id="stairMathBox"></div>
+
+      <div class="status-banner banner-ok" id="stairVerdictBox"></div>
+    </div>
+  </aside>
+
+  <div class="hint-footer">Drag to orbit in 3D · Scroll to zoom · Right-drag to pan</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from '../../tile_workshop/vendor/OrbitControls.js';
+
+    // ==================== RENDERER & CAMERA ====================
+    const wrap = document.getElementById('canvas-wrap');
+    const labelsLayer = document.getElementById('labels-layer');
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    wrap.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060913, 0.042);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(5.4, 4.3, 6.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0, 1.55, 0);
+    controls.minDistance = 3.2;
+    controls.maxDistance = 18;
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0x9fb8ff, 0.75));
+    const dir1 = new THREE.DirectionalLight(0xffffff, 1.35);
+    dir1.position.set(6, 10, 7);
+    scene.add(dir1);
+    const dir2 = new THREE.DirectionalLight(0x38bdf8, 0.65);
+    dir2.position.set(-7, 5, -6);
+    scene.add(dir2);
+
+    // Subtle Starfield + Polar Floor Grid
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = new Float32Array(450 * 3);
+    for (let i = 0; i < 450; i++) {
+      const r = 14 + Math.random() * 22;
+      const th = Math.random() * Math.PI * 2;
+      const ph = Math.acos(2 * Math.random() - 1);
+      starPos[3 * i] = r * Math.sin(ph) * Math.cos(th);
+      starPos[3 * i + 1] = r * Math.cos(ph);
+      starPos[3 * i + 2] = r * Math.sin(ph) * Math.sin(th);
+    }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x7dd3fc, size: 0.07, transparent: true, opacity: 0.45 }));
+    scene.add(stars);
+
+    const polarGrid = new THREE.PolarGridHelper(5.2, 12, 6, 64, 0x1e3a5f, 0x13233d);
+    polarGrid.position.y = -0.01;
+    scene.add(polarGrid);
+
+    // ==================== APPLICATION STATE ====================
+    const app = {
+      activeScene: 1, // 1 or 2
+      autoOrbit: true,
+      camLerp: null,
+      // Scene 1 state
+      morph: 1.0,
+      morphTarget: 1.0,
+      showPlanes: true,
+      showVectors: true,
+      showGhost: true,
+      sweepX: true,
+      probeAngDeg: 42,
+      probeRad: 1.25,
+      // Scene 2 state
+      collapse: 1.0,
+      collapseTarget: 1.0,
+      tmin: 1,
+      stheta: 1,
+      showPulses: true,
+      showTriplets: true
+    };
+
+    // World-space 3D Label Manager
+    const worldLabels = [];
+    function addWorldLabel(textHTML, pos, sceneId, colorBorder = 'rgba(108,142,214,0.35)') {
+      const el = document.createElement('div');
+      el.className = 'world-label';
+      el.innerHTML = textHTML;
+      el.style.borderColor = colorBorder;
+      labelsLayer.appendChild(el);
+      const item = { el, pos: pos.clone(), sceneId, visible: true };
+      worldLabels.push(item);
+      return item;
+    }
+
+    // ==================== BUILD SCENE 1: 3D CATALAN CONES & GHOST VOID ====================
+    const group1 = new THREE.Group();
+    scene.add(group1);
+
+    const H_SLICE = 3.35;
+    const ANGLES_120 = [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]; // 120 deg apart in XZ plane
+    const CONE_HEX = [0x38bdf8, 0x34d399, 0xfbbf24];
+    const CONE_CSS = ['#38bdf8', '#34d399', '#fbbf24'];
+
+    // Helper: create an oblique circular cone mesh from apex (0,0,0) to circle centered at (cx, H, cz) of radius rTop
+    function createObliqueConeGeo(radialSegs = 72) {
+      const geo = new THREE.BufferGeometry();
+      const positions = new Float32Array((radialSegs + 2) * 3);
+      const indices = [];
+      // index 0 = apex (0,0,0); indices 1..radialSegs+1 = top rim
+      for (let i = 1; i <= radialSegs; i++) {
+        indices.push(0, i, i + 1);
+      }
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    function updateObliqueConeGeo(geo, cx, cz, rTop, H = H_SLICE, radialSegs = 72) {
+      const pos = geo.attributes.position.array;
+      pos[0] = 0; pos[1] = 0; pos[2] = 0;
+      for (let i = 0; i <= radialSegs; i++) {
+        const th = (i / radialSegs) * Math.PI * 2;
+        const idx = (i + 1) * 3;
+        pos[idx] = cx + rTop * Math.cos(th);
+        pos[idx + 1] = H;
+        pos[idx + 2] = cz + rTop * Math.sin(th);
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.computeVertexNormals();
+    }
+
+    // 1. Broad faint outer 1-Cone wireframe reference (Col(P_r) slice radius = 2.59 at morph=1)
+    const outerRimPts = [];
+    for (let i = 0; i <= 96; i++) {
+      const a = (i / 96) * Math.PI * 2;
+      outerRimPts.push(new THREE.Vector3(2.60 * Math.cos(a), H_SLICE, 2.60 * Math.sin(a)));
+    }
+    const outerRimLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(outerRimPts),
+      new THREE.LineBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.45 })
+    );
+    group1.add(outerRimLine);
+
+    const sliceDisk = new THREE.Mesh(
+      new THREE.CircleGeometry(2.60, 72),
+      new THREE.MeshBasicMaterial({ color: 0x1e293b, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false })
+    );
+    sliceDisk.rotation.x = -Math.PI / 2;
+    sliceDisk.position.y = H_SLICE;
+    group1.add(sliceDisk);
+
+    // Apex sphere (S_0 origin!)
+    const apexMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 0.9 })
+    );
+    group1.add(apexMesh);
+
+    // 2. Three Catalan Cones + Top Cap Rings
+    const catCones = ANGLES_120.map((ang, idx) => {
+      const coneGeo = createObliqueConeGeo(72);
+      const coneMat = new THREE.MeshPhysicalMaterial({
+        color: CONE_HEX[idx],
+        emissive: CONE_HEX[idx],
+        emissiveIntensity: 0.15,
+        transparent: true,
+        opacity: 0.28,
+        roughness: 0.25,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const mesh = new THREE.Mesh(coneGeo, coneMat);
+      group1.add(mesh);
+
+      const capGeo = new THREE.RingGeometry(0.0, 1.0, 64);
+      const capMat = new THREE.MeshBasicMaterial({
+        color: CONE_HEX[idx],
+        transparent: true,
+        opacity: 0.22,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const cap = new THREE.Mesh(capGeo, capMat);
+      cap.rotation.x = -Math.PI / 2;
+      cap.position.y = H_SLICE + 0.004 * (idx + 1);
+      group1.add(cap);
+
+      const rimGeo = new THREE.BufferGeometry();
+      rimGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(73 * 3), 3));
+      const rim = new THREE.Line(rimGeo, new THREE.LineBasicMaterial({ color: CONE_HEX[idx], transparent: true, opacity: 0.95 }));
+      group1.add(rim);
+
+      return { ang, coneGeo, mesh, cap, rim };
+    });
+
+    // 3. Crimson Planar Ghost Ray (t * g) along central Y axis!
+    const ghostGroup = new THREE.Group();
+    const ghostShaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.042, 0.042, H_SLICE + 0.55, 20),
+      new THREE.MeshStandardMaterial({ color: 0xfb7185, emissive: 0xf43f5e, emissiveIntensity: 1.1 })
+    );
+    ghostShaft.position.y = (H_SLICE + 0.55) / 2;
+    ghostGroup.add(ghostShaft);
+
+    const ghostTip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.12, 0.28, 24),
+      new THREE.MeshStandardMaterial({ color: 0xfda4af, emissive: 0xf43f5e, emissiveIntensity: 1.2 })
+    );
+    ghostTip.position.y = H_SLICE + 0.65;
+    ghostGroup.add(ghostTip);
+
+    const ghostHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.11, 0.22, 36),
+      new THREE.MeshBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+    );
+    ghostHalo.rotation.x = -Math.PI / 2;
+    ghostHalo.position.y = H_SLICE + 0.02;
+    ghostGroup.add(ghostHalo);
+    group1.add(ghostGroup);
+
+    // 4. Three Separating Farkas Planes (w_theta · X = 0, meeting along the central Y axis at 120 deg!)
+    const planesGroup = new THREE.Group();
+    ANGLES_120.forEach((ang, idx) => {
+      // Normal is u_theta = (cos ang, 0, sin ang); plane contains Y axis and tangent (-sin ang, 0, cos ang)!
+      const pGeo = new THREE.PlaneGeometry(4.4, H_SLICE + 0.35);
+      const pMat = new THREE.MeshBasicMaterial({
+        color: CONE_HEX[idx],
+        transparent: true,
+        opacity: 0.11,
+        side: THREE.DoubleSide,
+        depthWrite: false
+      });
+      const pMesh = new THREE.Mesh(pGeo, pMat);
+      pMesh.position.y = (H_SLICE + 0.35) / 2;
+      pMesh.rotation.y = -ang;
+      planesGroup.add(pMesh);
+
+      const borderEdges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(pGeo),
+        new THREE.LineBasicMaterial({ color: CONE_HEX[idx], transparent: true, opacity: 0.45 })
+      );
+      borderEdges.position.copy(pMesh.position);
+      borderEdges.rotation.copy(pMesh.rotation);
+      planesGroup.add(borderEdges);
+    });
+    group1.add(planesGroup);
+
+    // 5. 120-Degree Zero-Sum Normal Vectors w_1, w_2, w_3 (+ closed equilateral vector-sum triangle!)
+    const vectorsGroup = new THREE.Group();
+    ANGLES_120.forEach((ang, idx) => {
+      const dir = new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang));
+      const arrow = new THREE.ArrowHelper(dir, new THREE.Vector3(0, H_SLICE, 0), 1.65, CONE_HEX[idx], 0.24, 0.14);
+      vectorsGroup.add(arrow);
+    });
+    // Closed equilateral sum triangle at base y = 0.25 showing w1 + w2 + w3 = 0 head-to-tail!
+    const triPts = [
+      new THREE.Vector3(-0.5, 0.18, -0.288),
+      new THREE.Vector3(0.5, 0.18, -0.288),
+      new THREE.Vector3(0.0, 0.18, 0.577),
+      new THREE.Vector3(-0.5, 0.18, -0.288)
+    ];
+    const sumTri = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(triPts),
+      new THREE.LineBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.7 })
+    );
+    vectorsGroup.add(sumTri);
+    group1.add(vectorsGroup);
+
+    // 6. Test Ray X from Apex (0,0,0) to (px, H_SLICE, pz)
+    const probeGroup = new THREE.Group();
+    const probeLineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, H_SLICE, 0)]);
+    const probeRay = new THREE.Line(probeLineGeo, new THREE.LineBasicMaterial({ color: 0xffffff, linewidth: 2 }));
+    probeGroup.add(probeRay);
+    const probeOrb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.11, 24, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x38bdf8, emissiveIntensity: 0.9 })
+    );
+    probeGroup.add(probeOrb);
+    group1.add(probeGroup);
+
+    // Scene 1 Labels
+    const lblApex = addWorldLabel('Apex <code>0</code> (<code>X|<sub>bad</sub>=0 → S₀</code>)', new THREE.Vector3(0, -0.26, 0), 1, 'rgba(52,211,153,0.5)');
+    const lblGhost = addWorldLabel('<span style="color:#fda4af">Ghost Ray <code>t·g ≥ 0</code></span>', new THREE.Vector3(0, H_SLICE + 0.92, 0), 1, 'rgba(251,113,133,0.6)');
+    const lblC1 = addWorldLabel('<span style="color:#38bdf8">Cone(K₁) <code>01|23</code></span>', new THREE.Vector3(2.1, H_SLICE + 0.22, 0), 1, 'rgba(56,189,248,0.5)');
+    const lblC2 = addWorldLabel('<span style="color:#34d399">Cone(K₂) <code>02|13</code></span>', new THREE.Vector3(-1.05, H_SLICE + 0.22, 1.82), 1, 'rgba(52,211,153,0.5)');
+    const lblC3 = addWorldLabel('<span style="color:#fbbf24">Cone(K₃) <code>03|12</code></span>', new THREE.Vector3(-1.05, H_SLICE + 0.22, -1.82), 1, 'rgba(251,191,36,0.5)');
+    const lblProbe = addWorldLabel('Probe <code>X</code>', new THREE.Vector3(1, H_SLICE + 0.25, 0), 1, 'rgba(255,255,255,0.55)');
+
+    function updateScene1Geometry(timeSec) {
+      const m = app.morph;
+      // At m=0: all 3 cones coincide at center (0,0) with rTop = 2.45 (single 1-Cone containing Ghost g!).
+      // At m=1: centers shift out by d = 1.35 along 120 deg, rTop = 1.24 -> 0.866*d (1.169) < 1.24 < 1.35!
+      // Pairwise lenses overlap cleanly, while central triangular void leaves Ghost g strictly outside all 3!
+      const dShift = 1.35 * m;
+      const rLobe = 2.45 * (1 - m) + 1.24 * m;
+
+      catCones.forEach((c, idx) => {
+        const cx = dShift * Math.cos(c.ang);
+        const cz = dShift * Math.sin(c.ang);
+        updateObliqueConeGeo(c.coneGeo, cx, cz, rLobe, H_SLICE, 72);
+
+        c.cap.position.set(cx, H_SLICE + 0.004 * (idx + 1), cz);
+        c.cap.scale.set(rLobe, rLobe, 1);
+
+        const rArr = c.rim.geometry.attributes.position.array;
+        for (let i = 0; i <= 72; i++) {
+          const th = (i / 72) * Math.PI * 2;
+          rArr[3 * i] = cx + rLobe * Math.cos(th);
+          rArr[3 * i + 1] = H_SLICE + 0.01;
+          rArr[3 * i + 2] = cz + rLobe * Math.sin(th);
+        }
+        c.rim.geometry.attributes.position.needsUpdate = true;
+      });
+
+      const labelR = dShift + rLobe * 0.65;
+      lblC1.pos.set(labelR * Math.cos(ANGLES_120[0]), H_SLICE + 0.24, labelR * Math.sin(ANGLES_120[0]));
+      lblC2.pos.set(labelR * Math.cos(ANGLES_120[1]), H_SLICE + 0.24, labelR * Math.sin(ANGLES_120[1]));
+      lblC3.pos.set(labelR * Math.cos(ANGLES_120[2]), H_SLICE + 0.24, labelR * Math.sin(ANGLES_120[2]));
+
+      ghostGroup.visible = app.showGhost;
+      lblGhost.visible = app.showGhost;
+      const pulse = 1 + 0.16 * Math.sin(timeSec * 3.8);
+      ghostHalo.scale.set(pulse, pulse, 1);
+
+      planesGroup.visible = app.showPlanes;
+      vectorsGroup.visible = app.showVectors;
+
+      // Update Probe X
+      const angRad = (app.probeAngDeg * Math.PI) / 180;
+      const px = app.probeRad * Math.cos(angRad);
+      const pz = app.probeRad * Math.sin(angRad);
+      const pPos = probeRay.geometry.attributes.position.array;
+      pPos[3] = px; pPos[4] = H_SLICE; pPos[5] = pz;
+      probeRay.geometry.attributes.position.needsUpdate = true;
+      probeOrb.position.set(px, H_SLICE, pz);
+      lblProbe.pos.set(px, H_SLICE + 0.28, pz);
+
+      // Compute exact w_theta · X = cos(ang_theta)*px + sin(ang_theta)*pz (sums to 0 identically!)
+      const dots = ANGLES_120.map(a => Math.cos(a) * px + Math.sin(a) * pz);
+      // Also check actual Euclidean membership in each cone lobe on slice y = H_SLICE:
+      const inLobes = ANGLES_120.map(a => {
+        const dx = px - dShift * Math.cos(a), dz = pz - dShift * Math.sin(a);
+        return Math.hypot(dx, dz) <= rLobe + 1e-4;
+      });
+
+      const valIds = ['valW1', 'valW2', 'valW3'];
+      const barIds = ['barW1', 'barW2', 'barW3'];
+      dots.forEach((v, idx) => {
+        const elV = document.getElementById(valIds[idx]);
+        elV.textContent = `${v >= 0 ? '+' : ''}${v.toFixed(2)} ${inLobes[idx] ? '✓' : '✗'}`;
+        elV.style.color = inLobes[idx] ? '#6ee7b7' : '#fda4af';
+
+        const bar = document.getElementById(barIds[idx]);
+        const pct = Math.min(50, Math.abs(v / 2.4) * 50);
+        bar.style.left = v >= 0 ? '50%' : `${50 - pct}%`;
+        bar.style.width = `${pct}%`;
+        bar.style.background = inLobes[idx] ? CONE_CSS[idx] : '#fb7185';
+      });
+      document.getElementById('valWSum').textContent = (dots[0] + dots[1] + dots[2]).toFixed(3);
+
+      const vBox = document.getElementById('coneVerdictBox');
+      const allThree = inLobes[0] && inLobes[1] && inLobes[2];
+      if (allThree) {
+        vBox.className = 'status-banner banner-err';
+        vBox.innerHTML = `1-Cone Overlap (morph=${Math.round(m * 100)}%): Ghost region still intersects all 3 cones — push morph → 100% to separate!`;
+      } else {
+        const outList = [1, 2, 3].filter(k => !inLobes[k - 1]).map(k => `C${k}`).join(', ');
+        vBox.className = 'status-banner banner-ok';
+        vBox.innerHTML = `Excluded from <strong>${outList}</strong>! Since <code>w₁+w₂+w₃ = 0</code>, no non-zero bad vector can enter all 3 Catalan cones.`;
+      }
+    }
+
+    // ==================== BUILD SCENE 2: 3D KEMPE STAIRCASE -> 0-ROUND TOWERS ====================
+    const group2 = new THREE.Group();
+    group2.visible = false;
+    scene.add(group2);
+
+    const RADII_S = [0.95, 2.05, 3.15, 4.25]; // S0 core, S1, S2, S3
+    const STEP_H = [0.0, 0.85, 1.70, 2.55];  // Dynamic round elevations before collapse!
+
+    // Center S0 Sanctuary Basin
+    const s0Core = new THREE.Mesh(
+      new THREE.CylinderGeometry(RADII_S[0], RADII_S[0] * 0.88, 0.26, 48),
+      new THREE.MeshPhysicalMaterial({ color: 0x10b981, emissive: 0x059669, emissiveIntensity: 0.55, transparent: true, opacity: 0.75, roughness: 0.2 })
+    );
+    s0Core.position.y = 0.13;
+    group2.add(s0Core);
+
+    // 3 Concentric Stepped Terraces (S1, S2, S3)
+    const terraces = [1, 2, 3].map(t => {
+      const rIn = RADII_S[t - 1] + 0.08;
+      const rOut = RADII_S[t];
+      const ringGeo = new THREE.RingGeometry(rIn, rOut, 64);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: t === 1 ? 0x1e3a8a : (t === 2 ? 0x312e81 : 0x3b0764),
+        emissive: t === 1 ? 0x2563eb : (t === 2 ? 0x4f46e5 : 0x7e22ce),
+        emissiveIntensity: 0.22,
+        transparent: true,
+        opacity: 0.48,
+        side: THREE.DoubleSide
+      });
+      const mesh = new THREE.Mesh(ringGeo, ringMat);
+      mesh.rotation.x = -Math.PI / 2;
+      group2.add(mesh);
+
+      const borderPts = [];
+      for (let i = 0; i <= 64; i++) {
+        const a = (i / 64) * Math.PI * 2;
+        borderPts.push(new THREE.Vector3(rOut * Math.cos(a), 0, rOut * Math.sin(a)));
+      }
+      const rim = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(borderPts),
+        new THREE.LineBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.5 })
+      );
+      group2.add(rim);
+
+      return { t, rMid: (rIn + rOut) / 2, mesh, rim };
+    });
+
+    // Ring Colouring Stations with 3 Zero-Sum Weight Prisms (-2 B^(k-t), +B^(k-t), +B^(k-t))
+    // Visual pillar heights for t=1,2,3 (k=3, compressed geometric scale B_vis = 2.35 so all 3 tiers fit cleanly on screen!)
+    const B_VIS = 2.25; // t=1 -> +5.06? Let's scale by 0.42: t=1:+2.12, t=2:+0.94, t=3:+0.42!
+    function visWeight(t, isWin) {
+      const mag = 0.44 * Math.pow(B_VIS, 3 - t);
+      return isWin ? -2.0 * mag : +1.0 * mag;
+    }
+
+    const stations = [];
+    const countsPerRing = [0, 8, 10, 12];
+    for (let t = 1; t <= 3; t++) {
+      const n = countsPerRing[t];
+      const rMid = (RADII_S[t - 1] + 0.08 + RADII_S[t]) / 2;
+      for (let j = 0; j < n; j++) {
+        const ang = (j / n) * Math.PI * 2 + t * 0.21;
+        // Deterministic winning pairing winPair in {1, 2, 3} — ensure station j=0 on EVERY ring has winPair != 1,2?
+        // Actually, when user switches stheta in {1,2,3}, we pick the active κ* station dynamically so winPair(κ*) != stheta!
+        const winPair = ((j + t) % 3) + 1;
+        const holder = new THREE.Group();
+        holder.position.set(rMid * Math.cos(ang), 0, rMid * Math.sin(ang));
+
+        const baseDot = new THREE.Mesh(
+          new THREE.SphereGeometry(0.065, 14, 14),
+          new THREE.MeshBasicMaterial({ color: 0xe2e8f0 })
+        );
+        holder.add(baseDot);
+
+        const prisms = [1, 2, 3].map((th, idx) => {
+          const aOff = idx * ((2 * Math.PI) / 3);
+          const pMesh = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.048, 0.048, 1.0, 12),
+            new THREE.MeshStandardMaterial({
+              color: CONE_HEX[idx],
+              emissive: CONE_HEX[idx],
+              emissiveIntensity: 0.35,
+              roughness: 0.3
+            })
+          );
+          pMesh.position.set(0.11 * Math.cos(aOff), 0, 0.11 * Math.sin(aOff));
+          holder.add(pMesh);
+          return { th, pMesh };
+        });
+
+        group2.add(holder);
+        stations.push({ t, j, ang, rMid, winPair, holder, prisms, baseDot });
+      }
+    }
+
+    // Surviving 3D Catalan θ-Cube Cage Q (4 corners: κ* at t_min, plus 3 outer corners)
+    const cubeCageGroup = new THREE.Group();
+    const cornerSpheres = Array.from({ length: 4 }, (_, i) => {
+      const sp = new THREE.Mesh(
+        new THREE.SphereGeometry(i === 0 ? 0.14 : 0.10, 24, 24),
+        new THREE.MeshStandardMaterial({
+          color: i === 0 ? 0x34d399 : 0xfb7185,
+          emissive: i === 0 ? 0x10b981 : 0xf43f5e,
+          emissiveIntensity: 0.95
+        })
+      );
+      cubeCageGroup.add(sp);
+      return sp;
+    });
+
+    // Active θ highlight spires on the 4 corners of Q
+    const cornerSpires = Array.from({ length: 4 }, (_, i) => {
+      const cyl = new THREE.Mesh(
+        new THREE.CylinderGeometry(i === 0 ? 0.095 : 0.07, i === 0 ? 0.095 : 0.07, 1.0, 18),
+        new THREE.MeshStandardMaterial({
+          color: i === 0 ? 0x34d399 : 0xfb7185,
+          emissive: i === 0 ? 0x10b981 : 0xe11d48,
+          emissiveIntensity: 0.8,
+          transparent: true,
+          opacity: 0.92
+        })
+      );
+      cubeCageGroup.add(cyl);
+      return cyl;
+    });
+
+    // Translucent 4-corner tetrahedron/quad edges of Q
+    const cageEdgesGeo = new THREE.BufferGeometry();
+    cageEdgesGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(12 * 3), 3)); // 6 pairs of segments
+    const cageEdges = new THREE.LineSegments(
+      cageEdgesGeo,
+      new THREE.LineBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9 })
+    );
+    cubeCageGroup.add(cageEdges);
+
+    // Blocked inward red barrier arc from κ* toward S_{t_min - 1} (showing why winPair(κ*) != θ!)
+    const blockedArcGeo = new THREE.BufferGeometry();
+    blockedArcGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(25 * 3), 3));
+    const blockedArc = new THREE.Line(
+      blockedArcGeo,
+      new THREE.LineBasicMaterial({ color: 0xfb7185, transparent: true, opacity: 0.9 })
+    );
+    cubeCageGroup.add(blockedArc);
+
+    group2.add(cubeCageGroup);
+
+    // Animated Inward Kempe Hop Pulses (moving glowing beads hopping S3 -> S2 -> S1 -> S0)
+    const HOP_COUNT = 10;
+    const hopBeads = Array.from({ length: HOP_COUNT }, (_, i) => {
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(0.065, 12, 12),
+        new THREE.MeshBasicMaterial({ color: CONE_HEX[i % 3] })
+      );
+      group2.add(m);
+      return { mesh: m, phase: i / HOP_COUNT, baseAng: (i / HOP_COUNT) * Math.PI * 2 + 0.4 };
+    });
+
+    // Scene 2 World Labels
+    const lblS0 = addWorldLabel('<span style="color:#6ee7b7">Bullseye <code>S₀</code> (0 swaps)</span>', new THREE.Vector3(0, 0.42, 0), 2, 'rgba(52,211,153,0.55)');
+    const lblKStar = addWorldLabel('<span style="color:#6ee7b7"><code>κ*</code> (+B<sup>k−t<sub>min</sub></sup>)</span>', new THREE.Vector3(1.5, 2.0, 0), 2, 'rgba(52,211,153,0.7)');
+    const lblCubeQ = addWorldLabel('<span style="color:#fbbf24">Surviving θ-Cube <code>Q</code> (∑w<sub>θ</sub> &gt; 0)</span>', new THREE.Vector3(0, 2.5, 0), 2, 'rgba(251,191,36,0.65)');
+
+    function updateScene2Geometry(timeSec) {
+      const c = app.collapse; // 0 = stepped staircase, 1 = flattened 0-round potential towers
+
+      terraces.forEach(tr => {
+        const yStep = STEP_H[tr.t] * (1 - c);
+        tr.mesh.position.y = yStep;
+        tr.rim.position.y = yStep + 0.005;
+      });
+
+      // Update all station triplets
+      stations.forEach(st => {
+        const yBase = STEP_H[st.t] * (1 - c);
+        st.holder.position.y = yBase;
+        st.prisms.forEach(pr => {
+          pr.pMesh.visible = app.showTriplets && c > 0.02;
+          const h = visWeight(st.t, st.winPair === pr.th) * c;
+          const absH = Math.max(0.02, Math.abs(h));
+          pr.pMesh.scale.set(1, absH, 1);
+          pr.pMesh.position.y = h / 2;
+        });
+      });
+
+      // Pick κ* on ring t_min whose winPair != app.stheta, and 3 outer stations on min(3, t_min+1)..3!
+      const ringTmin = stations.filter(s => s.t === app.tmin && s.winPair !== app.stheta);
+      const sStar = ringTmin[0];
+      const tOuter1 = Math.min(3, app.tmin + 1);
+      const outCands = stations.filter(s => s.t >= tOuter1 && (app.tmin === 3 ? s.winPair !== app.stheta : s.winPair === app.stheta));
+      const cPts = [
+        sStar,
+        outCands[0] || stations[stations.length - 1],
+        outCands[1] || stations[stations.length - 3],
+        outCands[2] || stations[stations.length - 5]
+      ];
+
+      const worldCorners = cPts.map((st, idx) => {
+        const yBase = STEP_H[st.t] * (1 - c);
+        const w = visWeight(st.t, idx === 0 ? false : (app.tmin < 3));
+        const yTip = yBase + w * c;
+        const x = st.rMid * Math.cos(st.ang);
+        const z = st.rMid * Math.sin(st.ang);
+
+        cornerSpheres[idx].position.set(x, yTip, z);
+        const absH = Math.max(0.02, Math.abs(w * c));
+        cornerSpires[idx].visible = c > 0.03;
+        cornerSpires[idx].scale.set(1, absH, 1);
+        cornerSpires[idx].position.set(x, yBase + (w * c) / 2, z);
+
+        return new THREE.Vector3(x, yTip, z);
+      });
+
+      // Update 6 tetrahedral struts of Q
+      const pairs = [[0,1],[0,2],[0,3],[1,2],[2,3],[3,1]];
+      const eArr = cageEdges.geometry.attributes.position.array;
+      pairs.forEach(([a, b], pi) => {
+        eArr[6 * pi]     = worldCorners[a].x; eArr[6 * pi + 1] = worldCorners[a].y; eArr[6 * pi + 2] = worldCorners[a].z;
+        eArr[6 * pi + 3] = worldCorners[b].x; eArr[6 * pi + 4] = worldCorners[b].y; eArr[6 * pi + 5] = worldCorners[b].z;
+      });
+      cageEdges.geometry.attributes.position.needsUpdate = true;
+
+      // Blocked inward jump arc from κ* toward inner ring (showing why θ cannot be winPair(κ*))
+      const rTarget = app.tmin === 1 ? 0.35 : (RADII_S[app.tmin - 2] + RADII_S[app.tmin - 1]) / 2;
+      const bArr = blockedArc.geometry.attributes.position.array;
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const rr = sStar.rMid * (1 - u * 0.55) + rTarget * (u * 0.55);
+        const yy = (STEP_H[sStar.t] * (1 - c)) + Math.sin(u * Math.PI) * 0.45;
+        bArr[3 * i] = rr * Math.cos(sStar.ang);
+        bArr[3 * i + 1] = yy;
+        bArr[3 * i + 2] = rr * Math.sin(sStar.ang);
+      }
+      blockedArc.geometry.attributes.position.needsUpdate = true;
+
+      lblKStar.pos.copy(worldCorners[0]).add(new THREE.Vector3(0, 0.34, 0));
+      const centroid = new THREE.Vector3()
+        .add(worldCorners[0]).add(worldCorners[1]).add(worldCorners[2]).add(worldCorners[3])
+        .multiplyScalar(0.25);
+      lblCubeQ.pos.copy(centroid).add(new THREE.Vector3(0, 0.42, 0));
+
+      // Animate Hop Beads
+      hopBeads.forEach(hb => {
+        hb.mesh.visible = app.showPulses;
+        if (!app.showPulses) return;
+        const prog = (timeSec * 0.38 + hb.phase) % 1.0; // 0 -> 1 moves from S3 (t=3) inward to S0 (t=0)
+        const stage = (1 - prog) * 3.0; // 3.0 -> 0.0
+        const tFloor = Math.floor(stage);
+        const frac = stage - tFloor;
+        const rA = tFloor === 0 ? 0.3 : (RADII_S[tFloor - 1] + RADII_S[tFloor]) / 2;
+        const rB = (RADII_S[Math.min(2, tFloor)] + RADII_S[Math.min(3, tFloor + 1)]) / 2;
+        const rCur = rA + (rB - rA) * frac;
+        const hA = STEP_H[tFloor] * (1 - c);
+        const hB = STEP_H[Math.min(3, tFloor + 1)] * (1 - c);
+        const yArc = hA + (hB - hA) * frac + Math.sin(frac * Math.PI) * 0.42;
+        const aCur = hb.baseAng + prog * 0.55;
+        hb.mesh.position.set(rCur * Math.cos(aCur), yArc + 0.08, rCur * Math.sin(aCur));
+      });
+
+      // Right-hand exact formula readout (k = 3, demo base B = 10 matching Lean's levelFarkasWeight_cube_pos)
+      const B = 10, k = 3, tm = app.tmin;
+      const wStarExact = Math.pow(B, k - tm);
+      let outerText, sumExact;
+      if (tm < k) {
+        const wOut = -2 * Math.pow(B, k - tm - 1);
+        sumExact = wStarExact + 3 * wOut;
+        outerText = `3 × (${wOut}) = ${3 * wOut}`;
+      } else {
+        sumExact = 4;
+        outerText = `3 × (+1) = +3 (at t=k, θ*≠θ on all Q!)`;
+      }
+      document.getElementById('stairMathBox').innerHTML = `
+        <div><strong>Active Pairing:</strong> θ = ${app.stheta}, k = 3, base B = 10</div>
+        <div style="margin-top:4px; color:#6ee7b7;">κ* at t<sub>min</sub>=${tm} (θ*≠θ): <strong>+${wStarExact}</strong></div>
+        <div style="color:#fda4af;">3 outer corners ≥ <strong>${outerText}</strong></div>
+        <div style="border-top:1px solid rgba(108,142,214,0.25); margin-top:5px; padding-top:5px;">
+          Cube Sum <strong>∑<sub>κ∈Q</sub> w<sub>${app.stheta}</sub>(κ) ≥ +${sumExact} &gt; 0 ✓</strong>
+        </div>
+      `;
+      document.getElementById('stairVerdictBox').innerHTML =
+        c < 0.35
+          ? `Dynamic View: Every bad ring steps inward S₃ → S₂ → S₁ → S₀ in ≤ 3 Kempe swaps.`
+          : `0-Round Static Collapse: Single spire +${wStarExact} at κ* strictly outweighs all outer corners (+${sumExact} > 0), while w₁+w₂+w₃ = 0 everywhere!`;
+    }
+
+    // ==================== UI WIRING ====================
+    function switchScene(target) {
+      app.activeScene = target;
+      group1.visible = target === 1;
+      group2.visible = target === 2;
+      document.getElementById('tabScene1').classList.toggle('active', target === 1);
+      document.getElementById('tabScene2').classList.toggle('active', target === 2);
+      document.getElementById('leftScene1').classList.toggle('hidden', target !== 1);
+      document.getElementById('rightScene1').classList.toggle('hidden', target !== 1);
+      document.getElementById('leftScene2').classList.toggle('hidden', target !== 2);
+      document.getElementById('rightScene2').classList.toggle('hidden', target !== 2);
+
+      if (target === 1) {
+        app.camLerp = { pos: new THREE.Vector3(5.4, 4.3, 6.2), tgt: new THREE.Vector3(0, 1.55, 0) };
+      } else {
+        app.camLerp = { pos: new THREE.Vector3(6.2, 5.4, 6.8), tgt: new THREE.Vector3(0, 0.75, 0) };
+      }
+    }
+
+    document.getElementById('tabScene1').addEventListener('click', () => switchScene(1));
+    document.getElementById('tabScene2').addEventListener('click', () => switchScene(2));
+
+    document.getElementById('btnAutoOrbit').addEventListener('click', e => {
+      app.autoOrbit = !app.autoOrbit;
+      e.currentTarget.classList.toggle('on', app.autoOrbit);
+    });
+    document.getElementById('btnResetCam').addEventListener('click', () => switchScene(app.activeScene));
+
+    // Scene 1 UI
+    const rngMorph = document.getElementById('rngMorph');
+    const btnP1 = document.getElementById('btnPreset1Cone');
+    const btnP3 = document.getElementById('btnPreset3Cone');
+    function syncConeButtons(v) {
+      btnP1.className = `seg-btn ${v < 0.5 ? 'active-red' : ''}`;
+      btnP3.className = `seg-btn ${v >= 0.5 ? 'active-green' : ''}`;
+    }
+    btnP1.addEventListener('click', () => { app.morphTarget = 0.0; syncConeButtons(0); });
+    btnP3.addEventListener('click', () => { app.morphTarget = 1.0; syncConeButtons(1); });
+    rngMorph.addEventListener('input', () => {
+      app.morph = parseFloat(rngMorph.value);
+      app.morphTarget = app.morph;
+      document.getElementById('lblMorph').textContent = `${Math.round(app.morph * 100)}%`;
+      syncConeButtons(app.morph);
+    });
+
+    document.getElementById('chkPlanes').addEventListener('change', e => { app.showPlanes = e.target.checked; });
+    document.getElementById('chkVectors').addEventListener('change', e => { app.showVectors = e.target.checked; });
+    document.getElementById('chkGhost').addEventListener('change', e => { app.showGhost = e.target.checked; });
+    document.getElementById('chkSweepX').addEventListener('change', e => { app.sweepX = e.target.checked; });
+
+    const rngProbeAng = document.getElementById('rngProbeAng');
+    rngProbeAng.addEventListener('input', () => {
+      app.sweepX = false;
+      document.getElementById('chkSweepX').checked = false;
+      app.probeAngDeg = parseFloat(rngProbeAng.value);
+      document.getElementById('lblProbeAng').textContent = `${Math.round(app.probeAngDeg)}°`;
+    });
+    const rngProbeRad = document.getElementById('rngProbeRad');
+    rngProbeRad.addEventListener('input', () => {
+      app.probeRad = parseFloat(rngProbeRad.value);
+      document.getElementById('lblProbeRad').textContent = app.probeRad.toFixed(2);
+    });
+
+    // Scene 2 UI
+    const rngCollapse = document.getElementById('rngCollapse');
+    const btnStairs = document.getElementById('btnModeStairs');
+    const btnTowers = document.getElementById('btnModeTowers');
+    function syncStairButtons(v) {
+      btnStairs.className = `seg-btn ${v < 0.5 ? 'active-red' : ''}`;
+      btnTowers.className = `seg-btn ${v >= 0.5 ? 'active-green' : ''}`;
+    }
+    btnStairs.addEventListener('click', () => { app.collapseTarget = 0.0; syncStairButtons(0); });
+    btnTowers.addEventListener('click', () => { app.collapseTarget = 1.0; syncStairButtons(1); });
+    rngCollapse.addEventListener('input', () => {
+      app.collapse = parseFloat(rngCollapse.value);
+      app.collapseTarget = app.collapse;
+      document.getElementById('lblCollapse').textContent = `${Math.round(app.collapse * 100)}%`;
+      syncStairButtons(app.collapse);
+    });
+
+    document.querySelectorAll('[data-tmin]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        app.tmin = parseInt(btn.dataset.tmin, 10);
+        document.querySelectorAll('[data-tmin]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.tmin, 10) === app.tmin));
+      });
+    });
+    document.querySelectorAll('[data-stheta]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        app.stheta = parseInt(btn.dataset.stheta, 10);
+        document.querySelectorAll('[data-stheta]').forEach(b => b.classList.toggle('active', parseInt(b.dataset.stheta, 10) === app.stheta));
+      });
+    });
+    document.getElementById('chkPulses').addEventListener('change', e => { app.showPulses = e.target.checked; });
+    document.getElementById('chkTriplets').addEventListener('change', e => { app.showTriplets = e.target.checked; });
+
+    // ==================== ANIMATION LOOP ====================
+    const clock = new THREE.Clock();
+    const tmpV = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.elapsedTime;
+
+      // Smooth morph transitions
+      if (Math.abs(app.morph - app.morphTarget) > 0.001) {
+        app.morph += (app.morphTarget - app.morph) * Math.min(1, dt * 5.5);
+        rngMorph.value = app.morph.toFixed(2);
+        document.getElementById('lblMorph').textContent = `${Math.round(app.morph * 100)}%`;
+      }
+      if (Math.abs(app.collapse - app.collapseTarget) > 0.001) {
+        app.collapse += (app.collapseTarget - app.collapse) * Math.min(1, dt * 5.0);
+        rngCollapse.value = app.collapse.toFixed(2);
+        document.getElementById('lblCollapse').textContent = `${Math.round(app.collapse * 100)}%`;
+      }
+
+      if (app.activeScene === 1 && app.sweepX) {
+        app.probeAngDeg = (app.probeAngDeg + dt * 28) % 360;
+        rngProbeAng.value = Math.round(app.probeAngDeg);
+        document.getElementById('lblProbeAng').textContent = `${Math.round(app.probeAngDeg)}°`;
+      }
+
+      if (app.camLerp) {
+        camera.position.lerp(app.camLerp.pos, Math.min(1, dt * 5));
+        controls.target.lerp(app.camLerp.tgt, Math.min(1, dt * 5));
+        if (camera.position.distanceTo(app.camLerp.pos) < 0.04) app.camLerp = null;
+      } else if (app.autoOrbit) {
+        const sub = camera.position.clone().sub(controls.target);
+        sub.applyAxisAngle(new THREE.Vector3(0, 1, 0), dt * 0.16);
+        camera.position.copy(controls.target).add(sub);
+      }
+
+      if (app.activeScene === 1) updateScene1Geometry(t);
+      else updateScene2Geometry(t);
+
+      controls.update();
+      renderer.render(scene, camera);
+
+      // Project 3D World Labels
+      const W = window.innerWidth, H = window.innerHeight;
+      worldLabels.forEach(item => {
+        if (item.sceneId !== app.activeScene || !item.visible) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        tmpV.copy(item.pos).project(camera);
+        if (tmpV.z > 1) {
+          item.el.style.opacity = '0';
+          return;
+        }
+        const x = (tmpV.x * 0.5 + 0.5) * W;
+        const y = (-tmpV.y * 0.5 + 0.5) * H;
+        item.el.style.left = `${x}px`;
+        item.el.style.top = `${y}px`;
+        item.el.style.opacity = '1';
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    animate();
+  </script>
+</body>
+</html>

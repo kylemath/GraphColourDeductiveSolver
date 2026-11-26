@@ -722,7 +722,7 @@ theorem configOccW_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
   refine ⟨R', configOccW_of_rotFullOK_per htri (fun t => ?_) R' hfull⟩
   simp [Nat.add_mod_right]
 
-/-! ## 4. Direct Stratum Bridges (`D`, `CF`, `CM`) and `VerifiedRotRegistry` -/
+/-! ## 4. Direct Stratum Bridges (`D` and `C`) and `VerifiedRotRegistry` -/
 
 theorem occursW_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
     (cf : DCheck18.Conf) {ρ : ℕ → Fin n} {ι : Fin cf.m → Fin n}
@@ -732,26 +732,16 @@ theorem occursW_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
   obtain ⟨_, G, O, hlt⟩ := configOccW_of_rotFullOK htri R hfull
   exact ⟨G, _, ι, O, hlt⟩
 
-theorem occursTangleCXF_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
-    (e : TangleCEntryF) {ρ : ℕ → Fin n} {ι : Fin e.cf.m → Fin n}
-    {rot : Fin (Conf.of18 e.cf).m → List (Fin (Conf.of18 e.cf).m ⊕ ℕ)}
-    (R : RotOcc T ρ ι rot) (hfull : rotFullOK (Conf.of18 e.cf) rot = true) :
-    OccursTangleCXF e.toTangleCEntry T := by
-  have hok : rotOK (Conf.of18 e.cf) rot = true := by
-    simp only [rotFullOK, Bool.and_eq_true] at hfull; exact hfull.1.2
-  obtain ⟨R', G, O, _⟩ := configOccW_of_rotFullOK htri R hfull
-  exact ⟨G, _, ι, O, R'.occExact hok, R'.nbrInj hok, R'.apexFacts hok e.hsym⟩
-
-theorem occursTangleCXM_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
+theorem occursTangleC_of_rotFullOK {T : SphericalMap n} (htri : T.Triangulated)
     (hns : NoSep T) (hNS : ClaimGlue.NoShortSepCycle T)
-    (e : TangleCEntryM) {ρ : ℕ → Fin n} {ι : Fin e.cf.m → Fin n}
+    (e : TangleCEntry) {ρ : ℕ → Fin n} {ι : Fin e.cf.m → Fin n}
     {rot : Fin (Conf.of18 e.cf).m → List (Fin (Conf.of18 e.cf).m ⊕ ℕ)}
     (R : RotOcc T ρ ι rot)
     (hfull : rotFullOK (Conf.of18 e.cf) rot = true)
     (hcoh : coherB (Conf.of18 e.cf) e.eqR e.lbl = true)
     (hfold : foldSafeX (Conf.of18 e.cf) e.eqR e.eqI e.lbl = true)
     (hch : chordOrCycB (Conf.of18 e.cf) e.eqR e.lbl rot = true) :
-    OccursTangleCXM e T := by
+    OccursTangleC e T := by
   have hok : rotOK (Conf.of18 e.cf) rot = true := by
     simp only [rotFullOK, Bool.and_eq_true] at hfull; exact hfull.1.2
   obtain ⟨R', G, O, _⟩ := configOccW_of_rotFullOK htri R hfull
@@ -776,18 +766,13 @@ def rotOfRaw (m : ℕ) (raw : RawRot) : Fin m → List (Fin m ⊕ ℕ) :=
 def lookupRawRot (specs : List (ℕ × RawRot)) (poolId : ℕ) : Option RawRot :=
   (specs.find? fun p => p.1 == poolId).map Prod.snd
 
-/-- Single decidable check verifying all `D`, `CF`, and `CM` rotation side-conditions of `R`. -/
+/-- Single decidable check verifying all `D` and `C` rotation side-conditions of `R`. -/
 def checkRotRegistry (R : TangleRegistry) (specs : List (ℕ × RawRot)) : Bool :=
-  R.C.isEmpty &&
   R.D.all (fun e =>
     match lookupRawRot specs e.poolId with
     | none => false
     | some raw => rotFullOK (Conf.of18 e.cf) (rotOfRaw e.cf.m raw)) &&
-  R.CF.all (fun e =>
-    match lookupRawRot specs e.poolId with
-    | none => false
-    | some raw => rotFullOK (Conf.of18 e.cf) (rotOfRaw e.cf.m raw)) &&
-  R.CM.all (fun e =>
+  R.C.all (fun e =>
     match lookupRawRot specs e.poolId with
     | none => false
     | some raw =>
@@ -802,14 +787,12 @@ structure VerifiedRotRegistry (R : TangleRegistry) where
   specs : List (ℕ × RawRot)
   hok   : checkRotRegistry R specs = true
 
-/-- An oriented `RotOcc` for some registered poolId (`D`, `CF`, or `CM`) of `R`. -/
+/-- An oriented `RotOcc` for some registered poolId (`D` or `C`) of `R`. -/
 def VerifiedRotRegistry.HasOrientedRotOcc {R : TangleRegistry} (V : VerifiedRotRegistry R)
     (T : SphericalMap n) : Prop :=
   (∃ e ∈ R.D, ∃ raw, lookupRawRot V.specs e.poolId = some raw ∧
     ∃ (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n), RotOcc T ρ ι (rotOfRaw e.cf.m raw)) ∨
-  (∃ e ∈ R.CF, ∃ raw, lookupRawRot V.specs e.poolId = some raw ∧
-    ∃ (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n), RotOcc T ρ ι (rotOfRaw e.cf.m raw)) ∨
-  (∃ e ∈ R.CM, ∃ raw, lookupRawRot V.specs e.poolId = some raw ∧
+  (∃ e ∈ R.C, ∃ raw, lookupRawRot V.specs e.poolId = some raw ∧
     ∃ (ρ : ℕ → Fin n) (ι : Fin e.cf.m → Fin n), RotOcc T ρ ι (rotOfRaw e.cf.m raw))
 
 /-- An oriented **or mirrored** `RotOcc` (`RotOcc T` or `RotOcc T.mirror`) of any entry in `R`. -/
@@ -823,29 +806,23 @@ theorem VerifiedRotRegistry.contains_of_oriented {R : TangleRegistry} (V : Verif
     R.Contains T := by
   have hchk := V.hok
   simp only [checkRotRegistry, Bool.and_eq_true, List.all_eq_true] at hchk
-  obtain ⟨⟨⟨_, hD⟩, hCF⟩, hCM⟩ := hchk
-  rcases hOcc with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩ |
-      ⟨e, he, raw, hraw, ρ, ι, hR⟩
+  obtain ⟨hD, hC⟩ := hchk
+  rcases hOcc with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩
   · have hd := hD e he
     rw [hraw] at hd
     exact Or.inl ⟨e, he, occursW_of_rotFullOK htri e.cf hR hd⟩
-  · have hcf := hCF e he
-    rw [hraw] at hcf
-    exact Or.inr (Or.inr (Or.inl ⟨e, he, occursTangleCXF_of_rotFullOK htri e hR hcf⟩))
-  · have hcm := hCM e he
-    rw [hraw] at hcm
-    simp only [Bool.and_eq_true] at hcm
-    obtain ⟨⟨⟨hfull, hcoh⟩, hfold⟩, hch⟩ := hcm
-    exact Or.inr (Or.inr (Or.inr ⟨e, he,
-      occursTangleCXM_of_rotFullOK htri hns hNS e hR hfull hcoh hfold hch⟩))
+  · have hc := hC e he
+    rw [hraw] at hc
+    simp only [Bool.and_eq_true] at hc
+    obtain ⟨⟨⟨hfull, hcoh⟩, hfold⟩, hch⟩ := hc
+    exact Or.inr ⟨e, he,
+      occursTangleC_of_rotFullOK htri hns hNS e hR hfull hcoh hfold hch⟩
 
 theorem colorable_of_tangleContains {R : TangleRegistry} {T : SphericalMap n}
-    (htri : T.Triangulated) (IH : ClaimGlue.SmallerColorable T) (hC : R.Contains T) :
+    (IH : ClaimGlue.SmallerColorable T) (hC : R.Contains T) :
     T.graph.Colorable 4 := by
-  rcases hC with ⟨e, _, h⟩ | ⟨e, _, h⟩ | ⟨e, _, h⟩ | ⟨e, _, h⟩
+  rcases hC with ⟨e, _, h⟩ | ⟨e, _, h⟩
   · exact e.colorable h IH
-  · exact e.colorable h IH
-  · exact e.colorable htri h IH
   · exact e.colorable h IH
 
 /-- **Master Oriented/Mirrored Reducibility Theorem (Forward Constructive Form)**:
@@ -859,9 +836,9 @@ theorem VerifiedRotRegistry.colorable_of_hasRotOcc {R : TangleRegistry}
     (IH : ClaimGlue.SmallerColorable T) (hOcc : V.HasRotOcc T) :
     T.graph.Colorable 4 := by
   rcases hOcc with hOr | hMir
-  · exact colorable_of_tangleContains hI6.triangulated IH
+  · exact colorable_of_tangleContains IH
       (V.contains_of_oriented hI6.triangulated hI6.noSep hI6.noShortSep hOr)
-  · exact colorable_of_tangleContains (T := T.mirror) hI6M.triangulated IH
+  · exact colorable_of_tangleContains (T := T.mirror) IH
       (V.contains_of_oriented hI6M.triangulated hI6M.noSep hI6M.noShortSep hMir)
 
 /-- Forward four-color theorem for `SphericalMap` from unavoidability in `HasRotOcc` form. -/

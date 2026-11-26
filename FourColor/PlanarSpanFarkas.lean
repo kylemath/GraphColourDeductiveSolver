@@ -1,4 +1,4 @@
-import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RingChains
+import ClassicalPlanarInterface
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
@@ -1542,6 +1542,116 @@ theorem cf7_reducible_zero_kempe {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fi
       (∀ u v, M.Adj u v → c u ≠ c v) ∧
       ExtendsPatch 8 6 cf7RA cf7IA (fun i : Fin 8 => c (ρ i.val)) :=
   zero_kempe_reducible_of_farkas_cert (by omega) cf7_zero_kempe_farkas_cert_ok M R hcol
+
+/-! ## 8. Zero-Kempe Degree-4 Wheel (`W_4`) & Complete `{5, 6}²` Birkhoff Collar Suite (`dim(Ghost) = 0`) -/
+
+/-- Ring-neighbour incidence lists for the degree-4 wheel `W_4` (`r = 4`, `m = 1`). -/
+def w4RA : List (List ℕ) := [[0, 1, 2, 3]]
+
+/-- Interior-neighbour incidence lists for `W_4` (`m = 1`). -/
+def w4IA : List (List ℕ) := [[]]
+
+/-- Unimodular 4-integer Farkas vector (`P₄ᵀ u = 0`, `u(0,1,2,3) = +1 > 0`) eliminating Kempe's
+classical 1879 `deg = 4` colour-swap argument. -/
+def w4FarkasU : List ℤ := [1, -1, -1, 1]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem w4_zero_kempe_farkas_cert_ok :
+    checkZeroKempeFarkasCert 4 1 w4RA w4IA w4FarkasU = true := by
+  decide +kernel
+
+/-- **ZERO-KEMPE REDUCIBILITY OF THE DEGREE-4 WHEEL (`W_4`, `r = 4`, `m = 1`)**:
+Every 4-colourable planar exterior `M` around a 4-ring face `R : RingFace M 4 ρ` admits a proper
+4-colouring extending to an interior degree-4 hub (`x_E(0,1,2,3) = x_E(0,1,0,2) + x_E(0,1,2,1) - x_E(0,1,0,1)`),
+eliminating Kempe swaps even at `deg = 4`. -/
+theorem w4_reducible_zero_kempe {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 4 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 4 1 w4RA w4IA (fun i : Fin 4 => c (ρ i.val)) :=
+  zero_kempe_reducible_of_farkas_cert (by omega) w4_zero_kempe_farkas_cert_ok M R hcol
+
+/-- Ring-neighbour incidence lists for Birkhoff's diamond + `(5, 5)` waist collar (`r = 5`, `m = 6`). -/
+def birkhoffCollar55RA : List (List ℕ) := [[1, 2], [2, 3], [0, 1], [3, 4], [0, 4], []]
+
+/-- Shared interior-neighbour incidence lists (`b < a`) for all three `{5, 6}²` Birkhoff waist collars (`m = 6`). -/
+def birkhoffCollarIA : List (List ℕ) := [[], [0], [0], [1], [2, 3], [0, 1, 2, 3, 4]]
+
+/-- Super-extendable Farkas vector for `(5, 5)` Birkhoff collar (`|S₀| = 10 / 10`, `0` bad colourings). -/
+def birkhoffCollar55FarkasU : List ℤ := [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem birkhoffCollar55_zero_kempe_farkas_cert_ok :
+    checkZeroKempeFarkasCert 5 6 birkhoffCollar55RA birkhoffCollarIA birkhoffCollar55FarkasU = true := by
+  decide +kernel
+
+/-- **ZERO-KEMPE REDUCIBILITY OF BIRKHOFF'S DIAMOND + `(5, 5)` WAIST COLLAR (`r = 5`, `m = 6`)**. -/
+theorem birkhoffCollar55_reducible_zero_kempe {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 5 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 5 6 birkhoffCollar55RA birkhoffCollarIA (fun i : Fin 5 => c (ρ i.val)) :=
+  zero_kempe_reducible_of_farkas_cert (by omega) birkhoffCollar55_zero_kempe_farkas_cert_ok M R hcol
+
+/-- Ring-neighbour incidence lists for Birkhoff's diamond + `(5, 6)` waist collar (`r = 6`, `m = 6`,
+`|S₀| = 22 / 31`, `dim(Ghost) = 0`, unimodular pivot `|det| = 1`). -/
+def birkhoffCollar56RA : List (List ℕ) := [[0, 1, 2], [2, 3], [0, 5], [3, 4], [4, 5], []]
+
+/-- Exact 31-integer Farkas vector (`+1` on every bad 6-ring colouring, `P₆ᵀ u = 0`) for `birkhoffCollar56`. -/
+def birkhoffCollar56FarkasU : List ℤ := [
+  1, -8, -1, 2, 2, -4, 9, 3, 0, -5, 1, 4, -7, 1, 0, 1,
+  1, 5, 1, 1, -5, 3, 0, 1, 0, -7, 0, 0, 0, 1, 0
+]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem birkhoffCollar56_zero_kempe_farkas_cert_ok :
+    checkZeroKempeFarkasCert 6 6 birkhoffCollar56RA birkhoffCollarIA birkhoffCollar56FarkasU = true := by
+  decide +kernel
+
+/-- **ZERO-KEMPE REDUCIBILITY OF BIRKHOFF'S DIAMOND + `(5, 6)` WAIST COLLAR (`r = 6`, `m = 6`)**:
+Absorbing one degree-5 and one adjacent degree-6 waist neighbour collapses `dim(Ghost)` from `1` to `0`,
+proving reducibility of Birkhoff's diamond with **zero Kempe swaps**. -/
+theorem birkhoffCollar56_reducible_zero_kempe {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 6 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 6 6 birkhoffCollar56RA birkhoffCollarIA (fun i : Fin 6 => c (ρ i.val)) :=
+  zero_kempe_reducible_of_farkas_cert (by omega) birkhoffCollar56_zero_kempe_farkas_cert_ok M R hcol
+
+/-- Ring-neighbour incidence lists for Birkhoff's diamond + `(6, 6)` waist collar (`r = 7`, `m = 6`,
+`|S₀| = 47 / 91`, `dim(Ghost) = 0`, unimodular pivot `|det| = 1`). -/
+def birkhoffCollar66RA : List (List ℕ) := [[0, 1, 6], [1, 2, 3], [5, 6], [3, 4], [4, 5], []]
+
+/-- Exact 91-integer Farkas vector (`+1` on all `44` bad 7-ring colourings, `P₇ᵀ u = 0`) for `birkhoffCollar66`. -/
+def birkhoffCollar66FarkasU : List ℤ := [
+  -4, -7, -5, 2, 1, 1, -2, 11, -1, 1, 1, 1, 1, 11, 1, 1, -8, 1, 1, -7, -12, 20, 1,
+  -7, 1, 8, 1, -14, 1, 1, 1, 1, 2, -7, -4, 1, 1, 1, 1, -7, 1, 1, 1, 1, 0, 1,
+  0, 1, 1, 2, 1, -7, 0, 28, 5, -8, -2, 1, 1, 1, 1, -2, 0, -5, -9, 1, 1, 1, 2,
+  -6, 0, 0, 6, -4, -21, 2, 1, 0, 1, 1, 0, 6, 0, 1, 1, 0, 1, 0, 1, 1, 0
+]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem birkhoffCollar66_zero_kempe_farkas_cert_ok :
+    checkZeroKempeFarkasCert 7 6 birkhoffCollar66RA birkhoffCollarIA birkhoffCollar66FarkasU = true := by
+  decide +kernel
+
+/-- **ZERO-KEMPE REDUCIBILITY OF BIRKHOFF'S DIAMOND + `(6, 6)` WAIST COLLAR (`r = 7`, `m = 6`)**:
+Completes the `{5, 6} × {5, 6}` waist-collar suite (`(5, 5)`, `(5, 6)`, `(6, 5)`, `(6, 6)`), proving
+100% Kempe-free reducibility across every `{5, 6}` waist collar around Birkhoff's diamond. -/
+theorem birkhoffCollar66_reducible_zero_kempe {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 7 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 7 6 birkhoffCollar66RA birkhoffCollarIA (fun i : Fin 7 => c (ρ i.val)) :=
+  zero_kempe_reducible_of_farkas_cert (by omega) birkhoffCollar66_zero_kempe_farkas_cert_ok M R hcol
 
 end FourColor.PlanarSpanFarkas
 

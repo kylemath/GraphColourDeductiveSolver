@@ -44,16 +44,12 @@ theorem hasOrientedRotOcc_mirror_mirror {R : TangleEngine.TangleRegistry}
     V.HasOrientedRotOcc T.mirror.mirror ↔ V.HasOrientedRotOcc T := by
   unfold VerifiedRotRegistry.HasOrientedRotOcc
   constructor <;> intro h
-  · rcases h with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩ |
-        ⟨e, he, raw, hraw, ρ, ι, hR⟩
+  · rcases h with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩
     · exact Or.inl ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mp hR⟩
-    · exact Or.inr (Or.inl ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mp hR⟩)
-    · exact Or.inr (Or.inr ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mp hR⟩)
-  · rcases h with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩ |
-        ⟨e, he, raw, hraw, ρ, ι, hR⟩
+    · exact Or.inr ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mp hR⟩
+  · rcases h with ⟨e, he, raw, hraw, ρ, ι, hR⟩ | ⟨e, he, raw, hraw, ρ, ι, hR⟩
     · exact Or.inl ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mpr hR⟩
-    · exact Or.inr (Or.inl ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mpr hR⟩)
-    · exact Or.inr (Or.inr ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mpr hR⟩)
+    · exact Or.inr ⟨e, he, raw, hraw, ρ, ι, rotOcc_mirror_mirror.mpr hR⟩
 
 theorem hasRotOcc_of_mirror {R : TangleEngine.TangleRegistry}
     (V : VerifiedRotRegistry R) {T : SphericalMap n}
@@ -1486,8 +1482,7 @@ def checkActiveCfgsMatch (cfgsById : Array (Option ConfigSpec))
       let raw : RawRot := cfg.rot.map Array.toList
       (lookupRawRot specs cid == some raw) &&
       (R.D.any (fun e => e.poolId == cid && e.cf.m == cfg.m) ||
-       R.CF.any (fun e => e.poolId == cid && e.cf.m == cfg.m) ||
-       R.CM.any (fun e => e.poolId == cid && e.cf.m == cfg.m))
+       R.C.any (fun e => e.poolId == cid && e.cf.m == cfg.m))
     | _ => true
 
 private theorem cast_rotOcc {T : SphericalMap n} {ρ : ℕ → Fin n} {m1 m2 : ℕ}
@@ -1514,14 +1509,11 @@ theorem hasOrientedRotOcc_of_cfg_match {R : TangleEngine.TangleRegistry}
   rw [hcfg] at hm
   simp only [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, List.any_eq_true] at hm
   obtain ⟨hlookup, hstrata⟩ := hm
-  rcases hstrata with (⟨e, he, hid, hm_eq⟩ | ⟨e, he, hid, hm_eq⟩) | ⟨e, he, hid, hm_eq⟩
+  rcases hstrata with ⟨e, he, hid, hm_eq⟩ | ⟨e, he, hid, hm_eq⟩
   · left
     refine ⟨e, he, cfg.rot.map Array.toList, ?_, ρ, cast_rotOcc hm_eq hR⟩
     rwa [hid]
-  · right; left
-    refine ⟨e, he, cfg.rot.map Array.toList, ?_, ρ, cast_rotOcc hm_eq hR⟩
-    rwa [hid]
-  · right; right
+  · right
     refine ⟨e, he, cfg.rot.map Array.toList, ?_, ρ, cast_rotOcc hm_eq hR⟩
     rwa [hid]
 

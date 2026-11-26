@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Main",
+  "theorem_names": [
+    "four_color_euler",
+    "four_color_planar",
+    "five_color_planar",
+    "nonvacuous_K4_spherical",
+    "nonvacuous_K5_not_spherical",
+    "nonvacuous_K33_not_spherical"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

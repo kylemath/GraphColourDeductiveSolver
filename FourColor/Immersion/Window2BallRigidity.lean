@@ -1,4 +1,4 @@
-import TangleCore
+import ClassicalPlanarInterface
 
 /-!
 # Window2BallRigidity: Exact 2-Ball Injectivity & Induced-Chord Rigidity in `Internally6` Maps
