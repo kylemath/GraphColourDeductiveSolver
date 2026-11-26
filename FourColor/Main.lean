@@ -2,7 +2,7 @@ import Statements
 import UnconditionalFourColor
 import BookShowcase
 import PlanarSpanFarkas
-import ThreeConeFarkas
+import TwoConeFarkas
 import ZeroKempeObstruction
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RotationBoundary
 
@@ -24,7 +24,7 @@ and exports the unified mathematical spine of the repository:
        └──► Pass 2 (Dual Catalan Cones + `SingleRuleK3.K3Prog`):
               • 1-Cone (`PlanarSpanFarkas`): `exists_coloring_in_S0_of_farkas_cert` (0 Kempe chains)
               • 1-Cone Barrier (`ZeroKempeObstruction`): `deg14_zero_kempe_obstruction` (fails ≤ deg 14)
-              • 3-Cone Collapse (`ThreeConeFarkas`): `relative_three_cone_farkas_of_basin` (closes all 633)
+              • Sharp 2-Cone Collapse (`TwoConeFarkas`): `relative_two_cone_farkas_of_basin` (`w₃ ≡ 0`, closes all 633)
 ```
 
 Zero `sorry`, zero `native_decide`, zero custom axioms (`[propext, Classical.choice, Quot.sound]`).
@@ -388,30 +388,30 @@ Arbitrary trees of degree-5 `T_6` tiles (`TileTree K`) carry a non-negative `{0,
 abbrev one_cone_farkas_fails_deg14 :=
   @FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction
 
-/-- **Trilogy Part III — Sharp 2-Cone Static Farkas Completeness (`ThreeConeFarkas`, `w₃ ≡ 0`)**:
+/-- **Trilogy Part III — Sharp 2-Cone Static Farkas Completeness (`TwoConeFarkas`, `w₃ ≡ 0`)**:
 Every finite-fuel 2-cone Kempe basin `InTwoConeBasin r S₀ fuel` (using strictly `θ ∈ {1, 2}` and
 covering all `249 D + 384 C = 633` RSST configurations in `UnconditionalFourColor`) compiles in
 closed form via `twoConeBasinFarkasWeight` into a static zero-round Two-Cone Farkas certificate
 `(w₁, w₂)` (`w₃ ≡ 0`, `w₁ + w₂ = -1` outside `S₀`). -/
 abbrev two_cone_farkas_of_basin :=
-  @FourColor.ThreeConeFarkas.relative_two_cone_farkas_of_basin
+  @FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin
 
-/-- **3-Cone Static Farkas Completeness (`ThreeConeFarkas`)**:
+/-- **3-Cone Static Farkas Completeness (`TwoConeFarkas`)**:
 Symmetric 3-cone generalization (`w₁ + w₂ + w₃ = -1` outside `S₀`). -/
 abbrev three_cone_farkas_of_basin :=
-  @FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin
+  @FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin
 
 end FourColor.Main
 
 /-! ## 4. Top-Level Exports Matching `Challenge.lean` & `comparator.json` 1-for-1 -/
 
-theorem four_color_euler : FourColor.Statements.FourColorEulerStmt :=
+theorem four_color_euler.{u} : FourColor.Statements.FourColorEulerStmt.{u} :=
   fun G h => FourColor.Main.four_color_of_isEulerSphereMap G h
 
-theorem four_color_planar : FourColor.Statements.FourColorPlanarStmt :=
+theorem four_color_planar.{u} : FourColor.Statements.FourColorPlanarStmt.{u} :=
   fun G h => FourColor.Main.four_color_of_isPlanarEuler G h
 
-theorem five_color_planar : FourColor.Statements.FiveColorPlanarStmt :=
+theorem five_color_planar.{u} : FourColor.Statements.FiveColorPlanarStmt.{u} :=
   fun G h => FourColor.Main.five_color_of_isPlanarEuler_direct G h
 
 theorem nonvacuous_K4_spherical : FourColor.Statements.NonvacuousK4Stmt := by

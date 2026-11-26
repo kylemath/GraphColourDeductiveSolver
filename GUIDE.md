@@ -27,7 +27,7 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
     In-kernel min-fill ear-peeler (synthDProg / synthCProg, 0 hardcoded ASTs) synthesizes exact ring/quotient extendability S₀, S_init
       ├─ 1-Cone (PlanarSpanFarkas):      N_{G_ext} ∈ Col_ℤ(P_r)         ──► wᵀ P_r = 0 reduces 28 D-patches with 0 Kempe chains
       ├─ 1-Cone Barrier (ZeroKempeObstruction): TileTree ghost g_U ≥ 0  ──► 1-cone linearity provably fails below degree 15
-      └─ Sharp 2-Cone Collapse (ThreeConeFarkas): N_{G_ext} ∈ Cone_ℕ(K₁) ∩ Cone_ℕ(K₂) ──► w₁ + w₂ = -1 (w₃ ≡ 0) on S_init \ S₀ closes all 633!
+      └─ Sharp 2-Cone Collapse (TwoConeFarkas): N_{G_ext} ∈ Cone_ℕ(K₁) ∩ Cone_ℕ(K₂) ──► w₁ + w₂ = -1 (w₃ ≡ 0) on S_init \ S₀ closes all 633!
 ```
 
 **Recommended Reading Order:**
@@ -36,7 +36,7 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
 2. **Farkas Duality Trilogy (Why Kempe Chains Exist & How They Close statically):**
    - [`FourColor/PlanarSpanFarkas.lean`](FourColor/PlanarSpanFarkas.lean): 1-cone $\mathbb{Z}$-linear chromatic span $\operatorname{Col}_{\mathbb{Z}}(P_r)$ and zero-Kempe Farkas certificates.
    - [`FourColor/ZeroKempeObstruction.lean`](FourColor/ZeroKempeObstruction.lean): inductive $T_6$ `TileTree` planar ghost $g_U \in \operatorname{Col}_{\mathbb{Z}}(P_r)$ and the 132-vertex triangulation `G132`, proving zero-Kempe Farkas certificates cannot eliminate degree $\le 14$.
-   - [`FourColor/ThreeConeFarkas.lean`](FourColor/ThreeConeFarkas.lean): splitting by the non-zero pairings $\theta \in \{1,2\}$ of $V_4$ places $N_{G_{\text{ext}}}$ inside two Catalan cones simultaneously ($w_3 \equiv 0$); `twoConeBasinFarkasWeight` compiles every bit-parallel 2-cone Kempe basin (`InTwoConeBasin`) in closed form into a static zero-round 2-Cone Farkas certificate $w_1 + w_2 = -1$ on $\text{Basin} \setminus S_0$.
+   - [`FourColor/TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean): splitting by the non-zero pairings $\theta \in \{1,2\}$ of $V_4$ places $N_{G_{\text{ext}}}$ inside two Catalan cones simultaneously ($w_3 \equiv 0$); `twoConeBasinFarkasWeight` compiles every bit-parallel 2-cone Kempe basin (`InTwoConeBasin`) in closed form into a static zero-round 2-Cone Farkas certificate $w_1 + w_2 = -1$ on $\text{Basin} \setminus S_0$.
 3. **In-Kernel Single-Rule $K_3$ Reducibility (`249 D + 384 C = 633`, `0` Hardcoded `K3Prog`s):**
    - [`FourColor/SingleRuleK3.lean`](FourColor/SingleRuleK3.lean): the 3-constructor triangle language `K3Prog` (`seedK3`, `glueK3`, `forgetVertex`).
    - [`FourColor/Tangles/TangleCore.lean`](FourColor/Tangles/TangleCore.lean) $\to$ [`FourColor/Tangles/PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean) $\to$ [`FourColor/Tangles/PureTangleSoundness.lean`](FourColor/Tangles/PureTangleSoundness.lean): in-kernel min-fill ear-peeler (`synthMinFillOps` / `synthDProg` / `synthCProg`) + 9-line bit-parallel frontier evaluator `evalK3ProgMask` + 2-cone Pascal/Catalan Kempe engine + 2-stratum registry (`TangleDEntry`, `TangleCEntry`), certified in [`FourColor/Tangles/FastTangleData633.lean`](FourColor/Tangles/FastTangleData633.lean) and `PureCerts00..63.lean`.
@@ -68,8 +68,8 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
 | Exterior coloring count vector | $N_{G_{\text{ext}}}(\kappa) \in \mathbb{N}$ | `FourColor.PlanarSpanFarkas.exteriorCountVec` | [`FourColor/PlanarSpanFarkas.lean`](FourColor/PlanarSpanFarkas.lean) |
 | 1-Cone non-crossing partition matrix | $P_r(\kappa, \pi) \in \{0,1\}$ | `FourColor.PlanarSpanFarkas.properPlanarMatrix` | [`FourColor/PlanarSpanFarkas.lean`](FourColor/PlanarSpanFarkas.lean) |
 | Inductive $T_6$ tile tree & ghost | $g_T \in \operatorname{Col}_{\mathbb{Z}}(P_{2K+4})$ | `FourColor.ZeroKempeObstruction.TileTree.gTree` | [`FourColor/ZeroKempeObstruction.lean`](FourColor/ZeroKempeObstruction.lean) |
-| $V_4$ pairing Catalan cone generator | $\mathbf{1}_{Q_{\theta, M, s}}(\kappa)$ | `FourColor.ThreeConeFarkas.kempeCubeInd` | [`FourColor/ThreeConeFarkas.lean`](FourColor/ThreeConeFarkas.lean) |
-| Static 2-cone Kempe basin & Farkas compiler | $\text{Basin}_t(S_0) \mapsto (w_1, w_2),\, w_3 \equiv 0$ | `InTwoConeBasin`, `twoConeBasinFarkasWeight` | [`FourColor/ThreeConeFarkas.lean`](FourColor/ThreeConeFarkas.lean) |
+| $V_4$ pairing Catalan cone generator | $\mathbf{1}_{Q_{\theta, M, s}}(\kappa)$ | `FourColor.TwoConeFarkas.kempeCubeInd` | [`FourColor/TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean) |
+| Static 2-cone Kempe basin & Farkas compiler | $\text{Basin}_t(S_0) \mapsto (w_1, w_2),\, w_3 \equiv 0$ | `InTwoConeBasin`, `twoConeBasinFarkasWeight` | [`FourColor/TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean) |
 | Unified 2-stratum 633 registry | `249` `D` + `384` `C` | `TangleEngine.TangleRegistry` | [`FourColor/Tangles/TangleCore.lean`](FourColor/Tangles/TangleCore.lean) |
 | 35 Kirchhoff discharging schemas | $w \in \{1,2\}$ at scale $10$ | `DischargingExec.schemas35` | [`FourColor/Discharging/DischargingData633.lean`](FourColor/Discharging/DischargingData633.lean) |
 | 3-gram incoming charge ceiling | $\text{cpVal} \le 6 \implies 60 - 4d \le 0$ | `SimpleGraph.SphericalMap.cpVal_le_six` | [`FourColor/Discharging/SphericalKirchhoffKarp.lean`](FourColor/Discharging/SphericalKirchhoffKarp.lean) |

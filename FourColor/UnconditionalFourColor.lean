@@ -5,7 +5,7 @@ import UnconditionalDischarging633
 # UnconditionalFourColor: Forward-Inductive Lean 4 Proof of the Four-Color Theorem
 
 Eliminates all unproved module parameters and `MinimalCounterexample` assumptions from the
-`SingleRuleK3` + `ThreeConeFarkas` + 2-ball Kirchhoff–Karp discharging formalization over
+`SingleRuleK3` + `TwoConeFarkas` + 2-ball Kirchhoff–Karp discharging formalization over
 `Mathlib.Combinatorics.SimpleGraph`:
 1. **Unembedded Planarity & Specification Triangle (`SphericalEquiv`)**:
    - `SimpleGraph.IsPlanar.colorable_four`: Every finite planar simple graph `G : SimpleGraph V`
@@ -20,12 +20,12 @@ Eliminates all unproved module parameters and `MinimalCounterexample` assumption
    `noShortSep_or_colorable`, `internally6_or_colorable`, and
    `VerifiedRotRegistry.colorable_of_hasRotOcc`) or an `Internally6` triangulation in both
    orientations.
-3. **Unified `SingleRuleK3` Synthesis & Static `ThreeConeFarkas` Reducibility Across All 633 Configs
-   (`VerifiedRot633` + `PureTangleSoundness` + `ThreeConeFarkas`)**:
-   All `633` RSST reducible configurations (`249 D + 384 C`) derive their interior and quotient
-   extension bitmasks directly from a single 3-constructor rule (`SingleRuleK3.K3Prog`: `seedK3`,
-   `glueK3`, `forgetVertex`) with zero intermediate atom tables, and close via static zero-round
-   Three-Cone Farkas duality (`w₁ + w₂ + w₃ < 0` on the Kempe basin outside `S₀`).
+3. **In-Kernel `SingleRuleK3` Ear-Peeler & Sharp `TwoConeFarkas` Reducibility Across All 633 Configs
+   (`VerifiedRot633` + `PureTangleSoundness` + `TwoConeFarkas`, `w₃ ≡ 0`)**:
+   All `633` RSST reducible configurations (`249 D + 384 C`) synthesize their interior and quotient
+   `SingleRuleK3.K3Prog` (`seedK3`, `glueK3`, `forgetVertex`) programs in-kernel (`0` hardcoded ASTs)
+   and close via static zero-round Two-Cone Farkas duality (`w₁ + w₂ = -1 < 0` outside `S₀`,
+   `w₃ ≡ 0`, `θ ∈ {1, 2}`).
 4. **`UnconditionalDischarging633.embWitnessUnavoidable633` (`DischargingSoundness`)**:
    Global Gauss–Bonnet (`∑ (6 - deg) ≥ +12`), positive 2-ball skew-symmetric Kirchhoff discharging
    (`R = 66` oriented / `35` mirror-paired rules at `scale = 10`), closed-form 3-gram tail

@@ -7,7 +7,7 @@ Requires ONLY the Python 3.9+ standard library (0 third-party packages, no Lean 
 Independently verifies directly from raw `.lean` source text:
   1. Complete transitive import cone of `UnconditionalFourColor.lean` (260 active modules), pure-Mathlib
      zero-trust specification gate `FourColor/Statements.lean` (0 local imports), `FourColor/Main.lean`,
-     Farkas trilogy modules (`PlanarSpanFarkas`, `ThreeConeFarkas`, `ZeroKempeObstruction`), and
+     Farkas trilogy modules (`PlanarSpanFarkas`, `TwoConeFarkas`, `ZeroKempeObstruction`), and
      `referee_kit/SkepticalAudit.lean` + `referee_kit/TriTrieBench.lean`, strict 1-module vertex cut at
      `ClassicalPlanarInterface.lean`, zero-snapshot `PureCerts00..63` check, and hardened lexical +
      token-level zero-trust static scan (`0` `native_decide`, `0` custom `axiom`, `0` `opaque`,
@@ -23,8 +23,8 @@ Independently verifies directly from raw `.lean` source text:
      exact graph/rotation bijection (`checkActiveCfgsMatch`, `rotFullOK` including `ringFanOK`),
      Gauss-Bonnet identity `r = 4 + 2m - 6*Q_int(K) - f_int`, unified C-quotient safe-contraction
      certificates (`admissibleXM`, `foldSafeX`, `coherB`, `chordOrCycB` across all `384` C-entries =
-     `333` ring-injective + `51` ring-merging), full Catalan Kempe `InKempeBasin` closure, and explicit
-     zero-round Three-Cone Farkas certificate verification (`basinFarkasWeight`: `w_1 + w_2 + w_3 = -1`
+     `333` ring-injective + `51` ring-merging), full Catalan Kempe basin closure, and explicit
+     zero-round Two-Cone/Three-Cone Farkas certificate verification (`twoConeBasinFarkasWeight` / `basinFarkasWeight`
      on `S_init \\ S_0` and `0 <= sum_{Q} w_theta` across surviving Catalan cubes).
   4. Exact skew-symmetry of all `R = 66` positive 2-ball discharging rules (`rules66`, `scaleM10 = 10`,
      `35` schemas), exact 5-gram incoming max-SAT ceiling `<= cp3Gram <= 6` across all `5^5 = 3,125`
@@ -234,7 +234,7 @@ def verify_import_cone_and_trust() -> int:
     novel_core_mods = {
         "SingleRuleK3",
         "PlanarSpanFarkas",
-        "ThreeConeFarkas",
+        "TwoConeFarkas",
         "SphericalKirchhoffKarp",
         "EmbWitnessPure",
         "Window2BallRigidity",
@@ -709,7 +709,7 @@ def verify_all633_reducible_configs(
     cmasks_s4: dict[int, int],
     ring_s4_ks: dict[int, list[int]],
 ) -> None:
-    print("[3/4] Verifying all 633 configs (249 D + 384 C), unified C-safety, & Three-Cone Farkas basin closure...")
+    print("[3/4] Verifying all 633 configs (249 D + 384 C), unified C-safety, & Two-Cone Farkas basin closure...")
     t0 = time.time()
     reg_txt = (TANGLES_DIR / "FastTangleRegistry633.lean").read_text(encoding="utf-8")
     vrot_txt = (FC_DIR / "VerifiedRotPure633.lean").read_text(encoding="utf-8")
@@ -945,7 +945,7 @@ def verify_all633_reducible_configs(
     assert (c_ring_inj, c_ring_merge) == (333, 51)
     assert [q_hist[k] for k in range(7)] == [6, 249, 223, 81, 59, 14, 1] and sum(q_hist.values()) == 633
 
-    # Vectorized Catalan Kempe Closure + Three-Cone Farkas (`InKempeBasin` / `basinFarkasWeight`) Verification
+    # Vectorized Catalan Kempe Closure + Two-Cone/Three-Cone Farkas (`InTwoConeBasin` / `twoConeBasinFarkasWeight`) Verification
     def ncm(verts: list[int]) -> list[list[tuple[int, int]]]:
         if not verts:
             return [[]]

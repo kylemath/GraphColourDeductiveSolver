@@ -5,9 +5,9 @@ import PureTangleSoundness
 /-!
 # FastTangleRegistry633: Unified 633-Configuration RSST `TangleRegistry` (`249 D + 384 C`)
 
-Packages all `633` RSST configurations (`249 D + 384 C = 633`) with 100% direct
-`SingleRuleK3.K3Prog` (`seedK3`, `glueK3`, `forgetVertex`) synthesis and static
-`ThreeConeFarkas` reducibility closure.
+Packages all `633` RSST configurations (`249 D + 384 C = 633`) with 100% in-kernel
+`SingleRuleK3.K3Prog` (`seedK3`, `glueK3`, `forgetVertex`) ear-peeler synthesis and static
+`TwoConeFarkas` (`w₃ ≡ 0`) reducibility closure.
 -/
 
 namespace FastTangleRegistry633

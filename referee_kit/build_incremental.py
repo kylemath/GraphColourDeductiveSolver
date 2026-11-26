@@ -346,7 +346,7 @@ def main() -> None:
                 "SimpleEquivalences",
                 "ConstructiveShowcase",
                 "PlanarSpanFarkas",
-                "ThreeConeFarkas",
+                "TwoConeFarkas",
                 "ZeroKempeObstruction",
             )
             if m in mods

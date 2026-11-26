@@ -1,10 +1,10 @@
 import PlanarSpanFarkas
 
 /-!
-# ThreeConeFarkas: The Three-Cone Planar Catalan Cone Theorem & Static Zero-Round Farkas Reducibility
+# TwoConeFarkas: Sharp Two-Cone Planar Catalan Cone Theorem & Static Zero-Round Farkas Reducibility
 
-This standalone, pure-kernel module establishes the **Three-Cone Farkas Reducibility** framework
-for planar 4-colouring, proving from first principles:
+This standalone, pure-kernel module establishes the **Two-Cone & Three-Cone Farkas Reducibility**
+framework for planar 4-colouring, proving from first principles:
 
 1. **Whole-Graph Kempe Component-Flip Invariance (`thetaGraph_flip_proper`, `thetaGraph_flip_eq`)**:
    For any graph `G` on `Fin n`, proper 4-colouring `c : Fin n → Fin 4`, and Klein-four edge
@@ -12,35 +12,35 @@ for planar 4-colouring, proving from first principles:
    `thetaGraph G c θ` preserves properness **and** leaves the spanning subgraph `thetaGraph G c θ`
    100% invariant (`thetaGraph G c' θ = thetaGraph G c θ`).
 
-2. **Exact Bijective Three-Cone Catalan Decomposition (`exteriorCountVec_eq_sum_kempeCubes`,
+2. **Exact Bijective Catalan Cone Decomposition (`exteriorCountVec_eq_sum_kempeCubes`,
    `exteriorCountVec_mem_three_catalan_cones`)**:
    For **every** spherical map `M : SphericalMap n` with boundary ring face `R : RingFace M r ρ`
    (`2 ≤ r`) and each `θ ∈ {1, 2, 3}`, the involutive `(ℤ₂)^K` action on boundary-arc `θ`-regions
    (disjoint from `ρ 0`) partitions `V_4`-normalized proper 4-colourings of `M.graph` into exact
    Catalan `θ`-cubes (`KempeCube r θ` from `DCheck.ncm`). Consequently, on `V_4`-quotiented ring
    colourings (`κ 0 = 0`), `exteriorCountVec M.graph ρ 4` simultaneously lies in the intersection
-   of **three** non-negative integer Catalan cones:
+   of non-negative integer Catalan cones:
    ```
-   X ∈ Cone_ℕ(K₁) ∩ Cone_ℕ(K₂) ∩ Cone_ℕ(K₃)
+   X ∈ Cone_ℕ(K₁) ∩ Cone_ℕ(K₂)   (and symmetrically ∩ Cone_ℕ(K₃))
    ```
 
-3. **General Static Three-Cone Farkas Reducibility Theorem (`three_cone_farkas_reducible`)**:
-   With **zero iterative Kempe rounds**, if integer weight vectors `(w₁, w₂, w₃)` satisfy
-   `w₁ κ + w₂ κ + w₃ κ ≤ 0` outside `S0` on `V_4`-quotiented proper ring colourings and
-   `∑_{κ ∈ Q} w_θ κ > 0` on every surviving Catalan `θ`-cube avoiding `S0` (`θ ∈ {1, 2, 3}`),
-   then **every** 4-colourable `M : SphericalMap n` around `R : RingFace M r ρ` admits a proper
-   4-colouring whose boundary restriction lands in `S0`.
+3. **Sharp Static Two-Cone Farkas Reducibility (`relative_two_cone_farkas_of_basin`, `w₃ ≡ 0`)**:
+   With **zero iterative Kempe rounds**, every 2-cone Kempe basin `InTwoConeBasin r S0 k` (`θ ∈ {1, 2}`)
+   compiles in closed form via `twoConeBasinFarkasWeight` into two integer Catalan-cone weights
+   `(w₁, w₂)` (`w₃ ≡ 0`, `w₁ + w₂ = -1` outside `S0`), closing **all 633 RSST configurations**
+   (`249 D + 384 C`) via `colorable_of_two_cone_basin` (alongside symmetric 3-cone generalizations).
 
 4. **Pure-Kernel Static Certificates (`by decide +kernel`) & End-to-End Reducibility for
    Birkhoff's Diamond (`cf_0`, `r = 6`) and the Unique 7-Ring (`cf_1`, `r = 7`)**:
    Whereas both `cf_0` and `cf_1` admit 1D ghost vectors obstructing single-subspace nullspace
-   certificates (`PlanarSpanFarkas`), both admit exact small-integer static Three-Cone Farkas
+   certificates (`PlanarSpanFarkas`), both admit exact small-integer static Catalan-cone Farkas
    certificates `(w₁, w₂, -(w₁ + w₂))` verified inside Lean 4's C++ kernel.
 
 Zero `sorry`, zero custom axioms, zero `native_decide`, zero macros.
+
 -/
 
-namespace FourColor.ThreeConeFarkas
+namespace FourColor.TwoConeFarkas
 
 open SimpleGraph SimpleGraph.SphericalMap
 open FourColor.PlanarSpanFarkas
@@ -2053,7 +2053,7 @@ theorem seven_ring_reducible_three_cone_farkas {n : ℕ} (M : SphericalMap n) {�
 /-! ## 7. Closed-Form Equivalence: Every `k`-Round Iterative Kempe Reduction Collapses to Static 0-Round Three-Cone Farkas -/
 
 /-- Explicit closed-form base-`2 · 4^r` integer weight converting any `k`-round iterative Kempe
-elimination witness `(level, winPair)` into a static 0-round `ThreeConeFarkas` triple `(w₁, w₂, w₃)`
+elimination witness `(level, winPair)` into a static 0-round `TwoConeFarkas` triple `(w₁, w₂, w₃)`
 with `w₁ + w₂ + w₃ = 0` identically and strict positivity on all surviving Catalan cubes. -/
 def levelFarkasWeight (r k : ℕ) (level winPair : (Fin r → Fin 4) → ℕ)
     (θ : ℕ) (κ : Fin r → Fin 4) : ℤ :=
@@ -3275,4 +3275,4 @@ theorem colorable_of_two_cone_basin {n k : ℕ} {T G : SphericalMap n} {ρ : ℕ
 
 end RelativeThreeConeBasin
 
-end FourColor.ThreeConeFarkas
+end FourColor.TwoConeFarkas

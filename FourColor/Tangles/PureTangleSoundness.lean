@@ -2,7 +2,7 @@ import TangleCore
 import PureTangleKempe
 
 /-!
-# PureTangleSoundness: Deductive Soundness of Unified `SingleRuleK3` & `ThreeConeFarkas` Reducibility
+# PureTangleSoundness: Deductive Soundness of Unified `SingleRuleK3` & `TwoConeFarkas` Reducibility
 
 Connects the pure-kernel structural-recursive verifiers in `PureTangleKempe` (`checkPureDCert` and
 `checkPureCCert`) directly to `TangleEngine.TangleDEntry` and `TangleEngine.TangleCEntry`:
@@ -12,11 +12,11 @@ Connects the pure-kernel structural-recursive verifiers in `PureTangleKempe` (`c
    extendability bitmasks across all `V_4`-normalized proper ring colourings, handling all `633`
    D-patches (`checkDProg_sound`) and all `384` C-quotients (`checkCProg_complete`) with zero
    intermediate lookup tables.
-2. **Direct `ThreeConeFarkas.InTwoConeBasin` 2-Cone Kempe Soundness (`oneTheta_sound`,
+2. **Direct `TwoConeFarkas.InTwoConeBasin` 2-Cone Kempe Soundness (`oneTheta_sound`,
    `kempeStep_sound`, `runKempeLoop_sound`)**:
    Proves that every round of the Pascal-Comb + static Catalan trie 2-cone Kempe engine
    (`B &&& s1 &&& combSwap213 s1`, using strictly `θ ∈ {1, 2}` and dropping `combSwap321`) steps
-   strictly inside `FourColor.ThreeConeFarkas.InTwoConeBasin`, which compiles in closed form
+   strictly inside `FourColor.TwoConeFarkas.InTwoConeBasin`, which compiles in closed form
    (`twoConeBasinFarkasWeight`) into a static zero-round Two-Cone Farkas certificate
    (`w₁ + w₂ = -1` on the basin outside `S₀`, `w₃ ≡ 0`).
 
@@ -27,7 +27,7 @@ namespace PureTangleSoundness
 
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap TangleEngine
 open PureTangleKempe SingleRuleK3
-open FourColor.ThreeConeFarkas
+open FourColor.TwoConeFarkas
   (V4ProperRingCol InTwoConeBasin ExtendsConf ExtendsConfX
    listTransitions listArcOf regBit selRegB cubeCorner xorFin4 ringNatSeq
    ringNatSeq_lt ringNatSeq_eq_val)

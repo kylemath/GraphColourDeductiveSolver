@@ -34,16 +34,16 @@ def IsPlanarEuler {V : Type*} [Finite V] (G : SimpleGraph V) : Prop :=
   ∀ C : G.ConnectedComponent, IsEulerSphereMap (G.induce C.supp)
 
 /-- **Four-Color Theorem (Connected Euler Form)**: Every finite connected graph with `V + F = E + 2` is 4-colorable. -/
-abbrev FourColorEulerStmt : Prop :=
-  ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsEulerSphereMap G → G.Colorable 4
+abbrev FourColorEulerStmt.{u} : Prop :=
+  ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsEulerSphereMap G → G.Colorable 4
 
 /-- **Four-Color Theorem (General Finite Planar Form)**: Every finite graph whose components satisfy `V + F = E + 2` is 4-colorable. -/
-abbrev FourColorPlanarStmt : Prop :=
-  ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 4
+abbrev FourColorPlanarStmt.{u} : Prop :=
+  ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 4
 
 /-- **Five-Color Theorem**: Every finite planar graph is 5-colorable. -/
-abbrev FiveColorPlanarStmt : Prop :=
-  ∀ {V : Type} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 5
+abbrev FiveColorPlanarStmt.{u} : Prop :=
+  ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 5
 
 /-- **Positive Non-Vacuity (`K₄`)**: The complete graph `K₄` embeds on the sphere (`4 + 4 = 6 + 2`). -/
 abbrev NonvacuousK4Stmt : Prop :=

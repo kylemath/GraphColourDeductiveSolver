@@ -4,7 +4,7 @@ import UnconditionalFourColor
 import ConstructiveShowcase
 import SimpleEquivalences
 import PlanarSpanFarkas
-import ThreeConeFarkas
+import TwoConeFarkas
 import ZeroKempeObstruction
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Examples
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.Icosahedron
@@ -763,12 +763,12 @@ end SkepticalAudit
 #print axioms FourColor.PlanarSpanFarkas.birkhoffCollar55_reducible_zero_kempe
 #print axioms FourColor.PlanarSpanFarkas.birkhoffCollar56_reducible_zero_kempe
 #print axioms FourColor.PlanarSpanFarkas.birkhoffCollar66_reducible_zero_kempe
-#print axioms FourColor.ThreeConeFarkas.exteriorCountVec_mem_three_catalan_cones
-#print axioms FourColor.ThreeConeFarkas.three_cone_farkas_reducible
-#print axioms FourColor.ThreeConeFarkas.reducible_of_three_cone_farkas_cert
-#print axioms FourColor.ThreeConeFarkas.birkhoff_reducible_three_cone_farkas
-#print axioms FourColor.ThreeConeFarkas.seven_ring_reducible_three_cone_farkas
-#print axioms FourColor.ThreeConeFarkas.three_cone_farkas_of_kempe_levels
+#print axioms FourColor.TwoConeFarkas.exteriorCountVec_mem_three_catalan_cones
+#print axioms FourColor.TwoConeFarkas.three_cone_farkas_reducible
+#print axioms FourColor.TwoConeFarkas.reducible_of_three_cone_farkas_cert
+#print axioms FourColor.TwoConeFarkas.birkhoff_reducible_three_cone_farkas
+#print axioms FourColor.TwoConeFarkas.seven_ring_reducible_three_cone_farkas
+#print axioms FourColor.TwoConeFarkas.three_cone_farkas_of_kempe_levels
 #print axioms FourColor.ZeroKempeObstruction.g6_mem_planarSpan
 #print axioms FourColor.ZeroKempeObstruction.no_zero_kempe_farkas_cert_T6
 #print axioms FourColor.ZeroKempeObstruction.t6_forced_bridge_color
@@ -794,10 +794,10 @@ end SkepticalAudit
 #print axioms PureTangleSoundness.checkDProg_sound
 #print axioms PureTangleSoundness.checkCProg_complete
 #print axioms PureTangleSoundness.oneTheta_sound
-#print axioms FourColor.ThreeConeFarkas.relative_two_cone_farkas_of_basin
-#print axioms FourColor.ThreeConeFarkas.colorable_of_two_cone_basin
-#print axioms FourColor.ThreeConeFarkas.relative_three_cone_farkas_of_basin
-#print axioms FourColor.ThreeConeFarkas.colorable_of_three_cone_basin
+#print axioms FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin
+#print axioms FourColor.TwoConeFarkas.colorable_of_two_cone_basin
+#print axioms FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin
+#print axioms FourColor.TwoConeFarkas.colorable_of_three_cone_basin
 #print axioms H9CircularDP.h9_circularDP_extract
 #print axioms EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure
 #print axioms SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15

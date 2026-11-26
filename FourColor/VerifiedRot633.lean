@@ -5,9 +5,9 @@ import EmbWitnessToRotOcc
 # VerifiedRot633: Pure-Kernel Rotation Registry & Forward Induction Gate for All 633 Configurations
 
 Connects:
-- **Unified `SingleRuleK3` + `ThreeConeFarkas` Registry**: `fastTangleRegistry633` (`249 D + 384 C = 633`
-  RSST configurations, all synthesized directly from `SingleRuleK3.K3Prog.seedK3` and closed via
-  static `ThreeConeFarkas` duality),
+- **Unified `SingleRuleK3` + `TwoConeFarkas` Registry**: `fastTangleRegistry633` (`249 D + 384 C = 633`
+  RSST configurations, all synthesized in-kernel from `SingleRuleK3.K3Prog.seedK3` and closed via
+  static `TwoConeFarkas` duality, `w₃ ≡ 0`),
 - **Polymorphic Glue**: `VerifiedRotRegistry fastTangleRegistry633` (`checkRotRegistry = true`),
   verified 100% inside Lean 4's pure C++ kernel (`VerifiedRotPure633`, zero `native_decide`),
 - **2-Ball Immersion**: `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure` + `hasRotOcc_of_mirror`,

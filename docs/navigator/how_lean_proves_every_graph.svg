@@ -67,10 +67,10 @@
   <circle cx="441.2" cy="396.0" r="8" fill="#059669" stroke="#ffffff" stroke-width="2"/>
   <text x="488" y="501" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Exterior G_ext Is Unknown, BUT:</text>
   <text x="488" y="519" text-anchor="middle" fill="#475569" font-size="11.3">By 𝔽₂ Jordan separation, its Kempe chains</text>
-  <text x="488" y="536" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">force N_{G_ext} into all 3 V₄ Catalan</text>
-  <text x="488" y="553" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">cones simultaneously! (Feeds Block 4)</text>
+  <text x="488" y="536" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">force N_{G_ext} into 2 V₄ Catalan cones</text>
+  <text x="488" y="553" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">𝒦₁ ∩ 𝒦₂ simultaneously! (Feeds Block 4)</text>
   <rect x="60" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 1 supplies +120 Euler charge, 3 Catalan cones, and the 60-line Euler trust gate.</text>
+  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 1 supplies +120 Euler charge, 2 Catalan cones (𝒦₁ ∩ 𝒦₂), and the 60-line Euler gate.</text>
   <!-- PANEL 2: Block 2 Discharging & 2-Ball Trees -->
   <rect x="675" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
   <text x="699" y="189" fill="#0f172a" font-size="18" font-weight="800">Block 2: Discharging &amp; Witness-Free DP (Pass 1 Never Fails)</text>
@@ -154,12 +154,12 @@
   <text x="342.5" y="1090" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="800">deductively proving valid ring-coloring extension for every configuration from a single triangle!</text>
   <rect x="60" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
   <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 3 synthesizes S₀ &amp; S_init for all 249 D + 384 C configs from seedK3 alone.</text>
-  <!-- PANEL 4: Block 4 Static Three-Cone Farkas Closure -->
+  <!-- PANEL 4: Block 4 Static Two-Cone Farkas Closure -->
   <rect x="675" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
   <text x="699" y="714" fill="#0f172a" font-size="18" font-weight="800">Block 4: Bit-Parallel Basin → Sharp 2-Cone Farkas (w₃ ≡ 0)</text>
   <text x="699" y="736" fill="#475569" font-size="13">Peels bad bits B_m → 0 (70.5 KB PureCerts00..63) and compiles into static 0-round w₁+w₂ = −1.</text>
   <rect x="697" y="756" width="561" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="779" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Bit-Parallel Kempe Basin Compiler (PureTangleKempe.lean → ThreeConeFarkas.lean):</text>
+  <text x="977.5" y="779" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Bit-Parallel 2-Cone Kempe Basin Compiler (PureTangleKempe.lean → TwoConeFarkas.lean):</text>
   <rect x="713" y="794" width="116" height="76" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
   <text x="771" y="815" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">Round 0 (S₀)</text>
   <text x="771" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">0 Swaps Needed</text>
@@ -173,7 +173,7 @@
   <rect x="989" y="794" width="116" height="76" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
   <text x="1047" y="815" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">Round k</text>
   <text x="1047" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">(B_k &amp;&amp;&amp; tgt)==0</text>
-  <text x="1047" y="852" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="800">InKempeBasin ✓</text>
+  <text x="1047" y="852" text-anchor="middle" fill="#1e40af" font-size="9.6" font-weight="800">InTwoConeBasin ✓</text>
   <line x1="1107" y1="832" x2="1123" y2="832" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowDark)"/>
   <rect x="1127" y="794" width="116" height="76" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
   <text x="1185" y="815" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">2-Cone Farkas</text>
@@ -182,7 +182,7 @@
   <text x="977.5" y="891" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">twoConeBasinFarkasWeight compiles every basin into 2 static Catalan-cone weights (w₁, w₂):</text>
   <text x="977.5" y="907" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">non-negative on every Catalan cube Q, summing to −1 on S_init \ S₀ ⇒ exterior MUST hit S₀!</text>
   <rect x="697" y="932" width="561" height="166" rx="12" fill="#f3e8ff" fill-opacity="0.45" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="977.5" y="955" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Unified Load-Bearing Closer Across All 633 Configs (ThreeConeFarkas.lean):</text>
+  <text x="977.5" y="955" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Unified Load-Bearing Closer Across All 633 Configs (TwoConeFarkas.lean):</text>
   <rect x="713" y="966" width="529" height="74" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
   <text x="725" y="986" fill="#93c5fd" font-family="monospace" font-size="10.2" font-weight="700">theorem relative_two_cone_farkas_of_basin (hB : InTwoConeBasin r S₀ k) :</text>
   <text x="725" y="1006" fill="#86efac" font-family="monospace" font-size="10.2">  (∀ κ ∈ S_init \ S₀, w₁ κ + w₂ κ = -1) ∧ (∀ θ ∈ {1,2}, ∀ Q, 0 ≤ ∑_{κ ∈ Q} w_θ κ)</text>

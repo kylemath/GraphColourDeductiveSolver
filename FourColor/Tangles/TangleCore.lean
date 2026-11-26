@@ -1,10 +1,10 @@
-import ThreeConeFarkas
+import TwoConeFarkas
 
 /-!
 # TangleCore: Unified Two-Cone Farkas Reducibility Registry (`D` & `C`, `w₃ ≡ 0`)
 
 Connects verified reducible RSST configuration entries directly to `SphericalMap` 4-colourability
-exclusively through static **Two-Cone Farkas Duality** (`FourColor.ThreeConeFarkas`, `w₃ ≡ 0`):
+exclusively through static **Two-Cone Farkas Duality** (`FourColor.TwoConeFarkas`, `w₃ ≡ 0`):
 
 1. **`TangleDEntry` (`249` D-reducible patches, zero contractions)**:
    Every `V_4`-normalized proper ring colouring `κ` lies in `InTwoConeBasin cf.r (ExtendsConf cf) t κ`,
@@ -26,7 +26,7 @@ namespace TangleEngine
 open DCheck DCheck.R2 SimpleGraph SimpleGraph.SphericalMap
 open KempeSlide ShortCycleFill SphericalTriangulation CliqueLift
 open SimpleGraph.SphericalMap.ClaimGlue (SmallerColorable Internally6 OccursW)
-open FourColor.ThreeConeFarkas
+open FourColor.TwoConeFarkas
   (V4ProperRingCol InTwoConeBasin ExtendsConf ExtendsConfX colorable_of_two_cone_basin
    v4Shift xorFin4_injective)
 
