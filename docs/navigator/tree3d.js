@@ -43,7 +43,9 @@ function leafMix(node) {
 }
 
 function activeChildren(node) {
-  return (node.children || []).filter(child => child.active !== false);
+  return (node.children || []).filter(child =>
+    child.active !== false && (!window.Tree || !Tree.isProofConeOnly() || Tree.isInProofCone(child))
+  );
 }
 
 function opensForward(node) {
@@ -264,28 +266,28 @@ const TreeView = {
         id: 'foundation',
         angle: 0,
         color: '#3fb950',
-        links: ['foundation', 'f5-lean', 'f-jordan-even', 'f-planemap-delete', 'structural-completion-exists', 'structural-contact'],
+        links: ['foundation', 'f5-lean', 'f-jordan-even', 'f-planemap-delete', 'f-planemap-euler-equiv', 'structural-completion-exists', 'structural-f-euler-gate'],
         clues: ['structural-wp7-charging']
       },
       {
-        id: 'structural-tilley',
+        id: 't8-lean-tangle-metatheorem',
         angle: Math.PI * 0.5,
-        color: '#3fb950',
-        links: ['structural-tilley', 'structural-lemma-f', 'structural-d1-rigid', 'structural-wp20'],
+        color: '#bc8cff',
+        links: ['t8-lean-tangle-metatheorem', 't8-farkas-1cone-sufficient', 't8-farkas-deg14-obstruction', 't8-farkas-2cone-sharp', 't8-deductive-phantom'],
         clues: ['structural-slide-ranks']
       },
       {
-        id: 't8-lean-tangle-metatheorem',
+        id: 't8-config-to-tangle-genesis',
         angle: Math.PI,
         color: '#39d2c0',
-        links: ['t8-rsst-seed', 't8-seed-configs', 't8-atomic-91-to-74', 't8-lean-tangle-metatheorem'],
+        links: ['t8-rsst-seed', 't8-seed-configs', 't8-atomic-91-to-74', 't8-seed-k3-pyramid', 't8-fast-tangle-registry586', 't8-k3-rewrite-system'],
         clues: ['t8-exp2-pured-r18-killed']
       },
       {
         id: 't8-k3-lean-unconditional',
         angle: Math.PI * 1.5,
         color: '#56d364',
-        links: ['t8-k3-lean-unconditional', 't8-seed-k3-pyramid', 't8-fast-tangle-registry586', 't8-immersion-rigidity-586', 't8-kirchhoff-karp-discharging-586', 't8-unconditional-four-color', 't8-b5', 't8-b6', 't8-assembly'],
+        links: ['t8-k3-lean-unconditional', 't8-immersion-rigidity-586', 't8-kirchhoff-karp-discharging-586', 't8-discharging-pure-walk-lean', 't8-unconditional-four-color', 't8-pure-mathlib-euler-gate', 't8-b5', 't8-b6', 't8-assembly'],
         clues: ['t8-exp3-zero-charge-crystal']
       }
     ];

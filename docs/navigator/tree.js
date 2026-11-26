@@ -5,6 +5,7 @@ const Tree = (() => {
   let hoveredId = null;
   let onSelectCallback = null;
   let onChangeCallback = null;
+  let proofConeOnly = false;
   const WORKING = new Set([
     't8-rsst-seed',
     't8-seed-compress',
@@ -13,6 +14,49 @@ const Tree = (() => {
     't8-own-lp',
     'dissemination'
   ]);
+  // Deductive proof cone of FourColor/Main.lean + FourColor/UnconditionalFourColor.lean
+  // (plus ancestors along those branches so the filtered 2D/3D tree stays connected).
+  const PROOF_CONE = new Set([
+    '4ct',
+    'foundation', 'f1', 'f4', 'f-chain-eq', 'f-deg4-step',
+    'f-planemap-core', 'f-jordan-even', 'f-heawood-bridge', 'f5', 'f5-lean',
+    'f3', 'f-planemap-delete', 'f-planemap-euler-equiv',
+    'track8', 't8-k3-lean-unconditional',
+    't8-config-to-tangle-genesis', 't8-atomic-91-to-74', 't8-seed-k3-pyramid',
+    't8-fast-tangle-registry586', 't8-k3-rewrite-system',
+    't8-lean-tangle-metatheorem', 't8-farkas-1cone-sufficient',
+    't8-farkas-deg14-obstruction', 't8-farkas-2cone-sharp',
+    't8-immersion-rigidity-586',
+    't8-kirchhoff-karp-discharging-586', 't8-kirchhoff-karp-lean',
+    't8-discharging-pure-walk-lean', 't8-unconditional-four-color',
+    't8-pure-mathlib-euler-gate',
+    't8-rsst-seed', 't8-seed-configs', 't8-seed-lean',
+    't8-b1', 't8-b2', 't8-b3', 't8-b4', 't8-b5', 't8-b6', 't8-assembly',
+    't8-seed-compress', 't8-deductive-14nov', 't8-deductive-phantom',
+    't8-lean-checker', 't8-birkhoff',
+    'structural-four-colour',
+    'structural-gate-a', 'structural-a-rotation', 'structural-a-extension',
+    'structural-gate-b', 'structural-b-rank', 'structural-b-twelve', 'structural-b-icosahedron',
+    'structural-gate-d', 'structural-triangulation-completion',
+    'structural-support-relabel', 'structural-edge-insertion',
+    'structural-chord-availability', 'structural-completion-exists', 'structural-stitch',
+    'structural-gate-f', 'structural-f-euler-gate'
+  ]);
+
+  function isInProofCone(node) {
+    if (!node || node.active === false) return false;
+    if (PROOF_CONE.has(node.id)) return true;
+    return (node.children || []).some(isInProofCone);
+  }
+
+  function isVisible(node) {
+    if (!node) return false;
+    if (!proofConeOnly) return true;
+    return isInProofCone(node);
+  }
+
+  function isProofConeOnly() { return proofConeOnly; }
+  function setProofConeOnly(flag) { proofConeOnly = !!flag; }
 
   function setCallbacks(onSelect, onChange) {
     onSelectCallback = onSelect;
@@ -45,7 +89,7 @@ const Tree = (() => {
 
   function coatOf(node, direction) {
     if (node.active === false) return 'var(--text-2)';
-    const activeChildren = (node.children || []).filter(child => child.active !== false);
+    const activeChildren = (node.children || []).filter(child => child.active !== false && isVisible(child));
     if (!activeChildren.length) return statusColor(node.status);
     const stats = getStats(node);
     if (!stats.leaves) return statusColor(node.status);
@@ -63,13 +107,15 @@ const Tree = (() => {
   }
 
   function renderNode(parent, node, depth) {
+    if (!isVisible(node)) return;
     const div = document.createElement('div');
     div.className = 'tree-node' + (depth === 0 ? ' is-root' : '') + (node.active === false ? ' inactive' : '');
     div.dataset.id = node.id;
     div.style.setProperty('--arm', coatOf(node, 'right'));
     div.style.setProperty('--coat', coatOf(node, 'bottom'));
 
-    const hasChildren = node.children && node.children.length > 0;
+    const visibleChildren = (node.children || []).filter(isVisible);
+    const hasChildren = visibleChildren.length > 0;
     const isExpanded = node.expanded !== false;
 
     // Node row
@@ -108,7 +154,7 @@ const Tree = (() => {
     // Child count badge
     if (hasChildren) {
       const stats = node.active === false ? null : getStats(node);
-      const proved = stats ? stats.proved : countByStatus(node, 'proved');
+      const proved = stats ? (stats.proved + stats.compiled) : (countByStatus(node, 'proved') + countByStatus(node, 'compiled'));
       const total = stats ? stats.leaves : countLeaves(node);
       const badge = document.createElement('span');
       badge.className = 'node-count';
@@ -145,7 +191,7 @@ const Tree = (() => {
     if (hasChildren) {
       const childContainer = document.createElement('div');
       childContainer.className = 'node-children' + (isExpanded ? '' : ' collapsed');
-      for (const child of node.children) {
+      for (const child of visibleChildren) {
         renderNode(childContainer, child, depth + 1);
       }
       div.appendChild(childContainer);
@@ -260,9 +306,9 @@ const Tree = (() => {
   function getStats(node) {
     const result = { leaves: 0, proved: 0, compiled: 0, killed: 0, inProgress: 0, exploring: 0, computed: 0, blocked: 0, unstarted: 0, total: 0 };
     function visit(current) {
-      if (current.active === false) return;
+      if (current.active === false || !isVisible(current)) return;
       result.total++;
-      const children = (current.children || []).filter(child => child.active !== false);
+      const children = (current.children || []).filter(child => child.active !== false && isVisible(child));
       if (!children.length) {
         result.leaves++;
         const key = current.status === 'in-progress' ? 'inProgress' : current.status;
@@ -280,7 +326,7 @@ const Tree = (() => {
   function isWorking(id) { return WORKING.has(id); }
 
   function liveChildren(node) {
-    return (node.children || []).filter(child => child.active !== false);
+    return (node.children || []).filter(child => child.active !== false && isVisible(child));
   }
 
   function opensForward(node) {
@@ -329,6 +375,7 @@ const Tree = (() => {
     setCallbacks, findNode, findParent, deleteNode, addChild,
     expandAll, collapseAll, getStats,
     getSelectedId, setSelectedId, countByStatus, countLeaves,
-    isWorking, isClosedEnd, isOpenPath, setHovered, reveal
+    isWorking, isClosedEnd, isOpenPath, setHovered, reveal,
+    isInProofCone, isProofConeOnly, setProofConeOnly
   };
 })();

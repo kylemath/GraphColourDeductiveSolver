@@ -1,31 +1,32 @@
 {
-  "question": "Will this project complete a correct, Lean-checked proof of the Four Colour Theorem along its current main line: human-readable 35-schema (66-rule) positive 2-ball Kirchhoff–Karp discharging + Single-Rule K_3 Tangle Genesis (1 -> 9 -> 25 -> 79 -> 633), every configuration and discharging step compiled in Lean 4 with zero sorry and zero custom axioms? (VERIFIED & AUDITED 20 Nov in FourColor/UnconditionalFourColor.lean + referee_kit/SkepticalAudit.lean +, at (C, R) = (633, 66) / 35 mirror-paired schemas.)",
-  "by": "Blueprint revision 149 (audited pure-kernel K_3 + 35-schema 633 release)",
-  "updated": "2026-11-20T21:50:00-06:00",
+  "question": "Will this project complete a zero-reflection, zero-blind-spot Lean 4 proof of the Four Colour Theorem directly over Mathlib.Combinatorics.SimpleGraph: 60-line pure-Mathlib Euler gate (V + F = E + 2), in-kernel SingleRuleK3 ear-peeler, 3-part Farkas Duality Trilogy (sharp 2-cone w_3 = 0), and 10/10 witness-free Circular DP discharging over 35 schemas, strictly from [propext, Classical.choice, Quot.sound]? (VERIFIED & AUDITED 26 Nov — Rev 152 across 260 active modules, 111,557 LOC, 6/6 comparator ConstantVal match.)",
+  "by": "Blueprint revision 152 (zero-blind-spot 2-cone Farkas + witness-free DP + pure-Mathlib Euler gate)",
+  "updated": "2026-11-26T17:25:00-06:00",
   "probability": 1.0,
   "components": [
     {
-      "label": "The discharging certificate is right: human-readable 35-schema (R = 66, scale = 10, 0 hex blobs) positive 2-ball Kirchhoff discharging + pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66, eliminating d >= 15 via 60 - 4d <= 0) verified in Lean 4 (DischargingData633.lean + CertPure0..3.lean) and zero-dependency Python 3 (referee_kit/verify_standalone.py)",
+      "label": "Pure-Mathlib Zero-Trust Euler Gate & Specification Triangle: Statements.lean (60 lines, 0 local imports) + Main.lean (isEulerSphereMap_iff via ZMod 2 rank-nullity) + Challenge.lean + comparator.json (6/6 exact ConstantVal match, universe-polymorphic .{u}) + SphericalEquiv (K_5, K_{3,3} minor exclusion) [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "The Lean discharging side closes: Gauss-Bonnet, 2-ball Kirchhoff conservation, pure-kernel KarpPure66 tail (d >= 15), 2-ball WalkEval, and DischargingSoundness.lean + UnconditionalDischarging633.lean [VERIFIED]",
+      "label": "In-Kernel SingleRuleK3 Ear-Peeler & 3-Rule Rewrite System: PureTangleKempe.lean synthesizes all 1,017 K3Prog ASTs (633 D + 384 C) directly from raw configuration graphs in-kernel (0 hardcoded ASTs in FastTangleData633.lean) + K3RewriteSystem.lean [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "Every configuration gets its Lean proof deductively welded to ONE seed triangle K_3: SingleRuleK3.lean + K3SynthPure79.lean + K3SynthDict79.lean (0 native_decide; 1 -> 9 -> 25 -> 79 prime tangles, 17,620 canonical entries) -> FastTangleRegistry633.lean (249 D + 333 CF + 51 CM = 633) [VERIFIED]",
+      "label": "3-Part Farkas Duality Trilogy (0 native_decide): PlanarSpanFarkas (1-cone zero-Kempe sufficiency) -> ZeroKempeObstruction (deg <= 14 TileTree/G132 planar ghost barrier) -> sharp TwoConeFarkas (w_3 = 0, theta in {1,2}, PureCerts00..63 = 70.5 KB) closing all 633/633 RSST configs [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "Scope & first-principles audit closed: strict 1-module ClassicalPlanarInterface.lean cut (61 zero-reflection classical modules), B6 2-ball immersion rigidity (VerifiedRot633.lean), [Fintype V] + Bool x Bool + K_4/Icosahedron positive & K_5/K_{3,3}/Torus negative probes (referee_kit/SkepticalAudit.lean, TriTrieBench.lean,) [AUDITED]",
+      "label": "35-Schema Kirchhoff + KarpPure66 + 10/10 Witness-Free Circular DP Discharging (0 native_decide): DischargingData633 (35 schemas, 66 rules, scale = 10) + KarpPure66 (cpVal <= 6 killing d >= 15) + H9CircularDP / H9CircularDPSoundness / H9Deg05..14 (811 decoupled topoEmbs -> 1,194 concrete, 0 B2Node trees, 0 gauges) [VERIFIED]",
       "p": 1.0
     },
     {
-      "label": "Frozen explainable proof release: Single-Rule K_3 Genesis 1 -> 9 -> 25 -> 79 -> 633, 35-schema Kirchhoff–Karp discharging (0 hex blobs), flagship manuscript, and two-track Referee Kit [COMPLETE]",
+      "label": "Audit, Choice-Free & Algebraic Companions: strict 1-module ClassicalPlanarInterface cut (62 classical modules), 77 audited #print axioms footprints in SkepticalAudit.lean, [propext]-only ConstructiveShowcase.lean, and F_2/F_3 SimpleEquivalences.lean [AUDITED]",
       "p": 1.0
     }
   ],
   "evidence_for": [
+    "26 Nov [REV 152 — ZERO BLIND SPOTS, 0 native_decide, 60-LINE PURE-MATHLIB EULER GATE, 260 MODULES / 111,557 LOC]: (1) Pure-Mathlib Statements.lean (60 lines, 0 local imports) + Main.lean + Challenge.lean + comparator.json prove universe-polymorphic four_color_euler.{u}, four_color_planar.{u}, five_color_planar.{u}, and K_4/¬K_5/¬K_{3,3} non-vacuity via isEulerSphereMap_iff (ZMod 2 rank-nullity on C_2 -> C_1 -> C_0), verified 6/6 exact ConstantVal match; (2) 3-part Farkas Duality Trilogy (PlanarSpanFarkas -> ZeroKempeObstruction deg<=14 TileTree/G132 ghost -> sharp TwoConeFarkas w_3 = 0) closes all 633/633 configs over PureCerts00..63 (70.5 KB); (3) PureTangleKempe.lean synthesizes all 1,017 K3Prog ASTs in-kernel with 0 hardcoded ASTs (deleting K3Synth* tables); (4) 10/10 witness-free Circular FST DP (H9CircularDP + H9Deg05..14, 811 decoupled topoEmbs -> 1,194 concrete, 0 B2Node trees, 0 gauges) closes all 39,235 link words; (5) 77 audited #print axioms footprints in SkepticalAudit.lean report strictly [propext, Classical.choice, Quot.sound], plus [propext]-only ConstructiveShowcase.lean and Layer-1 SimpleEquivalences.lean.",
     "20 Nov [PURE-KERNEL K_3 GENESIS (1 -> 9 -> 25 -> 79 -> 633) + 35-SCHEMA KIRCHHOFF–KARP — VERIFIED & AUDITED]: (1) All 633 RSST configurations (249 D + 333 CF + 51 CM) are synthesized from 1 triangle seedK3 (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries) in Lean 4's pure kernel (K3SynthPure79 + K3SynthDict79, 0 native_decide); (2) human-readable 35-schema (66-rule) positive 2-ball Kirchhoff discharging at scale = 10 (DischargingData633.lean, 0 hex blobs), pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66, eliminating d >= 15 via 60 - 4d <= 0) close UnconditionalDischarging633.lean; (3) ClassicalPlanarInterface.lean forms a strict 1-module cut separating 61 zero-reflection classical modules (SimpleGraph/ + FourColor/Reducibility/) from Layer 4 (FourColor/UnconditionalFourColor.lean: sphericalMap_four_color, planeMap_four_color, spherical_four_color_fintype, single_K3_generates_all_79_prime_tangles), verified end-to-end by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py.",
     "18 Nov [UNCONDITIONAL LEAN 4 PROOF COMPILED — exit 0, 0 sorry, 0 custom axioms]: UnconditionalFourColor.olean (120 KB, 1.93s), UnconditionalDischarging586.olean (159 KB, 2.59s), and DischargingSoundness.olean (7.2 MB, 30.5s, 2,115 lines, 0 @[extern]) prove sphericalMap_four_color, planeMap_four_color, and single_K3_generates_all_74_prime_tangles unconditionally across every finite SphericalMap and PlaneMap!",
     "18 Nov [COMPILED — Single-Rule K_3 Genesis (1 -> 74 -> 586)]: All 586 active configurations (22 + 198 + 261 + 99 + 6 = 586) decompose into 91 prime atoms and 74 prime boundary tangles (15,567 canonical ring colourings across 4 <= r <= 14), all synthesized with zero pre-stored tables from ONE properly 3-coloured triangle K_3 (012) via hinge, contract, and kempeClosure (SingleRuleK3.olean pure kernel decide, K3SynthExec.olean, K3SynthDict74.olean, FastTangleRegistry586.olean + FastTangleCertShard00..11.olean, plus pre-compiled fastTangleRegistry585).",
@@ -173,6 +174,11 @@
       "time": "2026-11-20T21:50:00-06:00",
       "p": 1.0,
       "note": "Blueprint revision 149: Pure-kernel K_3 architecture complete; lean4checker --fresh replay of UnconditionalFourColor executed locally 21 Nov (exit 0) (FourColor/UnconditionalFourColor.lean). All 633 RSST configurations (249 D + 333 CF + 51 CM) synthesized from seedK3 (1 -> 9 -> 25 -> 79 -> 633, 17,620 canonical entries) in Lean 4's pure kernel (K3SynthPure79 + K3SynthDict79, 0 native_decide); human-readable 35-schema (66-rule, scale = 10, 0 hex blobs) Kirchhoff discharging + pure-kernel KarpPure66 (d >= 15); strict 1-module ClassicalPlanarInterface.lean cut (61 zero-reflection classical modules); verified by SkepticalAudit.lean, TriTrieBench.lean and verify_standalone.py."
+    },
+    {
+      "time": "2026-11-26T17:25:00-06:00",
+      "p": 1.0,
+      "note": "Blueprint revision 152: Zero-blind-spot pure-kernel release (260 active modules, 111,557 LOC, 0 native_decide, strictly [propext, Classical.choice, Quot.sound]): 60-line pure-Mathlib universe-polymorphic Euler gate (Statements.lean + Main.lean + Challenge.lean + comparator.json, 6/6 ConstantVal match), 3-part Farkas Duality Trilogy (PlanarSpanFarkas -> ZeroKempeObstruction deg<=14 ghost -> sharp TwoConeFarkas w_3=0 closing 633/633), in-kernel K3Prog ear-peeler (0 hardcoded ASTs), 10/10 witness-free Circular DP (H9CircularDP, 811 decoupled topoEmbs, 0 trees, 0 gauges), and bottom-up integration with ConstructiveShowcase & SimpleEquivalences."
     }
   ]
 }

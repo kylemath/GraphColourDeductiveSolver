@@ -438,7 +438,7 @@
     <div class="brand">
       <span class="brand-diamond">&#9670;</span>
       <h1>3D Atomic Tangle &amp; Single-Rule K₃ Explorer</h1>
-      <span class="subtitle">Lean 4 Unconditional 4CT (2,819-LOC Novel Core) &bull; K₃ &rarr; 9 Cores &rarr; 25 Skeletons &rarr; 96 Atoms (79 Tangles, 17,620) &rarr; 633 Configs &bull; 35 Schemas</span>
+      <span class="subtitle">Lean 4 Zero-Blind-Spot Pure-Kernel 4CT (0 native_decide) &bull; In-Kernel K₃ Ear-Peeler &rarr; 633 Configs &bull; Sharp 2-Cone Farkas &bull; 10/10 Witness-Free DP</span>
     </div>
     <div class="mode-tabs">
       <button class="mode-btn active" id="tab-periodic">1. Periodic Table (96)</button>
@@ -449,6 +449,7 @@
       <button class="mode-btn" id="tab-blog" style="border-color:#00e396;color:#00e396;">&#128214; 6. Blog Table: Steps, Continues &amp; Dead Ends</button>
     </div>
     <div class="header-links">
+      <a href="three_cone_farkas_3d.html" class="nav-link" style="color:#c084fc;border-color:rgba(192,132,252,0.45);background:rgba(192,132,252,0.08);" title="Interactive 3D Sharp 2-Cone Farkas Duality Explorer">&#9672; 2-Cone Farkas 3D</a>
       <a href="step1_3b1b_player.html" class="nav-link" title="3Blue1Brown Walkthrough Part I: Easy Maps &amp; Contraction">&#9654; Part I</a>
       <a href="step2_3b1b_player.html" class="nav-link" title="3Blue1Brown Walkthrough Part II: 35 Coin Schemas &amp; 633 Scan">&#9654; Part II</a>
       <a href="v4_klein_tetrahedron_3d.html" class="nav-link" title="Interactive 3D V₄ Disphenoid Quotient (K₄ &rarr; seedK₃)">&#9672; V₄ 3D</a>
@@ -591,13 +592,13 @@
       </div>
 
       <div class="insp-card" style="border-color:rgba(0,227,150,0.45);">
-        <h3 style="color:var(--accent-teal);">Lean 4 Forward-Inductive Proof (2,819-LOC Novel Core)</h3>
+        <h3 style="color:var(--accent-teal);">Lean 4 Forward-Inductive Proof (0 native_decide, 0 Hardcoded K3Progs)</h3>
         <p style="font-size:11.5px;color:var(--text-dim);line-height:1.48;">
-          <strong style="color:#00e396;">19 Nov Forward-Induction &amp; Novel-Core Architecture:</strong> Every layer in this 3D explorer is machine-checked in Lean 4 (<code>exit 0</code>, zero <code>sorry</code>, zero custom axioms, zero <code>MinimalCounterexample</code>):<br>
-          &bull; <code>SingleRuleK3.olean</code> + <code>K3SynthDict79.olean</code>: synthesizes all <strong>79 prime tangles</strong> (17,620 canonical entries; <code>6L + 40M + 31R + 2 Bowties</code>) from one seed triangle <code>K₃ (012)</code>.<br>
-          &bull; <code>FastTangleRegistry633.olean</code> + <code>TangleCore.olean</code>: certifies all <strong>633 RSST configurations</strong> (<code>249 D + 333 CF + 51 CM</code>; <code>42/47</code> restored configs need <code>0</code> new tangles, and all <code>5</code> new tangles collapse onto <code>K₃</code> &amp; <code>W₅</code>!).<br>
-          &bull; <code>ClassicalPlanarInterface.olean</code> + <code>VerifiedRot633.olean</code>: isolates the 9-module novel core from classical planar graph theory.<br>
-          &bull; <code>SphericalKirchhoffKarp.olean</code> + <code>DischargingSoundness.olean</code> &rarr; <strong style="color:#fff;"><code>UnconditionalFourColor.olean</code></strong> (<code>35</code> schemas, <code>scale = 10</code>, closed-form 3-gram <code>d &ge; 15</code> cutoff, <code>39,235</code> link words)!<br>
+          <strong style="color:#00e396;">26 Nov Zero-Blind-Spot Architecture (260 active modules, 111,557 LOC):</strong> Every layer in this 3D explorer is machine-checked in Lean 4 (<code>exit 0</code>, <code>0 native_decide</code>, <code>0 sorry</code>, strictly <code>[propext, Classical.choice, Quot.sound]</code>):<br>
+          &bull; <code>SingleRuleK3.lean</code> + <code>PureTangleKempe.lean</code>: synthesizes all <strong>1,017 <code>K3Prog</code> ASTs</strong> (<code>633 D + 384 C</code>) directly inside Lean's kernel via min-fill ear-peeling from one seed triangle <code>K₃ (012)</code> (<code>0</code> hardcoded ASTs in <code>FastTangleData633.lean</code>).<br>
+          &bull; <code>TwoConeFarkas.lean</code> + <code>PureTangleSoundness.lean</code> + <code>PureCerts00..63</code> (<code>70.5 KB</code>): closes all <strong>633/633 RSST configurations</strong> via static zero-round <strong>Sharp 2-Cone Farkas</strong> (<code>w₃ &equiv; 0</code>, <code>w₁ &isin; &Kscr;₁*</code>, <code>w₂ &isin; &Kscr;₂*</code>, <code>w₁ + w₂ = &minus;1</code> outside <code>S₀</code>).<br>
+          &bull; <code>ClassicalPlanarInterface.lean</code> + <code>VerifiedRot633.lean</code>: isolates all <code>62</code> classical planar-graph modules behind a strict 1-module cut.<br>
+          &bull; <code>H9CircularDP.lean</code> + <code>KarpPure66.lean</code> &rarr; <code>Statements.lean</code> (60 lines pure Mathlib) + <strong style="color:#fff;"><code>Main.lean</code></strong> (<code>35</code> schemas, <code>10/10</code> witness-free DP over <code>811</code> decoupled fan <code>topoEmbs</code>, <code>0</code> trees, <code>0</code> gauges)!<br>
           &bull; <a href="magnetic_k3_tile.scad" download style="color:#ffd24d;font-weight:700;text-decoration:underline;">&#128424; Download 3D-Printable Two-Piece M2 Magnetic K₃ Proof Tile (.scad)</a>.
         </p>
       </div>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interactive Proof Blueprint — Four Colour Theorem</title>
-  <link rel="stylesheet" href="styles.css?v=132lb">
+  <link rel="stylesheet" href="styles.css?v=152cone">
 </head>
 <body>
 
@@ -24,8 +24,10 @@
       <div class="forecast" id="leaderboard"></div>
     </div>
     <div class="header-right">
-      <a href="tangles.html" class="icon-btn" style="width:auto;padding:0 10px;text-decoration:none;color:#00d2ff;border-color:#00d2ff;font-size:12px;font-weight:700;" title="Open 3D Atomic Tangle, Single-Rule K₃ Genesis (1 → 9 → 25 → 96 / 79 → 633) &amp; Compiled Lean 4 Explorer">&#9670; K₃ &rarr; 79 &rarr; 633 Tangles</a>
-      <a href="unified_k3_rewrite_player.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#00d2ff;border-color:#00d2ff;font-size:11.5px;font-weight:700;" title="Unified K₃ Ring-Splice &amp; 1-Root Mutex-Clique Damped B2 Proof Walkthrough">&#9654; Unified K₃</a>
+      <a href="three_cone_farkas_3d.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#c084fc;border-color:#c084fc;font-size:11.5px;font-weight:700;" title="Interactive 3D Sharp 2-Cone Farkas Duality Explorer (PlanarSpanFarkas &rarr; ZeroKempeObstruction &rarr; TwoConeFarkas)">&#9672; 2-Cone Farkas 3D</a>
+      <a href="pure_kernel_4ct_player.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#7ee081;border-color:#7ee081;font-size:11.5px;font-weight:700;" title="Full Animated Visual Walkthrough of the Zero-Reflection Pure-Kernel 4CT Proof">&#9654; Full Story</a>
+      <a href="tangles.html" class="icon-btn" style="width:auto;padding:0 10px;text-decoration:none;color:#00d2ff;border-color:#00d2ff;font-size:12px;font-weight:700;" title="Open 3D Atomic Tangle, Single-Rule K₃ Genesis (1 &rarr; 9 &rarr; 25 &rarr; 79 &rarr; 633) &amp; Compiled Lean 4 Explorer">&#9670; K₃ &rarr; 79 &rarr; 633 Tangles</a>
+      <a href="unified_k3_rewrite_player.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#00d2ff;border-color:#00d2ff;font-size:11.5px;font-weight:700;" title="Unified K₃ Ring-Splice &amp; Witness-Free Circular DP Proof Walkthrough">&#9654; Unified K₃</a>
       <a href="step1_3b1b_player.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#83c167;border-color:#83c167;font-size:11.5px;font-weight:700;" title="3Blue1Brown Summative Walkthrough — Part I: Easy Maps &amp; Contraction">&#9654; Part I</a>
       <a href="step2_3b1b_player.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#ffb800;border-color:#ffb800;font-size:11.5px;font-weight:700;" title="3Blue1Brown Summative Walkthrough — Part II: 35 Coin Schemas &amp; 633 Scan">&#9654; Part II</a>
       <a href="v4_klein_tetrahedron_3d.html" class="icon-btn" style="width:auto;padding:0 9px;text-decoration:none;color:#b57cff;border-color:#b57cff;font-size:11.5px;font-weight:700;" title="Interactive 3D V₄ Disphenoid Quotient (K₄ &rarr; seedK₃)">&#9672; V₄ 3D</a>
@@ -46,7 +48,10 @@
     <!-- ===== LEFT: PROOF TREE ===== -->
     <section id="tree-panel" class="panel">
       <div class="panel-header">
-        <h2>Proof Tree</h2>
+        <div class="panel-title-group">
+          <h2>Proof Tree</h2>
+          <button type="button" id="btn-proof-cone" class="cone-toggle-btn" aria-pressed="false" title="Toggle hiding all dead, parked, and exploratory branches outside the active Lean 4 Four-Colour proof cone (URL flag: ?cone=1)">Hide Dead Branches (Proof Cone Only)</button>
+        </div>
         <div class="legend">
           <span class="legend-item"><span class="dot dot-unstarted"></span>Unstarted</span>
           <span class="legend-item"><span class="dot dot-exploring"></span>Exploring</span>
@@ -71,8 +76,14 @@
       <!-- Empty state -->
       <div id="detail-empty" class="detail-empty tree3d-empty">
         <div class="tree3d-caption">
-          <strong>Interactive Proof Blueprint — Deductively Verified in Lean 4 (<code>novelCore</code>)</strong>
-          <p>19 Nov: <strong>Forward-inductive Lean 4 proof of the Four Colour Theorem isolated to a 2,819-LOC (9-module) novel mathematical core</strong> behind <code>ClassicalPlanarInterface.olean</code> (<code>UnconditionalFourColor.olean</code> + <code>referee_kit/SkepticalAudit.lean</code>: <code>sphericalMap_four_color</code>, <code>planeMap_four_color</code>, <code>spherical_four_color_fintype</code>, <code>single_K3_generates_all_74_prime_tangles</code>, and <code>kernel_rsst633_turn_band_histogram</code> — exit 0, zero hypotheses, zero <code>sorry</code>, zero custom axioms, zero <code>MinimalCounterexample</code>). All <strong>633 RSST configurations</strong> (<code>249 D + 333 CF + 51 CM</code>, quantized into sixth-turn curvature bands <code>[6, 249, 223, 81, 59, 14, 1]</code> over 9 hexagon-bounded wheel cores and 25 closed skeletons) factor via planar 4-pole gluing into <strong>79 prime boundary tangles</strong> (17,620 canonical entries on 4 &le; r &le; 14) synthesized from <strong>one properly 3-coloured triangle K₃ (<code>seedK3 = [[0, 1, 2]]</code>)</strong>. On the discharging side, <strong>35 human-readable 2-ball schemas</strong> (66 oriented positive rules at <code>scale = 10</code>, weights <code>1, 2</code>) pair with a 10-line closed-form 3-gram ceiling (<code>cpVal &le; 6</code>, eliminating all <code>d &ge; 15</code> via <code>[5¹⁵]</code> zero break-even) and <code>39,235</code> canonical link words on <code>5 &le; d &le; 14</code>. Use the top-right buttons to launch the 3D Tangle Explorer, the two-part 3Blue1Brown animated walkthrough, or the rotatable 3D V₄ disphenoid model.</p>
+          <strong>Interactive Proof Blueprint — Zero-Blind-Spot Pure-Kernel Lean 4 Proof (26 Nov, Rev 152)</strong>
+          <p><strong>Condensed 5-Pillar Top-Down Proof Spine</strong> (<code>260</code> active modules, <code>111,557</code> LOC, <code>0 native_decide</code>, <code>0 sorry</code>, strictly <code>[propext, Classical.choice, Quot.sound]</code>, isolated behind the strict 1-module <code>ClassicalPlanarInterface.lean</code> cut over <code>62</code> classical planar-graph modules):
+          (1) <strong>60-Line Pure-Mathlib Euler Gate</strong> (<code>Statements.lean</code> &rarr; <code>Main.lean</code> &rarr; <code>Challenge.lean</code> + <code>comparator.json</code>: universe-polymorphic <code>four_color_euler.{u}</code>, <code>four_color_planar.{u}</code>, <code>five_color_planar.{u}</code>, and <code>isEulerSphereMap_iff : V + F = E + 2 &harr; IsPlanar &and; Connected</code> via &Fopf;₂ rank-nullity — connected bottom-up to <code>foundation/f-planemap-euler-equiv</code> &amp; <code>structural-gate-f</code>);
+          (2) <strong>In-Kernel <code>SingleRuleK3</code> Ear-Peeler</strong> (<code>PureTangleKempe.lean</code> synthesizes all <code>1,017</code> <code>K3Prog</code> ASTs from <code>seedK3</code> with <code>0</code> hardcoded ASTs, paired with <code>K3RewriteSystem.lean</code>);
+          (3) <strong>3-Part Farkas Duality Trilogy</strong> (graduated from <code>t8-deductive-phantom</code>: 1-cone sufficiency <code>PlanarSpanFarkas</code> &rarr; deg &le; 14 <code>TileTree</code>/<code>G132</code> ghost obstruction <code>ZeroKempeObstruction</code> &rarr; sharp 2-cone collapse <code>TwoConeFarkas</code>, <code>w₃ &equiv; 0</code>, closing all <code>633/633</code> configs);
+          (4) <strong>10/10 Witness-Free Circular DP Discharging</strong> (<code>35</code> schemas, <code>cpVal &le; 6</code> algebraically killing <code>d &ge; 15</code>, and <code>H9CircularDP</code> over <code>811</code> decoupled fan <code>topoEmbs</code> &rarr; <code>1,194</code> concrete, <code>0</code> trees, <code>0</code> gauges);
+          (5) <strong>Companion Bridges</strong>: <code>ConstructiveShowcase.lean</code> (<code>[propext]</code>-only <code>#eval</code> 4-colouring under <code>structural-algorithm</code>) and <code>SimpleEquivalences.lean</code> (&Fopf;₂/&Fopf;₃ Tait/Heawood reformulations under <code>track3/t3-tait</code>).
+          Visual maps: <a href="how_lean_proves_every_graph.svg" target="_blank" style="color:#00d2ff;">4-Block Proof Overview (SVG)</a> &middot; <a href="proof_slide5_farkas_trilogy_and_euler_gate.svg" target="_blank" style="color:#c084fc;">Farkas Trilogy &amp; Euler Gate (SVG)</a> &middot; <a href="three_cone_farkas_3d.html" style="color:#c084fc;">2-Cone Farkas 3D</a>.</p>
         </div>
         <div id="tree3d-host"></div>
       </div>

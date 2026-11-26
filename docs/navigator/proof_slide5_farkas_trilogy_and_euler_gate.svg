@@ -88,10 +88,10 @@
   <text x="279" y="842" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">2 Catalan Cones Only  (θ ∈ {1, 2},  w₃ ≡ 0)</text>
   <circle cx="212" cy="984" r="114" fill="#dbeafe" fill-opacity="0.58" stroke="#2563eb" stroke-width="3.2"/>
   <text x="142" y="974" text-anchor="middle" fill="#1e40af" font-size="20" font-weight="900">𝒦₁</text>
-  <text x="142" y="1000" text-anchor="middle" fill="#2563eb" font-size="13.5" font-weight="800">w₁ ≥ 0</text>
+  <text x="142" y="1000" text-anchor="middle" fill="#2563eb" font-size="13.5" font-weight="800">w₁ ∈ 𝒦₁*</text>
   <circle cx="346" cy="984" r="114" fill="#fef3c7" fill-opacity="0.58" stroke="#d97706" stroke-width="3.2"/>
   <text x="416" y="974" text-anchor="middle" fill="#92400e" font-size="20" font-weight="900">𝒦₂</text>
-  <text x="416" y="1000" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="800">w₂ ≥ 0</text>
+  <text x="416" y="1000" text-anchor="middle" fill="#b45309" font-size="13.5" font-weight="800">w₂ ∈ 𝒦₂*</text>
   <!-- Center 2-cone lens intersection -->
   <circle cx="279" cy="984" r="30" fill="#7c3aed" stroke="#ffffff" stroke-width="3.5" filter="url(#cardShadow)"/>
   <text x="279" y="989" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="900">N_ext</text>
@@ -102,7 +102,7 @@
   <text x="563" y="980" text-anchor="middle" fill="#065f46" font-size="16" font-weight="900">633/633</text>
   <text x="563" y="1001" text-anchor="middle" fill="#059669" font-size="14" font-weight="900">Closed ✓</text>
   <rect x="68" y="1205" width="549" height="46" rx="10" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="342.5" y="1233" text-anchor="middle" fill="#5b21b6" font-size="15" font-weight="800">N_ext ∈ 𝒦₁ ∩ 𝒦₂   ⇒   w₁ + w₂ = −1  (w₃ ≡ 0)</text>
+  <text x="342.5" y="1233" text-anchor="middle" fill="#5b21b6" font-size="14.5" font-weight="800">w₁ ∈ 𝒦₁*,  w₂ ∈ 𝒦₂*,  w₁ + w₂ = −1  (outside S₀)</text>
 
   <!-- PANEL 4: 60-Line Euler Trust Gate (Clean 3-Tier Visual Stack) -->
   <rect x="675" y="725" width="605" height="550" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
