@@ -17,6 +17,9 @@
 'FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+'FourColor.SimpleEquivalences.colorable_four_of_heawood_f3_face_signs' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]

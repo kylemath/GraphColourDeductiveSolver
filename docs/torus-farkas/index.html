@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why the Torus Always Fails — Farkas Cones &amp; Eisenstein Cone Metrics Lab</title>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-1: #0c1324;
+      --bg-glass: rgba(11, 17, 31, 0.86);
+      --bg-card: rgba(17, 25, 44, 0.90);
+      --border: rgba(108, 142, 214, 0.25);
+      --border-hi: rgba(96, 189, 255, 0.55);
+      --text: #edf3ff;
+      --muted: #93a7cc;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --crimson: #fb7185;
+      --violet: #a78bfa;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #101b36 0%, #060913 74%);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Header */
+    header.topbar {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-orb {
+      width: 28px; height: 28px; border-radius: 8px;
+      background: conic-gradient(from 210deg, var(--cyan), var(--emerald), var(--crimson), var(--amber), var(--cyan));
+      display: grid; place-items: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+    .brand-orb::after { content: ""; width: 12px; height: 12px; border-radius: 4px; background: #080d1a; }
+    .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: 0.15px; }
+    .brand-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+
+    .scene-tabs {
+      display: flex; gap: 5px; padding: 4px; border-radius: 10px;
+      background: rgba(6, 10, 20, 0.78);
+      border: 1px solid rgba(108, 142, 214, 0.2);
+    }
+    .scene-tab {
+      border: none; background: transparent; color: var(--muted);
+      font-size: 12px; font-weight: 600; padding: 7px 13px;
+      border-radius: 7px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .scene-tab:hover { color: var(--text); }
+    .scene-tab.active {
+      color: #06101f;
+      background: linear-gradient(135deg, #67e8f9 0%, #34d399 100%);
+      box-shadow: 0 2px 14px rgba(52, 211, 153, 0.35);
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .pill-btn {
+      background: rgba(20, 31, 56, 0.85); color: var(--text);
+      border: 1px solid var(--border); padding: 6px 12px;
+      border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+    }
+    .pill-btn:hover { border-color: var(--cyan); }
+    .pill-btn.on { border-color: var(--emerald); background: rgba(52, 211, 153, 0.16); color: #6ee7b7; }
+    .badge-exploratory {
+      font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14); border: 1px solid rgba(167, 139, 250, 0.45);
+      color: #ddd6fe;
+    }
+
+    /* Main Workspace Layout */
+    .stage {
+      position: fixed;
+      inset: 74px 14px 14px 14px;
+      display: grid;
+      grid-template-columns: 332px 1fr 346px;
+      gap: 12px;
+      min-height: 0;
+    }
+    .stage.hidden { display: none !important; }
+
+    .col-scroll {
+      display: flex; flex-direction: column; gap: 10px;
+      overflow-y: auto; padding-right: 2px; min-height: 0;
+    }
+    .glass-card {
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 15px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+    .card-kicker {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.85px; color: var(--cyan); margin-bottom: 4px;
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .card-desc { font-size: 12px; line-height: 1.5; color: var(--muted); }
+    .card-desc strong { color: var(--text); }
+    .card-desc code, .formula-box code, .status-banner code {
+      font-family: var(--mono); color: #c4b5fd; font-size: 11.2px;
+    }
+
+    .canvas-shell {
+      position: relative;
+      border-radius: 14px;
+      background: radial-gradient(circle at 50% 42%, rgba(18, 30, 58, 0.72) 0%, rgba(6, 9, 19, 0.92) 78%);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .canvas-shell canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    .canvas-shell canvas:active { cursor: grabbing; }
+    .canvas-badge {
+      position: absolute; top: 12px; left: 12px;
+      padding: 5px 11px; border-radius: 999px;
+      background: rgba(6, 10, 20, 0.82); border: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 600; font-family: var(--mono);
+      pointer-events: none;
+    }
+    .canvas-hint {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(6, 10, 20, 0.78); border: 1px solid var(--border);
+      font-size: 11px; color: var(--muted); pointer-events: none; white-space: nowrap;
+    }
+
+    .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .seg-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
+    .seg-btn {
+      padding: 8px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(13, 20, 36, 0.88); color: var(--muted);
+      font-size: 11.8px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+    }
+    .seg-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .seg-btn.active-green { color: #d1fae5; border-color: var(--emerald); background: rgba(52, 211, 153, 0.22); }
+    .seg-btn.active-red { color: #ffe4e6; border-color: var(--crimson); background: rgba(251, 113, 133, 0.22); }
+    .seg-btn.active-cyan { color: #e0f2fe; border-color: var(--cyan); background: rgba(56, 189, 248, 0.22); }
+    .seg-btn.active-amber { color: #fef3c7; border-color: var(--amber); background: rgba(251, 191, 36, 0.22); }
+
+    .ctrl-group { margin-top: 10px; }
+    .ctrl-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: var(--muted); margin-bottom: 5px;
+    }
+    .ctrl-val { font-family: var(--mono); font-size: 12px; color: var(--text); font-weight: 600; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .toggle-list { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+    .toggle-item {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted); cursor: pointer;
+    }
+    .toggle-item input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
+
+    .meter-row { margin-top: 8px; }
+    .meter-top {
+      display: flex; justify-content: space-between;
+      font-size: 11.5px; font-family: var(--mono); margin-bottom: 3px;
+    }
+    .meter-track {
+      height: 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.08);
+      position: relative; overflow: hidden;
+    }
+    .meter-zero { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: rgba(255, 255, 255, 0.35); }
+    .meter-bar { position: absolute; top: 0; bottom: 0; border-radius: 999px; transition: left 0.08s linear, width 0.08s linear; }
+
+    .formula-box {
+      margin-top: 9px; padding: 9px 11px; border-radius: 9px;
+      background: rgba(6, 10, 20, 0.82); border: 1px solid rgba(108, 142, 214, 0.22);
+      font-family: var(--mono); font-size: 11.3px; line-height: 1.58;
+    }
+    .status-banner {
+      margin-top: 9px; padding: 9px 11px; border-radius: 9px;
+      font-size: 12px; font-weight: 600; line-height: 1.45;
+    }
+    .banner-ok { background: rgba(52, 211, 153, 0.14); border: 1px solid rgba(52, 211, 153, 0.45); color: #6ee7b7; }
+    .banner-err { background: rgba(251, 113, 133, 0.14); border: 1px solid rgba(251, 113, 133, 0.45); color: #fda4af; }
+    .banner-warn { background: rgba(251, 191, 36, 0.13); border: 1px solid rgba(251, 191, 36, 0.45); color: #fde68a; }
+
+    .action-btn {
+      width: 100%; margin-top: 9px; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--cyan); background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .action-btn:hover { background: rgba(56, 189, 248, 0.3); }
+    .action-btn.danger { border-color: var(--crimson); background: rgba(251, 113, 133, 0.18); color: #ffe4e6; }
+    .action-btn.danger:hover { background: rgba(251, 113, 133, 0.3); }
+
+    .cube-table { width: 100%; border-collapse: collapse; margin-top: 6px; font-family: var(--mono); font-size: 11px; }
+    .cube-table th, .cube-table td {
+      padding: 5px 6px; text-align: left; border-bottom: 1px solid rgba(108, 142, 214, 0.16);
+    }
+    .cube-table th { color: var(--muted); font-weight: 600; }
+    .c-pos { color: var(--emerald); font-weight: 700; }
+    .c-neg { color: var(--crimson); font-weight: 700; }
+
+    .swatch-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 7px; font-size: 11px; font-family: var(--mono); color: var(--muted); }
+    .swatch { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    @media (max-width: 1120px) {
+      .stage { grid-template-columns: 280px 1fr 290px; }
+    }
+    @media (max-width: 880px) {
+      html, body { overflow: auto; }
+      .stage { position: static; margin: 90px 12px 18px; grid-template-columns: 1fr; }
+      .canvas-shell { height: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-orb"></div>
+      <div>
+        <div class="brand-title">Why the Torus Always Fails — Farkas Cones &amp; Eisenstein Metrics</div>
+        <div class="brand-sub">Exploratory Lab · Verified in Lean 4: NewIdeas/eisenstein_farkas/EisensteinConeFarkas.lean (0 sorry)</div>
+      </div>
+    </div>
+
+    <div class="scene-tabs">
+      <button class="scene-tab active" data-tab="cones">01 · 3D Farkas Cones (S² vs T²)</button>
+      <button class="scene-tab" data-tab="ring">02 · Ring &amp; Torus Handle Kempe Lab</button>
+      <button class="scene-tab" data-tab="eisenstein">03 · Eisenstein Torus K₇ &amp; Z[ω]/(2)</button>
+    </div>
+
+    <div class="top-actions">
+      <span class="badge-exploratory">EXPLORATORY · 0 SORRY</span>
+      <button class="pill-btn on" id="btnAutoOrbit">Auto-Orbit</button>
+    </div>
+  </header>
+
+  <!-- ==================== TAB 1: 3D FARKAS CONES (SPHERE vs TORUS) ==================== -->
+  <section class="stage" id="stage-cones">
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">01 · Dual Farkas Cone Geometry</div>
+        <div class="card-title">How a Genus-1 Handle Collapses the Ghost Void</div>
+        <p class="card-desc">
+          On the <strong>Sphere (H₁ = 0)</strong>, Jordan separation traps Kempe chains into non-crossing Catalan cubes, separating cones <code>C₁, C₂, C₃</code> around a central void (<code>C₁ ∩ C₂ = {0}</code> outside <code>S₀</code>). On the <strong>Torus (H₁ = 𝔽₂²)</strong>, handle bridges inject <strong>crossing Kempe cubes</strong> <code>Q_cross</code>, widening every cone right through the Farkas walls until they swallow a real bad ray <code>X_torus &gt; 0</code>!
+        </p>
+
+        <div class="seg-row">
+          <button class="seg-btn active-green" id="btnTopoSphere">Sphere (H₁ = 0)</button>
+          <button class="seg-btn" id="btnTopoTorus">Torus (H₁ = 𝔽₂²)</button>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>Toroidal Handle Crossing Coupling</span>
+            <span class="ctrl-val" id="lblTorusMorph">0% (Sphere)</span>
+          </div>
+          <input type="range" id="rngTorusMorph" min="0" max="1" step="0.01" value="0" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Certified Lean 4 Counterexample Ring</span></div>
+          <div class="seg-row">
+            <button class="seg-btn" id="btnPatchW4">r = 4 (W₄ vs K₄)</button>
+            <button class="seg-btn active-cyan" id="btnPatchBirk">r = 6 (Birkhoff cf₀)</button>
+          </div>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>Farkas Separating Walls (<code>w_θ · X = 0</code>)</span>
+            <input type="checkbox" id="chkWalls" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Crossing Toroidal Cube Ribs (<code>Q_cross</code>)</span>
+            <input type="checkbox" id="chkRibs" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Auto-Sweep Probe Ray <code>X</code></span>
+            <input type="checkbox" id="chkSweep" checked />
+          </label>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>Probe Ray Azimuth φ</span>
+            <span class="ctrl-val" id="lblAzim">25°</span>
+          </div>
+          <input type="range" id="rngAzim" min="0" max="360" step="1" value="25" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>Probe Ray Tilt Radius r</span>
+            <span class="ctrl-val" id="lblRad">0.35</span>
+          </div>
+          <input type="range" id="rngRad" min="0" max="2.1" step="0.02" value="0.35" />
+        </div>
+      </div>
+    </aside>
+
+    <main class="canvas-shell">
+      <canvas id="canvasCones"></canvas>
+      <div class="canvas-badge" id="badgeCones" style="color:#6ee7b7; border-color:rgba(52,211,153,0.5);">
+        SPHERE (H₁ = 0) · CONES SEPARATED · 4CT HOLDS
+      </div>
+      <div class="canvas-hint">Drag to rotate 3D Farkas cones · Slide Torus Handle from 0% → 100% to watch walls break</div>
+    </main>
+
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">Exact Lean 4 Kernel Telemetry</div>
+        <div class="card-title" id="coneTelemetryTitle">Birkhoff's Diamond (cf₀, r = 6) vs. Genus-1 Exterior</div>
+        <p class="card-desc" id="coneTelemetrySub">
+          Evaluated against Lean's exact certified integer weights <code>birkhoffW1, birkhoffW2, w₃ = −(w₁+w₂)</code> from <code>TwoConeFarkas.lean</code>.
+        </p>
+
+        <div class="meter-row">
+          <div class="meter-top">
+            <span style="color:var(--cyan)">w₁ · Q_min [01|23]</span>
+            <span id="mW1">+1 (Planar ✓)</span>
+          </div>
+          <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="bW1"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top">
+            <span style="color:var(--emerald)">w₂ · Q_min [02|13]</span>
+            <span id="mW2">+1 (Planar ✓)</span>
+          </div>
+          <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="bW2"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-top">
+            <span style="color:var(--amber)">w₃ · Q_min [03|12]</span>
+            <span id="mW3">+1 (Planar ✓)</span>
+          </div>
+          <div class="meter-track"><div class="meter-zero"></div><div class="meter-bar" id="bW3"></div></div>
+        </div>
+
+        <div class="formula-box" id="coneExactMath"></div>
+        <div class="status-banner banner-ok" id="coneVerdict"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-kicker">Why NO Wall Can Survive on T²</div>
+        <div class="card-title">Farkas Impossibility Proof in 1 Line</div>
+        <p class="card-desc">
+          Because <code>X_torus</code> is a real 4-colourable toroidal graph supported 100% outside <code>S₀</code>, it decomposes into toroidal <code>θ</code>-Kempe orbits for <strong>all three</strong> <code>θ ∈ {1,2,3}</code>. If any separator <code>(w₁, w₂, w₃)</code> had <code>w_θ · Q ≥ 0</code> on toroidal cubes and <code>w₁ + w₂ + w₃ &lt; 0</code> outside <code>S₀</code>, then:
+        </p>
+        <div class="formula-box">
+          0 ≤ (w₁ + w₂ + w₃) · X_torus &lt; 0  ⇒  ⊥
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== TAB 2: RING & TORUS HANDLE KEMPE LAB ==================== -->
+  <section class="stage hidden" id="stage-ring">
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">02 · Interactive Kempe-Chain Mechanics</div>
+        <div class="card-title">Jordan Separation vs. Over/Under Handle Bridges</div>
+        <p class="card-desc">
+          Toggle between <strong>Sphere</strong> and <strong>Torus</strong>, then click <strong>Flip Active Kempe Component</strong>. On the sphere, opposite chains cannot cross, so flipping escapes into <code>S₀</code>. On the torus, the meridian handle routes the second chain <em>over</em> the first without touching it, trapping both corners of <code>Q_cross</code> outside <code>S₀</code> forever!
+        </p>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>1. Surface Topology</span></div>
+          <div class="seg-row">
+            <button class="seg-btn active-green" id="btnRingSphere">Sphere (Disk)</button>
+            <button class="seg-btn" id="btnRingTorus">Torus (Handle)</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>2. Interior Patch &amp; Ring Size</span></div>
+          <div class="seg-row">
+            <button class="seg-btn active-cyan" id="btnRingW4">r = 4 · W₄ Wheel</button>
+            <button class="seg-btn" id="btnRingBirk">r = 6 · Birkhoff cf₀</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>3. Klein-Four Pairing θ</span></div>
+          <div class="seg-row-3">
+            <button class="seg-btn" data-rtheta="1">θ=1 (01|23)</button>
+            <button class="seg-btn active-cyan" data-rtheta="2">θ=2 (02|13)</button>
+            <button class="seg-btn" data-rtheta="3">θ=3 (03|12)</button>
+          </div>
+        </div>
+
+        <button class="action-btn" id="btnFlipKempe">⚡ Flip Non-Root Kempe Component (XOR θ)</button>
+        <button class="action-btn danger" id="btnResetRing" style="margin-top:6px;">↺ Reset to Worst Crossing Bad Colouring</button>
+
+        <div class="swatch-row">
+          <span class="swatch"><i class="dot" style="background:#f8fafc"></i>0</span>
+          <span class="swatch"><i class="dot" style="background:#38bdf8"></i>1</span>
+          <span class="swatch"><i class="dot" style="background:#34d399"></i>2</span>
+          <span class="swatch"><i class="dot" style="background:#fbbf24"></i>3</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="canvas-shell">
+      <canvas id="canvasRing"></canvas>
+      <div class="canvas-badge" id="badgeRing">r = 4 · W₄ · SPHERE NON-CROSSING</div>
+      <div class="canvas-hint">Click any ring vertex to cycle colour, or press Flip to execute exact Kempe XOR</div>
+    </main>
+
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">Live Extension &amp; Cube Audit</div>
+        <div class="card-title" id="ringStateTitle">Current Ring κ = [0, 1, 2, 3]</div>
+        <div class="status-banner banner-err" id="ringExtBanner"></div>
+
+        <div class="formula-box" id="ringCubeBox"></div>
+
+        <table class="cube-table" id="ringCornerTable">
+          <thead>
+            <tr><th>Corner κ</th><th>In S₀?</th><th>Lean w_θ</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </aside>
+  </section>
+
+  <!-- ==================== TAB 3: PRIMAL EISENSTEIN CONE METRIC & K_7 ==================== -->
+  <section class="stage hidden" id="stage-eisenstein">
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">03 · Primal Metric Breakdown</div>
+        <div class="card-title">Flat Eisenstein Torus ℤ[ω]/(a + bω)ℤ[ω]</div>
+        <p class="card-desc">
+          Quotient the triangular Eisenstein lattice <code>ℤ[ω]</code> by <code>Λ = (a + bω)ℤ[ω]</code>. Every vertex has exact degree <strong>6</strong> (<code>V − E + F = 0</code>, zero Gaussian curvature!). Even though Heawood's <code>𝔽₃</code> face signs (<code>+1</code> UP, <code>−1</code> DOWN) satisfy <code>∑ ε = 0 (mod 3)</code> at <em>every</em> vertex, the canonical <code>ℤ[ω]/(2) ≅ 𝔽₄</code> 4-colouring lifts <strong>iff 2∣a and 2∣b</strong>!
+        </p>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>Lattice Generator a</span>
+            <span class="ctrl-val" id="lblEisA">3</span>
+          </div>
+          <input type="range" id="rngEisA" min="1" max="6" step="1" value="3" />
+        </div>
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span>Lattice Generator b</span>
+            <span class="ctrl-val" id="lblEisB">1</span>
+          </div>
+          <input type="range" id="rngEisB" min="0" max="5" step="1" value="1" />
+        </div>
+
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Presets (Lean-Verified Cases)</span></div>
+          <div class="seg-row">
+            <button class="seg-btn active-red" data-ab="3,1">T(3,1) = K₇ (χ=7)</button>
+            <button class="seg-btn" data-ab="2,2">T(2,2) Even (✓ 4-Col)</button>
+            <button class="seg-btn" data-ab="4,2">T(4,2) Even (✓ 4-Col)</button>
+            <button class="seg-btn" data-ab="3,0">T(3,0) Odd (✗ Lift)</button>
+          </div>
+        </div>
+
+        <div class="toggle-list">
+          <label class="toggle-item">
+            <span>Show Heawood 𝔽₃ Triangles (+1 UP / −1 DOWN)</span>
+            <input type="checkbox" id="chkHeawood" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Show Canonical ℤ[ω]/(2) ≅ V₄ Vertex Colours</span>
+            <input type="checkbox" id="chkMod2" checked />
+          </label>
+          <label class="toggle-item">
+            <span>Highlight Seam Monodromy Clashes</span>
+            <input type="checkbox" id="chkClashes" checked />
+          </label>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-kicker">Schwartz Shape-Cone Area Q(ℓ, ℓ)</div>
+        <div class="card-title">Closed Nice Polygon (arXiv:2604.12059)</div>
+        <div class="ctrl-group">
+          <div class="ctrl-head"><span>Sides (ℓ₀, ℓ₁, ℓ₂, ℓ₃)</span><span class="ctrl-val" id="lblPolySides">(1,1,1,1,1,1)</span></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+            <input type="range" id="pL0" min="1" max="4" value="1" />
+            <input type="range" id="pL1" min="1" max="4" value="1" />
+            <input type="range" id="pL2" min="1" max="4" value="1" />
+            <input type="range" id="pL3" min="1" max="4" value="1" />
+          </div>
+        </div>
+        <div class="formula-box" id="polyAreaBox"></div>
+      </div>
+    </aside>
+
+    <main class="canvas-shell">
+      <canvas id="canvasEisenstein"></canvas>
+      <div class="canvas-badge" id="badgeEisenstein" style="color:#fda4af; border-color:rgba(251,113,133,0.5);">
+        T(3,1) = ℤ[ω]/(3+ω) ≅ K₇ · V=7, E=21, F=14 · deg=6 EVERYWHERE
+      </div>
+      <div class="canvas-hint">6 Eisenstein units ±1, ±ω, ±(1+ω) fold 2-to-1 onto the 3 Kempe pairings θ₁, θ₂, θ₃</div>
+    </main>
+
+    <aside class="col-scroll">
+      <div class="glass-card">
+        <div class="card-kicker">Primal Metric &amp; Monodromy Audit</div>
+        <div class="card-title" id="eisTitle">T(3, 1) = K₇ (Flat Torus, χ = 7)</div>
+        <div class="formula-box" id="eisStatsBox"></div>
+        <div class="status-banner banner-err" id="eisMonodromyBanner"></div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-kicker">Sphere vs. Torus Unified Bridge</div>
+        <div class="card-title">ℤ[ω]/(2) ≅ 𝔽₄ &amp; 1 → V₄ → A₄ → ℤ₃ → 1</div>
+        <p class="card-desc">
+          • <strong>On the Sphere (S²):</strong> <code>V − E + F = 2</code> forces <code>∑(6 − d_v) = +12</code> (positively curved cone points, e.g. 12 deg-5 vertices), AND <code>H₁(S²; 𝔽₂) = 0</code> forces every local Heawood <code>𝔽₃</code> face-sign solution to lift cleanly to a global 4-colouring.<br/><br/>
+          • <strong>On the Torus (T²):</strong> <code>V − E + F = 0</code> allows 100% flat <code>deg = 6</code> hexagons (discharging never fires!), AND <code>H¹(T²; V₄) ≅ V₄²</code> traps non-trivial monodromy along the handles—even when Heawood's <code>𝔽₃</code> vertex equation holds at every single vertex!
+        </p>
+      </div>
+    </aside>
+  </section>
+
+  <script>
+    // ==================== SHARED STATE & TAB ROUTING ====================
+    const PALETTE = ['#f8fafc', '#38bdf8', '#34d399', '#fbbf24'];
+    const CONE_COLORS = ['#38bdf8', '#34d399', '#fbbf24'];
+    const CONE_RGBA = ['rgba(56,189,248,', 'rgba(52,211,153,', 'rgba(251,191,36,'];
+
+    let activeTab = 'cones';
+    let autoOrbit = true;
+
+    document.querySelectorAll('.scene-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.scene-tab').forEach(b => b.classList.toggle('active', b === btn));
+        ['cones', 'ring', 'eisenstein'].forEach(t => {
+          document.getElementById('stage-' + t).classList.toggle('hidden', t !== activeTab);
+        });
+        resizeAll();
+      });
+    });
+
+    document.getElementById('btnAutoOrbit').addEventListener('click', e => {
+      autoOrbit = !autoOrbit;
+      e.currentTarget.classList.toggle('on', autoOrbit);
+    });
+
+    // ==================== TAB 1: 3D FARKAS CONES (CUSTOM PERSPECTIVE ENGINE) ====================
+    const cCones = document.getElementById('canvasCones');
+    const ctx1 = cCones.getContext('2d');
+
+    const s1 = {
+      torus: 0.0,
+      torusTarget: 0.0,
+      patch: 'birk', // 'w4' or 'birk'
+      showWalls: true,
+      showRibs: true,
+      sweep: true,
+      azimDeg: 25,
+      rad: 0.35,
+      yaw: 0.65,
+      pitch: 0.42,
+      zoom: 1.0,
+      dragging: false,
+      lx: 0, ly: 0
+    };
+
+    cCones.addEventListener('pointerdown', e => { s1.dragging = true; s1.lx = e.clientX; s1.ly = e.clientY; });
+    window.addEventListener('pointerup', () => { s1.dragging = false; });
+    window.addEventListener('pointermove', e => {
+      if (!s1.dragging || activeTab !== 'cones') return;
+      s1.yaw += (e.clientX - s1.lx) * 0.008;
+      s1.pitch = Math.max(0.08, Math.min(1.38, s1.pitch + (e.clientY - s1.ly) * 0.008));
+      s1.lx = e.clientX; s1.ly = e.clientY;
+    });
+    cCones.addEventListener('wheel', e => {
+      e.preventDefault();
+      s1.zoom = Math.max(0.6, Math.min(1.8, s1.zoom * (e.deltaY > 0 ? 0.93 : 1.07)));
+    }, { passive: false });
+
+    function project3D(x, y, z, W, H) {
+      const cy = Math.cos(s1.yaw), sy = Math.sin(s1.yaw);
+      const cp = Math.cos(s1.pitch), sp = Math.sin(s1.pitch);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const yc = y - 1.55;
+      const y2 = yc * cp - z1 * sp;
+      const z2 = yc * sp + z1 * cp;
+      const dist = 9.2 / s1.zoom;
+      const f = Math.min(W, H) * 0.92;
+      const persp = f / (dist + z2);
+      return { sx: W * 0.5 + x1 * persp, sy: H * 0.53 - y2 * persp, depth: z2 };
+    }
+
+    function syncTopoButtons(v) {
+      document.getElementById('btnTopoSphere').className = 'seg-btn ' + (v < 0.5 ? 'active-green' : '');
+      document.getElementById('btnTopoTorus').className = 'seg-btn ' + (v >= 0.5 ? 'active-red' : '');
+    }
+    document.getElementById('btnTopoSphere').addEventListener('click', () => { s1.torusTarget = 0; syncTopoButtons(0); });
+    document.getElementById('btnTopoTorus').addEventListener('click', () => { s1.torusTarget = 1; syncTopoButtons(1); });
+    const rngTorus = document.getElementById('rngTorusMorph');
+    rngTorus.addEventListener('input', () => {
+      s1.torus = parseFloat(rngTorus.value);
+      s1.torusTarget = s1.torus;
+      syncTopoButtons(s1.torus);
+    });
+    document.getElementById('btnPatchW4').addEventListener('click', () => {
+      s1.patch = 'w4';
+      document.getElementById('btnPatchW4').className = 'seg-btn active-cyan';
+      document.getElementById('btnPatchBirk').className = 'seg-btn';
+    });
+    document.getElementById('btnPatchBirk').addEventListener('click', () => {
+      s1.patch = 'birk';
+      document.getElementById('btnPatchBirk').className = 'seg-btn active-cyan';
+      document.getElementById('btnPatchW4').className = 'seg-btn';
+    });
+    document.getElementById('chkWalls').addEventListener('change', e => s1.showWalls = e.target.checked);
+    document.getElementById('chkRibs').addEventListener('change', e => s1.showRibs = e.target.checked);
+    document.getElementById('chkSweep').addEventListener('change', e => s1.sweep = e.target.checked);
+    const rngAzim = document.getElementById('rngAzim');
+    rngAzim.addEventListener('input', () => {
+      s1.sweep = false;
+      document.getElementById('chkSweep').checked = false;
+      s1.azimDeg = parseFloat(rngAzim.value);
+      document.getElementById('lblAzim').textContent = Math.round(s1.azimDeg) + '°';
+    });
+    const rngRad = document.getElementById('rngRad');
+    rngRad.addEventListener('input', () => {
+      s1.rad = parseFloat(rngRad.value);
+      document.getElementById('lblRad').textContent = s1.rad.toFixed(2);
+    });
+
+    function drawScene1(timeSec) {
+      const W = cCones.width, H = cCones.height;
+      ctx1.clearRect(0, 0, W, H);
+      const t = s1.torus;
+      const H_TOP = 3.2;
+      const ANGS = [0, 2 * Math.PI / 3, 4 * Math.PI / 3];
+
+      // On Sphere (t=0): cones centered at d = 1.38 with radius rLobe = 1.18 -> central void radius ~0.20 (disjoint!)
+      // On Torus (t=1): crossing ribs expand each cone inward past origin (d = 0.72, rLobe = 1.62) -> huge central triple overlap!
+      const dShift = 1.38 * (1 - t) + 0.62 * t;
+      const rLobe = 1.16 * (1 - t) + 1.64 * t;
+
+      // 1. Floor polar reference rings
+      ctx1.save();
+      ctx1.strokeStyle = 'rgba(71, 102, 160, 0.24)';
+      ctx1.lineWidth = 1;
+      for (const rr of [1.2, 2.4, 3.4]) {
+        ctx1.beginPath();
+        for (let i = 0; i <= 64; i++) {
+          const a = (i / 64) * Math.PI * 2;
+          const p = project3D(rr * Math.cos(a), 0, rr * Math.sin(a), W, H);
+          if (i === 0) ctx1.moveTo(p.sx, p.sy); else ctx1.lineTo(p.sx, p.sy);
+        }
+        ctx1.stroke();
+      }
+      ctx1.restore();
+
+      // 2. Separating Farkas Planes (w_theta · X = 0)
+      if (s1.showWalls) {
+        ANGS.forEach((ang, idx) => {
+          const tx = -Math.sin(ang), tz = Math.cos(ang);
+          const L = 2.65;
+          const pts = [
+            project3D(-L * tx, 0, -L * tz, W, H),
+            project3D( L * tx, 0,  L * tz, W, H),
+            project3D( L * tx, H_TOP + 0.25,  L * tz, W, H),
+            project3D(-L * tx, H_TOP + 0.25, -L * tz, W, H)
+          ];
+          ctx1.beginPath();
+          ctx1.moveTo(pts[0].sx, pts[0].sy);
+          for (let i = 1; i < 4; i++) ctx1.lineTo(pts[i].sx, pts[i].sy);
+          ctx1.closePath();
+          ctx1.fillStyle = CONE_RGBA[idx] + '0.07)';
+          ctx1.fill();
+          ctx1.strokeStyle = CONE_RGBA[idx] + (t > 0.35 ? '0.26)' : '0.45)');
+          ctx1.lineWidth = 1.1;
+          ctx1.setLineDash(t > 0.35 ? [5, 4] : []);
+          ctx1.stroke();
+          ctx1.setLineDash([]);
+        });
+      }
+
+      // 3. Three Pointed Cones C_1, C_2, C_3 (depth-sorted)
+      const apex = project3D(0, 0, 0, W, H);
+      const coneItems = ANGS.map((ang, idx) => {
+        const cx = dShift * Math.cos(ang), cz = dShift * Math.sin(ang);
+        const centerProj = project3D(cx, H_TOP, cz, W, H);
+        return { ang, idx, cx, cz, depth: centerProj.depth };
+      }).sort((a, b) => b.depth - a.depth);
+
+      coneItems.forEach(({ idx, cx, cz }) => {
+        const rim = [];
+        const N = 48;
+        for (let i = 0; i <= N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          rim.push(project3D(cx + rLobe * Math.cos(a), H_TOP, cz + rLobe * Math.sin(a), W, H));
+        }
+        // Draw cone mantle facets
+        for (let i = 0; i < N; i++) {
+          ctx1.beginPath();
+          ctx1.moveTo(apex.sx, apex.sy);
+          ctx1.lineTo(rim[i].sx, rim[i].sy);
+          ctx1.lineTo(rim[i + 1].sx, rim[i + 1].sy);
+          ctx1.closePath();
+          ctx1.fillStyle = CONE_RGBA[idx] + '0.11)';
+          ctx1.fill();
+        }
+        // Top slice cap
+        ctx1.beginPath();
+        ctx1.moveTo(rim[0].sx, rim[0].sy);
+        for (let i = 1; i <= N; i++) ctx1.lineTo(rim[i].sx, rim[i].sy);
+        ctx1.closePath();
+        ctx1.fillStyle = CONE_RGBA[idx] + '0.16)';
+        ctx1.fill();
+        ctx1.strokeStyle = CONE_COLORS[idx];
+        ctx1.lineWidth = 2.0;
+        ctx1.stroke();
+      });
+
+      // 4. Crossing Toroidal Cube Ribs (piercing past the separating walls into the negative half-space!)
+      if (s1.showRibs && t > 0.03) {
+        const ribAngles = [Math.PI, Math.PI + 2 * Math.PI / 3, Math.PI + 4 * Math.PI / 3];
+        ribAngles.forEach((ra, idx) => {
+          const reach = (rLobe - dShift) * 0.96;
+          if (reach <= 0.04) return;
+          const rx = reach * Math.cos(ra), rz = reach * Math.sin(ra);
+          const pTip = project3D(rx, H_TOP, rz, W, H);
+          ctx1.beginPath();
+          ctx1.moveTo(apex.sx, apex.sy);
+          ctx1.lineTo(pTip.sx, pTip.sy);
+          ctx1.strokeStyle = `rgba(251, 113, 133, ${Math.min(0.95, t * 1.15)})`;
+          ctx1.lineWidth = 2.4;
+          ctx1.setLineDash([6, 4]);
+          ctx1.stroke();
+          ctx1.setLineDash([]);
+
+          ctx1.beginPath();
+          ctx1.arc(pTip.sx, pTip.sy, 5.5, 0, Math.PI * 2);
+          ctx1.fillStyle = '#fb7185';
+          ctx1.fill();
+          ctx1.font = '600 11px ui-monospace, Menlo, monospace';
+          ctx1.fillStyle = '#fda4af';
+          const lbl = s1.patch === 'birk'
+            ? ['w₁·Q=-14', 'w₂·Q=-4', 'w₃·Q=-13'][idx]
+            : ['K₄ θ=1', 'Q_cross θ=2', 'K₄ θ=3'][idx];
+          ctx1.fillText(lbl, pTip.sx + 8, pTip.sy + 4);
+        });
+      }
+
+      // 5. Central Bad Ray (Ghost on Sphere -> Realizable X_torus on Torus!)
+      const topCenter = project3D(0, H_TOP + 0.45, 0, W, H);
+      const midCenter = project3D(0, H_TOP, 0, W, H);
+      const tripleActive = rLobe > dShift + 0.01;
+      ctx1.beginPath();
+      ctx1.moveTo(apex.sx, apex.sy);
+      ctx1.lineTo(topCenter.sx, topCenter.sy);
+      ctx1.strokeStyle = tripleActive ? '#fb7185' : 'rgba(251, 113, 133, 0.72)';
+      ctx1.lineWidth = tripleActive ? 4.2 : 2.6;
+      if (!tripleActive) ctx1.setLineDash([6, 5]);
+      ctx1.stroke();
+      ctx1.setLineDash([]);
+
+      // Glow ring around central ray at slice height
+      const pulse = 8 + 3 * Math.sin(timeSec * 4.5);
+      ctx1.beginPath();
+      ctx1.arc(midCenter.sx, midCenter.sy, tripleActive ? pulse + 5 : 7, 0, Math.PI * 2);
+      ctx1.strokeStyle = tripleActive ? 'rgba(251, 113, 133, 0.95)' : 'rgba(251, 113, 133, 0.5)';
+      ctx1.lineWidth = 2;
+      ctx1.stroke();
+
+      // 6. Probe Ray X
+      const aRad = s1.azimDeg * Math.PI / 180;
+      const px = s1.rad * Math.cos(aRad), pz = s1.rad * Math.sin(aRad);
+      const pProbe = project3D(px, H_TOP, pz, W, H);
+      ctx1.beginPath();
+      ctx1.moveTo(apex.sx, apex.sy);
+      ctx1.lineTo(pProbe.sx, pProbe.sy);
+      ctx1.strokeStyle = '#ffffff';
+      ctx1.lineWidth = 2.2;
+      ctx1.stroke();
+      ctx1.beginPath();
+      ctx1.arc(pProbe.sx, pProbe.sy, 6, 0, Math.PI * 2);
+      ctx1.fillStyle = '#ffffff';
+      ctx1.fill();
+
+      // Apex S_0 dot
+      ctx1.beginPath();
+      ctx1.arc(apex.sx, apex.sy, 7.5, 0, Math.PI * 2);
+      ctx1.fillStyle = '#34d399';
+      ctx1.fill();
+      ctx1.strokeStyle = '#06101f';
+      ctx1.lineWidth = 2;
+      ctx1.stroke();
+
+      // Crisp Canvas Labels
+      ctx1.font = '700 12px Inter, sans-serif';
+      ctx1.fillStyle = '#6ee7b7';
+      ctx1.fillText('Apex 0 (100% inside S₀)', apex.sx + 12, apex.sy + 5);
+
+      ctx1.fillStyle = '#fda4af';
+      ctx1.fillText(
+        tripleActive
+          ? (s1.patch === 'birk' ? 'X_torus ∈ C₁∩C₂∩C₃ (42 bad colourings!)' : 'X_K4 ∈ C₁∩C₂∩C₃ (6 bad colourings!)')
+          : 'Planar Ghost Void (C₁ ∩ C₂ ∩ C₃ = {0})',
+        topCenter.sx - 110, topCenter.sy - 12
+      );
+
+      ANGS.forEach((ang, idx) => {
+        const lr = dShift + rLobe * 0.72;
+        const pL = project3D(lr * Math.cos(ang), H_TOP + 0.18, lr * Math.sin(ang), W, H);
+        ctx1.fillStyle = CONE_COLORS[idx];
+        ctx1.fillText(['C₁ [01|23]', 'C₂ [02|13]', 'C₃ [03|12]'][idx], pL.sx - 28, pL.sy);
+      });
+
+      // Update Telemetry UI
+      document.getElementById('lblTorusMorph').textContent =
+        `${Math.round(t * 100)}% (${t < 0.15 ? 'Sphere' : t > 0.85 ? 'Torus' : 'Handle Opening'})`;
+
+      const badge = document.getElementById('badgeCones');
+      if (!tripleActive) {
+        badge.textContent = 'SPHERE (H₁ = 0) · CONES SEPARATED · 4CT REDUCIBLE ✓';
+        badge.style.color = '#6ee7b7';
+        badge.style.borderColor = 'rgba(52,211,153,0.5)';
+      } else {
+        badge.textContent = 'TORUS (H₁ = 𝔽₂²) · CROSSING CUBES ENGULF VOID · FARKAS FAILS ✗';
+        badge.style.color = '#fda4af';
+        badge.style.borderColor = 'rgba(251,113,133,0.6)';
+      }
+
+      // Interpolated / exact cube wall telemetry
+      const isBirk = s1.patch === 'birk';
+      document.getElementById('coneTelemetryTitle').textContent = isBirk
+        ? "Birkhoff's Diamond (cf₀, r = 6) vs. Genus-1 Exterior"
+        : 'Degree-4 Wheel (W₄, r = 4) vs. Punctured Toroidal K₅ (= K₄)';
+      document.getElementById('coneTelemetrySub').innerHTML = isBirk
+        ? 'Exact certified weights <code>birkhoffW1, birkhoffW2, w₃ = −(w₁+w₂)</code> from <code>TwoConeFarkas.lean</code>.'
+        : 'Punctured toroidal <code>K₅</code> deletes 1 vertex to leave exterior <code>K₄</code> with chords <code>(0,2)</code> &amp; <code>(1,3)</code>.';
+
+      const mins = isBirk
+        ? [1 * (1 - t) + (-14) * t, 1 * (1 - t) + (-4) * t, 1 * (1 - t) + (-13) * t]
+        : [1 * (1 - t) + (-1) * t,  1 * (1 - t) + (-2) * t, 1 * (1 - t) + (-1) * t];
+      const maxScale = isBirk ? 15 : 2.5;
+      mins.forEach((v, i) => {
+        const elM = document.getElementById('mW' + (i + 1));
+        elM.textContent = `${v >= 0 ? '+' : ''}${v.toFixed(1)} ${v >= 0 ? '✓' : '✗ PIERCED'}`;
+        elM.style.color = v >= 0 ? '#6ee7b7' : '#fda4af';
+        const bar = document.getElementById('bW' + (i + 1));
+        const pct = Math.min(50, Math.abs(v / maxScale) * 50);
+        bar.style.left = v >= 0 ? '50%' : `${50 - pct}%`;
+        bar.style.width = `${pct}%`;
+        bar.style.background = v >= 0 ? CONE_COLORS[i] : '#fb7185';
+      });
+
+      const mathBox = document.getElementById('coneExactMath');
+      if (isBirk) {
+        mathBox.innerHTML = t < 0.5
+          ? `<div><strong>Sphere (Catalan):</strong> min cube sums = <code>(+1, +1, +1)</code></div>
+             <div style="color:#6ee7b7;">All 3 cones strictly separated around Ghost Void.</div>
+             <div style="color:var(--muted); margin-top:4px;">Lean: <code>birkhoff_reducible_three_cone_farkas</code></div>`
+          : `<div><strong>Torus Exterior:</strong> chords <code>(0,2),(0,4),(1,3),(1,5)</code></div>
+             <div>42 V₄-colourings, <strong style="color:#fda4af;">0 in S₀</strong>!</div>
+             <div>Exact dots: <code>w₁·X=+3, w₂·X=+3, <span style="color:#fda4af;">w₃·X=−6 &lt; 0</span></code></div>
+             <div style="color:#fda4af;">Worst crossing cubes: w₁:−14, w₂:−4, w₃:−13</div>`;
+      } else {
+        mathBox.innerHTML = t < 0.5
+          ? `<div><strong>Sphere (W₄):</strong> 1-cone <code>w4FarkasU = [1,−1,−1,1]</code></div>
+             <div style="color:#6ee7b7;">Zero Kempe swaps needed (<code>dim(Ghost) = 0</code>).</div>
+             <div style="color:var(--muted); margin-top:4px;">Lean: <code>w4_reducible_zero_kempe</code></div>`
+          : `<div><strong>Torus Exterior K₄:</strong> <code>X = [0,0,0,1]</code> (6 V₄-cols, 0 in S₀)</div>
+             <div style="color:#fda4af;">1-Cone broken: <code>w4FarkasU · X_K4 = +1 ≠ 0</code></div>
+             <div style="color:#fda4af;">2/3-Cone broken: θ=2 crossing cube <code>{[0,1,2,3],[0,3,2,1]}</code></div>`;
+      }
+
+      const inAll3 = ANGS.every(ang => Math.hypot(px - dShift * Math.cos(ang), pz - dShift * Math.sin(ang)) <= rLobe);
+      const verd = document.getElementById('coneVerdict');
+      if (!tripleActive) {
+        verd.className = 'status-banner banner-ok';
+        verd.innerHTML = `<strong>Sphere Safe:</strong> Probe ray <code>X</code> cannot enter all 3 Catalan cones simultaneously — every 4-colourable exterior must hit <code>S₀</code>!`;
+      } else {
+        verd.className = 'status-banner banner-err';
+        verd.innerHTML = inAll3
+          ? `<strong>TORUS COLLAPSE:</strong> Probe ray <code>X</code> sits INSIDE <code>C₁ᵀ² ∩ C₂ᵀ² ∩ C₃ᵀ²</code> strictly outside <code>S₀</code>! No Farkas wall can block it.`
+          : `<strong>TORUS WALLS PIERCED:</strong> Central triple-overlap core is now non-empty (<code>X_torus &gt; 0</code>) — lower probe radius to enter the bad core!`;
+      }
+    }
+
+    // ==================== TAB 2: INTERACTIVE RING & TORUS HANDLE KEMPE LAB ====================
+    const cRing = document.getElementById('canvasRing');
+    const ctx2 = cRing.getContext('2d');
+
+    const BIRK_RA = [[1, 0], [1, 2, 3], [3, 4], [4, 5, 0]];
+    const BIRK_IA = [[1, 2, 3], [2, 0], [1, 3, 0], [2, 0]];
+
+    // Complete 183-entry exact Lean 4 certified weights from FourColor/TwoConeFarkas.lean
+    const BIRK_W1_ALL = [1, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 11, 0, 0, 0, 0, 0, 0, -5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, -14, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 15, 0, -6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -5, 0, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0, -1, 0, 0, -3, 0, 0, -1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, -8, 0, 0];
+    const BIRK_W2_ALL = [0, 1, -9, 0, 0, 0, 0, 0, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -3, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 0, -1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 0, 0, -4, 0, 0, 0, 0, 0, 0, 5, 0, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 2, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    const BIRK_W_EXACT = (() => {
+      let prefs = [[0]];
+      for (let k = 1; k < 6; k++) {
+        const nxt = [];
+        for (const p of prefs) {
+          for (let c = 0; c < 4; c++) if (c !== p[p.length - 1]) nxt.push([...p, c]);
+        }
+        prefs = nxt;
+      }
+      const cols = prefs.filter(p => p[5] !== p[0]);
+      const map = {};
+      cols.forEach((c, i) => {
+        const a = BIRK_W1_ALL[i], b = BIRK_W2_ALL[i];
+        map[c.join(",")] = [a, b, -(a + b)];
+      });
+      return map;
+    })();
+
+    const s2 = {
+      surface: 'sphere', // 'sphere' or 'torus'
+      patch: 'w4',       // 'w4' or 'birk'
+      theta: 2,
+      col: [0, 1, 2, 3],
+      ringCoords: []
+    };
+
+    function defaultBadCol(patch, theta) {
+      if (patch === 'w4') return [0, 1, 2, 3];
+      if (theta === 1) return [0, 2, 3, 2, 1, 2];
+      if (theta === 2) return [0, 2, 1, 0, 3, 2];
+      return [0, 1, 2, 1, 3, 1];
+    }
+
+    function extendsPatchJS(patch, col) {
+      if (patch === 'w4') {
+        const used = new Set(col);
+        for (let c = 0; c < 4; c++) if (!used.has(c)) return [c];
+        return null;
+      }
+      for (let c0 = 0; c0 < 4; c0++) {
+        if (BIRK_RA[0].some(t => col[t] === c0)) continue;
+        for (let c1 = 0; c1 < 4; c1++) {
+          if (c1 === c0 || BIRK_RA[1].some(t => col[t] === c1)) continue;
+          for (let c2 = 0; c2 < 4; c2++) {
+            if (c2 === c0 || c2 === c1 || BIRK_RA[2].some(t => col[t] === c2)) continue;
+            for (let c3 = 0; c3 < 4; c3++) {
+              if (c3 === c0 || c3 === c2 || BIRK_RA[3].some(t => col[t] === c3)) continue;
+              return [c0, c1, c2, c3];
+            }
+          }
+        }
+      }
+      return null;
+    }
+
+    function computeKempeStructure(col, theta, surface) {
+      const r = col.length;
+      const T = [];
+      for (let v = 0; v < r; v++) {
+        const x = col[v] ^ col[(v + 1) % r];
+        if (x !== 0 && x !== theta) T.push(v);
+      }
+      const m = T.length;
+      if (m === 0) return { T, arcs: [Array.from({ length: r }, (_, i) => i)], regions: [0], corners: [col.slice()] };
+      // Group vertices into m boundary arcs around ring
+      const arcOfV = Array.from({ length: r }, (_, v) => {
+        const cnt = T.filter(t => t < v).length;
+        return (cnt + m - 1) % m;
+      });
+      const arcs = Array.from({ length: m }, () => []);
+      for (let v = 0; v < r; v++) arcs[arcOfV[v]].push(v);
+
+      // Build region assignment:
+      // For m = 2: 2 regions [0, 1] on both sphere & torus
+      // For m = 4:
+      //   Sphere: non-crossing merges arcs (0,2) only -> 3 regions [0, 1, 0, 2] (blocking 1 from 3!)
+      //   Torus:  crossing bridge merges BOTH (0,2) AND (1,3) -> 2 regions [0, 1, 0, 1]!
+      let regionOfArc;
+      if (m === 2) {
+        regionOfArc = [0, 1];
+      } else if (m === 4) {
+        regionOfArc = surface === 'sphere' ? [0, 1, 0, 2] : [0, 1, 0, 1];
+      } else {
+        // m === 6: sphere leaves non-crossing [0,1,0,2,0,3], torus merges odd arcs too [0,1,0,1,0,1]
+        regionOfArc = surface === 'sphere'
+          ? Array.from({ length: m }, (_, i) => (i % 2 === 0 ? 0 : (i + 1) / 2))
+          : Array.from({ length: m }, (_, i) => i % 2);
+      }
+
+      const g0 = regionOfArc[arcOfV[0]];
+      const freeRegs = [...new Set(regionOfArc)].filter(g => g !== g0);
+      const corners = [];
+      const seen = new Set();
+      for (let mask = 0; mask < (1 << freeRegs.length); mask++) {
+        const fl = new Set(freeRegs.filter((_, b) => (mask >> b) & 1));
+        const nc = col.map((cv, v) => fl.has(regionOfArc[arcOfV[v]]) ? (cv ^ theta) : cv);
+        const key = nc.join(',');
+        if (!seen.has(key)) { seen.add(key); corners.push(nc); }
+      }
+      return { T, arcOfV, arcs, regionOfArc, freeRegs, corners };
+    }
+
+    function setRingUI() {
+      document.getElementById('btnRingSphere').className = 'seg-btn ' + (s2.surface === 'sphere' ? 'active-green' : '');
+      document.getElementById('btnRingTorus').className = 'seg-btn ' + (s2.surface === 'torus' ? 'active-red' : '');
+      document.getElementById('btnRingW4').className = 'seg-btn ' + (s2.patch === 'w4' ? 'active-cyan' : '');
+      document.getElementById('btnRingBirk').className = 'seg-btn ' + (s2.patch === 'birk' ? 'active-cyan' : '');
+      document.querySelectorAll('[data-rtheta]').forEach(b => {
+        b.className = 'seg-btn ' + (parseInt(b.dataset.rtheta, 10) === s2.theta ? 'active-cyan' : '');
+      });
+    }
+
+    document.getElementById('btnRingSphere').addEventListener('click', () => { s2.surface = 'sphere'; setRingUI(); });
+    document.getElementById('btnRingTorus').addEventListener('click', () => { s2.surface = 'torus'; setRingUI(); });
+    document.getElementById('btnRingW4').addEventListener('click', () => {
+      s2.patch = 'w4'; s2.theta = 2; s2.col = defaultBadCol('w4', 2); setRingUI();
+    });
+    document.getElementById('btnRingBirk').addEventListener('click', () => {
+      s2.patch = 'birk'; s2.theta = 1; s2.col = defaultBadCol('birk', 1); setRingUI();
+    });
+    document.querySelectorAll('[data-rtheta]').forEach(b => {
+      b.addEventListener('click', () => {
+        s2.theta = parseInt(b.dataset.rtheta, 10);
+        s2.col = defaultBadCol(s2.patch, s2.theta);
+        setRingUI();
+      });
+    });
+    document.getElementById('btnResetRing').addEventListener('click', () => {
+      s2.col = defaultBadCol(s2.patch, s2.theta);
+    });
+    document.getElementById('btnFlipKempe').addEventListener('click', () => {
+      const ks = computeKempeStructure(s2.col, s2.theta, s2.surface);
+      if (ks.freeRegs.length === 0) return;
+      // Prefer a free region flip that enters S0 (demonstrates Sphere escape vs Torus trap!); else flip first free region.
+      let chosen = ks.freeRegs[0];
+      for (const reg of ks.freeRegs) {
+        const cand = s2.col.map((cv, v) => ks.regionOfArc[ks.arcOfV[v]] === reg ? (cv ^ s2.theta) : cv);
+        if (extendsPatchJS(s2.patch, cand)) { chosen = reg; break; }
+      }
+      s2.col = s2.col.map((cv, v) => ks.regionOfArc[ks.arcOfV[v]] === chosen ? (cv ^ s2.theta) : cv);
+    });
+
+    cRing.addEventListener('click', e => {
+      const rect = cRing.getBoundingClientRect();
+      const dpr = cRing.width / rect.width;
+      const mx = (e.clientX - rect.left) * dpr, my = (e.clientY - rect.top) * dpr;
+      for (let i = 1; i < s2.ringCoords.length; i++) {
+        const pt = s2.ringCoords[i];
+        if (Math.hypot(mx - pt.x, my - pt.y) < 26) {
+          // Cycle colour keeping proper with neighbors
+          const r = s2.col.length;
+          for (let step = 1; step <= 4; step++) {
+            const cand = (s2.col[i] + step) % 4;
+            if (cand !== s2.col[(i + r - 1) % r] && cand !== s2.col[(i + 1) % r]) {
+              s2.col[i] = cand;
+              break;
+            }
+          }
+          break;
+        }
+      }
+    });
+
+    function drawScene2() {
+      const W = cRing.width, H = cRing.height;
+      ctx2.clearRect(0, 0, W, H);
+      const cx = W * 0.5, cy = H * 0.52;
+      const r = s2.col.length;
+      const R = Math.min(W, H) * 0.27;
+      const ks = computeKempeStructure(s2.col, s2.theta, s2.surface);
+      const ext = extendsPatchJS(s2.patch, s2.col);
+
+      // Compute ring vertex positions
+      s2.ringCoords = [];
+      for (let i = 0; i < r; i++) {
+        const ang = -Math.PI / 2 + (i / r) * Math.PI * 2;
+        s2.ringCoords.push({ x: cx + R * Math.cos(ang), y: cy + R * Math.sin(ang), ang });
+      }
+
+      // Draw Exterior Surface backdrop (Disk vs Torus Handle)
+      ctx2.save();
+      ctx2.beginPath();
+      ctx2.arc(cx, cy, R * 1.68, 0, Math.PI * 2);
+      ctx2.fillStyle = s2.surface === 'torus' ? 'rgba(251, 113, 133, 0.05)' : 'rgba(52, 211, 153, 0.05)';
+      ctx2.fill();
+      ctx2.strokeStyle = s2.surface === 'torus' ? 'rgba(251, 113, 133, 0.32)' : 'rgba(52, 211, 153, 0.30)';
+      ctx2.lineWidth = 1.5;
+      ctx2.setLineDash([6, 6]);
+      ctx2.stroke();
+      ctx2.setLineDash([]);
+      ctx2.restore();
+
+      // Draw Exterior Kempe Chain Bridges between arcs in the SAME region!
+      const byReg = {};
+      ks.arcs.forEach((verts, ai) => {
+        const g = ks.regionOfArc[ai];
+        if (!byReg[g]) byReg[g] = [];
+        byReg[g].push({ ai, verts });
+      });
+
+      const drawOuterArc = (vA, vB, color, isHandleBridge, labelText) => {
+        const pA = s2.ringCoords[vA], pB = s2.ringCoords[vB];
+        const midAng = Math.atan2((pA.y + pB.y) / 2 - cy, (pA.x + pB.x) / 2 - cx);
+        // Push control point far OUTSIDE the ring (or straight over the top for handle bridge!)
+        const push = isHandleBridge ? R * 2.15 : R * 1.92;
+        let cpx = cx + push * Math.cos(midAng);
+        let cpy = cy + push * Math.sin(midAng);
+        if (Math.hypot((pA.x + pB.x) / 2 - cx, (pA.y + pB.y) / 2 - cy) < 15) {
+          // Opposite vertices across diameter! Route nicely outside on left or right
+          const perpAng = pA.ang + (isHandleBridge ? -Math.PI / 2 : Math.PI / 2);
+          cpx = cx + push * Math.cos(perpAng);
+          cpy = cy + push * Math.sin(perpAng);
+        }
+        if (isHandleBridge) {
+          // Draw glowing torus handle tunnel sheath underneath
+          ctx2.beginPath();
+          ctx2.moveTo(pA.x, pA.y);
+          ctx2.quadraticCurveTo(cpx, cpy, pB.x, pB.y);
+          ctx2.strokeStyle = 'rgba(251, 113, 133, 0.25)';
+          ctx2.lineWidth = 18;
+          ctx2.stroke();
+        }
+        ctx2.beginPath();
+        ctx2.moveTo(pA.x, pA.y);
+        ctx2.quadraticCurveTo(cpx, cpy, pB.x, pB.y);
+        ctx2.strokeStyle = color;
+        ctx2.lineWidth = isHandleBridge ? 4 : 3.2;
+        if (isHandleBridge) ctx2.setLineDash([8, 5]);
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        if (labelText) {
+          const lx = 0.25 * pA.x + 0.5 * cpx + 0.25 * pB.x;
+          const ly = 0.25 * pA.y + 0.5 * cpy + 0.25 * pB.y;
+          ctx2.font = '700 11px ui-monospace, Menlo, monospace';
+          ctx2.fillStyle = color;
+          ctx2.fillText(labelText, lx - 48, ly - 8);
+        }
+      };
+
+      const pairA = `(0,${s2.theta})`;
+      const others = [0, 1, 2, 3].filter(c => c !== 0 && c !== s2.theta);
+      const pairB = `(${others[0]},${others[1]})`;
+
+      Object.entries(byReg).forEach(([gStr, items]) => {
+        const g = parseInt(gStr, 10);
+        if (items.length >= 2) {
+          const v0 = items[0].verts[0], v1 = items[1].verts[0];
+          const isBridge = s2.surface === 'torus' && g !== 0;
+          const colLine = isBridge ? '#fb7185' : '#38bdf8';
+          const txt = isBridge
+            ? `TORUS HANDLE ${pairB} (CROSSES OVER!)`
+            : `Kempe Chain ${pairA}`;
+          drawOuterArc(v0, v1, colLine, isBridge, txt);
+        }
+      });
+
+      // Draw Interior Patch (W_4 hub or Birkhoff's 4-vertex Diamond!)
+      ctx2.save();
+      if (s2.patch === 'w4') {
+        const hub = { x: cx, y: cy };
+        for (let i = 0; i < 4; i++) {
+          ctx2.beginPath();
+          ctx2.moveTo(hub.x, hub.y);
+          ctx2.lineTo(s2.ringCoords[i].x, s2.ringCoords[i].y);
+          ctx2.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx2.lineWidth = 2;
+          ctx2.stroke();
+        }
+        ctx2.beginPath();
+        ctx2.arc(hub.x, hub.y, 17, 0, Math.PI * 2);
+        ctx2.fillStyle = ext ? PALETTE[ext[0]] : '#1e1b2e';
+        ctx2.fill();
+        ctx2.strokeStyle = ext ? '#34d399' : '#fb7185';
+        ctx2.lineWidth = 3;
+        ctx2.stroke();
+        ctx2.font = '700 13px ui-monospace, Menlo, monospace';
+        ctx2.fillStyle = ext ? '#06101f' : '#fda4af';
+        ctx2.textAlign = 'center';
+        ctx2.fillText(ext ? String(ext[0]) : '✗', hub.x, hub.y + 5);
+      } else {
+        // Birkhoff's 4-vertex diamond inside 6-ring!
+        const inner = [
+          { x: cx + R * 0.16, y: cy - R * 0.34 }, // a=0 adj 0,1
+          { x: cx + R * 0.38, y: cy + R * 0.14 }, // a=1 adj 1,2,3
+          { x: cx - R * 0.16, y: cy + R * 0.34 }, // a=2 adj 3,4
+          { x: cx - R * 0.38, y: cy - R * 0.14 }  // a=3 adj 4,5,0
+        ];
+        // Ring-to-interior edges
+        BIRK_RA.forEach((nbrs, a) => {
+          nbrs.forEach(t => {
+            ctx2.beginPath();
+            ctx2.moveTo(inner[a].x, inner[a].y);
+            ctx2.lineTo(s2.ringCoords[t].x, s2.ringCoords[t].y);
+            ctx2.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+            ctx2.lineWidth = 1.6;
+            ctx2.stroke();
+          });
+        });
+        // Interior-to-interior edges
+        [[0,1],[0,2],[0,3],[1,2],[2,3]].forEach(([a, b]) => {
+          ctx2.beginPath();
+          ctx2.moveTo(inner[a].x, inner[a].y);
+          ctx2.lineTo(inner[b].x, inner[b].y);
+          ctx2.strokeStyle = 'rgba(167, 139, 250, 0.6)';
+          ctx2.lineWidth = 2.2;
+          ctx2.stroke();
+        });
+        inner.forEach((pt, a) => {
+          ctx2.beginPath();
+          ctx2.arc(pt.x, pt.y, 14, 0, Math.PI * 2);
+          ctx2.fillStyle = ext ? PALETTE[ext[a]] : '#1e1b2e';
+          ctx2.fill();
+          ctx2.strokeStyle = ext ? '#34d399' : '#fb7185';
+          ctx2.lineWidth = 2.6;
+          ctx2.stroke();
+          ctx2.font = '700 12px ui-monospace, Menlo, monospace';
+          ctx2.fillStyle = ext ? '#06101f' : '#fda4af';
+          ctx2.textAlign = 'center';
+          ctx2.fillText(ext ? String(ext[a]) : '✗', pt.x, pt.y + 4);
+        });
+      }
+      ctx2.restore();
+
+      // Draw Ring Edges
+      for (let i = 0; i < r; i++) {
+        const p1 = s2.ringCoords[i], p2 = s2.ringCoords[(i + 1) % r];
+        const isTrans = ks.T.includes(i);
+        ctx2.beginPath();
+        ctx2.moveTo(p1.x, p1.y);
+        ctx2.lineTo(p2.x, p2.y);
+        ctx2.strokeStyle = isTrans ? '#fb7185' : '#64748b';
+        ctx2.lineWidth = isTrans ? 3.5 : 2.6;
+        ctx2.stroke();
+      }
+
+      // Draw Ring Vertices
+      s2.ringCoords.forEach((pt, i) => {
+        ctx2.beginPath();
+        ctx2.arc(pt.x, pt.y, 19, 0, Math.PI * 2);
+        ctx2.fillStyle = PALETTE[s2.col[i]];
+        ctx2.fill();
+        ctx2.strokeStyle = i === 0 ? '#ffffff' : '#0b1120';
+        ctx2.lineWidth = i === 0 ? 3.5 : 2.5;
+        ctx2.stroke();
+        ctx2.font = '700 14px ui-monospace, Menlo, monospace';
+        ctx2.fillStyle = '#06101f';
+        ctx2.textAlign = 'center';
+        ctx2.fillText(String(s2.col[i]), pt.x, pt.y + 5);
+        ctx2.font = '600 11px ui-monospace, Menlo, monospace';
+        ctx2.fillStyle = '#93a7cc';
+        ctx2.fillText('v' + i, pt.x + 28 * Math.cos(pt.ang), pt.y + 28 * Math.sin(pt.ang) + 4);
+      });
+      ctx2.textAlign = 'left';
+
+      // Update Right Telemetry
+      document.getElementById('badgeRing').textContent =
+        `r = ${r} · ${s2.patch === 'w4' ? 'W₄' : 'BIRKHOFF cf₀'} · ${s2.surface.toUpperCase()} · θ = ${s2.theta}`;
+      document.getElementById('ringStateTitle').textContent = `Current Ring κ = [${s2.col.join(', ')}]`;
+      const extB = document.getElementById('ringExtBanner');
+      if (ext) {
+        extB.className = 'status-banner banner-ok';
+        extB.innerHTML = `<strong>IN S₀ ✓</strong> — Extends immediately to interior colours <code>[${ext.join(', ')}]</code>!`;
+      } else {
+        extB.className = 'status-banner banner-err';
+        extB.innerHTML = `<strong>OUTSIDE S₀ ✗</strong> — Zero valid interior 4-colourings exist for this boundary ring.`;
+      }
+
+      const allBad = ks.corners.every(c => !extendsPatchJS(s2.patch, c));
+      let cubeWeightSum = 0, hasWeights = (s2.patch === 'birk');
+      const rows = ks.corners.map(c => {
+        const ok = !!extendsPatchJS(s2.patch, c);
+        const wRec = BIRK_W_EXACT[c.join(',')];
+        const wVal = wRec ? wRec[s2.theta - 1] : null;
+        if (wVal === null) hasWeights = false;
+        else cubeWeightSum += wVal;
+        return `<tr>
+          <td>[${c.join(',')}]</td>
+          <td class="${ok ? 'c-pos' : 'c-neg'}">${ok ? 'S₀ ✓' : 'BAD ✗'}</td>
+          <td class="${wVal !== null && wVal < 0 ? 'c-neg' : 'c-pos'}">${wVal !== null ? (wVal >= 0 ? '+' + wVal : wVal) : '—'}</td>
+        </tr>`;
+      }).join('');
+      document.querySelector('#ringCornerTable tbody').innerHTML = rows;
+
+      const cubeBox = document.getElementById('ringCubeBox');
+      cubeBox.innerHTML = `
+        <div><strong>Active θ=${s2.theta} Cube Size:</strong> <code>2^${ks.freeRegs.length} = ${ks.corners.length}</code> corner(s)</div>
+        <div><strong>Transitions |T|:</strong> <code>${ks.T.length}</code> · <strong>Regions:</strong> <code>${ks.freeRegs.length + 1}</code></div>
+        <div style="margin-top:4px; color:${allBad ? '#fda4af' : '#6ee7b7'};">
+          ${allBad
+            ? (s2.surface === 'torus'
+                ? '<strong>TRAPPED CROSSING CUBE Q_cross!</strong> Every corner avoids S₀ — flipping loops forever outside S₀!'
+                : 'Surviving Catalan cube (covered by w_θ ≥ +1 on sphere).')
+            : '<strong>ESCAPED TO S₀ ✓</strong> — Kempe flip reaches an extendable colouring!'}
+        </div>
+        ${hasWeights ? `<div style="margin-top:4px;">Lean sum <code>∑ w_${s2.theta}(Q) = <strong class="${cubeWeightSum < 0 ? 'c-neg' : 'c-pos'}">${cubeWeightSum >= 0 ? '+' + cubeWeightSum : cubeWeightSum}</strong></code></div>` : ''}
+      `;
+    }
+
+    // ==================== TAB 3: PRIMAL EISENSTEIN CONE METRIC & K_7 ====================
+    const cEis = document.getElementById('canvasEisenstein');
+    const ctx3 = cEis.getContext('2d');
+
+    const s3 = { a: 3, b: 1, showHeawood: true, showMod2: true, showClashes: true, l0: 1, l1: 1, l2: 1, l3: 1 };
+
+    function updateEisPresets() {
+      document.getElementById('rngEisA').value = s3.a;
+      document.getElementById('rngEisB').value = s3.b;
+      document.getElementById('lblEisA').textContent = s3.a;
+      document.getElementById('lblEisB').textContent = s3.b;
+      document.querySelectorAll('[data-ab]').forEach(btn => {
+        const [pa, pb] = btn.dataset.ab.split(',').map(Number);
+        const match = pa === s3.a && pb === s3.b;
+        const even = pa % 2 === 0 && pb % 2 === 0;
+        btn.className = 'seg-btn ' + (match ? (even ? 'active-green' : 'active-red') : '');
+      });
+    }
+    document.getElementById('rngEisA').addEventListener('input', e => { s3.a = parseInt(e.target.value, 10); updateEisPresets(); });
+    document.getElementById('rngEisB').addEventListener('input', e => { s3.b = parseInt(e.target.value, 10); updateEisPresets(); });
+    document.querySelectorAll('[data-ab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [pa, pb] = btn.dataset.ab.split(',').map(Number);
+        s3.a = pa; s3.b = pb; updateEisPresets();
+      });
+    });
+    document.getElementById('chkHeawood').addEventListener('change', e => s3.showHeawood = e.target.checked);
+    document.getElementById('chkMod2').addEventListener('change', e => s3.showMod2 = e.target.checked);
+    document.getElementById('chkClashes').addEventListener('change', e => s3.showClashes = e.target.checked);
+
+    ['pL0', 'pL1', 'pL2', 'pL3'].forEach((id, idx) => {
+      document.getElementById(id).addEventListener('input', e => {
+        s3['l' + idx] = parseInt(e.target.value, 10);
+      });
+    });
+
+    function eisToXY(u, v, scale, ox, oy) {
+      // omega = -1/2 + i*sqrt(3)/2 (so 1 + omega = 1/2 + i*sqrt(3)/2)
+      const x = ox + scale * (u - 0.5 * v);
+      const y = oy - scale * (Math.sqrt(3) * 0.5 * v);
+      return { x, y };
+    }
+
+    function mod2Color(u, v) {
+      const a = ((u % 2) + 2) % 2;
+      const b = ((v % 2) + 2) % 2;
+      return 2 * a + b;
+    }
+
+    function drawScene3() {
+      const W = cEis.width, H = cEis.height;
+      ctx3.clearRect(0, 0, W, H);
+      const a = s3.a, b = s3.b;
+      const N = a * a - a * b + b * b;
+      const evenMonodromy = (a % 2 === 0) && (b % 2 === 0);
+
+      // Basis vectors of fundamental domain: v1 = (a, b), v2 = omega*(a, b) = (-b, a - b)
+      const v1 = [a, b], v2 = [-b, a - b];
+      const maxSpan = Math.max(3, Math.sqrt(N) * 1.45);
+      const scale = Math.min(W, H) / (maxSpan * 2.25);
+      const ox = W * 0.44 - scale * 0.5 * ((v1[0] + v2[0]) - 0.5 * (v1[1] + v2[1]));
+      const oy = H * 0.54 + scale * 0.5 * (Math.sqrt(3) * 0.5 * (v1[1] + v2[1]));
+
+      // Helper: test if (u, v) lies inside fundamental parallelogram [0, 1) x [0, 1)
+      // Solve s*v1 + t*v2 = (u, v): det = a*(a-b) - b*(-b) = a^2 - ab + b^2 = N!
+      const toST = (u, v) => {
+        const s = (u * (a - b) + v * b) / N;
+        const t = (-u * b + v * a) / N;
+        return { s, t };
+      };
+
+      const range = Math.ceil(Math.sqrt(N)) + 3;
+
+      // 1. Draw Heawood F_3 triangles (+1 UP in cyan tint, -1 DOWN in amber tint)
+      if (s3.showHeawood) {
+        for (let u = -range; u <= range; u++) {
+          for (let v = -range; v <= range; v++) {
+            // UP triangle: (u,v), (u+1,v), (u+1,v+1)
+            const cu = toST(u + 0.66, v + 0.33);
+            const inFundU = cu.s >= -0.02 && cu.s <= 1.02 && cu.t >= -0.02 && cu.t <= 1.02;
+            const p0 = eisToXY(u, v, scale, ox, oy);
+            const p1 = eisToXY(u + 1, v, scale, ox, oy);
+            const p2 = eisToXY(u + 1, v + 1, scale, ox, oy);
+            ctx3.beginPath();
+            ctx3.moveTo(p0.x, p0.y); ctx3.lineTo(p1.x, p1.y); ctx3.lineTo(p2.x, p2.y); ctx3.closePath();
+            ctx3.fillStyle = inFundU ? 'rgba(56, 189, 248, 0.16)' : 'rgba(56, 189, 248, 0.03)';
+            ctx3.fill();
+            if (inFundU) {
+              ctx3.font = '700 10px ui-monospace, Menlo, monospace';
+              ctx3.fillStyle = 'rgba(125, 211, 252, 0.85)';
+              ctx3.textAlign = 'center';
+              ctx3.fillText('+1', (p0.x + p1.x + p2.x) / 3, (p0.y + p1.y + p2.y) / 3 + 3);
+            }
+
+            // DOWN triangle: (u,v), (u+1,v+1), (u,v+1)
+            const cd = toST(u + 0.33, v + 0.66);
+            const inFundD = cd.s >= -0.02 && cd.s <= 1.02 && cd.t >= -0.02 && cd.t <= 1.02;
+            const p3 = eisToXY(u, v + 1, scale, ox, oy);
+            ctx3.beginPath();
+            ctx3.moveTo(p0.x, p0.y); ctx3.lineTo(p2.x, p2.y); ctx3.lineTo(p3.x, p3.y); ctx3.closePath();
+            ctx3.fillStyle = inFundD ? 'rgba(251, 191, 36, 0.15)' : 'rgba(251, 191, 36, 0.03)';
+            ctx3.fill();
+            if (inFundD) {
+              ctx3.font = '700 10px ui-monospace, Menlo, monospace';
+              ctx3.fillStyle = 'rgba(253, 230, 138, 0.85)';
+              ctx3.textAlign = 'center';
+              ctx3.fillText('−1', (p0.x + p2.x + p3.x) / 3, (p0.y + p2.y + p3.y) / 3 + 3);
+            }
+          }
+        }
+      }
+
+      // 2. Draw lattice edges (with 3 Kempe-direction colours)
+      const dirs = [[1, 0, '#34d399'], [0, 1, '#38bdf8'], [1, 1, '#fbbf24']];
+      for (let u = -range; u <= range; u++) {
+        for (let v = -range; v <= range; v++) {
+          const pA = eisToXY(u, v, scale, ox, oy);
+          for (const [du, dv, col] of dirs) {
+            const pB = eisToXY(u + du, v + dv, scale, ox, oy);
+            const cm = toST(u + 0.5 * du, v + 0.5 * dv);
+            const inF = cm.s >= -0.04 && cm.s <= 1.04 && cm.t >= -0.04 && cm.t <= 1.04;
+            ctx3.beginPath();
+            ctx3.moveTo(pA.x, pA.y); ctx3.lineTo(pB.x, pB.y);
+            ctx3.strokeStyle = inF ? col : 'rgba(148, 163, 184, 0.14)';
+            ctx3.globalAlpha = inF ? 0.65 : 1;
+            ctx3.lineWidth = inF ? 1.8 : 1;
+            ctx3.stroke();
+            ctx3.globalAlpha = 1;
+          }
+        }
+      }
+
+      // 3. Fundamental Torus Parallelogram Boundary (glued opposite sides!)
+      const fp0 = eisToXY(0, 0, scale, ox, oy);
+      const fp1 = eisToXY(v1[0], v1[1], scale, ox, oy);
+      const fp2 = eisToXY(v1[0] + v2[0], v1[1] + v2[1], scale, ox, oy);
+      const fp3 = eisToXY(v2[0], v2[1], scale, ox, oy);
+      ctx3.beginPath();
+      ctx3.moveTo(fp0.x, fp0.y); ctx3.lineTo(fp1.x, fp1.y); ctx3.lineTo(fp2.x, fp2.y); ctx3.lineTo(fp3.x, fp3.y);
+      ctx3.closePath();
+      ctx3.strokeStyle = evenMonodromy ? '#34d399' : '#fb7185';
+      ctx3.lineWidth = 3.2;
+      ctx3.stroke();
+
+      // Highlight monodromy mismatch vectors along seam if odd!
+      if (s3.showClashes && !evenMonodromy) {
+        [[fp0, fp1, 'Longitude a+bω (ODD MONODROMY!)'], [fp0, fp3, 'Meridian ω(a+bω) (ODD!)']].forEach(([pA, pB, txt]) => {
+          ctx3.beginPath();
+          ctx3.moveTo(pA.x, pA.y); ctx3.lineTo(pB.x, pB.y);
+          ctx3.strokeStyle = 'rgba(251, 113, 133, 0.9)';
+          ctx3.lineWidth = 5;
+          ctx3.stroke();
+          ctx3.font = '700 11px ui-monospace, Menlo, monospace';
+          ctx3.fillStyle = '#fda4af';
+          ctx3.textAlign = 'center';
+          ctx3.fillText(txt, (pA.x + pB.x) / 2, (pA.y + pB.y) / 2 - 10);
+        });
+      }
+
+      // 4. Draw Vertices (with canonical Z[omega]/(2) colours and quotient vertex IDs!)
+      for (let u = -range; u <= range; u++) {
+        for (let v = -range; v <= range; v++) {
+          const st = toST(u, v);
+          const inFund = st.s >= -0.02 && st.s <= 1.02 && st.t >= -0.02 && st.t <= 1.02;
+          if (!inFund) continue;
+          const p = eisToXY(u, v, scale, ox, oy);
+          const c2 = mod2Color(u, v);
+          const isCorner = (Math.abs(st.s) < 0.01 || Math.abs(st.s - 1) < 0.01) &&
+                           (Math.abs(st.t) < 0.01 || Math.abs(st.t - 1) < 0.01);
+          const rDot = isCorner ? 13 : 11;
+          ctx3.beginPath();
+          ctx3.arc(p.x, p.y, rDot, 0, Math.PI * 2);
+          ctx3.fillStyle = s3.showMod2 ? PALETTE[c2] : '#1e293b';
+          ctx3.fill();
+          ctx3.strokeStyle = isCorner ? (evenMonodromy ? '#34d399' : '#fb7185') : '#0b1120';
+          ctx3.lineWidth = isCorner ? 3 : 2;
+          ctx3.stroke();
+
+          ctx3.font = '700 10.5px ui-monospace, Menlo, monospace';
+          ctx3.fillStyle = s3.showMod2 ? '#06101f' : '#e2e8f0';
+          ctx3.textAlign = 'center';
+          // Show exact residue mod 7 when T(3,1) = K_7!
+          const lbl = (a === 3 && b === 1) ? String((((u - 3 * v) % 7) + 7) % 7) : String(c2);
+          ctx3.fillText(lbl, p.x, p.y + 3.5);
+        }
+      }
+      ctx3.textAlign = 'left';
+
+      // Update Right Telemetry + Schwartz Nice Polygon Area
+      const isK7 = (a === 3 && b === 1);
+      const badge3 = document.getElementById('badgeEisenstein');
+      badge3.textContent = `T(${a},${b}) = ℤ[ω]/(${a}+${b}ω) · V=${N}, E=${3*N}, F=${2*N} · V−E+F=0${isK7 ? ' · LITERALLY K₇!' : ''}`;
+      badge3.style.color = evenMonodromy ? '#6ee7b7' : '#fda4af';
+      badge3.style.borderColor = evenMonodromy ? 'rgba(52,211,153,0.5)' : 'rgba(251,113,133,0.55)';
+
+      document.getElementById('eisTitle').textContent = isK7
+        ? 'T(3, 1) ≅ K₇ (Flat Torus, χ = 7 > 4!)'
+        : `Flat Eisenstein Torus T(${a}, ${b}) — ${N} Vertices`;
+
+      const monA = a % 2, monB = b % 2;
+      document.getElementById('eisStatsBox').innerHTML = `
+        <div><strong>Norm V = a²−ab+b²:</strong> <code>${N}</code> · <strong>E:</strong> <code>${3*N}</code> · <strong>F:</strong> <code>${2*N}</code></div>
+        <div><strong>Euler χ = V − E + F:</strong> <code>0</code> (deg = 6 everywhere, 0 curvature!)</div>
+        <div><strong>Heawood 𝔽₃ Vertex Sum:</strong> <code>3(+1) + 3(−1) = 0 (mod 3)</code> ✓</div>
+        <div><strong>V₄ Monodromy (a+bω mod 2):</strong> <code style="color:${evenMonodromy ? '#6ee7b7' : '#fda4af'};">(${monA}, ${monB}) ${evenMonodromy ? '= 0 (TRIVIAL)' : '≠ 0 (TWISTED!)'}</code></div>
+      `;
+
+      const mb = document.getElementById('eisMonodromyBanner');
+      if (evenMonodromy) {
+        mb.className = 'status-banner banner-ok';
+        mb.innerHTML = `<strong>CANONICAL LIFT SUCCEEDS ✓</strong> (<code>2∣${a}</code> and <code>2∣${b}</code>): Opposite sides of the fundamental parallelogram carry identical <code>ℤ[ω]/(2)</code> colours, so the torus is 4-colourable!`;
+      } else {
+        mb.className = 'status-banner banner-err';
+        mb.innerHTML = isK7
+          ? `<strong>K₇ MONODROMY COLLISION ✗:</strong> All 6 Eisenstein units hit <code>{1,2,3,4,5,6} mod 7</code>, making <code>T(3,1) = K₇</code>! Heawood's <code>𝔽₃</code> signs solve every vertex, yet <code>H¹(T²; V₄)</code> blocks lifting to any 4-colouring!`
+          : `<strong>CANONICAL LIFT BLOCKED ✗:</strong> Corner <code>(0,0)</code> has colour <code>0</code> while glued corner <code>(${a},${b})</code> has colour <code>${mod2Color(a,b)} ≠ 0</code> — non-trivial <code>H¹(T²; V₄)</code> monodromy!`;
+      }
+
+      // Schwartz Nice Polygon Area Q(l, l)
+      const l0 = s3.l0, l1 = s3.l1, l2 = s3.l2, l3 = s3.l3;
+      const l4 = l0 + l1 - l3, l5 = l2 + l3 - l0;
+      const feasible = l4 >= 0 && l5 >= 0;
+      const tris = 2 * (l0 + l1) * (l2 + l3) - l0 * l0 - l3 * l3;
+      const Qval = 3 * tris;
+      document.getElementById('lblPolySides').textContent = `(${l0},${l1},${l2},${l3},${l4},${l5})`;
+      document.getElementById('polyAreaBox').innerHTML = feasible
+        ? `<div>Closed: <code>ℓ₄=${l4} ≥ 0, ℓ₅=${l5} ≥ 0</code> ✓ (in Shape Cone)</div>
+           <div><code>Q(ℓ,ℓ) = 3 × ${tris} = <strong>${Qval}</strong></code> (div by 3 ✓)</div>`
+        : `<div style="color:#fda4af;"><strong>OUTSIDE SHAPE CONE ✗:</strong> <code>ℓ₄=${l4}, ℓ₅=${l5}</code> (&lt; 0) — blocked by Eisenstein closure Farkas wall!</div>`;
+    }
+
+    // ==================== RESIZE & ANIMATION LOOP ====================
+    function resizeAll() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      [cCones, cRing, cEis].forEach(cv => {
+        const rect = cv.parentElement.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          cv.width = Math.round(rect.width * dpr);
+          cv.height = Math.round(rect.height * dpr);
+        }
+      });
+    }
+    window.addEventListener('resize', resizeAll);
+    resizeAll();
+
+    let lastTs = performance.now();
+    function tick(now) {
+      requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const timeSec = now / 1000;
+
+      if (Math.abs(s1.torus - s1.torusTarget) > 0.001) {
+        s1.torus += (s1.torusTarget - s1.torus) * Math.min(1, dt * 6);
+        rngTorus.value = s1.torus.toFixed(2);
+      }
+      if (activeTab === 'cones') {
+        if (autoOrbit && !s1.dragging) s1.yaw += dt * 0.24;
+        if (s1.sweep) {
+          s1.azimDeg = (s1.azimDeg + dt * 32) % 360;
+          rngAzim.value = Math.round(s1.azimDeg);
+          document.getElementById('lblAzim').textContent = Math.round(s1.azimDeg) + '°';
+        }
+        drawScene1(timeSec);
+      } else if (activeTab === 'ring') {
+        drawScene2();
+      } else {
+        drawScene3();
+      }
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -754,6 +754,7 @@ end SkepticalAudit
 #print axioms FourColor.ConstructiveShowcase.icosahedron_colorable_four
 #print axioms FourColor.SimpleEquivalences.heawood_f3_vertex_sum_eq_zero
 #print axioms FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3
+#print axioms FourColor.SimpleEquivalences.colorable_four_of_heawood_f3_face_signs
 #print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul
 #print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_mem_colP
 #print axioms FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul

@@ -119,6 +119,7 @@ for pure_thm in [
     "FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid",
     "FourColor.SimpleEquivalences.heawood_f3_vertex_sum_eq_zero",
     "FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3",
+    "FourColor.SimpleEquivalences.colorable_four_of_heawood_f3_face_signs",
     "FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul",
     "FourColor.PlanarSpanFarkas.exteriorCountVec_mem_colP",
     "FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul",
