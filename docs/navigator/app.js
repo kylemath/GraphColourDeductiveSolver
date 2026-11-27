@@ -280,6 +280,7 @@ function updateGlobalProgress() {
   const stats = Tree.getStats(State.getTree());
   const bar = document.getElementById('global-progress-bar');
   const segments = [
+    ['compiled', 'Compiled', 'var(--green)'],
     ['proved', 'Proved', 'var(--green)'],
     ['computed', 'Computed', 'var(--cyan)'],
     ['inProgress', 'In progress', 'var(--accent)'],
@@ -303,7 +304,8 @@ function updateGlobalProgress() {
     labels.push(count + ' ' + label.toLowerCase());
   }
   bar.title = labels.join(' · ');
-  document.getElementById('global-progress-text').textContent = leaves + ' end branches';
+  const suffix = Tree.isProofConeOnly() ? ' proof-cone leaves' : ' end branches';
+  document.getElementById('global-progress-text').textContent = leaves + suffix;
 }
 
 
@@ -354,12 +356,62 @@ document.addEventListener('DOMContentLoaded', () => {
     () => { State.save(); updateGlobalProgress(); }
   );
 
+  function syncProofConeToggle() {
+    const btn = document.getElementById('btn-proof-cone');
+    if (!btn) return;
+    const coneOn = Tree.isProofConeOnly();
+    const tree = State.getTree();
+    const wasCone = coneOn;
+    Tree.setProofConeOnly(false);
+    const fullTotal = Tree.getStats(tree).total;
+    Tree.setProofConeOnly(true);
+    const coneTotal = Tree.getStats(tree).total;
+    Tree.setProofConeOnly(wasCone);
+    const hidden = Math.max(0, fullTotal - coneTotal);
+    btn.classList.toggle('active', coneOn);
+    btn.setAttribute('aria-pressed', coneOn ? 'true' : 'false');
+    btn.textContent = coneOn
+      ? 'Proof Cone Only (' + coneTotal + '/' + fullTotal + ') · Show ' + hidden + ' Hidden'
+      : 'Hide Dead Branches (Proof Cone Only)';
+  }
+
   function renderAll() {
     const tree = State.getTree();
     Tree.render(document.getElementById('tree-container'), tree, 0);
     updateGlobalProgress();
     renderJournal();
+    syncProofConeToggle();
     if (window.TreeView) window.TreeView.refresh();
+  }
+
+  // Proof-cone toggle state: URL query (?cone=1 / ?cone=0) overrides localStorage
+  const CONE_STORAGE_KEY = 'proofNavigator_proofConeOnly';
+  (() => {
+    let initialCone = false;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('cone') || params.has('proofCone')) {
+        const raw = (params.get('cone') ?? params.get('proofCone') ?? '').toLowerCase();
+        initialCone = raw === '1' || raw === 'true' || raw === 'yes' || raw === '';
+      } else {
+        initialCone = localStorage.getItem(CONE_STORAGE_KEY) === '1';
+      }
+    } catch (e) {}
+    Tree.setProofConeOnly(initialCone);
+  })();
+
+  const coneBtn = document.getElementById('btn-proof-cone');
+  if (coneBtn) {
+    coneBtn.addEventListener('click', () => {
+      const next = !Tree.isProofConeOnly();
+      Tree.setProofConeOnly(next);
+      try { localStorage.setItem(CONE_STORAGE_KEY, next ? '1' : '0'); } catch (e) {}
+      if (next) {
+        const cur = Detail.getCurrent();
+        if (cur && !Tree.isInProofCone(cur)) Detail.hide();
+      }
+      renderAll();
+    });
   }
 
   renderAll();

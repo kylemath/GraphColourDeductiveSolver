@@ -18,7 +18,7 @@ inductive definition**:
    - `shortSepCycle` (`3 ≤ r ≤ 5`): separating `3`-, `4`-, or non-trivial `5`-cycle splitting `M`
      (or `M.mirror`) into smaller side maps;
    - `tightK3Patch` (`6 ≤ r ≤ 14`): an embedded `seedK3`-synthesized patch from `verifiedRot633`
-     (`249 D + 333 CF + 51 CM`) on a 6-tight triangulation.
+     (`249 D + 384 C`) on a 6-tight triangulation.
 3. **Purely Geometric Reduction Tree (`ReducesToTrivialK3`)**:
    Every spherical map reduces via `triangulateMesh` and `ringSpliceStep` to `trivialBase` leaves
    (`every_sphericalMap_reducesToTrivialK3`), and evaluating that tree bottom-up produces an

@@ -199,8 +199,8 @@ def OccExact (T : SphericalMap n) (r : ℕ) (ρ : ℕ → Fin n) (ι : Fin m →
   (∀ a b, intAdj a b = true → T.Adj (ι a) (ι b)) ∧
   (∀ a t, t < r → ringAdj a t = true → T.Adj (ι a) (ρ t))
 
-/-- `XRingSimple` is vacuous when `X` has no ring–interior edge: such entries (921 of the 1,010 on
-Studio head 3cfd7f18) need no ring condition beyond the D occurrence's (folds and pinches allowed). -/
+/-- `XRingSimple` is vacuous when `X` has no ring–interior edge: such entries need no ring
+condition beyond the D occurrence's (folds and pinches allowed). -/
 theorem xRingSimple_nil (r : ℕ) (ρ : ℕ → Fin n) : XRingSimple [] r ρ := by
   intro t a h
   simp at h
@@ -208,7 +208,7 @@ theorem xRingSimple_nil (r : ℕ) (ρ : ℕ → Fin n) : XRingSimple [] r ρ := 
 /-- **Bridge to `OccExact` from rotation facts.** If every listed neighbour of each interior vertex
 occurs in the rotation of `T` at that vertex, as in the per-key rotation occurrences (`occ24`'s
 `Occ`: "the rotation of `T` at every interior vertex is the free-completion rotation") and in
-Job 26's 2-ball embedding, then the occurrence is exact. -/
+the 2-ball embedding bridge, then the occurrence is exact. -/
 theorem occExact_of_nx {r : ℕ} {ι : Fin m → Fin n} {intAdj : Fin m → Fin m → Bool}
     {ringAdj : Fin m → ℕ → Bool}
     (hI : ∀ a b, intAdj a b = true → ∃ u, Nx T (ι a) u (ι b))

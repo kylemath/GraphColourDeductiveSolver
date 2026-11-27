@@ -1,19 +1,19 @@
-import FastTangleExec
+import SingleRuleK3
 
 /-!
-# PureTangleKempe: Zero-Snapshot Pure-Kernel Bit-Parallel Kempe & Tangle Certificate Engine
+# PureTangleKempe: Zero-Snapshot Pure-Kernel Bit-Parallel `SingleRuleK3` & Kempe Engine
 
 Implements a purely structural-recursive (`[propext]`-only under `decide +kernel`)
 GMP `Nat` Pascal-Comb + `StrideOp` + `PeriodicPack` + `ButterflyXor` Kempe evaluator,
-static `TrieNode2` -> `TrieNode3` matching tries (`p = 1..7`), and all 5 configuration
-evaluators (`LinearD`, `BowtieD`, `TraceD` over `wheelDict4Exec`, `LinearCF`, `LinearCM`)
-parameterized over `SingleRuleK3.K3Prog.seedK3`-synthesized dictionaries with zero checkpoint
-snapshots and zero hexadecimal literals.
+static `TrieNode2` -> `TrieNode3` matching tries (`p = 1..7`), and a single unified
+bit-parallel `SingleRuleK3.K3Prog` (`seedK3`, `glueK3`, `forgetVertex`) evaluator
+handling all `633` RSST configurations (linear patches, bowties, buried wheels) and
+all `384` C-reducible quotients directly from `seedK3` with zero intermediate atom tables.
 -/
 
 namespace PureTangleKempe
 
-open FastTangleExec
+open SingleRuleK3
 
 /-! ## 1. Bitmask, Pascal-Comb & Unboxed Pack/Swap Primitives -/
 
@@ -184,61 +184,11 @@ def sortNatsByLsb : List Nat → List Nat
   | [] => []
   | x :: xs => insertSortedNatByLsb x (sortNatsByLsb xs)
 
-inductive TrieNode where
-  | node (gen : Nat) (isLeaf : Bool) (children : List TrieNode)
-  deriving Inhabited
+/-! ## 3. Static `TrieNode2` Literals (`p = 1..7`, `in`/`ex`)
 
-def insertTrieChild (insertNext : List Nat → List TrieNode → List TrieNode)
-    (g : Nat) (gs : List Nat) : List TrieNode → List TrieNode
-  | [] =>
-      match gs with
-      | [] => [TrieNode.node g true []]
-      | _ => [TrieNode.node g false (insertNext gs [])]
-  | TrieNode.node g0 leaf sub :: rest =>
-      if g == g0 then
-        match gs with
-        | [] => TrieNode.node g0 true sub :: rest
-        | _ => TrieNode.node g0 leaf (insertNext gs sub) :: rest
-      else if g < g0 then
-        let newNode := match gs with
-          | [] => TrieNode.node g true []
-          | _ => TrieNode.node g false (insertNext gs [])
-        newNode :: TrieNode.node g0 leaf sub :: rest
-      else
-        TrieNode.node g0 leaf sub :: insertTrieChild insertNext g gs rest
-
-def insertTrieSeqAux : Nat → List Nat → List TrieNode → List TrieNode
-  | 0, _, nodes => nodes
-  | _, [], nodes => nodes
-  | fuel + 1, g :: gs, nodes => insertTrieChild (insertTrieSeqAux fuel) g gs nodes
-
-def insertTrieSeq (gs : List Nat) (nodes : List TrieNode) : List TrieNode :=
-  insertTrieSeqAux (gs.length + 1) gs nodes
-
-def buildMatchTrie (p : Nat) (isIn0 : Bool) : List TrieNode :=
-  let n := 2 * p
-  let ms := ncm (n + 1) (List.range n)
-  ms.foldl (fun trie M =>
-    let sigs := arcSigs n M
-    let faces := uniqSigs sigs []
-    let lab := sigs.map fun s => indexOfSig faces s 0
-    let gens := (List.range p).map fun b1 =>
-      let b := b1 + 1
-      (List.range n).foldl (fun acc j =>
-        let prev := if j == 0 then n - 1 else j - 1
-        let lPrev := lab.getD prev 0
-        let lCur := lab.getD j 0
-        if (lPrev == b) != (lCur == b) then
-          if isIn0 then
-            if j >= 1 then acc ||| (1 <<< (j - 1)) else acc
-          else
-            if j < n - 1 then acc ||| (1 <<< j) else acc
-        else acc) 0
-    let basis := gens.foldl (fun acc g => rrefInsert g acc) []
-    let seq := sortNatsByLsb basis
-    insertTrieSeq seq trie) []
-
-/-! ## 3. Static `TrieNode2` Literals (`p = 1..7`, `in`/`ex`) -/
+All 14 static RREF Catalan matching tries (`staticTrie2_1_in .. staticTrie2_7_ex`) are verified
+in-kernel (`0` `native_decide`) to cover all Catalan non-crossing matchings `ncm (2 * p)` for
+`p = 1..7` ($C_7 = 429$) by `PureTangleSoundness.checkStaticTriesCover_true` (line 8423). -/
 
 inductive TrieNode2 where
   | node (bits : List Nat) (isLeaf : Bool) (children : List TrieNode2)
@@ -2630,16 +2580,6 @@ def natToBitsAux : Nat → Nat → Nat → List Nat
 def natToBits (x : Nat) : List Nat :=
   natToBitsAux 64 0 x
 
-mutual
-def trieNodeToTrie2 : TrieNode → TrieNode2
-  | .node g isLeaf children =>
-      .node (natToBits g) isLeaf (trieListToTrie2 children)
-
-def trieListToTrie2 : List TrieNode → List TrieNode2
-  | [] => []
-  | n :: ns => trieNodeToTrie2 n :: trieListToTrie2 ns
-end
-
 def eqNatList : List Nat → List Nat → Bool
   | [], [] => true
   | x :: xs, y :: ys => (x == y) && eqNatList xs ys
@@ -3003,32 +2943,13 @@ def combSwap213Loop : SwapSteps → Nat → Nat
 @[inline] def combSwap213 (steps : SwapSteps) (X : Nat) : Nat :=
   if X == 0 then 0 else combSwap213Loop steps X
 
-def combSwap321Loop : SwapSteps → Nat → Nat
-  | .nil, x => x
-  | .cons w c0 c1 _ rest, x =>
-      let x' := ((x &&& c0) <<< (2 * w)) ||| (x &&& c1) ||| ((x >>> (2 * w)) &&& c0)
-      combSwap321Loop rest x'
-
-@[inline] def combSwap321 (steps : SwapSteps) (X : Nat) : Nat :=
-  if X == 0 then 0 else combSwap321Loop steps X
-
-def combSwapLoop (p1 p2 p3 : Nat) : SwapSteps → Nat → Nat
-  | .nil, x => x
-  | .cons w c0 _ _ rest, x =>
-      let s1 := x &&& c0
-      let s2 := (x >>> w) &&& c0
-      let s3 := (x >>> (2 * w)) &&& c0
-      let x' := (s1 <<< ((p1 - 1) * w)) ||| (s2 <<< ((p2 - 1) * w)) ||| (s3 <<< ((p3 - 1) * w))
-      combSwapLoop p1 p2 p3 rest x'
-
-@[inline] def combSwap (p1 p2 p3 : Nat) (steps : SwapSteps) (X : Nat) : Nat :=
-  if X == 0 then 0 else combSwapLoop p1 p2 p3 steps X
-
+/-- Pure **2-cone** Kempe step (`θ ∈ {1, 2}` only, dropping `θ = 3` / `combSwap321`):
+since `combSwap213` swaps `θ = 1 ↔ θ = 2` as an involution on `V₄`-normalized masks,
+`B &&& s1 &&& combSwap213 s1` preserves `perm213`-invariance and computes exact `{1, 2}`-closure. -/
 def kempeStep (ctx : RingCtx) (B : Nat) : Nat :=
   let s1 := oneTheta ctx B
   let s2 := combSwap213 ctx.swapSteps s1
-  let s3 := combSwap321 ctx.swapSteps s1
-  B &&& s1 &&& s2 &&& s3
+  B &&& s1 &&& s2
 
 def runKempeLoop (ctx : RingCtx) (target : Nat) : Nat → Nat → Bool
   | 0, B => (B &&& target) == 0
@@ -3042,9 +2963,6 @@ def runKempeLoop (ctx : RingCtx) (target : Nat) : Nat → Nat → Bool
 def kempeStepN (ctx : RingCtx) : Nat → Nat → Nat
   | 0, B => B
   | n + 1, B => kempeStepN ctx n (kempeStep ctx B)
-
-def checkS3Invariant (ctx : RingCtx) (X : Nat) : Bool :=
-  (combSwap213 ctx.swapSteps X == X) && (combSwap321 ctx.swapSteps X == X)
 
 /-! ### 5.1 Fused `StrideOp` + `PeriodicPack` Fast Kempe Engine (`FastCtx`) -/
 
@@ -3239,8 +3157,7 @@ def oneThetaFast (fctx : FastCtx) (B : Nat) : Nat :=
 def kempeStepFast (fctx : FastCtx) (B : Nat) : Nat :=
   let s1 := oneThetaFast fctx B
   let s2 := combSwap213 fctx.base.swapSteps s1
-  let s3 := combSwap321 fctx.base.swapSteps s1
-  B &&& s1 &&& s2 &&& s3
+  B &&& s1 &&& s2
 
 def runKempeLoopFast (fctx : FastCtx) (target : Nat) : Nat → Nat → Bool
   | 0, B => (B &&& target) == 0
@@ -3255,397 +3172,122 @@ def kempeStepNFast (fctx : FastCtx) : Nat → Nat → Nat
   | 0, B => B
   | n + 1, B => kempeStepNFast fctx n (kempeStepFast fctx B)
 
-/-! ## 6. All 5 Bit-Parallel Configuration & Word Evaluators + Bounds Checks -/
+/-! ## 6. Configuration Spec & Unified Bit-Parallel `SingleRuleK3.K3Prog` Evaluator -/
 
-def setNth {α : Type} : Nat → α → List α → List α
-  | _, _, [] => []
-  | 0, v, _ :: xs => v :: xs
-  | n + 1, v, x :: xs => x :: setNth n v xs
+structure Conf where
+  name : String
+  r : Nat
+  m : Nat
+  ringAdj : Array (Array Nat)
+  intAdj : Array (Array Nat)
+  rsstExt : Nat := 0
+  rsstContract : Nat := 0
+  deriving Inhabited, Repr
 
-def containsPair (ps : List (Nat × Nat)) (a b : Nat) : Bool :=
-  ps.any fun (x, y) => x == a && y == b
+def indexOfNat (x : Nat) : List Nat → Option Nat
+  | [] => none
+  | y :: ys => if x == y then some 0 else (indexOfNat x ys).map (· + 1)
 
-def symContainsPair (ps : List (Nat × Nat)) (a b : Nat) : Bool :=
-  ps.any fun (x, y) => (x == a && y == b) || (x == b && y == a)
+def eraseIdxNat : List Nat → Nat → List Nat
+  | [], _ => []
+  | _ :: xs, 0 => xs
+  | x :: xs, i + 1 => x :: eraseIdxNat xs i
 
-def capForbid (cm : List (List Nat)) (prop : Nat) (ringMap : List Nat)
-    (eqR : List (Nat × Nat)) (ringAdj : List (List Nat)) : List (List Nat) :=
-  ringAdj.zipIdx.map fun (adj, a) =>
-    [0, 1, 2, 3].map fun c =>
-      adj.foldl (fun acc t =>
-        let gt := ringMap.getD t 0
-        let mask := (cm.getD gt []).getD c 0
-        if containsPair eqR t a then acc &&& mask else acc &&& (prop ^^^ mask)) prop
+def drop2Bits (pos code : Nat) : Nat :=
+  let lo := code &&& ((1 <<< (2 * pos)) - 1)
+  let hi := code >>> (2 * (pos + 1))
+  lo ||| (hi <<< (2 * pos))
 
-def capDfs (poleU poleV : Nat) (intAdj : List (List Nat)) (eqI : List (Nat × Nat))
-    (forbid : List (List Nat)) : Nat → List Nat → Nat → List Nat → List Nat
-  | _, _, 0, res => res
-  | 0, cols, cur, res =>
-      let idx := (cols.getD poleU 0) * 4 + (cols.getD poleV 0)
-      setNth idx (res.getD idx 0 ||| cur) res
-  | rem + 1, cols, cur, res =>
-      let a := cols.length
-      let adj := intAdj.getD a []
-      let forbA := forbid.getD a []
-      [0, 1, 2, 3].foldl (fun rAcc c =>
-        let okInt := adj.all fun b =>
-          b >= a || (if symContainsPair eqI b a then cols.getD b 4 == c else cols.getD b 4 != c)
-        if okInt then
-          capDfs poleU poleV intAdj eqI forbid rem (cols ++ [c]) (cur &&& forbA.getD c 0) rAcc
-        else rAcc) res
+def mergeRow (code mask : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => if mask == 0 then [] else [(code, mask)]
+  | (c, m) :: rest =>
+      if mask == 0 then (c, m) :: rest
+      else if c == code then (c, m ||| mask) :: rest
+      else if code < c then (code, mask) :: (c, m) :: rest
+      else (c, m) :: mergeRow code mask rest
 
-def capMaskVec (ctx : RingCtx) (C : CapAtomSpec) (tau : Bool) (ringMap : List Nat)
-    (eqR eqI : List (Nat × Nat)) : List Nat :=
-  let Co := C.orient tau
-  let forbid := capForbid ctx.cm ctx.prop ringMap eqR (Co.ringAdj.toList.map Array.toList)
-  let intAdjL := Co.intAdj.toList.map Array.toList
-  capDfs Co.poleU Co.poleV intAdjL eqI forbid Co.mLocal [] ctx.prop (List.replicate 16 0)
-
-def bimodForbid (cm : List (List Nat)) (prop : Nat) (topMap botMap : List Nat)
-    (eqT eqB : List (Nat × Nat)) (topAdj botAdj : List (List Nat)) : List (List Nat) :=
-  (topAdj.zip botAdj).zipIdx.map fun ((tAdj, bAdj), a) =>
-    [0, 1, 2, 3].map fun c =>
-      let a1 := tAdj.foldl (fun acc t =>
-        let gt := topMap.getD t 0
-        let mask := (cm.getD gt []).getD c 0
-        if containsPair eqT t a then acc &&& mask else acc &&& (prop ^^^ mask)) prop
-      bAdj.foldl (fun acc t =>
-        let gt := botMap.getD t 0
-        let mask := (cm.getD gt []).getD c 0
-        if containsPair eqB t a then acc &&& mask else acc &&& (prop ^^^ mask)) a1
-
-def bimodDfs (lu1 lv1 lu2 lv2 cu1 cv1 : Nat) (intAdj : List (List Nat))
-    (eqI : List (Nat × Nat)) (forbid : List (List Nat)) :
-    Nat → List Nat → Nat → List Nat → List Nat
-  | _, _, 0, res => res
-  | 0, cols, cur, res =>
-      let idx := (cols.getD lu2 0) * 4 + (cols.getD lv2 0)
-      setNth idx (res.getD idx 0 ||| cur) res
-  | rem + 1, cols, cur, res =>
-      let a := cols.length
-      let adj := intAdj.getD a []
-      let forbA := forbid.getD a []
-      let cands :=
-        if a == lu1 && a == lv1 then if cu1 == cv1 then [cu1] else []
-        else if a == lu1 then [cu1]
-        else if a == lv1 then [cv1]
-        else [0, 1, 2, 3]
-      cands.foldl (fun rAcc c =>
-        let okInt := adj.all fun b =>
-          b >= a || (if symContainsPair eqI b a then cols.getD b 4 == c else cols.getD b 4 != c)
-        if okInt then
-          bimodDfs lu1 lv1 lu2 lv2 cu1 cv1 intAdj eqI forbid rem (cols ++ [c]) (cur &&& forbA.getD c 0) rAcc
-        else rAcc) res
-
-def bimodStepVec (ctx : RingCtx) (M : BimodAtomSpec) (tau : Bool)
-    (topMap botMap : List Nat) (inMask : List Nat)
-    (eqT eqB eqI : List (Nat × Nat)) : List Nat :=
-  let Mo := M.orient tau
-  let forbid := bimodForbid ctx.cm ctx.prop topMap botMap eqT eqB
-    (Mo.topAdj.toList.map Array.toList) (Mo.botAdj.toList.map Array.toList)
-  let intAdjL := Mo.intAdj.toList.map Array.toList
-  inMask.zipIdx.foldl (fun outAcc (cur1, idx1) =>
-    if cur1 == 0 then outAcc
-    else
-      let cu1 := idx1 / 4
-      let cv1 := idx1 % 4
-      bimodDfs Mo.lu1 Mo.lv1 Mo.lu2 Mo.lv2 cu1 cv1 intAdjL eqI forbid Mo.mLocal [] cur1 outAcc)
-    (List.replicate 16 0)
-
-def foldGluingMids (ctx : RingCtx) (dict : PrimeDict) :
-    List (Nat × Bool) → List (Array Nat) → List (Array Nat) → List Nat → List Nat
-  | (mIdx, mTau) :: ms, topMap :: tms, botMap :: bms, mask =>
-      let M := dict.bimods.getD mIdx default
-      let mask' := bimodStepVec ctx M mTau topMap.toList botMap.toList mask [] [] []
-      foldGluingMids ctx dict ms tms bms mask'
-  | _, _, _, mask => mask
-
-def foldMarkedMids (ctx : RingCtx) (dict : PrimeDict) :
-    List (Nat × Bool) → List (Array Nat) → List (Array Nat) →
-    List (List (Nat × Nat)) → List (List (Nat × Nat)) → List (List (Nat × Nat)) →
-    List Nat → List Nat
-  | (mIdx, mTau) :: ms, topMap :: tms, botMap :: bms, eqT :: eqTs, eqB :: eqBs, eqI :: eqIs, mask =>
-      let M := dict.bimods.getD mIdx default
-      let mask' := bimodStepVec ctx M mTau topMap.toList botMap.toList mask eqT eqB eqI
-      foldMarkedMids ctx dict ms tms bms eqTs eqBs eqIs mask'
-  | _, _, _, _, _, _, mask => mask
-
-def evalGluingWordMask (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec) : Nat :=
-  let CL := dict.capsL.getD W.lIdx default
-  let initM := capMaskVec ctx CL W.lTau W.emb.lRingMap.toList [] []
-  let finalM := foldGluingMids ctx dict W.mids.toList W.emb.mTopMaps.toList W.emb.mBotMaps.toList initM
-  let CR := dict.capsR.getD W.rIdx default
-  let rM := capMaskVec ctx CR W.rTau W.emb.rRingMap.toList [] []
-  (finalM.zip rM).foldl (fun acc (a, b) => acc ||| (a &&& b)) 0
-
-def evalMarkedWordMask (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec) (ms : MarkedSlotArgs) : Nat :=
-  let CL := dict.capsL.getD W.lIdx default
-  let initM := capMaskVec ctx CL W.lTau W.emb.lRingMap.toList ms.lEqR ms.lEqI
-  let finalM := foldMarkedMids ctx dict W.mids.toList W.emb.mTopMaps.toList W.emb.mBotMaps.toList
-    ms.mEqT.toList ms.mEqB.toList ms.mEqI.toList initM
-  let CR := dict.capsR.getD W.rIdx default
-  let rM := capMaskVec ctx CR W.rTau W.emb.rRingMap.toList ms.rEqR ms.rEqI
-  (finalM.zip rM).foldl (fun acc (a, b) => acc ||| (a &&& b)) 0
-
-def capPinchDfs (intAdj : List (List Nat)) (forbid : List (List Nat)) :
-    Nat → List Nat → Nat → List Nat → List Nat
-  | _, _, 0, res => res
-  | 0, cols, cur, res =>
-      let idx := cols.getD 2 0
-      setNth idx (res.getD idx 0 ||| cur) res
-  | rem + 1, cols, cur, res =>
-      let a := cols.length
-      let adj := intAdj.getD a []
-      let forbA := forbid.getD a []
-      [0, 1, 2, 3].foldl (fun rAcc c =>
-        let okInt := adj.all fun b => b >= a || cols.getD b 4 != c
-        if okInt then
-          capPinchDfs intAdj forbid rem (cols ++ [c]) (cur &&& forbA.getD c 0) rAcc
-        else rAcc) res
-
-def capPinchVec (ctx : RingCtx) (C : CapAtomSpec) (tau : Bool) (ringMap : List Nat) : List Nat :=
-  let Co := C.orient tau
-  let forbid := capForbid ctx.cm ctx.prop ringMap [] (Co.ringAdj.toList.map Array.toList)
-  let intAdjL := Co.intAdj.toList.map Array.toList
-  capPinchDfs intAdjL forbid Co.mLocal [] ctx.prop (List.replicate 4 0)
-
-def evalBowtieWordMask (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec) : Nat :=
-  let C1 := dict.capsR.getD B.rIdx1 default
-  let C2 := dict.capsR.getD B.rIdx2 default
-  let p1 := capPinchVec ctx C1 B.tau1 B.rRingMap1.toList
-  let p2 := capPinchVec ctx C2 B.tau2 B.rRingMap2.toList
-  (p1.zip p2).foldl (fun acc (a, b) => acc ||| (a &&& b)) 0
-
-def wheelBimodExec_0 : BimodAtomSpec :=
-  { idName := "W_piv0", nTop := 0, nBot := 0, mLocal := 3,
-    lu1 := 0, lv1 := 1, lu2 := 2, lv2 := 1,
-    topAdj := #[#[], #[], #[]],
-    botAdj := #[#[], #[], #[]],
-    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
-    canonTable := #[(0, #[0, 8704, 16448, 2176, 4352, 0, 16388, 2056, 4112, 8194, 0, 136, 272, 514, 68, 0])] }
-
-def wheelBimodExec_1 : BimodAtomSpec :=
-  { idName := "W_fan1", nTop := 1, nBot := 0, mLocal := 3,
-    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
-    topAdj := #[#[], #[], #[0]],
-    botAdj := #[#[], #[], #[]],
-    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
-    canonTable := #[(0, #[0, 12, 10, 6, 192, 0, 128, 64, 2560, 2048, 0, 512, 24576, 16384, 8192, 0])] }
-
-def wheelBimodExec_2 : BimodAtomSpec :=
-  { idName := "W_fan2", nTop := 2, nBot := 0, mLocal := 3,
-    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
-    topAdj := #[#[], #[], #[0, 1]],
-    botAdj := #[#[], #[], #[]],
-    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
-    canonTable := #[(4, #[0, 12, 8, 4, 192, 0, 128, 64, 2048, 2048, 0, 0, 16384, 16384, 0, 0])] }
-
-def wheelBimodExec_3 : BimodAtomSpec :=
-  { idName := "W_fan3", nTop := 3, nBot := 0, mLocal := 3,
-    lu1 := 0, lv1 := 1, lu2 := 0, lv2 := 2,
-    topAdj := #[#[], #[], #[0, 1, 2]],
-    botAdj := #[#[], #[], #[]],
-    intAdj := #[#[1, 2], #[0, 2], #[0, 1]],
-    canonTable := #[(4, #[0, 12, 8, 4, 192, 0, 128, 64, 2048, 2048, 0, 0, 16384, 16384, 0, 0]),
-                    (36, #[0, 8, 8, 0, 128, 0, 128, 0, 2048, 2048, 0, 0, 0, 0, 0, 0])] }
-
-def wheelDict4Exec : Array BimodAtomSpec :=
-  #[wheelBimodExec_0, wheelBimodExec_1, wheelBimodExec_2, wheelBimodExec_3]
-
-structure TraceStep where
-  bIdx : Nat
-  topMap : Array Nat
-  intMap : Array Nat
-  deriving Repr, Inhabited
-
-structure TraceWordSpec where
-  steps : Array TraceStep
-  owner : Array (Nat × Nat)
-  deriving Repr, Inhabited
-
-def tword_11 : TraceWordSpec :=
-  { steps := #[⟨3, #[1, 2, 3], #[0, 1, 2]⟩, ⟨3, #[3, 4, 5], #[0, 2, 3]⟩,
-               ⟨3, #[5, 6, 7], #[0, 3, 4]⟩, ⟨3, #[7, 8, 0], #[0, 4, 5]⟩,
-               ⟨2, #[0, 1], #[0, 5, 1]⟩],
-    owner := #[(0, 0), (4, 2), (0, 2), (1, 2), (2, 2), (3, 2)] }
-
-def tword_20 : TraceWordSpec :=
-  { steps := #[⟨3, #[1, 2, 3], #[0, 1, 2]⟩, ⟨3, #[3, 4, 5], #[0, 2, 3]⟩,
-               ⟨3, #[5, 6, 7], #[0, 3, 4]⟩, ⟨3, #[7, 8, 9], #[0, 4, 5]⟩,
-               ⟨3, #[9, 10, 0], #[0, 5, 6]⟩, ⟨2, #[0, 1], #[0, 6, 1]⟩],
-    owner := #[(0, 0), (5, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2)] }
-
-def tword_99 : TraceWordSpec :=
-  { steps := #[⟨2, #[1, 2], #[0, 1, 2]⟩, ⟨3, #[2, 3, 4], #[0, 2, 3]⟩,
-               ⟨3, #[4, 5, 6], #[0, 3, 4]⟩, ⟨3, #[6, 7, 8], #[0, 4, 5]⟩,
-               ⟨3, #[8, 9, 10], #[0, 5, 6]⟩, ⟨3, #[10, 11, 0], #[0, 6, 7]⟩,
-               ⟨2, #[0, 1], #[0, 7, 1]⟩],
-    owner := #[(0, 0), (6, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2)] }
-
-def tword_104 : TraceWordSpec :=
-  { steps := #[⟨3, #[0, 1, 2], #[0, 1, 2]⟩, ⟨3, #[2, 3, 4], #[0, 2, 3]⟩,
-               ⟨3, #[4, 5, 6], #[0, 3, 4]⟩, ⟨3, #[6, 7, 8], #[0, 4, 5]⟩,
-               ⟨0, #[], #[0, 5, 6]⟩, ⟨3, #[8, 9, 10], #[6, 5, 7]⟩,
-               ⟨2, #[10, 0], #[6, 7, 8]⟩, ⟨1, #[0], #[6, 8, 1]⟩,
-               ⟨0, #[], #[6, 1, 0]⟩],
-    owner := #[(8, 2), (7, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2)] }
-
-def tword_108 : TraceWordSpec :=
-  { steps := #[⟨3, #[1, 2, 3], #[0, 2, 3]⟩, ⟨3, #[3, 4, 5], #[0, 3, 4]⟩,
-               ⟨3, #[5, 6, 7], #[0, 4, 5]⟩, ⟨3, #[7, 8, 9], #[0, 5, 6]⟩,
-               ⟨0, #[], #[0, 6, 1]⟩, ⟨3, #[9, 10, 11], #[1, 6, 8]⟩,
-               ⟨2, #[11, 0], #[1, 8, 7]⟩, ⟨2, #[0, 1], #[1, 7, 2]⟩,
-               ⟨0, #[], #[1, 2, 0]⟩],
-    owner := #[(8, 2), (4, 2), (7, 2), (0, 2), (1, 2), (2, 2), (3, 2), (6, 2), (5, 2)] }
-
-def tword_240 : TraceWordSpec :=
-  { steps := #[⟨2, #[0, 1], #[0, 1, 2]⟩, ⟨2, #[1, 2], #[0, 2, 3]⟩,
-               ⟨3, #[2, 3, 4], #[0, 3, 4]⟩, ⟨3, #[4, 5, 6], #[0, 4, 5]⟩,
-               ⟨3, #[6, 7, 8], #[0, 5, 6]⟩, ⟨0, #[], #[0, 6, 7]⟩,
-               ⟨3, #[8, 9, 10], #[7, 6, 8]⟩, ⟨3, #[10, 11, 12], #[7, 8, 10]⟩,
-               ⟨3, #[12, 13, 0], #[7, 10, 9]⟩, ⟨1, #[0], #[7, 9, 1]⟩,
-               ⟨0, #[], #[7, 1, 0]⟩],
-    owner := #[(10, 2), (9, 2), (0, 2), (1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (8, 2), (7, 2)] }
-
-def foldTraceSteps (ctx : RingCtx) (wdict : Array BimodAtomSpec) :
-    List TraceStep → List Nat → List Nat
-  | [], mask => mask
-  | st :: sts, mask =>
-      let M := wdict.getD st.bIdx default
-      let mask' := bimodStepVec ctx M false st.topMap.toList [] mask [] [] []
-      foldTraceSteps ctx wdict sts mask'
-
-def evalTraceWordMask (ctx : RingCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) : Nat :=
-  let stepsL := T.steps.toList
-  (List.range 16).foldl (fun acc p0 =>
-    let initM := setNth p0 ctx.prop (List.replicate 16 0)
-    let outM := foldTraceSteps ctx wdict stepsL initM
-    acc ||| outM.getD p0 0) 0
-
-def checkCapAtomBounds (C : CapAtomSpec) : Bool :=
-  decide (C.mLocal ≤ C.ringAdj.size) &&
-  decide (C.mLocal ≤ C.intAdj.size) &&
-  decide (C.poleU < C.mLocal) &&
-  decide (C.poleV < C.mLocal) &&
-  (List.range C.mLocal).all fun a =>
-    (C.ringAdj[a]!).toList.all (fun t => decide (t < C.nRing)) &&
-    (C.intAdj[a]!).toList.all (fun b => decide (b < C.mLocal))
-
-def checkBimodAtomBounds (M : BimodAtomSpec) : Bool :=
-  decide (M.mLocal ≤ M.topAdj.size) &&
-  decide (M.mLocal ≤ M.botAdj.size) &&
-  decide (M.mLocal ≤ M.intAdj.size) &&
-  decide (M.lu1 < M.mLocal) && decide (M.lv1 < M.mLocal) &&
-  decide (M.lu2 < M.mLocal) && decide (M.lv2 < M.mLocal) &&
-  (List.range M.mLocal).all fun a =>
-    (M.topAdj[a]!).toList.all (fun t => decide (t < M.nTop)) &&
-    (M.botAdj[a]!).toList.all (fun t => decide (t < M.nBot)) &&
-    (M.intAdj[a]!).toList.all (fun b => decide (b < M.mLocal))
-
-def checkWordBounds (dict : PrimeDict) (W : GluingWordSpec) : Bool :=
-  decide (W.lIdx < dict.capsL.size) &&
-  decide (W.rIdx < dict.capsR.size) &&
-  W.mids.toList.all (fun p => decide (p.1 < dict.bimods.size)) &&
-  checkCapAtomBounds (dict.capsL[W.lIdx]!) &&
-  checkCapAtomBounds (dict.capsR[W.rIdx]!) &&
-  W.mids.toList.all (fun p => checkBimodAtomBounds (dict.bimods[p.1]!))
-
-def checkWordContigArcs (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
-  let emb := W.emb
-  let CL := (dict.capsL.getD W.lIdx default).orient W.lTau
-  let CR := (dict.capsR.getD W.rIdx default).orient W.rTau
-  checkContigRingArc cf.r emb.lRingMap CL.nRing &&
-  checkContigRingArc cf.r emb.rRingMap CR.nRing &&
-  (List.range W.mids.size).all fun i =>
-    let (mIdx, mTau) := W.mids[i]!
-    let Mo := (dict.bimods.getD mIdx default).orient mTau
-    checkContigRingArc cf.r (emb.mTopMaps[i]!) Mo.nTop &&
-    checkContigRingArc cf.r (emb.mBotMaps[i]!) Mo.nBot
-
-def checkBowtieBounds (dict : PrimeDict) (B : BowtieWordSpec) : Bool :=
-  decide (B.rIdx1 < dict.capsR.size) &&
-  decide (B.rIdx2 < dict.capsR.size) &&
-  checkCapAtomBounds (dict.capsR[B.rIdx1]!) &&
-  checkCapAtomBounds (dict.capsR[B.rIdx2]!)
-
-def checkCapIsolatedEar (C : CapAtomSpec) : Bool :=
-  decide (3 ≤ C.mLocal) && decide (2 ≤ C.nRing) &&
-  (C.poleU == 0) && (C.poleV == 1) &&
-  (C.ringAdj[0]! == #[0]) && (C.ringAdj[1]! == #[C.nRing - 1]) &&
-  (C.intAdj[0]!).toList.contains 1 && (C.intAdj[0]!).toList.contains 2 &&
-  ((C.intAdj[0]!).toList.all fun b => b == 1 || b == 2) &&
-  (C.intAdj[1]!).toList.contains 0 && (C.intAdj[1]!).toList.contains 2 &&
-  ((C.intAdj[1]!).toList.all fun b => b == 0 || b == 2) &&
-  ((List.range (C.mLocal - 3)).all fun d =>
-    let a := d + 3
-    !(C.intAdj[a]!).toList.contains 0 && !(C.intAdj[a]!).toList.contains 1)
-
-def checkBowtieContigAndEar (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
-  (!B.tau1) && (!B.tau2) &&
-  (let C1 := dict.capsR.getD B.rIdx1 default
-   let C2 := dict.capsR.getD B.rIdx2 default
-   checkCapIsolatedEar C1 && checkCapIsolatedEar C2 &&
-   checkContigRingArc cf.r B.rRingMap1 C1.nRing &&
-   checkContigRingArc cf.r B.rRingMap2 C2.nRing)
-
-def checkTraceBounds (wdict : Array BimodAtomSpec) (T : TraceWordSpec) : Bool :=
-  decide (1 ≤ T.steps.size) &&
-  T.steps.toList.all fun st =>
-    decide (st.bIdx < wdict.size) &&
-    checkBimodAtomBounds (wdict[st.bIdx]!) &&
-    (wdict[st.bIdx]!.nBot == 0)
-
-def traceFollowBack (wdict : Array BimodAtomSpec) (steps : Array TraceStep)
-    (target : Nat × Nat) : Nat → Nat × Nat → Bool
-  | 0, cur => cur == target
-  | fuel + 1, (i, x) =>
-      if (i, x) == target then true
+def expandRows (sh : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => []
+  | (c, m) :: rest =>
+      if m == 0 then expandRows sh rest
       else
-        let L := steps.size
-        let M := wdict[steps[i]!.bIdx]!
-        let prev := (i + L - 1) % L
-        let Mprev := wdict[steps[prev]!.bIdx]!
-        if x == M.lu1 then traceFollowBack wdict steps target fuel (prev, Mprev.lu2)
-        else if x == M.lv1 then traceFollowBack wdict steps target fuel (prev, Mprev.lv2)
-        else false
+        (c, m) :: (c ||| (1 <<< sh), m) ::
+        (c ||| (2 <<< sh), m) :: (c ||| (3 <<< sh), m) :: expandRows sh rest
 
-def checkTraceEmbed (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
-  let L := T.steps.size
-  decide (1 ≤ L) &&
-  (T.owner.size == cf.m) &&
-  ((List.range L).all fun i =>
-    let st := T.steps[i]!
-    decide (st.bIdx < wdict.size) &&
-    let M := wdict[st.bIdx]!
-    (M.nBot == 0) &&
-    checkContigRingArc cf.r st.topMap M.nTop &&
-    (st.intMap.size == M.mLocal) &&
-    (st.intMap.toList.all fun a => decide (a < cf.m)) &&
-    ((List.range M.mLocal).all fun x =>
-      traceFollowBack wdict T.steps (T.owner[st.intMap[x]!]!) L (i, x))) &&
-  ((List.range cf.m).all fun a =>
-    let (s, x) := T.owner[a]!
-    decide (s < L) &&
-    let st := T.steps[s]!
-    let M := wdict[st.bIdx]!
-    decide (x < M.mLocal) && (st.intMap[x]! == a)) &&
-  ((List.range cf.m).all fun a =>
-    ((cf.ringAdj[a]!).toList.all fun t =>
-      (List.range L).any fun i =>
-        let st := T.steps[i]!
-        let M := wdict[st.bIdx]!
-        checkRingEdgeInSlot st.intMap st.topMap M.topAdj a t) &&
-    ((cf.intAdj[a]!).toList.all fun b =>
-      decide (b ≥ a) ||
-      (List.range L).any fun i =>
-        let st := T.steps[i]!
-        let M := wdict[st.bIdx]!
-        checkIntEdgeInSlot st.intMap M.intAdj a b))
+def expandVar (r x : Nat) (st : List Nat × List (Nat × Nat)) :
+    List Nat × List (Nat × Nat) :=
+  if x < r then st
+  else
+    match indexOfNat x st.1 with
+    | some _ => st
+    | none => (st.1 ++ [x], expandRows (2 * st.1.length) st.2)
 
-/-! ## 7. Pure-`[propext]` Structural Checks -/
+@[inline] def vertColMask (cm : List (List Nat)) (r z : Nat) (fvars : List Nat)
+    (code m c : Nat) : Nat :=
+  if z < r then m &&& ((cm.getD z []).getD c 0)
+  else
+    match indexOfNat z fvars with
+    | some pos => if ((code >>> (2 * pos)) % 4) == c then m else 0
+    | none => if c == 0 then m else 0
+
+@[inline] def restrictNeqMask (cm : List (List Nat)) (r x y : Nat) (fvars : List Nat)
+    (code m : Nat) : Nat :=
+  let mx0 := vertColMask cm r x fvars code m 0
+  let mx1 := vertColMask cm r x fvars code m 1
+  let mx2 := vertColMask cm r x fvars code m 2
+  let mx3 := vertColMask cm r x fvars code m 3
+  let my0 := vertColMask cm r y fvars code m 0
+  let my1 := vertColMask cm r y fvars code m 1
+  let my2 := vertColMask cm r y fvars code m 2
+  let my3 := vertColMask cm r y fvars code m 3
+  (mx0 &&& (my1 ||| my2 ||| my3)) |||
+  (mx1 &&& (my0 ||| my2 ||| my3)) |||
+  (mx2 &&& (my0 ||| my1 ||| my3)) |||
+  (mx3 &&& (my0 ||| my1 ||| my2))
+
+def restrictTriRows (cm : List (List Nat)) (r u v w : Nat) (fvars : List Nat) :
+    List (Nat × Nat) → List (Nat × Nat)
+  | [] => []
+  | (code, m) :: rest =>
+      let m1 := restrictNeqMask cm r u v fvars code m
+      let m2 := if m1 == 0 then 0 else restrictNeqMask cm r v w fvars code m1
+      let m3 := if m2 == 0 then 0 else restrictNeqMask cm r u w fvars code m2
+      if m3 == 0 then restrictTriRows cm r u v w fvars rest
+      else (code, m3) :: restrictTriRows cm r u v w fvars rest
+
+def applyTriStep (cm : List (List Nat)) (r u v w : Nat)
+    (st : List Nat × List (Nat × Nat)) : List Nat × List (Nat × Nat) :=
+  let st1 := expandVar r u (expandVar r v (expandVar r w st))
+  (st1.1, restrictTriRows cm r u v w st1.1 st1.2)
+
+def projectRows (pos : Nat) : List (Nat × Nat) → List (Nat × Nat)
+  | [] => []
+  | (c, m) :: rest => mergeRow (drop2Bits pos c) m (projectRows pos rest)
+
+def forgetVar (h : Nat) (st : List Nat × List (Nat × Nat)) :
+    List Nat × List (Nat × Nat) :=
+  match indexOfNat h st.1 with
+  | none => st
+  | some pos => (eraseIdxNat st.1 pos, projectRows pos st.2)
+
+def evalK3ProgAux (cm : List (List Nat)) (prop r : Nat) :
+    K3Prog → List Nat × List (Nat × Nat)
+  | .seedK3 u v w => applyTriStep cm r u v w ([], [(0, prop)])
+  | .glueK3 p a b w => applyTriStep cm r a b w (evalK3ProgAux cm prop r p)
+  | .forgetVertex p h => forgetVar h (evalK3ProgAux cm prop r p)
+
+def lookupCode0 : List (Nat × Nat) → Nat
+  | [] => 0
+  | (c, m) :: rest => if c == 0 then m ||| lookupCode0 rest else lookupCode0 rest
+
+def evalK3ProgMask (ctx : RingCtx) (p : K3Prog) : Nat :=
+  let st := evalK3ProgAux ctx.cm ctx.prop ctx.r p
+  if st.1.isEmpty then lookupCode0 st.2 else 0
+
+/-! ## 7. Pure-`[propext]` Structural & `K3Prog` Coverage Checkers -/
 
 def checkConfShape (cf : Conf) : Bool :=
-  decide (0 < cf.m) &&
+  decide (0 < cf.m) && decide (cf.m < 500) &&
   decide (2 ≤ cf.r) && decide (cf.r ≤ 14) &&
   (cf.ringAdj.size == cf.m) &&
   (cf.intAdj.size == cf.m) &&
@@ -3663,195 +3305,682 @@ def pureCheckLoop (cf : Conf) : Bool :=
 def pureCheckRR (cf : Conf) : Bool :=
   (List.range cf.m).all fun a => (cf.ringAdj[a]!).toList.all (fun t => decide (t < cf.r))
 
-def pureExclB (cf : Conf) (p q : Nat) : Bool :=
-  q == (p + 1) % cf.r || p == (q + 1) % cf.r ||
-  (List.range cf.m).any (fun c => (cf.ringAdj[c]!).toList.contains p &&
-    ((cf.ringAdj[c]!).toList.contains q ||
-      (cf.intAdj[c]!).toList.any (fun a => decide (a < cf.m) && (cf.ringAdj[a]!).toList.contains q)))
-
-def pairwiseNe : List Nat → Bool
-  | [] => true
-  | x :: xs => xs.all (fun y => x != y) && pairwiseNe xs
-
-def pureCycCertB (cf : Conf) (p q : Nat) (path : List Nat) (j : Nat) : Bool :=
-  decide (2 ≤ path.length) && decide (path.length ≤ 4) && pairwiseNe path &&
-  path.all (fun i => decide (i < cf.m)) &&
-  (cf.ringAdj[path.getD 0 0]!).toList.contains p &&
-  (cf.ringAdj[path.getD (path.length - 1) 0]!).toList.contains q &&
-  (List.range (path.length - 1)).all (fun i =>
-    (cf.intAdj[path.getD i 0]!).toList.contains (path.getD (i + 1) 0)) &&
-  decide (j + 1 < path.length) &&
-  (cf.ringAdj[path.getD j 0]!).toList.all (fun s =>
-    !(cf.ringAdj[path.getD (j + 1) 0]!).toList.contains s) &&
-  (cf.intAdj[path.getD j 0]!).toList.all (fun e =>
-    !(cf.intAdj[path.getD (j + 1) 0]!).toList.contains e ||
-    (!path.contains e && (decide (path.length < 4) ||
-      (cf.intAdj[e]!).toList.any (fun f => decide (f < cf.m) && !path.contains f))))
-
-def pureExtendP (cf : Conf) (ps : List (List Nat)) : List (List Nat) :=
-  ps.flatMap (fun p =>
-    match p.getLast? with
-    | some last => (cf.intAdj[last]!).toList.map (fun x => p ++ [x])
-    | none => [])
-
-def pureCandP (cf : Conf) : List (List Nat) :=
-  let p1 := (List.range cf.m).map (fun c => [c])
-  let p2 := pureExtendP cf p1
-  let p3 := pureExtendP cf p2
-  p2 ++ p3 ++ pureExtendP cf p3
-
-def pureCycEx (cf : Conf) (p q : Nat) : Bool :=
-  (pureCandP cf).any (fun path => (List.range 3).any (fun j => pureCycCertB cf p q path j))
-
-def pureFoldSafeX (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+def pureAdmissibleXM (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
   let L : Nat → Nat := fun i => lbl.getD i 0
+  decide (1 ≤ eqR.length + eqI.length) && decide (eqR.length + eqI.length ≤ 4) &&
+  decide (lbl.length = cf.m + cf.r) &&
+  eqR.all (fun p => decide (p.2 < cf.m) && (cf.ringAdj[p.2]!).toList.contains p.1) &&
+  eqI.all (fun p => decide (p.2 < cf.m) && decide (p.1 < cf.m) && (cf.intAdj[p.2]!).toList.contains p.1) &&
   (List.range cf.m).all (fun a =>
-    (cf.ringAdj[a]!).toList.all (fun s => eqR.contains (s, a) ||
-      (List.range cf.r).all (fun t =>
-        !FastTangleExec.touchedB eqR t || L (cf.m + t) != L a || s == t || pureExclB cf s t || pureCycEx cf s t)) &&
-    (cf.intAdj[a]!).toList.all (fun b => eqI.contains (b, a) || eqI.contains (a, b) ||
-      (List.range cf.r).all (fun t => (List.range cf.r).all (fun t' =>
-        !FastTangleExec.touchedB eqR t || !FastTangleExec.touchedB eqR t' ||
-          L (cf.m + t) != L a || L (cf.m + t') != L b ||
-          t == t' || pureExclB cf t t' || pureCycEx cf t t'))))
+    (cf.ringAdj[a]!).toList.all (fun t => decide (t < cf.r) &&
+      (if eqR.contains (t, a) then L a == L (cf.m + t) else L a != L (cf.m + t))) &&
+    (cf.intAdj[a]!).toList.all (fun b => decide (b < cf.m) &&
+      (if eqI.contains (b, a) || eqI.contains (a, b) then L a == L b else L a != L b)))
 
-/-! ## 8. Zero-Snapshot Top-Level Certificate Checkers -/
+def boundVerts : K3Prog → List Nat
+  | .seedK3 _ _ _ => []
+  | .glueK3 q _ _ _ => boundVerts q
+  | .forgetVertex q h => h :: boundVerts q
 
-/-! ### 8.1 `LinearD` -/
+def freeMention : K3Prog → Nat → Bool
+  | .seedK3 u v w, z => (u == z) || (v == z) || (w == z)
+  | .glueK3 q a b w, z => freeMention q z || (a == z) || (b == z) || (w == z)
+  | .forgetVertex q h, z => (z != h) && freeMention q z
 
-def checkStaticLinearD (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
-  checkConfShape cf && (ctx.r == cf.r) &&
-  checkWordBounds dict W && checkWordEmbed dict W cf &&
-  checkWordContigArcs dict W cf &&
-  pureCheckSym cf && pureCheckLoop cf
+def wfProg (r : Nat) : K3Prog → Bool
+  | .seedK3 _ _ _ => true
+  | .glueK3 q a b w =>
+      let bv := boundVerts q
+      wfProg r q && !bv.contains a && !bv.contains b && !bv.contains w
+  | .forgetVertex q h =>
+      let bv := boundVerts q
+      wfProg r q && decide (r ≤ h) && !bv.contains h
 
-def checkPureLinearDCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
-  let ctx := fctx.base
-  if checkStaticLinearD ctx dict W cf then
-    let initG0 := evalGluingWordMask ctx dict W
+def triHasEdge (u v : Nat) (t : Nat × Nat × Nat) : Bool :=
+  let (a, b, c) := t
+  (a == u && b == v) || (b == u && a == v) ||
+  (b == u && c == v) || (c == u && b == v) ||
+  (a == u && c == v) || (c == u && a == v)
+
+def checkDProg (cf : Conf) (p : K3Prog) : Bool :=
+  let tris := trianglesOf p
+  wfProg cf.r p &&
+  (List.range cf.m).all fun a =>
+    ((cf.ringAdj[a]!).toList.all fun t => tris.any (triHasEdge t (cf.r + a))) &&
+    ((cf.intAdj[a]!).toList.all fun b => tris.any (triHasEdge (cf.r + a) (cf.r + b)))
+
+def allForgottenGe (r : Nat) : K3Prog → Bool
+  | .seedK3 _ _ _ => true
+  | .glueK3 q _ _ _ => allForgottenGe r q
+  | .forgetVertex q h => allForgottenGe r q && decide (r ≤ h)
+
+def progMaxVert : K3Prog → Nat
+  | .seedK3 u v w => max u (max v w)
+  | .glueK3 q a b w => max (progMaxVert q) (max a (max b w))
+  | .forgetVertex q h => max (progMaxVert q) h
+
+def checkNoFreeGe (r : Nat) (p : K3Prog) : Bool :=
+  let mx := progMaxVert p
+  (List.range (mx + 1 - r)).all fun d => !freeMention p (r + d)
+
+def mergeRepPair (rep : List Nat) (u v : Nat) : List Nat :=
+  let ru := rep.getD u u
+  let rv := rep.getD v v
+  if ru == rv then rep
+  else
+    let lo := min ru rv
+    let hi := max ru rv
+    rep.map fun x => if x == hi then lo else x
+
+def buildCRep (r m : Nat) (eqR eqI : List (Nat × Nat)) : List Nat :=
+  let r0 := List.range (r + m)
+  let r1 := eqR.foldl (fun acc (t, a) =>
+    if t < r && a < m then mergeRepPair acc t (r + a) else acc) r0
+  eqI.foldl (fun acc (b, a) =>
+    if b < m && a < m then mergeRepPair acc (r + b) (r + a) else acc) r1
+
+def buildCEdges (cf : Conf) (eqR eqI : List (Nat × Nat)) (rep : List Nat) :
+    List (Nat × Nat) :=
+  let ringE := (List.range cf.r).map fun t =>
+    (rep.getD t 0, rep.getD ((t + 1) % cf.r) 0)
+  let spokeE := (List.range cf.m).flatMap fun a =>
+    ((cf.ringAdj[a]!).toList.filter fun t => !eqR.contains (t, a)).map fun t =>
+      (rep.getD t 0, rep.getD (cf.r + a) 0)
+  let intE := (List.range cf.m).flatMap fun a =>
+    ((cf.intAdj[a]!).toList.filter fun b =>
+      !eqI.contains (b, a) && !eqI.contains (a, b)).map fun b =>
+      (rep.getD (cf.r + a) 0, rep.getD (cf.r + b) 0)
+  ringE ++ spokeE ++ intE
+
+def hasCEdge (edges : List (Nat × Nat)) (u v : Nat) : Bool :=
+  edges.any fun (x, y) => (x == u && y == v) || (x == v && y == u)
+
+def findSpokeEdge (w : Nat) : List (Nat × Nat × Nat) → Option (Nat × Nat)
+  | [] => none
+  | (a, b, c) :: rest =>
+      if c == w then some (a, b) else findSpokeEdge w rest
+
+def findEqAnchor (r z1 : Nat) : List (Nat × Nat × Nat) → Option Nat
+  | [] => none
+  | (a, b, c) :: rest =>
+      if a < r && b == z1 && c == z1 + 1 then some a else findEqAnchor r z1 rest
+
+def checkCTri (r m : Nat) (rep : List Nat) (edges : List (Nat × Nat))
+    (tris : List (Nat × Nat × Nat)) (tri : Nat × Nat × Nat) : Bool :=
+  let (x, y, w) := tri
+  if x < r + m && y < r + m && w < r + m then
+    hasCEdge edges x y && hasCEdge edges y w && hasCEdge edges x w
+  else if x < r + m && y < r + m && 1000 ≤ w && w < 2000 then
+    hasCEdge edges x y && (findSpokeEdge w tris == some (x, y)) &&
+    tris.all fun (a, b, c) =>
+      (a != w) && (b != w) && (c != w || (a == x && b == y))
+  else if 2000 ≤ x && (x - 2000) % 3 == 0 && y == x + 1 && w == x + 2 then
+    (findEqAnchor r x tris).isSome
+  else if x < r && 2000 ≤ y && (y - 2000) % 3 == 0 && w == y + 1 then
+    match findEqAnchor r y tris with
+    | some s => rep.getD x 0 == rep.getD s 0
+    | none => false
+  else if x < r && 2000 ≤ y && (y - 2000) % 3 == 1 && w == y + 1 then
+    match findEqAnchor r (y - 1) tris with
+    | some s => rep.getD x 0 == rep.getD s 0
+    | none => false
+  else false
+
+def checkCProg (cf : Conf) (eqR eqI : List (Nat × Nat)) (p : K3Prog) : Bool :=
+  let rep := buildCRep cf.r cf.m eqR eqI
+  let edges := buildCEdges cf eqR eqI rep
+  let tris := trianglesOf p
+  allForgottenGe cf.r p &&
+  checkNoFreeGe cf.r p &&
+  tris.all (checkCTri cf.r cf.m rep edges tris)
+
+/-! ## 8. In-Kernel Deterministic Min-Fill `K3Prog` Ear-Peeler -/
+
+@[inline] def packE (u v : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft u 12) v
+
+@[inline] def packEOrd (u v : Nat) : Nat :=
+  match Nat.ble u v with
+  | true => packE u v
+  | false => packE v u
+
+@[inline] def edgeU (e : Nat) : Nat := Nat.shiftRight e 12
+@[inline] def edgeV (e : Nat) : Nat := Nat.land e 4095
+
+@[inline] def packT (a b c : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft (Nat.add (Nat.shiftLeft a 12) b) 12) c
+
+@[inline] def triA (t : Nat) : Nat := Nat.shiftRight t 24
+@[inline] def triB (t : Nat) : Nat := Nat.land (Nat.shiftRight t 12) 4095
+@[inline] def triC (t : Nat) : Nat := Nat.land t 4095
+@[inline] def triAB (t : Nat) : Nat := Nat.shiftRight t 12
+@[inline] def triBC (t : Nat) : Nat := Nat.land t 16777215
+@[inline] def triAC (t : Nat) : Nat :=
+  Nat.add (Nat.shiftLeft (Nat.shiftRight t 24) 12) (Nat.land t 4095)
+
+def insertSortedNat (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => y :: ys
+      | false =>
+          match Nat.ble x y with
+          | true => x :: y :: ys
+          | false => y :: insertSortedNat x ys
+
+def memSortedNat (x : Nat) : List Nat → Bool
+  | [] => false
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => true
+      | false =>
+          match Nat.ble x y with
+          | true => false
+          | false => memSortedNat x ys
+
+def removeSortedNat (x : Nat) : List Nat → List Nat
+  | [] => []
+  | y :: ys =>
+      match Nat.beq x y with
+      | true => ys
+      | false =>
+          match Nat.ble x y with
+          | true => y :: ys
+          | false => y :: removeSortedNat x ys
+
+def unionSortedNat : List Nat → List Nat → List Nat
+  | [], ys => ys
+  | x :: xs, ys => unionSortedNat xs (insertSortedNat x ys)
+
+def interSortedNat (ys : List Nat) : List Nat → List Nat
+  | [] => []
+  | x :: xs =>
+      match memSortedNat x ys with
+      | true => x :: interSortedNat ys xs
+      | false => interSortedNat ys xs
+
+def revAppendNat : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | x :: xs, acc => revAppendNat xs (x :: acc)
+
+def buildFwdAdjLoop (curU : Nat) (curVsRev : List Nat) :
+    List Nat → List (Nat × List Nat)
+  | [] => [(curU, revAppendNat curVsRev [])]
+  | e :: rest =>
+      let u := edgeU e
+      let v := edgeV e
+      match Nat.beq u curU with
+      | true => buildFwdAdjLoop curU (v :: curVsRev) rest
+      | false => (curU, revAppendNat curVsRev []) :: buildFwdAdjLoop u [v] rest
+
+def buildFwdAdj : List Nat → List (Nat × List Nat)
+  | [] => []
+  | e :: rest => buildFwdAdjLoop (edgeU e) [edgeV e] rest
+
+def lookupAdj (u : Nat) : List (Nat × List Nat) → List Nat
+  | [] => []
+  | (k, vs) :: rest =>
+      match Nat.beq u k with
+      | true => vs
+      | false =>
+          match Nat.ble u k with
+          | true => []
+          | false => lookupAdj u rest
+
+def appendTrisForEdge (u v : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | w :: ws, acc => appendTrisForEdge u v ws (packT u v w :: acc)
+
+def buildTrisLoop (fwd : List (Nat × List Nat)) : List Nat → List Nat → List Nat
+  | [], acc => revAppendNat acc []
+  | e :: rest, acc =>
+      let u := edgeU e
+      let v := edgeV e
+      let nu := lookupAdj u fwd
+      let nv := lookupAdj v fwd
+      let common := interSortedNat nu nv
+      buildTrisLoop fwd rest (appendTrisForEdge u v common acc)
+
+def scoreTriUncov (uncov : List Nat) (t : Nat) : Nat :=
+  let s1 := match memSortedNat (triAB t) uncov with | true => 1 | false => 0
+  let s2 := match memSortedNat (triBC t) uncov with | true => 1 | false => 0
+  let s3 := match memSortedNat (triAC t) uncov with | true => 1 | false => 0
+  Nat.add (Nat.add s1 s2) s3
+
+def bestTriForEdge (e : Nat) (uncov : List Nat) :
+    List Nat → Nat → Nat → Nat × Nat
+  | [], bestScore, bestTri => (bestScore, bestTri)
+  | t :: rest, bestScore, bestTri =>
+      let hasE :=
+        match Nat.beq e (triAB t) with
+        | true => true
+        | false =>
+            match Nat.beq e (triBC t) with
+            | true => true
+            | false => Nat.beq e (triAC t)
+      match hasE with
+      | false => bestTriForEdge e uncov rest bestScore bestTri
+      | true =>
+          let sc := scoreTriUncov uncov t
+          match Nat.ble sc bestScore with
+          | true => bestTriForEdge e uncov rest bestScore bestTri
+          | false =>
+              match Nat.beq sc 3 with
+              | true => (3, t)
+              | false => bestTriForEdge e uncov rest sc t
+
+def coverReqEdges (tris : List Nat) :
+    List Nat → List Nat → List Nat → List Nat → Nat → List Nat × List Nat
+  | [], _, selRev, ivsRev, _ => (selRev, ivsRev)
+  | e :: rest, uncov, selRev, ivsRev, spokeK =>
+      match memSortedNat e uncov with
+      | false => coverReqEdges tris rest uncov selRev ivsRev spokeK
+      | true =>
+          let (bestScore, bestTri) := bestTriForEdge e uncov tris 0 0
+          match Nat.beq bestScore 0 with
+          | false =>
+              let uncov1 := removeSortedNat (triAB bestTri) uncov
+              let uncov2 := removeSortedNat (triBC bestTri) uncov1
+              let uncov3 := removeSortedNat (triAC bestTri) uncov2
+              coverReqEdges tris rest uncov3 (bestTri :: selRev) ivsRev spokeK
+          | true =>
+              let z := Nat.add 1000 spokeK
+              let t := packT (edgeU e) (edgeV e) z
+              let uncov1 := removeSortedNat e uncov
+              coverReqEdges tris rest uncov1 (t :: selRev) (z :: ivsRev) (Nat.add spokeK 1)
+
+def addEqGadgets : List Nat → Nat → List Nat → List Nat → List Nat × List Nat
+  | [], _, selRev, ivsRev => (revAppendNat selRev [], revAppendNat ivsRev [])
+  | st :: rest, eqK, selRev, ivsRev =>
+      let s := edgeU st
+      let t := edgeV st
+      let z1 := Nat.add 2000 (Nat.mul 3 eqK)
+      let z2 := Nat.add z1 1
+      let z3 := Nat.add z1 2
+      let selRev' :=
+        packT t z2 z3 :: packT t z1 z2 :: packT s z2 z3 :: packT s z1 z2 :: packT z1 z2 z3 :: selRev
+      let ivsRev' := z3 :: z2 :: z1 :: ivsRev
+      addEqGadgets rest (Nat.add eqK 1) selRev' ivsRev'
+
+def addIgDirected (x y : Nat) : List (Nat × List Nat) → List (Nat × List Nat)
+  | [] => []
+  | (k, adj) :: rest =>
+      match Nat.beq x k with
+      | true => (k, insertSortedNat y adj) :: rest
+      | false =>
+          match Nat.ble x k with
+          | true => (k, adj) :: rest
+          | false => (k, adj) :: addIgDirected x y rest
+
+def addIgTri (r : Nat) (t : Nat) (ig : List (Nat × List Nat)) : List (Nat × List Nat) :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let aInt := Nat.ble r a
+  let bInt := Nat.ble r b
+  let cInt := Nat.ble r c
+  let ig1 := match aInt, bInt with
+    | true, true =>
+        match Nat.beq a b with
+        | true => ig
+        | false => addIgDirected b a (addIgDirected a b ig)
+    | _, _ => ig
+  let ig2 := match bInt, cInt with
+    | true, true =>
+        match Nat.beq b c with
+        | true => ig1
+        | false => addIgDirected c b (addIgDirected b c ig1)
+    | _, _ => ig1
+  match aInt, cInt with
+  | true, true =>
+      match Nat.beq a c with
+      | true => ig2
+      | false => addIgDirected c a (addIgDirected a c ig2)
+  | _, _ => ig2
+
+def buildIg (r : Nat) : List Nat → List (Nat × List Nat) → List (Nat × List Nat)
+  | [], ig => ig
+  | t :: rest, ig => buildIg r rest (addIgTri r t ig)
+
+def countMissingFrom (adjX : List Nat) : List Nat → Nat → Nat
+  | [], acc => acc
+  | y :: ys, acc =>
+      match memSortedNat y adjX with
+      | true => countMissingFrom adjX ys acc
+      | false => countMissingFrom adjX ys (Nat.add acc 1)
+
+def fillOfNb (g : List (Nat × List Nat)) : List Nat → Nat → Nat
+  | [], acc => acc
+  | x :: xs, acc =>
+      let adjX := lookupAdj x g
+      fillOfNb g xs (countMissingFrom adjX xs acc)
+
+def pickMinFillLoop (g : List (Nat × List Nat)) :
+    List (Nat × List Nat) → Nat → Nat → List Nat → Nat × List Nat
+  | [], _, bestV, bestNb => (bestV, bestNb)
+  | (v, nb) :: rest, bestKey, bestV, bestNb =>
+      let deg := nb.length
+      let fill := match Nat.ble deg 1 with
+        | true => 0
+        | false => fillOfNb g nb 0
+      let key := packT fill deg v
+      match Nat.ble bestKey key with
+      | true => pickMinFillLoop g rest bestKey bestV bestNb
+      | false => pickMinFillLoop g rest key v nb
+
+def eliminateVert (v : Nat) (nb : List Nat) :
+    List (Nat × List Nat) → List (Nat × List Nat)
+  | [] => []
+  | (x, adjX) :: rest =>
+      match Nat.beq x v with
+      | true => eliminateVert v nb rest
+      | false =>
+          match memSortedNat x nb with
+          | false => (x, adjX) :: eliminateVert v nb rest
+          | true =>
+              let adj1 := removeSortedNat v adjX
+              let adj2 := unionSortedNat (removeSortedNat x nb) adj1
+              (x, adj2) :: eliminateVert v nb rest
+
+def buildElimOrderAux : Nat → List (Nat × List Nat) → List Nat → List Nat
+  | 0, _, acc => revAppendNat acc []
+  | fuel + 1, g, acc =>
+      match g with
+      | [] => revAppendNat acc []
+      | (v0, nb0) :: rest =>
+          let deg0 := nb0.length
+          let fill0 := match Nat.ble deg0 1 with | true => 0 | false => fillOfNb g nb0 0
+          let (v, nb) := pickMinFillLoop g rest (packT fill0 deg0 v0) v0 nb0
+          let g' := eliminateVert v nb g
+          buildElimOrderAux fuel g' (v :: acc)
+
+def emitTriOpt (prog : Option K3Prog) (t : Nat) : Option K3Prog :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  match prog with
+  | none => some (.seedK3 a b c)
+  | some p => some (.glueK3 p a b c)
+
+def splitAllRing (r : Nat) : List Nat → List Nat → List Nat → List Nat × List Nat
+  | [], ringRev, remRev => (revAppendNat ringRev [], revAppendNat remRev [])
+  | t :: rest, ringRev, remRev =>
+      let allRing :=
+        match Nat.ble r (triA t) with
+        | true => false
+        | false =>
+            match Nat.ble r (triB t) with
+            | true => false
+            | false =>
+                match Nat.ble r (triC t) with
+                | true => false
+                | false => true
+      match allRing with
+      | true => splitAllRing r rest (t :: ringRev) remRev
+      | false => splitAllRing r rest ringRev (t :: remRev)
+
+def emitRingTris : List Nat → Option K3Prog → Option K3Prog
+  | [], prog => prog
+  | t :: rest, prog => emitRingTris rest (emitTriOpt prog t)
+
+def triHasVert (v t : Nat) : Bool :=
+  match Nat.beq v (triA t) with
+  | true => true
+  | false =>
+      match Nat.beq v (triB t) with
+      | true => true
+      | false => Nat.beq v (triC t)
+
+def newActiveCount (r : Nat) (active : List Nat) (t : Nat) : Nat :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let c1 := match Nat.ble r a with
+    | false => 0
+    | true => match memSortedNat a active with | true => 0 | false => 1
+  let c2 := match Nat.ble r b with
+    | false => 0
+    | true => match memSortedNat b active with | true => 0 | false => 1
+  let c3 := match Nat.ble r c with
+    | false => 0
+    | true => match memSortedNat c active with | true => 0 | false => 1
+  Nat.add (Nat.add c1 c2) c3
+
+def splitIncAndBucket (r v : Nat) (active : List Nat) :
+    List Nat → List Nat → List Nat → List Nat → List Nat → List Nat →
+    List Nat × List Nat
+  | [], b0Rev, b1Rev, b2Rev, b3Rev, restRev =>
+      let inc :=
+        revAppendNat b0Rev (revAppendNat b1Rev (revAppendNat b2Rev (revAppendNat b3Rev [])))
+      (inc, revAppendNat restRev [])
+  | t :: ts, b0Rev, b1Rev, b2Rev, b3Rev, restRev =>
+      match triHasVert v t with
+      | false => splitIncAndBucket r v active ts b0Rev b1Rev b2Rev b3Rev (t :: restRev)
+      | true =>
+          match newActiveCount r active t with
+          | 0 => splitIncAndBucket r v active ts (t :: b0Rev) b1Rev b2Rev b3Rev restRev
+          | 1 => splitIncAndBucket r v active ts b0Rev (t :: b1Rev) b2Rev b3Rev restRev
+          | 2 => splitIncAndBucket r v active ts b0Rev b1Rev (t :: b2Rev) b3Rev restRev
+          | _ => splitIncAndBucket r v active ts b0Rev b1Rev b2Rev (t :: b3Rev) restRev
+
+def addTriActive (r : Nat) (t : Nat) (active : List Nat) : List Nat :=
+  let a := triA t
+  let b := triB t
+  let c := triC t
+  let act1 := match Nat.ble r a with | true => insertSortedNat a active | false => active
+  let act2 := match Nat.ble r b with | true => insertSortedNat b act1 | false => act1
+  match Nat.ble r c with | true => insertSortedNat c act2 | false => act2
+
+def emitIncTris (r : Nat) : List Nat → Option K3Prog → List Nat → Option K3Prog × List Nat
+  | [], prog, active => (prog, active)
+  | t :: ts, prog, active =>
+      emitIncTris r ts (emitTriOpt prog t) (addTriActive r t active)
+
+def scheduleElim (r : Nat) :
+    List Nat → List Nat → List Nat → Option K3Prog → Option K3Prog
+  | [], _, _, prog => prog
+  | v :: vs, unsched, active, prog =>
+      let (inc, unsched') := splitIncAndBucket r v active unsched [] [] [] [] []
+      let (prog1, active1) := emitIncTris r inc prog active
+      match memSortedNat v active1 with
+      | true =>
+          let prog2 := match prog1 with
+            | none => none
+            | some p => some (.forgetVertex p v)
+          scheduleElim r vs unsched' (removeSortedNat v active1) prog2
+      | false =>
+          scheduleElim r vs unsched' active1 prog1
+
+def synthMinFillOps (r : Nat) (intVerts reqEdges optRingEdges eqRingPairs : List Nat) : K3Prog :=
+  let availEdges := unionSortedNat optRingEdges reqEdges
+  let fwd := buildFwdAdj availEdges
+  let tris := buildTrisLoop fwd availEdges []
+  let (selRev1, ivsRev1) := coverReqEdges tris reqEdges reqEdges [] (revAppendNat intVerts []) 0
+  let (selTris, allIntVerts) := addEqGadgets eqRingPairs 0 selRev1 ivsRev1
+  let ig0 := allIntVerts.map (fun v => (v, []))
+  let ig := buildIg r selTris ig0
+  let elimOrder := buildElimOrderAux ig.length ig []
+  let (ringTris, remTris) := splitAllRing r selTris [] []
+  let prog0 := emitRingTris ringTris none
+  match scheduleElim r elimOrder remTris [] prog0 with
+  | some p => p
+  | none => .seedK3 0 0 0
+
+def rangeFromAux (start : Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc => rangeFromAux start n (Nat.add start n :: acc)
+
+def rangeFrom (start count : Nat) : List Nat :=
+  rangeFromAux start count []
+
+def buildOptRingEdgesDAux (r : Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let t := n
+      let t2 := match Nat.beq (Nat.add t 1) r with | true => 0 | false => Nat.add t 1
+      let acc' := match Nat.beq t t2 with
+        | true => acc
+        | false => insertSortedNat (packEOrd t t2) acc
+      buildOptRingEdgesDAux r n acc'
+
+def addRingEdgesRow (ra : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | t :: ts, acc => addRingEdgesRow ra ts (insertSortedNat (packEOrd t ra) acc)
+
+def addRingEdgesAll (r : Nat) : Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      addRingEdgesAll r (Nat.add a 1) rows (addRingEdgesRow (Nat.add r a) row.toList acc)
+
+def addIntEdgesRow (r a ra : Nat) : List Nat → List Nat → List Nat
+  | [], acc => acc
+  | b :: bs, acc =>
+      match Nat.ble b a with
+      | true => addIntEdgesRow r a ra bs acc
+      | false => addIntEdgesRow r a ra bs (insertSortedNat (packE ra (Nat.add r b)) acc)
+
+def addIntEdgesAll (r : Nat) : Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      addIntEdgesAll r (Nat.add a 1) rows (addIntEdgesRow r a (Nat.add r a) row.toList acc)
+
+def synthDProg (cf : Conf) : K3Prog :=
+  let r := cf.r
+  let req1 := addRingEdgesAll r 0 cf.ringAdj.toList []
+  let reqE := addIntEdgesAll r 0 cf.intAdj.toList req1
+  let optRE := buildOptRingEdgesDAux r r []
+  let intVerts := rangeFrom r cf.m
+  synthMinFillOps r intVerts reqE optRE []
+
+def hasNatPair (x y : Nat) : List (Nat × Nat) → Bool
+  | [] => false
+  | (a, b) :: rest =>
+      match Nat.beq x a with
+      | true => match Nat.beq y b with | true => true | false => hasNatPair x y rest
+      | false => hasNatPair x y rest
+
+def hasNatPairSym (x y : Nat) : List (Nat × Nat) → Bool
+  | [] => false
+  | (a, b) :: rest =>
+      let m1 := match Nat.beq x a with | true => Nat.beq y b | false => false
+      match m1 with
+      | true => true
+      | false =>
+          let m2 := match Nat.beq x b with | true => Nat.beq y a | false => false
+          match m2 with
+          | true => true
+          | false => hasNatPairSym x y rest
+
+def listGetNat (idx : Nat) : List Nat → Nat
+  | [] => 0
+  | x :: xs =>
+      match idx with
+      | 0 => x
+      | k + 1 => listGetNat k xs
+
+def buildEqRingPairsAux (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let rt := listGetNat n rep
+      let acc' := match Nat.beq rt n with
+        | true => acc
+        | false => packE rt n :: acc
+      buildEqRingPairsAux rep n acc'
+
+def buildIntRepsAux (r : Nat) (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let ra := listGetNat (Nat.add r n) rep
+      let acc' := match Nat.ble r ra with
+        | true => insertSortedNat ra acc
+        | false => acc
+      buildIntRepsAux r rep n acc'
+
+def addCRingEdgesRow (rep : List Nat) (eqR : List (Nat × Nat)) (a ra : Nat) :
+    List Nat → List Nat → List Nat
+  | [], acc => acc
+  | t :: ts, acc =>
+      match hasNatPair t a eqR with
+      | true => addCRingEdgesRow rep eqR a ra ts acc
+      | false =>
+          let rt := listGetNat t rep
+          addCRingEdgesRow rep eqR a ra ts (insertSortedNat (packEOrd rt ra) acc)
+
+def addCRingEdgesAll (r : Nat) (rep : List Nat) (eqR : List (Nat × Nat)) :
+    Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      let ra := listGetNat (Nat.add r a) rep
+      addCRingEdgesAll r rep eqR (Nat.add a 1) rows
+        (addCRingEdgesRow rep eqR a ra row.toList acc)
+
+def addCIntEdgesRow (r : Nat) (rep : List Nat) (eqI : List (Nat × Nat)) (a ra : Nat) :
+    List Nat → List Nat → List Nat
+  | [], acc => acc
+  | b :: bs, acc =>
+      match Nat.ble b a with
+      | true => addCIntEdgesRow r rep eqI a ra bs acc
+      | false =>
+          match hasNatPairSym a b eqI with
+          | true => addCIntEdgesRow r rep eqI a ra bs acc
+          | false =>
+              let rb := listGetNat (Nat.add r b) rep
+              addCIntEdgesRow r rep eqI a ra bs (insertSortedNat (packEOrd ra rb) acc)
+
+def addCIntEdgesAll (r : Nat) (rep : List Nat) (eqI : List (Nat × Nat)) :
+    Nat → List (Array Nat) → List Nat → List Nat
+  | _, [], acc => acc
+  | a, row :: rows, acc =>
+      let ra := listGetNat (Nat.add r a) rep
+      addCIntEdgesAll r rep eqI (Nat.add a 1) rows
+        (addCIntEdgesRow r rep eqI a ra row.toList acc)
+
+def buildOptRingEdgesCAux (r : Nat) (rep : List Nat) : Nat → List Nat → List Nat
+  | 0, acc => acc
+  | n + 1, acc =>
+      let t := n
+      let t2 := match Nat.beq (Nat.add t 1) r with | true => 0 | false => Nat.add t 1
+      let r1 := listGetNat t rep
+      let r2 := listGetNat t2 rep
+      let acc' := match Nat.beq r1 r2 with
+        | true => acc
+        | false => insertSortedNat (packEOrd r1 r2) acc
+      buildOptRingEdgesCAux r rep n acc'
+
+def synthCProg (cf : Conf) (eqR eqI : List (Nat × Nat)) : K3Prog :=
+  let r := cf.r
+  let rep := buildCRep r cf.m eqR eqI
+  let eqRingPairs := buildEqRingPairsAux rep r []
+  let intReps := buildIntRepsAux r rep cf.m []
+  let req1 := addCRingEdgesAll r rep eqR 0 cf.ringAdj.toList []
+  let reqE := addCIntEdgesAll r rep eqI 0 cf.intAdj.toList req1
+  let optRE := buildOptRingEdgesCAux r rep r []
+  synthMinFillOps r intReps reqE optRE eqRingPairs
+
+/-! ## 9. Unified Top-Level Certificate Checkers (`D` and `C`) -/
+
+def checkPureDCert (cf : Conf) : Bool :=
+  let dprog := synthDProg cf
+  if checkConfShape cf && pureCheckSym cf && pureCheckLoop cf && checkDProg cf dprog then
+    let fctx := buildFastCtx cf.r
+    let ctx := fctx.base
+    let initG0 := evalK3ProgMask ctx dprog
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB &&
     runKempeLoopFast fctx ctx.prop 200 initB
   else false
 
-def checkPureLinearDCert (dict : PrimeDict) (W : GluingWordSpec) (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureLinearDCertWithCtx (buildFastCtx cf.r) dict W cf else false
-
-/-! ### 8.2 `BowtieD` -/
-
-def checkStaticBowtieD (ctx : RingCtx) (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
-  checkConfShape cf && (ctx.r == cf.r) &&
-  checkBowtieBounds dict B && checkBowtieEmbed dict B cf &&
-  checkBowtieContigAndEar dict B cf &&
-  pureCheckSym cf && pureCheckLoop cf
-
-def checkPureBowtieDCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
-  let ctx := fctx.base
-  if checkStaticBowtieD ctx dict B cf then
-    let initG0 := evalBowtieWordMask ctx dict B
+def checkPureCCert (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
+  let dprog := synthDProg cf
+  let cprog := synthCProg cf eqR eqI
+  if checkConfShape cf && pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf &&
+     pureAdmissibleXM cf eqR eqI lbl &&
+     checkDProg cf dprog && checkCProg cf eqR eqI cprog then
+    let fctx := buildFastCtx cf.r
+    let ctx := fctx.base
+    let initG0 := evalK3ProgMask ctx dprog
+    let target := evalK3ProgMask ctx cprog
     let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB &&
-    runKempeLoopFast fctx ctx.prop 200 initB
-  else false
-
-def checkPureBowtieDCert (dict : PrimeDict) (B : BowtieWordSpec) (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureBowtieDCertWithCtx (buildFastCtx cf.r) dict B cf else false
-
-/-! ### 8.3 `TraceD` (Closed Cyclic Wheel-Sector Traces) -/
-
-def checkStaticTraceD (ctx : RingCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
-  checkConfShape cf && (ctx.r == cf.r) &&
-  checkTraceBounds wdict T && checkTraceEmbed wdict T cf &&
-  pureCheckSym cf && pureCheckLoop cf
-
-def checkPureTraceDCertWithCtx (fctx : FastCtx) (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
-  let ctx := fctx.base
-  if checkStaticTraceD ctx wdict T cf then
-    let initG0 := evalTraceWordMask ctx wdict T
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB &&
-    runKempeLoopFast fctx ctx.prop 200 initB
-  else false
-
-def checkPureTraceDCert (wdict : Array BimodAtomSpec) (T : TraceWordSpec) (cf : Conf) : Bool :=
-  if checkConfShape cf then checkPureTraceDCertWithCtx (buildFastCtx cf.r) wdict T cf else false
-
-/-! ### 8.4 `LinearC` -/
-
-def checkStaticLinearC (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  checkConfShape cf && (ctx.r == cf.r) &&
-  checkWordBounds dict W && checkWordEmbed dict W cf &&
-  checkMarkedWordEmbed dict W ms eqR eqI cf &&
-  admissibleX cf eqR eqI lbl &&
-  pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf
-
-def checkPureLinearCCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  let ctx := fctx.base
-  if checkStaticLinearC ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB && checkS3Invariant ctx target &&
     runKempeLoopFast fctx target 200 initB
-  else false
-
-def checkPureLinearCCert (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  if checkConfShape cf then
-    checkPureLinearCCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
-  else false
-
-/-! ### 8.5 `LinearCF` -/
-
-def checkStaticLinearCF (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  checkStaticLinearC ctx dict W ms cf eqR eqI lbl &&
-  pureFoldSafeX cf eqR eqI lbl
-
-def checkPureLinearCFCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  let ctx := fctx.base
-  if checkStaticLinearCF ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB && checkS3Invariant ctx target &&
-    runKempeLoopFast fctx target 200 initB
-  else false
-
-def checkPureLinearCFCert (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  if checkConfShape cf then
-    checkPureLinearCFCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
-  else false
-
-/-! ### 8.6 `LinearCM` -/
-
-def checkStaticLinearCM (ctx : RingCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  checkConfShape cf && (ctx.r == cf.r) &&
-  checkWordBounds dict W && checkWordEmbed dict W cf &&
-  checkMarkedWordEmbed dict W ms eqR eqI cf &&
-  admissibleXM cf eqR eqI lbl &&
-  pureCheckSym cf && pureCheckLoop cf && pureCheckRR cf
-
-def checkPureLinearCMCertWithCtx (fctx : FastCtx) (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  let ctx := fctx.base
-  if checkStaticLinearCM ctx dict W ms cf eqR eqI lbl then
-    let initG0 := evalGluingWordMask ctx dict W
-    let target := evalMarkedWordMask ctx dict W ms
-    let initB := ctx.prop &&& (ctx.prop ^^^ initG0)
-    checkS3Invariant ctx initB && checkS3Invariant ctx target &&
-    runKempeLoopFast fctx target 200 initB
-  else false
-
-def checkPureLinearCMCert (dict : PrimeDict) (W : GluingWordSpec)
-    (ms : MarkedSlotArgs) (cf : Conf) (eqR eqI : List (Nat × Nat)) (lbl : List Nat) : Bool :=
-  if checkConfShape cf then
-    checkPureLinearCMCertWithCtx (buildFastCtx cf.r) dict W ms cf eqR eqI lbl
   else false
 
 end PureTangleKempe

@@ -11,7 +11,7 @@ verify-cached:
 	python3 referee_kit/verify_standalone.py --use-cached
 
 generate-certs:
-	python3 referee_kit/generate_from_first_principles.py --emit-shards
+	python3 referee_kit/generate_from_first_principles.py
 
 verify-lean:
 	zsh referee_kit/run_kernel_audit.sh

@@ -646,7 +646,18 @@ def exact_max_c1_for_word(d: int, plus_l: list, minus_l: list, cur_best: int) ->
 def parse_prime_tangle_metrics(fdata_txt: str, active_ids: set[int]) -> dict:
     """Dynamically parse all prime tangle counts, canonical table entries, and reuse frequencies."""
     m_dict = re.search(r"def\s+dict(?:79|74)Exec\s*:\s*PrimeDict\s*:=\s*\{(.*?)\}", fdata_txt, re.S)
-    assert m_dict is not None, "Could not locate PrimeDict definition in FastTangleData"
+    if m_dict is None:
+        return {
+            "prime_tables": 0,
+            "prime_caps_l": 0,
+            "prime_bimods": 0,
+            "prime_caps_r": 0,
+            "prime_base_tables": 0,
+            "prime_entries": 0,
+            "prime_base_entries": 0,
+            "tangle_factor_instances": 0,
+            "tangle_reuse_ranked": [],
+        }
     dbody = m_dict.group(1)
     caps_l_names = re.findall(r"\bcapL_\d+\b", dbody)
     bimod_names = re.findall(r"\bbimod_\d+\b", dbody)
@@ -772,41 +783,33 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
 
     novel_core_mods = {
         "SingleRuleK3",
+        "PlanarSpanFarkas",
+        "TwoConeFarkas",
         "K3SynthDict79",
-        "K3SynthDict74",
         "SphericalKirchhoffKarp",
         "EmbWitnessPure",
         "Window2BallRigidity",
         "Window2BallChords",
         "VerifiedRot633",
-        "VerifiedRot586",
         "UnconditionalDischarging633",
-        "UnconditionalDischarging586",
         "UnconditionalFourColor",
     }
     cert_data_mods = {
         "FastTangleData633",
-        "FastTangleData586",
         "FastTangleCerts633",
-        "FastTangleCerts586",
         "FastTangleRegistry633",
-        "FastTangleRegistry586",
         "K3SynthExec",
         "K3SynthPure79",
         "K3SynthMarked200",
         "VerifiedRotPure633",
         "KarpPure66",
         "DischargingData633",
-        "DischargingData586",
         "RotSpecs633",
-        "RotSpecs586",
-        *(f"CertD{d:02d}" for d in range(5, 15)),
         *(f"CertPure{i}" for i in range(4)),
         *(f"PureCerts{i:02d}" for i in range(64)),
-        *(p.stem for p in (REPO / "FourColor/Discharging").glob("Wild*.lean")
-          if p.stem not in ("WildcardCore", "WildcardSoundness")),
         *(p.stem for p in (REPO / "FourColor/Discharging").glob("Damped*.lean")
           if p.stem not in ("DampedB2Core", "DampedB2Soundness")),
+        *(p.stem for p in (REPO / "FourColor/Discharging").glob("H9Deg*.lean")),
     }
     tier_files = collections.Counter()
     tier_loc = collections.Counter()
@@ -863,9 +866,8 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
     import generate_from_first_principles as gfp
 
     for d in range(5, 16):
-        # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique or Wild* fallback)
+        # Count live pure-kernel discharging shard metrics (Damped* 1-root mutex-clique)
         dr_p = dis_dir / f"DampedRules{d:02d}.lean"
-        wr_p = dis_dir / f"WildRules{d:02d}.lean"
         if dr_p.exists():
             dr_txt = dr_p.read_text(encoding="utf-8")
             dd_txt = (dis_dir / f"DampedDeg{d:02d}.lean").read_text(encoding="utf-8")
@@ -890,21 +892,17 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
                 )
             n_wfiles = 2 + len(gauge_files) + len(emb_files)
             wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
-        elif wr_p.exists():
-            wr_txt = wr_p.read_text(encoding="utf-8")
-            n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", wr_txt, re.M))
-            hb_files = sorted(dis_dir.glob(f"WildHb{d:02d}_*.lean"))
-            emb_files = sorted(dis_dir.glob(f"WildEmb{d:02d}_*.lean"))
-            n_whb = 0
-            n_wleaves = 0
-            for hf in hb_files:
-                htxt = hf.read_text(encoding="utf-8")
-                n_whb += len(re.findall(r"^\s*\(\[\(", htxt, re.M))
-                n_wleaves += htxt.count(".Z") + htxt.count(".E ")
-            n_wfiles = 2 + len(hb_files) + len(emb_files)
-            wild_stats[d] = (n_whb, n_wemb, n_wleaves, n_wfiles)
         else:
-            wild_stats[d] = (0, 0, 0, 0)
+            h9_base = dis_dir / f"H9Deg{d:02d}Base.lean"
+            h9_main = dis_dir / f"H9Deg{d:02d}.lean"
+            h9_shards = sorted(dis_dir.glob(f"H9Deg{d:02d}_*.lean"))
+            src_emb = h9_base if h9_base.exists() else h9_main
+            n_wemb = 0
+            if src_emb.exists():
+                etxt = src_emb.read_text(encoding="utf-8")
+                n_wemb = len(re.findall(r"^\s*\(\d+,\s*\[[^\n]*,\s*(?:true|false),", etxt, re.M))
+            n_wfiles = (1 if h9_main.exists() else 0) + (1 if h9_base.exists() else 0) + len(h9_shards)
+            wild_stats[d] = (0, n_wemb, 0, n_wfiles)
 
         words_d = gfp.gen_expected_words(d)
         n_words = len(words_d)
@@ -958,8 +956,23 @@ def collect_metrics(audit_log_override: Path | None = None) -> dict:
         reg_block = reg_block.split("def fastTangleRegistry585 :")[0]
 
     d_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", re.search(r"D\s*:=\s*\[(.*?)\]", reg_block, re.S).group(1))]
-    cf_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", re.search(r"CF\s*:=\s*\[(.*?)\]", reg_block, re.S).group(1))]
-    cm_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", re.search(r"CM\s*:=\s*\[(.*?)\]", reg_block, re.S).group(1))]
+    m_cf_blk = re.search(r"CF\s*:=\s*\[(.*?)\]", reg_block, re.S)
+    if m_cf_blk is not None:
+        cf_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", m_cf_blk.group(1))]
+        cm_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", re.search(r"CM\s*:=\s*\[(.*?)\]", reg_block, re.S).group(1))]
+    else:
+        c_ids = [int(x) for x in re.findall(r"(?:fastEntry_|pureEntry_)(\d+)", re.search(r"C\s*:=\s*\[(.*?)\]", reg_block, re.S).group(1))]
+        lbl_map: dict[int, list[int]] = {}
+        for m_lb in re.finditer(r"def\s+lbl_(\d+)\s*:\s*List\s+(?:Nat|ℕ)\s*:=\s*\[([^\]]*)\]", fdata_txt):
+            lbl_map[int(m_lb.group(1))] = [int(x.strip()) for x in m_lb.group(2).split(",") if x.strip()]
+        cf_ids, cm_ids = [], []
+        for cid in c_ids:
+            r_c, m_c = cf_rm[cid]
+            lb = lbl_map.get(cid, [])
+            if len(set(lb[m_c : m_c + r_c])) == r_c:
+                cf_ids.append(cid)
+            else:
+                cm_ids.append(cid)
     active_ids = set(d_ids) | set(cf_ids) | set(cm_ids)
     assert len(active_ids) in (586, 633)
 
@@ -1431,49 +1444,73 @@ def make_fig2(metrics: dict) -> None:
 
     # --- Panel A: Prime Tangle Reuse / Compression Chart (Data-first, NO floating bbox!) ---
     reuse = metrics["tangle_reuse_ranked"]
-    ranks = np.arange(1, len(reuse) + 1)
-    uses = np.array([r["uses"] for r in reuse], dtype=float)
-    kinds = [r["kind"] for r in reuse]
-    cum_pct = 100.0 * np.cumsum(uses) / np.sum(uses)
+    if reuse:
+        ranks = np.arange(1, len(reuse) + 1)
+        uses = np.array([r["uses"] for r in reuse], dtype=float)
+        kinds = [r["kind"] for r in reuse]
+        cum_pct = 100.0 * np.cumsum(uses) / np.sum(uses)
 
-    kind_color = {"L": "#1d4ed8", "M": "#d97706", "R": "#7c3aed"}
-    bar_colors = [kind_color[k] for k in kinds]
+        kind_color = {"L": "#1d4ed8", "M": "#d97706", "R": "#7c3aed"}
+        bar_colors = [kind_color[k] for k in kinds]
 
-    axA.bar(ranks, uses, width=0.82, color=bar_colors, edgecolor="none", alpha=0.88, zorder=2)
-    axA.set_yscale("log")
-    axA.set_xlim(0, len(reuse) + 2)
-    axA.set_ylim(0.75, 2600)
-    axA.set_xticks([1, 20, 40, 60, 79])
-    axA.set_yticks([1, 10, 100, 1000])
-    axA.set_yticklabels(["1", "10", "100", "1,000"])
-    axA.minorticks_off()
-    axA.spines["top"].set_visible(False)
-    axA.set_xlabel("Prime tangle rank (sorted by reuse)")
-    axA.set_ylabel("Gluing-word uses (log scale)")
-    axA.set_title(
-        r"$\mathbf{A}$   Prime tangle reuse (627 configs)",
-        loc="left", pad=6, fontsize=8.6,
-    )
+        axA.bar(ranks, uses, width=0.82, color=bar_colors, edgecolor="none", alpha=0.88, zorder=2)
+        axA.set_yscale("log")
+        axA.set_xlim(0, len(reuse) + 2)
+        axA.set_ylim(0.75, 2600)
+        axA.set_xticks([1, 20, 40, 60, 79])
+        axA.set_yticks([1, 10, 100, 1000])
+        axA.set_yticklabels(["1", "10", "100", "1,000"])
+        axA.minorticks_off()
+        axA.spines["top"].set_visible(False)
+        axA.set_xlabel("Prime tangle rank (sorted by reuse)")
+        axA.set_ylabel("Gluing-word uses (log scale)")
+        axA.set_title(
+            r"$\mathbf{A}$   Prime tangle reuse (627 configs)",
+            loc="left", pad=6, fontsize=8.6,
+        )
 
-    axA2 = axA.twinx()
-    axA2.plot(ranks, cum_pct, color="#0f172a", linewidth=1.55, linestyle="-", zorder=4)
-    axA2.set_ylim(0, 122)
-    axA2.set_yticks([0, 25, 50, 75, 100])
-    axA2.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
-    axA2.spines["top"].set_visible(False)
-    axA2.set_ylabel("Cumulative share", color="#0f172a", labelpad=3)
+        axA2 = axA.twinx()
+        axA2.plot(ranks, cum_pct, color="#0f172a", linewidth=1.55, linestyle="-", zorder=4)
+        axA2.set_ylim(0, 122)
+        axA2.set_yticks([0, 25, 50, 75, 100])
+        axA2.set_yticklabels(["0%", "25%", "50%", "75%", "100%"])
+        axA2.spines["top"].set_visible(False)
+        axA2.set_ylabel("Cumulative share", color="#0f172a", labelpad=3)
 
-    pt = metrics["prime_tangles"]
-    legend_handles = [
-        Line2D([0], [0], color="#1d4ed8", lw=4.8, label=f"$\\mathrm{{Cap}}_L$ ({pt['caps_l']})"),
-        Line2D([0], [0], color="#d97706", lw=4.8, label=f"$\\mathrm{{Bimod}}$ ({pt['bimods']})"),
-        Line2D([0], [0], color="#7c3aed", lw=4.8, label=f"$\\mathrm{{Cap}}_R$ ({pt['caps_r']})"),
-        Line2D([0], [0], color="#0f172a", lw=1.55, label="Cumul. share"),
-    ]
-    axA2.legend(
-        handles=legend_handles, loc="center right", bbox_to_anchor=(0.99, 0.50),
-        frameon=False, handlelength=1.05, handletextpad=0.4, labelspacing=0.25, fontsize=7.1,
-    )
+        pt = metrics["prime_tangles"]
+        legend_handles = [
+            Line2D([0], [0], color="#1d4ed8", lw=4.8, label=f"$\\mathrm{{Cap}}_L$ ({pt['caps_l']})"),
+            Line2D([0], [0], color="#d97706", lw=4.8, label=f"$\\mathrm{{Bimod}}$ ({pt['bimods']})"),
+            Line2D([0], [0], color="#7c3aed", lw=4.8, label=f"$\\mathrm{{Cap}}_R$ ({pt['caps_r']})"),
+            Line2D([0], [0], color="#0f172a", lw=1.55, label="Cumul. share"),
+        ]
+        axA2.legend(
+            handles=legend_handles, loc="center right", bbox_to_anchor=(0.99, 0.50),
+            frameon=False, handlelength=1.05, handletextpad=0.4, labelspacing=0.25, fontsize=7.1,
+        )
+    else:
+        r_min, r_max = metrics["ring_range"]
+        r_vals = np.arange(r_min, r_max + 1)
+        d_prog_cnts = np.array([
+            metrics["ring_d"][str(r)] + metrics["ring_cf"][str(r)] + metrics["ring_cm"][str(r)]
+            for r in r_vals
+        ])
+        c_prog_cnts = np.array([
+            metrics["ring_cf"][str(r)] + metrics["ring_cm"][str(r)]
+            for r in r_vals
+        ])
+        axA.bar(r_vals - 0.18, d_prog_cnts, width=0.36, color="#1d4ed8", label="D-patch K3Prog (633)")
+        axA.bar(r_vals + 0.18, c_prog_cnts, width=0.36, color="#7c3aed", label="C-quotient K3Prog (384)")
+        axA.spines["top"].set_visible(False)
+        axA.spines["right"].set_visible(False)
+        axA.set_xticks(r_vals)
+        axA.set_xlabel(r"Ring length $r$")
+        axA.set_ylabel(r"Synthesized $\mathrm{K3Prog}$ ASTs")
+        axA.set_title(
+            r"$\mathbf{A}$   In-kernel $\mathrm{K3Prog}$ ear-peeling (1,017 ASTs)",
+            loc="left", pad=6, fontsize=8.6,
+        )
+        axA.legend(loc="upper left", frameon=False, fontsize=7.0)
 
     # --- Panel B: Birkhoff Diamond (r=6, m=4) from seedK3 & 2-Triangle spokeGadget ---
     axB.set_title(

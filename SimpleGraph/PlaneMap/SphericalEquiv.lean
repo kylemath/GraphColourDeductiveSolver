@@ -1465,6 +1465,97 @@ theorem mono {V : Type*} [Fintype V] [DecidableEq V]
   have hHP : (SphericalMap.equivGraph H e).IsPlanar := hN ▸ N.isPlanar
   exact hHP.of_iso (SphericalMap.equivGraphIso H e)
 
+/-- **Embedding / Induced-Subgraph Closure of Planarity**:
+If `f : G₁ ↪g G₂` is a graph embedding into a planar graph `G₂`, then `G₁` is planar. -/
+theorem of_embedding {V₁ V₂ : Type*} [Fintype V₁] [DecidableEq V₁] [Fintype V₂] [DecidableEq V₂]
+    {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂} (f : G₁ ↪g G₂) (hG₂ : G₂.IsPlanar) :
+    G₁.IsPlanar := by
+  classical
+  have haux : ∀ (m n : ℕ) (g : Fin m ↪ Fin n) (M : SphericalMap n),
+      (M.graph.comap g).IsPlanar := by
+    intro m n
+    induction n generalizing m with
+    | zero =>
+      intro g M
+      have hm0 : m = 0 := by
+        by_contra hne
+        exact Fin.elim0 (g ⟨0, Nat.pos_of_ne_zero hne⟩)
+      subst hm0
+      have heq : M.graph.comap g = M.graph := Subsingleton.elim _ _
+      rw [heq]
+      exact M.isPlanar
+    | succ n ih =>
+      intro g M
+      by_cases hsurj : Function.Surjective g
+      · let e : Fin m ≃ Fin (n + 1) := Equiv.ofBijective g ⟨g.injective, hsurj⟩
+        let iso : M.graph.comap g ≃g M.graph :=
+          { toEquiv := e
+            map_rel_iff' := Iff.rfl }
+        exact M.isPlanar.of_iso iso
+      · obtain ⟨y, hy⟩ : ∃ y : Fin (n + 1), ∀ x : Fin m, g x ≠ y := by
+          by_contra h
+          push Not at h
+          exact hsurj h
+        let σ : Fin (n + 1) ≃ Fin (n + 1) := Equiv.swap y (Fin.last n)
+        let M₁ : SphericalMap (n + 1) := SphericalMap.ofEquiv M.graph σ M.rotation M.fills
+        obtain ⟨N, hN⟩ := M₁.subgraph_closed (M₁.isolateGraph (Fin.last n)) (fun _ _ h => h.1)
+        have hiso : ∀ w, ¬ N.Adj w (Fin.last n) := by
+          intro w hw
+          change N.graph.Adj w (Fin.last n) at hw
+          rw [hN] at hw
+          exact hw.2.2 rfl
+        let M₀ : SphericalMap n := SphericalMap.dropLastIsolated N hiso
+        have hnot_last : ∀ x : Fin m, σ (g x) ≠ Fin.last n := by
+          intro x hx
+          apply hy x
+          apply σ.injective
+          rw [hx, Equiv.swap_apply_left]
+        let g' : Fin m ↪ Fin n :=
+          { toFun := fun x => (σ (g x)).castPred (hnot_last x)
+            inj' := fun x₁ x₂ h => by
+              apply g.injective
+              apply σ.injective
+              have h' := congrArg Fin.castSucc h
+              simpa only [Fin.castSucc_castPred] using h' }
+        have hcomap_eq : M.graph.comap g = M₀.graph.comap g' := by
+          ext x₁ x₂
+          change M.Adj (g x₁) (g x₂) ↔
+            N.Adj ((σ (g x₁)).castPred (hnot_last x₁)).castSucc
+              ((σ (g x₂)).castPred (hnot_last x₂)).castSucc
+          simp only [Fin.castSucc_castPred]
+          change M.Adj (g x₁) (g x₂) ↔ N.graph.Adj (σ (g x₁)) (σ (g x₂))
+          rw [hN]
+          change M.Adj (g x₁) (g x₂) ↔
+            M.Adj (σ.symm (σ (g x₁))) (σ.symm (σ (g x₂))) ∧
+              σ (g x₁) ≠ Fin.last n ∧ σ (g x₂) ≠ Fin.last n
+          simp only [Equiv.symm_apply_apply, hnot_last, ne_eq, not_false_eq_true, and_self,
+            and_true]
+        rw [hcomap_eq]
+        exact ih m g' M₀
+  let e₁ := Fintype.equivFin V₁
+  let e₂ := Fintype.equivFin V₂
+  obtain ⟨R₂, hR₂⟩ := hG₂
+  let M₂ : SphericalMap (Fintype.card V₂) := SphericalMap.ofEquiv G₂ e₂ R₂ hR₂
+  let g : Fin (Fintype.card V₁) ↪ Fin (Fintype.card V₂) :=
+    e₁.symm.toEmbedding.trans (f.toEmbedding.trans e₂.toEmbedding)
+  have hP : (M₂.graph.comap g).IsPlanar := haux _ _ g M₂
+  let iso₁ : G₁ ≃g M₂.graph.comap g :=
+    { toEquiv := e₁
+      map_rel_iff' := by
+        intro x y
+        change G₂.Adj (e₂.symm (e₂ (f (e₁.symm (e₁ x)))))
+          (e₂.symm (e₂ (f (e₁.symm (e₁ y))))) ↔ G₁.Adj x y
+        simp only [Equiv.symm_apply_apply, f.map_adj_iff] }
+  exact hP.of_iso iso₁
+
+/-- **Induced-Subgraph / Vertex-Deletion Closure of Planarity**:
+For any subset `s : Set V` of vertices of a planar graph `G`, the induced subgraph `G.induce s`
+is planar. -/
+theorem induce {V : Type*} [Fintype V] [DecidableEq V]
+    {G : SimpleGraph V} (s : Set V) [Fintype s] (hG : G.IsPlanar) :
+    (G.induce s).IsPlanar :=
+  hG.of_embedding (Embedding.induce s)
+
 /-- **Euler Edge Bound for Planar Graphs**:
 Every finite planar graph `G` on `3 ≤ Fintype.card V` vertices (connected or disconnected)
 has at most `3 * Fintype.card V - 6` edges. -/

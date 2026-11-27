@@ -22,23 +22,23 @@
   <rect width="1320" height="1320" fill="#f8fafc"/>
   <!-- HEADER & LEGEND -->
   <text x="660" y="42" text-anchor="middle" fill="#0f172a" font-size="23.5" font-weight="800">How Does Lean Prove Every Planar Graph Can Be 4-Coloured? (4 Static Proof Blocks)</text>
-  <text x="660" y="68" text-anchor="middle" fill="#475569" font-size="14.2">Checked once at compile time in Lean 4's pure C++ kernel (by decide +kernel, 0 native_decide, 215 modules, 95,085 LOC)</text>
+  <text x="660" y="68" text-anchor="middle" fill="#475569" font-size="14">Checked once in Lean 4's pure kernel (0 native_decide, 260 active modules, 111,557 LOC + 60-line pure-Mathlib Euler gate Statements.lean)</text>
   <rect x="40" y="84" width="1240" height="52" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" filter="url(#cardShadow)"/>
   <rect x="60" y="95" width="275" height="30" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
   <text x="197.5" y="115" text-anchor="middle" fill="#1e40af" font-size="13" font-weight="800">Block 1: 𝔽₂ Homology &amp; Euler</text>
   <rect x="360" y="95" width="290" height="30" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
-  <text x="505.0" y="115" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Block 2: 35 Rules &amp; [5..9]⁵ᵈ Trees</text>
+  <text x="505.0" y="115" text-anchor="middle" fill="#92400e" font-size="13" font-weight="800">Block 2: 35 Rules &amp; Witness-Free DP</text>
   <rect x="675" y="95" width="280" height="30" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
-  <text x="815.0" y="115" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Block 3: seedK3 → 79 Prime Tangles</text>
+  <text x="815.0" y="115" text-anchor="middle" fill="#065f46" font-size="13" font-weight="800">Block 3: In-Kernel K₃ Ear-Peeler</text>
   <rect x="980" y="95" width="280" height="30" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="1120.0" y="115" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">Block 4: Bit-Parallel Kempe Closure</text>
+  <text x="1120.0" y="115" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="800">Block 4: Sharp 2-Cone Farkas</text>
   <!-- PANEL 1: Block 1 F2 Homological Foundation -->
   <rect x="40" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="64" y="189" fill="#0f172a" font-size="18" font-weight="800">Block 1: 𝔽₂ SphericalMap Foundation (SimpleGraph/PlaneMap/)</text>
-  <text x="64" y="211" fill="#475569" font-size="13">Replaces continuous ℝ² curves with one algebraic law: H₁(Σ; 𝔽₂) = 0 (every even cycle fills faces).</text>
+  <text x="64" y="189" fill="#0f172a" font-size="18" font-weight="800">Block 1: 𝔽₂ SphericalMap &amp; Euler Gate (Statements.lean)</text>
+  <text x="64" y="211" fill="#475569" font-size="13">Proves pure-Mathlib Euler V + F = E + 2 ⇔ H₁(Σ; 𝔽₂) = 0 (ker ∂₁ = im ∂₂) in Main.lean.</text>
   <rect x="62" y="229" width="561" height="64" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
   <text x="342.5" y="254" text-anchor="middle" fill="#1e40af" font-size="13.5" font-weight="800">Homological Spherical Carrier:  𝔽₂^Face  ──∂₂──►  𝔽₂^Edge  ──∂₁──►  𝔽₂^Vertex</text>
-  <text x="342.5" y="276" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">RotationSystem.Fills:  ker(∂₁) = im(∂₂)   (Every closed walk is a mod-2 sum of face bits c : Face → ℤ₂)</text>
+  <text x="342.5" y="276" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">isEulerSphereMap_iff:  V + F = E + 2  ⇔  RotationSystem.Fills (ker ∂₁ = im ∂₂) ∧ Connected</text>
   <rect x="62" y="309" width="270" height="262" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <rect x="74" y="321" width="246" height="26" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.2"/>
   <text x="197" y="338" text-anchor="middle" fill="#92400e" font-size="12.2" font-weight="800">Law 1A: 𝔽₂ Euler Bound (EulerSharp)</text>
@@ -67,46 +67,46 @@
   <circle cx="441.2" cy="396.0" r="8" fill="#059669" stroke="#ffffff" stroke-width="2"/>
   <text x="488" y="501" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Exterior G_ext Is Unknown, BUT:</text>
   <text x="488" y="519" text-anchor="middle" fill="#475569" font-size="11.3">By 𝔽₂ Jordan separation, its Kempe chains</text>
-  <text x="488" y="536" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">must form one of the Cᵣ₋₁ non-crossing</text>
-  <text x="488" y="553" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">Catalan matchings! (Feeds Block 4)</text>
+  <text x="488" y="536" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">force N_{G_ext} into 2 V₄ Catalan cones</text>
+  <text x="488" y="553" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">𝒦₁ ∩ 𝒦₂ simultaneously! (Feeds Block 4)</text>
   <rect x="60" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 1 supplies our two topological laws: +120 Euler charge &amp; Catalan ring matchings.</text>
+  <text x="342.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 1 supplies +120 Euler charge, 2 Catalan cones (𝒦₁ ∩ 𝒦₂), and the 60-line Euler gate.</text>
   <!-- PANEL 2: Block 2 Discharging & 2-Ball Trees -->
   <rect x="675" y="155" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="699" y="189" fill="#0f172a" font-size="18" font-weight="800">Block 2: Discharging &amp; [5..9]⁵ᵈ Trees (Pass 1 Never Fails)</text>
+  <text x="699" y="189" fill="#0f172a" font-size="18" font-weight="800">Block 2: Discharging &amp; Witness-Free DP (Pass 1 Never Fails)</text>
   <text x="699" y="211" fill="#475569" font-size="13">Proves that every vertex v with Final Charge &gt; 0 holds one of the 633 configurations in its 2-ball.</text>
   <rect x="697" y="229" width="561" height="82" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
   <text x="713" y="252" fill="#991b1b" font-size="12.2" font-weight="800">1. Eliminate All Degrees d ≥ 15 in One Shot (KarpPure66.lean + SphericalKirchhoffKarp.lean):</text>
   <text x="713" y="273" fill="#0f172a" font-size="11.3">• Checks all 5⁵ = 3,125 1-ring degree windows + outer 2-ball variables: max incoming per spoke is cpVal ≤ +6.</text>
   <text x="713" y="295" fill="#dc2626" font-size="11.5" font-weight="800">• Final Charge(v) ≤ 10(6 − d) + 6d = 60 − 4d ≤ 0 for d ≥ 15  ⇒  Any v with Charge &gt; 0 has 5 ≤ d ≤ 14!</text>
   <rect x="697" y="325" width="561" height="246" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="349" text-anchor="middle" fill="#0f172a" font-size="11.8" font-weight="800">2. Degrees 5 ≤ d ≤ 14: 1-Root 2-Ball Interval Tree (57 Damped* Shards, 439,558 Leaves)</text>
+  <text x="977.5" y="349" text-anchor="middle" fill="#0f172a" font-size="11.8" font-weight="800">2. Degrees 5 ≤ d ≤ 14: 10/10 Witness-Free Circular DP (H9Deg05..14, 0 Trees, 0 Gauges)</text>
   <rect x="837.5" y="365" width="280" height="32" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-  <text x="977.5" y="386" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="800">Unconstrained Root Box: [5..9]⁵ᵈ (All 2-Balls)</text>
+  <text x="977.5" y="386" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="800">39,235 Canonical Spoke Links (d ∈ {5..14})</text>
   <line x1="977.5" y1="397" x2="977.5" y2="421" stroke="#334155" stroke-width="2.2" marker-end="url(#arrowDark)"/>
   <rect x="809.5" y="421" width="336" height="30" rx="8" fill="#ffffff" stroke="#475569" stroke-width="1.6"/>
-  <text x="977.5" y="441" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">B2Node.S x mid: Split 2-Ball Slot x ∈ [5..mid] | [mid+1..9]</text>
+  <text x="977.5" y="441" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">H9CircularDP.solvePredBB: 5-Bit Masks + In−Out Cancel</text>
   <line x1="977.5" y1="451" x2="795" y2="483" stroke="#2563eb" stroke-width="2.2"/>
   <line x1="977.5" y1="451" x2="977" y2="483" stroke="#7c3aed" stroke-width="2.2"/>
   <line x1="977.5" y1="451" x2="1159" y2="483" stroke="#059669" stroke-width="2.2"/>
   <rect x="711" y="483" width="168" height="72" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
-  <text x="795" y="503" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">Leaf .Z (Charge ≤ 0)</text>
+  <text x="795" y="503" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">Charge ≤ 0 (Pruned)</text>
   <text x="795" y="521" text-anchor="middle" fill="#0f172a" font-size="11">Mutex-clique incoming</text>
-  <text x="795" y="537" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">− forced out ≤ 0 (Pruned!)</text>
+  <text x="795" y="537" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">− forced out ≤ 0 (Online!)</text>
   <rect x="893" y="483" width="168" height="72" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
-  <text x="977" y="503" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Leaf .C / .G (Symmetry)</text>
-  <text x="977" y="521" text-anchor="middle" fill="#0f172a" font-size="11">Rotated/mirrored copy</text>
-  <text x="977" y="537" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">of 6,245 gauge checkpoints</text>
+  <text x="977" y="503" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">811 topoEmbs</text>
+  <text x="977" y="521" text-anchor="middle" fill="#0f172a" font-size="11">Decoupled fan coords</text>
+  <text x="977" y="537" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">expandTopoEmbs → 1,194</text>
   <rect x="1075" y="483" width="168" height="72" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="1.5"/>
-  <text x="1159" y="503" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Leaf .E eid (633 Match!)</text>
-  <text x="1159" y="521" text-anchor="middle" fill="#0f172a" font-size="11">verifyEmbPure + condForced</text>
+  <text x="1159" y="503" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">Forbid Hit (633 Match!)</text>
+  <text x="1159" y="521" text-anchor="middle" fill="#0f172a" font-size="11">verifyEmbPure + dihedral</text>
   <text x="1159" y="537" text-anchor="middle" fill="#065f46" font-size="11" font-weight="800">Forces 1 of 633 Configs ✓</text>
   <rect x="695" y="589" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Every surviving positive-charge leaf (.E) is kernel-certified to embed one of the 633 patches.</text>
-  <!-- PANEL 3: Block 3 seedK3 Tangle Synthesis -->
+  <text x="977.5" y="616" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Every positive-charge canonical link is kernel-certified witness-free to embed one of the 633 patches.</text>
+  <!-- PANEL 3: Block 3 Unified Single-Rule K3 Synthesis -->
   <rect x="40" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="64" y="714" fill="#0f172a" font-size="18" font-weight="800">Block 3: Single-Triangle (seedK3) Tangle Synthesis</text>
-  <text x="64" y="736" fill="#475569" font-size="13">Derives the valid 0-swap ring colorings S₀ of all 633 patches deductively from a single triangle K₃.</text>
+  <text x="64" y="714" fill="#0f172a" font-size="18" font-weight="800">Block 3: In-Kernel K₃ Ear-Peeler (0 Hardcoded K3Progs)</text>
+  <text x="64" y="736" fill="#475569" font-size="13">Derives exact S₀ and C-quotient S_init bitmasks directly from seedK3 — zero intermediate atom tables.</text>
   <rect x="62" y="762" width="166" height="235" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <rect x="72" y="772" width="146" height="24" rx="6" fill="#dcfce7" stroke="#059669" stroke-width="1.2"/>
   <text x="145" y="788" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">1. Single Seed K₃</text>
@@ -119,11 +119,11 @@
   <text x="101.0" y="901.5" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="800">2</text>
   <text x="145" y="937" text-anchor="middle" fill="#065f46" font-size="12" font-weight="800">K3Prog.seedK3</text>
   <text x="145" y="956" text-anchor="middle" fill="#475569" font-size="11">3 distinct colors on K₃</text>
-  <text x="145" y="973" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">(Klein ℤ₂×ℤ₂ gauge)</text>
+  <text x="145" y="973" text-anchor="middle" fill="#059669" font-size="11" font-weight="700">(Klein V₄ gauge)</text>
   <line x1="232" y1="880" x2="260" y2="880" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)"/>
   <rect x="262" y="762" width="166" height="235" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <rect x="272" y="772" width="146" height="24" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
-  <text x="345" y="788" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">2. 79 Prime Tangles</text>
+  <text x="345" y="788" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">2. 1,017 K3Progs</text>
   <polygon points="345,823 393,867 345,911 297,867" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5"/>
   <line x1="345" y1="823" x2="345" y2="911" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="4,3"/>
   <circle cx="345.0" cy="823.0" r="12" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
@@ -134,32 +134,32 @@
   <text x="345.0" y="915.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">c</text>
   <circle cx="297.0" cy="867.0" r="12" fill="#1d4ed8" stroke="#ffffff" stroke-width="2.5" filter="url(#cardShadow)"/>
   <text x="297.0" y="871.5" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="800">d</text>
-  <text x="345" y="937" text-anchor="middle" fill="#1e40af" font-size="12" font-weight="800">mul (Glue) + elim (∃v)</text>
-  <text x="345" y="956" text-anchor="middle" fill="#475569" font-size="11">Synthesizes all 79 tables</text>
-  <text x="345" y="973" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">(17,620 canonical entries)</text>
+  <text x="345" y="937" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">glueK3 + forgetVertex</text>
+  <text x="345" y="956" text-anchor="middle" fill="#475569" font-size="11">633 D + 384 C programs</text>
+  <text x="345" y="973" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="700">(9-line evalK3ProgMask)</text>
   <line x1="432" y1="880" x2="460" y2="880" stroke="#2563eb" stroke-width="3" marker-end="url(#arrowBlue)"/>
   <rect x="462" y="762" width="161" height="235" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
   <rect x="472" y="772" width="141" height="24" rx="6" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.2"/>
-  <text x="542" y="788" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">3. 633 Initial Sets S₀</text>
+  <text x="542" y="788" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">3. 2-Stratum 633</text>
   <circle cx="542" cy="867" r="44" fill="#f3e8ff" stroke="#7c3aed" stroke-width="2.5"/>
-  <text x="542" y="863" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="900">S₀ = initG0</text>
+  <text x="542" y="863" text-anchor="middle" fill="#5b21b6" font-size="13" font-weight="900">S₀ &amp; S_init</text>
   <text x="542" y="881" text-anchor="middle" fill="#6d28d9" font-size="11" font-weight="700">(6 ≤ r ≤ 14)</text>
-  <text x="542" y="937" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">Gluing Words W</text>
-  <text x="542" y="956" text-anchor="middle" fill="#475569" font-size="11">249 D + 333 CF + 51 CM</text>
-  <text x="542" y="973" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">0-swap ring bitmask S₀</text>
+  <text x="542" y="937" text-anchor="middle" fill="#5b21b6" font-size="12" font-weight="800">TangleRegistry</text>
+  <text x="542" y="956" text-anchor="middle" fill="#475569" font-size="11">249 D + 384 C = 633</text>
+  <text x="542" y="973" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="700">Unified C-quotients ✓</text>
   <rect x="62" y="1012" width="561" height="86" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.4"/>
-  <text x="342.5" y="1035" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Why This Replaces 633 Separate Backtracking Solvers (K3SynthPure79 &amp; K3SynthDict79):</text>
-  <text x="342.5" y="1055" text-anchor="middle" fill="#0f172a" font-size="11.2">Instead of trusting an external C solver to enumerate interior colorings of 633 graphs, Lean verifies</text>
-  <text x="342.5" y="1073" text-anchor="middle" fill="#0f172a" font-size="11.2">that all 79 prime tangle programs start at seedK3 and cover every atom edge (all79_progs_cover_atom_graphs),</text>
+  <text x="342.5" y="1035" text-anchor="middle" fill="#065f46" font-size="12.2" font-weight="800">Why One 9-Line Evaluator Replaces All 5 Legacy Modes (SingleRuleK3.lean):</text>
+  <text x="342.5" y="1055" text-anchor="middle" fill="#0f172a" font-size="11.2">Zero intermediate atom dictionaries or separate C-quotient engines: Lean checks directly that</text>
+  <text x="342.5" y="1073" text-anchor="middle" fill="#0f172a" font-size="11.2">synthDProg &amp; synthCProg peel every patch &amp; quotient in-kernel (checkDProg / checkCProg),</text>
   <text x="342.5" y="1090" text-anchor="middle" fill="#065f46" font-size="11.2" font-weight="800">deductively proving valid ring-coloring extension for every configuration from a single triangle!</text>
   <rect x="60" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 3 synthesizes the initial 0-swap ring colorings S₀ of all 633 configurations from seedK3.</text>
-  <!-- PANEL 4: Block 4 Bit-Parallel Catalan Kempe Closure -->
+  <text x="342.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 3 synthesizes S₀ &amp; S_init for all 249 D + 384 C configs from seedK3 alone.</text>
+  <!-- PANEL 4: Block 4 Static Two-Cone Farkas Closure -->
   <rect x="675" y="680" width="605" height="500" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" filter="url(#cardShadow)"/>
-  <text x="699" y="714" fill="#0f172a" font-size="18" font-weight="800">Block 4: Bit-Parallel Kempe Closure (Pass 2 Never Traps)</text>
-  <text x="699" y="736" fill="#475569" font-size="13">Packs all |𝒞₁₄| = 199,291 ring colorings into a GMP Nat bitmask and peels off bad colorings B_m → 0.</text>
+  <text x="699" y="714" fill="#0f172a" font-size="18" font-weight="800">Block 4: Bit-Parallel Basin → Sharp 2-Cone Farkas (w₃ ≡ 0)</text>
+  <text x="699" y="736" fill="#475569" font-size="13">Peels bad bits B_m → 0 (70.5 KB PureCerts00..63) and compiles into static 0-round w₁+w₂ = −1.</text>
   <rect x="697" y="756" width="561" height="162" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="779" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Adversarial Fixed-Point Loop (runKempeLoop in PureTangleKempe.lean &amp; PureCerts00..63):</text>
+  <text x="977.5" y="779" text-anchor="middle" fill="#5b21b6" font-size="12.2" font-weight="800">Bit-Parallel 2-Cone Kempe Basin Compiler (PureTangleKempe.lean → TwoConeFarkas.lean):</text>
   <rect x="713" y="794" width="116" height="76" rx="8" fill="#dcfce7" stroke="#059669" stroke-width="1.6"/>
   <text x="771" y="815" text-anchor="middle" fill="#065f46" font-size="11.5" font-weight="800">Round 0 (S₀)</text>
   <text x="771" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">0 Swaps Needed</text>
@@ -171,24 +171,24 @@
   <text x="909" y="852" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="800">B₁ = kempeStep B₀</text>
   <line x1="969" y1="832" x2="985" y2="832" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowDark)"/>
   <rect x="989" y="794" width="116" height="76" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
-  <text x="1047" y="815" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">Round m (S_m)</text>
-  <text x="1047" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">≤ m Swaps Needed</text>
-  <text x="1047" y="852" text-anchor="middle" fill="#1e40af" font-size="10" font-weight="800">Pascal/Butterfly Nat</text>
+  <text x="1047" y="815" text-anchor="middle" fill="#1e40af" font-size="11.5" font-weight="800">Round k</text>
+  <text x="1047" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">(B_k &amp;&amp;&amp; tgt)==0</text>
+  <text x="1047" y="852" text-anchor="middle" fill="#1e40af" font-size="9.6" font-weight="800">InTwoConeBasin ✓</text>
   <line x1="1107" y1="832" x2="1123" y2="832" stroke="#475569" stroke-width="2.2" marker-end="url(#arrowDark)"/>
   <rect x="1127" y="794" width="116" height="76" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="1185" y="815" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">Final Round k</text>
-  <text x="1185" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">(B_k &amp;&amp;&amp; target) == 0</text>
-  <text x="1185" y="852" text-anchor="middle" fill="#5b21b6" font-size="10" font-weight="800">0 Bad Left! (S_k = 𝒞_r)</text>
-  <text x="977.5" y="891" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">Rule for entering Sₘ₊₁: A coloring c enters Sₘ₊₁ only if in some color pairing, FOR EVERY Catalan</text>
-  <text x="977.5" y="907" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">non-crossing exterior matching M, flipping a Kempe chain of M lands inside Sₘ!</text>
+  <text x="1185" y="815" text-anchor="middle" fill="#5b21b6" font-size="11.5" font-weight="800">2-Cone Farkas</text>
+  <text x="1185" y="834" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="700">w₁+w₂ = −1</text>
+  <text x="1185" y="852" text-anchor="middle" fill="#5b21b6" font-size="10" font-weight="800">w₃ ≡ 0 Static!</text>
+  <text x="977.5" y="891" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="700">twoConeBasinFarkasWeight compiles every basin into 2 static Catalan-cone weights (w₁, w₂):</text>
+  <text x="977.5" y="907" text-anchor="middle" fill="#5b21b6" font-size="11" font-weight="800">non-negative on every Catalan cube Q, summing to −1 on S_init \ S₀ ⇒ exterior MUST hit S₀!</text>
   <rect x="697" y="932" width="561" height="166" rx="12" fill="#f3e8ff" fill-opacity="0.45" stroke="#7c3aed" stroke-width="1.6"/>
-  <text x="977.5" y="955" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">The 7-Line Induction Walking S_k Down to S₀ (good_soundT in DCheckSound.lean):</text>
+  <text x="977.5" y="955" text-anchor="middle" fill="#5b21b6" font-size="12.5" font-weight="800">Unified Load-Bearing Closer Across All 633 Configs (TwoConeFarkas.lean):</text>
   <rect x="713" y="966" width="529" height="74" rx="8" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
-  <text x="725" y="986" fill="#93c5fd" font-family="monospace" font-size="10.2" font-weight="700">theorem good_soundT : GoodT mt cf k → P k → ∃ k', P k' ∧ extendsQ cf k' = true</text>
-  <text x="725" y="1006" fill="#86efac" font-family="monospace" font-size="10.2">| base k h       =&gt; ⟨k, hP, h⟩              -- 0 swaps away (in S₀): paint interior!</text>
-  <text x="725" y="1026" fill="#fde047" font-family="monospace" font-size="10.2">| step k th .. ih =&gt; ih lab (hflip (w lab))  -- m swaps away: 1 swap → m−1 away!</text>
+  <text x="725" y="986" fill="#93c5fd" font-family="monospace" font-size="10.2" font-weight="700">theorem relative_two_cone_farkas_of_basin (hB : InTwoConeBasin r S₀ k) :</text>
+  <text x="725" y="1006" fill="#86efac" font-family="monospace" font-size="10.2">  (∀ κ ∈ S_init \ S₀, w₁ κ + w₂ κ = -1) ∧ (∀ θ ∈ {1,2}, ∀ Q, 0 ≤ ∑_{κ ∈ Q} w_θ κ)</text>
+  <text x="725" y="1026" fill="#fde047" font-family="monospace" font-size="10.2">⇒ colorable_of_two_cone_basin : ∃ c* ∈ S₀, M.graph.Colorable 4</text>
   <rect x="713" y="1050" width="529" height="38" rx="8" fill="#059669" stroke="#047857" stroke-width="1.5"/>
-  <text x="977.5" y="1074" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="900">Q.E.D.  theorem sphericalMap_four_color (M : SphericalMap n) : M.graph.Colorable 4</text>
+  <text x="977.5" y="1074" text-anchor="middle" fill="#ffffff" font-size="12.2" font-weight="900">Q.E.D.  four_color_euler : IsEulerSphereMap G → G.Colorable 4  (V + F = E + 2)</text>
   <rect x="695" y="1114" width="565" height="44" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
-  <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 4 certifies by decide +kernel (0 native_decide) that all 633 patches reduce to S₀.</text>
+  <text x="977.5" y="1141" text-anchor="middle" fill="#0f172a" font-size="11.2" font-weight="700">Takeaway: Block 4 compiles all 633 Kempe basins into sharp 2-Cone Farkas certificates (w₃ ≡ 0).</text>
 </svg>

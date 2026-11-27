@@ -503,22 +503,28 @@ theorem tritrie_cf18_r10_dReducible : checkDReducibleTriTrie cf18_r10 = true := 
 /-! ## Part B: Human-Readable Coupled Dual-Trie Engine (`TriTrie × ChromTrie`, Zero `libgmp`)
 
 How the coupled Catalan chromogram tree (`ChromTrie`, analogous to Coq 2005's `ctree`) is built
-and restricted synchronously alongside `TriTrie`:
+and restricted synchronously alongside `TriTrie` via **top-down simultaneous recursion** and
+**3-way `(C₁, C₂, C₃)` Kempe-pair pruning**:
 
-1. **Construction (`buildChromTrie`):** Built *once* for ring size `r` (`depth = r - 1`) by tracking
-   only the stack depth `sdepth` of open Kempe chords and whether a wrap-around chord `wrapUsed`
-   was opened at depth `0`:
+1. **Construction (`buildChromTrie`):** Built *once* for ring size `r` (`depth = r - 2`, since the
+   canonical `S₃` branch fixes `δ₁ = s1` at depth `1` so the first chromogram step is always `.same`)
+   by tracking only the stack depth `sdepth` of open Kempe chords and whether a wrap-around chord
+   `wrapUsed` was opened at depth `0`:
    - `cSame`     : ring edge stays on the `s1`-chain (`sdepth` unchanged);
    - `cOpenSame` : push a new chord starting with identical color parity (`sdepth ↦ sdepth + 1`);
    - `cOpenDiff` : push a new chord starting with opposite color parity (`sdepth ↦ sdepth + 1`);
    - `cClose`    : pop and close the innermost open chord (`sdepth + 1 ↦ sdepth`);
    - `cOpenWrap` : open the outer wrap-around region at `sdepth = 0` (`wrapUsed ↦ true`).
-2. **Dynamic Round-by-Round Pruning (`restrictCoupledS1`):**
-   Because the bad-coloring set shrinks monotonically (`B_{t+1} ⊆ B_t`), any chromogram prefix for
-   which some Kempe swap image already has empty intersection with `B_t` (`anyEmptyPtr ptrs = true`)
-   remains empty in *all* subsequent rounds `t' > t`. Walking `(B_t, C_t)` together therefore emits
-   both the surviving bad colorings `acc` and the pruned chromogram tree `C_{t+1}` (`mkChromBranch`),
-   using `dupChrom2` to force constructor evaluation without WHNF `ζ`-duplication. -/
+2. **Top-Down Simultaneous `(TriTrie × ChromTrie)` Recursion & 3-Way `(C₁, C₂, C₃)` Pruning (`restrictCoupledTopDown`):**
+   - Unlike Part A's leaf-level `revGram` + `gramToTrieS1` reconstruction, `restrictCoupledTopDown`
+     carries **zero** `rgram : List GramOp` history and never calls `revGram` or `gramToTrieS1`.
+   - At each node of `ChromTrie`, it steps the three child pointer-lists `(ptrs1, ptrs2, ptrs3)`
+     downward and assembles the surviving `TriTrie` directly on the return path via `mkBranch` and
+     `trieUnion`, while permanently pruning any chromogram branch whose Kempe-swap image becomes
+     `.empty` (`anyEmptyPtr ptrs = true`).
+   - Across rounds, we maintain three independent chromogram trees `(C₁, C₂, C₃)` for the three
+     color-pair involutions (`id`, `swap12`, `swap13`) along the canonical `δ₁ = s1` branch
+     `B_s1 = trieChild B .s1`, pruning each `Cᵢ` monotonically against its respective colour pair. -/
 
 /-- Five-way radix trie of balanced planar Kempe chromograms (`0` `Nat` bignums, `0` `Array`). -/
 inductive ChromTrie where
@@ -539,7 +545,7 @@ def dupChrom2 : ChromTrie → ChromTrie × ChromTrie
       | (a1, b1), (a2, b2), (a3, b3), (a4, b4), (a5, b5) =>
           (.branch a1 a2 a3 a4 a5, .branch b1 b2 b3 b4 b5)
 
-/-- Builds the complete balanced Catalan chromogram trie of depth `rem = r - 1` once. -/
+/-- Builds the complete balanced Catalan chromogram trie of depth `rem` once. -/
 def buildChromTrie : Nat → Nat → Bool → ChromTrie
   | 0, sdepth, _ =>
       if natIsZero sdepth then .leaf else .empty
@@ -558,63 +564,178 @@ def buildChromTrie : Nat → Nat → Bool → ChromTrie
         if natIsZero sdepth && !wrapUsed then buildChromTrie rem 0 true else .empty
       mkChromBranch cSame cOpenSame cOpenDiff cClose cWrap
 
-/-- Synchronously restricts `ChromTrie` against `ptrs` into `B`, returning `(survivingBad, nextChromTrie)`. -/
-def restrictCoupledS1 :
-    ChromTrie → List (List Step × TriTrie) → List GramOp → TriTrie → TriTrie × ChromTrie
-  | .empty, _, _, acc => (acc, .empty)
-  | .leaf, ptrs, rgram, acc =>
-      if anyEmptyPtr ptrs then (acc, .empty)
-      else (trieUnion acc (gramToTrieS1 (revGram rgram []) []), .leaf)
-  | .branch cSame cOpenSame cOpenDiff cClose cWrap, ptrs, rgram, acc =>
-      if anyEmptyPtr ptrs then (acc, .empty)
+/-- Top-down simultaneous `(TriTrie × ChromTrie)` restriction (`0` `rgram`, `0` `revGram`, `0` `gramToTrieS1`):
+walks `ChromTrie` downward alongside `ptrs` into `B` and constructs the surviving `TriTrie` and
+pruned `ChromTrie` directly on the way back up.
+Crucially, `tstk : List Step` tracks the chord stack of the reconstructed `TriTrie` on the way down
+(independently of the $2^k$ swapped verification pointers in `ptrs`!), and `restrictTrieOnly`
+computes the second chord branch (`s3` vs `s2`) from the already-pruned `ChromTrie` subtree so
+each `ChromTrie` node is pruned strictly once! -/
+def restrictTrieOnly : ChromTrie → List Step → TriTrie
+  | .empty, _ => .empty
+  | .leaf, _  => .full
+  | .branch cSame cOpenSame cOpenDiff cClose cWrap, tstk =>
+      let tSame := restrictTrieOnly cSame tstk
+      let tOS2  := restrictTrieOnly cOpenSame (.s2 :: tstk)
+      let tOS3  := restrictTrieOnly cOpenSame (.s3 :: tstk)
+      let tOD2  := restrictTrieOnly cOpenDiff (.s3 :: tstk)
+      let tOD3  := restrictTrieOnly cOpenDiff (.s2 :: tstk)
+      let closeRes : TriTrie × TriTrie :=
+        match tstk with
+        | .s2 :: tstk' => (restrictTrieOnly cClose tstk', TriTrie.empty)
+        | .s3 :: tstk' => (TriTrie.empty, restrictTrieOnly cClose tstk')
+        | _ => (TriTrie.empty, TriTrie.empty)
+      match closeRes, dup2 (restrictTrieOnly cWrap tstk) with
+      | (tCl2, tCl3), (tWr2, tWr3) =>
+        let sub1 := tSame
+        let sub2 := trieUnion tOS2 (trieUnion tOD2 (trieUnion tCl2 tWr2))
+        let sub3 := trieUnion tOS3 (trieUnion tOD3 (trieUnion tCl3 tWr3))
+        mkBranch sub1 sub2 sub3
+
+def restrictCoupledTopDown :
+    ChromTrie → List (List Step × TriTrie) → List Step → TriTrie × ChromTrie
+  | .empty, _, _ => (.empty, .empty)
+  | .leaf, ptrs, _ =>
+      if anyEmptyPtr ptrs then (.empty, .empty)
+      else (.full, .leaf)
+  | .branch cSame cOpenSame cOpenDiff cClose cWrap, ptrs, tstk =>
+      if anyEmptyPtr ptrs then (.empty, .empty)
       else
-        match restrictCoupledS1 cSame (stepPtrsSame ptrs) (.same :: rgram) acc with
-        | (acc1, cSame') =>
-          match restrictCoupledS1 cOpenSame (stepPtrsOpenSame ptrs) (.openSame :: rgram) acc1 with
-          | (acc2, cOpenSame') =>
-            match restrictCoupledS1 cOpenDiff (stepPtrsOpenDiff ptrs) (.openDiff :: rgram) acc2 with
-            | (acc3, cOpenDiff') =>
-              match restrictCoupledS1 cClose (stepPtrsClose ptrs) (.close :: rgram) acc3 with
-              | (acc4, cClose') =>
-                match restrictCoupledS1 cWrap (stepPtrsWrap ptrs) (.openWrap :: rgram) acc4 with
-                | (acc5, cWrap') =>
-                    (acc5, mkChromBranch cSame' cOpenSame' cOpenDiff' cClose' cWrap')
+        match restrictCoupledTopDown cSame (stepPtrsSame ptrs) tstk with
+        | (tSame, cSame') =>
+          let pOS := stepPtrsOpenSame ptrs
+          match restrictCoupledTopDown cOpenSame pOS (.s2 :: tstk) with
+          | (tOS2, cOpenSame') =>
+            match dupChrom2 cOpenSame' with
+            | (cOS_run, cOS_keep) =>
+              let tOS3 := restrictTrieOnly cOS_run (.s3 :: tstk)
+              let pOD := stepPtrsOpenDiff ptrs
+              match restrictCoupledTopDown cOpenDiff pOD (.s3 :: tstk) with
+              | (tOD2, cOpenDiff') =>
+                match dupChrom2 cOpenDiff' with
+                | (cOD_run, cOD_keep) =>
+                  let tOD3 := restrictTrieOnly cOD_run (.s2 :: tstk)
+                  let closeRes : TriTrie × TriTrie × ChromTrie :=
+                    match tstk with
+                    | .s2 :: tstk' =>
+                      match restrictCoupledTopDown cClose (stepPtrsClose ptrs) tstk' with
+                      | (tCl, cCl') => (tCl, TriTrie.empty, cCl')
+                    | .s3 :: tstk' =>
+                      match restrictCoupledTopDown cClose (stepPtrsClose ptrs) tstk' with
+                      | (tCl, cCl') => (TriTrie.empty, tCl, cCl')
+                    | _ => (TriTrie.empty, TriTrie.empty, ChromTrie.empty)
+                  match closeRes with
+                  | (tCl2, tCl3, cClose') =>
+                    match restrictCoupledTopDown cWrap (stepPtrsWrap ptrs) tstk with
+                    | (tWr, cWrap') =>
+                      match dup2 tWr with
+                      | (tWr2, tWr3) =>
+                        let sub1 := tSame
+                        let sub2 := trieUnion tOS2 (trieUnion tOD2 (trieUnion tCl2 tWr2))
+                        let sub3 := trieUnion tOS3 (trieUnion tOD3 (trieUnion tCl3 tWr3))
+                        (mkBranch sub1 sub2 sub3,
+                         mkChromBranch cSame' cOS_keep cOD_keep cClose' cWrap')
 
-def kempeRoundCoupled (B : TriTrie) (C : ChromTrie) : TriTrie × ChromTrie :=
-  match restrictCoupledS1 C [([], B)] [] .empty with
-  | (survS1, C') =>
-      let next_t1 :=
-        match survS1 with
-        | .empty => .empty
-        | .full  => trieChild B .s1
-        | .branch t1 t2 t3 =>
-            trieInter (trieChild B .s1) (trieInter t1 (trieInter (swap12 t2) (swap13 t3)))
-      match tripleS3 next_t1 with
-      | (.empty, _, _) => (.empty, .empty)
-      | (n0, n12, n13) => (mkBranch n0 n12 n13, C')
+/-- One 3-way coupled Kempe round on `(B, C₁, C₂, C₃)`:
+restricts `C₁` (for `s1`, where `δ₁ = s1` is `.same`), `C₂` (for `s2` via `swap12`, where `δ₁` opens
+a chord or wrap), and `C₃` (for `s3` via `swap13`, where `δ₁` opens a chord or wrap) along the
+canonical `δ₁ = s1` branch `B_s1 = trieChild B .s1`. -/
+def kempeRoundCoupled3 (B : TriTrie) (C1 C2 C3 : ChromTrie) :
+    TriTrie × ChromTrie × ChromTrie × ChromTrie :=
+  let B_s1 := trieChild B .s1
+  match B_s1 with
+  | .empty => (.empty, .empty, .empty, .empty)
+  | _ =>
+    match restrictCoupledTopDown C1 [([], B_s1)] [] with
+    | (t1, C1') =>
+      match t1 with
+      | .empty => (.empty, .empty, .empty, .empty)
+      | _ =>
+        match tripleS3 B with
+        | (_, B_12, B_13) =>
+          let B_12_s2 := trieChild B_12 .s2
+          let B_12_s3 := trieChild B_12 .s3
+          let ptrs2_open : List (List Step × TriTrie) :=
+            [([.s2], B_12_s2), ([.s3], B_12_s3)]
+          let ptrs2_diff : List (List Step × TriTrie) :=
+            [([.s3], B_12_s2), ([.s2], B_12_s3)]
+          let ptrs2_wrap : List (List Step × TriTrie) :=
+            [([], B_12_s2), ([], B_12_s3)]
+          match C2 with
+          | .empty => (.empty, .empty, .empty, .empty)
+          | .leaf => (.empty, .empty, .empty, .empty)
+          | .branch _ c2OS c2OD _ c2Wr =>
+            match restrictCoupledTopDown c2OS ptrs2_open [.s2] with
+            | (t2OS2, c2OS') =>
+              match dupChrom2 c2OS' with
+              | (c2OS_run, c2OS_keep) =>
+                let t2OS3 := restrictTrieOnly c2OS_run [.s3]
+                match restrictCoupledTopDown c2OD ptrs2_diff [.s3] with
+                | (t2OD2, c2OD') =>
+                  match dupChrom2 c2OD' with
+                  | (c2OD_run, c2OD_keep) =>
+                    let t2OD3 := restrictTrieOnly c2OD_run [.s2]
+                    match restrictCoupledTopDown c2Wr ptrs2_wrap [] with
+                    | (t2Wr, c2Wr') =>
+                      let t2 := swap12 (trieUnion t2OS2 (trieUnion t2OS3 (trieUnion t2OD2 (trieUnion t2OD3 t2Wr))))
+                      let C2' := mkChromBranch .empty c2OS_keep c2OD_keep .empty c2Wr'
+                      match t2 with
+                      | .empty => (.empty, .empty, .empty, .empty)
+                      | _ =>
+                        let B_13_s2 := trieChild B_13 .s2
+                        let B_13_s3 := trieChild B_13 .s3
+                        let ptrs3_open : List (List Step × TriTrie) :=
+                          [([.s2], B_13_s2), ([.s3], B_13_s3)]
+                        let ptrs3_diff : List (List Step × TriTrie) :=
+                          [([.s3], B_13_s2), ([.s2], B_13_s3)]
+                        let ptrs3_wrap : List (List Step × TriTrie) :=
+                          [([], B_13_s2), ([], B_13_s3)]
+                        match C3 with
+                        | .empty => (.empty, .empty, .empty, .empty)
+                        | .leaf => (.empty, .empty, .empty, .empty)
+                        | .branch _ c3OS c3OD _ c3Wr =>
+                          match restrictCoupledTopDown c3OS ptrs3_open [.s2] with
+                          | (t3OS2, c3OS') =>
+                            match dupChrom2 c3OS' with
+                            | (c3OS_run, c3OS_keep) =>
+                              let t3OS3 := restrictTrieOnly c3OS_run [.s3]
+                              match restrictCoupledTopDown c3OD ptrs3_diff [.s3] with
+                              | (t3OD2, c3OD') =>
+                                match dupChrom2 c3OD' with
+                                | (c3OD_run, c3OD_keep) =>
+                                  let t3OD3 := restrictTrieOnly c3OD_run [.s2]
+                                  match restrictCoupledTopDown c3Wr ptrs3_wrap [] with
+                                  | (t3Wr, c3Wr') =>
+                                    let t3 := swap13 (trieUnion t3OS2 (trieUnion t3OS3 (trieUnion t3OD2 (trieUnion t3OD3 t3Wr))))
+                                    let C3' := mkChromBranch .empty c3OS_keep c3OD_keep .empty c3Wr'
+                                    let next_t1 := trieInter B_s1 (trieInter t1 (trieInter t2 t3))
+                                    match tripleS3 next_t1 with
+                                    | (.empty, _, _) => (.empty, .empty, .empty, .empty)
+                                    | (n0, n12, n13) => (mkBranch n0 n12 n13, C1', C2', C3')
 
-def kempeLoopCoupled : Nat → TriTrie → ChromTrie → Bool
-  | 0, .empty, _ => true
-  | 0, _, _ => false
-  | fuel + 1, B, C =>
+def kempeLoopCoupled : Nat → TriTrie → ChromTrie → ChromTrie → ChromTrie → Bool
+  | 0, .empty, _, _, _ => true
+  | 0, _, _, _, _ => false
+  | fuel + 1, B, C1, C2, C3 =>
       match B with
       | .empty => true
       | _ =>
-          match kempeRoundCoupled B C with
-          | (Bnext, Cnext) =>
-              match dup2 Bnext, dupChrom2 Cnext with
-              | (.empty, _), _ => true
-              | (B1, B2), (_, C2) =>
+          match kempeRoundCoupled3 B C1 C2 C3 with
+          | (Bnext, C1next, C2next, C3next) =>
+              match dup2 Bnext, dupChrom2 C1next, dupChrom2 C2next, dupChrom2 C3next with
+              | (.empty, _), _, _, _ => true
+              | (B1, B2), (_, C1_2), (_, C2_2), (_, C3_2) =>
                   if trieEq B1 B then false
-                  else kempeLoopCoupled fuel B2 C2
+                  else kempeLoopCoupled fuel B2 C1_2 C2_2 C3_2
 
-/-- Pure-kernel coupled dual-trie (`TriTrie × ChromTrie`) D-reducibility checker (`0` `libgmp`). -/
+/-- Pure-kernel 3-way coupled dual-trie (`TriTrie × ChromTrie³`) D-reducibility checker (`0` `libgmp`). -/
 def checkDReducibleCoupled (cf : PureConf) : Bool :=
   let d := predNat cf.r
   let allProper := properRingsTrie d .c0
   let g0 := buildG0 cf
-  match dup2 (trieDiff allProper g0), dupChrom2 (buildChromTrie d 0 false) with
-  | (b0, _), (c0, _) => kempeLoopCoupled (cf.r + 4) b0 c0
+  let c1_0 := buildChromTrie (predNat d) 0 false
+  match dup2 (trieDiff allProper g0), dupChrom2 c1_0, dupChrom2 (buildChromTrie d 0 false) with
+  | (b0, _), (c1, _), (c2, c3) => kempeLoopCoupled (cf.r + 4) b0 c1 c2 c3
 
 theorem coupled_cf0_r6_dReducible : checkDReducibleCoupled cf0_r6 = true := by decide +kernel
 theorem coupled_cf1_r7_dReducible : checkDReducibleCoupled cf1_r7 = true := by decide +kernel

@@ -5,9 +5,9 @@ referee_kit/generate_from_first_principles.py
 First-Principles Generator & Auditor for the Four-Colour Formal Proof (`novelCore`).
 
 Demonstrates and executes—using ONLY Python 3's standard library—how every finite
-certificate in Tier 2 (`79` prime tangles & `K3Prog` derivations, `66` discharging
-rules & 3-gram ceiling, and `39,235` link-word branch-and-bound closures) is
-generated deterministically from three transparent inputs:
+certificate in Tier 2 (`1,017` `SingleRuleK3.K3Prog` programs across `633 D + 384 C`,
+`66` discharging rules & 3-gram ceiling, and `39,235` link-word closures) is generated
+deterministically from three transparent inputs:
   1. `schemas35`      : The 35 human-readable 2-ball rule schemas (`w ∈ {1, 2}`, scale 10)
   2. `rsst633Configs` : The 633 RSST planar configuration cyclic rotations (`I b` / `R t`)
   3. `seedK3`         : A single proper 3-cycle `[(w, 2), (v, 1), (u, 0)]`
@@ -15,18 +15,16 @@ generated deterministically from three transparent inputs:
 Modes (explicit build-vs-generation flag):
   • Default (`--from-scratch`, used for paper reporting & standalone verification):
       Generates the 66 oriented rules (`rules66` at `scaleM10 = 10`), derives the 3-gram
-      sector ceiling from raw rule max-SAT, compiles `K3Prog` triangle programs directly
-      from atom graphs by greedy triangle-ear peeling, synthesizes all 17,620 prime tangle
-      entries (`dict79Exec`) from `seedK3`, discovers 2-ball configuration embeddings + B&B
-      closures from scratch across all 39,235 canonical link words (`5 <= d <= 14`), AND
-      cross-verifies all 57 committed pure-kernel `Damped*` shards (`DampedRules05..14`,
-      `DampedGauge*`, `DampedDeg05..14`).
+      sector ceiling from raw rule max-SAT, synthesizes all `1,017` `K3Prog` triangle
+      programs (`633 D + 384 C`; `0` hardcoded in `FastTangleData633.lean`) by greedy
+      min-fill ear-peeling, discovers 2-ball configuration embeddings + B&B closures from
+      scratch across all `39,235` canonical link words (`5 <= d <= 14`), AND cross-verifies
+      all 10 witness-free `H9Deg05..14` degrees (`811` `topoEmbs` -> `1,194` concrete via
+      `expandTopoEmbs`, `0` `B2Node` trees, `0` gauges).
   • `--use-cached`:
-      Replays and verifies `dict79Exec` and all 57 committed pure-kernel `Damped*` shards
-      (`4,941` embeddings, `6,245` gauge checkpoints, `10` `[5..9]^{5d}` roots, `439,558` leaves).
-  • `--emit-shards`:
-      Writes standalone hex witness shards `CertD05.lean` .. `CertD14.lean` directly from
-      first-principles 2-ball witness discovery.
+      Synthesizes all `1,017` `K3Prog`s and cross-verifies all 10 witness-free `H9Deg05..14`
+      degrees (`811` `topoEmbs` -> `1,194` concrete, `0` `B2Node` trees, `0` gauges) and
+      the `39,235` canonical link-word partition.
 """
 
 from __future__ import annotations
@@ -178,306 +176,229 @@ def expand_schemas_to_rules(schemas):
 
 
 # ==============================================================================
-# 2. First-Principles `K3Prog` Triangle-Ear Compiler & `seedK3` Synthesizer
+# 2. First-Principles Unified `SingleRuleK3.K3Prog` Compiler (`633 D + 384 C = 1,017`)
 # ==============================================================================
 
-ALL_PERMS4 = list(permutations(range(4)))
+ARR2D_PAT = r"#\[(?:#\[[^\]]*\]\s*,?\s*)*\]"
 
 
-def parse_atom_graphs(lean_path: str):
-    """Extracts the 79 prime atom graph topologies + cached canonTables from FastTangleData633.lean."""
-    txt = open(lean_path, encoding="utf-8").read()
-    atoms = []
-    arr_pat = r"#\[(?:#\[[^\]]*\]\s*,?\s*)*\]"
-
-    def parse_arr2d(s: str) -> List[List[int]]:
-        parts = re.findall(r"#\[([^\[\]]*)\]", s.strip()[2:-1])
-        return [[int(x.strip()) for x in p.split(",") if x.strip()] if p.strip() else [] for p in parts]
-
-    for m in re.finditer(
-        rf'def (capL_\d+|capR_\d+) : CapAtomSpec :=\s*\{{\s*'
-        rf'idName := "([^"]+)", nRing := (\d+), mLocal := (\d+), poleU := (\d+), poleV := (\d+),\s*'
-        rf'ringAdj := ({arr_pat})\s*,\s*intAdj := ({arr_pat})\s*,\s*canonTable := #\[(.*?)\]\s*\}}',
-        txt,
-        re.S,
-    ):
-        kind = "L" if m.group(1).startswith("capL") else "R"
-        n_ring, m_loc, pu, pv = map(int, m.group(3, 4, 5, 6))
-        ring_adj = parse_arr2d(m.group(7))
-        int_adj = parse_arr2d(m.group(8))
-        ct = {int(a): int(b) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", m.group(9))}
-        atoms.append((kind, m.group(2), (n_ring, m_loc, pu, pv, ring_adj, int_adj), ct))
-
-    for m in re.finditer(
-        rf'def (bimod_\d+) : BimodAtomSpec :=\s*\{{\s*'
-        rf'idName := "([^"]+)", nTop := (\d+), nBot := (\d+), mLocal := (\d+), '
-        rf'lu1 := (\d+), lv1 := (\d+), lu2 := (\d+), lv2 := (\d+),\s*'
-        rf'topAdj := ({arr_pat})\s*,\s*botAdj := ({arr_pat})\s*,\s*intAdj := ({arr_pat})\s*,\s*'
-        rf'canonTable := #\[(.*?)\]\s*\}}',
-        txt,
-        re.S,
-    ):
-        n_top, n_bot, m_loc, u1, v1, u2, v2 = map(int, m.group(3, 4, 5, 6, 7, 8, 9))
-        top_adj = parse_arr2d(m.group(10))
-        bot_adj = parse_arr2d(m.group(11))
-        int_adj = parse_arr2d(m.group(12))
-        ct = {}
-        for em in re.finditer(r"\((\d+),\s*#\[([^\]]+)\]\)", m.group(13)):
-            ct[int(em.group(1))] = tuple(int(x.strip()) for x in em.group(2).split(","))
-        atoms.append(("M", m.group(2), (n_top, n_bot, m_loc, u1, v1, u2, v2, top_adj, bot_adj, int_adj), ct))
-
-    assert len(atoms) == 79, f"Expected 79 prime atoms, found {len(atoms)}"
-    return atoms
+def _parse_nat_list_fp(s: str) -> List[int]:
+    return [int(x) for x in re.findall(r"\d+", s)]
 
 
-def build_atom_edges_and_ports(kind: str, spec) -> Tuple[Set[Tuple[int, int]], Set[int]]:
-    """Builds the undirected simple graph of an atom and its boundary port set."""
-    edges: Set[Tuple[int, int]] = set()
-
-    def add_e(u: int, v: int):
-        if u != v:
-            edges.add((min(u, v), max(u, v)))
-
-    if kind in ("L", "R"):
-        n_ring, m_loc, pu, pv, ring_adj, int_adj = spec
-        # Vertices: 0..n_ring-1 are open arc vertices; n_ring..n_ring+m_loc-1 are local vertices
-        for i in range(n_ring - 1):
-            add_e(i, i + 1)
-        for u in range(m_loc):
-            for r in ring_adj[u]:
-                add_e(n_ring + u, r)
-            for v in int_adj[u]:
-                add_e(n_ring + u, n_ring + v)
-        ports = set(range(n_ring)) | {n_ring + pu, n_ring + pv}
-        return edges, ports
-    else:
-        n_top, n_bot, m_loc, u1, v1, u2, v2, top_adj, bot_adj, int_adj = spec
-        # Vertices: 0..n_top-1 top arc; n_top..n_top+n_bot-1 bot arc; base..base+m_loc-1 local
-        base = n_top + n_bot
-        for i in range(n_top - 1):
-            add_e(i, i + 1)
-        for i in range(n_bot - 1):
-            add_e(n_top + i, n_top + i + 1)
-        for u in range(m_loc):
-            for r in top_adj[u]:
-                add_e(base + u, r)
-            for r in bot_adj[u]:
-                add_e(base + u, n_top + r)
-            for v in int_adj[u]:
-                add_e(base + u, base + v)
-        ports = set(range(base)) | {base + u1, base + v1, base + u2, base + v2}
-        return edges, ports
+def _parse_adj2d_fp(s: str) -> List[List[int]]:
+    return [_parse_nat_list_fp(m.group(0)) for m in re.finditer(r"#\[[^\]]*\]", s.strip()[2:-1])]
 
 
-def compile_k3prog_from_graph(edges: Set[Tuple[int, int]], ports: Set[int]):
+def _parse_pair_list_fp(s: str) -> List[Tuple[int, int]]:
+    return [(int(a), int(b)) for a, b in re.findall(r"\((\d+),\s*(\d+)\)", s)]
+
+
+def build_c_rep_fp(r: int, m: int, eqR: List[Tuple[int, int]], eqI: List[Tuple[int, int]]) -> List[int]:
+    rep = list(range(r + m))
+
+    def merge_pair(arr: List[int], u: int, v: int) -> List[int]:
+        ru, rv = arr[u], arr[v]
+        if ru == rv:
+            return arr
+        lo, hi = (ru, rv) if ru < rv else (rv, ru)
+        return [lo if x == hi else x for x in arr]
+
+    for t, a in eqR:
+        if t < r and a < m:
+            rep = merge_pair(rep, t, r + a)
+    for b, a in eqI:
+        if b < m and a < m:
+            rep = merge_pair(rep, r + b, r + a)
+    return rep
+
+
+def synth_minfill_ops(
+    r: int,
+    int_verts: List[int],
+    req_edges: Set[Tuple[int, int]],
+    opt_ring_edges: Set[Tuple[int, int]],
+    eq_ring_pairs: List[Tuple[int, int]],
+) -> List[Tuple]:
     """
-    First-principles `K3Prog` compiler from raw atom adjacency:
-    Greedily grows a connected triangle tree from a root triangle `seedK3(u, v, w)`,
-    covering remaining bare chords via the 2-triangle `spokeGadget` (`glueK3` + `glueK3`
-    + `forgetVertex`) and forgetting interior hubs as soon as all incident edges are covered.
+    First-principles `SingleRuleK3.K3Prog` compiler from raw patch/quotient adjacency:
+    Covers every required edge via graph triangles or 2-triangle `spokeGadget`s (`[1000, 2000)`),
+    encodes ring identifications via 3-triangle V_4 equality gadgets (`[2000, inf)`), and schedules
+    `seedK3` / `glueK3` / `forgetVertex` by greedy min-fill elimination.
     """
+    avail_edges = set(req_edges) | set(opt_ring_edges)
     adj: Dict[int, Set[int]] = defaultdict(set)
-    for u, v in edges:
+    for u, v in avail_edges:
         adj[u].add(v)
         adj[v].add(u)
-
-    tris = []
-    verts = sorted(adj.keys())
-    for i, u in enumerate(verts):
-        for v in verts[i + 1 :]:
-            if v in adj[u]:
-                for w in verts[verts.index(v) + 1 :]:
-                    if w in adj[u] and w in adj[v]:
-                        tris.append((u, v, w))
-
-    assert tris, "Every prime tangle atom contains at least one triangle"
-    # Root at triangle with maximum degree sum
-    u0, v0, w0 = max(tris, key=lambda t: len(adj[t[0]]) + len(adj[t[1]]) + len(adj[t[2]]))
-    ops = [("seed", u0, v0, w0)]
-    active_verts = {u0, v0, w0}
-    covered = {(min(u0, v0), max(u0, v0)), (min(v0, w0), max(v0, w0)), (min(u0, w0), max(u0, w0))}
-    used_tris = {(u0, v0, w0)}
-    forgotten: Set[int] = set()
-    fresh_id = (max(verts) + 100) if verts else 100
-
-    def has_uncovered(v: int) -> bool:
-        return any((min(v, y), max(v, y)) not in covered for y in adj[v])
-
-    def maybe_forget():
-        for x in sorted(active_verts - ports - forgotten):
-            if not has_uncovered(x):
-                # Keep `x` if some active neighbor `u` with uncovered edges needs `x` as its spokeGadget anchor
-                needed = any(
-                    has_uncovered(u)
-                    and not any(
-                        z != x and z not in forgotten and (min(u, z), max(u, z)) in covered
-                        for z in adj[u]
-                    )
-                    for u in (adj[x] & (active_verts - forgotten))
-                )
-                if not needed:
-                    ops.append(("forget", x))
-                    forgotten.add(x)
-
-    maybe_forget()
-    while covered < edges:
-        # Prefer gluing a triangle sharing 2 already-active vertices (ear step)
-        best = None
-        for t in tris:
-            if t in used_tris:
-                continue
-            t_set = set(t)
-            if t_set & forgotten:
-                continue
-            shared = t_set & active_verts
-            new_e = sum(
-                1 for a, b in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2]))
-                if (min(a, b), max(a, b)) not in covered
-            )
-            if new_e == 0:
-                used_tris.add(t)
-                continue
-            if len(shared) >= 2:
-                cand = (len(shared), new_e, t)
-                if best is None or cand > best:
-                    best = cand
-        if best is not None:
-            _, _, t = best
-            used_tris.add(t)
-            in_act = [x for x in t if x in active_verts]
-            out_act = [x for x in t if x not in active_verts]
-            if len(in_act) == 3:
-                a, b, w = in_act
-            else:
-                a, b = in_act[0], in_act[1]
-                w = out_act[0]
-            ops.append(("glue", a, b, w))
-            active_verts.update(t)
-            for x, y in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2])):
-                covered.add((min(x, y), max(x, y)))
-            maybe_forget()
+    tris = [(u, v, w) for u, v in sorted(avail_edges) for w in sorted(adj[u] & adj[v]) if v < w]
+    tri_by_edge: Dict[Tuple[int, int], List[int]] = defaultdict(list)
+    for idx_t, (a, b, c) in enumerate(tris):
+        for e in ((a, b), (b, c), (a, c)):
+            tri_by_edge[e].append(idx_t)
+    covered: Set[Tuple[int, int]] = set()
+    selected_tris: List[Tuple[int, int, int]] = []
+    int_verts = list(int_verts)
+    spoke_k = 0
+    for e in sorted(req_edges):
+        if e in covered:
             continue
+        cands = tri_by_edge[e]
+        if cands:
+            best = max(
+                cands,
+                key=lambda ti: sum(
+                    1
+                    for xy in ((tris[ti][0], tris[ti][1]), (tris[ti][1], tris[ti][2]), (tris[ti][0], tris[ti][2]))
+                    if xy in req_edges and xy not in covered
+                ),
+            )
+            a, b, c = tris[best]
+            selected_tris.append((a, b, c))
+            covered.update([(a, b), (b, c), (a, c)])
+        else:
+            z = 1000 + spoke_k
+            spoke_k += 1
+            int_verts.append(z)
+            selected_tris.append((e[0], e[1], z))
+            covered.add(e)
+    for eq_k, (s, t) in enumerate(eq_ring_pairs):
+        z1 = 2000 + 3 * eq_k
+        z2, z3 = z1 + 1, z1 + 2
+        int_verts.extend([z1, z2, z3])
+        selected_tris.extend([(z1, z2, z3), (s, z1, z2), (s, z2, z3), (t, z1, z2), (t, z2, z3)])
 
-        # Otherwise cover an uncovered edge incident to `active_verts` via 2-triangle `spokeGadget`
-        rem_incident = [
-            (u, v) for (u, v) in sorted(edges - covered)
-            if (u in active_verts or v in active_verts) and u not in forgotten and v not in forgotten
-        ]
-        assert rem_incident, "Disconnected atom graph"
-        u, v = rem_incident[0]
-        if u not in active_verts:
-            u, v = v, u
-        # Pick an active neighbor `r` of `u` already in `covered` to anchor `spokeGadget(u, r, v; aux)`
-        r_cands = [
-            x for x in sorted(active_verts - forgotten)
-            if x != u and x != v and (min(u, x), max(u, x)) in covered
-        ]
-        r = r_cands[0]
-        aux = fresh_id
-        fresh_id += 1
-        # spokeGadget (SingleRuleK3.lean line 316): glue (u, r, aux), glue (u, aux, v), forget aux
-        ops.append(("glue", u, r, aux))
-        ops.append(("glue", u, aux, v))
-        ops.append(("forget", aux))
-        active_verts.add(v)
-        covered.add((min(u, v), max(u, v)))
-        maybe_forget()
+    ig = {v: set() for v in int_verts}
+    for tri in selected_tris:
+        ivs = [v for v in tri if v >= r]
+        for x in ivs:
+            for y in ivs:
+                if x != y:
+                    ig[x].add(y)
+    elim_order: List[int] = []
+    rem = set(int_verts)
+    g_cur = {v: set(ig[v]) for v in rem}
+    while rem:
+        def fill_key(v: int):
+            nb = list(g_cur[v])
+            fill = sum(1 for i in range(len(nb)) for j in range(i + 1, len(nb)) if nb[j] not in g_cur[nb[i]])
+            return (fill, len(nb), v)
 
+        v = min(rem, key=fill_key)
+        elim_order.append(v)
+        nb = list(g_cur[v])
+        for x in nb:
+            g_cur[x].discard(v)
+        for i in range(len(nb)):
+            for j in range(i + 1, len(nb)):
+                g_cur[nb[i]].add(nb[j])
+                g_cur[nb[j]].add(nb[i])
+        rem.remove(v)
+        del g_cur[v]
+
+    unsched = list(selected_tris)
+    ops: List[Tuple] = []
+
+    def emit_tri(tri: Tuple[int, int, int]) -> None:
+        ops.append(("seed" if not ops else "glue", tri[0], tri[1], tri[2]))
+
+    for t in [t for t in unsched if all(x < r for x in t)]:
+        emit_tri(t)
+    unsched = [t for t in unsched if not all(x < r for x in t)]
+    active: Set[int] = set()
+    for v in elim_order:
+        inc = [t for t in unsched if v in t]
+        inc.sort(key=lambda t: sum(1 for x in t if x >= r and x not in active))
+        unsched = [t for t in unsched if v not in t]
+        for t in inc:
+            emit_tri(t)
+            for x in t:
+                if x >= r:
+                    active.add(x)
+        if v in active:
+            ops.append(("forget", v))
+            active.remove(v)
+    assert not unsched and not active
     return ops
 
 
-def eval_k3prog_from_seed(ops) -> List[Tuple[Tuple[int, int], ...]]:
-    """Evaluates a `K3Prog` directly from the single canonical `seedK3` root `[(w,2),(v,1),(u,0)]`."""
-    assert ops[0][0] == "seed"
-    _, u0, v0, w0 = ops[0]
-    frontier: List[Tuple[Tuple[int, int], ...]] = [((w0, 2), (v0, 1), (u0, 0))]
-    for op in ops[1:]:
-        if op[0] == "glue":
-            _, a, b, w = op
-            nxt = []
-            for st in frontier:
-                d = dict(st)
-                cas = [d[a]] if a in d else [0, 1, 2, 3]
-                cbs = [d[b]] if b in d else [0, 1, 2, 3]
-                cws = [d[w]] if w in d else [0, 1, 2, 3]
-                for ca in cas:
-                    for cb in cbs:
-                        if ca == cb:
-                            continue
-                        for cw in cws:
-                            if cw == ca or cw == cb:
-                                continue
-                            st2 = list(st)
-                            if a not in d:
-                                st2.append((a, ca))
-                            if b not in d:
-                                st2.append((b, cb))
-                            if w not in d:
-                                st2.append((w, cw))
-                            nxt.append(tuple(st2))
-            frontier = nxt
-        else:
-            _, h = op
-            seen = set()
-            deduped = []
-            for st in frontier:
-                st2 = tuple((k, c) for (k, c) in st if k != h)
-                if st2 not in seen:
-                    seen.add(st2)
-                    deduped.append(st2)
-            frontier = deduped
-    return frontier
+def synth_all_1017_k3progs(cfs, eqRs, eqIs):
+    """Synthesizes all 633 D-patch and 384 C-quotient `K3Prog`s directly via deterministic min-fill ear-peeling."""
+    dprogs, cprogs = {}, {}
+    for cid in range(633):
+        cf = cfs[cid]
+        r, m = cf["r"], cf["m"]
+        req_e = {(t, r + a) for a in range(m) for t in cf["ringAdj"][a]} | {
+            (r + a, r + b) for a in range(m) for b in cf["intAdj"][a] if a < b
+        }
+        opt_re = {(min(t, (t + 1) % r), max(t, (t + 1) % r)) for t in range(r)}
+        dprogs[cid] = synth_minfill_ops(r, list(range(r, r + m)), req_e, opt_re, [])
+        if cid in eqRs:
+            eqR, eqI = eqRs[cid], eqIs[cid]
+            rep = build_c_rep_fp(r, m, eqR, eqI)
+            eq_ring_pairs = [(rep[t], t) for t in range(r) if rep[t] != t]
+            int_reps = sorted({rep[r + a] for a in range(m) if rep[r + a] >= r})
+            eqR_s, eqI_s = set(eqR), set(eqI) | {(b, a) for a, b in eqI}
+            creq_e = set()
+            for a in range(m):
+                ra = rep[r + a]
+                for t in cf["ringAdj"][a]:
+                    if (t, a) not in eqR_s:
+                        rt = rep[t]
+                        creq_e.add((min(rt, ra), max(rt, ra)))
+                for b in cf["intAdj"][a]:
+                    if a < b and (a, b) not in eqI_s:
+                        rb = rep[r + b]
+                        creq_e.add((min(ra, rb), max(ra, rb)))
+            copt_re = {
+                (min(rep[t], rep[(t + 1) % r]), max(rep[t], rep[(t + 1) % r]))
+                for t in range(r)
+                if rep[t] != rep[(t + 1) % r]
+            }
+            cprogs[cid] = synth_minfill_ops(r, int_reps, creq_e, copt_re, eq_ring_pairs)
+    assert len(dprogs) == 633 and len(cprogs) == 384
+    return dprogs, cprogs
 
 
-def canon_arc(n: int, cols: Tuple[int, ...]) -> int:
-    mp = [-1, -1, -1, -1]
-    nxt = 0
-    code = 0
-    for i in range(n):
-        c = cols[i]
-        if mp[c] == -1:
-            mp[c] = nxt
-            nxt += 1
-        code |= mp[c] << (2 * i)
-    return code
-
-
-def decode_arc(n: int, code: int) -> Tuple[int, ...]:
-    return tuple((code >> (2 * i)) & 3 for i in range(n))
-
-
-def synth_canon_table(kind: str, spec, frontier):
-    if kind in ("L", "R"):
-        n_ring, _, pu, pv, _, _ = spec
-        acc: Dict[int, int] = {}
-        for st in frontier:
-            d = dict(st)
-            raw_arc = tuple(d[i] for i in range(n_ring))
-            cc = canon_arc(n_ring, raw_arc)
-            dec = decode_arc(n_ring, cc)
-            cu0, cv0 = d[n_ring + pu], d[n_ring + pv]
-            mask = acc.get(cc, 0)
-            for p in ALL_PERMS4:
-                if tuple(p[c] for c in raw_arc) == dec:
-                    mask |= 1 << (4 * p[cu0] + p[cv0])
-            acc[cc] = mask
-        return dict(sorted(acc.items()))
-    else:
-        n_top, n_bot, _, u1, v1, u2, v2, _, _, _ = spec
-        base = n_top + n_bot
-        n_arc = n_top + n_bot
-        acc_m: Dict[int, List[int]] = {}
-        for st in frontier:
-            d = dict(st)
-            raw_arc = tuple(d[i] for i in range(n_arc))
-            cc = canon_arc(n_arc, raw_arc)
-            dec = decode_arc(n_arc, cc)
-            cu1, cv1, cu2, cv2 = d[base + u1], d[base + v1], d[base + u2], d[base + v2]
-            mat = acc_m.setdefault(cc, [0] * 16)
-            for p in ALL_PERMS4:
-                if tuple(p[c] for c in raw_arc) == dec:
-                    mat[4 * p[cu1] + p[cv1]] |= 1 << (4 * p[cu2] + p[cv2])
-        return {k: tuple(v) for k, v in sorted(acc_m.items())}
+def parse_unified_tangle_data(lean_path: str):
+    """Parses `cf_0..632` and the 384 `(eqR_i, eqI_i, lbl_i)` from `FastTangleData633.lean`
+    (asserting 0 hardcoded `dprog_*`/`cprog_*` ASTs, which are synthesized in-kernel by `PureTangleKempe.synthDProg`/`synthCProg`)."""
+    txt = open(lean_path, encoding="utf-8").read()
+    cfs, eqRs, eqIs, lbls = {}, {}, {}, {}
+    hardcoded_progs = 0
+    for line in txt.splitlines():
+        if line.startswith("def cf_"):
+            m = re.match(
+                rf'def cf_(\d+) : Conf := \{{ name := "([^"]+)", r := (\d+), m := (\d+), ringAdj := ({ARR2D_PAT}), intAdj := ({ARR2D_PAT})\s*\}}',
+                line,
+            )
+            assert m is not None, line[:80]
+            cid = int(m.group(1))
+            cfs[cid] = {
+                "name": m.group(2),
+                "r": int(m.group(3)),
+                "m": int(m.group(4)),
+                "ringAdj": _parse_adj2d_fp(m.group(5)),
+                "intAdj": _parse_adj2d_fp(m.group(6)),
+            }
+        elif line.startswith("def dprog_") or line.startswith("def cprog_"):
+            hardcoded_progs += 1
+        elif line.startswith("def eqR_"):
+            m = re.match(r"def eqR_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+            assert m is not None
+            eqRs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+        elif line.startswith("def eqI_"):
+            m = re.match(r"def eqI_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+            assert m is not None
+            eqIs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+        elif line.startswith("def lbl_"):
+            m = re.match(r"def lbl_(\d+) : List Nat := (\[.*\])", line)
+            assert m is not None
+            lbls[int(m.group(1))] = _parse_nat_list_fp(m.group(2))
+    assert hardcoded_progs == 0, f"Expected 0 hardcoded dprog/cprog ASTs in FastTangleData633.lean, found {hardcoded_progs}!"
+    assert len(cfs) == 633 and len(eqRs) == 384 and len(eqIs) == 384 and len(lbls) == 384
+    dprogs, cprogs = synth_all_1017_k3progs(cfs, eqRs, eqIs)
+    return cfs, dprogs, eqRs, eqIs, lbls, cprogs
 
 
 # ==============================================================================
@@ -1314,7 +1235,7 @@ def select_bnb_witness_subset(d: int, plus_l, minus_l, embs):
 
 
 def verify_word_bnb(d: int, plus_l, minus_l, req_list: List[Tuple[Tuple[int, int], ...]]) -> bool:
-    assert len(req_list) <= 128, f"Too many embeddings: {len(req_list)} > 128"
+    assert len(req_list) <= 256, f"Too many embeddings: {len(req_list)} > 256"
     assert len(plus_l) <= 256, f"Too many plus clauses: {len(plus_l)} > 256"
     assert len(minus_l) <= 64, f"Too many minus clauses: {len(minus_l)} > 64"
     ok, _ = _run_word_bnb_core(d, plus_l, minus_l, req_list)
@@ -1384,48 +1305,8 @@ def gen_expected_words(d: int) -> List[List[int]]:
 
 
 # ==============================================================================
-# 5. Pure-Kernel `Damped*` Shard Cross-Verifier & CLI Entrypoint
+# 5. Pure-Kernel Witness-Free `H9Deg05..14` Cross-Verifier & CLI Entrypoint
 # ==============================================================================
-
-def _parse_b2node(s: str, pos: int = 0):
-    n = len(s)
-    while pos < n and s[pos].isspace():
-        pos += 1
-    if s.startswith(".Z", pos):
-        return ("Z",), pos + 2
-    assert s[pos] == "(", f"Expected '(' in B2Node at {pos}"
-    pos += 1
-    while pos < n and s[pos].isspace():
-        pos += 1
-    if s.startswith(".E ", pos):
-        pos += 3
-        m = re.match(r"\s*(\d+)\s*\)", s[pos:])
-        assert m is not None
-        return ("E", int(m.group(1))), pos + m.end()
-    if s.startswith(".C ", pos):
-        pos += 3
-        m = re.match(r"\s*(\d+)\s+(true|false)\s*\)", s[pos:])
-        assert m is not None
-        return ("C", int(m.group(1)), m.group(2) == "true"), pos + m.end()
-    if s.startswith(".G ", pos):
-        pos += 3
-        m = re.match(r"\s*(\d+)\s+(\d+)\s+(true|false)\s*\)", s[pos:])
-        assert m is not None
-        return ("G", int(m.group(1)), int(m.group(2)), m.group(3) == "true"), pos + m.end()
-    if s.startswith(".S ", pos):
-        pos += 3
-        m = re.match(r"\s*(\d+)\s+(\d+)\s*", s[pos:])
-        assert m is not None
-        x, mid = int(m.group(1)), int(m.group(2))
-        pos += m.end()
-        lo, pos = _parse_b2node(s, pos)
-        hi, pos = _parse_b2node(s, pos)
-        while pos < n and s[pos].isspace():
-            pos += 1
-        assert s[pos] == ")", f"Expected ')' in B2Node at {pos}"
-        return ("S", x, mid, lo, hi), pos + 1
-    raise ValueError(f"Unknown B2Node token at {pos}: {s[pos:pos + 24]}")
-
 
 def _norm_cond_iv(raw):
     if not raw:
@@ -1642,60 +1523,6 @@ def _build_mutex_cliques(rs):
     return clqs
 
 
-def _narrow_conds_fast(x: int, blo: int, bhi: int, cs):
-    for i, (k, clo, chi) in enumerate(cs):
-        if x < k:
-            return 1, cs
-        if k == x:
-            if blo <= chi and clo <= bhi:
-                if clo <= blo and bhi <= chi:
-                    return 2, cs[:i] + cs[i + 1 :]
-                return 1, cs
-            return 0, None
-    return 1, cs
-
-
-def _narrow_out_damped(x: int, blo: int, bhi: int, ao, acc: int):
-    out = []
-    for w, cs in ao:
-        st, cs2 = _narrow_conds_fast(x, blo, bhi, cs)
-        if st == 0:
-            continue
-        if not cs2:
-            acc += w
-        else:
-            out.append((w, cs2))
-    return out, acc
-
-
-def _narrow_cliques_in_sec(x: int, blo: int, bhi: int, clqs):
-    out_clqs = []
-    for clq in clqs:
-        nclq = []
-        for r in clq:
-            w, brs = r
-            if len(brs) == 1 and not brs[0]:
-                nclq.append(r)
-            else:
-                nbrs = []
-                uncond = False
-                for cs in brs:
-                    st, cs2 = _narrow_conds_fast(x, blo, bhi, cs)
-                    if st == 0:
-                        continue
-                    if not cs2:
-                        uncond = True
-                        break
-                    nbrs.append(cs2)
-                if uncond:
-                    nclq.append((w, [[]]))
-                elif nbrs:
-                    nclq.append((w, nbrs))
-        if nclq:
-            out_clqs.append(nclq)
-    return out_clqs
-
-
 def _init_narrow_conds(d: int, sp, cs):
     out = []
     for idx, (k, clo, chi) in enumerate(cs):
@@ -1810,143 +1637,170 @@ def _check_damped_emb_item(d: int, cfgs, item) -> bool:
     return True
 
 
-def _verify_b2_node(allow_root: bool, d: int, emb_reqs, gauge_sps, sec_rel_tbl, box, out_acc: int, ao, ai, node) -> bool:
-    tag = node[0]
-    if tag == "Z":
-        if d <= 8:
-            tot_in = sum(max(w for w, _ in clq) for s in ai for clq in s)
-            return (10 + tot_in <= out_acc) if d == 5 else (tot_in <= 10 * (d - 6) + out_acc)
-        tot_in = 0
-        for i in range(d):
-            rw = sum(max(w for w, _ in clq) for clq in ai[i])
-            cw = cp3gram_formula(box[(i - 1) % d][0] - 5, box[i][0] - 5, box[(i + 1) % d][0] - 5)
-            tot_in += rw if rw <= cw else cw
-        return tot_in <= 10 * (d - 6)
-    if tag == "E":
-        eid = node[1]
-        if eid >= len(emb_reqs):
-            return False
-        return all(clo <= box[k][0] and box[k][1] <= chi for k, clo, chi in emb_reqs[eid])
-    if tag == "C":
-        if not allow_root:
-            return False
-        s, is_rev = node[1], node[2]
-        if s >= d:
-            return False
-        for k in range(d):
-            tk = ((s - k) % d) if is_rev else ((k + s) % d)
-            if tk == k:
-                continue
-            hi_t = box[tk][1]
-            lo_o = box[k][0]
-            if hi_t < lo_o:
-                return True
-            if hi_t != lo_o:
-                return False
-        return False
-    if tag == "G":
-        if not allow_root:
-            return False
-        gid, rot, is_rev = node[1], node[2], node[3]
-        if gid >= len(gauge_sps) or rot >= d:
-            return False
-        g_sp = gauge_sps[gid]
-        for i0, (hlo, hhi) in enumerate(g_sp):
-            tk0 = ((rot - i0) % d) if is_rev else ((i0 + rot) % d)
-            b0, b1 = box[tk0]
-            if not (hlo <= b0 and b1 <= hhi):
-                return False
-        return True
-    if tag == "S":
-        _, x, mid, lo_tr, hi_tr = node
-        blo, bhi = box[x]
-        if not (x < 5 * d and blo <= mid < bhi):
-            return False
-        ao1, acc1 = _narrow_out_damped(x, blo, mid, ao, out_acc)
-        ao2, acc2 = _narrow_out_damped(x, mid + 1, bhi, ao, out_acc)
-        rel = sec_rel_tbl[x]
-        ai1 = [_narrow_cliques_in_sec(x, blo, mid, s) if rel[j] else s for j, s in enumerate(ai)]
-        ai2 = [_narrow_cliques_in_sec(x, mid + 1, bhi, s) if rel[j] else s for j, s in enumerate(ai)]
-        box1 = list(box)
-        box1[x] = (blo, mid)
-        if not _verify_b2_node(allow_root, d, emb_reqs, gauge_sps, sec_rel_tbl, box1, acc1, ao1, ai1, lo_tr):
-            return False
-        box2 = list(box)
-        box2[x] = (mid + 1, bhi)
-        return _verify_b2_node(allow_root, d, emb_reqs, gauge_sps, sec_rel_tbl, box2, acc2, ao2, ai2, hi_tr)
-    return False
+def _expand_topo_item_aux(d: int, rem: int, item):
+    if rem == 0:
+        return [item]
+    cid, phi, is_pos, shs, sp, b2 = item
+    i = d - rem
+    lo, hi = 5, 9
+    for k, klo, khi in sp:
+        if k == i:
+            lo, hi = klo, khi
+            break
+
+    def set_sp_iv(sp_list, idx, nlo, nhi):
+        out = []
+        found = False
+        for k, klo, khi in sp_list:
+            if k == idx and not found:
+                out.append((idx, nlo, nhi))
+                found = True
+            else:
+                out.append((k, klo, khi))
+        if not found:
+            out.append((idx, nlo, nhi))
+        return out
+
+    def remap_fan_phi(rc):
+        target = 1 + 2 * d + 3 * i + 2
+        repl = 1 + 2 * d + 3 * i + rc
+        return [repl if hv == target else hv for hv in phi]
+
+    def remap_fan_b2(rc):
+        target = 2 * d + 3 * i + 2
+        repl = 2 * d + 3 * i + rc
+        return [(repl, klo, khi) if k == target else (k, klo, khi) for k, klo, khi in b2]
+
+    has_f0 = (1 + 2 * d + 3 * i) in phi
+    has_f1 = (1 + 2 * d + 3 * i + 1) in phi
+    has_f2 = (1 + 2 * d + 3 * i + 2) in phi
+    if has_f0 or has_f1 or has_f2:
+        min_l = 8 if has_f1 else (7 if (has_f0 and has_f2) else 6)
+        res = []
+        if min_l <= 6 and lo <= 6 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, remap_fan_phi(0), is_pos, shs, set_sp_iv(sp, i, 6, 6), remap_fan_b2(0))))
+        if min_l <= 7 and lo <= 7 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, remap_fan_phi(1), is_pos, shs, set_sp_iv(sp, i, 7, 7), remap_fan_b2(1))))
+        if lo <= 8 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, phi, is_pos, shs, set_sp_iv(sp, i, 8, 8), b2)))
+        return res
+    if (1 + d + i) in phi:
+        res = []
+        for v in (5, 6, 7):
+            if lo <= v <= hi:
+                res.extend(_expand_topo_item_aux(d, rem - 1, (cid, phi, is_pos, shs, set_sp_iv(sp, i, v, v), b2)))
+        if 8 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, phi, is_pos, shs, set_sp_iv(sp, i, max(lo, 8), hi), b2)))
+        return res
+    im1 = d - 1 if i == 0 else i - 1
+    if (1 + d + im1) in phi:
+        res = []
+        if lo <= 5 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, phi, is_pos, shs, set_sp_iv(sp, i, 5, 5), b2)))
+        if 6 <= hi:
+            res.extend(_expand_topo_item_aux(d, rem - 1, (cid, phi, is_pos, shs, set_sp_iv(sp, i, max(lo, 6), hi), b2)))
+        return res
+    return _expand_topo_item_aux(d, rem - 1, item)
 
 
-def verify_committed_damped_shards(rules, cfgs, count_words: bool = True) -> Tuple[int, int, int, int]:
+def _expand_topo_embs(d: int, topo_embs):
+    out = []
+    for e in topo_embs:
+        out.extend(_expand_topo_item_aux(d, d, e))
+    return out
+
+
+def _collect_forbids_vc(d: int, link: List[int], embs):
+    """Collects all dihedral instantiations of `embs` matching `link` in `(var_code, deg)` format; returns None on spoke-only hit."""
+    fbs = []
+    seen = set()
+    for _, _, _, _, sp, b2 in embs:
+        for rot in range(d):
+            for is_rev in (False, True):
+                ok = True
+                for k, clo, chi in sp:
+                    lv = link[((rot - k) % d) if is_rev else ((k + rot) % d)]
+                    if not (clo <= lv <= chi):
+                        ok = False
+                        break
+                if not ok:
+                    continue
+                if not b2:
+                    return None
+                rq = []
+                for k, clo, chi in b2:
+                    if k < 2 * d:
+                        i = k - d
+                        i2 = ((rot - ((i + 1) % d)) % d) if is_rev else ((i + rot) % d)
+                        rq.append((100 + i2, clo))
+                    else:
+                        i, r = divmod(k - 2 * d, 3)
+                        ni = ((rot - i) % d) if is_rev else ((i + rot) % d)
+                        if is_rev:
+                            L = link[ni]
+                            if not (6 <= L <= 8 and r + 5 < L):
+                                ok = False
+                                break
+                            r = L - 6 - r
+                        rq.append((200 + 3 * ni + r, clo))
+                if not ok:
+                    continue
+                t = tuple(sorted(set(rq)))
+                if t not in seen:
+                    seen.add(t)
+                    fbs.append(t)
+    return fbs
+
+
+def verify_committed_h9_shards(rules, cfgs, count_words: bool = True) -> Tuple[int, int, int, int]:
     """
-    1-for-1 cross-verifier of all 57 pure-kernel `Damped*` shards (`DampedRules05..14`,
-    `DampedGauge*`, `DampedDeg05..14`) against `DampedB2Core.lean`:
+    1-for-1 cross-verifier of all 10 witness-free pure-kernel `H9Deg05..14` discharging degrees
+    (0 `B2Node` trees, 0 gauges, decoupled topological fan embeddings `topoEmbs` expanded via `expandTopoEmbs`):
       • `compileOutRules` & `compileInBuckets` from `rules66`
-      • All `4,941` `EmbWildItem`s via `localSpokeSound` + `verify_emb_pure` + `b2Reqs`
-      • All `6,245` shared dihedral gauge checkpoints via `checkGaugeCheckpoint` (`depth <= 1`)
-      • All `10` unconstrained `[5..9]^{5d}` roots via `checkRootB2` (`439,558` leaves)
+      • All `811` topological `topoEmbs` -> `1,194` concrete `EmbWildItem`s via `expandTopoEmbs` + `localSpokeSound` + `verify_emb_pure` + `b2Reqs`
+      • Confirms zero legacy `DampedDeg*` / `DampedGauge*` / `DampedRules*` / `DampedEmb*` shards remain
     When `count_words=True`, also enumerates all `39,235` canonical link words (`5 <= d <= 14`)
     and verifies `(tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, emb_witness_cnt)`.
     """
+    assert not glob.glob(os.path.join(DISC_DIR, "DampedDeg*.lean"))
+    assert not glob.glob(os.path.join(DISC_DIR, "DampedGauge*.lean"))
+    assert not glob.glob(os.path.join(DISC_DIR, "DampedRules*.lean"))
+    assert not glob.glob(os.path.join(DISC_DIR, "DampedEmb*.lean"))
+
+    tot_topo = 0
     tot_embs = 0
-    tot_gauges = 0
     tot_words = 0
     depth0_ub0_cnt = 0
     rule_only_dfs_cnt = 0
     emb_witness_cnt = 0
 
     for d in range(5, 15):
-        rules_path = os.path.join(DISC_DIR, f"DampedRules{d:02d}.lean")
-        deg_path = os.path.join(DISC_DIR, f"DampedDeg{d:02d}.lean")
-        assert os.path.exists(rules_path) and os.path.exists(deg_path), f"Missing Damped shard for d={d}"
+        base_path = os.path.join(DISC_DIR, f"H9Deg{d:02d}Base.lean")
+        deg_path = os.path.join(DISC_DIR, f"H9Deg{d:02d}.lean")
+        assert os.path.exists(deg_path), f"Missing H9Deg{d:02d}.lean"
+        src_path = base_path if os.path.exists(base_path) else deg_path
 
-        rtxt = open(rules_path, encoding="utf-8").read().replace("true", "True").replace("false", "False")
+        rtxt = open(src_path, encoding="utf-8").read().replace("true", "True").replace("false", "False")
         out_r = ast.literal_eval(re.search(r"def outR : List OutRule :=\s*(.*?)\n\ndef inB", rtxt, re.S).group(1))
-        in_b = ast.literal_eval(re.search(r"def inB : List SecBuckets :=\s*(.*?)\n\ndef embs", rtxt, re.S).group(1))
-        embs = ast.literal_eval(re.search(r"def embs : List EmbWildItem :=\s*(.*?)\n\ndef embT", rtxt, re.S).group(1))
+        in_b = ast.literal_eval(re.search(r"def inB : List SecBuckets :=\s*(.*?)\n\n(?:def inBClq|(?:private )?def topoEmbs)", rtxt, re.S).group(1))
+
+        topo_chunks = re.findall(r"(?:private )?def topoEmbs(?:_\d+)? : List EmbWildItem :=\s*(\[.*?\n\])", rtxt, re.S)
+        assert topo_chunks, f"Missing topoEmbs in {src_path}"
+        topo_embs = []
+        for ch in topo_chunks:
+            topo_embs.extend(ast.literal_eval(ch))
 
         assert _compile_out_rules_damped(d, rules) == out_r, f"compileOutRules mismatch on d={d}"
         assert _compile_in_buckets_damped(d, rules) == in_b, f"compileInBuckets mismatch on d={d}"
 
-        emb_reqs = []
+        tot_topo += len(topo_embs)
+        embs = _expand_topo_embs(d, topo_embs)
         for e in embs:
-            assert _check_damped_emb_item(d, cfgs, e), f"Invalid EmbWildItem in DampedRules{d:02d}: {e}"
-            emb_reqs.append(sorted(e[4] + e[5], key=lambda c: c[0]))
+            assert _check_damped_emb_item(d, cfgs, e), f"Invalid expanded EmbWildItem in H9Deg{d:02d}: {e}"
             tot_embs += 1
 
-        sec_rel_tbl = []
-        for x in range(5 * d):
-            u = x if x < d else (x - d if x < 2 * d else (x - 2 * d) // 3)
-            sec_rel_tbl.append([((u - j) % d <= 2 or (u - j) % d >= d - 2) for j in range(d)])
-
-        gfs = sorted(
-            glob.glob(os.path.join(DISC_DIR, f"DampedGauge{d:02d}_*.lean")),
-            key=lambda p: int(os.path.splitext(os.path.basename(p))[0].split("_")[1]),
-        )
-        gauge_sps = []
-        b2_init = [(5, 9)] * (4 * d)
-        for gf in gfs:
-            gt = open(gf, encoding="utf-8").read()
-            for gm in re.finditer(r"^\s*\((\[[^\]]*\]),\s*(.+)\),\s*$", gt, re.M):
-                sp = ast.literal_eval(gm.group(1))
-                tr, _ = _parse_b2node(gm.group(2), 0)
-                assert len(sp) == d and all(5 <= lo <= hi <= 9 for lo, hi in sp)
-                ao0, acc0 = _init_narrow_out(d, sp, out_r)
-                ai0 = _init_select_and_clique(d, sp, in_b)
-                assert _verify_b2_node(False, d, emb_reqs, [], sec_rel_tbl, sp + b2_init, acc0, ao0, ai0, tr), (
-                    f"Gauge checkpoint failed in {gf}"
-                )
-                gauge_sps.append(sp)
-                tot_gauges += 1
-
         dtxt = open(deg_path, encoding="utf-8").read()
-        rn, _ = _parse_b2node(re.search(r"def rootNode : B2Node :=\s*(.+)", dtxt).group(1), 0)
-        sp_init = [(5, 9)] * d
-        ao0, acc0 = _init_narrow_out(d, sp_init, out_r)
-        ai0 = _init_select_and_clique(d, sp_init, in_b)
-        assert _verify_b2_node(True, d, emb_reqs, gauge_sps, sec_rel_tbl, sp_init + b2_init, acc0, ao0, ai0, rn), (
-            f"checkRootB2 failed in DampedDeg{d:02d}.lean"
-        )
+        assert f"theorem ok_dp : checkDegDP {d} outR inB embs = true" in dtxt, f"Missing ok_dp in H9Deg{d:02d}.lean"
 
         if count_words:
             words = gen_expected_words(d)
@@ -1965,7 +1819,6 @@ def verify_committed_damped_shards(rules, cfgs, count_words: bool = True) -> Tup
                                     if rc is not None:
                                         plus_l.append((rw, tuple((k, (clo, chi)) for k, clo, chi in rc)))
                                         break
-                    minus_l = [( 1, ())] * 0  # typed list
                     minus_l = [(rw, tuple((k, (clo, chi)) for k, clo, chi in cs)) for rw, cs in ao_w]
                     if acc_w > 0:
                         minus_l.append((acc_w, ()))
@@ -1976,10 +1829,17 @@ def verify_committed_damped_shards(rules, cfgs, count_words: bool = True) -> Tup
                         rule_only_dfs_cnt += 1
                     else:
                         emb_witness_cnt += 1
+                        p_ub, m_ub = build_ub(rules, d, w)
+                        fbs = _collect_forbids_vc(d, w, embs)
+                        assert fbs is None or verify_word_bnb(d, p_ub, m_ub, fbs), f"H9Deg{d:02d} failed to close word {w}"
             else:
-                emb_witness_cnt += len(words)
+                for w in words:
+                    emb_witness_cnt += 1
+                    plus_l, minus_l = build_ub(rules, d, w)
+                    fbs = _collect_forbids_vc(d, w, embs)
+                    assert fbs is None or verify_word_bnb(d, plus_l, minus_l, fbs), f"H9Deg{d:02d} failed to close word {w}"
 
-    assert tot_embs == 4941 and tot_gauges == 6245, (tot_embs, tot_gauges)
+    assert tot_topo == 811 and tot_embs == 1194, (tot_topo, tot_embs)
     if count_words:
         assert tot_words == 39235
         assert depth0_ub0_cnt == 23855 and rule_only_dfs_cnt == 3616 and emb_witness_cnt == 11764, (
@@ -2013,30 +1873,18 @@ def run_pipeline(
             "exact 5-gram max-SAT <= cp3Gram <= 6 verified across all 3,125 5-grams."
         )
 
-    # 2. Prime tangles: either compile K3Prog from graph topology or check cached `dict79Exec`
-    atoms = parse_atom_graphs(os.path.join(FAST_DIR, "FastTangleData633.lean"))
-    tot_entries = 0
-    tot_gadgets = 0
-    if not use_cached:
-        for kind, name, spec, cached_ct in atoms:
-            edges, ports = build_atom_edges_and_ports(kind, spec)
-            ops = compile_k3prog_from_graph(edges, ports)
-            tot_gadgets += sum(1 for op in ops if op[0] == "forget" and op[1] >= 100)
-            frontier = eval_k3prog_from_seed(ops)
-            synth_ct = synth_canon_table(kind, spec, frontier)
-            assert synth_ct == cached_ct, f"Mismatch on prime atom {name}"
-            tot_entries += len(synth_ct)
-        if not quiet:
-            print(
-                f"[2/3] Compiled 79 K3Prog derivations from raw atom graphs & synthesized all {tot_entries:,} "
-                f"`dict79Exec` entries from `seedK3` (0 mismatches)!"
-            )
-    else:
-        tot_entries = sum(len(ct) for _, _, _, ct in atoms)
-        if not quiet:
-            print(f"[2/3] Loaded {len(atoms)} cached `dict79Exec` prime tangle tables ({tot_entries:,} entries).")
+    # 2. Unified K3Prog synthesis across all 633 D-patches + 384 C-quotients (1,017 programs; 0 hardcoded in Lean)
+    cfs_td, dprogs_td, eqRs_td, eqIs_td, _, cprogs_td = parse_unified_tangle_data(
+        os.path.join(FAST_DIR, "FastTangleData633.lean")
+    )
+    tot_k3progs = len(dprogs_td) + len(cprogs_td)
+    if not quiet:
+        print(
+            f"[2/3] Synthesized all {tot_k3progs:,} `SingleRuleK3.K3Prog` programs "
+            f"(633 D + 384 C; 0 hardcoded in `FastTangleData633.lean`) directly from `seedK3`!"
+        )
 
-    # 3. 39,235 link words across 5 <= d <= 14 + all 57 pure-kernel `Damped*` shards
+    # 3. 39,235 link words across 5 <= d <= 14 + all 10 witness-free `H9Deg05..14` degrees
     if not use_cached:
         buckets, rev_slot = build_2ball_anchor_index(cfgs)
         scratch_words = 0
@@ -2045,8 +1893,6 @@ def run_pipeline(
         scratch_emb = 0
         for d in range(5, 15):
             words = gen_expected_words(d)
-            shard_path = os.path.join(DISC_DIR, f"CertD{d:02d}.lean")
-            hex_parts = [f"{len(words):06x}"] if emit_shards else []
             for w in words:
                 scratch_words += 1
                 plus_l, minus_l = build_ub(rules, d, w)
@@ -2056,42 +1902,22 @@ def run_pipeline(
                 if base + init_p - init_m <= 0:
                     assert verify_word_bnb(d, plus_l, minus_l, [])
                     scratch_d0 += 1
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append("000")
                 elif verify_word_bnb(d, plus_l, minus_l, []):
                     scratch_dfs0 += 1
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append("000")
                 else:
                     scratch_emb += 1
                     embs = find_2ball_embs(d, w, cfgs, buckets, rev_slot, plus_l, minus_l)
                     ok = verify_word_bnb(d, plus_l, minus_l, [e[4] for e in embs])
                     assert ok, f"Failed to close link word d={d} w={w} from first principles!"
-                    if emit_shards:
-                        hex_parts.extend(f"{x:03x}" for x in w)
-                        hex_parts.append(f"{len(embs):03x}")
-                        for cid, pt, sigma, st, _ in embs:
-                            hex_parts.append(f"{cid:03x}{len(pt):03x}")
-                            hex_parts.extend(f"{x:03x}" for x in pt)
-                            hex_parts.append("002" if sigma == 1 else "000")
-                            hex_parts.extend(f"{x:03x}" for x in st)
-            if emit_shards:
-                hex_s = "".join(hex_parts)
-                open(shard_path, "w", encoding="utf-8").write(
-                    f'namespace DischargingExec\n\ndef certHexD{d:02d} : String := "{hex_s}"\n\nend DischargingExec\n'
-                )
         assert scratch_words == 39235 and scratch_d0 + scratch_dfs0 + scratch_emb == 39235
-        if not emit_shards:
-            verify_committed_damped_shards(rules, cfgs, count_words=False)
+        verify_committed_h9_shards(rules, cfgs, count_words=False)
         tot_words = scratch_words
         depth0_ub0_cnt = scratch_d0
         rule_only_dfs_cnt = scratch_dfs0
         tot_imm = scratch_d0 + scratch_dfs0
         tot_emb = scratch_emb
     else:
-        tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_damped_shards(
+        tot_words, depth0_ub0_cnt, rule_only_dfs_cnt, tot_emb = verify_committed_h9_shards(
             rules, cfgs, count_words=True
         )
         tot_imm = depth0_ub0_cnt + rule_only_dfs_cnt
@@ -2100,17 +1926,16 @@ def run_pipeline(
     assert tot_words == 39235 and tot_imm + tot_emb == 39235, (tot_words, tot_imm, tot_emb)
     elapsed = time.time() - t_start
     if not quiet:
-        shard_note = " + 57 Damped* shards verified" if not emit_shards else ""
         print(
-            f"[3/3] Closed all {tot_words:,} canonical link words{shard_note} "
-            f"({tot_imm:,} zero-witness = {depth0_ub0_cnt:,} depth-0 UB<=0 + {rule_only_dfs_cnt:,} rule-only DFS; "
+            f"[3/3] Closed all {tot_words:,} canonical link words + all 10 witness-free `H9Deg05..14` degrees verified "
+            f"(811 `topoEmbs` -> 1,194 concrete, 0 `B2Node` trees, 0 gauges; "
+            f"{tot_imm:,} zero-witness = {depth0_ub0_cnt:,} depth-0 UB<=0 + {rule_only_dfs_cnt:,} rule-only DFS; "
             f"{tot_emb:,} 2-ball B&B; d>=15 has 0 words) in {elapsed:.2f}s!"
         )
     return {
         "rules": len(rules),
         "schemas": len(schemas),
-        "prime_tangles": len(atoms),
-        "prime_entries": tot_entries,
+        "k3progs": tot_k3progs,
         "configs": len(cfgs),
         "total_words": tot_words,
         "imm_words": tot_imm,
@@ -2135,11 +1960,6 @@ def main():
         help="Generate prime K3Prog derivations, tangle tables, and 2-ball B&B witnesses from scratch (default).",
     )
     ap.add_argument(
-        "--emit-shards",
-        action="store_true",
-        help="Overwrite CertD05.lean .. CertD14.lean with freshly generated first-principles 2-ball witnesses.",
-    )
-    ap.add_argument(
         "--repo-root",
         type=str,
         default=None,
@@ -2147,8 +1967,8 @@ def main():
     )
     args = ap.parse_args()
     run_pipeline(
-        use_cached=args.use_cached and not args.emit_shards,
-        emit_shards=args.emit_shards,
+        use_cached=args.use_cached,
+        emit_shards=False,
         repo_root=args.repo_root,
     )
 

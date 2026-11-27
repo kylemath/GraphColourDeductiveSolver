@@ -1,17 +1,16 @@
 import VerifiedRotPure633
-import K3SynthDict79
 import EmbWitnessToRotOcc
 
 /-!
 # VerifiedRot633: Pure-Kernel Rotation Registry & Forward Induction Gate for All 633 Configurations
 
 Connects:
-- **Workstream A**: `fastTangleRegistry633` (`249 D + 0 C + 333 CF + 51 CM = 633` RSST
-  configurations, with all `79` prime tangle tables synthesized from `SingleRuleK3.K3Prog.seedK3`
-  in `K3SynthDict79`),
+- **Unified `SingleRuleK3` + `TwoConeFarkas` Registry**: `fastTangleRegistry633` (`249 D + 384 C = 633`
+  RSST configurations, all synthesized in-kernel from `SingleRuleK3.K3Prog.seedK3` and closed via
+  static `TwoConeFarkas` duality, `w₃ ≡ 0`),
 - **Polymorphic Glue**: `VerifiedRotRegistry fastTangleRegistry633` (`checkRotRegistry = true`),
   verified 100% inside Lean 4's pure C++ kernel (`VerifiedRotPure633`, zero `native_decide`),
-- **Workstream C**: `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure` + `hasRotOcc_of_mirror`,
+- **2-Ball Immersion**: `EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure` + `hasRotOcc_of_mirror`,
 - **Forward Induction**: `four_color_of_smaller_gate` + `ClaimGlue.internally6_or_colorable`
   + `VerifiedRotRegistry.colorable_of_hasRotOcc` (zero `MinimalCounterexample` or `by_contra`),
 - **PlaneMap Lift**: `SimpleGraph.SphericalMap.ofPlaneMap`.
@@ -24,7 +23,7 @@ namespace VerifiedRot633
 open SimpleGraph SimpleGraph.SphericalMap
 open SimpleGraph.SphericalMap.ClaimGlue (Internally6)
 open Window2BallRigidity EmbWitnessPure EmbWitnessToRotOcc DischargingExec
-open FastTangleData633 FastTangleBridge FastTangleRegistry633 VerifiedRotPure633
+open FastTangleData633 FastTangleRegistry633 VerifiedRotPure633
 open DCheck DCheck.R2 TangleEngine
 
 private theorem bool_and_left {a b : Bool} (h : (a && b) = true) : a = true := by
@@ -164,49 +163,19 @@ private theorem mem_filterD_exists :
         refine ⟨j' + 1, by simp; omega, by omega, ?_⟩
         simpa using hrot
 
-private theorem mem_filterCF_exists :
-    ∀ (idx : Nat) (hs : List PureHdr) (cs : List ConfigSpec) (_hz : checkZipAll idx hs cs = true)
-      {pid : Nat} {cf : DCheck18.Conf},
-      (pid, cf) ∈ filterCF hs →
-      ∃ (j : Nat) (hj : j < cs.length), pid = idx + j ∧
-        rotFullOK (Conf.of18 cf) (rotOfRaw cf.m ((cs[j]'hj).rot.map Array.toList)) = true
-  | _, [], _, _, _, _, hm => nomatch hm
-  | _, _ :: _, [], hz, _, _, _ => nomatch hz
-  | idx, (k, p0, cf0, eqR, eqI, lbl) :: hs, c :: cs, hz, pid, cf, hm => by
-      simp only [checkZipAll, Bool.and_eq_true] at hz
-      unfold filterCF at hm
-      by_cases hk : Nat.beq k 1 = true
-      · rw [ite_eq_left hk] at hm
-        rcases List.mem_cons.1 hm with heq | htl
-        · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-          have hk1 : k = 1 := Nat.eq_of_beq_eq_true hk
-          subst hk1
-          have h1 := hz.1
-          simp only [checkHdrCfg, Bool.and_eq_true] at h1
-          have hp0 := Nat.eq_of_beq_eq_true h1.1.1.1.1
-          refine ⟨0, by simp, by omega, ?_⟩
-          simpa using h1.2
-        · obtain ⟨j', hj', hp, hrot⟩ := mem_filterCF_exists (idx + 1) hs cs hz.2 htl
-          refine ⟨j' + 1, by simp; omega, by omega, ?_⟩
-          simpa using hrot
-      · rw [ite_eq_right hk] at hm
-        obtain ⟨j', hj', hp, hrot⟩ := mem_filterCF_exists (idx + 1) hs cs hz.2 hm
-        refine ⟨j' + 1, by simp; omega, by omega, ?_⟩
-        simpa using hrot
-
-private theorem mem_filterCM_exists :
+private theorem mem_filterC_exists :
     ∀ (idx : Nat) (hs : List PureHdr) (cs : List ConfigSpec) (_hz : checkZipAll idx hs cs = true)
       {pid : Nat} {cf : DCheck18.Conf} {eqR eqI : List (Nat × Nat)} {lbl : List Nat},
-      (pid, cf, eqR, eqI, lbl) ∈ filterCM hs →
+      (pid, cf, eqR, eqI, lbl) ∈ filterC hs →
       ∃ (j : Nat) (hj : j < cs.length), pid = idx + j ∧
-        checkCMRot (Conf.of18 cf) eqR eqI lbl
+        checkCRot (Conf.of18 cf) eqR eqI lbl
           (rotOfRaw cf.m ((cs[j]'hj).rot.map Array.toList)) = true
   | _, [], _, _, _, _, _, _, _, hm => nomatch hm
   | _, _ :: _, [], hz, _, _, _, _, _, _ => nomatch hz
   | idx, (k, p0, cf0, eqR0, eqI0, lbl0) :: hs, c :: cs, hz, pid, cf, eqR, eqI, lbl, hm => by
       simp only [checkZipAll, Bool.and_eq_true] at hz
-      unfold filterCM at hm
-      by_cases hk : Nat.beq k 2 = true
+      unfold filterC at hm
+      by_cases hk : Nat.beq k 1 = true
       · rw [ite_eq_left hk] at hm
         rcases List.mem_cons.1 hm with heq | htl
         · injection heq with hp hrest
@@ -214,18 +183,18 @@ private theorem mem_filterCM_exists :
           injection hrest2 with hr hrest3
           injection hrest3 with hi hlbl
           subst hp; subst hcf; subst hr; subst hi; subst hlbl
-          have hk2 : k = 2 := Nat.eq_of_beq_eq_true hk
-          subst hk2
+          have hk1 : k = 1 := Nat.eq_of_beq_eq_true hk
+          subst hk1
           have h1 := hz.1
           simp only [checkHdrCfg, Bool.and_eq_true] at h1
           have hp0 := Nat.eq_of_beq_eq_true h1.1.1.1.1
           refine ⟨0, by simp, by omega, ?_⟩
           simpa using h1.2
-        · obtain ⟨j', hj', hp, hrot⟩ := mem_filterCM_exists (idx + 1) hs cs hz.2 htl
+        · obtain ⟨j', hj', hp, hrot⟩ := mem_filterC_exists (idx + 1) hs cs hz.2 htl
           refine ⟨j' + 1, by simp; omega, by omega, ?_⟩
           simpa using hrot
       · rw [ite_eq_right hk] at hm
-        obtain ⟨j', hj', hp, hrot⟩ := mem_filterCM_exists (idx + 1) hs cs hz.2 hm
+        obtain ⟨j', hj', hp, hrot⟩ := mem_filterC_exists (idx + 1) hs cs hz.2 hm
         refine ⟨j' + 1, by simp; omega, by omega, ?_⟩
         simpa using hrot
 
@@ -234,13 +203,12 @@ private theorem get_mem_filter :
       match hs[j]'hj with
       | (k, pid, cf, eqR, eqI, lbl) =>
           (k = 0 → (pid, cf) ∈ filterD hs) ∧
-          (k = 1 → (pid, cf) ∈ filterCF hs) ∧
-          (k = 2 → (pid, cf, eqR, eqI, lbl) ∈ filterCM hs)
+          (k = 1 → (pid, cf, eqR, eqI, lbl) ∈ filterC hs)
   | [], _, hj => nomatch hj
   | (k, pid, cf, eqR, eqI, lbl) :: hs, 0, _ => by
       simp only [List.getElem_cons_zero]
-      refine ⟨fun hk => ?_, fun hk => ?_, fun hk => ?_⟩ <;>
-        (subst hk; simp [filterD, filterCF, filterCM])
+      refine ⟨fun hk => ?_, fun hk => ?_⟩ <;>
+        (subst hk; simp [filterD, filterC])
   | (k0, p0, cf0, r0, i0, l0) :: hs, j + 1, hj => by
       have hj' : j < hs.length := by simp at hj; omega
       simp only [List.getElem_cons_succ]
@@ -248,26 +216,20 @@ private theorem get_mem_filter :
       rcases hget : hs[j]'hj' with ⟨k, pid, cf, eqR, eqI, lbl⟩
       rw [hget] at ih
       dsimp only at ih ⊢
-      refine ⟨fun hk => ?_, fun hk => ?_, fun hk => ?_⟩
+      refine ⟨fun hk => ?_, fun hk => ?_⟩
       · unfold filterD
         by_cases hb : Nat.beq k0 0 = true
         · rw [ite_eq_left hb]; exact List.mem_cons_of_mem _ (ih.1 hk)
         · rw [ite_eq_right hb]; exact ih.1 hk
-      · unfold filterCF
+      · unfold filterC
         by_cases hb : Nat.beq k0 1 = true
-        · rw [ite_eq_left hb]; exact List.mem_cons_of_mem _ (ih.2.1 hk)
-        · rw [ite_eq_right hb]; exact ih.2.1 hk
-      · unfold filterCM
-        by_cases hb : Nat.beq k0 2 = true
-        · rw [ite_eq_left hb]; exact List.mem_cons_of_mem _ (ih.2.2 hk)
-        · rw [ite_eq_right hb]; exact ih.2.2 hk
+        · rw [ite_eq_left hb]; exact List.mem_cons_of_mem _ (ih.2 hk)
+        · rw [ite_eq_right hb]; exact ih.2 hk
 
 /-- Verified rotation specifications (`rotFullOK`, `coherB`, `foldSafeX`, `chordOrCycB`)
 for all `633` entries of `fastTangleRegistry633`. -/
 def checkRot633 : Bool :=
   checkRotRegistry fastTangleRegistry633 rotSpecs633
-
-private theorem reg_C_eq : fastTangleRegistry633.C = [] := rfl
 
 set_option allowUnsafeReducibility true in
 attribute [local irreducible]
@@ -278,18 +240,16 @@ theorem verifiedRot633_checks_ok :
     (checkRot633 &&
       checkActiveCfgsMatch activeCfgs633 fastTangleRegistry633 rotSpecs633) = true := by
   have hz := rot_all633_ok
-  have hC := reg_C_eq
   have hD_map := reg_D_eq
-  have hCF_map := reg_CF_eq
-  have hCM_map := reg_CM_eq
+  have hC_map := reg_C_eq
   have hspecs : rotSpecs633 = rsst633Configs.toList.map (fun c => (c.id, c.rot.map Array.toList)) := by
     unfold rotSpecs633; rfl
   set cs := rsst633Configs.toList
   refine Bool.and_eq_true_iff.2 ⟨?_, ?_⟩
   · unfold checkRot633 checkRotRegistry
-    rw [hC, hspecs]
-    simp only [List.isEmpty_nil, Bool.true_and, Bool.and_eq_true, List.all_eq_true]
-    refine ⟨⟨?_, ?_⟩, ?_⟩
+    rw [hspecs]
+    simp only [Bool.and_eq_true, List.all_eq_true]
+    refine ⟨?_, ?_⟩
     · intro e he
       have hmem : (e.poolId, e.cf) ∈ filterD pureHeaders633 := by
         rw [← hD_map]; exact List.mem_map_of_mem he
@@ -298,20 +258,13 @@ theorem verifiedRot633_checks_ok :
       rw [Nat.zero_add] at hp hlk
       rw [hp, hlk]; exact hrot
     · intro e he
-      have hmem : (e.poolId, e.cf) ∈ filterCF pureHeaders633 := by
-        rw [← hCF_map]; exact List.mem_map_of_mem he
-      obtain ⟨j, hj, hp, hrot⟩ := mem_filterCF_exists 0 pureHeaders633 cs hz hmem
-      have hlk := lookupRawRot_of_zip 0 pureHeaders633 cs hz j hj
-      rw [Nat.zero_add] at hp hlk
-      rw [hp, hlk]; exact hrot
-    · intro e he
-      have hmem : (e.poolId, e.cf, e.eqR, e.eqI, e.lbl) ∈ filterCM pureHeaders633 := by
-        rw [← hCM_map]; exact List.mem_map_of_mem he
-      obtain ⟨j, hj, hp, hrot⟩ := mem_filterCM_exists 0 pureHeaders633 cs hz hmem
+      have hmem : (e.poolId, e.cf, e.eqR, e.eqI, e.lbl) ∈ filterC pureHeaders633 := by
+        rw [← hC_map]; exact List.mem_map_of_mem he
+      obtain ⟨j, hj, hp, hrot⟩ := mem_filterC_exists 0 pureHeaders633 cs hz hmem
       have hlk := lookupRawRot_of_zip 0 pureHeaders633 cs hz j hj
       rw [Nat.zero_add] at hp hlk
       rw [hp, hlk]
-      simpa [checkCMRot] using hrot
+      simpa [checkCRot] using hrot
   · unfold checkActiveCfgsMatch activeCfgs633
     rw [hspecs]
     simp only [Array.size_map, List.all_eq_true, List.mem_range]
@@ -335,28 +288,22 @@ theorem verifiedRot633_checks_ok :
     simp only [checkHdrCfg, Bool.and_eq_true, Nat.ble_eq] at hhdr
     have hpid : pid = cid := Nat.eq_of_beq_eq_true hhdr.1.1.1.1
     have hm_eq : cf.m = (cs[cid]'hcid_cs).m := Nat.eq_of_beq_eq_true hhdr.1.1.2
-    have hk_le : k ≤ 2 := hhdr.1.2
+    have hk_le : k ≤ 1 := hhdr.1.2
     rw [hpid] at hflt
     simp only [hlk, beq_self_eq_true, Bool.true_and, Bool.or_eq_true, List.any_eq_true,
       Bool.and_eq_true, beq_iff_eq]
-    rcases (show k = 0 ∨ k = 1 ∨ k = 2 by omega) with hk | hk | hk
-    · left; left
+    rcases (show k = 0 ∨ k = 1 by omega) with hk | hk
+    · left
       have hmD : (cid, cf) ∈ fastTangleRegistry633.D.map (fun e => (e.poolId, e.cf)) := by
         rw [hD_map]; exact hflt.1 hk
       obtain ⟨e, he, heq⟩ := List.mem_map.1 hmD
       rcases Prod.mk.inj heq with ⟨hp, hcf⟩
       exact ⟨e, he, hp, by rw [hcf, hm_eq]⟩
-    · left; right
-      have hmCF : (cid, cf) ∈ fastTangleRegistry633.CF.map (fun e => (e.poolId, e.cf)) := by
-        rw [hCF_map]; exact hflt.2.1 hk
-      obtain ⟨e, he, heq⟩ := List.mem_map.1 hmCF
-      rcases Prod.mk.inj heq with ⟨hp, hcf⟩
-      exact ⟨e, he, hp, by rw [hcf, hm_eq]⟩
     · right
-      have hmCM : (cid, cf, eqR, eqI, lbl) ∈
-          fastTangleRegistry633.CM.map (fun e => (e.poolId, e.cf, e.eqR, e.eqI, e.lbl)) := by
-        rw [hCM_map]; exact hflt.2.2 hk
-      obtain ⟨e, he, heq⟩ := List.mem_map.1 hmCM
+      have hmC : (cid, cf, eqR, eqI, lbl) ∈
+          fastTangleRegistry633.C.map (fun e => (e.poolId, e.cf, e.eqR, e.eqI, e.lbl)) := by
+        rw [hC_map]; exact hflt.2 hk
+      obtain ⟨e, he, heq⟩ := List.mem_map.1 hmC
       injection heq with hp hrest
       injection hrest with hcf _
       exact ⟨e, he, hp, by rw [hcf, hm_eq]⟩

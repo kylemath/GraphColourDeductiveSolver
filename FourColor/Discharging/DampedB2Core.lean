@@ -1,24 +1,20 @@
 import DischargingPure
 
 /-!
-# DampedB2Core: Unified 1-Root Damped-Envelope 2-Ball Verifier (`0` `native_decide`)
+# DampedB2Core: Pure-Kernel 2-Ball Rule Compilation, Mutex-Clique Envelope, & Embedding Verifier
 
-Replaces the two-stage `SpokeCoverTree` + `6,376`-hyperbracelet `WildcardCore` architecture with:
-1. **Single Unified `B2Node` Inductive Type** starting directly from the unconstrained 2-ball box
-   `List.replicate (5 * d) (5, 9)` on every degree `5 ≤ d ≤ 14`:
-   - `.Z` — Damped equilibrium (`10 * (6 - d) + dampedEnvelopeIn - forcedOut ≤ 0`),
-   - `.E eid` — Verified 2-ball `seedK3` patch witness (`eid < embCount`),
-   - `.C s isRev` — Dihedral symmetry prune (`checkCanonPrune`),
-   - `.G gid rot isRev` — Dihedral gauge jump to shared checkpoint `gid`,
-   - `.S x mid lo hi` — Interval refinement on 2-ball coordinate `x < 5 * d`.
-2. **Deterministic Pairwise Mutex-Clique Envelope (`buildMutexCliques`, `sumCliquesMax`)**:
-   Automatically partitions all candidate incoming rules `(r5 ++ r6 ++ r7 ++ r8)` on sector `i`
-   into `4–7` pairwise mutually-exclusive cliques (exploiting disjoint spoke degrees `(i, L, L)`
-   as well as disjoint hat/fan partitions such as `R12`/`R13`), collapsing unsplit sector phantom
-   sums from `+67` down to `≤ 8` (`≤ 6` with `cp3Nat` on `d ≥ 9`) and eliminating `> 77%` of all
-   2-ball certificate leaves.
+Provides the shared pure-kernel (`0` `native_decide`, `0` `sorry`) foundations used by the
+witness-free Circular FST DP discharging engine (`H9CircularDP`) across all `10` degrees `5 ≤ d ≤ 14`:
+1. **First-Principles Rule Compilation (`compileOutRules`, `compileInBuckets`)** from `rules66`;
+2. **Deterministic Pairwise Mutex-Clique Partitioning (`buildMutexCliques`, `sumCliquesMax`)** and
+   initial spoke-link narrowing (`initNarrowOut`, `initNarrowCliquesInSec`, `initSelectAndClique`);
+3. **Topological Fan Coordinate Expansion (`expandTopoEmbs`)**: expands compact topological
+   2-ball embeddings (`r_topo ∈ {0=firstFan, 1=midFan, 2=lastFan}` and wide hat/fan spoke intervals)
+   into `localSpokeSound`-certified `EmbWildItem`s;
+4. **Pure-Kernel 2-Ball Embedding Verifier (`checkEmbAtCfg`, `cfgTrie10`, `checkEmbListTrie`)**
+   against `rsst633Configs`.
 
-Zero `sorry`, zero custom axioms, zero `native_decide`, zero bitmasks, zero hex strings.
+Zero `sorry`, zero custom axioms, zero `native_decide`, zero `B2Node` trees, zero gauges.
 -/
 
 namespace DampedB2Core
@@ -31,14 +27,6 @@ abbrev OutRule := Nat × List CondIv
 abbrev InRule := Nat × List (List CondIv)
 abbrev InClique := List InRule
 abbrev SecBuckets := List InRule × List InRule × List InRule × List InRule
-
-/-- Unified 2-ball relaxation node starting from `[5..9]^{5d}` (no separate `SpokeCoverTree`). -/
-inductive B2Node where
-  | Z : B2Node
-  | E : Nat → B2Node
-  | C : Nat → Bool → B2Node
-  | G : Nat → Nat → Bool → B2Node
-  | S : Nat → Nat → B2Node → B2Node → B2Node
 
 inductive BinTrie (α : Type) where
   | leaf : α → BinTrie α
@@ -93,17 +81,6 @@ def getIv : List Iv → Nat → Iv
   | x :: _, 0 => x
   | _ :: xs, n + 1 => getIv xs n
 
-def setIv : Nat → Iv → List Iv → List Iv
-  | _, _, [] => []
-  | 0, iv, _ :: xs => iv :: xs
-  | n + 1, iv, x :: xs => x :: setIv n iv xs
-
-def condForced (box : List Iv) : List CondIv → Bool
-  | [] => true
-  | (k, clo, chi) :: rest =>
-      let (blo, bhi) := getIv box k
-      if Nat.ble clo blo && Nat.ble bhi chi then condForced box rest else false
-
 /-- Two sorted/unsorted condition lists are mutually exclusive if they assign disjoint intervals
 to at least one common variable `k`. -/
 def condListsDisjoint (cs1 cs2 : List CondIv) : Bool :=
@@ -136,93 +113,6 @@ def buildMutexCliquesAux : List InRule → List InClique
 
 def buildMutexCliques (rs : List InRule) : List InClique :=
   buildMutexCliquesAux (sortRulesDescW rs)
-
-inductive NarrowRes where
-  | dead    : NarrowRes
-  | same    : NarrowRes
-  | changed : List CondIv → NarrowRes
-
-def narrowCondsFast (x blo bhi : Nat) : List CondIv → NarrowRes
-  | [] => .same
-  | (k, clo, chi) :: rest =>
-      if Nat.blt x k then .same
-      else if Nat.beq k x then
-        if Nat.ble blo chi && Nat.ble clo bhi then
-          if Nat.ble clo blo && Nat.ble bhi chi then
-            match narrowCondsFast x blo bhi rest with
-            | .dead => .dead
-            | .same => .changed rest
-            | .changed r => .changed r
-          else
-            match narrowCondsFast x blo bhi rest with
-            | .dead => .dead
-            | .same => .same
-            | .changed r => .changed ((k, clo, chi) :: r)
-        else .dead
-      else
-        match narrowCondsFast x blo bhi rest with
-        | .dead => .dead
-        | .same => .same
-        | .changed r => .changed ((k, clo, chi) :: r)
-
-def narrowOut (x blo bhi : Nat) : List OutRule → Nat → List OutRule × Nat
-  | [], acc => ([], acc)
-  | (w, cs) :: rest, acc =>
-      match narrowCondsFast x blo bhi cs with
-      | .dead => narrowOut x blo bhi rest acc
-      | .same =>
-          match cs with
-          | [] => narrowOut x blo bhi rest (acc + w)
-          | _ =>
-              let p := narrowOut x blo bhi rest acc
-              ((w, cs) :: p.1, p.2)
-      | .changed [] => narrowOut x blo bhi rest (acc + w)
-      | .changed cs2 =>
-          let p := narrowOut x blo bhi rest acc
-          ((w, cs2) :: p.1, p.2)
-
-def narrowBrs (x blo bhi : Nat) : List (List CondIv) → List (List CondIv)
-  | [] => []
-  | cs :: rest =>
-      match narrowCondsFast x blo bhi cs with
-      | .dead => narrowBrs x blo bhi rest
-      | .same => cs :: narrowBrs x blo bhi rest
-      | .changed [] => [[]]
-      | .changed cs2 => cs2 :: narrowBrs x blo bhi rest
-
-def narrowInSec (x blo bhi : Nat) : List InRule → List InRule
-  | [] => []
-  | r :: rest =>
-      let (w, brs) := r
-      match brs with
-      | [[]] => r :: narrowInSec x blo bhi rest
-      | _ =>
-          match narrowBrs x blo bhi brs with
-          | [] => narrowInSec x blo bhi rest
-          | b2 => (w, b2) :: narrowInSec x blo bhi rest
-
-def narrowCliquesInSec (x blo bhi : Nat) : List InClique → List InClique
-  | [] => []
-  | clq :: rest =>
-      match narrowInSec x blo bhi clq with
-      | [] => narrowCliquesInSec x blo bhi rest
-      | clq2 => clq2 :: narrowCliquesInSec x blo bhi rest
-
-def varPos (d x : Nat) : Nat :=
-  if Nat.blt x d then x
-  else if Nat.blt x (2 * d) then x - d
-  else (x - 2 * d) / 3
-
-def secRel (d x j : Nat) : Bool :=
-  let u := varPos d x
-  let df := (u + d - j) % d
-  Nat.ble df 2 || Nat.ble (d - 2) df
-
-def narrowCliquesBySecRel (d x blo bhi : Nat) : Nat → List (List InClique) → List (List InClique)
-  | _, [] => []
-  | j, secClqs :: rest =>
-      (if secRel d x j then narrowCliquesInSec x blo bhi secClqs else secClqs) ::
-        narrowCliquesBySecRel d x blo bhi (j + 1) rest
 
 def initNarrowConds (d : Nat) (sp : List Iv) : List CondIv → Option (List CondIv)
   | [] => some []
@@ -310,49 +200,6 @@ def sumCliquesMax : List InClique → Nat → Nat
   | [], acc => acc
   | clq :: rest, acc => sumCliquesMax rest (acc + maxRuleW clq 0)
 
-def sumAllSmallCliques : List (List InClique) → Nat → Nat
-  | [], acc => acc
-  | s :: rest, acc => sumAllSmallCliques rest (sumCliquesMax s acc)
-
-def sumAllLargeCliquesLoop (ivFirst : Iv) : Iv → List Iv → List (List InClique) → Nat → Nat
-  | _, [], _, acc => acc
-  | (blo, _), [(clo, _)], [s], acc =>
-      let rw := sumCliquesMax s 0
-      let cw := cp3Nat (blo - 5) (clo - 5) (ivFirst.1 - 5)
-      acc + (if Nat.ble rw cw then rw else cw)
-  | (blo, _), (clo, _) :: (dlo, dhi) :: restSp, s :: restAi, acc =>
-      let rw := sumCliquesMax s 0
-      let cw := cp3Nat (blo - 5) (clo - 5) (dlo - 5)
-      sumAllLargeCliquesLoop ivFirst (clo, 0) ((dlo, dhi) :: restSp) restAi
-        (acc + (if Nat.ble rw cw then rw else cw))
-  | _, _, _, acc => acc
-
-def takeSpokes : Nat → List Iv → Iv → List Iv × Iv
-  | 0, _, last => ([], last)
-  | 1, x :: _, _ => ([x], x)
-  | n + 2, x :: xs, last =>
-      let p := takeSpokes (n + 1) xs last
-      (x :: p.1, p.2)
-  | _, [], last => ([], last)
-
-def dampedLeafCheck (d : Nat) (box : List Iv) (outAcc : Nat) (ai : List (List InClique)) : Bool :=
-  if Nat.ble d 8 then
-    if Nat.beq d 5 then Nat.ble (10 + sumAllSmallCliques ai 0) outAcc
-    else Nat.ble (sumAllSmallCliques ai 0) (10 * (d - 6) + outAcc)
-  else
-    let (spBox, ivLast) := takeSpokes d box (5, 9)
-    match spBox with
-    | iv0 :: _ =>
-        Nat.beq spBox.length d && Nat.beq ai.length d &&
-        Nat.ble (sumAllLargeCliquesLoop iv0 ivLast spBox ai 0) (10 * (d - 6))
-    | [] => false
-
-def validSpokeBox : Nat → List Iv → Bool
-  | 0, [] => true
-  | k + 1, (lo, hi) :: rest =>
-      Nat.ble 5 lo && Nat.ble lo hi && Nat.ble hi 9 && validSpokeBox k rest
-  | _, _ => false
-
 def dihIdxFast (d s : Nat) (isRev : Bool) (k : Nat) : Nat :=
   if isRev then
     if Nat.beq k 0 then s
@@ -362,86 +209,34 @@ def dihIdxFast (d s : Nat) (isRev : Bool) (k : Nat) : Nat :=
     let ks := k + s
     if Nat.blt ks d then ks else ks - d
 
-def checkCanonPrune (d : Nat) (box : List Iv) (s : Nat) (isRev : Bool) : Bool :=
-  Nat.blt s d &&
-  let rec go : Nat → Nat → Bool
-    | 0, _ => false
-    | fuel + 1, k =>
-        let tk := dihIdxFast d s isRev k
-        if Nat.beq tk k then go fuel (k + 1)
-        else
-          let (_, hiT) := getIv box tk
-          let (loO, _) := getIv box k
-          if Nat.blt hiT loO then true
-          else if Nat.beq hiT loO then go fuel (k + 1)
-          else false
-  go d 0
+def divMod3Fast : Nat → Nat × Nat
+  | 0 => (0, 0)
+  | 1 => (0, 1)
+  | 2 => (0, 2)
+  | n + 3 => let p := divMod3Fast n; (p.1 + 1, p.2)
 
-def checkGaugeJump (d gaugeCount : Nat) (gHalves : List Nat) (gTree : BinTrie (List Iv))
-    (box : List Iv) (gid rot : Nat) (isRev : Bool) : Bool :=
-  Nat.blt gid gaugeCount &&
-  let gSp := lookupTrie [] gTree gHalves gid
-  Nat.blt rot d && validSpokeBox d gSp &&
-  let rec goSp : Nat → List Iv → Bool
-    | _, [] => true
-    | i0, (hlo, hhi) :: rest =>
-        let tk0 := dihIdxFast d rot isRev i0
-        let (b0, b1) := getIv box tk0
-        if Nat.ble hlo b0 && Nat.ble b1 hhi then goSp (i0 + 1) rest else false
-  goSp 0 gSp
-
-/-- Unified 2-ball node verifier:
-- When `allowRoot = true` (walking from the single blank `[5..9]^{5d}` root), `.C` and `.G` are
-  enabled alongside `.Z`, `.E`, and `.S`.
-- When `allowRoot = false` (verifying a shared gauge checkpoint), only `.Z`, `.E`, and `.S` are
-  permitted so gauge jumps are strictly acyclic (`depth ≤ 1`). -/
-def verifyB2Node (allowRoot : Bool) (d embCount gaugeCount : Nat)
-    (embHalves : List Nat) (embTree : BinTrie (List CondIv))
-    (gHalves : List Nat) (gTree : BinTrie (List Iv))
-    (box : List Iv) (outAcc : Nat) (ao : List OutRule) (ai : List (List InClique)) : B2Node → Bool
-  | .Z => dampedLeafCheck d box outAcc ai
-  | .E eid =>
-      Nat.blt eid embCount && condForced box (lookupTrie [] embTree embHalves eid)
-  | .C s isRev =>
-      allowRoot && checkCanonPrune d box s isRev
-  | .G gid rot isRev =>
-      allowRoot && checkGaugeJump d gaugeCount gHalves gTree box gid rot isRev
-  | .S x mid lo hi =>
-      match getIv box x with
-      | (blo, bhi) =>
-      Nat.blt x (5 * d) &&
-      Nat.ble blo mid && Nat.blt mid bhi &&
-      match narrowOut x blo mid ao outAcc, narrowOut x (mid + 1) bhi ao outAcc with
-      | (ao1, acc1), (ao2, acc2) =>
-      verifyB2Node allowRoot d embCount gaugeCount embHalves embTree gHalves gTree
-        (setIv x (blo, mid) box) acc1 ao1 (narrowCliquesBySecRel d x blo mid 0 ai) lo &&
-      verifyB2Node allowRoot d embCount gaugeCount embHalves embTree gHalves gTree
-        (setIv x (mid + 1, bhi) box) acc2 ao2 (narrowCliquesBySecRel d x (mid + 1) bhi 0 ai) hi
-
-def checkGaugeCheckpoint (d embCount : Nat) (embHalves : List Nat) (b2Init : List Iv)
-    (outRules : List OutRule) (secBuckets : List SecBuckets)
-    (embTree : BinTrie (List CondIv)) (sp : List Iv) (tr : B2Node) : Bool :=
-  validSpokeBox d sp &&
-  Nat.beq b2Init.length (4 * d) &&
-  (b2Init.all fun (lo, hi) => Nat.beq lo 5 && Nat.beq hi 9) &&
-  match initNarrowOut d sp outRules 0 with
-  | (ao0, acc0) =>
-  verifyB2Node false d embCount 0 embHalves embTree [] (.leaf [])
-    (sp ++ b2Init) acc0 ao0 (initSelectAndClique d sp sp secBuckets) tr
-
-def checkRootB2 (d embCount gaugeCount : Nat)
-    (embHalves : List Nat) (embTree : BinTrie (List CondIv))
-    (gHalves : List Nat) (gTree : BinTrie (List Iv))
-    (spInit b2Init : List Iv)
-    (outRules : List OutRule) (secBuckets : List SecBuckets) (rootNode : B2Node) : Bool :=
-  validSpokeBox d spInit &&
-  (spInit.all fun (lo, hi) => Nat.beq lo 5 && Nat.beq hi 9) &&
-  Nat.beq b2Init.length (4 * d) &&
-  (b2Init.all fun (lo, hi) => Nat.beq lo 5 && Nat.beq hi 9) &&
-  match initNarrowOut d spInit outRules 0 with
-  | (ao0, acc0) =>
-  verifyB2Node true d embCount gaugeCount embHalves embTree gHalves gTree
-    (spInit ++ b2Init) acc0 ao0 (initSelectAndClique d spInit spInit secBuckets) rootNode
+/-- Dihedral 2-ball coordinate pullback from frame `(T'', D')` rotated by `rot` (and optionally
+mirrored when `isRev = true`) back into `(T', D0)`'s 2-ball coordinate space `0 .. 5 * d - 1`. -/
+def dihB2Coord (d rot : Nat) (isRev : Bool) (box : List Iv) (k : Nat) : Option Nat :=
+  if Nat.blt k d then
+    some (dihIdxFast d rot isRev k)
+  else if Nat.blt k (2 * d) then
+    let i := k - d
+    let i' :=
+      if isRev then dihIdxFast d rot true (if Nat.beq (i + 1) d then 0 else i + 1)
+      else dihIdxFast d rot false i
+    some (d + i')
+  else if Nat.blt k (5 * d) then
+    let (i, r) := divMod3Fast (k - 2 * d)
+    let ni := dihIdxFast d rot isRev i
+    if !isRev then
+      some (2 * d + 3 * ni + r)
+    else
+      let (splo, sphi) := getIv box ni
+      if Nat.beq splo sphi && Nat.ble 6 splo && Nat.ble splo 8 && Nat.blt (r + 5) splo then
+        some (2 * d + 3 * ni + (splo - 6 - r))
+      else none
+  else none
 
 /-! ## 4. First-Principles Rule Compilation (`compileOutRules` & `compileInBuckets`) -/
 
@@ -918,18 +713,75 @@ def checkEmbListTrie (d : Nat) (ct : BinTrie FastCfg) : List EmbWildItem → Boo
   | [] => true
   | e :: rest => checkOneEmbTrie d ct e && checkEmbListTrie d ct rest
 
-def embTrieMatchesFrom (t : BinTrie (List CondIv)) (halves : List Nat) : Nat → List EmbWildItem → Bool
-  | _, [] => true
-  | i, e :: rest => (lookupTrie [] t halves i == reqsOfEmbItem e) && embTrieMatchesFrom t halves (i + 1) rest
+theorem checkEmbListTrie_append (d : Nat) (ct : BinTrie FastCfg) :
+    ∀ (xs ys : List EmbWildItem),
+      checkEmbListTrie d ct xs = true →
+      checkEmbListTrie d ct ys = true →
+      checkEmbListTrie d ct (xs ++ ys) = true
+  | [], _, _, hy => hy
+  | _ :: xs, ys, hx, hy => by
+      simp only [List.cons_append, checkEmbListTrie, Bool.and_eq_true] at hx ⊢
+      exact ⟨hx.1, checkEmbListTrie_append d ct xs ys hx.2 hy⟩
 
-def embTrieMatches (t : BinTrie (List CondIv)) (halves : List Nat) (embs : List EmbWildItem) : Bool :=
-  embTrieMatchesFrom t halves 0 embs
+/-! ## 6. Decoupled Topological Fan-Coordinate Expansion (`expandTopoEmbs`) -/
 
-def gaugeTrieMatchesFrom (t : BinTrie (List Iv)) (halves : List Nat) : Nat → List (List Iv × B2Node) → Bool
-  | _, [] => true
-  | i, p :: rest => (lookupTrie [] t halves i == p.1) && gaugeTrieMatchesFrom t halves (i + 1) rest
+def setSpIv (i lo hi : Nat) : List CondIv → List CondIv
+  | [] => [(i, lo, hi)]
+  | (k, klo, khi) :: rest =>
+      if Nat.beq k i then (i, lo, hi) :: rest
+      else (k, klo, khi) :: setSpIv i lo hi rest
 
-def gaugeTrieMatches (t : BinTrie (List Iv)) (halves : List Nat) (pairs : List (List Iv × B2Node)) : Bool :=
-  gaugeTrieMatchesFrom t halves 0 pairs
+def remapFanPhi (d i rc : Nat) : List Nat → List Nat
+  | [] => []
+  | hv :: rest =>
+      (if Nat.beq hv (1 + 2 * d + 3 * i + 2) then 1 + 2 * d + 3 * i + rc else hv) ::
+        remapFanPhi d i rc rest
+
+def remapFanB2 (d i rc : Nat) : List CondIv → List CondIv
+  | [] => []
+  | (k, lo, hi) :: rest =>
+      (if Nat.beq k (2 * d + 3 * i + 2) then (2 * d + 3 * i + rc, lo, hi) else (k, lo, hi)) ::
+        remapFanB2 d i rc rest
+
+/-- Expands a single topological `EmbWildItem` (using `r_topo ∈ {0=firstFan, 1=midFan, 2=lastFan}`
+and wide spoke intervals on active `hat`/`fan` spokes) into `localSpokeSound`-ready concrete
+`EmbWildItem`s by splitting only active `hat`/`fan` spokes as required by `localSpokeSound`. -/
+def expandTopoItemAux (d : Nat) : Nat → EmbWildItem → List EmbWildItem
+  | 0, e => [e]
+  | rem + 1, (cid, phi, isPos, shs, sp, b2) =>
+      let i := d - 1 - rem
+      let (lo, hi) := getSpIv sp i
+      let hasF0 := memNat (1 + 2 * d + 3 * i) phi
+      let hasF1 := memNat (1 + 2 * d + 3 * i + 1) phi
+      let hasF2 := memNat (1 + 2 * d + 3 * i + 2) phi
+      let next := expandTopoItemAux d rem
+      if hasF0 || hasF1 || hasF2 then
+        let minL := if hasF1 then 8 else if hasF0 && hasF2 then 7 else 6
+        let c6 := if Nat.ble minL 6 && Nat.ble lo 6 && Nat.ble 6 hi then
+          next (cid, remapFanPhi d i 0 phi, isPos, shs, setSpIv i 6 6 sp, remapFanB2 d i 0 b2) else []
+        let c7 := if Nat.ble minL 7 && Nat.ble lo 7 && Nat.ble 7 hi then
+          next (cid, remapFanPhi d i 1 phi, isPos, shs, setSpIv i 7 7 sp, remapFanB2 d i 1 b2) else []
+        let c8 := if Nat.ble lo 8 && Nat.ble 8 hi then
+          next (cid, phi, isPos, shs, setSpIv i 8 8 sp, b2) else []
+        c6 ++ c7 ++ c8
+      else if memNat (1 + d + i) phi then
+        let c5 := if Nat.ble lo 5 && Nat.ble 5 hi then next (cid, phi, isPos, shs, setSpIv i 5 5 sp, b2) else []
+        let c6 := if Nat.ble lo 6 && Nat.ble 6 hi then next (cid, phi, isPos, shs, setSpIv i 6 6 sp, b2) else []
+        let c7 := if Nat.ble lo 7 && Nat.ble 7 hi then next (cid, phi, isPos, shs, setSpIv i 7 7 sp, b2) else []
+        let c8 := if Nat.ble 8 hi then
+          let nlo := if Nat.ble 8 lo then lo else 8
+          next (cid, phi, isPos, shs, setSpIv i nlo hi sp, b2) else []
+        c5 ++ c6 ++ c7 ++ c8
+      else if memNat (1 + d + (if Nat.beq i 0 then d - 1 else i - 1)) phi then
+        let c5 := if Nat.ble lo 5 && Nat.ble 5 hi then next (cid, phi, isPos, shs, setSpIv i 5 5 sp, b2) else []
+        let c6 := if Nat.ble 6 hi then
+          let nlo := if Nat.ble 6 lo then lo else 6
+          next (cid, phi, isPos, shs, setSpIv i nlo hi sp, b2) else []
+        c5 ++ c6
+      else
+        next (cid, phi, isPos, shs, sp, b2)
+
+def expandTopoEmbs (d : Nat) (topoEmbs : List EmbWildItem) : List EmbWildItem :=
+  topoEmbs.flatMap (expandTopoItemAux d d)
 
 end DampedB2Core

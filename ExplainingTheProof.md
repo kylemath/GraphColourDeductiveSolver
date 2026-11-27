@@ -8,7 +8,7 @@ This guide explains **both halves of the story** from scratch, assuming zero bac
 
 1. **Part 1 — How to Colour Any Map ("Shrink Down, Paint Back Up"):** Given *one* map in front of you, what is the step-by-step recipe to actually 4-colour it?
 2. **The Bridge — The "No-Overpass" Law on a Flat Map or Globe:** Why can't two opposite-colour chains ever cross each other, and how do `0` and `1` switches let a computer see "inside vs. outside" without eyes?
-3. **Part 2 — How Lean 4 Proves the Recipe *Never* Fails ("Zero Blind Spots"):** How does a computer proof assistant check once and for all—across *infinitely many* possible maps—that Part 1's recipe can never get stuck?
+3. **Part 2 — How Lean 4 Proves the Recipe *Never* Fails ("Zero Blind Spots"):** How does a computer proof assistant check once and for all—across *infinitely many* possible maps—that Part 1's recipe can never get stuck, why Kempe's pairing trick is mathematically necessary (the **Farkas Duality Trilogy**), and how a skeptical mathematician can verify the entire theorem statement in just **60 lines of pure `Mathlib`** ([`GUIDE.md`](GUIDE.md))?
 
 ---
 
@@ -145,9 +145,9 @@ Wait a second. Colouring one map with that boomerang recipe makes total sense—
 > **Why We Need a Pure-Kernel Computer Proof:**
 > In 1879, Alfred Kempe thought he could prove the Four-Colour Theorem on two pages by handling `deg = 5` dots with two simultaneous Kempe swaps—and for **11 years** the whole world believed him, until Percy Heawood (1890) found a 25-dot map where swapping two chains at once tangled up and broke! In 1976, Kenneth Appel and Wolfgang Haken finally proved the theorem by checking 1,936 patches on an IBM mainframe, and in 1997 Robertson, Sanders, Seymour, and Thomas streamlined the list to **633** patches—still far too many millions of sub-cases for any human referee to check by hand without a bug slipping through.
 >
-> In our repository ([`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean), `215` files, `95,085` lines of Lean 4), **every single logical step and every single calculation is checked inside Lean 4's tiny, ~8,000-line C++ logical kernel (`by decide +kernel`)**, using **zero unverified compiler shortcuts (`0` `native_decide`)** and **zero unproven gaps (`0` `sorry`)**.
+> In our repository ([`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean), `260` active cone modules, `111,557` lines of Lean 4, backed by a **60-line pure-`Mathlib` Euler trust gate** in [`Statements.lean`](FourColor/Statements.lean) and [`Main.lean`](FourColor/Main.lean)), **every single logical step and every single calculation is checked inside Lean 4's tiny, ~8,000-line C++ logical kernel (`by decide +kernel`)**, using **zero unverified compiler shortcuts (`0` `native_decide`)** and **zero unproven gaps (`0` `sorry`)**.
 
-Here are the **four static compile-time proof blocks** (Proof Slides 1–4) that make Promises A and B 100% rock solid.
+Here are the **five static compile-time proof slides** (Proof Slides 1–5) that make Promises A and B 100% rock solid—culminating in why Kempe chains are geometrically inevitable and how to audit the whole proof from Euler's $V + F = E + 2$.
 
 ---
 
@@ -166,7 +166,7 @@ Instead of forcing Lean to reason about curvy lines and $\pi$ in the continuous 
 
 ---
 
-### Proof Slide 2 (Block 2): 35 Discharging Rules & $[5..9]^{5d}$ Trees — Proving Pass 1 Never Fails
+### Proof Slide 2 (Block 2): 35 Discharging Rules & Witness-Free Circular DP — Proving Pass 1 Never Fails
 
 <p align="center">
   <img src="docs/navigator/proof_slide2_discharging_and_2ball_trees.svg" alt="Proof Slide 2 (Block 2): 35 Discharging Rules and 2-Ball Trees" width="860" />
@@ -182,64 +182,86 @@ Block 2 ([`FourColor/Discharging/`](FourColor/Discharging/)) proves **Promise A*
      $$c_{\text{final}}(v) \le 10(6 - d) + 6d = 60 - 4d.$$
    - Look at the bar chart in Panel 2: the instant **`d = 15`**, $60 - 4(15) = 0$, and for `d = 16, 17, ...` it drops deeper and deeper into the negatives (`−4, −8, ...`)! That wipes out **all infinitely many degrees `d ≥ 15` in a single formula**—any dot with `c_final(v) > 0` **must** have **`d ∈ {5, 6, 7, 8, 9, 10, 11, 12, 13, 14}`**!
 3. **Panel 3 — Rigid `1 + 5d` Coordinate Grid of a 2-Ball:** For each of those 10 remaining degrees `d ∈ {5..14}`, because the map is all triangles with no short separating moats, knowing the degrees (`∈ {5..9}`) of the `5d` local slots within 2 steps of `v` **uniquely locks in every local triangle** (`# Petals = deg(sᵢ) − 3`).
-4. **Panel 4 — Single-Root Interval Decision Tree (`439,558` Leaves across `57` Shards):** Instead of checking $5^{70}$ combinations one by one, Lean starts at **one giant root box `[5..9]⁵ᵈ`** covering *all possible 2-step neighbourhoods* around `v` and splits degree intervals in half (`B2Node.S`, like a game of 20 Questions). Every single branch ends at one of three kernel-checked outcomes:
-   - **Leaf `.Z` (Blue — Charge `≤ 0`):** Even with the maximum possible incoming coins in this box, `c_final(v) ≤ 0`—impossible since `v` has `c_final(v) > 0`!
-   - **Leaf `.C / .G` (Purple — Symmetry):** Just a rotated or mirror-reflected copy of another branch already verified.
-   - **Leaf `.E eid` (Green — 633 Match!):** The narrowed degrees force an exact copy of configuration `eid ∈ {0..632}` from our **633 patches** right inside `v`'s neighbourhood!
+4. **Panel 4 — 10/10 Witness-Free Circular DP (`0` Trees, `0` Gauges, `811` Decoupled Patterns):** Instead of storing static decision trees or dihedral gauges, Lean's pure-kernel solver ([`H9CircularDP.lean`](FourColor/Discharging/H9CircularDP.lean)) enumerates every canonical spoke link across all 10 degrees (`d = 5..14`, `39,235` words) and solves each residual 2-ball inequality online using 5-bit domain masks, mutex cliques, exact `in - out` cancellation, and charge-first branching against just **`811` decoupled topological fan patterns** (`topoEmbs` expanded in-kernel via `expandTopoEmbs` $\to$ `1,194` concrete across `H9Deg05..14`). Every branch closes either by charge `≤ 0` or by matching one of our **633 patches** right inside `v`'s neighbourhood!
 
 ---
 
-### Proof Slide 3 (Block 3): Single-Triangle (`seedK3`) Synthesis — Building All 633 Interiors
+### Proof Slide 3 (Block 3): Unified Single-Rule $K_3$ Synthesis — Building All 633 Patches & C-Quotients
 
 <p align="center">
-  <img src="docs/navigator/proof_slide3_seedk3_tangle_synthesis.svg" alt="Proof Slide 3 (Block 3): Single-Triangle seedK3 Tangle Synthesis" width="860" />
+  <img src="docs/navigator/proof_slide3_seedk3_tangle_synthesis.svg" alt="Proof Slide 3 (Block 3): Unified Single-Rule K3 Synthesis" width="860" />
 </p>
 
-Now we move to **Promise B**: *Why can every one of the 633 patches always be put back?* First, Lean needs to know the exact green bullseye **`S₀`** (which ring colourings *already* allow the patch interior to be coloured with `0` swaps) for all 633 patches—**without** trusting an outside C solver to list them! Block 3 ([`SingleRuleK3.lean`](FourColor/SingleRuleK3.lean), [`K3SynthPure79.lean`](FourColor/Tangles/K3SynthPure79.lean)) builds all 633 interiors deductively from **one single triangle**:
+Now we move to **Promise B**: *Why can every one of the 633 patches always be put back?* First, Lean needs to know the exact green bullseye **`S₀`** (which ring colourings *already* allow the patch interior to be coloured with `0` swaps)—and for the 384 C-reducible patches, the exact set **`S_init`** of ring colourings produced by the smaller contracted quotient—**without** trusting an outside C solver or maintaining giant intermediate lookup tables! Block 3 ([`SingleRuleK3.lean`](FourColor/SingleRuleK3.lean), [`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean), [`FastTangleData633.lean`](FourColor/Tangles/FastTangleData633.lean)) builds every single one of those sets deductively from **one single triangle** using **one 9-line evaluator**:
 
-1. **Panel 1 — Seed Triangle (`K3Prog.seedK3`):** Start with a single 3-dot triangle `(a, b, c)`. Everyone agrees on when a single triangle is validly 4-coloured: its 3 corners just need 3 *different* colours (`c(a) ≠ c(b) ≠ c(c)`), giving $4 \times 3 \times 2 = 24$ valid colour rows (or just 1 canonical pattern after accounting for relabelling paint buckets!).
-2. **Panel 2 — Tangle Algebra (`mul` & `elim`):** Think of assembling a jigsaw puzzle out of triangles while only keeping track of the colours along the outer rim:
-   - **`mul T₁ T₂` (Glue Boundary):** Snap piece `T₁` and piece `T₂` together along a shared edge `c–d`, keeping every pair of rows that assign the *same* colours to `c` and `d`.
-   - **`elim v T` (Forget Interior `∃v`):** Once an interior dot `v` is completely surrounded by glued triangles, nobody outside the patch will ever touch `v` again! So we check which outer rim colourings have *at least one* valid colour `c(v) ∈ {0, 1, 2, 3}` for `v`, and project `v` out.
-3. **Panel 3 — 79 Prime 4-Strand Tangle Atoms:** Using only `seedK3`, `mul`, and `elim`, Lean synthesizes **79 reusable 4-corner building blocks** ("prime tangles," storing `17,620` canonical boundary rows) and verifies `all79_progs_cover_atom_graphs = true`—proving every single interior edge was genuinely checked by a `seedK3` triangle!
-4. **Panel 4 — Gluing Words `W → 633` Certified Safe Sets `S₀`:** Snapping those 79 blocks around each configuration's boundary ring (`6 ≤ r ≤ 14`) computes the exact, mathematically certified 0-swap bullseye bitmask **`S₀ = initG0[idx]`** for all **633** configurations (`249` D-reducible + `333` C-free + `51` C-minimal = `633`).
+1. **Panel 1 — Seed Triangle (`K3Prog.seedK3`):** Start with a single 3-dot triangle `(a, b, c)`. Everyone agrees on when a single triangle is validly 4-coloured: its 3 corners just need 3 *different* colours (`c(a) ≠ c(b) ≠ c(c)`), giving $4 \times 3 \times 2 = 24$ valid colour rows.
+2. **Panel 2 — Only Two Operations (`glueK3` & `forgetVertex`):** Think of assembling a patch out of triangles one at a time while tracking only the active "frontier" dots in a bitmask:
+   - **`glueK3 (c, d, w)` (Attach One Triangle):** Enforce that the 3 corners of the new triangle `(c, d, w)` have 3 distinct colours (just bitwise `AND` against the frontier bitmasks!).
+   - **`forgetVertex v` (Project Interior `∃v`):** Once an interior dot `v` is completely surrounded by glued triangles, nobody outside the patch will ever touch `v` again! So we collapse `v`'s four possible colours `{0, 1, 2, 3}` together with a bitwise `OR` and drop `v` from the frontier.
+3. **Panel 3 — In-Kernel Min-Fill Ear-Peeler (`0` Hardcoded `K3Prog`s!):** Every one of the **633** patch interiors and **384** C-quotient contractions is synthesized **on the fly inside Lean's kernel** (`synthMinFillOps` / `synthDProg` / `synthCProg` in [`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean)) directly from the raw adjacency tables in [`FastTangleData633.lean`](FourColor/Tangles/FastTangleData633.lean) (`1,802` LOC—zero hardcoded `dprog_*`/`cprog_*` ASTs and zero intermediate atom tables!). Even single non-triangle edges (**spoke gadgets**) and ring-merging colour equalities (**3-triangle $V_4$ equality gadgets**) are built purely out of $K_3$ triangles, and Lean proves `checkDProg_sound` and `checkCProg_complete` so every single edge of every patch and quotient is genuinely enforced by a `seedK3` triangle.
+4. **Panel 4 — Unified 2-Stratum Registry (`249 D + 384 C = 633`):** Running the exact same 9-line bit-parallel evaluator (`evalK3ProgMask`) on all `1,017` programs produces the certified 0-swap safe sets **`S₀`** (and for the 384 C-patches, their quotient targets **`S_init`**) across just **two** clean strata in [`FastTangleRegistry633.lean`](FourColor/Tangles/FastTangleRegistry633.lean): **`249` D-reducible** patches and **`384` C-reducible** patches (`333` ring-injective + `51` ring-merging unified under one safe-contraction proof).
 
 ---
 
-### Proof Slide 4 (Block 4): Bit-Parallel Kempe Closure & 7-Line Induction — Q.E.D.
+### Proof Slide 4 (Block 4): Bit-Parallel Kempe Basin → Sharp 2-Cone Farkas ($w_3 \equiv 0$) & Q.E.D.
 
 <p align="center">
-  <img src="docs/navigator/proof_slide4_bitparallel_kempe_closure.svg" alt="Proof Slide 4 (Block 4): Bit-Parallel Kempe Closure and 7-Line Induction" width="860" />
+  <img src="docs/navigator/proof_slide4_bitparallel_kempe_closure.svg" alt="Proof Slide 4 (Block 4): Bit-Parallel Kempe Basin to Sharp Two-Cone Farkas and Q.E.D." width="860" />
 </p>
 
-Finally, Block 4 ([`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean), [`DCheckSound.lean`](FourColor/Reducibility/DCheckSound.lean), `PureCerts00..63.lean`) proves that starting from `S₀`, exterior Kempe swaps **always** rescue every remaining ring colouring across all 633 patches:
+Finally, Block 4 ([`PureTangleKempe.lean`](FourColor/Tangles/PureTangleKempe.lean), [`PureTangleSoundness.lean`](FourColor/Tangles/PureTangleSoundness.lean), [`TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean), and `PureCerts00..63.lean`) proves that starting from `S₀`, exterior Kempe chains **always** force every surviving ring colouring into `S₀` across all 633 patches—and turns that bit-parallel trace into a **zero-round static geometric separator**:
 
-1. **Panel 1 — Bit-Parallel `Nat` Packing (`199,291` Bits in One Number!):** On the largest ring size (`r = 14`), there are **199,291** essentially different valid ways to 4-colour the 14-dot ring. Testing them one-by-one inside Lean's pure kernel would take way too long. Instead, Lean packs all 199,291 ring colourings into **one single 199,291-bit whole number (`Nat`)** called `B₀`:
+1. **Panel 1 — Bit-Parallel `Nat` Packing (`3¹³ = 1,594,323` V₄ Bits in One Number!):** On the largest ring size (`r = 14`), Lean encodes every $V_4$-normalized ring colouring directly as a bit inside **one single arbitrary-precision whole number (`Nat`)** called `B₀`:
    - **`Bit = 0` (Green):** Already safe inside `S₀` (`0` swaps needed)!
-   - **`Bit = 1` (Red):** Still "bad" (`c ∈ 𝒞ᵣ \ S₀`—needs Kempe swaps).
-   - Because modern big-integer arithmetic processes 64 bits per CPU word in parallel, shifting and masking `B` checks **tens of thousands of Kempe flips in a single step**!
-2. **Panel 2 — The Adversarial Catalan Game (`kempeStep`):** Remember from Proof Slide 1 Panel 4 that we *don't know* which map sits outside our ring `R`, only that its Kempe chains form **some** non-crossing Catalan matching `M`. So Lean plays a worst-case game against an adversary:
-   - A bad ring colouring `c ∉ Sₘ` is allowed to graduate into the next safe ring `Sₘ₊₁` **ONLY IF** there exists **at least one** colour pairing (`(0,1)|(2,3)`, `(0,2)|(1,3)`, or `(0,3)|(1,2)` — an `OR` gate for us) that wins against **EVERY SINGLE Catalan matching `M₁, M₂, ..., M_C`** the exterior map could possibly have (an `AND` gate across all matchings!), landing inside `Sₘ ✓` every time!
-3. **Panel 3 — Peeling Bad Bits Down to Zero (`runKempeLoop`):** Lean runs this adversarial test round after round (`B₀ → B₁ → B₂ → ... → B_k`), watching the safe bullseye expand (`S₀ ⊂ S₁ ⊂ S₂ ⊂ ...`) and the count of red `1` bits plummet (`78,412 bad → 14,209 bad → 312 bad → 0 bad ✓`) until Lean's C++ kernel verifies **`(B_k &&& target) == 0`** across all 64 certificate shards (`PureCerts00..63.lean`). **Zero bad ring colourings survive (`m ≤ 5` swaps)!**
-4. **Panel 4 — The 7-Line Induction (`good_soundT`) & Q.E.D.:** Once `B_k == 0` is certified, a tiny **7-line inductive proof** (`good_soundT` in [`DCheckSound.lean`](FourColor/Reducibility/DCheckSound.lean#L26-L50)) walks any actual map's ring colouring down the staircase `S_k → S_{k-1} → ... → S₀`:
-   - **`base` (`0` swaps left):** The ring colouring is already in `S₀`—paint the interior of patch `K` immediately!
-   - **`step` (`m` swaps left):** Look at whichever Catalan matching `lab` the real exterior map actually forms on our ring, flip the winning Kempe chain `w lab` (`1` swap), and step down to `m − 1` swaps left!
+   - **`Bit = 1` (Red):** Still "bad" (`c ∈ S_init \ S₀`—needs Kempe chains).
+   - Because big-integer arithmetic processes 64 bits per CPU word in parallel, shifting and masking `B` checks **tens of thousands of Kempe flips in a single step**!
+2. **Panel 2 — The Adversarial 2-Cone Catalan Game (`kempeStep`):** Remember from Proof Slide 1 Panel 4 that we *don't know* which map sits outside our ring `R`, only that its Kempe chains form **some** non-crossing Catalan matching `M`. So Lean plays a worst-case game against an adversary using **only two** Klein $V_4$ colour pairings:
+   - A bad ring colouring `c ∉ Sₘ` is allowed to enter the next safe ring `Sₘ₊₁` **ONLY IF** there exists **at least one** of the **two** Klein $V_4$ colour pairings (`θ₁: (0,1)|(2,3)` or `θ₂: (0,2)|(1,3)` — an `OR` gate over `θ ∈ {1, 2}`, dropping `θ₃` completely!) that wins against **EVERY SINGLE Catalan matching `M₁, M₂, ..., M_C`** the exterior map could possibly form (an `AND` gate across all matchings!), landing inside `Sₘ ✓` every time!
+3. **Panel 3 — Peeling Bad Bits Down to Zero (`runKempeLoop`):** Lean runs this adversarial 2-cone test (`θ ∈ {1, 2}` only!) round after round (`B₀ → B₁ → B₂ → ... → B_k`), watching the safe bullseye expand (`S₀ ⊂ S₁ ⊂ S₂ ⊂ ...`) and the count of red `1` bits plummet until Lean's C++ kernel verifies **`(B_k &&& target) == 0`** across all 64 compact zero-snapshot shards (`PureCerts00..63.lean`, just `70.5 KB` total!). **Zero bad ring colourings survive (`m ≤ 5` rounds)!**
+4. **Panel 4 — Sharp 2-Cone Static Farkas Collapse (`TwoConeFarkas.lean`, `w₃ ≡ 0`) & Q.E.D.:** Here is the conceptual punchline! Rather than running a separate procedural swap loop, Lean proves `relative_two_cone_farkas_of_basin`: every bit-parallel 2-cone Kempe basin `InTwoConeBasin r S₀ k` compiles in closed form (via `twoConeBasinFarkasWeight`) into **just two static integer weight vectors `(w₁, w₂)`** (`w₃ ≡ 0`)—using strictly `θ ∈ {1, 2}` of $V_4$—such that:
+   - Each $w_\theta$ has **non-negative total weight on every surviving Catalan cube $Q$** of pairing $\theta$ (`0 ≤ ∑_{κ ∈ Q} w_θ κ`), so its inner product with the exterior colouring-count vector $N_{G_{\text{ext}}}$ is always $\ge 0$;
+   - Yet their sum equals **$-1$ on every single bad colouring** outside $S_0$ (`w₁ + w₂ = -1` on `S_init \ S₀`)!
+   - If the exterior map $G_{\text{ext}}$ could ever avoid $S_0$ completely, we would get the instant one-line contradiction $0 \le \langle w_1 + w_2, N_{G_{\text{ext}}} \rangle = -\sum N_{G_{\text{ext}}}(\kappa) < 0$! Thus `colorable_of_two_cone_basin` closes **all `249` D-reducible and all `384` C-reducible patches uniformly**.
 
-Combining Pass 1 (guaranteed by Blocks 1 & 2 to shrink every map down) with Pass 2 (guaranteed by Blocks 3 & 4 to paint every map back up) yields the complete, unconditional, pure-kernel Four-Colour Theorem in [`UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean) and [`BookShowcase.lean`](FourColor/BookShowcase.lean):
+---
+
+### Proof Slide 5 (The Big Picture): The Farkas Duality Trilogy & The 60-Line Pure-`Mathlib` Euler Gate
+
+<p align="center">
+  <img src="docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg" alt="Proof Slide 5: The Farkas Duality Trilogy and 60-Line Pure-Mathlib Euler Gate" width="860" />
+</p>
+
+Two natural questions arise once you see Blocks 1–4: **(A)** *Wait—do we really need Kempe's colour pairings at all, or could a single static linear equation eliminate all 633 patches directly?* and **(B)** *How can a skeptical mathematician trust that no subtle bug is hiding inside our 111,557-line proof without reading all 260 files?* Proof Slide 5 answers both:
+
+1. **Panel 1 — Trilogy Part I: 1-Cone Zero-Kempe Reducibility ([`PlanarSpanFarkas.lean`](FourColor/PlanarSpanFarkas.lean)):** Even *without* any Kempe chains, the vector $N_{G_{\text{ext}}}$ counting how many ways the exterior map extends each ring colouring always lies inside the linear span $\operatorname{Col}_{\mathbb{Z}}(P_r)$ of non-crossing ring partitions. Finding a single separating vector $w$ with $w^\top P_r = 0$, $w \le 0$ on $S_0$, and $w > 0$ on bad colourings already forces $G_{\text{ext}}$ to hit $S_0$ in **zero Kempe swaps**—certified directly in Lean for **28 RSST D-patches** (including `W₄`, `cf_7`, and the Birkhoff collars)!
+2. **Panel 2 — Trilogy Part II: The Degree-14 Barrier ([`ZeroKempeObstruction.lean`](FourColor/ZeroKempeObstruction.lean)):** Can that 1-cone zero-Kempe shortcut finish the whole Four-Colour Theorem? **Provably NO!** Using an explicit 132-vertex internally 6-connected triangulation (`G132`) and inductive gluing of degree-5 `T_6` tiles (`TileTree`), Lean constructs a non-negative `{0, 1}` **planar ghost** $g_T \in \operatorname{Col}_{\mathbb{Z}}(P_{2K+4})$ that vanishes on $S_0$ yet hides inside the 1-cone span—blocking every possible 1-cone hyperplane below degree 15 (`deg14_zero_kempe_obstruction`). In other words, **Kempe's 2-pairing $V_4$ split ($\theta \in \{1, 2\}$) is mathematically necessary and sharp** for bounded-degree unavoidable sets!
+3. **Panel 3 — Trilogy Part III: Sharp 2-Cone Static Collapse ([`TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean), $w_3 \equiv 0$):** The moment you split $V_4$ into just **two** colour pairings $\theta \in \{1, 2\}$, the exterior count vector $N_{G_{\text{ext}}}$ is trapped inside the intersection of **two Catalan cones simultaneously**:
+   $$N_{G_{\text{ext}}} \in \operatorname{Cone}_{\mathbb{N}}(\mathcal{K}_1) \cap \operatorname{Cone}_{\mathbb{N}}(\mathcal{K}_2).$$
+   That kills every planar ghost and closes **all `633/633` patches** statically with $w_1 + w_2 = -1$ ($w_3 \equiv 0$)! You can spin and inspect this exact cone geometry live in 3D in [`docs/navigator/three_cone_farkas_3d.html`](docs/navigator/three_cone_farkas_3d.html), and read the full historical & geometric deep dive in [`docs/farkas/README.md`](docs/farkas/README.md) ([web guide](docs/farkas/index.html)).
+
+   > **Why Are They Called "Cones," and How Does Farkas Beat Classical Proofs?**
+   > - **Subspace vs. Pointed Cone:** Allowing positive *and* negative multipliers ($c_1 v_1 + c_2 v_2$) sweeps out a flat plane through $0$, whereas allowing **only non-negative multipliers** ($\alpha_Q \ge 0$) flares outward from a sharp tip (**apex**) at $0$ like a spotlight beam—a **polyhedral cone**. Because exterior colouring counts $X = N_{G_{\text{ext}}}$ are never negative and every Kempe pairing $\theta$ groups valid colourings into indivisible $2^K$-corner **Catalan $\theta$-cubes**, $X$ sits simultaneously inside two pointed pyramids $\operatorname{Cone}_{\mathbb{N}}(\mathcal{K}_1) \cap \operatorname{Cone}_{\mathbb{N}}(\mathcal{K}_2)$. (By contrast, Whitney's signed expansion $X = P_r y$ allows $y \in \mathbb{Z}$ of both signs, leaving room for a non-negative **planar ghost** $g_T \ge 0$ to hide inside the 1-cone span!)
+   > - **Farkas's 1902 Separating Wall vs. Boolean Loops:** Prior proofs (Appel–Haken 1976, RSST 1997, Gonthier 2008) discarded exterior counts, tracked only boolean (`True`/`False`) ring subsets across all 3 pairings $\theta \in \{1,2,3\}$, inducted over multi-round recolouring loops, and suffered from unphysical boolean "parasitic halos" (`C_merge`, $|X|=4$). Using Gyula Farkas's 1902 separating-hyperplane insight, [`TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean) compiles the basin into **two static weight vectors $(w_1, w_2)$** ($w_3 \equiv 0$) non-negative on every surviving cube of $\mathcal{K}_1, \mathcal{K}_2$ with $w_1 + w_2 = -1$ outside $S_0$—turning $k$ dynamic rounds into a one-line static contradiction $0 \le (w_1 + w_2) \cdot X = -\sum X_{\text{bad}} < 0$ unifying all `249 D` and `384 C` patches (see [`docs/farkas/README.md`](docs/farkas/README.md)).
+
+4. **Panel 4 — The 60-Line Pure-`Mathlib` Zero-Trust Gate ([`Statements.lean`](FourColor/Statements.lean) → [`Main.lean`](FourColor/Main.lean) → [`Challenge.lean`](Challenge.lean)):** A skeptical referee does **not** need to read any of our custom planar-map library to verify what theorem was proved! [`FourColor/Statements.lean`](FourColor/Statements.lean) is just **60 lines** importing **only untouched upstream `Mathlib`** (`0` local files). It defines a spherical map using high-school Euler's formula **$V + F = E + 2$** (`IsEulerSphereMap`) and states the Four-Colour Theorem, a direct Five-Colour Theorem, and non-vacuity ($K_4$ embeds; $K_5$ and $K_{3,3}$ do not). [`FourColor/Main.lean`](FourColor/Main.lean) proves exact equivalence between $V + F = E + 2$ and $\ker \partial_1 = \operatorname{im} \partial_2$ (`isEulerSphereMap_iff`), discharges all six `Challenge.lean` targets (configured for external checking via [`comparator.json`](comparator.json)), and relies strictly on Lean 4's three standard axioms `[propext, Classical.choice, Quot.sound]` (see [`GUIDE.md`](GUIDE.md)):
 
 ```lean
-theorem sphericalMap_four_color {n : Nat} (M : SphericalMap n) : M.graph.Colorable 4
+-- Stated in 60 lines of pure upstream Mathlib (FourColor/Statements.lean),
+-- proved unconditionally with 0 sorry & 0 native_decide (FourColor/Main.lean):
+theorem four_color_euler  : ∀ {V : Type*} [Finite V] (G : SimpleGraph V), IsEulerSphereMap G → G.Colorable 4
+theorem four_color_planar : ∀ {V : Type*} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 4
 ```
 
 ---
 
-## Bonus: Three Even Simpler Ways to State the Whole Theorem
+## Bonus: Four Even Simpler Ways to State the Whole Theorem
 
-In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/SimpleEquivalences.lean) (which imports **zero** 633-configuration or discharging files), we also machine-proved that 4-colouring a spherical map is **100% equivalent** to three remarkably compact statements:
+In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/SimpleEquivalences.lean) (which imports **zero** 633-configuration or discharging files), we also machine-proved that 4-colouring a spherical map is **100% equivalent** to four remarkably compact statements unified by the tetrahedral symmetry exact sequence $1 \to V_4 \to A_4 \to \mathbb{Z}_3 \to 1$:
 
 1. **The 13-Word Two-Team Split (`colorable_four_iff_bipartite_teams`):** *You can always split the dots into two teams (**Land** and **Water**) so that neither team contains an odd-length loop.*
 2. **Tait's Even Border Loops (`faceColorable_four_iff_two_even_subgraphs`):** *You can always cover every border of a bridgeless globe map using just **two** sets of closed border loops (even subgraphs)—for example, alternating Red–Blue around disjoint even-length loops plus leftover Green chords.*
 3. **Two Face-Even Switch Vectors (`colorable_four_iff_submodule_cover`):** *Inside the $\mathbb{F}_2$-linear subspace of edge sets that cross every face boundary an even number of times (`faceEvenSubspace M`), there are always **two** switch vectors whose union covers every edge of the map.* (Having **one** such vector covering all edges is equivalent to **2-colourability**: every face has even length!)
+4. **Heawood's 1898 $\pm 1 \pmod 3$ Triangle Signs (`colorable_four_iff_heawood_zmod3`):** *On any spherical triangulation, you can assign every triangle a spin sign $+1$ or $-1$ (modulo $3$) so that around every single dot, the signs of the triangles meeting at that dot add up to a multiple of $3$!*
 
 ---
 
@@ -256,5 +278,9 @@ In our companion pure-kernel module [`SimpleEquivalences.lean`](FourColor/Simple
 | **`(0,1)`-Kempe Chain** | A connected cluster of alternating Blue (`0`) and Red (`1`) dots; swapping `0 ↔ 1` across the whole cluster keeps the colouring 100% valid. |
 | **`𝔽₂` ("Mod-2 Switch Math")** | Arithmetic with just `0` and `1` where `1 ⊕ 1 = 0`; turns "inside vs. outside a closed loop" into `c = 1` vs. `c = 0` triangle switches. |
 | **Catalan Matching (`C_{r-1}`)** | A way for exterior Kempe chains to pair up ring dots around a hole **without any two chains crossing**. |
-| **`S₀` vs. `Sₘ` (`B_m` Bitmask)** | `S₀` = ring colourings extendable to the patch interior in `0` swaps; `Sₘ` = extendable in `≤ m` swaps; `B_m` = binary number whose `1`-bits mark colourings *not yet* in `Sₘ`. |
+| **`K3Prog` (`seedK3` / `glueK3` / `forgetVertex`)** | Our 3-instruction triangle language, synthesized in-kernel (`synthDProg` / `synthCProg`) to build all `633` patch interiors and `384` C-quotients directly from a single triangle $K_3$ with zero hardcoded ASTs or atom dictionaries. |
+| **`S₀` vs. `S_init` & `InTwoConeBasin`** | `S₀` = ring colourings extendable to the patch interior in `0` swaps; `S_init` = target ring colourings (all colourings for `249 D`, C-quotient colourings for `384 C`); `InTwoConeBasin` = colourings pulled into `S₀` in `≤ k` 2-cone Catalan Kempe steps ($\theta \in \{1, 2\}$). |
+| **Sharp 2-Cone Farkas (`w₁ + w₂ = −1, w₃ ≡ 0`)** | Static zero-round geometric certificate compiled from `InTwoConeBasin` (`twoConeBasinFarkasWeight`) across just two Klein $V_4$ Catalan cones, closing all `633` patches uniformly. |
+| **Planar Ghost (`g_T`)** | A non-negative `{0, 1}` vector inside the 1-cone linear span $\operatorname{Col}_{\mathbb{Z}}(P_r)$ that vanishes on $S_0$, proving 1-cone linearity cannot eliminate degree $\le 14$ without Kempe pairings. |
+| **`IsEulerSphereMap` (`Statements.lean`)** | Pure-`Mathlib` (60-line, `0` local imports) definition of a finite spherical map via Euler's formula $V + F = E + 2$, proved equivalent to `IsPlanar ∧ Connected` in `Main.lean`. |
 | **`by decide +kernel`** | Evaluated step-by-step directly inside Lean 4's tiny logical kernel (`0` external C compiler trust, `0` `native_decide`, `0` `sorry`). |

@@ -1,7 +1,17 @@
 {
-  "revision": 150,
-  "updatedAt": "2026-11-22T21:30:00Z",
+  "revision": 152,
+  "updatedAt": "2026-11-26T23:25:00Z",
   "journal": [
+    {
+      "time": "2026-11-26T23:25:00Z",
+      "node": "t8-k3-lean-unconditional",
+      "action": "Revision 152 [BOTTOM-UP & TOP-DOWN INTEGRATION — FARKAS TRILOGY, PURE-MATHLIB EULER GATE, WITNESS-FREE DP & COMPANION TRACKS]: Connected every new PR development across both the bottom-up proof plan and the 5-pillar top-down condensed proof (260 active modules, 111,557 LOC, 0 native_decide, 0 sorry, [propext, Classical.choice, Quot.sound]): (1) graduated Track 8 deductive phantom-Kempe LP (t8-deductive-phantom -> compiled) into the 3-part Farkas Duality Trilogy under t8-lean-tangle-metatheorem (PlanarSpanFarkas, ZeroKempeObstruction deg<=14 TileTree/G132 ghost, sharp TwoConeFarkas w3=0); (2) added the 60-line Pure-Mathlib universe-polymorphic Euler trust gate & comparator spec (Statements.lean + Challenge.lean + Main.lean: four_color_euler.{u}, isEulerSphereMap_iff) linked from foundation/f-planemap-core (f-planemap-euler-equiv), structural-gate-f (structural-f-euler-gate, keeping point-set R^2 f2 honestly open), and t8-unconditional-four-color (t8-pure-mathlib-euler-gate); (3) integrated K3RewriteSystem.lean under t8-config-to-tangle-genesis, choice-free ConstructiveShowcase.lean under structural-algorithm, F_2/F_3 SimpleEquivalences.lean under Track 3 t3-tait, and the Flagship Manuscript + 18-PR Mathlib4 PlaneMap plan under dissemination."
+    },
+    {
+      "time": "2026-11-26T21:30:00Z",
+      "node": "t8-unconditional-four-color",
+      "action": "Revision 151 [2-CONE FARKAS + 10/10 WITNESS-FREE DISCHARGING + DECOUPLED FANS + IN-KERNEL K3Prog EAR-PEELER]: Eliminated all three remaining blind spots across all 260 active modules (111,527 LOC, 0 native_decide, 0 sorry, 0 partial, [propext, Classical.choice, Quot.sound] only): (1) Sharp 2-Cone Farkas (w3 = 0, theta in {1,2}) closes all 633 RSST configs; (2) 10/10 witness-free Circular FST DP (H9CircularDP + H9Deg05..14: 0 B2Node trees, 0 gauges, 811 decoupled topological fan patterns -> 1,194 concrete via expandTopoEmbs across all 39,235 canonical words); (3) In-kernel min-fill K3Prog ear-peeler (synthMinFillOps / synthDProg / synthCProg in PureTangleKempe.lean, deleting all 1,017 hardcoded dprog/cprog ASTs from FastTangleData633.lean)."
+    },
     {
       "time": "2026-11-22T21:30:00Z",
       "node": "t8-unconditional-four-color",
@@ -15617,8 +15627,7 @@
         "evidence": "SingleRuleK3.olean compiled in pure Lean 4 kernel decide (exit 0, 0 sorry, 0 custom axioms, 0 native_decide!). K3SynthExec.olean proves O(N) Std.HashMap-backed evalK3ProgCanonFast_iff_validColoring with zero sorry, and K3SynthDict74.olean verifies checkAll72FromSeedK3 = true and checkAll74FromSeedK3 = true with 0 mismatches across all 15,567 canonical entries.",
         "files": [
           "FourColor/SingleRuleK3.lean",
-          "FourColor/Tangles/K3SynthExec.lean",
-          "FourColor/Tangles/K3SynthDict79.lean",
+          "FourColor/Tangles/PureTangleKempe.lean",
           "GCOct26/metaproof_experiments/single_rule_k3_compiler/compile_and_verify_k3_pyramid.py"
         ],
         "notes": [],
@@ -15637,9 +15646,9 @@
         "statement": "fastTangleRegistry586 : TangleEngine.TangleRegistry (227 D + 0 C + 309 CF + 50 CM = 586 verified entries) ∧ fastTangleRegistry585 : TangleEngine.TangleRegistry (pre-compiled C = 585 frontier registry).",
         "evidence": "All 17 modules in fast_reg/.build/ compiled cleanly with exit 0 and zero sorry: FastTangleExec.olean, FastTangleData586.olean (68.2 MB), FastTangleCertShard00.olean .. FastTangleCertShard11.olean (12 parallel shards), FastTangleCerts586.olean, FastTangleBridge.olean, and FastTangleRegistry586.olean (3.7 MB).",
         "files": [
-          "FourColor/Tangles/FastTangleExec.lean",
+          "FourColor/Tangles/TangleCore.lean",
           "FourColor/Tangles/FastTangleCerts633.lean",
-          "FourColor/Tangles/FastTangleBridge.lean",
+          "FourColor/TwoConeFarkas.lean",
           "FourColor/Tangles/FastTangleRegistry633.lean"
         ],
         "notes": [],
@@ -15742,8 +15751,10 @@
           "FourColor/Discharging/DischargingPure.lean",
           "FourColor/Discharging/DampedB2Core.lean",
           "FourColor/Discharging/DampedB2Soundness.lean",
-          "FourColor/Discharging/DampedDeg05.lean",
-          "FourColor/Discharging/DampedDeg14.lean",
+          "FourColor/Discharging/H9CircularDP.lean",
+          "FourColor/Discharging/H9CircularDPSoundness.lean",
+          "FourColor/Discharging/H9Deg05.lean",
+          "FourColor/Discharging/H9Deg14.lean",
           "FourColor/Discharging/DischargingWalkEval.lean"
         ],
         "notes": [],
@@ -15834,7 +15845,7 @@
       "evidence": "18 Nov [COMPILED ON C = 586 & C = 585]: All 586 active configurations (227 D + 0 C + 309 CF + 50 CM) and the 585 frontier are compiled to Lean 4 .olean in FastTangleRegistry586.olean + FastTangleCertShard00..11.olean, with all 74 prime boundary tangles synthesized from SingleRuleK3.K3Prog.seedK3 in K3SynthDict74.olean (superseding the 212-config monolithic queue from the 10 Nov 633-config seed).",
       "files": [
         "FourColor/Tangles/FastTangleRegistry633.lean",
-        "FourColor/Tangles/K3SynthDict79.lean"
+        "FourColor/Tangles/PureTangleKempe.lean"
       ],
       "notes": [
         {
@@ -15967,7 +15978,7 @@
       "statement": "single_K3_generates_all_79_prime_tangles : K3SynthExec.checkAll79FromSeedK3 = true  ∧  all_79_k3progs_cover_atom_graphs : K3SynthExec.checkAll79ProgCover = true  ∧  synth_dict79_valid_from_seedK3 : FastTangleExec.checkPrimeDictValid K3SynthExec.synthDict79FromSeedK3 = true (0 native_decide)",
       "evidence": "20 Nov [0 native_decide]: SingleRuleK3.lean, K3SynthPure79.lean, and K3SynthDict79.lean synthesize all 79 prime tangles (17,620 canonical entries) from seedK3 across 9 wheel cores and 25 closed skeletons completely inside Lean 4's pure kernel.",
       "files": [
-        "FourColor/Tangles/K3SynthPure79.lean"
+        "FourColor/Tangles/FastTangleData633.lean"
       ]
     },
     {
@@ -16144,8 +16155,10 @@
       "files": [
         "FourColor/Discharging/DampedB2Core.lean",
         "FourColor/Discharging/DampedB2Soundness.lean",
-        "FourColor/Discharging/DampedDeg05.lean",
-        "FourColor/Discharging/DampedDeg14.lean",
+        "FourColor/Discharging/H9CircularDP.lean",
+        "FourColor/Discharging/H9CircularDPSoundness.lean",
+        "FourColor/Discharging/H9Deg05.lean",
+        "FourColor/Discharging/H9Deg14.lean",
         "FourColor/Discharging/DischargingWalkEval.lean",
         "docs/navigator/unified_k3_rewrite_player.html"
       ]
@@ -16184,6 +16197,640 @@
           "text": "Revision 150 (22 Nov 21:30Z): Zero native_decide axioms across the entire proof cone ([propext, Classical.choice, Quot.sound] only); audited by SkepticalAudit.lean, TriTrieBench.lean, and verify_standalone.py."
         }
       ]
+    },
+    {
+      "revision": 151,
+      "id": "t8-fast-tangle-registry586",
+      "title": "Pure-Kernel 2-Cone 633 Tangle & In-Kernel K3Prog Ear-Peeler (PureTangleKempe.lean, PureTangleSoundness.lean, PureCerts00..63.lean & FastTangleRegistry633.lean)",
+      "evidence": "26 Nov [Sharp 2-Cone Farkas + 0 Hardcoded K3Progs]: PureTangleKempe.lean synthesizes all 1,017 K3Prog ASTs (633 D + 384 C) in-kernel via structural-recursive packed base-4096 min-fill ear-peeling (synthMinFillOps / synthDProg / synthCProg), deleting all 1,017 hardcoded dprog/cprog definitions from FastTangleData633.lean (-1,016 LOC, -64.4%) and closing all 633 RSST configs via sharp 2-cone Kempe/Farkas separation (theta in {1,2}, w3 = 0) across PureCerts00..63.lean.",
+      "files": [
+        "FourColor/Tangles/PureTangleKempe.lean",
+        "FourColor/Tangles/PureTangleSoundness.lean",
+        "FourColor/Tangles/FastTangleData633.lean",
+        "FourColor/Tangles/FastTangleCerts633.lean",
+        "FourColor/Tangles/FastTangleRegistry633.lean"
+      ]
+    },
+    {
+      "revision": 151,
+      "id": "t8-discharging-pure-walk-lean",
+      "title": "10/10 Witness-Free Circular FST DP Discharging d = 5..14 (H9CircularDP.lean, H9CircularDPSoundness.lean & H9Deg05..14)",
+      "evidence": "26 Nov [10/10 Witness-Free, 0 Trees, 0 Gauges]: All 39,235 canonical link words across 5 <= d <= 14 closed witness-free in-kernel via 5-bit domain masks, mutex cliques, exact in-out cancellation, and charge-first branching (H9CircularDP.lean, H9CircularDPSoundness.lean, 102 H9Deg* modules), using 811 decoupled topological fan patterns expanded via expandTopoEmbs -> 1,194 concrete embeddings (0 B2Node trees, 0 gauges, 0 native_decide).",
+      "files": [
+        "FourColor/Discharging/DampedB2Core.lean",
+        "FourColor/Discharging/DampedB2Soundness.lean",
+        "FourColor/Discharging/H9CircularDP.lean",
+        "FourColor/Discharging/H9CircularDPSoundness.lean",
+        "FourColor/Discharging/H9Deg05.lean",
+        "FourColor/Discharging/H9Deg14.lean",
+        "FourColor/Discharging/DischargingWalkEval.lean",
+        "docs/navigator/unified_k3_rewrite_player.html"
+      ]
+    },
+    {
+      "revision": 151,
+      "id": "t8-unconditional-four-color",
+      "evidence": "26 Nov [260 ACTIVE MODULES, 111,527 LOC, 0 BLIND SPOTS]: Sharp 2-Cone Farkas (w3 = 0), 10/10 witness-free Circular DP discharging (0 B2Node trees, 0 gauges, 811 topoEmbs), and in-kernel K3Prog ear-peeling (0 hardcoded dprog/cprog ASTs); #print axioms reports strictly subsets of [propext, Classical.choice, Quot.sound].",
+      "notes": [
+        {
+          "time": "2026-11-26T21:30:00Z",
+          "text": "Revision 151: Eliminated all 3 remaining blind spots (Sharp 2-Cone Farkas w3=0, 10/10 witness-free H9CircularDP with 811 decoupled topoEmbs, and in-kernel K3Prog ear-peeler with 0 hardcoded ASTs)."
+        }
+      ]
+    },
+    {
+      "revision": 151,
+      "id": "track8",
+      "title": "Track 8: Zero-Blind-Spot Pure-Kernel 4CT — 2-Cone Farkas, In-Kernel K3Prog Ear-Peeler & 10/10 Witness-Free Discharging (26 Nov)",
+      "evidence": "26 Nov [260 active modules, 111,527 LOC, 0 native_decide, 0 sorry, 0 custom axioms]: FourColor/UnconditionalFourColor.lean proves sphericalMap_four_color, planeMap_four_color, and spherical_four_color_fintype using strictly [propext, Classical.choice, Quot.sound] behind ClassicalPlanarInterface.lean.",
+      "notes": [
+        {
+          "time": "2026-11-26T21:30:00Z",
+          "text": "Revision 151 (26 Nov): Closed all 3 blind spots across 260 active modules (111,527 LOC)."
+        }
+      ]
+    },
+    {
+      "revision": 151,
+      "id": "4ct",
+      "evidence": "26 Nov 2026 [100% PURE-KERNEL ZERO-BLIND-SPOT LEAN 4 PROOF — 0 native_decide, 0 sorry, 0 custom axioms]: 260 active modules (111,527 LOC), strictly [propext, Classical.choice, Quot.sound]: sharp 2-cone Farkas (w3 = 0), in-kernel K3Prog ear-peeler (0 hardcoded ASTs), and 10/10 witness-free Circular DP discharging (0 B2Node trees, 0 gauges, 811 decoupled topoEmbs).",
+      "notes": [
+        {
+          "time": "2026-11-26T21:30:00Z",
+          "text": "Revision 151 (26 Nov): Full 2-cone Farkas + 10/10 witness-free discharging + in-kernel K3Prog ear-peeler verified end-to-end."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-config-to-tangle-genesis",
+      "title": "1. Configurations -> Atomic Tangles -> In-Kernel K_3 Ear-Peeler (0 Hardcoded K3Progs)",
+      "statement": "All 633 RSST configurations (249 D + 333 CF + 51 CM) synthesize their own SingleRuleK3.K3Prog (seedK3 / glueK3 / forgetVertex) programs directly inside Lean's kernel via min-fill ear-peeling (synthMinFillOps / synthDProg / synthCProg; 0 hardcoded dprog/cprog ASTs) and reduce via the 3-rule terminating K_3-patch rewrite system (K3RewriteSystem.lean).",
+      "evidence": "26 Nov [IN-KERNEL EAR-PEELER + 3-RULE K3 REWRITE]: Deleted legacy K3Synth* / FastTangleBridge / FastTangleExec tables; PureTangleKempe.lean synthesizes all 1,017 K3Prog ASTs (633 D + 384 C) directly from raw configuration graphs in-kernel, paired with K3RewriteSystem.lean (ReducesToTrivialK3) and proof_slide3_seedk3_tangle_synthesis.svg.",
+      "files": [
+        "FourColor/SingleRuleK3.lean",
+        "FourColor/K3RewriteSystem.lean",
+        "FourColor/Tangles/PureTangleKempe.lean",
+        "FourColor/Tangles/FastTangleData633.lean",
+        "docs/navigator/proof_slide3_seedk3_tangle_synthesis.svg"
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-seed-k3-pyramid",
+      "title": "In-Kernel Single-Rule K_3 Ear-Peeler (SingleRuleK3.lean + PureTangleKempe.lean, 0 Hardcoded ASTs)",
+      "statement": "SingleRuleK3.K3Prog (seedK3, glueK3, forgetVertex) synthesized structurally inside Lean's kernel by synthMinFillOps / synthDProg / synthCProg across all 633 D-configs and 384 C-quotients with 0 hardcoded K3Prog ASTs in FastTangleData633.lean (0 native_decide).",
+      "evidence": "26 Nov [0 HARDCODED K3Progs, 0 native_decide]: Superseded the Nov 20 K3SynthPure79 / K3SynthDict79 explicit tables by synthesizing all 1,017 K3Prog programs directly from raw graph adjacency inside PureTangleKempe.lean + PureTangleSoundness.lean (cutting FastTangleData633.lean to 1,802 LOC).",
+      "files": [
+        "FourColor/SingleRuleK3.lean",
+        "FourColor/Tangles/PureTangleKempe.lean",
+        "FourColor/Tangles/PureTangleSoundness.lean",
+        "FourColor/Tangles/FastTangleData633.lean"
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-config-to-tangle-genesis",
+      "revision": 152,
+      "node": {
+        "id": "t8-k3-rewrite-system",
+        "title": "3-Rule Terminating K_3-Patch Graph Rewrite System (K3RewriteSystem.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "ReducesToTrivialK3: explicit 3-rule terminating graph rewrite system on K_3-patched spherical triangulations connecting SingleRuleK3 boundary synthesis directly to top-down reduction.",
+        "approach": "Formulate reduction as an explicit confluent/terminating 3-rule K_3-patch rewrite relation on top of the verified 633-configuration tangle engine.",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: FourColor/K3RewriteSystem.lean compiles cleanly against UnconditionalFourColor.lean (verified in run_kernel_audit.sh; strict [propext, Classical.choice, Quot.sound]).",
+        "files": [
+          "FourColor/K3RewriteSystem.lean",
+          "FourColor/SingleRuleK3.lean",
+          "docs/navigator/unified_k3_rewrite_player.html"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Added explicit K3RewriteSystem branch under Pillar 1 of the condensed proof."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "revision": 152,
+      "id": "t8-lean-tangle-metatheorem",
+      "title": "2. Tangle Meta-Theorem & 3-Part Farkas Duality Trilogy (PlanarSpanFarkas -> ZeroKempeObstruction -> TwoConeFarkas)",
+      "statement": "Connects bottom-up Track 8 phantom-Kempe LP (t8-deductive-phantom) to the top-down proof spine: 1-cone linear Farkas sufficiency (PlanarSpanFarkas), exact degree-14 1-cone planar ghost barrier (ZeroKempeObstruction), and sharp 2-cone static Farkas collapse (TwoConeFarkas, w_3 = 0) closing all 633/633 configs.",
+      "approach": "Unify Jordan-Kempe tangle replacement (TangleCore.lean) with conical Farkas duality over the non-crossing Catalan partition cones K_1, K_2: prove 1-cone suffices on simple collars, prove 1-cone fails at deg <= 14 via explicit TileTree/G132 ghosts, and compile every bit-parallel 2-cone Kempe basin into a static 0-round 2-cone Farkas witness w_1 in K_1*, w_2 in K_2* with w_1 + w_2 = -1 outside S_0.",
+      "evidence": "26 Nov [COMPILED, 0 native_decide]: TangleCore.lean, PlanarSpanFarkas.lean, ZeroKempeObstruction.lean, and TwoConeFarkas.lean compile and pass all audited #print axioms checks in SkepticalAudit.lean (strictly [propext, Classical.choice, Quot.sound]); exported in FourColor/Main.lean Section 3.",
+      "files": [
+        "FourColor/Tangles/TangleCore.lean",
+        "FourColor/PlanarSpanFarkas.lean",
+        "FourColor/ZeroKempeObstruction.lean",
+        "FourColor/TwoConeFarkas.lean",
+        "docs/navigator/three_cone_farkas_3d.html",
+        "docs/navigator/proof_slide4_bitparallel_kempe_closure.svg",
+        "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Connected bottom-up t8-deductive-phantom into the 3-part Farkas Duality Trilogy under Pillar 2."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-lean-tangle-metatheorem",
+      "revision": 152,
+      "node": {
+        "id": "t8-farkas-1cone-sufficient",
+        "title": "Farkas Part I: 1-Cone Zero-Kempe Linear Sufficiency (PlanarSpanFarkas.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "exists_coloring_in_S0_of_farkas_cert: a single integer weight vector w orthogonal to the non-crossing partition matrix P_r (w^T P_r = 0) and non-positive on S_0 forces N_{G_ext} to hit S_0 with zero Kempe swaps.",
+        "approach": "Prove exteriorCountVec_mem_colP via F_2 Jordan separation on a single Catalan pairing cone and apply static linear Farkas certificates directly to cf7, w4, and Birkhoff collars (55, 56, 66).",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: FourColor/PlanarSpanFarkas.lean (1,658 LOC) proves exteriorCountVec_eq_planarSpan_mul, exists_coloring_in_S0_of_farkas_cert, cf7_reducible_zero_kempe, w4_reducible_zero_kempe, and birkhoffCollar{55,56,66}_reducible_zero_kempe. Connects bottom-up from t8-deductive-phantom.",
+        "files": [
+          "FourColor/PlanarSpanFarkas.lean",
+          "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Part I of the Farkas Duality Trilogy (graduated from 14 Nov t8-deductive-phantom)."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-lean-tangle-metatheorem",
+      "revision": 152,
+      "node": {
+        "id": "t8-farkas-deg14-obstruction",
+        "title": "Farkas Part II: 1-Cone Degree-14 Planar Ghost Obstruction (ZeroKempeObstruction.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "TileTree.deg14_zero_kempe_obstruction: arbitrary trees of degree-5 T_6 tiles (TileTree K) carry a non-negative {0,1} planar ghost gTree in Col_Z(P_{2K+4}) vanishing on S_0, and the explicit 132-vertex internally 6-connected triangulation G132 proves 1-cone zero-Kempe Farkas provably fails below degree 15.",
+        "approach": "Construct an inductive T_6 TileTree ghost family in Col_Z(P_{2K+4}) supported strictly outside S_0, certifying mathematically why 1-cone linearity cannot replace Kempe chains at degrees <= 14 (and illuminating the same low-degree local obstruction encountered in frame-lpc / structural-pathway-sprint).",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: FourColor/ZeroKempeObstruction.lean (4,502 LOC) proves g6_mem_planarSpan, no_zero_kempe_farkas_cert_T6, TileTree.gTree_mem_planarSpan, TileTree.no_zero_kempe_farkas_cert_TileTree, TileTree.deg14_zero_kempe_obstruction, G132_triangle_count, and G132_colorable_four (all audited in SkepticalAudit.lean).",
+        "files": [
+          "FourColor/ZeroKempeObstruction.lean",
+          "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg",
+          "docs/navigator/three_cone_farkas_3d.html"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Part II of the Farkas Duality Trilogy — formal proof that Kempe chains are necessary below deg 15."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-lean-tangle-metatheorem",
+      "revision": 152,
+      "node": {
+        "id": "t8-farkas-2cone-sharp",
+        "title": "Farkas Part III: Sharp 2-Cone Static Farkas Collapse Closing All 633 Configs (TwoConeFarkas.lean, w_3 = 0)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "relative_two_cone_farkas_of_basin & colorable_of_two_cone_basin: every finite-fuel 2-cone Catalan Kempe basin InTwoConeBasin r S_0 fuel (theta in {1, 2}, w_3 = 0) compiles in closed form into static zero-round dual-cone weights w_1 in K_1*, w_2 in K_2* satisfying w_1 + w_2 = -1 outside S_0, closing all 249 D + 384 C = 633 RSST configurations.",
+        "approach": "Use two V_4 Catalan Kempe-swap cones K_1, K_2 simultaneously (dropping the third cone w_3 = 0), compile bit-parallel basin peels (PureCerts00..63, 70.5 KB) into explicit Farkas weights twoConeBasinFarkasWeight, and obtain contradiction 0 <= <w_1 + w_2, N_ext> < 0 if N_ext misses S_0.",
+        "evidence": "26 Nov [COMPILED, 0 native_decide, 633/633 CLOSED]: FourColor/TwoConeFarkas.lean (3,278 LOC) proves relative_two_cone_farkas_of_basin, colorable_of_two_cone_basin, and symmetric 3-cone generalization, powering PureTangleSoundness + FastTangleRegistry633 + UnconditionalFourColor across all 633/633 RSST configs (audited in SkepticalAudit.lean).",
+        "files": [
+          "FourColor/TwoConeFarkas.lean",
+          "FourColor/Tangles/PureTangleSoundness.lean",
+          "FourColor/Tangles/FastTangleRegistry633.lean",
+          "docs/navigator/three_cone_farkas_3d.html",
+          "docs/navigator/proof_slide4_bitparallel_kempe_closure.svg",
+          "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Part III of the Farkas Duality Trilogy — sharp 2-cone collapse (w_3 = 0) closes all 633 configs."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "revision": 152,
+      "id": "t8-immersion-rigidity-586",
+      "evidence": "26 Nov [STRICT 1-MODULE CUT VERIFIED]: ClassicalPlanarInterface.lean isolates all 62 zero-reflection classical planar-graph modules (19,515 LOC: 32 SimpleGraph/ modules including SphericalEquiv.lean + 30 FourColor/Reducibility/ modules) from Layer 4; RotSpecs633.lean (0 hex blobs), EmbWitnessToRotOcc.lean, VerifiedRotPure633.lean, and VerifiedRot633.lean close 2-ball immersion rigidity across all 633 configs.",
+      "files": [
+        "FourColor/ClassicalPlanarInterface.lean",
+        "SimpleGraph/PlaneMap/SphericalEquiv.lean",
+        "FourColor/VerifiedRotPure633.lean",
+        "FourColor/VerifiedRot633.lean",
+        "FourColor/Discharging/RotSpecs633.lean"
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-kirchhoff-karp-discharging-586",
+      "title": "4. 35-Schema Kirchhoff + KarpPure66 + 10/10 Witness-Free Circular DP (UnconditionalDischarging633.lean)",
+      "approach": "Human-readable 35-schema (66-rule) positive 2-ball Kirchhoff discharging at scale = 10 (DischargingData633.lean, 0 hex blobs), pure-kernel 3-gram ceiling cpVal <= 6 (KarpPure66.lean, eliminating d >= 15 via 60 - 4d <= 0), and 10/10 witness-free Circular FST DP across 5 <= d <= 14 (H9CircularDP.lean + H9CircularDPSoundness.lean + 102 H9Deg* shards over 811 decoupled topoEmbs).",
+      "evidence": "26 Nov [0 TREES, 0 GAUGES, 0 native_decide]: Replaced legacy CertPure0..3 and DampedDeg* trees with 10/10 witness-free Circular FST DP (H9CircularDP + H9CircularDPSoundness + H9Deg05..14: 811 decoupled topological fan patterns -> 1,194 concrete via expandTopoEmbs across all 39,235 canonical link words), closing UnconditionalDischarging633.lean with strictly [propext, Classical.choice, Quot.sound].",
+      "files": [
+        "FourColor/Discharging/DischargingData633.lean",
+        "FourColor/Discharging/KarpPure66.lean",
+        "FourColor/Discharging/H9CircularDP.lean",
+        "FourColor/Discharging/H9CircularDPSoundness.lean",
+        "docs/navigator/proof_slide2_discharging_and_2ball_trees.svg",
+        "docs/navigator/bracelets.html"
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-b5",
+      "evidence": "26 Nov [10/10 WITNESS-FREE PURE-KERNEL]: 35-schema positive 2-ball Kirchhoff discharging (DischargingData633.lean), pure-kernel 3-gram ceiling cpVal <= 6 eliminating d >= 15 (KarpPure66.lean), and 10/10 witness-free Circular DP (H9CircularDP.lean + H9CircularDPSoundness.lean + H9Deg05..14, 0 B2Node trees, 0 gauges, 0 native_decide) close DischargingSoundness.lean and UnconditionalDischarging633.lean.",
+      "files": [
+        "FourColor/Discharging/H9CircularDP.lean",
+        "FourColor/Discharging/H9CircularDPSoundness.lean"
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "t8-unconditional-four-color",
+      "revision": 152,
+      "node": {
+        "id": "t8-pure-mathlib-euler-gate",
+        "title": "Pure-Mathlib Zero-Trust Euler Gate & External comparator Spec (Statements.lean + Main.lean + Challenge.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "theorem four_color_euler.{u} : ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsEulerSphereMap G → G.Colorable 4  ∧  theorem four_color_planar.{u} : ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 4  ∧  theorem five_color_planar.{u}  ∧  K_4 spherical  ∧  ¬ K_5 spherical  ∧  ¬ K_{3,3} spherical.",
+        "approach": "Isolate the entire theorem specification into a 60-line file (FourColor/Statements.lean) importing ONLY untouched upstream Mathlib (0 local files), prove exact equivalence isEulerSphereMap_iff : IsEulerSphereMap G ↔ G.IsPlanar ∧ G.Connected in FourColor/Main.lean via ZMod 2 rank-nullity on C_2 -> C_1 -> C_0, and match Challenge.lean + comparator.json bit-for-bit across all 6 universe-polymorphic targets.",
+        "evidence": "26 Nov [VERIFIED 6/6 EXACT ConstantVal MATCH]: Statements.lean (60 lines, 6 upstream Mathlib imports, 0 local imports), Challenge.lean, comparator.json, and Main.lean pass run_kernel_audit.sh (77 audited #print axioms footprints, strictly [propext, Classical.choice, Quot.sound]) and exact levelParams/type matching (levelParams=[u] on Euler/Planar 4CT & 5CT; levelParams=[] on K_4/K_5/K_{3,3}). Bridges bottom-up f-planemap-euler-equiv and structural-f-euler-gate directly to the top-level theorem.",
+        "files": [
+          "FourColor/Statements.lean",
+          "FourColor/Main.lean",
+          "Challenge.lean",
+          "comparator.json",
+          "GUIDE.md",
+          "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg",
+          "docs/navigator/how_lean_proves_every_graph.svg"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Added universe-polymorphic (.{u}) 60-line pure-Mathlib Euler gate and verified 6/6 comparator ConstantVal match."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "revision": 152,
+      "id": "t8-unconditional-four-color",
+      "title": "5. Pure-Mathlib Euler Gate, Unconditional 4CT & External Kernel Audit (Statements.lean + Main.lean + SkepticalAudit.lean)",
+      "statement": "four_color_euler.{u} ∧ four_color_planar.{u} ∧ five_color_planar.{u} ∧ K_4/¬K_5/¬K_{3,3} non-vacuity (Statements.lean -> Main.lean -> Challenge.lean) ∧ SimpleGraph.IsPlanar.colorable_four ∧ sphericalMap_four_color ∧ planeMap_four_color (strictly [propext, Classical.choice, Quot.sound]).",
+      "evidence": "26 Nov [260 ACTIVE MODULES, 111,557 LOC, 60-LINE PURE-MATHLIB GATE, 0 BLIND SPOTS]: Statements.lean (0 local imports) + Main.lean + Challenge.lean + comparator.json prove universe-polymorphic four_color_euler.{u}, four_color_planar.{u}, five_color_planar.{u} and K_4/K_5/K_{3,3} non-vacuity via isEulerSphereMap_iff (ZMod 2 rank-nullity), sharp TwoConeFarkas (w_3 = 0), in-kernel K3Prog ear-peeling, and 10/10 witness-free H9CircularDP discharging (77 audited footprints in SkepticalAudit.lean).",
+      "files": [
+        "FourColor/Statements.lean",
+        "FourColor/Main.lean",
+        "Challenge.lean",
+        "comparator.json",
+        "referee_kit/run_kernel_audit.sh",
+        "docs/navigator/how_lean_proves_every_graph.svg",
+        "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Added 60-line pure-Mathlib Euler gate (t8-pure-mathlib-euler-gate, universe-polymorphic .{u}) and synced all 77 audited footprints."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-k3-lean-unconditional",
+      "title": "Condensed 5-Pillar Pure-Kernel 4CT Spine: Euler Gate, In-Kernel K_3 Ear-Peeler, 2-Cone Farkas Trilogy & Witness-Free DP (26 Nov — AUDITED)",
+      "statement": "four_color_euler.{u} ∧ four_color_planar.{u} ∧ five_color_planar.{u} ∧ SimpleGraph.IsPlanar.colorable_four ∧ isEulerSphereMap_iff ∧ Farkas Duality Trilogy (PlanarSpanFarkas / ZeroKempeObstruction / TwoConeFarkas) (260 active modules, 111,557 LOC, 0 native_decide, 0 sorry, 0 custom axioms).",
+      "approach": "Five-pillar top-down condensed proof behind ClassicalPlanarInterface.lean (62 zero-reflection classical modules): (1) In-kernel SingleRuleK3 min-fill ear-peeler (0 hardcoded K3Prog ASTs) + K3RewriteSystem; (2) Tangle Meta-Theorem & 3-part Farkas Duality Trilogy (1-cone sufficiency, deg<=14 ghost obstruction, sharp 2-cone w_3=0 collapse closing 633/633); (3) 2-ball immersion rigidity & 1-module ClassicalPlanarInterface cut; (4) 35-schema Kirchhoff + KarpPure66 (d >= 15) + 10/10 witness-free Circular DP (811 topoEmbs, 0 trees, 0 gauges); (5) 60-line pure-Mathlib Euler zero-trust gate (Statements.lean + Main.lean + Challenge.lean + comparator.json).",
+      "evidence": "26 Nov [ALL GATES EXIT 0]: 260 active cone modules (111,557 LOC), 77 audited theorem footprints in SkepticalAudit.lean, 6/6 exact ConstantVal matches between Challenge.lean and Main.lean, and full visual documentation in how_lean_proves_every_graph.svg, proof_slide1..5, and three_cone_farkas_3d.html.",
+      "files": [
+        "FourColor/Statements.lean",
+        "FourColor/Main.lean",
+        "FourColor/TwoConeFarkas.lean",
+        "FourColor/ZeroKempeObstruction.lean",
+        "FourColor/PlanarSpanFarkas.lean",
+        "Challenge.lean",
+        "comparator.json",
+        "GUIDE.md",
+        "ExplainingTheProof.md",
+        "docs/navigator/how_lean_proves_every_graph.svg",
+        "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg",
+        "docs/navigator/three_cone_farkas_3d.html",
+        "docs/navigator/pure_kernel_4ct_player.html"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Upgraded top-down condensed spine to the 5-pillar zero-blind-spot architecture linking all bottom-up proof branches."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-assembly",
+      "statement": "four_color_euler.{u} ∧ four_color_planar.{u} ∧ five_color_planar.{u} (Statements.lean -> Main.lean -> Challenge.lean) ∧ SimpleGraph.IsPlanar.colorable_four ∧ sphericalMap_four_color ∧ planeMap_four_color",
+      "evidence": "26 Nov [VERIFIED & COMPARATOR-MATCHED]: FourColor/Main.lean + Statements.lean (60 lines pure Mathlib) + Challenge.lean + comparator.json unify UnconditionalFourColor.lean, BookShowcase.lean, and the 3-part Farkas Duality Trilogy with exact 6/6 ConstantVal verification and 0 native_decide.",
+      "files": [
+        "FourColor/Statements.lean",
+        "FourColor/Main.lean",
+        "Challenge.lean",
+        "comparator.json"
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "track8",
+      "evidence": "26 Nov [260 active modules, 111,557 LOC, 0 native_decide, 0 sorry, 0 custom axioms]: FourColor/Main.lean + Statements.lean (60-line pure-Mathlib Euler gate) + UnconditionalFourColor.lean prove four_color_euler.{u}, four_color_planar.{u}, SimpleGraph.IsPlanar.colorable_four, sphericalMap_four_color, and planeMap_four_color using strictly [propext, Classical.choice, Quot.sound] behind ClassicalPlanarInterface.lean.",
+      "files": [
+        "FourColor/Statements.lean",
+        "FourColor/Main.lean",
+        "FourColor/TwoConeFarkas.lean",
+        "FourColor/ZeroKempeObstruction.lean",
+        "FourColor/PlanarSpanFarkas.lean",
+        "docs/navigator/how_lean_proves_every_graph.svg",
+        "docs/navigator/three_cone_farkas_3d.html"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Integrated bottom-up t8-deductive-phantom into the Farkas Duality Trilogy and added the 60-line pure-Mathlib Euler gate (Statements.lean + Challenge.lean)."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "4ct",
+      "statement": "theorem four_color_euler.{u} : ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsEulerSphereMap G → G.Colorable 4  ∧  theorem four_color_planar.{u} : ∀ {V : Type u} [Finite V] (G : SimpleGraph V), IsPlanarEuler G → G.Colorable 4",
+      "evidence": "26 Nov 2026 [100% PURE-KERNEL, 60-LINE PURE-MATHLIB GATE, 0 BLIND SPOTS]: 260 active modules (111,557 LOC), strictly [propext, Classical.choice, Quot.sound]: universe-polymorphic Euler gate (Statements.lean + Main.lean + Challenge.lean + comparator.json), 3-part Farkas Duality Trilogy (PlanarSpanFarkas -> ZeroKempeObstruction -> sharp TwoConeFarkas w_3 = 0), in-kernel K3Prog ear-peeler (0 hardcoded ASTs), 10/10 witness-free Circular DP (H9CircularDP, 811 topoEmbs, 0 trees, 0 gauges), plus choice-free ConstructiveShowcase & F_2/F_3 SimpleEquivalences.",
+      "files": [
+        "FourColor/Statements.lean",
+        "FourColor/Main.lean",
+        "Challenge.lean",
+        "comparator.json",
+        "GUIDE.md",
+        "ExplainingTheProof.md",
+        "docs/navigator/how_lean_proves_every_graph.svg"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Top-level theorem promoted to the universe-polymorphic 60-line pure-Mathlib Euler gate (Statements.lean -> Main.lean -> Challenge.lean), with all bottom-up proof branches integrated."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-deductive-phantom",
+      "title": "Multi-pairing Kempe conservation LP -> Compiled 3-Part Farkas Duality Trilogy (PlanarSpanFarkas / ZeroKempeObstruction / TwoConeFarkas)",
+      "status": "compiled",
+      "statement": "One-cone linear Farkas suffices on simple collars (PlanarSpanFarkas), provably fails below deg 15 via explicit TileTree/G132 planar ghosts (ZeroKempeObstruction), and collapses across all 633 RSST configs into sharp 2-cone static Farkas witnesses w_1 in K_1*, w_2 in K_2* with w_1 + w_2 = -1 outside S_0 (TwoConeFarkas, w_3 = 0).",
+      "evidence": "26 Nov [GRADUATED FROM 14 NOV COMPUTED LP TO COMPILED LEAN 4 TRILOGY]: The 14 Nov multi-pairing Catalan Kempe conservation LP matured into the central algebraic spine of the proof across FourColor/PlanarSpanFarkas.lean (1,658 LOC), FourColor/ZeroKempeObstruction.lean (4,502 LOC), and FourColor/TwoConeFarkas.lean (3,278 LOC), directly feeding top-down Pillar 2 (t8-lean-tangle-metatheorem -> t8-farkas-1cone-sufficient, t8-farkas-deg14-obstruction, t8-farkas-2cone-sharp).",
+      "files": [
+        "FourColor/PlanarSpanFarkas.lean",
+        "FourColor/ZeroKempeObstruction.lean",
+        "FourColor/TwoConeFarkas.lean",
+        "docs/navigator/three_cone_farkas_3d.html",
+        "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Graduated from [computed] to [compiled] — this 14 Nov branch became the 3-part Farkas Duality Trilogy in Pillar 2."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-deductive-14nov",
+      "title": "Deductive structure from the 588 atlas -> Compiled Farkas Duality Trilogy & In-Kernel K_3 Tangles",
+      "status": "compiled",
+      "evidence": "26 Nov [COMPILED]: While unbounded-hop global max-flow stayed killed, the multi-pairing Kempe LP (t8-deductive-phantom) graduated directly into the compiled 3-part Farkas Duality Trilogy (PlanarSpanFarkas -> ZeroKempeObstruction -> TwoConeFarkas), and the 4-strand tangle transfer view (t8-deductive-tangles) crystallized into the in-kernel SingleRuleK3 ear-peeler & K3RewriteSystem.",
+      "files": [
+        "FourColor/PlanarSpanFarkas.lean",
+        "FourColor/ZeroKempeObstruction.lean",
+        "FourColor/TwoConeFarkas.lean",
+        "FourColor/SingleRuleK3.lean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Deductive 14 Nov research thread formally integrated into Pillar 1 (K_3) and Pillar 2 (Farkas Trilogy)."
+        }
+      ]
+    },
+    {
+      "revision": 152,
+      "id": "t8-deductive-tangles",
+      "files": [
+        "FourColor/SingleRuleK3.lean",
+        "FourColor/K3RewriteSystem.lean",
+        "FourColor/Tangles/PureTangleKempe.lean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Infinite L * M^k * R transfer ladders remain computational, while their finite 633-config boundary realization is now synthesized in-kernel via SingleRuleK3 + synthMinFillOps (t8-seed-k3-pyramid, t8-k3-rewrite-system)."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "f-planemap-core",
+      "revision": 152,
+      "node": {
+        "id": "f-planemap-euler-equiv",
+        "title": "Specification Triangle (PlaneMap <-> SphericalMap <-> IsPlanar <-> IsEulerSphereMap) & Kuratowski Minor Exclusion",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "isEulerSphereMap_iff : IsEulerSphereMap G ↔ G.IsPlanar ∧ G.Connected  ∧  isPlanar_and_connected_iff_exists_planeMap_iso  ∧  SimpleGraph.IsPlanar.of_isMinorOf  ∧  not_isPlanar_of_k5_minor  ∧  not_isPlanar_of_k33_minor.",
+        "approach": "Close the equivalence between inductively generated PlaneMaps, vanishing cellular F_2 homology (RotationSystem.Fills / SimpleGraph.IsPlanar), and pure-Mathlib Euler polyhedral formula V + F = E + 2 via ZMod 2 rank-nullity on C_2 -> C_1 -> C_0, plus subgraph/embedding/minor closure excluding K_5 and K_{3,3} minors.",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: SimpleGraph/PlaneMap/SphericalEquiv.lean (1,667 LOC), FourColor/UnconditionalFourColor.lean (IsMinorOf, of_isMinorOf, not_isPlanar_of_k5_minor, not_isPlanar_of_k33_minor), and FourColor/Main.lean (fills_of_euler_fin, isEulerSphereMap_iff). Feeds directly into structural-f-euler-gate and top-down t8-pure-mathlib-euler-gate.",
+        "files": [
+          "SimpleGraph/PlaneMap/SphericalEquiv.lean",
+          "FourColor/Statements.lean",
+          "FourColor/Main.lean",
+          "FourColor/UnconditionalFourColor.lean"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Closes the earlier Oct 3 PlaneMapAudit scope gap on combinatorial/homological/Euler planarity and minor exclusion (point-set R^2 Jordan realization remains separate under f2)."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "revision": 152,
+      "id": "structural-gate-f",
+      "title": "F: Ordinary planar graph representation (Euler/Homological Gate Compiled; Point-Set R^2 f2 Open)",
+      "status": "in-progress",
+      "evidence": "26 Nov [COMBINATORIAL/EULER/HOMOLOGICAL GATE COMPILED; POINT-SET R^2 f2 OPEN]: Statements.lean + Main.lean + SphericalEquiv.lean now prove exact two-way equivalence between unembedded Euler planarity on arbitrary finite (possibly disconnected) SimpleGraph V (IsPlanarEuler), homological planarity (SimpleGraph.IsPlanar), and PlaneMap, plus minor-closure excluding K_5 and K_{3,3} (structural-f-euler-gate). Point-set topological R^2 Jordan realization (f2) remains honestly unstarted.",
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Upgraded Gate F from unstarted to in-progress via structural-f-euler-gate (keeping point-set R^2 Jordan bridge f2 honestly unstarted)."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "structural-gate-f",
+      "revision": 152,
+      "node": {
+        "id": "structural-f-euler-gate",
+        "title": "Pure-Mathlib Disconnected Euler Planarity Gate (IsPlanarEuler -> SphericalMap, Minor-Closed)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "IsPlanarEuler G := ∀ C : G.ConnectedComponent, IsEulerSphereMap (G.induce C.supp)  ==>  four_color_planar.{u} : G.Colorable 4  ∧  isEulerSphereMap_iff : IsEulerSphereMap G ↔ G.IsPlanar ∧ G.Connected.",
+        "approach": "Decompose arbitrary finite simple graphs G : SimpleGraph V over G.ConnectedComponent, lift each Euler-genus-0 component to R.Fills via ZMod 2 rank-nullity (fills_of_euler_fin), transport to SphericalMap, and stitch component 4-colorings.",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: FourColor/Statements.lean (60 lines pure Mathlib) + FourColor/Main.lean + SimpleGraph/PlaneMap/SphericalEquiv.lean; bridges bottom-up Gate F directly to top-down t8-pure-mathlib-euler-gate.",
+        "files": [
+          "FourColor/Statements.lean",
+          "FourColor/Main.lean",
+          "SimpleGraph/PlaneMap/SphericalEquiv.lean",
+          "Challenge.lean"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Satisfies Gate F at the combinatorial/Euler/homological level (matching Gonthier's Coq boundary, directly over SimpleGraph V)."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "structural-algorithm",
+      "revision": 152,
+      "node": {
+        "id": "structural-constructive-showcase",
+        "title": "100% Classical.choice-Free #eval-Executable 4-Colouring & Book 5CT Showcase (ConstructiveShowcase.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "autoFourColor_valid ∧ computeKempeFiveColoring_valid ∧ computeFourColoringFromTree_valid (axioms: [propext] ONLY — 0 Classical.choice, 0 Quot.sound, 0 native_decide, #eval-executable).",
+        "approach": "Provide a completely choice-free constructive execution layer performing top-down reduction-tree discovery, certified uncontraction 4-colouring, and constructive Kempe 5-colouring, paired with BookShowcase.lean ('Proofs from THE BOOK' 5CT alongside 4CT).",
+        "evidence": "26 Nov [COMPILED, [propext] ONLY]: FourColor/ConstructiveShowcase.lean and FourColor/BookShowcase.lean audited in referee_kit/SkepticalAudit.lean (autoFourColor_valid, computeKempeFiveColoring_valid, computeFourColoringFromTree_valid depend strictly on [propext]).",
+        "files": [
+          "FourColor/ConstructiveShowcase.lean",
+          "FourColor/BookShowcase.lean",
+          "referee_kit/SkepticalAudit.lean"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Connected choice-free executable colouring showcase into structural-algorithm."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "revision": 152,
+      "id": "t3-tait",
+      "files": [
+        "FourColor/SimpleEquivalences.lean"
+      ],
+      "notes": [
+        {
+          "time": "2026-11-26T23:25:00Z",
+          "text": "Revision 152: Whole-theorem Tait border-loop decomposition, F_2 face-even submodule, and Heawood F_3 face-sign holonomy are now compiled directly over Layer-1 PlaneMap in FourColor/SimpleEquivalences.lean (see child t3-simple-equivalences-lean)."
+        }
+      ]
+    },
+    {
+      "op": "insert",
+      "parentId": "t3-tait",
+      "revision": 152,
+      "node": {
+        "id": "t3-simple-equivalences-lean",
+        "title": "Whole-Theorem F_2 & F_3 Equivalences United by 1 -> V_4 -> A_4 -> Z_3 -> 1 (SimpleEquivalences.lean)",
+        "status": "compiled",
+        "expanded": false,
+        "statement": "colorable_four_iff_heawood_zmod3 ∧ heawood_f3_vertex_sum_eq_zero: proves four whole-theorem reformulations of 4-colouring (bipartite teams, Tait border-loop decomposition, F_2-linear face-even edge submodule, and Heawood's F_3 face-sign holonomy) resting solely on Layer-1 PlaneMap.",
+        "approach": "Exploit the short exact sequence 1 -> V_4 -> A_4 -> Z_3 -> 1 directly over SimpleGraph/PlaneMap without importing Layer-4 discharging or tangles, bridging Track 3 (Tait / flows) into Layer 1.",
+        "evidence": "26 Nov [COMPILED, 0 native_decide]: FourColor/SimpleEquivalences.lean compiles cleanly and its heawood_f3_vertex_sum_eq_zero and colorable_four_iff_heawood_zmod3 theorems are audited in referee_kit/SkepticalAudit.lean ([propext, Classical.choice, Quot.sound]).",
+        "files": [
+          "FourColor/SimpleEquivalences.lean",
+          "docs/navigator/v4_klein_tetrahedron_3d.html",
+          "referee_kit/SkepticalAudit.lean"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Bridges Track 3 (Tait colourings / nowhere-zero flows) directly to Layer-1 SimpleGraph/PlaneMap."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "dissemination",
+      "revision": 152,
+      "node": {
+        "id": "dissemination-flagship-manuscript",
+        "title": "Flagship Manuscript, Visual Walkthroughs & Dual Referee Verification Kit (Forum of Mathematics, Pi / Sigma)",
+        "status": "in-progress",
+        "expanded": false,
+        "statement": "Self-contained classical prose manuscript + Dual Referee Verification Kit (zero-dependency Python 3 first-principles cross-verifier + cold Lean 4 / comparator / SkepticalAudit kit + visual slides & 3D explorers).",
+        "approach": "Pair the 60-line pure-Mathlib Euler gate (Statements.lean + Challenge.lean + comparator.json) with GUIDE.md, ExplainingTheProof.md, proof_slide1..5 SVGs, and three_cone_farkas_3d.html for effortless combinatorial and formal-verification peer review.",
+        "evidence": "26 Nov [PRE-SUBMISSION READY]: referee_kit/run_kernel_audit.sh (77 audited footprints, 6/6 comparator ConstantVal match) and verify_standalone.py --cone-only pass exit 0; playbook staged in Papers/four_colour_formal_2026/SUBMISSION_AND_MATHLIB_PLAYBOOK.md.",
+        "files": [
+          "GUIDE.md",
+          "ExplainingTheProof.md",
+          "Papers/four_colour_formal_2026/SUBMISSION_AND_MATHLIB_PLAYBOOK.md",
+          "referee_kit/verify_standalone.py",
+          "referee_kit/run_kernel_audit.sh",
+          "docs/navigator/how_lean_proves_every_graph.svg",
+          "docs/navigator/proof_slide5_farkas_trilogy_and_euler_gate.svg"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Tracks flagship manuscript & Dual Referee Verification Kit alongside historical VHE/PlaneMap dissemination notes."
+          }
+        ],
+        "children": []
+      }
+    },
+    {
+      "op": "insert",
+      "parentId": "dissemination",
+      "revision": 152,
+      "node": {
+        "id": "dissemination-mathlib-planemap-18pr",
+        "title": "Mathlib4 Upstreaming Plan: 18 Bite-Sized SimpleGraph/PlaneMap PRs (Freeze-and-Fork Firewall)",
+        "status": "in-progress",
+        "expanded": false,
+        "statement": "Upstream Layer-1 SimpleGraph/PlaneMap (32 zero-reflection modules, 10,597 LOC: RotationSystem, PlaneMap, cellular F_2 homology Fills, SphericalEquiv, Euler/K_5/K_{3,3}, Five-Color Theorem) into leanprover-community/mathlib4 in ~250-LOC PRs from a separate fork.",
+        "approach": "Maintain Freeze-and-Fork Firewall (never churning the peer-review repo); clean up SimpleGraph/ hygiene (stale Oct audits removed, Apache 2.0 headers normalized), then on the Mathlib fork align RotationSystem with Equiv.Perm.SameCycle / '*' (mathlib4#16074), refactor IsPlanar to [Finite V] / Finsupp, rewrite Kempe over G.Coloring alpha, and coordinate with #36743 (GraphLike).",
+        "evidence": "26 Nov [HYGIENE COMPLETE ON MAIN REPO; FORK PR WAVE 1 QUEUED]: Removed 4 stale Oct audit markdown files, added missing Apache 2.0 headers to all 6 headerless PlaneMap files, verified full build exit 0, and audited upstream Mathlib4 (#16074/#31243 closed, #36743 open) and peer 2026 repos.",
+        "files": [
+          "SimpleGraph/PlaneMap.lean",
+          "SimpleGraph/PlaneMap/RotationSystem.lean",
+          "SimpleGraph/PlaneMap/SphericalMap.lean",
+          "SimpleGraph/PlaneMap/SphericalEquiv.lean",
+          "Papers/four_colour_formal_2026/SUBMISSION_AND_MATHLIB_PLAYBOOK.md"
+        ],
+        "notes": [
+          {
+            "time": "2026-11-26T23:25:00Z",
+            "text": "Revision 152: Active Mathlib4 18-PR upstreaming track (superseding the Oct 3 blocked snapshot dissemination-mathlib-planemap without disturbing historical ledger status)."
+          }
+        ],
+        "children": []
+      }
     }
   ]
 }

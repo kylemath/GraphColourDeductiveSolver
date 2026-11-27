@@ -224,6 +224,3 @@ theorem ConfigOccW.xGraph_labels_merge (cf : Conf) (eqR eqI : List (ℕ × ℕ))
     · exact hne (Fin.ext (Sum.inr_injective e))
 
 end SimpleGraph.SphericalMap
-
-#print axioms SimpleGraph.SphericalMap.xLabelM_ring
-#print axioms SimpleGraph.SphericalMap.ConfigOccW.xGraph_labels_merge

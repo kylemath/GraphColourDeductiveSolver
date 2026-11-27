@@ -252,8 +252,9 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
         (FC_DIR, BBUILD),
     ]:
         if d.exists():
-            for p in d.glob("*.lean"):
-                mods[p.stem] = (p, d, bdir / f"{p.stem}.olean")
+            for p in list(d.glob("*.lean")):
+                if p.exists():
+                    mods[p.stem] = (p, d, bdir / f"{p.stem}.olean")
 
     return mods
 
@@ -287,10 +288,13 @@ def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
                             p.with_suffix(ext).unlink(missing_ok=True)
 
     for bdir in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD]:
-        for p in bdir.glob("*.olean"):
-            if p.resolve() not in valid_oleans:
-                p.unlink(missing_ok=True)
-                p.with_suffix(".ilean").unlink(missing_ok=True)
+        for p in list(bdir.glob("*.olean")):
+            try:
+                if p.resolve() not in valid_oleans:
+                    p.unlink(missing_ok=True)
+                    p.with_suffix(".ilean").unlink(missing_ok=True)
+            except FileNotFoundError:
+                pass
 
 
 def build_module(mod: str, info: tuple[Path, Path, Path], lp: str) -> None:
@@ -334,7 +338,17 @@ def main() -> None:
     else:
         sa_src = strip_lean_comments_and_strings((REPO_ROOT / "referee_kit/SkepticalAudit.lean").read_text(encoding="utf-8"))
         companion_roots = [
-            m for m in ("K3RewriteSystem", "BookShowcase", "SimpleEquivalences", "ConstructiveShowcase")
+            m for m in (
+                "Statements",
+                "Main",
+                "K3RewriteSystem",
+                "BookShowcase",
+                "SimpleEquivalences",
+                "ConstructiveShowcase",
+                "PlanarSpanFarkas",
+                "TwoConeFarkas",
+                "ZeroKempeObstruction",
+            )
             if m in mods
         ]
         roots = ["UnconditionalFourColor"] + companion_roots + [m for m in parse_imports(sa_src) if m in mods]
@@ -374,11 +388,11 @@ def main() -> None:
 
         if to_compile:
             heavy_certs = any(
-                m.startswith(("DampedGauge", "DampedDeg", "K3SynthPure", "K3SynthMarked"))
+                m.startswith(("H9Deg", "PureCerts"))
                 for m in to_compile
             )
             heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))
-            workers = min(heavy_cap if heavy_certs else 4, os.cpu_count() or 4)
+            workers = min(heavy_cap if heavy_certs else 8, os.cpu_count() or 4)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(build_module, m, mods[m], lp) for m in to_compile]
                 for fut in futs:

@@ -1,13 +1,75 @@
 'SkepticalAudit.colorable_def_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.kernel_cpVal_le_six' depends on axioms: [propext, Quot.sound]
-'SkepticalAudit.kernel_all79_k3progs_cover_atom_graphs' depends on axioms: [propext]
-'SkepticalAudit.kernel_synth_dict79_valid_from_seedK3' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SkepticalAudit.kernel_synth_wheel4_valid_from_seedK3' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SkepticalAudit.kernel_synth_marked200_valid_from_seedK3' depends on axioms: [propext]
+'SkepticalAudit.kernel_registry633_two_strata' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SkepticalAudit.kernel_rsst633_turn_band_histogram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'four_color_euler' depends on axioms: [propext, Classical.choice, Quot.sound]
+'four_color_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'five_color_planar' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nonvacuous_K4_spherical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nonvacuous_K5_not_spherical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'nonvacuous_K33_not_spherical' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.Main.isEulerSphereMap_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ConstructiveShowcase.autoFourColor_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.computeKempeFiveColoring_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.computeFourColoringFromTree_valid' depends on axioms: [propext]
 'FourColor.ConstructiveShowcase.icosahedron_colorable_four' depends on axioms: [propext, Quot.sound]
+'FourColor.SimpleEquivalences.heawood_f3_vertex_sum_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.SimpleEquivalences.colorable_four_iff_heawood_zmod3' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_eq_planarSpan_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_mem_colP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.exteriorCountVec_eq_properPlanarSpan_mul' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.w4_reducible_zero_kempe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar55_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar56_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.PlanarSpanFarkas.birkhoffCollar66_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.TwoConeFarkas.exteriorCountVec_mem_three_catalan_cones' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.TwoConeFarkas.three_cone_farkas_reducible' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.reducible_of_three_cone_farkas_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.birkhoff_reducible_three_cone_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.TwoConeFarkas.seven_ring_reducible_three_cone_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.TwoConeFarkas.three_cone_farkas_of_kempe_levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.g6_mem_planarSpan' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.no_zero_kempe_farkas_cert_T6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.t6_forced_bridge_color' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.gTree_mem_planarSpan' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.no_zero_kempe_farkas_cert_TileTree' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempeObstruction.t6_deleted_vertex_colorable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.G132_triangle_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempeObstruction.G132_colorable_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SimpleGraph.IsPlanar.of_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SimpleGraph.IsPlanar.of_isMinorOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'not_isPlanar_of_k5_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'not_isPlanar_of_k33_minor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'planar_four_color_of_fintype' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.IsPlanar.colorable_four' depends on axioms: [propext, Classical.choice, Quot.sound]
 'connected_sphericalMap_iff_planeMap_mapIso' depends on axioms: [propext, Classical.choice, Quot.sound]
 'kuratowski_K5_not_isPlanar' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -15,10 +77,17 @@
 'SingleRuleK3.cert_Birkhoff_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SingleRuleK3.cert_P00_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SingleRuleK3.cert_L00_R00_glued_dReducible' depends on axioms: [propext, Classical.choice, Quot.sound]
-'K3SynthExec.evalK3ProgCanonFast_iff_validColoring' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureTangleSoundness.evalK3ProgAux_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureTangleSoundness.checkDProg_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureTangleSoundness.checkCProg_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PureTangleSoundness.oneTheta_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.colorable_of_two_cone_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.colorable_of_three_cone_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'H9CircularDP.h9_circularDP_extract' depends on axioms: [propext, Classical.choice, Quot.sound]
 'EmbWitnessToRotOcc.hasRotOcc_of_verifyEmbPure' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.SphericalMap.karp_tail_eliminates_deg_ge_15' depends on axioms: [propext, Classical.choice, Quot.sound]
-'single_K3_generates_all_79_prime_tangles' depends on axioms: [propext, Classical.choice, Quot.sound]
 'UnconditionalDischarging633.embWitnessUnavoidable633' depends on axioms: [propext, Classical.choice, Quot.sound]
 'sphericalMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]
 'planeMap_four_color' depends on axioms: [propext, Classical.choice, Quot.sound]

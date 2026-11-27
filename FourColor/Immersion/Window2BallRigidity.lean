@@ -1,9 +1,9 @@
-import TangleCore
+import ClassicalPlanarInterface
 
 /-!
 # Window2BallRigidity: Exact 2-Ball Injectivity & Induced-Chord Rigidity in `Internally6` Maps
 
-Proves the local-to-global 2-ball immersion foundation (Job 26 step (iii) / `B8` `inj.py`) for any
+Proves the local-to-global 2-ball immersion foundation for any
 internally 6-connected spherical triangulation `T : SphericalMap n` (`ClaimGlue.Internally6 T`):
 
 1. **1-Ring Rigidity (`oneRing`)**: Around any vertex `v₀` of degree `d ≥ 5`, the 1-ring cycle
@@ -471,7 +471,3 @@ theorem fan_injective_across_sectors {T : SphericalMap n} (hI6 : Internally6 T)
 
 end Window2BallRigidity
 end
-
-#print axioms Window2BallRigidity.oneRing_no_chord
-#print axioms Window2BallRigidity.fan_ne_oneRing
-#print axioms Window2BallRigidity.fan_injective_across_sectors
