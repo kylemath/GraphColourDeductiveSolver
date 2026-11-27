@@ -2596,7 +2596,7 @@ private lemma farkas_lose_lb {hi e exp : ℕ} {B : ℤ}
 
 /-- `B = (m + 1) N` leaves slack `N + m` after `m` times at most `N - 1` other corners. -/
 private lemma basin_cube_slack {hi : ℕ} {N c B : ℤ}
-    (hN : 0 < N) (hc0 : 0 ≤ c) (hc : c ≤ N - 1)
+    (_hN : 0 < N) (hc0 : 0 ≤ c) (hc : c ≤ N - 1)
     (hB : B = ((hi + 1 : ℕ) : ℤ) * N) :
     N + (hi : ℤ) ≤ B - (hi : ℤ) * c := by
   have _hc0 := hc0
@@ -2764,6 +2764,14 @@ private theorem allowedBasinFarkasWeight_cube_nonneg {hi r k θ : ℕ}
       exact Finset.notMem_empty _ this
     unfold allowedBasinFarkasWeight
     simp [hnot_bas]
+
+private lemma sum_Icc_1 {M : Type} [AddCommMonoid M] (f : ℕ → M) :
+    (∑ θ ∈ Finset.Icc 1 1, f θ) = f 1 := by
+  have hset : Finset.Icc (1 : ℕ) 1 = {1} := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_singleton]
+    omega
+  rw [hset, Finset.sum_singleton]
 
 private lemma sum_Icc_12 {M : Type} [AddCommMonoid M] (f : ℕ → M) :
     (∑ θ ∈ Finset.Icc 1 2, f θ) = f 1 + f 2 := by
@@ -2970,10 +2978,65 @@ private theorem basinFarkasWeight_cube_nonneg {r k θ : ℕ} {S0 : (Fin r → Fi
   simpa [basinFarkasWeight] using
     allowedBasinFarkasWeight_cube_nonneg allowedHi_three.1 allowedHi_three.2 Q hQ_surv
 
+private lemma allowed_weight_pad {hi r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3) (κ : Fin r → Fin 4) :
+    allowedBasinFarkasWeight hi r k S0 1 κ hhi1 hhi3 +
+      (if 2 ≤ hi then allowedBasinFarkasWeight hi r k S0 2 κ hhi1 hhi3 else 0) +
+      (if 3 ≤ hi then allowedBasinFarkasWeight hi r k S0 3 κ hhi1 hhi3 else 0) =
+    ∑ θ ∈ Finset.Icc 1 hi, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+  rcases (show hi = 1 ∨ hi = 2 ∨ hi = 3 by omega) with rfl | rfl | rfl
+  · rw [sum_Icc_1]
+    simp
+  · simp [sum_Icc_12]
+  · simp [sum_Icc_123]
+
+/-- **MASTER STATIC FARKAS REDUCIBILITY FOR ANY `hi ∈ {1, 2, 3}`**:
+Compiles a `k`-round `InAllowedBasin hi` inclusion into one weight per pairing
+`θ ∈ {1,…,hi}` (`allowedBasinFarkasWeight`). Pairings above `hi` are the zero weight, so
+`relative_three_cone_farkas_of_basin` is `hi = 3` and `relative_two_cone_farkas_of_basin` is
+`hi = 2`. -/
+theorem relative_allowed_farkas_of_basin {n r k hi : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (TR : ThetaRing M r ρ) (hr : 2 ≤ r)
+    (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3)
+    (S_init S0 : (Fin r → Fin 4) → Prop)
+    (hbasin : ∀ κ : Fin r → Fin 4, V4ProperRingCol r κ → S_init κ →
+      InAllowedBasin hi r S0 k κ)
+    (hinit : ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧ c (ρ 0) = 0 ∧ S_init (fun i : Fin r => c (ρ i.val))) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧ S0 (fun i : Fin r => c (ρ i.val)) := by
+  let w₁ (κ : Fin r → Fin 4) : ℤ := allowedBasinFarkasWeight hi r k S0 1 κ hhi1 hhi3
+  let w₂ (κ : Fin r → Fin 4) : ℤ :=
+    if 2 ≤ hi then allowedBasinFarkasWeight hi r k S0 2 κ hhi1 hhi3 else 0
+  let w₃ (κ : Fin r → Fin 4) : ℤ :=
+    if 3 ≤ hi then allowedBasinFarkasWeight hi r k S0 3 κ hhi1 hhi3 else 0
+  refine relative_three_cone_farkas_reducible M TR hr S_init S0 w₁ w₂ w₃ ?_ ?_ ?_ ?_ ?_ hinit
+  · intro κ _ _ _
+    dsimp only [w₁, w₂, w₃]
+    rw [allowed_weight_pad hhi1 hhi3 κ, allowedBasinFarkasWeight_sum hhi1 hhi3 κ]
+    split_ifs <;> omega
+  · intro κ hprop h0 hs hnot
+    have hv4 : V4ProperRingCol r κ := ⟨hprop, fun _ => h0⟩
+    have hb := hbasin κ hv4 hs
+    dsimp only [w₁, w₂, w₃]
+    rw [allowed_weight_pad hhi1 hhi3 κ, allowedBasinFarkasWeight_sum hhi1 hhi3 κ,
+      ite_eq_left ⟨hnot, hb⟩]
+    omega
+  · intro Q hsurv
+    simpa [w₁] using allowedBasinFarkasWeight_cube_nonneg hhi1 hhi3 (θ := 1) Q hsurv
+  · intro Q hsurv
+    by_cases h2 : 2 ≤ hi
+    · simpa [w₂, h2] using
+        allowedBasinFarkasWeight_cube_nonneg hhi1 hhi3 (θ := 2) Q hsurv
+    · simp [w₂, h2]
+  · intro Q hsurv
+    by_cases h3le : 3 ≤ hi
+    · simpa [w₃, h3le] using
+        allowedBasinFarkasWeight_cube_nonneg hhi1 hhi3 (θ := 3) Q hsurv
+    · simp [w₃, h3le]
+
 /-- **MASTER STATIC THREE-CONE FARKAS REDUCIBILITY FROM `InKempeBasin` (`S_init → S_0`)**:
-Compiles any `k`-round `InKempeBasin` inclusion `S_init ⊆ InKempeBasin r S0 k` directly into
-static Three-Cone Farkas weights `basinFarkasWeight`, proving via `relative_three_cone_farkas_reducible`
-that any `ThetaRing` map with an initial colouring in `S_init` admits a colouring in `S0`. -/
+The `hi = 3` case of `relative_allowed_farkas_of_basin`. -/
 theorem relative_three_cone_farkas_of_basin {n r k : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
     (TR : ThetaRing M r ρ) (hr : 2 ≤ r)
     (S_init S0 : (Fin r → Fin 4) → Prop)
@@ -2982,23 +3045,9 @@ theorem relative_three_cone_farkas_of_basin {n r k : ℕ} (M : SphericalMap n) {
       (∀ u v, M.Adj u v → c u ≠ c v) ∧ c (ρ 0) = 0 ∧ S_init (fun i : Fin r => c (ρ i.val))) :
     ∃ c : Fin n → Fin 4,
       (∀ u v, M.Adj u v → c u ≠ c v) ∧ S0 (fun i : Fin r => c (ρ i.val)) := by
-  refine relative_three_cone_farkas_reducible M TR hr S_init S0
-    (basinFarkasWeight r k S0 1)
-    (basinFarkasWeight r k S0 2)
-    (basinFarkasWeight r k S0 3)
-    ?_ ?_
-    basinFarkasWeight_cube_nonneg
-    basinFarkasWeight_cube_nonneg
-    basinFarkasWeight_cube_nonneg
-    hinit
-  · intro κ _ _ _
-    rw [basinFarkasWeight_sum]
-    split_ifs <;> omega
-  · intro κ hprop h0 hs hnot
-    have hv4 : V4ProperRingCol r κ := ⟨hprop, fun _ => h0⟩
-    have hb := hbasin κ hv4 hs
-    rw [basinFarkasWeight_sum, ite_eq_left ⟨hnot, hb⟩]
-    omega
+  simpa [InKempeBasin] using
+    relative_allowed_farkas_of_basin M TR hr allowedHi_three.1 allowedHi_three.2
+      S_init S0 hbasin hinit
 
 /-- Semantic `S0` predicate for a configuration `cf : DCheck.Conf`: `κ` extends to a proper
 4-colouring `lam` of `cf`'s interior vertices. -/
@@ -3290,9 +3339,8 @@ private theorem twoConeBasinFarkasWeight_cube_nonneg {r k θ : ℕ} {S0 : (Fin r
     allowedBasinFarkasWeight_cube_nonneg allowedHi_two.1 allowedHi_two.2 Q hQ_surv
 
 /-- **MASTER STATIC TWO-CONE FARKAS REDUCIBILITY FROM `InTwoConeBasin` (`w₃ ≡ 0`, `S_init → S_0`)**:
-Compiles any `k`-round 2-cone basin inclusion `S_init ⊆ InTwoConeBasin r S0 k` directly into
-static Two-Cone Farkas weights `(twoConeBasinFarkasWeight 1, twoConeBasinFarkasWeight 2)` (with
-`w₃ ≡ 0`), closing every one of the 633 RSST configurations via `relative_two_cone_farkas_reducible`. -/
+The `hi = 2` case of `relative_allowed_farkas_of_basin`: weights
+`(twoConeBasinFarkasWeight 1, twoConeBasinFarkasWeight 2)` and `w₃ ≡ 0`. -/
 theorem relative_two_cone_farkas_of_basin {n r k : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
     (TR : ThetaRing M r ρ) (hr : 2 ≤ r)
     (S_init S0 : (Fin r → Fin 4) → Prop)
@@ -3301,21 +3349,9 @@ theorem relative_two_cone_farkas_of_basin {n r k : ℕ} (M : SphericalMap n) {ρ
       (∀ u v, M.Adj u v → c u ≠ c v) ∧ c (ρ 0) = 0 ∧ S_init (fun i : Fin r => c (ρ i.val))) :
     ∃ c : Fin n → Fin 4,
       (∀ u v, M.Adj u v → c u ≠ c v) ∧ S0 (fun i : Fin r => c (ρ i.val)) := by
-  refine relative_two_cone_farkas_reducible M TR hr S_init S0
-    (twoConeBasinFarkasWeight r k S0 1)
-    (twoConeBasinFarkasWeight r k S0 2)
-    ?_ ?_
-    twoConeBasinFarkasWeight_cube_nonneg
-    twoConeBasinFarkasWeight_cube_nonneg
-    hinit
-  · intro κ _ _ _
-    rw [twoConeBasinFarkasWeight_sum]
-    split_ifs <;> omega
-  · intro κ hprop h0 hs hnot
-    have hv4 : V4ProperRingCol r κ := ⟨hprop, fun _ => h0⟩
-    have hb := hbasin κ hv4 hs
-    rw [twoConeBasinFarkasWeight_sum, ite_eq_left ⟨hnot, hb⟩]
-    omega
+  simpa [InTwoConeBasin] using
+    relative_allowed_farkas_of_basin M TR hr allowedHi_two.1 allowedHi_two.2
+      S_init S0 hbasin hinit
 
 /-- **UNIFIED TWO-CONE FARKAS REDUCIBILITY CLOSER FOR ANY `ConfigOccW` (`D` AND `C`, `w₃ ≡ 0`)**:
 Given any configuration occurrence `O` whose deleted map `G` admits an initial colouring `c₀`
