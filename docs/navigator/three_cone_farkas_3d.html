@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Three-Cone Farkas 3D Interactive Studio — Four-Colour Reducibility</title>
+  <title>2-Cone / 3-Cone Farkas 3D Interactive Studio — Four-Colour Reducibility</title>
   <style>
     :root {
       --bg-0: #060913;
@@ -395,7 +395,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "../../tile_workshop/vendor/three.module.min.js"
+        "three": "./vendor/three.module.min.js"
       }
     }
   </script>
@@ -409,8 +409,8 @@
     <div class="brand">
       <div class="brand-orb"></div>
       <div>
-        <div class="brand-title">Three-Cone Farkas 3D Explorer</div>
-        <div class="brand-sub">FourColor.TwoConeFarkas · Pure-Kernel Lean 4</div>
+        <div class="brand-title">2-Cone / 3-Cone Farkas 3D Explorer</div>
+        <div class="brand-sub">FourColor.TwoConeFarkas (w₃ ≡ 0 sharp 2-cone &amp; symmetric 3-cone) · Pure-Kernel Lean 4</div>
       </div>
     </div>
 
@@ -420,6 +420,7 @@
     </div>
 
     <div class="top-actions">
+      <a class="pill-btn" href="../farkas/index.html" style="text-decoration:none;">Read Guide</a>
       <button class="pill-btn on" id="btnAutoOrbit">Auto-Orbit</button>
       <button class="pill-btn" id="btnResetCam">Reset Camera</button>
     </div>
@@ -599,7 +600,7 @@
 
   <script type="module">
     import * as THREE from 'three';
-    import { OrbitControls } from '../../tile_workshop/vendor/OrbitControls.js';
+    import { OrbitControls } from './vendor/OrbitControls.js';
 
     // ==================== RENDERER & CAMERA ====================
     const wrap = document.getElementById('canvas-wrap');

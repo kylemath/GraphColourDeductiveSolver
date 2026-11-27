@@ -31,6 +31,48 @@ python3 "$REPO_ROOT/referee_kit/build_incremental.py"
 
 LP=$(python3 -c 'import sys; sys.path.insert(0, "'"$REPO_ROOT"'/referee_kit"); import build_incremental as bi; print(bi.ensure_dirs_and_mathlib())')
 
+python3 - "$REPO_ROOT" "$LP" "$TC" << 'PYCOMP'
+import json, os, subprocess, sys, tempfile
+repo_root, lp, tc = sys.argv[1], sys.argv[2], sys.argv[3]
+cfg = json.load(open(os.path.join(repo_root, "comparator.json"), encoding="utf-8"))
+thms_lean = ", ".join("`" + t for t in cfg["theorem_names"])
+with tempfile.TemporaryDirectory() as tmpd:
+    env = os.environ.copy()
+    env["LEAN_PATH"] = tmpd + ":" + lp
+    c_olean = os.path.join(tmpd, "ChallengeAuditTmp.olean")
+    subprocess.run(
+        [os.path.join(tc, "bin/lean"), "-R", repo_root, "-o", c_olean, os.path.join(repo_root, "Challenge.lean")],
+        env=env, check=True, capture_output=True, text=True,
+    )
+    code = f"""
+import Lean
+open Lean
+def inspectMod (mod : Name) (thms : List Name) : IO (List (Name × List Name × String)) := do
+  initSearchPath (← findSysroot) ("{tmpd}:{lp}".splitOn ":" |>.map System.FilePath.mk)
+  let env ← importModules #[{{ module := mod }}] {{}}
+  let mut out := []
+  for t in thms do
+    match env.find? t with
+    | none => throw <| IO.userError s!"Missing {{t}} in {{mod}}"
+    | some ci =>
+      let fmt ← Prod.fst <$> (Meta.MetaM.toIO (Meta.ppExpr ci.type) {{ fileName := "", fileMap := default }} {{ env := env }})
+      out := out ++ [(t, ci.levelParams, toString fmt)]
+  return out
+#eval do
+  let thms := [{thms_lean}]
+  let c ← inspectMod `ChallengeAuditTmp thms
+  let s ← inspectMod `{cfg["solution_module"]} thms
+  if c != s then
+    throw <| IO.userError s!"Comparator mismatch between Challenge.lean and Main.lean:\\n{{c}}\\nvs\\n{{s}}"
+  IO.println s!"  [PASS] Challenge.lean <-> {cfg['solution_module']}.lean: exact {len(cfg['theorem_names'])}/{len(cfg['theorem_names'])} ConstantVal match (levelParams + type)."
+"""
+    res = subprocess.run([os.path.join(tc, "bin/lean"), "--stdin"], input=code, env=env, text=True, capture_output=True)
+    if res.returncode != 0:
+        sys.stderr.write(res.stdout + "\n" + res.stderr + "\n")
+        sys.exit(1)
+    print(res.stdout.strip())
+PYCOMP
+
 echo "=== [2/5] Running First-Principles Kernel Audit (referee_kit/SkepticalAudit.lean) ==="
 AUDIT_OUT=$(LEAN_PATH="$LP" "$TC/bin/lean" "$REPO_ROOT/referee_kit/SkepticalAudit.lean" 2>&1)
 

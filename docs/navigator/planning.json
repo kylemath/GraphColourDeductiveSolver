@@ -16549,6 +16549,7 @@
     {
       "revision": 152,
       "id": "track8",
+      "evidence": "26 Nov [260 active modules, 111,557 LOC, 0 native_decide, 0 sorry, 0 custom axioms]: FourColor/Main.lean + Statements.lean (60-line pure-Mathlib Euler gate) + UnconditionalFourColor.lean prove four_color_euler.{u}, four_color_planar.{u}, SimpleGraph.IsPlanar.colorable_four, sphericalMap_four_color, and planeMap_four_color using strictly [propext, Classical.choice, Quot.sound] behind ClassicalPlanarInterface.lean.",
       "files": [
         "FourColor/Statements.lean",
         "FourColor/Main.lean",

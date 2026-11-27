@@ -61,6 +61,10 @@ globs = [
 ]
 
 [[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
 name = "RefereeKit"
 srcDir = "referee_kit"
 globs = ["SkepticalAudit", "TriTrieBench"]

@@ -33,7 +33,7 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
 **Recommended Reading Order:**
 
 1. **Zero-Trust Gate & Spine:** [`FourColor/Statements.lean`](FourColor/Statements.lean) $\to$ [`FourColor/Main.lean`](FourColor/Main.lean) $\to$ [`FourColor/UnconditionalFourColor.lean`](FourColor/UnconditionalFourColor.lean).
-2. **Farkas Duality Trilogy (Why Kempe Chains Exist & How They Close statically):**
+2. **Farkas Duality Trilogy (Why Kempe Chains Exist & How They Close statically — see [`docs/farkas/README.md`](docs/farkas/README.md)):**
    - [`FourColor/PlanarSpanFarkas.lean`](FourColor/PlanarSpanFarkas.lean): 1-cone $\mathbb{Z}$-linear chromatic span $\operatorname{Col}_{\mathbb{Z}}(P_r)$ and zero-Kempe Farkas certificates.
    - [`FourColor/ZeroKempeObstruction.lean`](FourColor/ZeroKempeObstruction.lean): inductive $T_6$ `TileTree` planar ghost $g_U \in \operatorname{Col}_{\mathbb{Z}}(P_r)$ and the 132-vertex triangulation `G132`, proving zero-Kempe Farkas certificates cannot eliminate degree $\le 14$.
    - [`FourColor/TwoConeFarkas.lean`](FourColor/TwoConeFarkas.lean): splitting by the non-zero pairings $\theta \in \{1,2\}$ of $V_4$ places $N_{G_{\text{ext}}}$ inside two Catalan cones simultaneously ($w_3 \equiv 0$); `twoConeBasinFarkasWeight` compiles every bit-parallel 2-cone Kempe basin (`InTwoConeBasin`) in closed form into a static zero-round 2-Cone Farkas certificate $w_1 + w_2 = -1$ on $\text{Basin} \setminus S_0$.
