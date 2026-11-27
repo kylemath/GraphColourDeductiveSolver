@@ -28,7 +28,10 @@ framework for planar 4-colouring, proving from first principles:
    With **zero iterative Kempe rounds**, every 2-cone Kempe basin `InTwoConeBasin r S0 k` (`θ ∈ {1, 2}`)
    compiles in closed form via `twoConeBasinFarkasWeight` into two integer Catalan-cone weights
    `(w₁, w₂)` (`w₃ ≡ 0`, `w₁ + w₂ = -1` outside `S0`), closing **all 633 RSST configurations**
-   (`249 D + 384 C`) via `colorable_of_two_cone_basin` (alongside symmetric 3-cone generalizations).
+   (`249 D + 384 C`) via `colorable_of_two_cone_basin`. Both basins are the one predicate
+   `InAllowedBasin hi` (`hi = 2` allows `θ ∈ {1, 2}`, `hi = 3` allows `θ ∈ {1, 2, 3}`).
+   With `m = hi` pairings, `N = 4^r` and `B = (m + 1) N`, a colouring that enters at round `ℓ`
+   gets weight `-(m - 1) B^(k - ℓ) - 1` on its winning pairing and `B^(k - ℓ)` on the others.
 
 4. **Pure-Kernel Static Certificates (`by decide +kernel`) & End-to-End Reducibility for
    Birkhoff's Diamond (`cf_0`, `r = 6`) and the Unique 7-Ring (`cf_1`, `r = 7`)**:
@@ -2370,17 +2373,426 @@ theorem relative_three_cone_farkas_reducible {n r : ℕ} (M : SphericalMap n) {�
   rw [← Finset.add_sum_erase _ _ hκ₁_mem] at htot_nonneg
   omega
 
-/-- Recursive `k`-round Kempe basin on `Fin r → Fin 4` indexed directly over Catalan `θ`-cubes
-(`ncm` + `cubeCorner`), with zero bit-packed code or schedule-table indirection. -/
-def InKempeBasin (r : ℕ) (S0 : (Fin r → Fin 4) → Prop) : ℕ → (Fin r → Fin 4) → Prop
+/-! ## 8.1 One basin for an initial segment of pairings
+
+`InAllowedBasin hi` closes under `θ` with `1 ≤ θ ∧ θ ≤ hi`. The two predicates below are the
+cases `hi = 3` and `hi = 2`. Write `m = hi`, `N = 4^r` and `B = (m + 1) N`. A colouring that
+enters the basin at round `ℓ ≤ k` receives weight `-(m - 1) B^(k - ℓ) - 1` on its winning
+pairing and `B^(k - ℓ)` on every other pairing, so the `m` weights sum to `-1`. On a surviving
+Catalan cube the least-round corner is not the winner, and it contributes `B · B^e` against at
+most `N - 1` corners of size `≥ -m B^e`, a total of at least `(N + m) B^e`.
+-/
+
+abbrev PairBound (hi θ : ℕ) : Prop := 1 ≤ θ ∧ θ ≤ hi
+
+/-- Recursive Kempe basin closed under the pairings `PairBound hi`. -/
+def InAllowedBasin (hi r : ℕ) (S0 : (Fin r → Fin 4) → Prop) :
+    ℕ → (Fin r → Fin 4) → Prop
   | 0, κ => S0 κ
   | t + 1, κ =>
-    InKempeBasin r S0 t κ ∨
-    ∃ θ, 1 ≤ θ ∧ θ ≤ 3 ∧
+    InAllowedBasin hi r S0 t κ ∨
+    ∃ θ, 1 ≤ θ ∧ θ ≤ hi ∧
       ∀ M_cat ∈ DCheck.ncm (listTransitions r θ (List.ofFn κ)).length
           (List.range (listTransitions r θ (List.ofFn κ)).length),
         ∃ s < 2 ^ ((DCheck.faceReps M_cat (listTransitions r θ (List.ofFn κ)).length).length - 1),
-          InKempeBasin r S0 t (cubeCorner κ θ M_cat s)
+          InAllowedBasin hi r S0 t (cubeCorner κ θ M_cat s)
+
+theorem InAllowedBasin.mono {hi r : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {t1 t2 : ℕ} {κ : Fin r → Fin 4}
+    (h : InAllowedBasin hi r S0 t1 κ) (hle : t1 ≤ t2) : InAllowedBasin hi r S0 t2 κ := by
+  induction hle with
+  | refl => exact h
+  | step _ ih => exact Or.inl ih
+
+lemma allowedHi_three : 1 ≤ 3 ∧ 3 ≤ 3 := by decide
+
+lemma allowedHi_two : 1 ≤ 2 ∧ 2 ≤ 3 := by decide
+
+private theorem inAllowedBasin_step_cube {hi r t θ : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {κ : Fin r → Fin 4} (hhi3 : hi ≤ 3) (_hθ1 : 1 ≤ θ) (hθ2 : θ ≤ hi)
+    (hall : ∀ M_cat ∈ DCheck.ncm (listTransitions r θ (List.ofFn κ)).length
+        (List.range (listTransitions r θ (List.ofFn κ)).length),
+      ∃ s < 2 ^ ((DCheck.faceReps M_cat (listTransitions r θ (List.ofFn κ)).length).length - 1),
+        InAllowedBasin hi r S0 t (cubeCorner κ θ M_cat s))
+    (Q : KempeCube r θ) (hκ_mem : κ ∈ Q.corners) :
+    ∃ κ' ∈ Q.corners, InAllowedBasin hi r S0 t κ' := by
+  have hθ : θ < 4 := by omega
+  obtain ⟨κ₀, _, M_cat, hM_mem, hQ_eq⟩ := Q.property
+  have hκ_in : κ ∈ cubeCornerFinset κ₀ θ M_cat := by rwa [← hQ_eq]
+  unfold cubeCornerFinset at hκ_in
+  dsimp only at hκ_in
+  rw [Finset.mem_image] at hκ_in
+  obtain ⟨s₀, hs₀_mem, rfl⟩ := hκ_in
+  have hT_eq : listTransitions r θ (List.ofFn (cubeCorner κ₀ θ M_cat s₀)) =
+      listTransitions r θ (List.ofFn κ₀) :=
+    listTransitions_cubeCorner hθ κ₀ M_cat s₀
+  have hM_mem' : M_cat ∈ DCheck.ncm
+      (listTransitions r θ (List.ofFn (cubeCorner κ₀ θ M_cat s₀))).length
+      (List.range (listTransitions r θ (List.ofFn (cubeCorner κ₀ θ M_cat s₀))).length) := by
+    rwa [hT_eq]
+  obtain ⟨s, hs_lt, hbas⟩ := hall M_cat hM_mem'
+  rw [hT_eq] at hs_lt
+  refine ⟨cubeCorner (cubeCorner κ₀ θ M_cat s₀) θ M_cat s, ?_, hbas⟩
+  rw [KempeCube.corners, hQ_eq,
+      ← cubeCornerFinset_shift hθ κ₀ M_cat (Finset.mem_range.mp hs₀_mem)]
+  unfold cubeCornerFinset
+  dsimp only
+  rw [hT_eq]
+  exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr hs_lt, rfl⟩
+
+/-- Minimum round at which `κ` enters `InAllowedBasin hi r S0`. -/
+noncomputable def allowedBasinLevel (hi r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+    (κ : Fin r → Fin 4) : ℕ :=
+  if h : ∃ t, t ≤ k ∧ InAllowedBasin hi r S0 t κ then Nat.find h else 0
+
+private theorem allowedBasinLevel_spec {hi r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {κ : Fin r → Fin 4} (hk : InAllowedBasin hi r S0 k κ) :
+    allowedBasinLevel hi r k S0 κ ≤ k ∧
+    InAllowedBasin hi r S0 (allowedBasinLevel hi r k S0 κ) κ ∧
+    ∀ t, t < allowedBasinLevel hi r k S0 κ → ¬ InAllowedBasin hi r S0 t κ := by
+  have hex : ∃ t, t ≤ k ∧ InAllowedBasin hi r S0 t κ := ⟨k, le_rfl, hk⟩
+  unfold allowedBasinLevel
+  rw [dite_eq_left hex]
+  exact ⟨(Nat.find_spec hex).1, (Nat.find_spec hex).2,
+    fun t hlt hbt => Nat.find_min hex hlt ⟨by have := (Nat.find_spec hex).1; omega, hbt⟩⟩
+
+theorem allowedBasin_exists_winPair {hi r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {κ : Fin r → Fin 4} (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3)
+    (hnot : ¬ S0 κ) (hk : InAllowedBasin hi r S0 k κ) :
+    ∃ θ, 1 ≤ θ ∧ θ ≤ hi ∧
+      ∀ Q : KempeCube r θ, κ ∈ Q.corners →
+        ∃ κ' ∈ Q.corners, InAllowedBasin hi r S0 k κ' ∧
+          allowedBasinLevel hi r k S0 κ' < allowedBasinLevel hi r k S0 κ := by
+  have : 1 ≤ hi := hhi1
+  obtain ⟨_, hbas, hmin⟩ := allowedBasinLevel_spec hk
+  cases hlev : allowedBasinLevel hi r k S0 κ with
+  | zero =>
+    rw [hlev] at hbas
+    exact absurd hbas hnot
+  | succ t' =>
+    rw [hlev] at hbas
+    rcases hbas with ht' | ⟨θ, hθ1, hθ2, hall⟩
+    · exact absurd ht' (hmin t' (by omega))
+    · refine ⟨θ, hθ1, hθ2, fun Q hQ => ?_⟩
+      obtain ⟨κ', hκ'_mem, hbt'⟩ := inAllowedBasin_step_cube hhi3 hθ1 hθ2 hall Q hQ
+      have hk' : InAllowedBasin hi r S0 k κ' := hbt'.mono (by omega)
+      have hex' : ∃ t, t ≤ k ∧ InAllowedBasin hi r S0 t κ' := ⟨t', by omega, hbt'⟩
+      have hlev'_le : allowedBasinLevel hi r k S0 κ' ≤ t' := by
+        unfold allowedBasinLevel
+        rw [dite_eq_left hex']
+        exact Nat.find_min' hex' ⟨by omega, hbt'⟩
+      exact ⟨κ', hκ'_mem, hk', by omega⟩
+
+noncomputable def allowedBasinWinPair (hi r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+    (κ : Fin r → Fin 4) (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3) : ℕ :=
+  if h : ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ then
+    Classical.choose (allowedBasin_exists_winPair hhi1 hhi3 h.1 h.2)
+  else
+    1
+
+/-- Weights for `m = hi` pairings. `B = (hi + 1) N` with `N = 4^r`. -/
+noncomputable def allowedBasinFarkasWeight (hi r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+    (θ : ℕ) (κ : Fin r → Fin 4) (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3) : ℤ :=
+  let B : ℤ := ((hi + 1 : ℕ) : ℤ) * (Fintype.card (Fin r → Fin 4) : ℤ)
+  if ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ then
+    let lev := allowedBasinLevel hi r k S0 κ
+    if allowedBasinWinPair hi r k S0 κ hhi1 hhi3 = θ then
+      -((hi - 1 : ℕ) : ℤ) * B ^ (k - lev) - 1
+    else
+      B ^ (k - lev)
+  else
+    0
+
+private lemma card_Icc_one : ∀ m : ℕ, (Finset.Icc 1 m).card = m
+  | 0 => by simp
+  | m + 1 => by
+      have hins : Finset.Icc 1 (m + 1) = insert (m + 1) (Finset.Icc 1 m) := by
+        ext x
+        simp only [Finset.mem_Icc, Finset.mem_insert]
+        omega
+      have hnot : m + 1 ∉ Finset.Icc 1 m := by
+        simp only [Finset.mem_Icc, not_and, not_le]
+        omega
+      rw [hins, Finset.card_insert_of_notMem hnot, card_Icc_one m]
+
+/-- One winning weight `-(m - 1) p - 1` and `m - 1` copies of `p` sum to `-1`. -/
+private lemma sum_win_pair_weights {m : ℕ} {p : ℤ} {win : ℕ}
+    (hm : 1 ≤ m) (hw : 1 ≤ win) (hwm : win ≤ m) :
+    (∑ θ ∈ Finset.Icc 1 m,
+      if win = θ then -((m - 1 : ℕ) : ℤ) * p - 1 else p) = -1 := by
+  have hmem : win ∈ Finset.Icc 1 m := by
+    rw [Finset.mem_Icc]
+    exact ⟨hw, hwm⟩
+  rw [← Finset.add_sum_erase _ _ hmem]
+  have hhead : (if win = win then -((m - 1 : ℕ) : ℤ) * p - 1 else p) =
+      -((m - 1 : ℕ) : ℤ) * p - 1 := by simp
+  have hrest : ∀ θ ∈ (Finset.Icc 1 m).erase win,
+      (if win = θ then -((m - 1 : ℕ) : ℤ) * p - 1 else p) = p := by
+    intro θ hθ
+    have hne : win ≠ θ := (Finset.mem_erase.mp hθ).1.symm
+    simp [hne]
+  rw [hhead, Finset.sum_congr rfl hrest, Finset.sum_const, nsmul_eq_mul]
+  have hcard : ((Finset.Icc 1 m).erase win).card = m - 1 := by
+    have hc := card_Icc_one m
+    have := Finset.card_erase_add_one hmem
+    omega
+  simp [hcard]
+  ring
+
+private theorem allowedBasinFarkasWeight_sum {hi r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3) (κ : Fin r → Fin 4) :
+    (∑ θ ∈ Finset.Icc 1 hi, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3) =
+      if ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ then -1 else 0 := by
+  by_cases h : ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ
+  · have hspec := Classical.choose_spec (allowedBasin_exists_winPair hhi1 hhi3 h.1 h.2)
+    have hlo : 1 ≤ allowedBasinWinPair hi r k S0 κ hhi1 hhi3 := by
+      unfold allowedBasinWinPair
+      rw [dite_eq_left h]
+      exact hspec.1
+    have hup : allowedBasinWinPair hi r k S0 κ hhi1 hhi3 ≤ hi := by
+      unfold allowedBasinWinPair
+      rw [dite_eq_left h]
+      exact hspec.2.1
+    set B : ℤ := ((hi + 1 : ℕ) : ℤ) * (Fintype.card (Fin r → Fin 4) : ℤ)
+    set win := allowedBasinWinPair hi r k S0 κ hhi1 hhi3
+    set lev := allowedBasinLevel hi r k S0 κ
+    have hpoint : ∀ θ ∈ Finset.Icc 1 hi,
+        allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 =
+          if win = θ then -((hi - 1 : ℕ) : ℤ) * B ^ (k - lev) - 1 else B ^ (k - lev) := by
+      intro θ _
+      unfold allowedBasinFarkasWeight
+      rw [ite_eq_left h]
+    rw [Finset.sum_congr rfl hpoint, sum_win_pair_weights hhi1 hlo hup, ite_eq_left h]
+  · have hzero : ∀ θ, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 = 0 := by
+      intro θ
+      unfold allowedBasinFarkasWeight
+      rw [ite_eq_right h]
+    simp [hzero, h]
+
+/-- A non-winning corner is at least `-m B^e`, including the winning formula
+`-(m - 1) B^exp - 1` at every `exp ≤ e`. -/
+private lemma farkas_lose_lb {hi e exp : ℕ} {B : ℤ}
+    (hhi : 1 ≤ hi) (hB : 1 ≤ B) (hexp : exp ≤ e) :
+    -(hi : ℤ) * B ^ e ≤ -((hi - 1 : ℕ) : ℤ) * B ^ exp - 1 := by
+  have hcoe : 0 ≤ ((hi - 1 : ℕ) : ℤ) := Nat.cast_nonneg _
+  have hpow_le : B ^ exp ≤ B ^ e := pow_le_pow_right₀ hB hexp
+  have hBe : 1 ≤ B ^ e := one_le_pow₀ hB
+  have hmul : ((hi - 1 : ℕ) : ℤ) * B ^ exp ≤ ((hi - 1 : ℕ) : ℤ) * B ^ e :=
+    Int.mul_le_mul_of_nonneg_left hpow_le hcoe
+  have hhiZ : (hi : ℤ) = ((hi - 1 : ℕ) : ℤ) + 1 := by omega
+  have hchain : ((hi - 1 : ℕ) : ℤ) * B ^ exp + 1 ≤ (hi : ℤ) * B ^ e := by
+    calc
+      ((hi - 1 : ℕ) : ℤ) * B ^ exp + 1
+          ≤ ((hi - 1 : ℕ) : ℤ) * B ^ e + 1 := by omega
+      _ ≤ ((hi - 1 : ℕ) : ℤ) * B ^ e + B ^ e := by omega
+      _ = ((hi - 1 : ℕ) : ℤ) * B ^ e + 1 * B ^ e := by rw [one_mul]
+      _ = (((hi - 1 : ℕ) : ℤ) + 1) * B ^ e := by ring
+      _ = (hi : ℤ) * B ^ e := by rw [← hhiZ]
+  have hL : -(hi : ℤ) * B ^ e = -((hi : ℤ) * B ^ e) := by ring
+  have hR : -((hi - 1 : ℕ) : ℤ) * B ^ exp - 1 =
+      -(((hi - 1 : ℕ) : ℤ) * B ^ exp + 1) := by ring
+  rw [hL, hR]
+  exact neg_le_neg hchain
+
+/-- `B = (m + 1) N` leaves slack `N + m` after `m` times at most `N - 1` other corners. -/
+private lemma basin_cube_slack {hi : ℕ} {N c B : ℤ}
+    (hN : 0 < N) (hc0 : 0 ≤ c) (hc : c ≤ N - 1)
+    (hB : B = ((hi + 1 : ℕ) : ℤ) * N) :
+    N + (hi : ℤ) ≤ B - (hi : ℤ) * c := by
+  have _hc0 := hc0
+  have hcast : ((hi + 1 : ℕ) : ℤ) = (hi : ℤ) + 1 := by omega
+  have hgap : (1 : ℤ) ≤ N - c := by omega
+  have hhi_le : (hi : ℤ) ≤ (hi : ℤ) * (N - c) := by
+    have hmul : (hi : ℤ) * (1 : ℤ) ≤ (hi : ℤ) * (N - c) :=
+      Int.mul_le_mul_of_nonneg_left hgap (Nat.cast_nonneg _)
+    simpa using hmul
+  rw [hB, hcast]
+  have hrew : ((hi : ℤ) + 1) * N - (hi : ℤ) * c = N + (hi : ℤ) * (N - c) := by ring
+  rw [hrew]
+  have hsum := add_le_add_left hhi_le N
+  rw [add_comm (hi : ℤ) N, add_comm ((hi : ℤ) * (N - c)) N] at hsum
+  exact hsum
+
+private theorem allowedBasinFarkasWeight_cube_nonneg {hi r k θ : ℕ}
+    {S0 : (Fin r → Fin 4) → Prop} (hhi1 : 1 ≤ hi) (hhi3 : hi ≤ 3)
+    (Q : KempeCube r θ) (hQ_surv : ∀ κ ∈ Q.corners, ¬ S0 κ) :
+    0 ≤ ∑ κ ∈ Q.corners, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+  let active := Q.corners.filter (fun κ => InAllowedBasin hi r S0 k κ)
+  by_cases hact : active.Nonempty
+  · let img := active.image (allowedBasinLevel hi r k S0)
+    have himg_ne : img.Nonempty := hact.image _
+    let t_min := img.min' himg_ne
+    obtain ⟨κ_star, hκ_star_act, hκ_star_eq⟩ := Finset.mem_image.mp (Finset.min'_mem img himg_ne)
+    have hκ_star_in : κ_star ∈ Q.corners := (Finset.mem_filter.mp hκ_star_act).1
+    have hκ_star_bas : InAllowedBasin hi r S0 k κ_star := (Finset.mem_filter.mp hκ_star_act).2
+    have ht_le : ∀ κ ∈ active, t_min ≤ allowedBasinLevel hi r k S0 κ :=
+      fun κ hκ => Finset.min'_le img _ (Finset.mem_image_of_mem _ hκ)
+    have ht_le_k : t_min ≤ k := by
+      have h1 := (allowedBasinLevel_spec hκ_star_bas).1
+      omega
+    have hnot_win_at_min : ∀ κ ∈ active, allowedBasinLevel hi r k S0 κ = t_min →
+        allowedBasinWinPair hi r k S0 κ hhi1 hhi3 ≠ θ := by
+      intro κ hκ_act hlev heq_win
+      have hκ_in := (Finset.mem_filter.mp hκ_act).1
+      have hκ_bas := (Finset.mem_filter.mp hκ_act).2
+      have hcond : ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ := ⟨hQ_surv κ hκ_in, hκ_bas⟩
+      have hspec := Classical.choose_spec (allowedBasin_exists_winPair hhi1 hhi3 hcond.1 hcond.2)
+      have hchoose_eq : Classical.choose (allowedBasin_exists_winPair hhi1 hhi3 hcond.1 hcond.2) = θ := by
+        unfold allowedBasinWinPair at heq_win
+        rwa [dite_eq_left hcond] at heq_win
+      rw [hchoose_eq] at hspec
+      obtain ⟨κ', hκ'_in, hκ'_bas, hlt⟩ := hspec.2.2 Q hκ_in
+      have := ht_le κ' (Finset.mem_filter.mpr ⟨hκ'_in, hκ'_bas⟩)
+      omega
+    have hN_pos : 0 < Fintype.card (Fin r → Fin 4) := Fintype.card_pos
+    set B : ℤ := ((hi + 1 : ℕ) : ℤ) * (Fintype.card (Fin r → Fin 4) : ℤ)
+    have hB_pos : 0 < B := by
+      dsimp [B]
+      exact mul_pos (by omega : (0 : ℤ) < ((hi + 1 : ℕ) : ℤ)) (by exact_mod_cast hN_pos)
+    rw [← Finset.add_sum_erase _ _ hκ_star_in]
+    by_cases hk_le : k ≤ t_min
+    · have hstar_one : allowedBasinFarkasWeight hi r k S0 θ κ_star hhi1 hhi3 = 1 := by
+        have hcond : ¬ S0 κ_star ∧ InAllowedBasin hi r S0 k κ_star :=
+          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
+        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
+        have hexp : k - allowedBasinLevel hi r k S0 κ_star = 0 := by omega
+        unfold allowedBasinFarkasWeight
+        simp [hcond, hnw, hexp]
+      have hrest_nn : 0 ≤ ∑ κ ∈ Q.corners.erase κ_star,
+          allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+        apply Finset.sum_nonneg
+        intro κ hκ_er
+        have hκ_in := Finset.mem_of_mem_erase hκ_er
+        by_cases hbas : InAllowedBasin hi r S0 k κ
+        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
+          have h1 := ht_le κ hκ_act
+          have h2 := (allowedBasinLevel_spec hbas).1
+          have hlev : allowedBasinLevel hi r k S0 κ = t_min := by omega
+          have hnw := hnot_win_at_min κ hκ_act hlev
+          have hcond : ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
+          have hexp : k - allowedBasinLevel hi r k S0 κ = 0 := by omega
+          unfold allowedBasinFarkasWeight
+          simp [hcond, hnw, hexp]
+        · unfold allowedBasinFarkasWeight
+          simp [hbas]
+      omega
+    · let e : ℕ := k - 1 - t_min
+      have hBe_pos : 1 ≤ B ^ e := one_le_pow₀ (by omega : 1 ≤ B)
+      have hpow_nn : 0 ≤ B ^ e := pow_nonneg (le_of_lt hB_pos) _
+      have hstar_val : allowedBasinFarkasWeight hi r k S0 θ κ_star hhi1 hhi3 = B * B ^ e := by
+        have hcond : ¬ S0 κ_star ∧ InAllowedBasin hi r S0 k κ_star :=
+          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
+        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
+        have hexp : k - allowedBasinLevel hi r k S0 κ_star = e + 1 := by omega
+        unfold allowedBasinFarkasWeight
+        rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
+        change B ^ (k - allowedBasinLevel hi r k S0 κ_star) = B * B ^ e
+        rw [hexp, pow_succ']
+      have hterm_lb : ∀ κ ∈ Q.corners.erase κ_star,
+          -(hi : ℤ) * B ^ e ≤ allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+        intro κ hκ_er
+        have hκ_in := Finset.mem_of_mem_erase hκ_er
+        by_cases hbas : InAllowedBasin hi r S0 k κ
+        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
+          have hcond : ¬ S0 κ ∧ InAllowedBasin hi r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
+          by_cases hlev : allowedBasinLevel hi r k S0 κ = t_min
+          · have hnw := hnot_win_at_min κ hκ_act hlev
+            have hval : 0 ≤ allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+              unfold allowedBasinFarkasWeight
+              rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
+              exact pow_nonneg (le_of_lt hB_pos) _
+            have hnonneg : 0 ≤ (hi : ℤ) * B ^ e := mul_nonneg (Nat.cast_nonneg _) hpow_nn
+            have hneg : -(hi : ℤ) * B ^ e = -((hi : ℤ) * B ^ e) := by ring
+            rw [hneg]
+            exact le_trans (neg_nonpos.mpr hnonneg) hval
+          · have h1 := ht_le κ hκ_act
+            have hexp_le : k - allowedBasinLevel hi r k S0 κ ≤ e := by omega
+            unfold allowedBasinFarkasWeight
+            rw [ite_eq_left hcond]
+            dsimp only
+            split_ifs with hwin
+            · exact farkas_lose_lb hhi1 (by omega : 1 ≤ B) hexp_le
+            · have hpow_nn' : 0 ≤ B ^ (k - allowedBasinLevel hi r k S0 κ) :=
+                pow_nonneg (le_of_lt hB_pos) _
+              have hnonneg : 0 ≤ (hi : ℤ) * B ^ e := mul_nonneg (Nat.cast_nonneg _) hpow_nn
+              have hneg : -(hi : ℤ) * B ^ e = -((hi : ℤ) * B ^ e) := by ring
+              rw [hneg]
+              exact le_trans (neg_nonpos.mpr hnonneg) hpow_nn'
+        · unfold allowedBasinFarkasWeight
+          rw [ite_eq_right (fun h => hbas h.2)]
+          have hnonneg : 0 ≤ (hi : ℤ) * B ^ e := mul_nonneg (Nat.cast_nonneg _) hpow_nn
+          have hneg : -(hi : ℤ) * B ^ e = -((hi : ℤ) * B ^ e) := by ring
+          rw [hneg]
+          exact neg_nonpos.mpr hnonneg
+      have hsum_lb :
+          ((Q.corners.erase κ_star).card : ℤ) * (-(hi : ℤ) * B ^ e) ≤
+            ∑ κ ∈ Q.corners.erase κ_star, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+        simpa [Finset.sum_const, nsmul_eq_mul] using Finset.sum_le_sum hterm_lb
+      have hcard1 : (Q.corners.erase κ_star).card + 1 = Q.corners.card :=
+        Finset.card_erase_add_one hκ_star_in
+      have hcard2 : Q.corners.card ≤ Fintype.card (Fin r → Fin 4) := Finset.card_le_univ _
+      let c_er : ℤ := ((Q.corners.erase κ_star).card : ℤ)
+      have hc_le : c_er ≤ (Fintype.card (Fin r → Fin 4) : ℤ) - 1 := by
+        dsimp [c_er]; omega
+      have hslack : (Fintype.card (Fin r → Fin 4) : ℤ) + (hi : ℤ) ≤ B - (hi : ℤ) * c_er :=
+        basin_cube_slack (by exact_mod_cast hN_pos) (by dsimp [c_er]; omega) hc_le rfl
+      have hprod : ((Fintype.card (Fin r → Fin 4) : ℤ) + (hi : ℤ)) * B ^ e ≤
+          (B - (hi : ℤ) * c_er) * B ^ e :=
+        Int.mul_le_mul_of_nonneg_right hslack hpow_nn
+      have hident : (B - (hi : ℤ) * c_er) * B ^ e =
+          B * B ^ e + c_er * (-(hi : ℤ) * B ^ e) := by ring
+      have hpos : 0 ≤ ((Fintype.card (Fin r → Fin 4) : ℤ) + (hi : ℤ)) * B ^ e :=
+        mul_nonneg (by omega) hpow_nn
+      have hrest : B * B ^ e + c_er * (-(hi : ℤ) * B ^ e) ≤
+          B * B ^ e + ∑ κ ∈ Q.corners.erase κ_star,
+            allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3 := by
+        have hright := add_le_add_left hsum_lb (B * B ^ e)
+        rw [add_comm (c_er * (-(hi : ℤ) * B ^ e)), add_comm
+          (∑ κ ∈ Q.corners.erase κ_star, allowedBasinFarkasWeight hi r k S0 θ κ hhi1 hhi3)] at hright
+        exact hright
+      rw [hstar_val]
+      refine le_trans hpos (le_trans ?_ hrest)
+      rw [← hident]
+      exact hprod
+  · rw [Finset.not_nonempty_iff_eq_empty] at hact
+    apply Finset.sum_nonneg
+    intro κ hκ_in
+    have hnot_bas : ¬ InAllowedBasin hi r S0 k κ := by
+      intro hb
+      have : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hb⟩
+      rw [hact] at this
+      exact Finset.notMem_empty _ this
+    unfold allowedBasinFarkasWeight
+    simp [hnot_bas]
+
+private lemma sum_Icc_12 {M : Type} [AddCommMonoid M] (f : ℕ → M) :
+    (∑ θ ∈ Finset.Icc 1 2, f θ) = f 1 + f 2 := by
+  have hset : Finset.Icc (1 : ℕ) 2 = insert 2 {1} := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
+    omega
+  have hnot : (2 : ℕ) ∉ ({1} : Finset ℕ) := by simp
+  rw [hset, Finset.sum_insert hnot, Finset.sum_singleton, add_comm]
+
+private lemma sum_Icc_123 {M : Type} [AddCommMonoid M] (f : ℕ → M) :
+    (∑ θ ∈ Finset.Icc 1 3, f θ) = f 1 + f 2 + f 3 := by
+  have hset : Finset.Icc (1 : ℕ) 3 = insert 3 (insert 2 {1}) := by
+    ext x
+    simp only [Finset.mem_Icc, Finset.mem_insert, Finset.mem_singleton]
+    omega
+  have h3 : (3 : ℕ) ∉ insert 2 ({1} : Finset ℕ) := by simp
+  have h2 : (2 : ℕ) ∉ ({1} : Finset ℕ) := by simp
+  rw [hset, Finset.sum_insert h3, Finset.sum_insert h2, Finset.sum_singleton,
+    add_comm (f 3), add_comm (f 2) (f 1)]
+
+/-- Recursive `k`-round Kempe basin on `Fin r → Fin 4` indexed directly over Catalan `θ`-cubes
+(`ncm` + `cubeCorner`), with zero bit-packed code or schedule-table indirection. -/
+abbrev InKempeBasin (r : ℕ) (S0 : (Fin r → Fin 4) → Prop) : ℕ → (Fin r → Fin 4) → Prop :=
+  InAllowedBasin 3 r S0
+
+theorem InKempeBasin_eq_allowed {r : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {t : ℕ} {κ : Fin r → Fin 4} :
+    InKempeBasin r S0 t κ = InAllowedBasin 3 r S0 t κ := rfl
 
 theorem InKempeBasin.base {r : ℕ} {S0 : (Fin r → Fin 4) → Prop} {κ : Fin r → Fin 4}
     (hs : S0 κ) : InKempeBasin r S0 0 κ := hs
@@ -2526,62 +2938,20 @@ private theorem inKempeBasin_step_cube {r t θ : ℕ} {S0 : (Fin r → Fin 4) �
   exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr hs_lt, rfl⟩
 
 /-- Minimum Kempe round at which `κ` enters `InKempeBasin r S0`. -/
-noncomputable def basinLevel (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+noncomputable abbrev basinLevel (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (κ : Fin r → Fin 4) : ℕ :=
-  if h : ∃ t, t ≤ k ∧ InKempeBasin r S0 t κ then Nat.find h else 0
+  allowedBasinLevel 3 r k S0 κ
 
-private theorem basinLevel_spec {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop} {κ : Fin r → Fin 4}
-    (hk : InKempeBasin r S0 k κ) :
-    basinLevel r k S0 κ ≤ k ∧
-    InKempeBasin r S0 (basinLevel r k S0 κ) κ ∧
-    ∀ t, t < basinLevel r k S0 κ → ¬ InKempeBasin r S0 t κ := by
-  have hex : ∃ t, t ≤ k ∧ InKempeBasin r S0 t κ := ⟨k, le_rfl, hk⟩
-  unfold basinLevel
-  rw [dite_eq_left hex]
-  exact ⟨(Nat.find_spec hex).1, (Nat.find_spec hex).2,
-    fun t hlt hbt => Nat.find_min hex hlt ⟨by have := (Nat.find_spec hex).1; omega, hbt⟩⟩
-
-private theorem basin_exists_winPair {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop} {κ : Fin r → Fin 4}
-    (hnot : ¬ S0 κ) (hk : InKempeBasin r S0 k κ) :
-    ∃ θ, (θ = 1 ∨ θ = 2 ∨ θ = 3) ∧
-      ∀ Q : KempeCube r θ, κ ∈ Q.corners →
-        ∃ κ' ∈ Q.corners, InKempeBasin r S0 k κ' ∧
-          basinLevel r k S0 κ' < basinLevel r k S0 κ := by
-  obtain ⟨hle, hbas, hmin⟩ := basinLevel_spec hk
-  cases hlev : basinLevel r k S0 κ with
-  | zero =>
-    rw [hlev] at hbas
-    exact absurd hbas hnot
-  | succ t' =>
-    rw [hlev] at hbas
-    rcases hbas with ht' | ⟨θ, hθ1, hθ3, hall⟩
-    · exact absurd ht' (hmin t' (by omega))
-    · refine ⟨θ, by omega, fun Q hQ => ?_⟩
-      obtain ⟨κ', hκ'_mem, hbt'⟩ := inKempeBasin_step_cube hθ1 hθ3 hall Q hQ
-      have hk' : InKempeBasin r S0 k κ' := hbt'.mono (by omega)
-      have hex' : ∃ t, t ≤ k ∧ InKempeBasin r S0 t κ' := ⟨t', by omega, hbt'⟩
-      have hlev'_le : basinLevel r k S0 κ' ≤ t' := by
-        unfold basinLevel
-        rw [dite_eq_left hex']
-        exact Nat.find_min' hex' ⟨by omega, hbt'⟩
-      exact ⟨κ', hκ'_mem, hk', by omega⟩
-
-noncomputable def basinWinPair (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+noncomputable abbrev basinWinPair (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (κ : Fin r → Fin 4) : ℕ :=
-  if h : ¬ S0 κ ∧ InKempeBasin r S0 k κ then
-    Classical.choose (basin_exists_winPair h.1 h.2)
-  else 1
+  allowedBasinWinPair 3 r k S0 κ allowedHi_three.1 allowedHi_three.2
 
 /-- Closed-form static Three-Cone Farkas weights compiled from `InKempeBasin r S0 k`:
 vanishes outside the Kempe basin `U`, sums to `-1 < 0` on `U \ S0`, and sums non-negatively on
-every surviving Catalan `θ`-cube. -/
-noncomputable def basinFarkasWeight (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+every surviving Catalan `θ`-cube. The formula is `allowedBasinFarkasWeight` at `hi = 3`. -/
+noncomputable abbrev basinFarkasWeight (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (θ : ℕ) (κ : Fin r → Fin 4) : ℤ :=
-  let B : ℤ := 4 * (Fintype.card (Fin r → Fin 4) : ℤ)
-  if ¬ S0 κ ∧ InKempeBasin r S0 k κ then
-    let lev := basinLevel r k S0 κ
-    if basinWinPair r k S0 κ = θ then -2 * B ^ (k - lev) - 1 else B ^ (k - lev)
-  else 0
+  allowedBasinFarkasWeight 3 r k S0 θ κ allowedHi_three.1 allowedHi_three.2
 
 private theorem basinFarkasWeight_sum {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
     (κ : Fin r → Fin 4) :
@@ -2589,145 +2959,16 @@ private theorem basinFarkasWeight_sum {r k : ℕ} {S0 : (Fin r → Fin 4) → Pr
     basinFarkasWeight r k S0 2 κ +
     basinFarkasWeight r k S0 3 κ =
       if ¬ S0 κ ∧ InKempeBasin r S0 k κ then -1 else 0 := by
-  by_cases h : ¬ S0 κ ∧ InKempeBasin r S0 k κ
-  · have hwin : basinWinPair r k S0 κ = 1 ∨
-        basinWinPair r k S0 κ = 2 ∨ basinWinPair r k S0 κ = 3 := by
-      unfold basinWinPair
-      rw [dite_eq_left h]
-      exact (Classical.choose_spec (basin_exists_winPair h.1 h.2)).1
-    unfold basinFarkasWeight
-    rw [ite_eq_left h, ite_eq_left h, ite_eq_left h, ite_eq_left h]
-    rcases hwin with h1 | h2 | h3
-    · simp [h1]; ring
-    · simp [h2]; ring
-    · simp [h3]; ring
-  · unfold basinFarkasWeight
-    simp [h]
+  have h := allowedBasinFarkasWeight_sum (r := r) (k := k) (S0 := S0)
+    allowedHi_three.1 allowedHi_three.2 κ
+  rw [sum_Icc_123] at h
+  simpa [basinFarkasWeight, InKempeBasin] using h
 
 private theorem basinFarkasWeight_cube_nonneg {r k θ : ℕ} {S0 : (Fin r → Fin 4) → Prop}
     (Q : KempeCube r θ) (hQ_surv : ∀ κ ∈ Q.corners, ¬ S0 κ) :
     0 ≤ ∑ κ ∈ Q.corners, basinFarkasWeight r k S0 θ κ := by
-  let active := Q.corners.filter (fun κ => InKempeBasin r S0 k κ)
-  by_cases hact : active.Nonempty
-  · let img := active.image (basinLevel r k S0)
-    have himg_ne : img.Nonempty := hact.image _
-    let t_min := img.min' himg_ne
-    obtain ⟨κ_star, hκ_star_act, hκ_star_eq⟩ := Finset.mem_image.mp (Finset.min'_mem img himg_ne)
-    have hκ_star_in : κ_star ∈ Q.corners := (Finset.mem_filter.mp hκ_star_act).1
-    have hκ_star_bas : InKempeBasin r S0 k κ_star := (Finset.mem_filter.mp hκ_star_act).2
-    have ht_le : ∀ κ ∈ active, t_min ≤ basinLevel r k S0 κ :=
-      fun κ hκ => Finset.min'_le img _ (Finset.mem_image_of_mem _ hκ)
-    have ht_le_k : t_min ≤ k := by
-      have h1 := (basinLevel_spec hκ_star_bas).1
-      omega
-    have hnot_win_at_min : ∀ κ ∈ active, basinLevel r k S0 κ = t_min →
-        basinWinPair r k S0 κ ≠ θ := by
-      intro κ hκ_act hlev heq_win
-      have hκ_in := (Finset.mem_filter.mp hκ_act).1
-      have hκ_bas := (Finset.mem_filter.mp hκ_act).2
-      have hcond : ¬ S0 κ ∧ InKempeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hκ_bas⟩
-      have hspec := Classical.choose_spec (basin_exists_winPair hcond.1 hcond.2)
-      have hchoose_eq : Classical.choose (basin_exists_winPair hcond.1 hcond.2) = θ := by
-        unfold basinWinPair at heq_win
-        rwa [dite_eq_left hcond] at heq_win
-      rw [hchoose_eq] at hspec
-      obtain ⟨κ', hκ'_in, hκ'_bas, hlt⟩ := hspec.2 Q hκ_in
-      have := ht_le κ' (Finset.mem_filter.mpr ⟨hκ'_in, hκ'_bas⟩)
-      omega
-    have hN_pos : 0 < Fintype.card (Fin r → Fin 4) := Fintype.card_pos
-    set B : ℤ := 4 * (Fintype.card (Fin r → Fin 4) : ℤ)
-    have hB_pos : 0 < B := by dsimp [B]; omega
-    rw [← Finset.add_sum_erase _ _ hκ_star_in]
-    by_cases hk_le : k ≤ t_min
-    · have hstar_one : basinFarkasWeight r k S0 θ κ_star = 1 := by
-        have hcond : ¬ S0 κ_star ∧ InKempeBasin r S0 k κ_star :=
-          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
-        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
-        have hexp : k - basinLevel r k S0 κ_star = 0 := by omega
-        unfold basinFarkasWeight
-        simp [hcond, hnw, hexp]
-      have hrest_nn : 0 ≤ ∑ κ ∈ Q.corners.erase κ_star, basinFarkasWeight r k S0 θ κ := by
-        apply Finset.sum_nonneg
-        intro κ hκ_er
-        have hκ_in := Finset.mem_of_mem_erase hκ_er
-        by_cases hbas : InKempeBasin r S0 k κ
-        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
-          have h1 := ht_le κ hκ_act
-          have h2 := (basinLevel_spec hbas).1
-          have hlev : basinLevel r k S0 κ = t_min := by omega
-          have hnw := hnot_win_at_min κ hκ_act hlev
-          have hcond : ¬ S0 κ ∧ InKempeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
-          have hexp : k - basinLevel r k S0 κ = 0 := by omega
-          unfold basinFarkasWeight
-          simp [hcond, hnw, hexp]
-        · unfold basinFarkasWeight
-          simp [hbas]
-      omega
-    · let e : ℕ := k - 1 - t_min
-      have hBe_pos : 1 ≤ B ^ e := one_le_pow₀ (by omega : 1 ≤ B)
-      have hstar_val : basinFarkasWeight r k S0 θ κ_star = B * B ^ e := by
-        have hcond : ¬ S0 κ_star ∧ InKempeBasin r S0 k κ_star :=
-          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
-        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
-        have hexp : k - basinLevel r k S0 κ_star = e + 1 := by omega
-        unfold basinFarkasWeight
-        rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
-        change B ^ (k - basinLevel r k S0 κ_star) = B * B ^ e
-        rw [hexp, pow_succ']
-      have hterm_lb : ∀ κ ∈ Q.corners.erase κ_star,
-          -3 * B ^ e ≤ basinFarkasWeight r k S0 θ κ := by
-        intro κ hκ_er
-        have hκ_in := Finset.mem_of_mem_erase hκ_er
-        by_cases hbas : InKempeBasin r S0 k κ
-        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
-          have hcond : ¬ S0 κ ∧ InKempeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
-          by_cases hlev : basinLevel r k S0 κ = t_min
-          · have hnw := hnot_win_at_min κ hκ_act hlev
-            have hval : 0 ≤ basinFarkasWeight r k S0 θ κ := by
-              unfold basinFarkasWeight
-              rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
-              exact pow_nonneg (le_of_lt hB_pos) _
-            omega
-          · have h1 := ht_le κ hκ_act
-            have hexp_le : k - basinLevel r k S0 κ ≤ e := by omega
-            have hpow_le : B ^ (k - basinLevel r k S0 κ) ≤ B ^ e :=
-              pow_le_pow_right₀ (by omega : 1 ≤ B) hexp_le
-            have hpow_nn : 0 ≤ B ^ (k - basinLevel r k S0 κ) := pow_nonneg (le_of_lt hB_pos) _
-            unfold basinFarkasWeight
-            rw [ite_eq_left hcond]
-            split_ifs
-            · change -3 * B ^ e ≤ -2 * B ^ (k - basinLevel r k S0 κ) - 1
-              omega
-            · change -3 * B ^ e ≤ B ^ (k - basinLevel r k S0 κ)
-              omega
-        · unfold basinFarkasWeight
-          rw [ite_eq_right (fun h => hbas h.2)]
-          omega
-      have hsum_lb :
-          ((Q.corners.erase κ_star).card : ℤ) * (-3 * B ^ e) ≤
-            ∑ κ ∈ Q.corners.erase κ_star, basinFarkasWeight r k S0 θ κ := by
-        simpa [Finset.sum_const, nsmul_eq_mul] using Finset.sum_le_sum hterm_lb
-      have hcard1 : (Q.corners.erase κ_star).card + 1 = Q.corners.card :=
-        Finset.card_erase_add_one hκ_star_in
-      have hcard2 : Q.corners.card ≤ Fintype.card (Fin r → Fin 4) := Finset.card_le_univ _
-      let c_er : ℤ := ((Q.corners.erase κ_star).card : ℤ)
-      have hdiff_ge : 3 ≤ B - 3 * c_er := by dsimp [B, c_er]; omega
-      have hprod_ge : 3 * B ^ e ≤ (B - 3 * c_er) * B ^ e :=
-        Int.mul_le_mul_of_nonneg_right hdiff_ge (by omega)
-      have hident : (B - 3 * c_er) * B ^ e = B * B ^ e + c_er * (-3 * B ^ e) := by ring
-      change c_er * (-3 * B ^ e) ≤ _ at hsum_lb
-      rw [hstar_val]
-      omega
-  · rw [Finset.not_nonempty_iff_eq_empty] at hact
-    apply Finset.sum_nonneg
-    intro κ hκ_in
-    have hnot_bas : ¬ InKempeBasin r S0 k κ := by
-      intro hb
-      have : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hb⟩
-      rw [hact] at this
-      exact Finset.notMem_empty _ this
-    unfold basinFarkasWeight
-    simp [hnot_bas]
+  simpa [basinFarkasWeight] using
+    allowedBasinFarkasWeight_cube_nonneg allowedHi_three.1 allowedHi_three.2 Q hQ_surv
 
 /-- **MASTER STATIC THREE-CONE FARKAS REDUCIBILITY FROM `InKempeBasin` (`S_init → S_0`)**:
 Compiles any `k`-round `InKempeBasin` inclusion `S_init ⊆ InKempeBasin r S0 k` directly into
@@ -2828,7 +3069,8 @@ theorem colorable_of_three_cone_basin {n k : ℕ} {T G : SphericalMap n} {ρ : �
 
 /-! ## 9. Sharp 2-Cone Sufficiency (`w₃ ≡ 0`, `θ ∈ {1, 2}` Only)
 
-Sharpens the Farkas Duality Trilogy from 3 cones to **2 cones only**:
+Sharpens the Farkas Duality Trilogy from 3 cones to **2 cones only**.
+`InTwoConeBasin` is `InAllowedBasin 2`; the three-pairing basin above is `InAllowedBasin 3`.
 - `1` cone (`PlanarSpanFarkas`) fails below degree 15 (`ZeroKempeObstruction.TileTree`).
 - **`2` cones** (`θ ∈ {1, 2}`, setting `w₃ ≡ 0`) already close every one of the 633 RSST
   configurations (`249 D + 384 C`) in `UnconditionalFourColor` via `relative_two_cone_farkas_of_basin`.
@@ -2861,15 +3103,12 @@ theorem relative_two_cone_farkas_reducible {n r : ℕ} (M : SphericalMap n) {ρ 
 
 /-- Recursive `k`-round **2-cone** Kempe basin using strictly colour pairings `θ ∈ {1, 2}`
 (dropping `θ = 3` completely). -/
-def InTwoConeBasin (r : ℕ) (S0 : (Fin r → Fin 4) → Prop) : ℕ → (Fin r → Fin 4) → Prop
-  | 0, κ => S0 κ
-  | t + 1, κ =>
-    InTwoConeBasin r S0 t κ ∨
-    ∃ θ, 1 ≤ θ ∧ θ ≤ 2 ∧
-      ∀ M_cat ∈ DCheck.ncm (listTransitions r θ (List.ofFn κ)).length
-          (List.range (listTransitions r θ (List.ofFn κ)).length),
-        ∃ s < 2 ^ ((DCheck.faceReps M_cat (listTransitions r θ (List.ofFn κ)).length).length - 1),
-          InTwoConeBasin r S0 t (cubeCorner κ θ M_cat s)
+abbrev InTwoConeBasin (r : ℕ) (S0 : (Fin r → Fin 4) → Prop) : ℕ → (Fin r → Fin 4) → Prop :=
+  InAllowedBasin 2 r S0
+
+theorem InTwoConeBasin_eq_allowed {r : ℕ} {S0 : (Fin r → Fin 4) → Prop}
+    {t : ℕ} {κ : Fin r → Fin 4} :
+    InTwoConeBasin r S0 t κ = InAllowedBasin 2 r S0 t κ := rfl
 
 theorem InTwoConeBasin.base {r : ℕ} {S0 : (Fin r → Fin 4) → Prop} {κ : Fin r → Fin 4}
     (hs : S0 κ) : InTwoConeBasin r S0 0 κ := hs
@@ -3018,205 +3257,37 @@ private theorem inTwoConeBasin_step_cube {r t θ : ℕ} {S0 : (Fin r → Fin 4) 
   exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr hs_lt, rfl⟩
 
 /-- Minimum 2-cone Kempe round at which `κ` enters `InTwoConeBasin r S0`. -/
-noncomputable def twoConeBasinLevel (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+noncomputable abbrev twoConeBasinLevel (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (κ : Fin r → Fin 4) : ℕ :=
-  if h : ∃ t, t ≤ k ∧ InTwoConeBasin r S0 t κ then Nat.find h else 0
+  allowedBasinLevel 2 r k S0 κ
 
-private theorem twoConeBasinLevel_spec {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop} {κ : Fin r → Fin 4}
-    (hk : InTwoConeBasin r S0 k κ) :
-    twoConeBasinLevel r k S0 κ ≤ k ∧
-    InTwoConeBasin r S0 (twoConeBasinLevel r k S0 κ) κ ∧
-    ∀ t, t < twoConeBasinLevel r k S0 κ → ¬ InTwoConeBasin r S0 t κ := by
-  have hex : ∃ t, t ≤ k ∧ InTwoConeBasin r S0 t κ := ⟨k, le_rfl, hk⟩
-  unfold twoConeBasinLevel
-  rw [dite_eq_left hex]
-  exact ⟨(Nat.find_spec hex).1, (Nat.find_spec hex).2,
-    fun t hlt hbt => Nat.find_min hex hlt ⟨by have := (Nat.find_spec hex).1; omega, hbt⟩⟩
-
-private theorem twoConeBasin_exists_winPair {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
-    {κ : Fin r → Fin 4} (hnot : ¬ S0 κ) (hk : InTwoConeBasin r S0 k κ) :
-    ∃ θ, (θ = 1 ∨ θ = 2) ∧
-      ∀ Q : KempeCube r θ, κ ∈ Q.corners →
-        ∃ κ' ∈ Q.corners, InTwoConeBasin r S0 k κ' ∧
-          twoConeBasinLevel r k S0 κ' < twoConeBasinLevel r k S0 κ := by
-  obtain ⟨hle, hbas, hmin⟩ := twoConeBasinLevel_spec hk
-  cases hlev : twoConeBasinLevel r k S0 κ with
-  | zero =>
-    rw [hlev] at hbas
-    exact absurd hbas hnot
-  | succ t' =>
-    rw [hlev] at hbas
-    rcases hbas with ht' | ⟨θ, hθ1, hθ2, hall⟩
-    · exact absurd ht' (hmin t' (by omega))
-    · refine ⟨θ, by omega, fun Q hQ => ?_⟩
-      obtain ⟨κ', hκ'_mem, hbt'⟩ := inTwoConeBasin_step_cube hθ1 hθ2 hall Q hQ
-      have hk' : InTwoConeBasin r S0 k κ' := hbt'.mono (by omega)
-      have hex' : ∃ t, t ≤ k ∧ InTwoConeBasin r S0 t κ' := ⟨t', by omega, hbt'⟩
-      have hlev'_le : twoConeBasinLevel r k S0 κ' ≤ t' := by
-        unfold twoConeBasinLevel
-        rw [dite_eq_left hex']
-        exact Nat.find_min' hex' ⟨by omega, hbt'⟩
-      exact ⟨κ', hκ'_mem, hk', by omega⟩
-
-noncomputable def twoConeBasinWinPair (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+noncomputable abbrev twoConeBasinWinPair (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (κ : Fin r → Fin 4) : ℕ :=
-  if h : ¬ S0 κ ∧ InTwoConeBasin r S0 k κ then
-    Classical.choose (twoConeBasin_exists_winPair h.1 h.2)
-  else 1
+  allowedBasinWinPair 2 r k S0 κ allowedHi_two.1 allowedHi_two.2
 
 /-- Closed-form static **Two-Cone** Farkas weights (`θ ∈ {1, 2}`, `w₃ ≡ 0`) compiled from
 `InTwoConeBasin r S0 k`: vanishes outside `U`, sums to `w₁ + w₂ = -1 < 0` on `U \ S0`, and sums
-non-negatively on every surviving Catalan `1`-cube and `2`-cube. -/
-noncomputable def twoConeBasinFarkasWeight (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
+non-negatively on every surviving Catalan `1`-cube and `2`-cube. The formula is
+`allowedBasinFarkasWeight` at `hi = 2` (`B = 3 N`, winning weight `-B^(k-ℓ) - 1`). -/
+noncomputable abbrev twoConeBasinFarkasWeight (r k : ℕ) (S0 : (Fin r → Fin 4) → Prop)
     (θ : ℕ) (κ : Fin r → Fin 4) : ℤ :=
-  let B : ℤ := 3 * (Fintype.card (Fin r → Fin 4) : ℤ)
-  if ¬ S0 κ ∧ InTwoConeBasin r S0 k κ then
-    let lev := twoConeBasinLevel r k S0 κ
-    if twoConeBasinWinPair r k S0 κ = θ then -B ^ (k - lev) - 1 else B ^ (k - lev)
-  else 0
+  allowedBasinFarkasWeight 2 r k S0 θ κ allowedHi_two.1 allowedHi_two.2
 
 private theorem twoConeBasinFarkasWeight_sum {r k : ℕ} {S0 : (Fin r → Fin 4) → Prop}
     (κ : Fin r → Fin 4) :
     twoConeBasinFarkasWeight r k S0 1 κ +
     twoConeBasinFarkasWeight r k S0 2 κ =
       if ¬ S0 κ ∧ InTwoConeBasin r S0 k κ then -1 else 0 := by
-  by_cases h : ¬ S0 κ ∧ InTwoConeBasin r S0 k κ
-  · have hwin : twoConeBasinWinPair r k S0 κ = 1 ∨ twoConeBasinWinPair r k S0 κ = 2 := by
-      unfold twoConeBasinWinPair
-      rw [dite_eq_left h]
-      exact (Classical.choose_spec (twoConeBasin_exists_winPair h.1 h.2)).1
-    unfold twoConeBasinFarkasWeight
-    rw [ite_eq_left h, ite_eq_left h, ite_eq_left h]
-    rcases hwin with h1 | h2
-    · simp [h1]; ring
-    · simp [h2]; ring
-  · unfold twoConeBasinFarkasWeight
-    simp [h]
+  have h := allowedBasinFarkasWeight_sum (r := r) (k := k) (S0 := S0)
+    allowedHi_two.1 allowedHi_two.2 κ
+  rw [sum_Icc_12] at h
+  simpa [twoConeBasinFarkasWeight, InTwoConeBasin] using h
 
 private theorem twoConeBasinFarkasWeight_cube_nonneg {r k θ : ℕ} {S0 : (Fin r → Fin 4) → Prop}
     (Q : KempeCube r θ) (hQ_surv : ∀ κ ∈ Q.corners, ¬ S0 κ) :
     0 ≤ ∑ κ ∈ Q.corners, twoConeBasinFarkasWeight r k S0 θ κ := by
-  let active := Q.corners.filter (fun κ => InTwoConeBasin r S0 k κ)
-  by_cases hact : active.Nonempty
-  · let img := active.image (twoConeBasinLevel r k S0)
-    have himg_ne : img.Nonempty := hact.image _
-    let t_min := img.min' himg_ne
-    obtain ⟨κ_star, hκ_star_act, hκ_star_eq⟩ := Finset.mem_image.mp (Finset.min'_mem img himg_ne)
-    have hκ_star_in : κ_star ∈ Q.corners := (Finset.mem_filter.mp hκ_star_act).1
-    have hκ_star_bas : InTwoConeBasin r S0 k κ_star := (Finset.mem_filter.mp hκ_star_act).2
-    have ht_le : ∀ κ ∈ active, t_min ≤ twoConeBasinLevel r k S0 κ :=
-      fun κ hκ => Finset.min'_le img _ (Finset.mem_image_of_mem _ hκ)
-    have ht_le_k : t_min ≤ k := by
-      have h1 := (twoConeBasinLevel_spec hκ_star_bas).1
-      omega
-    have hnot_win_at_min : ∀ κ ∈ active, twoConeBasinLevel r k S0 κ = t_min →
-        twoConeBasinWinPair r k S0 κ ≠ θ := by
-      intro κ hκ_act hlev heq_win
-      have hκ_in := (Finset.mem_filter.mp hκ_act).1
-      have hκ_bas := (Finset.mem_filter.mp hκ_act).2
-      have hcond : ¬ S0 κ ∧ InTwoConeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hκ_bas⟩
-      have hspec := Classical.choose_spec (twoConeBasin_exists_winPair hcond.1 hcond.2)
-      have hchoose_eq : Classical.choose (twoConeBasin_exists_winPair hcond.1 hcond.2) = θ := by
-        unfold twoConeBasinWinPair at heq_win
-        rwa [dite_eq_left hcond] at heq_win
-      rw [hchoose_eq] at hspec
-      obtain ⟨κ', hκ'_in, hκ'_bas, hlt⟩ := hspec.2 Q hκ_in
-      have := ht_le κ' (Finset.mem_filter.mpr ⟨hκ'_in, hκ'_bas⟩)
-      omega
-    have hN_pos : 0 < Fintype.card (Fin r → Fin 4) := Fintype.card_pos
-    set B : ℤ := 3 * (Fintype.card (Fin r → Fin 4) : ℤ)
-    have hB_pos : 0 < B := by dsimp [B]; omega
-    rw [← Finset.add_sum_erase _ _ hκ_star_in]
-    by_cases hk_le : k ≤ t_min
-    · have hstar_one : twoConeBasinFarkasWeight r k S0 θ κ_star = 1 := by
-        have hcond : ¬ S0 κ_star ∧ InTwoConeBasin r S0 k κ_star :=
-          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
-        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
-        have hexp : k - twoConeBasinLevel r k S0 κ_star = 0 := by omega
-        unfold twoConeBasinFarkasWeight
-        simp [hcond, hnw, hexp]
-      have hrest_nn : 0 ≤ ∑ κ ∈ Q.corners.erase κ_star, twoConeBasinFarkasWeight r k S0 θ κ := by
-        apply Finset.sum_nonneg
-        intro κ hκ_er
-        have hκ_in := Finset.mem_of_mem_erase hκ_er
-        by_cases hbas : InTwoConeBasin r S0 k κ
-        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
-          have h1 := ht_le κ hκ_act
-          have h2 := (twoConeBasinLevel_spec hbas).1
-          have hlev : twoConeBasinLevel r k S0 κ = t_min := by omega
-          have hnw := hnot_win_at_min κ hκ_act hlev
-          have hcond : ¬ S0 κ ∧ InTwoConeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
-          have hexp : k - twoConeBasinLevel r k S0 κ = 0 := by omega
-          unfold twoConeBasinFarkasWeight
-          simp [hcond, hnw, hexp]
-        · unfold twoConeBasinFarkasWeight
-          simp [hbas]
-      omega
-    · let e : ℕ := k - 1 - t_min
-      have hBe_pos : 1 ≤ B ^ e := one_le_pow₀ (by omega : 1 ≤ B)
-      have hstar_val : twoConeBasinFarkasWeight r k S0 θ κ_star = B * B ^ e := by
-        have hcond : ¬ S0 κ_star ∧ InTwoConeBasin r S0 k κ_star :=
-          ⟨hQ_surv κ_star hκ_star_in, hκ_star_bas⟩
-        have hnw := hnot_win_at_min κ_star hκ_star_act hκ_star_eq
-        have hexp : k - twoConeBasinLevel r k S0 κ_star = e + 1 := by omega
-        unfold twoConeBasinFarkasWeight
-        rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
-        change B ^ (k - twoConeBasinLevel r k S0 κ_star) = B * B ^ e
-        rw [hexp, pow_succ']
-      have hterm_lb : ∀ κ ∈ Q.corners.erase κ_star,
-          -2 * B ^ e ≤ twoConeBasinFarkasWeight r k S0 θ κ := by
-        intro κ hκ_er
-        have hκ_in := Finset.mem_of_mem_erase hκ_er
-        by_cases hbas : InTwoConeBasin r S0 k κ
-        · have hκ_act : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hbas⟩
-          have hcond : ¬ S0 κ ∧ InTwoConeBasin r S0 k κ := ⟨hQ_surv κ hκ_in, hbas⟩
-          by_cases hlev : twoConeBasinLevel r k S0 κ = t_min
-          · have hnw := hnot_win_at_min κ hκ_act hlev
-            have hval : 0 ≤ twoConeBasinFarkasWeight r k S0 θ κ := by
-              unfold twoConeBasinFarkasWeight
-              rw [ite_eq_left hcond, ite_eq_right (fun h => hnw h)]
-              exact pow_nonneg (le_of_lt hB_pos) _
-            omega
-          · have h1 := ht_le κ hκ_act
-            have hexp_le : k - twoConeBasinLevel r k S0 κ ≤ e := by omega
-            have hpow_le : B ^ (k - twoConeBasinLevel r k S0 κ) ≤ B ^ e :=
-              pow_le_pow_right₀ (by omega : 1 ≤ B) hexp_le
-            have hpow_nn : 0 ≤ B ^ (k - twoConeBasinLevel r k S0 κ) := pow_nonneg (le_of_lt hB_pos) _
-            unfold twoConeBasinFarkasWeight
-            rw [ite_eq_left hcond]
-            split_ifs
-            · change -2 * B ^ e ≤ -B ^ (k - twoConeBasinLevel r k S0 κ) - 1
-              omega
-            · change -2 * B ^ e ≤ B ^ (k - twoConeBasinLevel r k S0 κ)
-              omega
-        · unfold twoConeBasinFarkasWeight
-          rw [ite_eq_right (fun h => hbas h.2)]
-          omega
-      have hsum_lb :
-          ((Q.corners.erase κ_star).card : ℤ) * (-2 * B ^ e) ≤
-            ∑ κ ∈ Q.corners.erase κ_star, twoConeBasinFarkasWeight r k S0 θ κ := by
-        simpa [Finset.sum_const, nsmul_eq_mul] using Finset.sum_le_sum hterm_lb
-      have hcard1 : (Q.corners.erase κ_star).card + 1 = Q.corners.card :=
-        Finset.card_erase_add_one hκ_star_in
-      have hcard2 : Q.corners.card ≤ Fintype.card (Fin r → Fin 4) := Finset.card_le_univ _
-      let c_er : ℤ := ((Q.corners.erase κ_star).card : ℤ)
-      have hdiff_ge : 2 ≤ B - 2 * c_er := by dsimp [B, c_er]; omega
-      have hprod_ge : 2 * B ^ e ≤ (B - 2 * c_er) * B ^ e :=
-        Int.mul_le_mul_of_nonneg_right hdiff_ge (by omega)
-      have hident : (B - 2 * c_er) * B ^ e = B * B ^ e + c_er * (-2 * B ^ e) := by ring
-      change c_er * (-2 * B ^ e) ≤ _ at hsum_lb
-      rw [hstar_val]
-      omega
-  · rw [Finset.not_nonempty_iff_eq_empty] at hact
-    apply Finset.sum_nonneg
-    intro κ hκ_in
-    have hnot_bas : ¬ InTwoConeBasin r S0 k κ := by
-      intro hb
-      have : κ ∈ active := Finset.mem_filter.mpr ⟨hκ_in, hb⟩
-      rw [hact] at this
-      exact Finset.notMem_empty _ this
-    unfold twoConeBasinFarkasWeight
-    simp [hnot_bas]
+  simpa [twoConeBasinFarkasWeight] using
+    allowedBasinFarkasWeight_cube_nonneg allowedHi_two.1 allowedHi_two.2 Q hQ_surv
 
 /-- **MASTER STATIC TWO-CONE FARKAS REDUCIBILITY FROM `InTwoConeBasin` (`w₃ ≡ 0`, `S_init → S_0`)**:
 Compiles any `k`-round 2-cone basin inclusion `S_init ⊆ InTwoConeBasin r S0 k` directly into
