@@ -360,42 +360,97 @@ def synth_all_1017_k3progs(cfs, eqRs, eqIs):
     return dprogs, cprogs
 
 
+def _build_lbl_uf(r: int, m: int, eqR: list[tuple[int, int]], eqI: list[tuple[int, int]]) -> list[int]:
+    n = m + r
+    parent = list(range(n))
+
+    def find(x: int) -> int:
+        while parent[x] != x:
+            x = parent[x]
+        return x
+
+    def union(a: int, b: int) -> None:
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            if ra < rb:
+                parent[rb] = ra
+            else:
+                parent[ra] = rb
+
+    for t, a in eqR:
+        union(a, m + t)
+    for a, b in eqI:
+        union(a, b)
+    seen: dict[int, int] = {}
+    out: list[int] = []
+    for x in range(n):
+        rt = find(x)
+        if rt not in seen:
+            seen[rt] = len(seen)
+        out.append(seen[rt])
+    return out
+
+
 def parse_unified_tangle_data(lean_path: str):
     """Parses `cf_0..632` and the 384 `(eqR_i, eqI_i, lbl_i)` from `FastTangleData633.lean`
-    (asserting 0 hardcoded `dprog_*`/`cprog_*` ASTs, which are synthesized in-kernel by `PureTangleKempe.synthDProg`/`synthCProg`)."""
+    (supporting both the single-source-of-truth `cSpecs384` + `rsst633Configs` projection and legacy
+    explicit `cf_*` definitions, while asserting 0 hardcoded `dprog_*`/`cprog_*` ASTs)."""
     txt = open(lean_path, encoding="utf-8").read()
     cfs, eqRs, eqIs, lbls = {}, {}, {}, {}
-    hardcoded_progs = 0
-    for line in txt.splitlines():
-        if line.startswith("def cf_"):
-            m = re.match(
-                rf'def cf_(\d+) : Conf := \{{ name := "([^"]+)", r := (\d+), m := (\d+), ringAdj := ({ARR2D_PAT}), intAdj := ({ARR2D_PAT})\s*\}}',
-                line,
-            )
-            assert m is not None, line[:80]
-            cid = int(m.group(1))
-            cfs[cid] = {
-                "name": m.group(2),
-                "r": int(m.group(3)),
-                "m": int(m.group(4)),
-                "ringAdj": _parse_adj2d_fp(m.group(5)),
-                "intAdj": _parse_adj2d_fp(m.group(6)),
-            }
-        elif line.startswith("def dprog_") or line.startswith("def cprog_"):
-            hardcoded_progs += 1
-        elif line.startswith("def eqR_"):
-            m = re.match(r"def eqR_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
-            assert m is not None
-            eqRs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
-        elif line.startswith("def eqI_"):
-            m = re.match(r"def eqI_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
-            assert m is not None
-            eqIs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
-        elif line.startswith("def lbl_"):
-            m = re.match(r"def lbl_(\d+) : List Nat := (\[.*\])", line)
-            assert m is not None
-            lbls[int(m.group(1))] = _parse_nat_list_fp(m.group(2))
+    hardcoded_progs = sum(
+        1 for line in txt.splitlines() if line.startswith("def dprog_") or line.startswith("def cprog_")
+    )
     assert hardcoded_progs == 0, f"Expected 0 hardcoded dprog/cprog ASTs in FastTangleData633.lean, found {hardcoded_progs}!"
+
+    if "def cSpecs384" in txt:
+        ddata_path = os.path.join(os.path.dirname(os.path.dirname(lean_path)), "Discharging", "DischargingData633.lean")
+        _, cfgs = parse_schemas_and_configs(ddata_path)
+        for cid, r, m_int, _, rot in cfgs:
+            cfs[cid] = {
+                "name": str(cid),
+                "r": r,
+                "m": m_int,
+                "ringAdj": [sorted({v for is_r, v in row if is_r}) for row in rot],
+                "intAdj": [sorted({v for is_r, v in row if not is_r}) for row in rot],
+            }
+        m_cs = re.search(r"def cSpecs384[^=]*:=\s*\[(.*?)\n\]", txt, re.S)
+        assert m_cs is not None
+        for m in re.finditer(r"^\s*\((\d+),\s*(\[[^\n]*\]),\s*(\[[^\n]*\])\)", m_cs.group(1), re.M):
+            cid = int(m.group(1))
+            eqR = _parse_pair_list_fp(m.group(2))
+            eqI = _parse_pair_list_fp(m.group(3))
+            eqRs[cid] = eqR
+            eqIs[cid] = eqI
+            lbls[cid] = _build_lbl_uf(cfs[cid]["r"], cfs[cid]["m"], eqR, eqI)
+    else:
+        for line in txt.splitlines():
+            if line.startswith("def cf_"):
+                m = re.match(
+                    rf'def cf_(\d+) : Conf := \{{ name := "([^"]+)", r := (\d+), m := (\d+), ringAdj := ({ARR2D_PAT}), intAdj := ({ARR2D_PAT})\s*\}}',
+                    line,
+                )
+                assert m is not None, line[:80]
+                cid = int(m.group(1))
+                cfs[cid] = {
+                    "name": m.group(2),
+                    "r": int(m.group(3)),
+                    "m": int(m.group(4)),
+                    "ringAdj": _parse_adj2d_fp(m.group(5)),
+                    "intAdj": _parse_adj2d_fp(m.group(6)),
+                }
+            elif line.startswith("def eqR_"):
+                m = re.match(r"def eqR_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+                assert m is not None
+                eqRs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+            elif line.startswith("def eqI_"):
+                m = re.match(r"def eqI_(\d+) : List \(Nat × Nat\) := (\[.*\])", line)
+                assert m is not None
+                eqIs[int(m.group(1))] = _parse_pair_list_fp(m.group(2))
+            elif line.startswith("def lbl_"):
+                m = re.match(r"def lbl_(\d+) : List Nat := (\[.*\])", line)
+                assert m is not None
+                lbls[int(m.group(1))] = _parse_nat_list_fp(m.group(2))
+
     assert len(cfs) == 633 and len(eqRs) == 384 and len(eqIs) == 384 and len(lbls) == 384
     dprogs, cprogs = synth_all_1017_k3progs(cfs, eqRs, eqIs)
     return cfs, dprogs, eqRs, eqIs, lbls, cprogs
@@ -1780,18 +1835,23 @@ def verify_committed_h9_shards(rules, cfgs, count_words: bool = True) -> Tuple[i
         assert os.path.exists(deg_path), f"Missing H9Deg{d:02d}.lean"
         src_path = base_path if os.path.exists(base_path) else deg_path
 
-        rtxt = open(src_path, encoding="utf-8").read().replace("true", "True").replace("false", "False")
-        out_r = ast.literal_eval(re.search(r"def outR : List OutRule :=\s*(.*?)\n\ndef inB", rtxt, re.S).group(1))
-        in_b = ast.literal_eval(re.search(r"def inB : List SecBuckets :=\s*(.*?)\n\n(?:def inBClq|(?:private )?def topoEmbs)", rtxt, re.S).group(1))
+        raw_src = open(src_path, encoding="utf-8").read()
+        rtxt = raw_src.replace("true", "True").replace("false", "False")
+        if f"def outR : List OutRule := compileOutRules {d} DischargingExec.rules66.toList" in raw_src:
+            assert f"def inB : List SecBuckets := compileInBuckets {d} DischargingExec.rules66.toList" in raw_src
+            out_r = _compile_out_rules_damped(d, rules)
+            in_b = _compile_in_buckets_damped(d, rules)
+        else:
+            out_r = ast.literal_eval(re.search(r"def outR : List OutRule :=\s*(.*?)\n\ndef inB", rtxt, re.S).group(1))
+            in_b = ast.literal_eval(re.search(r"def inB : List SecBuckets :=\s*(.*?)\n\n(?:def inBClq|(?:private )?def topoEmbs)", rtxt, re.S).group(1))
+            assert _compile_out_rules_damped(d, rules) == out_r, f"compileOutRules mismatch on d={d}"
+            assert _compile_in_buckets_damped(d, rules) == in_b, f"compileInBuckets mismatch on d={d}"
 
         topo_chunks = re.findall(r"(?:private )?def topoEmbs(?:_\d+)? : List EmbWildItem :=\s*(\[.*?\n\])", rtxt, re.S)
         assert topo_chunks, f"Missing topoEmbs in {src_path}"
         topo_embs = []
         for ch in topo_chunks:
             topo_embs.extend(ast.literal_eval(ch))
-
-        assert _compile_out_rules_damped(d, rules) == out_r, f"compileOutRules mismatch on d={d}"
-        assert _compile_in_buckets_damped(d, rules) == in_b, f"compileInBuckets mismatch on d={d}"
 
         tot_topo += len(topo_embs)
         embs = _expand_topo_embs(d, topo_embs)

@@ -47,24 +47,23 @@ with tempfile.TemporaryDirectory() as tmpd:
     code = f"""
 import Lean
 open Lean
-def inspectMod (mod : Name) (thms : List Name) : IO (List (Name × List Name × String)) := do
+def inspectModExpr (mod : Name) (decls : List Name) : IO (List (Name × List Name × Expr)) := do
   initSearchPath (← findSysroot) ("{tmpd}:{lp}".splitOn ":" |>.map System.FilePath.mk)
   let env ← importModules #[{{ module := mod }}] {{}}
   let mut out := []
-  for t in thms do
+  for t in decls do
     match env.find? t with
     | none => throw <| IO.userError s!"Missing {{t}} in {{mod}}"
-    | some ci =>
-      let fmt ← Prod.fst <$> (Meta.MetaM.toIO (Meta.ppExpr ci.type) {{ fileName := "", fileMap := default }} {{ env := env }})
-      out := out ++ [(t, ci.levelParams, toString fmt)]
+    | some ci => out := out ++ [(t, ci.levelParams, ci.type)]
   return out
 #eval do
   let thms := [{thms_lean}]
-  let c ← inspectMod `ChallengeAuditTmp thms
-  let s ← inspectMod `{cfg["solution_module"]} thms
-  if c != s then
-    throw <| IO.userError s!"Comparator mismatch between Challenge.lean and Main.lean:\\n{{c}}\\nvs\\n{{s}}"
-  IO.println s!"  [PASS] Challenge.lean <-> {cfg['solution_module']}.lean: exact {len(cfg['theorem_names'])}/{len(cfg['theorem_names'])} ConstantVal match (levelParams + type)."
+  let c ← inspectModExpr `ChallengeAuditTmp thms
+  let s ← inspectModExpr `{cfg["solution_module"]} thms
+  for ((tn, clp, ct), (sn, slp, st)) in c.zip s do
+    if tn != sn || clp != slp || !(Expr.equal ct st) then
+      throw <| IO.userError s!"Comparator Expr.equal mismatch on {{tn}}: {{clp}} vs {{slp}}"
+  IO.println s!"  [PASS] Challenge.lean <-> {cfg['solution_module']}.lean: strict {len(cfg['theorem_names'])}/{len(cfg['theorem_names'])} Expr.equal + levelParams match."
 """
     res = subprocess.run([os.path.join(tc, "bin/lean"), "--stdin"], input=code, env=env, text=True, capture_output=True)
     if res.returncode != 0:
@@ -133,6 +132,8 @@ for pure_thm in [
     "FourColor.TwoConeFarkas.birkhoff_reducible_three_cone_farkas",
     "FourColor.TwoConeFarkas.seven_ring_reducible_three_cone_farkas",
     "FourColor.TwoConeFarkas.three_cone_farkas_of_kempe_levels",
+    "FourColor.TwoConeFarkas.relative_allowed_farkas_of_basin",
+    "FourColor.TwoConeFarkas.colorable_of_allowed_basin",
     "FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin",
     "FourColor.TwoConeFarkas.colorable_of_two_cone_basin",
     "FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin",
@@ -197,8 +198,8 @@ echo "=== [5/5] Checking Forbidden Construct Hygiene Across Active Import Cone =
 python3 "$REPO_ROOT/referee_kit/verify_standalone.py" --cone-only
 
 if command -v lean4checker >/dev/null 2>&1 && lean4checker --help >/dev/null 2>&1; then
-  echo "=== [Optional] Running lean4checker --fresh UnconditionalFourColor ==="
-  LEAN_PATH="$LP" lean4checker --fresh UnconditionalFourColor
+  echo "=== [Optional] Running lean4checker --fresh Main ==="
+  LEAN_PATH="$LP" lean4checker --fresh Main
 fi
 
 echo "=== ALL KERNEL + STANDALONE AUDIT GATES PASSED (EXIT 0) ==="

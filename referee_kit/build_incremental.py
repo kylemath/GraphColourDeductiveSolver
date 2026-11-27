@@ -215,6 +215,31 @@ def ensure_dirs_and_mathlib() -> str:
         l1_stage.unlink()
     l1_stage.mkdir(parents=True, exist_ok=True)
 
+    # Assert zero module-name collisions between local SimpleGraph/ modules and upstream Mathlib
+    pristine_pkg_ml = REPO_ROOT / ".lake/packages/mathlib/Mathlib"
+    if pristine_pkg_ml.is_dir():
+        for sg_file in SG_DIR.rglob("*.lean"):
+            rel = sg_file.relative_to(SG_DIR)
+            up_cand = pristine_pkg_ml / "Combinatorics/SimpleGraph" / rel
+            if up_cand.exists():
+                raise RuntimeError(
+                    f"Local SimpleGraph module {sg_file} collides with upstream Mathlib module {up_cand}!"
+                )
+    elif (MATHLIB_BUILD / ".git").exists():
+        res_ls = subprocess.run(
+            ["git", "-C", str(MATHLIB_BUILD), "ls-tree", "-r", "--name-only", "HEAD", "Mathlib/Combinatorics/SimpleGraph"],
+            capture_output=True,
+            text=True,
+        )
+        if res_ls.returncode == 0:
+            upstream_tracked = set(res_ls.stdout.splitlines())
+            for sg_file in SG_DIR.rglob("*.lean"):
+                rel_s = "Mathlib/Combinatorics/SimpleGraph/" + sg_file.relative_to(SG_DIR).as_posix()
+                if rel_s in upstream_tracked:
+                    raise RuntimeError(
+                        f"Local SimpleGraph module {sg_file} collides with tracked upstream Mathlib file {rel_s}!"
+                    )
+
     pkg_roots = [REPO_ROOT / ".lake/packages", MATHLIB_BUILD / ".lake/packages"]
     pkgs: list[str] = []
     seen_pkg_names: set[str] = set()
@@ -387,12 +412,17 @@ def main() -> None:
                 to_compile.append(m)
 
         if to_compile:
-            heavy_certs = any(
-                m.startswith(("H9Deg", "PureCerts"))
-                for m in to_compile
-            )
-            heavy_cap = int(os.environ.get("LEAN_HEAVY_WORKERS", "1"))
-            workers = min(heavy_cap if heavy_certs else 8, os.cpu_count() or 4)
+            has_red = any(m.startswith("PureCerts") for m in to_compile)
+            has_dis = any(m.startswith("H9Deg") for m in to_compile)
+            cpu_cap = os.cpu_count() or 4
+            if "LEAN_HEAVY_WORKERS" in os.environ and (has_red or has_dis):
+                workers = min(int(os.environ["LEAN_HEAVY_WORKERS"]), cpu_cap)
+            elif has_red:
+                workers = min(int(os.environ.get("LEAN_REDUCIBILITY_WORKERS", "1")), cpu_cap)
+            elif has_dis:
+                workers = min(int(os.environ.get("LEAN_DISCHARGING_WORKERS", "6")), cpu_cap)
+            else:
+                workers = min(8, cpu_cap)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
                 futs = [ex.submit(build_module, m, mods[m], lp) for m in to_compile]
                 for fut in futs:

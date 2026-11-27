@@ -794,6 +794,8 @@ end SkepticalAudit
 #print axioms PureTangleSoundness.checkDProg_sound
 #print axioms PureTangleSoundness.checkCProg_complete
 #print axioms PureTangleSoundness.oneTheta_sound
+#print axioms FourColor.TwoConeFarkas.relative_allowed_farkas_of_basin
+#print axioms FourColor.TwoConeFarkas.colorable_of_allowed_basin
 #print axioms FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin
 #print axioms FourColor.TwoConeFarkas.colorable_of_two_cone_basin
 #print axioms FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin

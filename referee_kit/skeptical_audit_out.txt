@@ -81,6 +81,8 @@
 'PureTangleSoundness.checkDProg_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PureTangleSoundness.checkCProg_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PureTangleSoundness.oneTheta_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.relative_allowed_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.TwoConeFarkas.colorable_of_allowed_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.TwoConeFarkas.relative_two_cone_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.TwoConeFarkas.colorable_of_two_cone_basin' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.TwoConeFarkas.relative_three_cone_farkas_of_basin' depends on axioms: [propext, Classical.choice, Quot.sound]

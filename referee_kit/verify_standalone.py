@@ -5,11 +5,11 @@ Zero-Dependency Standalone Referee Cross-Verifier (Referee Track A)
 Requires ONLY the Python 3.9+ standard library (0 third-party packages, no Lean installation needed).
 
 Independently verifies directly from raw `.lean` source text:
-  1. Complete transitive import cone of `UnconditionalFourColor.lean` (260 active modules), pure-Mathlib
+  1. Complete transitive import cone of `UnconditionalFourColor.lean` (175 active modules), pure-Mathlib
      zero-trust specification gate `FourColor/Statements.lean` (0 local imports), `FourColor/Main.lean`,
      Farkas trilogy modules (`PlanarSpanFarkas`, `TwoConeFarkas`, `ZeroKempeObstruction`), and
      `referee_kit/SkepticalAudit.lean` + `referee_kit/TriTrieBench.lean`, strict 1-module vertex cut at
-     `ClassicalPlanarInterface.lean`, zero-snapshot `PureCerts00..63` check, and hardened lexical +
+     `ClassicalPlanarInterface.lean`, zero-snapshot `PureCerts00..31` check, and hardened lexical +
      token-level zero-trust static scan (`0` `native_decide`, `0` custom `axiom`, `0` `opaque`,
      `0` `sorry`/`admit`, `0` `unsafe`/`partial`, `0` `extern`/`implemented_by`/`csimp`,
      `0` `elab`/`macro`/`run_meta`, `0` `addDecl`/`mkSorryAx`/`ofReduceBool`/`ofReduceNat`/`trustCompiler`,
@@ -23,9 +23,10 @@ Independently verifies directly from raw `.lean` source text:
      exact graph/rotation bijection (`checkActiveCfgsMatch`, `rotFullOK` including `ringFanOK`),
      Gauss-Bonnet identity `r = 4 + 2m - 6*Q_int(K) - f_int`, unified C-quotient safe-contraction
      certificates (`admissibleXM`, `foldSafeX`, `coherB`, `chordOrCycB` across all `384` C-entries =
-     `333` ring-injective + `51` ring-merging), full Catalan Kempe basin closure, and explicit
-     zero-round Two-Cone/Three-Cone Farkas certificate verification (`twoConeBasinFarkasWeight` / `basinFarkasWeight`
-     on `S_init \\ S_0` and `0 <= sum_{Q} w_theta` across surviving Catalan cubes).
+     `333` ring-injective + `51` ring-merging), strict two-pairing (`θ ∈ {1, 2}`, `w_3 ≡ 0`) Catalan Kempe
+     closure on the `Z_2 = {id, perm213}` quotient across all `633` configurations, and explicit unquotiented
+     `cubeCorner` + closed-form `allowedBasinFarkasWeight 2` (`B = 3 * 4^r`, winning weight `-B^(k - lev) - 1`,
+     `w_1 + w_2 = -1`, `0 <= sum_{Q} w_theta`) verification across all `r <= 9` configurations.
   4. Exact skew-symmetry of all `R = 66` positive 2-ball discharging rules (`rules66`, `scaleM10 = 10`,
      `35` schemas), exact 5-gram incoming max-SAT ceiling `<= cp3Gram <= 6` across all `5^5 = 3,125`
      5-grams (`d >= 15 -> 60 - 4d <= 0`), and verification of all `39,235` canonical link words
@@ -383,18 +384,22 @@ def verify_import_cone_and_trust() -> int:
     return len(visited)
 
 
-def _ring_s4_colourings(r: int) -> list[int]:
-    cur = [(0, 1)]
+def _ring_z2_colourings(r: int) -> list[int]:
+    """All proper 4-colourings of `C_r` with `c[0] = 0`, quotiented ONLY by `Z_2 = {id, perm213}`
+    (swapping colours `1 <-> 2` while fixing `0` and `3`, matching `InTwoConeBasin.map_perm_fix3`:
+    e.g. `92` classes at `r = 6`, `273` at `r = 7`, `597,871` at `r = 14`)."""
+    cur = [(0, False)]  # (packed_k, seen_1_or_2)
     for i in range(1, r):
         nxt = []
         sh, sh_prev, is_last = 2 * i, 2 * (i - 1), (i + 1 == r)
-        for k, used in cur:
+        for k, seen12 in cur:
             prev = (k >> sh_prev) & 3
-            c0 = k & 3
-            lim = 4 if used >= 3 else used + 1
-            for c in range(lim):
-                if c != prev and (not is_last or c != c0):
-                    nxt.append((k | (c << sh), used + 1 if c == used else used))
+            for c in range(4):
+                if c == prev or (is_last and c == 0):
+                    continue
+                if not seen12 and c == 2:
+                    continue
+                nxt.append((k | (c << sh), seen12 or (c in (1, 2))))
         cur = nxt
     return [k for k, _ in cur]
 
@@ -415,7 +420,7 @@ def _idx_of_code(r: int, k: int) -> int:
 
 
 def _build_ring_v4_ctx(r: int):
-    """Builds `(prop_mask, cm[r][4], s4_ks, s4_idxs, perm213_idxs, perm321_idxs)` for ring size `r`."""
+    """Builds `(prop_mask, cm[r][4], z2_ks, z2_idxs, perm213_idxs, perm321_idxs)` for ring size `r`."""
     d = r - 1
     n_tot = 3 ** d
     cols = [[0] * n_tot for _ in range(r)]
@@ -435,18 +440,18 @@ def _build_ring_v4_ctx(r: int):
             cm_bytes[t][cols[t][idx]][b_i] |= bit
     prop = int.from_bytes(prop_bytes, "little")
     cm = [[int.from_bytes(cm_bytes[t][c], "little") for c in range(4)] for t in range(r)]
-    s4_ks = _ring_s4_colourings(r)
-    s4_idxs = [_idx_of_code(r, k) for k in s4_ks]
+    z2_ks = _ring_z2_colourings(r)
+    z2_idxs = [_idx_of_code(r, k) for k in z2_ks]
     p213 = (0, 2, 1, 3)
     p321 = (0, 3, 2, 1)
-    s4_idxs_213 = []
-    s4_idxs_321 = []
-    for k in s4_ks:
+    z2_idxs_213 = []
+    z2_idxs_321 = []
+    for k in z2_ks:
         k213 = sum(p213[(k >> (2 * t)) & 3] << (2 * t) for t in range(r))
         k321 = sum(p321[(k >> (2 * t)) & 3] << (2 * t) for t in range(r))
-        s4_idxs_213.append(_idx_of_code(r, k213))
-        s4_idxs_321.append(_idx_of_code(r, k321))
-    return prop, cm, s4_ks, s4_idxs, s4_idxs_213, s4_idxs_321
+        z2_idxs_213.append(_idx_of_code(r, k213))
+        z2_idxs_321.append(_idx_of_code(r, k321))
+    return prop, cm, z2_ks, z2_idxs, z2_idxs_213, z2_idxs_321
 
 
 def _eval_k3prog_mask_v4(r: int, prop: int, cm: list[list[int]], ops: list[tuple]) -> int:
@@ -647,16 +652,18 @@ def verify_seedk3_programs_all1017():
 
     spoke_gadgets = 0
     eq_gadgets = 0
-    dmasks_s4: dict[int, int] = {}
-    cmasks_s4: dict[int, int] = {}
-    ring_s4_ks: dict[int, list[int]] = {}
+    dmasks_z2: dict[int, int] = {}
+    cmasks_z2: dict[int, int] = {}
+    dmasks_v4_small: dict[int, int] = {}
+    cmasks_v4_small: dict[int, int] = {}
+    ring_z2_ks: dict[int, list[int]] = {}
 
     for r in sorted(by_r.keys()):
-        prop, cm, s4_ks, s4_idxs, s4_idxs_213, s4_idxs_321 = _build_ring_v4_ctx(r)
-        ring_s4_ks[r] = s4_ks
+        prop, cm, z2_ks, z2_idxs, z2_idxs_213, z2_idxs_321 = _build_ring_v4_ctx(r)
+        ring_z2_ks[r] = z2_ks
         n_v4_bytes = (3 ** (r - 1) + 7) // 8
-        n_s4_bytes = (len(s4_idxs) + 7) // 8
-        s4_triples = [
+        n_z2_bytes = (len(z2_idxs) + 7) // 8
+        z2_triples = [
             (
                 pos >> 3,
                 1 << (pos & 7),
@@ -667,14 +674,14 @@ def verify_seedk3_programs_all1017():
                 i321 >> 3,
                 i321 & 7,
             )
-            for pos, (i0, i213, i321) in enumerate(zip(s4_idxs, s4_idxs_213, s4_idxs_321))
+            for pos, (i0, i213, i321) in enumerate(zip(z2_idxs, z2_idxs_213, z2_idxs_321))
         ]
 
-        def _extract_s4_mask(mv4: int, label: str) -> int:
+        def _extract_z2_mask(mv4: int, label: str) -> int:
             assert (mv4 & ~prop) == 0
             mb = mv4.to_bytes(n_v4_bytes, "little")
-            out_b = bytearray(n_s4_bytes)
-            for pb, pbit, b0i, s0, b1i, s1, b2i, s2 in s4_triples:
+            out_b = bytearray(n_z2_bytes)
+            for pb, pbit, b0i, s0, b1i, s1, b2i, s2 in z2_triples:
                 v0 = (mb[b0i] >> s0) & 1
                 if v0 != ((mb[b1i] >> s1) & 1) or v0 != ((mb[b2i] >> s2) & 1):
                     raise AssertionError(f"S3 equivariance failed on {label}")
@@ -686,18 +693,186 @@ def verify_seedk3_programs_all1017():
             cf = cfs[cid]
             spoke_gadgets += _check_dprog_pure(cf, dprogs[cid])
             mv4_d = _eval_k3prog_mask_v4(r, prop, cm, dprogs[cid])
-            dmasks_s4[cid] = _extract_s4_mask(mv4_d, f"dprog_{cid}")
+            dmasks_z2[cid] = _extract_z2_mask(mv4_d, f"dprog_{cid}")
+            if r <= 9:
+                dmasks_v4_small[cid] = mv4_d
 
             if cid in cprogs:
                 eq_gadgets += _check_cprog_pure(cf, eqRs[cid], eqIs[cid], cprogs[cid], gfp.build_c_rep_fp)
                 mv4_c = _eval_k3prog_mask_v4(r, prop, cm, cprogs[cid])
-                cmasks_s4[cid] = _extract_s4_mask(mv4_c, f"cprog_{cid}")
+                cmasks_z2[cid] = _extract_z2_mask(mv4_c, f"cprog_{cid}")
+                if r <= 9:
+                    cmasks_v4_small[cid] = mv4_c
 
     print(
         f"      PASS: All 1,017/1,017 `K3Prog`s (633 D-patches [{spoke_gadgets} spoke gadgets] + "
         f"384 C-quotients [{eq_gadgets} V4 equality gadgets]) synthesized from `seedK3` in {time.time() - t0:.2f}s!"
     )
-    return cfs, eqRs, eqIs, lbls, dmasks_s4, cmasks_s4, ring_s4_ks
+    return cfs, eqRs, eqIs, lbls, dmasks_z2, cmasks_z2, ring_z2_ks, dmasks_v4_small, cmasks_v4_small
+
+
+def _verify_explicit_cube_corner_farkas_weights(
+    cfs: dict[int, dict],
+    entry_kind: dict[int, str],
+    raw_ncms: list[list[list[tuple[int, int]]]],
+    dmasks_v4_small: dict[int, int],
+    cmasks_v4_small: dict[int, int],
+) -> tuple[int, int]:
+    """
+    Directly replays Lean's unquotiented `cubeCorner`, `KempeCube r θ`, `InAllowedBasin 2 r S0 k`,
+    `allowedBasinLevel 2`, `allowedBasinWinPair 2`, and `allowedBasinFarkasWeight 2` (`B = 3 * 4^r`,
+    winning weight `-B^(k - lev) - 1`, `w_3 ≡ 0`) on `V4ProperRingCol r` across all configs with `r <= 9`.
+    """
+
+    def same_face_arc(M_cat: list[tuple[int, int]], i: int, j: int) -> bool:
+        return all((a <= i < b) == (a <= j < b) for a, b in M_cat)
+
+    def arc_regions_exact(n_tr: int, M_cat: list[tuple[int, int]]) -> tuple[list[int], int]:
+        rs: list[int] = []
+        for j in range(n_tr):
+            if not any(same_face_arc(M_cat, r0, j) for r0 in rs):
+                rs.append(j)
+        lab = [next(idx for idx, r0 in enumerate(rs) if same_face_arc(M_cat, r0, j)) for j in range(n_tr)]
+        return lab, max(len(rs) - 1, 0)
+
+    arc_labs_by_p = [[arc_regions_exact(2 * p, M_cat) for M_cat in raw_ncms[p]] for p in range(5)]
+    assert [lab for lab, _ in arc_labs_by_p[2]] == [[0, 1, 2, 1], [0, 1, 0, 2]]
+
+    small_by_r: dict[int, list[int]] = defaultdict(list)
+    for cid in sorted(dmasks_v4_small.keys()):
+        small_by_r[cfs[cid]["r"]].append(cid)
+
+    n_checked_cfgs = 0
+    n_checked_cubes = 0
+
+    for r in sorted(small_by_r.keys()):
+        # Enumerate all V4ProperRingCol r colourings `col = (0, c_1, ..., c_{r-1})`
+        cur_cols: list[tuple[int, ...]] = [(0,)]
+        for pos in range(1, r):
+            is_last = pos + 1 == r
+            cur_cols = [
+                col + (c,)
+                for col in cur_cols
+                for c in range(4)
+                if c != col[-1] and not (is_last and c == 0)
+            ]
+        M_v4 = len(cur_cols)
+        col_to_vid = {col: vid for vid, col in enumerate(cur_cols)}
+        vid_to_v4bit = [
+            1 << _idx_of_code(r, sum(col[t] << (2 * t) for t in range(r)))
+            for col in cur_cols
+        ]
+
+        # Build exact `cubeCornerFinset(col, θ, M_cat)` and deduplicated `KempeCube r θ` for θ ∈ {1, 2}
+        cubes_at_col: dict[int, list[list[tuple[int, ...]]]] = {}
+        kempe_cubes: dict[int, list[tuple[int, ...]]] = {}
+        for theta in (1, 2):
+            per_col: list[list[tuple[int, ...]]] = []
+            seen_q: set[tuple[int, ...]] = set()
+            for col in cur_cols:
+                T = [v for v in range(r) if (col[v] ^ col[(v + 1) % r]) not in (0, theta)]
+                n_tr = len(T)
+                assert n_tr % 2 == 0
+                p = n_tr // 2
+                if n_tr == 0:
+                    q_tup = (col_to_vid[col],)
+                    per_col.append([q_tup])
+                    seen_q.add(q_tup)
+                else:
+                    arc_of = [(sum(1 for t in T if t < v) + n_tr - 1) % n_tr for v in range(r)]
+                    a0 = arc_of[0]
+                    col_qs: list[tuple[int, ...]] = []
+                    for lab, K in arc_labs_by_p[p]:
+                        g0 = lab[a0]
+                        corners: list[int] = []
+                        for s in range(1 << K):
+                            rb0 = (g0 != 0) and bool((s >> (g0 - 1)) & 1)
+                            c_new = tuple(
+                                (col[v] ^ theta)
+                                if (((lab[arc_of[v]] != 0) and bool((s >> (lab[arc_of[v]] - 1)) & 1)) ^ rb0)
+                                else col[v]
+                                for v in range(r)
+                            )
+                            corners.append(col_to_vid[c_new])
+                        q_tup = tuple(sorted(set(corners)))
+                        assert len(q_tup) == (1 << K)
+                        col_qs.append(q_tup)
+                        seen_q.add(q_tup)
+                    per_col.append(col_qs)
+            cubes_at_col[theta] = per_col
+            kempe_cubes[theta] = sorted(seen_q)
+
+        B_radix = 3 * (4 ** r)
+        for cid in small_by_r[r]:
+            dm = dmasks_v4_small[cid]
+            in_s0 = [bool(dm & b) for b in vid_to_v4bit]
+            if entry_kind[cid] == "DEntry":
+                in_sinit = [True] * M_v4
+            else:
+                cm_mask = cmasks_v4_small[cid]
+                in_sinit = [bool(cm_mask & b) for b in vid_to_v4bit]
+
+            in_basin = list(in_s0)
+            level = [0 if s else -1 for s in in_s0]
+            win_pair = [1] * M_v4
+            k_rounds = 0
+            while k_rounds < 200:
+                newly: list[tuple[int, int]] = []
+                for vid in range(M_v4):
+                    if in_basin[vid]:
+                        continue
+                    won_theta = 0
+                    for theta in (1, 2):
+                        if all(any(in_basin[u] for u in q_tup) for q_tup in cubes_at_col[theta][vid]):
+                            won_theta = theta
+                            break
+                    if won_theta:
+                        newly.append((vid, won_theta))
+                if not newly:
+                    break
+                k_rounds += 1
+                for vid, wth in newly:
+                    in_basin[vid] = True
+                    level[vid] = k_rounds
+                    win_pair[vid] = wth
+
+            assert all(in_basin[vid] for vid in range(M_v4) if in_sinit[vid]), (
+                f"Unquotiented cubeCorner two-pairing closure failed on cf_{cid}"
+            )
+
+            # Exact `allowedBasinFarkasWeight 2 r k S0 θ`: B = 3 * 4^r, winning weight -B^(k - lev) - 1, w_3 = 0
+            pow_B = [B_radix ** e for e in range(k_rounds + 1)]
+            w1 = [0] * M_v4
+            w2 = [0] * M_v4
+            for vid in range(M_v4):
+                if not in_s0[vid] and in_basin[vid]:
+                    p_val = pow_B[k_rounds - level[vid]]
+                    if win_pair[vid] == 1:
+                        w1[vid] = -p_val - 1
+                        w2[vid] = p_val
+                    else:
+                        assert win_pair[vid] == 2
+                        w1[vid] = p_val
+                        w2[vid] = -p_val - 1
+                # Pointwise Farkas dual objective: w_1 + w_2 + w_3 <= 0 everywhere, and == -1 on Basin_k \ S_0
+                s_tot = w1[vid] + w2[vid]
+                if not in_s0[vid] and in_basin[vid]:
+                    assert s_tot == -1
+                else:
+                    assert s_tot == 0
+                if in_sinit[vid] and not in_s0[vid]:
+                    assert s_tot < 0
+
+            for theta, w_th in ((1, w1), (2, w2)):
+                for q_tup in kempe_cubes[theta]:
+                    if not any(in_s0[u] for u in q_tup):
+                        n_checked_cubes += 1
+                        assert sum(w_th[u] for u in q_tup) >= 0, (
+                            f"Surviving KempeCube nonnegativity failed on cf_{cid}, θ={theta}"
+                        )
+            n_checked_cfgs += 1
+
+    return n_checked_cfgs, n_checked_cubes
 
 
 def verify_all633_reducible_configs(
@@ -705,11 +880,13 @@ def verify_all633_reducible_configs(
     eqRs: dict[int, list[tuple[int, int]]],
     eqIs: dict[int, list[tuple[int, int]]],
     lbls: dict[int, list[int]],
-    dmasks_s4: dict[int, int],
-    cmasks_s4: dict[int, int],
-    ring_s4_ks: dict[int, list[int]],
+    dmasks_z2: dict[int, int],
+    cmasks_z2: dict[int, int],
+    ring_z2_ks: dict[int, list[int]],
+    dmasks_v4_small: dict[int, int],
+    cmasks_v4_small: dict[int, int],
 ) -> None:
-    print("[3/4] Verifying all 633 configs (249 D + 384 C), unified C-safety, & Two-Cone Farkas basin closure...")
+    print("[3/4] Verifying all 633 configs (249 D + 384 C), unified C-safety, & strict Two-Pairing (`θ ∈ {1, 2}`) Farkas closure...")
     t0 = time.time()
     reg_txt = (TANGLES_DIR / "FastTangleRegistry633.lean").read_text(encoding="utf-8")
     vrot_txt = (FC_DIR / "VerifiedRotPure633.lean").read_text(encoding="utf-8")
@@ -739,24 +916,30 @@ def verify_all633_reducible_configs(
         rsst_cfgs[cid] = (ring, len(rows), [len(r) for r in rows], rows)
     assert len(rsst_cfgs) == 633
 
-    # Parse FastTangleRegistry633 (2 strata: D and C)
+    # Parse FastTangleRegistry633 & VerifiedRotPure633 (supporting both single-source-of-truth and legacy formats)
     entry_kind: dict[int, str] = {}
-    for m in re.finditer(r"def fastEntry_(\d+) : \w+ := mkPure(DEntry|CEntry) \1\b", reg_txt):
-        entry_kind[int(m.group(1))] = m.group(2)
-    assert len(entry_kind) == 633
-
-    sec633 = reg_txt.split("def fastTangleRegistry633 : TangleEngine.TangleRegistry where")[1]
-    reg_D = [int(x) for x in re.findall(r"fastEntry_(\d+)", sec633.split("C :=")[0])]
-    reg_C = [int(x) for x in re.findall(r"fastEntry_(\d+)", sec633.split("C :=")[1].split("theorem ")[0])]
-    assert (len(reg_D), len(reg_C)) == (249, 384)
-    assert sorted(reg_D + reg_C) == list(range(633))
-    assert set(reg_C) == set(cmasks_s4.keys())
-
-    # Verify VerifiedRotPure633 2-tag headers match registry 1-for-1
-    vhdrs = [(int(t), int(c)) for t, c in re.findall(r"\(\s*([01])\s*,\s*(\d+)\s*,\s*cf_\2\.to18", vrot_txt)]
-    assert len(vhdrs) == 633
-    assert [c for t, c in vhdrs if t == 0] == reg_D
-    assert [c for t, c in vhdrs if t == 1] == reg_C
+    if "buildDEntries allSpecs633" in reg_txt:
+        assert "buildCEntries allSpecs633" in reg_txt
+        assert "allSpecs633.map hdrOfSpec" in vrot_txt
+        for cid in range(633):
+            entry_kind[cid] = "CEntry" if cid in cmasks_z2 else "DEntry"
+        reg_D = [cid for cid in range(633) if entry_kind[cid] == "DEntry"]
+        reg_C = [cid for cid in range(633) if entry_kind[cid] == "CEntry"]
+        assert (len(reg_D), len(reg_C)) == (249, 384)
+    else:
+        for m in re.finditer(r"def fastEntry_(\d+) : \w+ := mkPure(DEntry|CEntry) \1\b", reg_txt):
+            entry_kind[int(m.group(1))] = m.group(2)
+        assert len(entry_kind) == 633
+        sec633 = reg_txt.split("def fastTangleRegistry633 : TangleEngine.TangleRegistry where")[1]
+        reg_D = [int(x) for x in re.findall(r"fastEntry_(\d+)", sec633.split("C :=")[0])]
+        reg_C = [int(x) for x in re.findall(r"fastEntry_(\d+)", sec633.split("C :=")[1].split("theorem ")[0])]
+        assert (len(reg_D), len(reg_C)) == (249, 384)
+        assert sorted(reg_D + reg_C) == list(range(633))
+        assert set(reg_C) == set(cmasks_z2.keys())
+        vhdrs = [(int(t), int(c)) for t, c in re.findall(r"\(\s*([01])\s*,\s*(\d+)\s*,\s*cf_\2\.to18", vrot_txt)]
+        assert len(vhdrs) == 633
+        assert [c for t, c in vhdrs if t == 0] == reg_D
+        assert [c for t, c in vhdrs if t == 1] == reg_C
 
     def check_sym_loop_rr(cf: dict, need_rr: bool) -> None:
         r, m, rA, iA = cf["r"], cf["m"], cf["ringAdj"], cf["intAdj"]
@@ -987,7 +1170,7 @@ def verify_all633_reducible_configs(
 
     tries_by_p: dict[int, dict] = {}
     chords_by_p: dict[int, set[tuple[int, int]]] = {}
-    for p in range(2, 8):
+    for p in range(1, 8):
         trie: dict = {}
         dc: set[tuple[int, int]] = set()
         for M in raw_ncms[p]:
@@ -1003,7 +1186,7 @@ def verify_all633_reducible_configs(
         o_b = ((1 << k_act) - 1).to_bytes(nb, "little")
         z_b = b"\x00" * nb
         out_ops: dict[int, dict] = {}
-        for p in range(2, max_p_build + 1):
+        for p in range(1, max_p_build + 1):
             n_idx = 1 << (2 * p - 1)
             ops = {}
             for sq, tq in chords_by_p[p]:
@@ -1039,12 +1222,12 @@ def verify_all633_reducible_configs(
 
     for r in sorted(by_r.keys()):
         cids = by_r[r]
-        ks = ring_s4_ks[r]
+        ks = ring_z2_ks[r]
         N = len(ks)
         all_states_mask = (1 << N) - 1
         n_bytes = (N + 7) // 8
-        init_masks = [dmasks_s4[cid] for cid in cids]
-        marked_masks = {pos_c: cmasks_s4[cid] for pos_c, cid in enumerate(cids) if entry_kind[cid] == "CEntry"}
+        init_masks = [dmasks_z2[cid] for cid in cids]
+        marked_masks = {pos_c: cmasks_z2[cid] for pos_c, cid in enumerate(cids) if entry_kind[cid] == "CEntry"}
 
         good = [0] * N
         for pos_c, im in enumerate(init_masks):
@@ -1055,40 +1238,45 @@ def verify_all633_reducible_configs(
                     for b in byte_bits[bv]:
                         good[base_i + b] |= c_bit
 
+        # Strict Two-Pairing (`θ ∈ {1, 2}` ONLY, zero `θ = 3`) closure on Z_2 = {id, perm213} classes:
+        # `perm213` swaps colours `1 <-> 2` (conjugating `θ = 1 <-> θ = 2`), so indexing both `k` and
+        # `perm213(k)` under `θ = 1` (`hi_val = 3`) with `p >= 1` (`bit_pos >= 2`) and zero `comp`
+        # folding implements exact `{1, 2}`-closure (`InTwoConeBasin` / `allowedBasinFarkasWeight 2`).
+        p213_tbl = (0, 2, 1, 3)
         tm_tables: dict[int, list[int]] = {}
         for i, k in enumerate(ks):
-            d_edg = [0] * r
-            c_cur = k & 3
-            for v in range(r):
-                c_nxt = (k >> (2 * (v + 1))) & 3 if v + 1 < r else (k & 3)
-                d_edg[v] = c_cur ^ c_nxt
-                c_cur = c_nxt
-            for th, hi_val in ((1, 3), (2, 3), (3, 2)):
+            k_213 = sum(p213_tbl[(k >> (2 * v)) & 3] << (2 * v) for v in range(r))
+            reps = (k,) if k_213 == k else (k, k_213)
+            for k_use in reps:
+                d_edg = [0] * r
+                c_cur = k_use & 3
+                for v in range(r):
+                    c_nxt = (k_use >> (2 * (v + 1))) & 3 if v + 1 < r else (k_use & 3)
+                    d_edg[v] = c_cur ^ c_nxt
+                    c_cur = c_nxt
                 tm, beta, bit_pos = 0, 0, 0
                 for v in range(r):
                     dv = d_edg[v]
-                    if dv != th:
+                    if dv != 1:
                         tm |= 1 << v
-                        if dv == hi_val:
+                        if dv == 3:
                             beta |= 1 << bit_pos
                         bit_pos += 1
-                if bit_pos < 4:
+                if bit_pos < 2:
                     continue
                 tbl = tm_tables.get(tm)
                 if tbl is None:
-                    tbl = [0] * (1 << (bit_pos - 1))
+                    tbl = [-1] * (1 << (bit_pos - 1))
                     tm_tables[tm] = tbl
-                comp = ((1 << bit_pos) - 1) ^ beta
                 tbl[beta >> 1] = i
-                tbl[comp >> 1] = i
 
-        tm_records: list[tuple[int, list[int], tuple[int, ...], list[int]]] = []
+        tm_records: list[tuple[int, list[int], tuple[int, ...]]] = []
         st_to_tms: list[list[int]] = [[] for _ in range(N)]
         for tm, tbl in tm_tables.items():
             p = bin(tm).count("1") // 2
             uniq_sts = tuple(set(tbl))
             tid = len(tm_records)
-            tm_records.append((p, tbl, uniq_sts, tbl[: 1 << (2 * p - 2)]))
+            tm_records.append((p, tbl, uniq_sts))
             for st_i in uniq_sts:
                 st_to_tms[st_i].append(tid)
         order_tid = sorted(range(len(tm_records)), key=lambda tid: tm_records[tid][0])
@@ -1186,7 +1374,7 @@ def verify_all633_reducible_configs(
                 for tid in cur_tids:
                     if not unsolved_mask:
                         break
-                    p, tbl, uniq_sts, half_tbl = tm_records[tid]
+                    p, tbl, uniq_sts = tm_records[tid]
                     chg_or = tm_dirty[tid]
                     tm_dirty[tid] = 0
                     if p > p_lim:
@@ -1208,7 +1396,7 @@ def verify_all633_reducible_configs(
                     if not sat_all:
                         continue
                     sat_b = sat_all.to_bytes((1 << (2 * p - 1)) * nb, "little")
-                    for idx_h, st_i in enumerate(half_tbl):
+                    for idx_h, st_i in enumerate(tbl):
                         gi = g_act[st_i]
                         need = tm_act & ~gi
                         if need:
@@ -1265,9 +1453,14 @@ def verify_all633_reducible_configs(
                         for b in byte_bits[bv]:
                             assert (good[base_i + b] & c_bit) != 0, f"C-basin closure failed on cf_{cid}"
 
+    n_exp_cfgs, n_exp_cubes = _verify_explicit_cube_corner_farkas_weights(
+        cfs, entry_kind, raw_ncms, dmasks_v4_small, cmasks_v4_small
+    )
+
     print(
-        f"      PASS: All 633/633 configurations (249 D + 384 C [333 ring-inj + 51 ring-merge]; "
-        f"Gauss-Bonnet turn bands [6, 249, 223, 81, 59, 14, 1]) verified in {time.time() - t0:.2f}s!"
+        f"      PASS: All 633/633 configurations closed under strict Two-Pairing (`θ ∈ {{1, 2}}`, `w_3 = 0`) "
+        f"on Z_2 (249 D + 384 C [333 ring-inj + 51 ring-merge]) + explicit `cubeCorner` & `B = 3*4^r` weights "
+        f"verified on {n_exp_cfgs} configs ({n_exp_cubes:,} surviving cubes) in {time.time() - t0:.2f}s!"
     )
 
 
@@ -1349,8 +1542,7 @@ def main() -> None:
     if args.cone_only:
         print(f"[cone-only] Static cone & ClassicalPlanarInterface cut verified in {time.time() - t0:.2f}s (exit 0)!")
         return
-    cfs, eqRs, eqIs, lbls, dmasks_s4, cmasks_s4, ring_s4_ks = verify_seedk3_programs_all1017()
-    verify_all633_reducible_configs(cfs, eqRs, eqIs, lbls, dmasks_s4, cmasks_s4, ring_s4_ks)
+    verify_all633_reducible_configs(*verify_seedk3_programs_all1017())
     verify_rules_karp_and_shards(use_cached=args.use_cached)
     print(f"=== ALL STANDALONE CHECKS PASSED CLEANLY in {time.time() - t0:.2f}s (exit 0)! ===")
 
