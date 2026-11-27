@@ -1,0 +1,10 @@
+START lane=m5c4 N=27 opts='-m5 -c4' 2026-11-27T21:23:59Z
+/Users/kylemathewson/GraphColouringAssorted/GraphColourScratchArchive/SolvingFrameworkPlan/docs/working/Census33/bin/plantri -m5 -c4 -d 27 
+[m5c4_27] graphs=50000 odd_pm=60622284 hits=0 undec=0 t=196s
+[m5c4_27] graphs=100000 odd_pm=121259291 hits=0 undec=0 t=392s
+[m5c4_27] graphs=150000 odd_pm=182334737 hits=0 undec=0 t=598s
+[m5c4_27] graphs=200000 odd_pm=243849794 hits=31 undec=0 t=802s
+[m5c4_27] graphs=250000 odd_pm=307812023 hits=194 undec=0 t=1016s
+[m5c4_27] graphs=300000 odd_pm=371328437 hits=224 undec=0 t=1231s
+320133 cubic graphs written to stdout; cpu=0.56 sec
+DONE lane=m5c4 N=27 2026-11-27T21:46:02Z

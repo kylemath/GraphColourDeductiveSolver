@@ -1,0 +1,7 @@
+START lane=c4 N=17 opts='-c4' 2026-11-27T21:21:48Z
+/Users/kylemathewson/GraphColouringAssorted/GraphColourScratchArchive/SolvingFrameworkPlan/docs/working/Census33/bin/plantri -c4 -d 17 
+[c4_17] graphs=50000 odd_pm=4482619 hits=7 undec=0 t=7s
+[c4_17] graphs=100000 odd_pm=8904758 hits=30 undec=0 t=14s
+[c4_17] graphs=150000 odd_pm=13456567 hits=38 undec=0 t=22s
+158428 cubic graphs written to stdout; cpu=0.11 sec
+DONE lane=c4 N=17 2026-11-27T21:22:10Z

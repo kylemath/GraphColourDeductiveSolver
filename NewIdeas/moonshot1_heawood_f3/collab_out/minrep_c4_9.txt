@@ -1,0 +1,7 @@
+MINREPSTATE g=1 n=14 reps=6 adj=01020300040500060700080901090a010a0602050b020b0803070c030c04040d05060d07080d090a0c0b mate=01000608090a020b030405070d0c
+MINREPSTATE g=3 n=14 reps=5 adj=010203000405000506000704010308010902020a0b030b0804070c050c0a06090d060d07080d090a0c0b mate=0205000708010b03040c0d06090a
+SUMMARY tag=minrep_c4_9 graphs=4 rejected=0 n=[14,14] pm=79 tait=64 odd=15 cls1_drop=15 cls2_phionly=0 cls3_PHIMIN=0 cls4_PSIMIN=0 cls5_undec=0 cls6_undec=0 hits=0 graphs_with_hits=0 truncated_graphs=0 regB=15 tight=15 nonham_graphs=0 min_tait=6 nodes=81 maxnodes=11 secs=0.00
+NODDHIST tag=minrep_c4_9 0:64 2:15 4:0 6:0 8:0 10:0 12:0 14:0 16:0 18:0 20:0 22:0 24:0 26:0 28:0 30:0
+FAILSLACK tag=minrep_c4_9 (states with no n_odd-lowering move, by d_odd-n_odd; slack 0 = Phi local minimum) 0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0 8:0 9:0 10:0 11:0 12:0 13:0 14:0 15:0
+FAILNODD tag=minrep_c4_9 0:0 2:0 4:0 6:0 8:0 10:0 12:0 14:0
+MINREP tag=minrep_c4_9 tight_states=15 min_repairs=5 hist(#n_odd-lowering cycles per tight state) 0:0 1:0 2:0 3:0 4:0 5:1 6:7 7:3 8:4 9:0 10:0 11:0 12:0 13:0 14:0 15:0

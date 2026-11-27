@@ -1,0 +1,4 @@
+SUMMARY tag=all_13 graphs=49566 rejected=0 n=[22,22] pm=1681503 tait=627448 odd=1054055 cls1_drop=1052723 cls2_phionly=1332 cls3_PHIMIN=0 cls4_PSIMIN=0 cls5_undec=0 cls6_undec=0 hits=1332 graphs_with_hits=1010 truncated_graphs=0 regB=839410 tight=890649 nonham_graphs=0 min_tait=3 nodes=19790919 maxnodes=231 secs=1.38
+NODDHIST tag=all_13 0:627448 2:1001375 4:52546 6:134 8:0 10:0 12:0 14:0 16:0 18:0 20:0 22:0 24:0 26:0 28:0 30:0
+FAILSLACK tag=all_13 (states with no n_odd-lowering move, by d_odd-n_odd; slack 0 = Phi local minimum) 0:0 1:0 2:0 3:0 4:0 5:0 6:1041 7:0 8:287 9:0 10:4 11:0 12:0 13:0 14:0 15:0
+FAILNODD tag=all_13 0:0 2:1332 4:0 6:0 8:0 10:0 12:0 14:0
