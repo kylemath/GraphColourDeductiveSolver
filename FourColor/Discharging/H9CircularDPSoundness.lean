@@ -1668,40 +1668,54 @@ private theorem evalAllInSmall_le_evalSecsT (d : Nat) (v : Nat → Nat) :
         (fun j hj => by simpa [List.getD_cons_succ] using hpt (j + 1) (by simp; omega))
       omega
 
-/-! ## 5. Exact Canonical-Link & `cp3Nat` Prefix Lemmas -/
+/-! ## 5. Exact Canonical-Link & `cp3ForDeg` Prefix Lemmas (`7 ≤ d ≤ 14`) -/
 
 def checkCp3BoundsTable : Bool :=
   let rng := [0, 1, 2, 3, 4]
-  rng.all fun b => rng.all fun c => rng.all fun dd =>
-    Nat.ble (cp3Nat b c dd) 6 &&
-    Nat.ble (cp3Nat b c dd) (maxCpBC b c) &&
-    Nat.beq (cp3Nat b c dd) (cp3Nat dd c b) &&
-    rng.all fun m => !Nat.ble m b || !Nat.ble m c || !Nat.ble m dd || Nat.ble (cp3Nat b c dd) (maxCpMin m)
+  [7, 8].all fun d =>
+    rng.all fun b => rng.all fun c => rng.all fun dd =>
+      Nat.ble (cp3ForDeg d b c dd) 6 &&
+      Nat.ble (cp3ForDeg d b c dd) (maxCpBCForDeg d b c) &&
+      Nat.beq (cp3ForDeg d b c dd) (cp3ForDeg d dd c b) &&
+      rng.all fun m => !Nat.ble m b || !Nat.ble m c || !Nat.ble m dd ||
+        Nat.ble (cp3ForDeg d b c dd) (maxCpMinForDeg d m)
 
 theorem checkCp3BoundsTable_ok : checkCp3BoundsTable = true := by decide +kernel
 
-theorem cp3Nat_bounds_all {b c dd : Nat} (hb : b ≤ 4) (hc : c ≤ 4) (hd : dd ≤ 4) :
-    cp3Nat b c dd ≤ 6 ∧
-    cp3Nat b c dd ≤ maxCpBC b c ∧
-    cp3Nat b c dd = cp3Nat dd c b ∧
-    ∀ m, m ≤ b → m ≤ c → m ≤ dd → cp3Nat b c dd ≤ maxCpMin m := by
+theorem cp3ForDeg_bounds_all {d b c dd : Nat} (hb : b ≤ 4) (hc : c ≤ 4) (hd : dd ≤ 4) :
+    cp3ForDeg d b c dd ≤ 6 ∧
+    cp3ForDeg d b c dd ≤ maxCpBCForDeg d b c ∧
+    cp3ForDeg d b c dd = cp3ForDeg d dd c b ∧
+    ∀ m, m ≤ b → m ≤ c → m ≤ dd → cp3ForDeg d b c dd ≤ maxCpMinForDeg d m := by
   have hok := checkCp3BoundsTable_ok
   unfold checkCp3BoundsTable at hok
   simp only [List.all_eq_true] at hok
   have hB : b ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
   have hC : c ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
   have hD : dd ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
-  have h := hok b hB c hC dd hD
-  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
-  refine ⟨h.1.1.1, h.1.1.2, h.1.2, fun m hmb hmc hmd => ?_⟩
-  have hM : m ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
-  have hm := List.all_eq_true.mp h.2 m hM
-  simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hm
-  rcases hm with ((h1 | h2) | h3) | h4
-  · rw [Nat.ble_eq.mpr hmb] at h1; cases h1
-  · rw [Nat.ble_eq.mpr hmc] at h2; cases h2
-  · rw [Nat.ble_eq.mpr hmd] at h3; cases h3
-  · exact h4
+  have hcase : ∀ d', d' ∈ ([7, 8] : List Nat) →
+      cp3ForDeg d' b c dd ≤ 6 ∧
+      cp3ForDeg d' b c dd ≤ maxCpBCForDeg d' b c ∧
+      cp3ForDeg d' b c dd = cp3ForDeg d' dd c b ∧
+      ∀ m, m ≤ b → m ≤ c → m ≤ dd → cp3ForDeg d' b c dd ≤ maxCpMinForDeg d' m := by
+    intro d' hd'
+    have h := hok d' hd' b hB c hC dd hD
+    simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq] at h
+    refine ⟨h.1.1.1, h.1.1.2, h.1.2, fun m hmb hmc hmd => ?_⟩
+    have hM : m ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
+    have hm := List.all_eq_true.mp h.2 m hM
+    simp only [Bool.or_eq_true, Bool.not_eq_true', Nat.ble_eq] at hm
+    rcases hm with ((h1 | h2) | h3) | h4
+    · rw [Nat.ble_eq.mpr hmb] at h1; cases h1
+    · rw [Nat.ble_eq.mpr hmc] at h2; cases h2
+    · rw [Nat.ble_eq.mpr hmd] at h3; cases h3
+    · exact h4
+  by_cases hd7 : d = 7
+  · subst hd7; exact hcase 7 (by simp)
+  · have h8 := hcase 8 (by simp)
+    have hne : Nat.beq d 7 = false := nat_beq_false hd7
+    have hne8 : Nat.beq 8 7 = false := rfl
+    simpa [cp3ForDeg, maxCpBCForDeg, maxCpMinForDeg, hne, hne8] using h8
 
 private theorem list_take_getD {xs : List Nat} {k i : Nat} (hi : i < k) (dflt : Nat) :
     (xs.take k).getD i dflt = xs.getD i dflt := by
@@ -1937,7 +1951,7 @@ theorem isCanonLinkPure_imp_fast {d : Nat} {link : List Nat}
   exact hloop d (Nat.le_refl d)
 
 def cp3Term (d : Nat) (link : List Nat) (i : Nat) : Nat :=
-  cp3Nat (link.getD ((i + d - 1) % d) 5 - 5) (link.getD i 5 - 5) (link.getD ((i + 1) % d) 5 - 5)
+  cp3ForDeg d (link.getD ((i + d - 1) % d) 5 - 5) (link.getD i 5 - 5) (link.getD ((i + 1) % d) 5 - 5)
 
 def cp3PrefixSum (d : Nat) (link : List Nat) : Nat → Nat
   | 0 => 0
@@ -1947,7 +1961,7 @@ theorem cp3PrefixSum_tail_le_min {d : Nat} {link : List Nat} (hlen : link.length
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9)
     (hcan : isCanonLinkPure link = true) (hd : 0 < d) :
     ∀ rem ≤ d, cp3PrefixSum d link d ≤
-      cp3PrefixSum d link (d - rem) + rem * maxCpMin (link.getD 0 0 - 5)
+      cp3PrefixSum d link (d - rem) + rem * maxCpMinForDeg d (link.getD 0 0 - 5)
   | 0, _ => by simp
   | rem + 1, hle => by
       have ih := cp3PrefixSum_tail_le_min hlen h59 hcan hd rem (by omega)
@@ -1955,7 +1969,7 @@ theorem cp3PrefixSum_tail_le_min {d : Nat} {link : List Nat} (hlen : link.length
       rw [heq, cp3PrefixSum] at ih
       let i := d - (rem + 1)
       have hi : i < d := by omega
-      have hterm : cp3Term d link i ≤ maxCpMin (link.getD 0 0 - 5) := by
+      have hterm : cp3Term d link i ≤ maxCpMinForDeg d (link.getD 0 0 - 5) := by
         unfold cp3Term
         have hget : ∀ u < d, link.getD u 5 = link.getD u 0 := by
           intro u hu
@@ -1968,16 +1982,16 @@ theorem cp3PrefixSum_tail_le_min {d : Nat} {link : List Nat} (hlen : link.length
         have hf2 := isCanonLinkPure_first_le hd hlen hcan hi
         have hf3 := isCanonLinkPure_first_le hd hlen hcan (Nat.mod_lt (i + 1) hd)
         rw [hget _ (Nat.mod_lt _ hd), hget _ hi, hget _ (Nat.mod_lt _ hd)]
-        exact (cp3Nat_bounds_all (by omega) (by omega) (by omega)).2.2.2 _ (by omega) (by omega) (by omega)
+        exact (cp3ForDeg_bounds_all (d := d) (by omega) (by omega) (by omega)).2.2.2 _ (by omega) (by omega) (by omega)
       dsimp only [i] at hterm
-      have hmul : (rem + 1) * maxCpMin (link.getD 0 0 - 5) =
-          rem * maxCpMin (link.getD 0 0 - 5) + maxCpMin (link.getD 0 0 - 5) := by
+      have hmul : (rem + 1) * maxCpMinForDeg d (link.getD 0 0 - 5) =
+          rem * maxCpMinForDeg d (link.getD 0 0 - 5) + maxCpMinForDeg d (link.getD 0 0 - 5) := by
         rw [Nat.add_mul, Nat.one_mul]
       omega
 
 theorem cp3Term_zero_le_maxCpBC {d : Nat} {link : List Nat} (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9) (hd2 : 2 ≤ d) :
-    cp3Term d link 0 ≤ maxCpBC (link.getD 1 5 - 5) (link.getD 0 5 - 5) := by
+    cp3Term d link 0 ≤ maxCpBCForDeg d (link.getD 1 5 - 5) (link.getD 0 5 - 5) := by
   unfold cp3Term
   have hget : ∀ u < d, link.getD u 5 = link.getD u 0 := by
     intro u hu; have hu' : u < link.length := by omega
@@ -1987,14 +2001,14 @@ theorem cp3Term_zero_le_maxCpBC {d : Nat} {link : List Nat} (hlen : link.length 
   have h3 := h59 1 (by omega)
   rw [Nat.zero_add, Nat.mod_eq_of_lt (show 1 < d by omega),
       hget _ (Nat.mod_lt _ (by omega)), hget 0 (by omega), hget 1 (by omega)]
-  have hb := cp3Nat_bounds_all (b := link.getD ((d - 1) % d) 0 - 5) (c := link.getD 0 0 - 5)
+  have hb := cp3ForDeg_bounds_all (d := d) (b := link.getD ((d - 1) % d) 0 - 5) (c := link.getD 0 0 - 5)
     (dd := link.getD 1 0 - 5) (by omega) (by omega) (by omega)
   rw [hb.2.2.1]
-  exact (cp3Nat_bounds_all (by omega) (by omega) (by omega)).2.1
+  exact (cp3ForDeg_bounds_all (d := d) (by omega) (by omega) (by omega)).2.1
 
 theorem cp3Term_mid_le_maxCpBC {d k : Nat} {link : List Nat} (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9) (hk2 : 2 ≤ k) (hkd : k ≤ d) :
-    cp3Term d link (k - 1) ≤ maxCpBC (link.getD (k - 2) 5 - 5) (link.getD (k - 1) 5 - 5) := by
+    cp3Term d link (k - 1) ≤ maxCpBCForDeg d (link.getD (k - 2) 5 - 5) (link.getD (k - 1) 5 - 5) := by
   unfold cp3Term
   have hd : 0 < d := by omega
   have hget : ∀ u < d, link.getD u 5 = link.getD u 0 := by
@@ -2008,7 +2022,7 @@ theorem cp3Term_mid_le_maxCpBC {d k : Nat} {link : List Nat} (hlen : link.length
   have h2 := h59 (k - 1) (by omega)
   have h3 := h59 ((k - 1 + 1) % d) (Nat.mod_lt _ hd)
   rw [hget (k - 2) (by omega), hget (k - 1) (by omega), hget _ (Nat.mod_lt _ hd)]
-  exact (cp3Nat_bounds_all (by omega) (by omega) (by omega)).2.1
+  exact (cp3ForDeg_bounds_all (d := d) (by omega) (by omega) (by omega)).2.1
 
 def cp3MidSum (d : Nat) (link : List Nat) : Nat → Nat
   | 0 => 0
@@ -2034,9 +2048,9 @@ theorem cp3PrefixSum_prefix_ub {d k : Nat} {link : List Nat} (hlen : link.length
     (hcan : isCanonLinkPure link = true) (hd2 : 2 ≤ d) (hk2 : 2 ≤ k) (hkd : k ≤ d) :
     cp3PrefixSum d link d ≤
       cp3MidSum d link k +
-      maxCpBC (link.getD 1 5 - 5) (link.getD 0 5 - 5) +
-      maxCpBC (link.getD (k - 2) 5 - 5) (link.getD (k - 1) 5 - 5) +
-      (d - k) * maxCpMin (link.getD 0 0 - 5) := by
+      maxCpBCForDeg d (link.getD 1 5 - 5) (link.getD 0 5 - 5) +
+      maxCpBCForDeg d (link.getD (k - 2) 5 - 5) (link.getD (k - 1) 5 - 5) +
+      (d - k) * maxCpMinForDeg d (link.getD 0 0 - 5) := by
   have htail := cp3PrefixSum_tail_le_min hlen h59 hcan (by omega) (d - k) (by omega)
   rw [show d - (d - k) = k by omega] at htail
   have hmid := cp3PrefixSum_eq_zero_add_mid (d := d) link k hk2
@@ -2049,10 +2063,10 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
     {link : List Nat} (hd2 : 2 ≤ d) (hlen : link.length = d)
     (h59 : ∀ u < d, 5 ≤ link.getD u 0 ∧ link.getD u 0 ≤ 9)
     (hcan : isCanonLinkPure link = true)
-    (hcp : 9 ≤ d → threshNat < cp3PrefixSum d link d) :
+    (hcp : 7 ≤ d → threshNat < cp3PrefixSum d link d) :
     ∀ (rem : Nat), rem ≤ d →
       enumDegDPAux d outR inBClq embEntries threshNat rem (link.take (d - rem))
-        (if 9 ≤ d then cp3MidSum d link (d - rem) else 0) = true →
+        (if 7 ≤ d then cp3MidSum d link (d - rem) else 0) = true →
       checkWordDP d outR inBClq embEntries link = true
   | 0, _, h => by
       rw [Nat.sub_zero, show link.take d = link by rw [← hlen, List.take_length]] at h
@@ -2070,7 +2084,7 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
       let v := link.getD k 0
       have hv59 := h59 k hkLt
       have hvTry : enumTryVal d threshNat rem (link.take k)
-          (if 9 ≤ d then cp3MidSum d link k else 0) v
+          (if 7 ≤ d then cp3MidSum d link k else 0) v
           (enumDegDPAux d outR inBClq embEntries threshNat rem) = true := by
         rcases (show v = 5 ∨ v = 6 ∨ v = 7 ∨ v = 8 ∨ v = 9 by omega) with hv | hv | hv | hv | hv
         · rw [hv]; exact h.1.1.1.1
@@ -2106,13 +2120,13 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
         · simp [nat_beq_false hr0]
       rw [hNotLastBad] at hvTry
       simp only [Bool.false_eq_true, ite_false] at hvTry
-      have hmidSucc : (if (Nat.ble 9 d && Nat.ble 2 k) = true then
-          (if 9 ≤ d then cp3MidSum d link k else 0) +
-            cp3Nat (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
-        else if 9 ≤ d then cp3MidSum d link k else 0) =
-          (if 9 ≤ d then cp3MidSum d link (d - rem) else 0) := by
-        by_cases hd9 : 9 ≤ d
-        · simp only [hd9, ite_true, Nat.ble_eq.mpr hd9, Bool.true_and]
+      have hmidSucc : (if (Nat.ble 7 d && Nat.ble 2 k) = true then
+          (if 7 ≤ d then cp3MidSum d link k else 0) +
+            cp3ForDeg d (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
+        else if 7 ≤ d then cp3MidSum d link k else 0) =
+          (if 7 ≤ d then cp3MidSum d link (d - rem) else 0) := by
+        by_cases hd7 : 7 ≤ d
+        · simp only [hd7, ite_true, Nat.ble_eq.mpr hd7, Bool.true_and]
           by_cases hk2 : 2 ≤ k
           · simp only [Nat.ble_eq.mpr hk2, ite_true, getNatD_eq_getD,
               list_take_getD (show k - 2 < k by omega), list_take_getD (show k - 1 < k by omega)]
@@ -2132,36 +2146,36 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
             rcases (show k = 0 ∨ k = 1 by omega) with hk0 | hk1
             · rw [show d - rem = 1 by omega, hk0]; rfl
             · rw [show d - rem = 2 by omega, hk1]; rfl
-        · simp [hd9, nat_ble_false hd9]
+        · simp [hd7, nat_ble_false hd7]
       -- Prove the early cp3 pruning branch is false!
-      have hNotPruned : (if Nat.ble 9 d = true then
-          Nat.ble (if Nat.beq k 0 = true then d * maxCpMin (v - 5)
+      have hNotPruned : (if Nat.ble 7 d = true then
+          Nat.ble (if Nat.beq k 0 = true then d * maxCpMinForDeg d (v - 5)
             else if Nat.beq k 1 = true then
-              maxCpBC (v - 5) ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5) +
-                (d - 1) * maxCpMin ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5)
+              maxCpBCForDeg d (v - 5) ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5) +
+                (d - 1) * maxCpMinForDeg d ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5)
             else if Nat.beq rem 0 = true then
-              (if (Nat.ble 9 d && Nat.ble 2 k) = true then
-                (if 9 ≤ d then cp3MidSum d link k else 0) +
-                  cp3Nat (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
-              else if 9 ≤ d then cp3MidSum d link k else 0) +
-              cp3Nat (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
+              (if (Nat.ble 7 d && Nat.ble 2 k) = true then
+                (if 7 ≤ d then cp3MidSum d link k else 0) +
+                  cp3ForDeg d (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
+              else if 7 ≤ d then cp3MidSum d link k else 0) +
+              cp3ForDeg d (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
                 ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5) +
-              cp3Nat (v - 5)
+              cp3ForDeg d (v - 5)
                 ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5)
                 (getNatD (link.take k) 1 5 - 5)
             else
-              (if (Nat.ble 9 d && Nat.ble 2 k) = true then
-                (if 9 ≤ d then cp3MidSum d link k else 0) +
-                  cp3Nat (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
-              else if 9 ≤ d then cp3MidSum d link k else 0) +
-              maxCpBC (getNatD (link.take k) 1 5 - 5)
+              (if (Nat.ble 7 d && Nat.ble 2 k) = true then
+                (if 7 ≤ d then cp3MidSum d link k else 0) +
+                  cp3ForDeg d (getNatD (link.take k) (k - 2) 5 - 5) (getNatD (link.take k) (k - 1) 5 - 5) (v - 5)
+              else if 7 ≤ d then cp3MidSum d link k else 0) +
+              maxCpBCForDeg d (getNatD (link.take k) 1 5 - 5)
                 ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5) +
-              maxCpBC (getNatD (link.take k) (k - 1) 5 - 5) (v - 5) +
-              rem * maxCpMin ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5)) threshNat
+              maxCpBCForDeg d (getNatD (link.take k) (k - 1) 5 - 5) (v - 5) +
+              rem * maxCpMinForDeg d ((if Nat.beq k 0 = true then 5 else getNatD (link.take k) 0 5) - 5)) threshNat
         else false) = false := by
-        by_cases hd9 : 9 ≤ d
-        · simp only [Nat.ble_eq.mpr hd9, ite_true]
-          have hgt := hcp hd9
+        by_cases hd7 : 7 ≤ d
+        · simp only [Nat.ble_eq.mpr hd7, ite_true]
+          have hgt := hcp hd7
           apply nat_ble_false
           by_cases hk0 : k = 0
           · simp only [Nat.beq_eq.mpr hk0, ite_true]
@@ -2179,10 +2193,10 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
               have hv1 : v = link.getD 1 5 := by dsimp [v]; rw [hk1, hget5 1 (by omega)]
               rw [hv1, hget5 0 (by omega)]; rw [hget5 0 (by omega)] at h0; omega
             · simp only [nat_beq_false hk1, Bool.false_eq_true, ite_false]
-              have hmid9 := hmidSucc
-              rw [Nat.ble_eq.mpr hd9] at hmid9
-              rw [hmid9]
-              simp only [hd9, ite_true, getNatD_eq_getD,
+              have hmid7 := hmidSucc
+              rw [Nat.ble_eq.mpr hd7] at hmid7
+              rw [hmid7]
+              simp only [hd7, ite_true, getNatD_eq_getD,
                 list_take_getD (show 0 < k by omega),
                 list_take_getD (show 1 < k by omega),
                 list_take_getD (show k - 1 < k by omega)]
@@ -2192,12 +2206,12 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
                 have hkd1 : k = d - 1 := by omega
                 rw [hkd]
                 have hfull := cp3PrefixSum_eq_zero_add_mid (d := d) link d hd2
-                have ht0 : cp3Term d link 0 = cp3Nat (v - 5) (link.getD 0 5 - 5) (link.getD 1 5 - 5) := by
+                have ht0 : cp3Term d link 0 = cp3ForDeg d (v - 5) (link.getD 0 5 - 5) (link.getD 1 5 - 5) := by
                   unfold cp3Term
                   rw [Nat.zero_add, Nat.mod_eq_of_lt (show d - 1 < d by omega),
                       Nat.mod_eq_of_lt (show 1 < d by omega), hget5 (d - 1) (by omega)]
                   dsimp [v]; rw [hkd1]
-                have htl : cp3Term d link (d - 1) = cp3Nat (link.getD (k - 1) 5 - 5) (v - 5) (link.getD 0 5 - 5) := by
+                have htl : cp3Term d link (d - 1) = cp3ForDeg d (link.getD (k - 1) 5 - 5) (v - 5) (link.getD 0 5 - 5) := by
                   unfold cp3Term
                   have h1 : (d - 1 + d - 1) % d = k - 1 := by
                     have : d - 1 + d - 1 = (k - 1) + d := by omega
@@ -2214,7 +2228,7 @@ theorem enumDegDPAux_sound {d : Nat} {outR : List OutRule} {inBClq : List SecClq
                 rw [hkm2, hkm1, hdrem, hget5 k hkLt, hget5 0 (by omega)] at hub
                 rw [hget5 0 (by omega)]
                 dsimp [v]; omega
-        · simp [nat_ble_false hd9]
+        · simp [nat_ble_false hd7]
       rw [hNotPruned] at hvTry
       simp only [Bool.false_eq_true, ite_false] at hvTry
       rw [isCanonLinkPure_canonPrefixOk hlen hcan hkLt] at hvTry
@@ -2764,6 +2778,345 @@ theorem checkWordDP_sound {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
               hdom0 hCancel1.1 hCancel1.2.1 (tagFbs_ok d v fbs hNoFb) hWord
             exact hContraBound (by omega)
 
+/-! ### Pure-Kernel 3-Gram Sector Ceilings for `d = 7` (`cp3Deg7`) and `d = 8` (`cp3Nat`) -/
+
+private def insertVarCap (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys => if Nat.beq x y then y :: ys else y :: insertVarCap x ys
+
+private def collectVarsCondsCap : List CondIv → List Nat → List Nat
+  | [], acc => acc
+  | (k, _, _) :: rest, acc => collectVarsCondsCap rest (insertVarCap k acc)
+
+private def collectVarsInRulesCap : List InRule → List Nat → List Nat
+  | [], acc => acc
+  | (_, brs) :: rest, acc =>
+      collectVarsInRulesCap rest (brs.foldl (fun a cs => collectVarsCondsCap cs a) acc)
+
+private def narrowCondsVal (x val : Nat) : List CondIv → Option (List CondIv)
+  | [] => some []
+  | (k, lo, hi) :: rest =>
+      if Nat.beq k x then
+        if Nat.ble lo val && Nat.ble val hi then narrowCondsVal x val rest else none
+      else
+        match narrowCondsVal x val rest with
+        | none => none
+        | some r => some ((k, lo, hi) :: r)
+
+private def narrowBrsVal (x val : Nat) : List (List CondIv) → List (List CondIv) → Option (List (List CondIv))
+  | [], acc => some acc
+  | cs :: rest, acc =>
+      match narrowCondsVal x val cs with
+      | none => narrowBrsVal x val rest acc
+      | some [] => none
+      | some r => narrowBrsVal x val rest (r :: acc)
+
+private def narrowInRulesVal (x val : Nat) : List InRule → Nat → List InRule × Nat
+  | [], acc => ([], acc)
+  | (w, brs) :: rest, acc =>
+      match brs with
+      | [[]] => narrowInRulesVal x val rest (acc + w)
+      | _ =>
+          match narrowBrsVal x val brs [] with
+          | none => narrowInRulesVal x val rest (acc + w)
+          | some [] => narrowInRulesVal x val rest acc
+          | some nbrs =>
+              let p := narrowInRulesVal x val rest acc
+              ((w, nbrs) :: p.1, p.2)
+
+private def sumInWCap : List InRule → Nat → Nat
+  | [], acc => acc
+  | (w, _) :: rest, acc => sumInWCap rest (acc + w)
+
+private def exceedsInCap (cap : Nat) : Nat → List InRule → List Nat → Bool
+  | forced, rs, [] => !Nat.ble (forced + sumInWCap rs 0) cap
+  | forced, rs, x :: rest =>
+      if Nat.ble (forced + sumInWCap rs 0) cap then false
+      else
+        let chk (v : Nat) : Bool :=
+          let (rs', f') := narrowInRulesVal x v rs forced
+          exceedsInCap cap f' rs' rest
+        chk 5 || chk 6 || chk 7 || chk 8 || chk 9
+
+private def checkSecCap (d i : Nat) (capFn : Nat → Nat → Nat → Nat) (bkt : SecBuckets) : Bool :=
+  let im1 := (i + d - 1) % d
+  let ip1 := (i + 1) % d
+  let (r5, r6, r7, r8) := bkt
+  let checkC (c : Nat) (rs : List InRule) : Bool :=
+    [0, 1, 2, 3, 4].all fun b =>
+    [0, 1, 2, 3, 4].all fun dd =>
+      let (rs1, f1) := narrowInRulesVal i (c + 5) rs 0
+      let (rs2, f2) := narrowInRulesVal im1 (b + 5) rs1 f1
+      let (rs3, f3) := narrowInRulesVal ip1 (dd + 5) rs2 f2
+      !exceedsInCap (capFn b c dd) f3 rs3 (collectVarsInRulesCap rs3 [])
+  checkC 0 r5 && checkC 1 r6 && checkC 2 r7 && checkC 3 r8
+
+private def checkAllSecsCap (d : Nat) (capFn : Nat → Nat → Nat → Nat) : Bool :=
+  let inB := compileInBuckets d DischargingExec.rules66.toList
+  (List.range d).all fun i => checkSecCap d i capFn (inB.getD i ([], [], [], []))
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 0 in
+private theorem ok_deg7_cap : checkAllSecsCap 7 cp3Deg7 = true := by decide +kernel
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 0 in
+private theorem ok_deg8_cap : checkAllSecsCap 8 cp3Nat = true := by decide +kernel
+
+private theorem narrowCondsVal_sound (v : Nat → Nat) (x : Nat) :
+    ∀ (cs : List CondIv),
+      match narrowCondsVal x (v x) cs with
+      | none => evalCondIv v cs = false
+      | some r => evalCondIv v r = evalCondIv v cs
+  | [] => rfl
+  | (k, lo, hi) :: rest => by
+      unfold narrowCondsVal
+      by_cases hkx : k = x
+      · subst hkx
+        simp only [Nat.beq_refl, ite_true]
+        by_cases hc : (Nat.ble lo (v k) && Nat.ble (v k) hi) = true
+        · simp only [hc, ite_true, evalCondIv]
+          exact narrowCondsVal_sound v k rest
+        · have hf : (Nat.ble lo (v k) && Nat.ble (v k) hi) = false := Bool.eq_false_iff.mpr hc
+          simp [hf, evalCondIv]
+      · simp only [nat_beq_false hkx, Bool.false_eq_true, ite_false]
+        have ih := narrowCondsVal_sound v x rest
+        cases hn : narrowCondsVal x (v x) rest with
+        | none =>
+          rw [hn] at ih
+          dsimp only
+          unfold evalCondIv
+          cases (Nat.ble lo (v k) && Nat.ble (v k) hi) <;> simp [ih]
+        | some r =>
+          rw [hn] at ih
+          dsimp only
+          unfold evalCondIv
+          cases (Nat.ble lo (v k) && Nat.ble (v k) hi) <;> simp [ih]
+
+private theorem narrowBrsVal_sound (v : Nat → Nat) (x : Nat) :
+    ∀ (brs acc : List (List CondIv)),
+      match narrowBrsVal x (v x) brs acc with
+      | none => evalBrs v brs = true
+      | some r => evalBrs v r = (evalBrs v brs || evalBrs v acc)
+  | [], acc => by simp [narrowBrsVal, evalBrs]
+  | cs :: rest, acc => by
+      unfold narrowBrsVal
+      have hc := narrowCondsVal_sound v x cs
+      cases hn : narrowCondsVal x (v x) cs with
+      | none =>
+        rw [hn] at hc
+        dsimp only
+        have ih := narrowBrsVal_sound v x rest acc
+        cases hrest : narrowBrsVal x (v x) rest acc with
+        | none => rw [hrest] at ih; dsimp only at ih ⊢; simp [evalBrs, hc, ih]
+        | some r => rw [hrest] at ih; dsimp only at ih ⊢; simp [evalBrs, hc, ih]
+      | some r =>
+        rw [hn] at hc
+        cases r with
+        | nil =>
+          dsimp only
+          simp only [evalCondIv] at hc
+          simp [evalBrs, hc.symm]
+        | cons c1 cs1 =>
+          dsimp only
+          have ih := narrowBrsVal_sound v x rest ((c1 :: cs1) :: acc)
+          cases hrest : narrowBrsVal x (v x) rest ((c1 :: cs1) :: acc) with
+          | none =>
+            rw [hrest] at ih
+            dsimp only at ih ⊢
+            simp [evalBrs, ih]
+          | some r' =>
+            rw [hrest] at ih
+            dsimp only at ih ⊢
+            simp only [evalBrs] at ih ⊢
+            rw [ih, hc]
+            cases evalCondIv v cs <;> cases evalBrs v rest <;> cases evalBrs v acc <;> rfl
+
+private theorem narrowInRulesVal_sound (v : Nat → Nat) (x : Nat) :
+    ∀ (rs : List InRule) (acc : Nat),
+      let p := narrowInRulesVal x (v x) rs acc
+      acc + evalInSec v rs = p.2 + evalInSec v p.1
+  | [], acc => by simp [narrowInRulesVal, evalInSec]
+  | (w, brs) :: rest, acc => by
+      have ih1 := narrowInRulesVal_sound v x rest (acc + w)
+      have ih0 := narrowInRulesVal_sound v x rest acc
+      dsimp only at ih1 ih0 ⊢
+      have hgen : brs ≠ [[]] →
+          acc + ((if evalBrs v brs = true then w else 0) + evalInSec v rest) =
+            (match narrowBrsVal x (v x) brs [] with
+             | none => narrowInRulesVal x (v x) rest (acc + w)
+             | some [] => narrowInRulesVal x (v x) rest acc
+             | some nbrs =>
+                 let p := narrowInRulesVal x (v x) rest acc
+                 ((w, nbrs) :: p.1, p.2)).2 +
+            evalInSec v
+              (match narrowBrsVal x (v x) brs [] with
+               | none => narrowInRulesVal x (v x) rest (acc + w)
+               | some [] => narrowInRulesVal x (v x) rest acc
+               | some nbrs =>
+                   let p := narrowInRulesVal x (v x) rest acc
+                   ((w, nbrs) :: p.1, p.2)).1 := by
+        intro _
+        have hb := narrowBrsVal_sound v x brs []
+        cases hn : narrowBrsVal x (v x) brs [] with
+        | none =>
+          rw [hn] at hb
+          simp only [hb, ite_true]
+          omega
+        | some r =>
+          rw [hn] at hb
+          simp only [evalBrs, Bool.or_false] at hb
+          cases r with
+          | nil =>
+            simp only [evalBrs] at hb
+            simp only [hb.symm, Bool.false_eq_true, ite_false, Nat.zero_add]
+            exact ih0
+          | cons r0 rs0 =>
+            simp only [evalInSec, hb.symm]
+            omega
+      unfold narrowInRulesVal
+      cases brs with
+      | nil => exact hgen (by decide)
+      | cons b0 bs0 =>
+        cases b0 with
+        | nil =>
+          cases bs0 with
+          | nil =>
+            simp only [evalInSec, evalBrs, evalCondIv, ite_true]
+            omega
+          | cons b1 bs1 =>
+            exact hgen (by intro h; cases h)
+        | cons c0 cs0 =>
+          exact hgen (by intro h; cases h)
+
+private theorem sumInWCap_add : ∀ (rs : List InRule) (acc : Nat),
+    sumInWCap rs acc = acc + sumInWCap rs 0
+  | [], acc => by simp [sumInWCap]
+  | (w, _) :: rest, acc => by
+      simp only [sumInWCap, Nat.zero_add]
+      rw [sumInWCap_add rest (acc + w), sumInWCap_add rest w]
+      omega
+
+private theorem evalInSec_le_sumInWCap (v : Nat → Nat) :
+    ∀ (rs : List InRule), evalInSec v rs ≤ sumInWCap rs 0
+  | [] => Nat.le_refl 0
+  | (w, brs) :: rest => by
+      simp only [evalInSec, sumInWCap, Nat.zero_add]
+      rw [sumInWCap_add rest w]
+      have ih := evalInSec_le_sumInWCap v rest
+      split <;> omega
+
+private theorem exceedsInCap_sound {v : Nat → Nat} (hv59 : ∀ x, 5 ≤ v x ∧ v x ≤ 9) (cap : Nat) :
+    ∀ (xs : List Nat) (forced : Nat) (rs : List InRule),
+      exceedsInCap cap forced rs xs = false → forced + evalInSec v rs ≤ cap
+  | [], forced, rs, h => by
+      unfold exceedsInCap at h
+      have hble : Nat.ble (forced + sumInWCap rs 0) cap = true := by
+        cases hb : Nat.ble (forced + sumInWCap rs 0) cap <;> simp [hb] at h ⊢
+      have hle := Nat.ble_eq.mp hble
+      have h2 := evalInSec_le_sumInWCap v rs
+      omega
+  | x :: rest, forced, rs, h => by
+      unfold exceedsInCap at h
+      by_cases hle : Nat.ble (forced + sumInWCap rs 0) cap = true
+      · have h1 := Nat.ble_eq.mp hle
+        have h2 := evalInSec_le_sumInWCap v rs
+        omega
+      · have hlef : Nat.ble (forced + sumInWCap rs 0) cap = false := Bool.eq_false_iff.mpr hle
+        simp only [hlef, Bool.false_eq_true, ite_false, Bool.or_eq_false_iff] at h
+        have hvx := hv59 x
+        have hvxOk : exceedsInCap cap (narrowInRulesVal x (v x) rs forced).2
+            (narrowInRulesVal x (v x) rs forced).1 rest = false := by
+          rcases (show v x = 5 ∨ v x = 6 ∨ v x = 7 ∨ v x = 8 ∨ v x = 9 by omega) with h5 | h6 | h7 | h8 | h9
+          · rw [h5]; exact h.1.1.1.1
+          · rw [h6]; exact h.1.1.1.2
+          · rw [h7]; exact h.1.1.2
+          · rw [h8]; exact h.1.2
+          · rw [h9]; exact h.2
+        have ih := exceedsInCap_sound hv59 cap rest _ _ hvxOk
+        have heq := narrowInRulesVal_sound v x rs forced
+        omega
+
+private theorem evalInSec_le_cp3_of_checkAllSecsCap {d : Nat} (hd : 0 < d)
+    (capFn : Nat → Nat → Nat → Nat) (hok : checkAllSecsCap d capFn = true)
+    {v : Nat → Nat} (hv59 : ∀ x, 5 ≤ v x ∧ v x ≤ 9) {i : Nat} (hi : i < d) :
+    evalInSec v (selectBuckets (v i) (v i) ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
+      capFn (v ((i + d - 1) % d) - 5) (v i - 5) (v ((i + 1) % d) - 5) := by
+  unfold checkAllSecsCap at hok
+  rw [List.all_eq_true] at hok
+  have hsec := hok i (List.mem_range.mpr hi)
+  unfold checkSecCap at hsec
+  rcases hbkt : ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], [])) with ⟨r5, r6, r7, r8⟩
+  rw [hbkt] at hsec
+  simp only [Bool.and_eq_true] at hsec
+  have hvi := hv59 i
+  have hvb := hv59 ((i + d - 1) % d)
+  have hvd := hv59 ((i + 1) % d)
+  have hbMem : v ((i + d - 1) % d) - 5 ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
+  have hdMem : v ((i + 1) % d) - 5 ∈ ([0, 1, 2, 3, 4] : List Nat) := by simp; omega
+  have hrun : ∀ (c : Nat) (rs : List InRule), v i = c + 5 →
+      ([0, 1, 2, 3, 4].all fun b => [0, 1, 2, 3, 4].all fun dd =>
+        let (rs1, f1) := narrowInRulesVal i (c + 5) rs 0
+        let (rs2, f2) := narrowInRulesVal ((i + d - 1) % d) (b + 5) rs1 f1
+        let (rs3, f3) := narrowInRulesVal ((i + 1) % d) (dd + 5) rs2 f2
+        !exceedsInCap (capFn b c dd) f3 rs3 (collectVarsInRulesCap rs3 [])) = true →
+      evalInSec v rs ≤ capFn (v ((i + d - 1) % d) - 5) (v i - 5) (v ((i + 1) % d) - 5) := by
+    intro c rs hvc hall
+    rw [List.all_eq_true] at hall
+    have h1 := List.all_eq_true.mp (hall _ hbMem) _ hdMem
+    dsimp only at h1
+    let p1 := narrowInRulesVal i (c + 5) rs 0
+    let p2 := narrowInRulesVal ((i + d - 1) % d) (v ((i + d - 1) % d) - 5 + 5) p1.1 p1.2
+    let p3 := narrowInRulesVal ((i + 1) % d) (v ((i + 1) % d) - 5 + 5) p2.1 p2.2
+    have hnot : exceedsInCap (capFn (v ((i + d - 1) % d) - 5) c (v ((i + 1) % d) - 5))
+        p3.2 p3.1 (collectVarsInRulesCap p3.1 []) = false := by
+      simpa [p1, p2, p3] using h1
+    have hbd := exceedsInCap_sound hv59 _ _ _ _ hnot
+    have he1 := narrowInRulesVal_sound v i rs 0
+    have he2 := narrowInRulesVal_sound v ((i + d - 1) % d) p1.1 p1.2
+    have he3 := narrowInRulesVal_sound v ((i + 1) % d) p2.1 p2.2
+    have hp1 : narrowInRulesVal i (v i) rs 0 = p1 := by simp [p1, hvc]
+    have hp2 : narrowInRulesVal ((i + d - 1) % d) (v ((i + d - 1) % d)) p1.1 p1.2 = p2 := by
+      have : v ((i + d - 1) % d) - 5 + 5 = v ((i + d - 1) % d) := by omega
+      simp [p2, this]
+    have hp3 : narrowInRulesVal ((i + 1) % d) (v ((i + 1) % d)) p2.1 p2.2 = p3 := by
+      have : v ((i + 1) % d) - 5 + 5 = v ((i + 1) % d) := by omega
+      simp [p3, this]
+    rw [hp1] at he1
+    rw [hp2] at he2
+    rw [hp3] at he3
+    have hcEq : v i - 5 = c := by omega
+    rw [hcEq]
+    omega
+  rcases (show v i = 5 ∨ v i = 6 ∨ v i = 7 ∨ v i = 8 ∨ v i = 9 by omega) with h5 | h6 | h7 | h8 | h9
+  · rw [h5]; simpa [selectBuckets, h5] using hrun 0 r5 h5 hsec.1.1.1
+  · rw [h6]; simpa [selectBuckets, h6] using hrun 1 r6 h6 hsec.1.1.2
+  · rw [h7]; simpa [selectBuckets, h7] using hrun 2 r7 h7 hsec.1.2
+  · rw [h8]; simpa [selectBuckets, h8] using hrun 3 r8 h8 hsec.2
+  · rw [h9]; simp [selectBuckets, evalInSec]
+
+private theorem evalAllInSmall_map_le_cp3PrefixSum {d : Nat}
+    (link : List Nat) (v : Nat → Nat) (f : Nat → List InRule)
+    (hpt : ∀ i < d, evalInSec v (f i) ≤ cp3Term d link i) :
+    evalAllInSmall v ((List.range d).map f) ≤ cp3PrefixSum d link d := by
+  have hgen : ∀ n ≤ d, evalAllInSmall v ((List.range n).map f) ≤ cp3PrefixSum d link n := by
+    intro n
+    induction n with
+    | zero => intro _; simp [evalAllInSmall, cp3PrefixSum]
+    | succ k ih =>
+      intro hk
+      rw [List.range_succ, List.map_append, List.map_singleton]
+      have happ : ∀ (xs ys : List (List InRule)),
+          evalAllInSmall v (xs ++ ys) = evalAllInSmall v xs + evalAllInSmall v ys := by
+        intro xs ys; induction xs with
+        | nil => simp [evalAllInSmall]
+        | cons x xs ihx => simp [evalAllInSmall, ihx]; omega
+      rw [happ, evalAllInSmall, evalAllInSmall, Nat.add_zero, cp3PrefixSum]
+      have ih' := ih (by omega)
+      have hk' := hpt k (by omega)
+      omega
+  exact hgen d (Nat.le_refl d)
+
 /-- **Master Pure-Kernel Circular FST DP Extraction Theorem**:
 Given `checkDegDP d outR inB embs = true` (proved via `by decide +kernel`, with ZERO `B2Node` trees
 and ZERO gauges across all `5 ≤ d ≤ 14`!), every canonical positive-charge `(link, α)` satisfies
@@ -2789,56 +3142,103 @@ theorem h9_circularDP_extract {d : Nat} (hd5 : 5 ≤ d) (hd14 : d ≤ 14)
     ∃ eid < embs.length, ∃ rot < d, ∃ isRev : Bool,
       evalCondIvDihV d rot isRev (valAt d link α)
         (reqsOfEmbItem (embs.getD eid (0, [], false, [], [], []))) = true := by
-  have hcp : 9 ≤ d → (if Nat.ble 6 d then 10 * (d - 6) else 0) < cp3PrefixSum d link d := by
-    intro hd9
-    have hpos := hPosLarge hd9
-    have hle : evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
-        selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-          ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 ≤
-        cp3PrefixSum d link d := by
-      have hgen : ∀ rem, rem ≤ d →
-          evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
-            selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-              ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) rem (d - rem) ≤
-          cp3PrefixSum d link d - cp3PrefixSum d link (d - rem) := by
-        intro rem
-        induction rem with
-        | zero => intro _; simp [evalLargeSuffix]
-        | succ r ih =>
-          intro hr
-          unfold evalLargeSuffix
-          have ih' := ih (by omega)
-          rw [show d - (r + 1) + 1 = d - r by omega]
-          let j := d - (r + 1)
-          have hterm : min (evalInSec (valAt d link α)
-              (((List.range d).map fun i =>
-                selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
-                  ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))).getD j []))
-              (cp3Nat (valAt d link α ((j + d - 1) % d) - 5) (valAt d link α j - 5)
-                (valAt d link α ((j + 1) % d) - 5)) ≤ cp3Term d link j := by
-            have h1 : valAt d link α ((j + d - 1) % d) = link.getD ((j + d - 1) % d) 5 := by
-              unfold valAt; simp [Nat.mod_lt _ (by omega : 0 < d)]
-            have h2 : valAt d link α j = link.getD j 5 := by unfold valAt; simp [show j < d by omega]
-            have h3 : valAt d link α ((j + 1) % d) = link.getD ((j + 1) % d) 5 := by
-              unfold valAt; simp [Nat.mod_lt _ (by omega : 0 < d)]
-            rw [h1, h2, h3]; exact Nat.min_le_right _ _
-          have hmono : ∀ a b, a ≤ b → cp3PrefixSum d link a ≤ cp3PrefixSum d link b := by
-            intro a b hab; induction hab with | refl => exact Nat.le_refl _ | step _ i => simp only [cp3PrefixSum]; omega
-          have hle1 := hmono (j + 1) d (by omega)
-          rw [cp3PrefixSum] at hle1
-          have hsub : cp3PrefixSum d link (d - r) = cp3PrefixSum d link j + cp3Term d link j := by
-            rw [show d - r = j + 1 by omega, cp3PrefixSum]
-          rw [hsub] at ih'
-          have harg : (j + 1) % d = (d - r) % d := by congr 1; omega
-          rw [harg] at hterm
-          dsimp only [j] at hterm ih' hle1
-          omega
-      have h0 := hgen d (Nat.le_refl d)
-      simp only [Nat.sub_self, cp3PrefixSum, Nat.sub_zero] at h0
-      exact h0
+  have hcp : 7 ≤ d → (if Nat.ble 6 d then 10 * (d - 6) else 0) < cp3PrefixSum d link d := by
+    intro hd7
     have hb6 : Nat.ble 6 d = true := Nat.ble_eq.mpr (by omega)
     simp only [hb6, ite_true]
-    omega
+    by_cases hd9 : 9 ≤ d
+    · have hpos := hPosLarge hd9
+      have hle : evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
+          selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+            ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) d 0 ≤
+          cp3PrefixSum d link d := by
+        have hgen : ∀ rem, rem ≤ d →
+            evalLargeSuffix d (valAt d link α) ((List.range d).map fun i =>
+              selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+                ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) rem (d - rem) ≤
+            cp3PrefixSum d link d - cp3PrefixSum d link (d - rem) := by
+          intro rem
+          induction rem with
+          | zero => intro _; simp [evalLargeSuffix]
+          | succ r ih =>
+            intro hr
+            unfold evalLargeSuffix
+            have ih' := ih (by omega)
+            rw [show d - (r + 1) + 1 = d - r by omega]
+            let j := d - (r + 1)
+            have hterm : min (evalInSec (valAt d link α)
+                (((List.range d).map fun i =>
+                  selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+                    ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))).getD j []))
+                (cp3Nat (valAt d link α ((j + d - 1) % d) - 5) (valAt d link α j - 5)
+                  (valAt d link α ((j + 1) % d) - 5)) ≤ cp3Term d link j := by
+              have h1 : valAt d link α ((j + d - 1) % d) = link.getD ((j + d - 1) % d) 5 := by
+                unfold valAt; simp [Nat.mod_lt _ (by omega : 0 < d)]
+              have h2 : valAt d link α j = link.getD j 5 := by unfold valAt; simp [show j < d by omega]
+              have h3 : valAt d link α ((j + 1) % d) = link.getD ((j + 1) % d) 5 := by
+                unfold valAt; simp [Nat.mod_lt _ (by omega : 0 < d)]
+              have hne7 : Nat.beq d 7 = false := nat_beq_false (by omega)
+              rw [h1, h2, h3]; unfold cp3Term cp3ForDeg; simp only [hne7, Bool.false_eq_true, ite_false]
+              exact Nat.min_le_right _ _
+            have hmono : ∀ a b, a ≤ b → cp3PrefixSum d link a ≤ cp3PrefixSum d link b := by
+              intro a b hab; induction hab with | refl => exact Nat.le_refl _ | step _ i => simp only [cp3PrefixSum]; omega
+            have hle1 := hmono (j + 1) d (by omega)
+            rw [cp3PrefixSum] at hle1
+            have hsub : cp3PrefixSum d link (d - r) = cp3PrefixSum d link j + cp3Term d link j := by
+              rw [show d - r = j + 1 by omega, cp3PrefixSum]
+            rw [hsub] at ih'
+            have harg : (j + 1) % d = (d - r) % d := by congr 1; omega
+            rw [harg] at hterm
+            dsimp only [j] at hterm ih' hle1
+            omega
+        have h0 := hgen d (Nat.le_refl d)
+        simp only [Nat.sub_self, cp3PrefixSum, Nat.sub_zero] at h0
+        exact h0
+      omega
+    · have hd8 : d ≤ 8 := by omega
+      have hpos := hPosSmall hd8
+      have hvSp : ∀ u < d, valAt d link α u = link.getD u 5 := fun u hu => by unfold valAt; simp [hu]
+      have hv59 : ∀ x, 5 ≤ valAt d link α x ∧ valAt d link α x ≤ 9 := by
+        intro x; unfold valAt
+        by_cases hx : x < d
+        · simp only [hx, ite_true]
+          have hx' : x < link.length := by omega
+          have hget : link.getD x 5 = link.getD x 0 := by simp [List.getD, List.getElem?_eq_getElem hx']
+          rw [hget]; exact h59 x hx
+        · simp only [hx, ite_false]
+          split
+          · exact hα59 _
+          · split
+            · exact hα59 _
+            · omega
+      have hrep59 : ∀ n j, j < n → getIv (List.replicate n (5, 9)) j = (5, 9) := by
+        intro n; induction n with
+        | zero => intro _ hj; cases hj
+        | succ n ih => intro j hj; cases j with | zero => rfl | succ j' => exact ih j' (Nat.lt_of_succ_lt_succ hj)
+      have hleSmall : evalAllInSmall (valAt d link α) ((List.range d).map fun i =>
+          selectBuckets (getIv (List.replicate d (5, 9)) i).1 (getIv (List.replicate d (5, 9)) i).2
+            ((compileInBuckets d DischargingExec.rules66.toList).getD i ([], [], [], []))) ≤
+          cp3PrefixSum d link d := by
+        apply evalAllInSmall_map_le_cp3PrefixSum link (valAt d link α)
+        intro i hi
+        rw [hrep59 d i hi]
+        rw [evalInSec_selectBuckets_singleton_eq (valAt d link α) hi (hv59 i) DischargingExec.rules66.toList]
+        rcases (show d = 7 ∨ d = 8 by omega) with rfl | rfl
+        · have hbd := evalInSec_le_cp3_of_checkAllSecsCap (by omega) cp3Deg7 ok_deg7_cap hv59 hi
+          unfold cp3Term cp3ForDeg
+          simp only [Nat.beq_refl, ite_true]
+          rw [hvSp ((i + 7 - 1) % 7) (Nat.mod_lt _ (by omega)),
+              hvSp ((i + 1) % 7) (Nat.mod_lt _ (by omega))] at hbd
+          rw [hvSp i hi] at hbd ⊢
+          exact hbd
+        · have hbd := evalInSec_le_cp3_of_checkAllSecsCap (by omega) cp3Nat ok_deg8_cap hv59 hi
+          unfold cp3Term cp3ForDeg
+          simp only [show Nat.beq 8 7 = false from rfl, Bool.false_eq_true, ite_false]
+          rw [hvSp ((i + 8 - 1) % 8) (Nat.mod_lt _ (by omega)),
+              hvSp ((i + 1) % 8) (Nat.mod_lt _ (by omega))] at hbd
+          rw [hvSp i hi] at hbd ⊢
+          exact hbd
+      omega
   have hWord : checkWordDP d outR (preCliqueInB inB) (embs.map entryOfEmbItem) link = true := by
     unfold checkDegDP at hDP
     have h0 := enumDegDPAux_sound (outR := outR) (inBClq := preCliqueInB inB) (embEntries := embs.map entryOfEmbItem)

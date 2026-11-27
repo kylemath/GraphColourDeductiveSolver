@@ -334,7 +334,7 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (260, 25, 173, 62), (
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (207, 25, 120, 62), (
         len(visited),
         deductive_mods,
         buckets["data"][0],

@@ -638,10 +638,29 @@ def checkWordDP (d : Nat) (outR : List OutRule) (inBClq : List SecClqBuckets)
 
 /-! ## 4. Witness-Free Canonical Prefix Enumerator (`checkDegDP`) -/
 
+def cp3Deg7 (b c dd : Nat) : Nat :=
+  if Nat.beq c 2 then
+    if Nat.beq b 1 && Nat.beq dd 1 then 6
+    else if (Nat.beq b 1 && Nat.ble 2 dd) || (Nat.beq dd 1 && Nat.ble 2 b) then 3
+    else if (Nat.beq b 0 && Nat.ble 3 dd) || (Nat.beq dd 0 && Nat.ble 3 b) then 3
+    else cp3Nat b c dd
+  else if Nat.beq c 3 then
+    if (Nat.beq b 1 && Nat.ble 2 dd) || (Nat.beq dd 1 && Nat.ble 2 b) then 1
+    else cp3Nat b c dd
+  else cp3Nat b c dd
+
+def cp3ForDeg (d b c dd : Nat) : Nat :=
+  if Nat.beq d 7 then cp3Deg7 b c dd else cp3Nat b c dd
+
 def maxCpMin (m : Nat) : Nat :=
   if Nat.beq m 0 then 6
   else if Nat.beq m 1 then 4
   else 0
+
+def maxCpMinForDeg (d m : Nat) : Nat :=
+  if Nat.beq d 7 then
+    if Nat.ble m 1 then 6 else 0
+  else maxCpMin m
 
 def maxCpBC (b c : Nat) : Nat :=
   if Nat.beq c 0 then
@@ -653,6 +672,15 @@ def maxCpBC (b c : Nat) : Nat :=
   else if Nat.beq c 3 then
     if Nat.beq b 0 then 4 else 0
   else 0
+
+def maxCpBCForDeg (d b c : Nat) : Nat :=
+  if Nat.beq d 7 then
+    if Nat.beq c 2 then
+      if Nat.ble b 1 then 6 else 3
+    else if Nat.beq c 3 then
+      if Nat.beq b 0 then 4 else 1
+    else maxCpBC b c
+  else maxCpBC b c
 
 def cmpDihFast (d r : Nat) (isRev : Bool) (w : List Nat) : Nat → Nat → Bool
   | 0, _ => true
@@ -729,26 +757,26 @@ def enumTryVal (d threshNat rem : Nat) (pref : List Nat) (curCp v : Nat)
   else if Nat.beq rem 0 && Nat.ble 2 k && Nat.blt v (getNatD pref 1 5) then true
   else
     let nc :=
-      if Nat.ble 9 d && Nat.ble 2 k then
-        curCp + cp3Nat (getNatD pref (k - 2) 5 - 5) (getNatD pref (k - 1) 5 - 5) (v - 5)
+      if Nat.ble 7 d && Nat.ble 2 k then
+        curCp + cp3ForDeg d (getNatD pref (k - 2) 5 - 5) (getNatD pref (k - 1) 5 - 5) (v - 5)
       else curCp
     let pruned :=
-      if Nat.ble 9 d then
+      if Nat.ble 7 d then
         let ub :=
-          if Nat.beq k 0 then d * maxCpMin (v - 5)
+          if Nat.beq k 0 then d * maxCpMinForDeg d (v - 5)
           else if Nat.beq k 1 then
-            maxCpBC (v - 5) (lo - 5) + (d - 1) * maxCpMin (lo - 5)
+            maxCpBCForDeg d (v - 5) (lo - 5) + (d - 1) * maxCpMinForDeg d (lo - 5)
           else
             let w0 := lo
             let w1 := getNatD pref 1 5
             let p1 := getNatD pref (k - 1) 5
             if Nat.beq rem 0 then
-              nc + cp3Nat (p1 - 5) (v - 5) (w0 - 5) + cp3Nat (v - 5) (w0 - 5) (w1 - 5)
+              nc + cp3ForDeg d (p1 - 5) (v - 5) (w0 - 5) + cp3ForDeg d (v - 5) (w0 - 5) (w1 - 5)
             else
               nc +
-              maxCpBC (w1 - 5) (w0 - 5) +
-              maxCpBC (p1 - 5) (v - 5) +
-              rem * maxCpMin (lo - 5)
+              maxCpBCForDeg d (w1 - 5) (w0 - 5) +
+              maxCpBCForDeg d (p1 - 5) (v - 5) +
+              rem * maxCpMinForDeg d (lo - 5)
         Nat.ble ub threshNat
       else false
     if pruned then true
@@ -773,8 +801,8 @@ def enumDegDPAux (d : Nat) (outR : List OutRule) (inBClq : List SecClqBuckets)
 theorem enumTryVal_of_cont {d threshNat rem : Nat} {pref : List Nat} {curCp v : Nat}
     {cont : List Nat → Nat → Bool}
     (h : cont (pref ++ [v])
-      (if Nat.ble 9 d && Nat.ble 2 (d - 1 - rem) then
-        curCp + cp3Nat (getNatD pref (d - 1 - rem - 2) 5 - 5) (getNatD pref (d - 1 - rem - 1) 5 - 5) (v - 5)
+      (if Nat.ble 7 d && Nat.ble 2 (d - 1 - rem) then
+        curCp + cp3ForDeg d (getNatD pref (d - 1 - rem - 2) 5 - 5) (getNatD pref (d - 1 - rem - 1) 5 - 5) (v - 5)
        else curCp) = true) :
     enumTryVal d threshNat rem pref curCp v cont = true := by
   unfold enumTryVal
