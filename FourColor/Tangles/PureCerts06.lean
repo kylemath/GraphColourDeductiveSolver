@@ -1,63 +1,29 @@
-import PureTangleKempe
 import FastTangleData633
 
-/-! # PureCerts06 (17 configs, unified `SingleRuleK3.K3Prog` + Kempe, zero-snapshot) -/
+/-! # PureCerts06 (19 configs, RAM-isolated `SingleRuleK3.K3Prog` + Kempe) -/
 
 namespace PureCerts633
-open PureTangleKempe FastTangleData633
+open FastTangleData633
 
 set_option maxRecDepth 2000000
 set_option maxHeartbeats 0
 
-theorem cert_0 : checkPureDCert cf_0 = true := by
-  decide +kernel
+def shardIds_06 : List Nat := [6, 12, 14, 70, 79, 147] ++ [216] ++ [264] ++ [286] ++ [318] ++ [332, 350, 408] ++ [440] ++ [480] ++ [481] ++ [512] ++ [589] ++ [619]
 
-theorem cert_18 : checkPureDCert cf_18 = true := by
-  decide +kernel
+private theorem sub_06_0 : checkIds [6, 12, 14, 70, 79, 147] = true := by decide +kernel
+private theorem sub_06_1 : checkIds [216] = true := by decide +kernel
+private theorem sub_06_2 : checkIds [264] = true := by decide +kernel
+private theorem sub_06_3 : checkIds [286] = true := by decide +kernel
+private theorem sub_06_4 : checkIds [318] = true := by decide +kernel
+private theorem sub_06_5 : checkIds [332, 350, 408] = true := by decide +kernel
+private theorem sub_06_6 : checkIds [440] = true := by decide +kernel
+private theorem sub_06_7 : checkIds [480] = true := by decide +kernel
+private theorem sub_06_8 : checkIds [481] = true := by decide +kernel
+private theorem sub_06_9 : checkIds [512] = true := by decide +kernel
+private theorem sub_06_10 : checkIds [589] = true := by decide +kernel
+private theorem sub_06_11 : checkIds [619] = true := by decide +kernel
 
-theorem cert_39 : checkPureCCert cf_39 eqR_39 eqI_39 lbl_39 = true := by
-  decide +kernel
-
-theorem cert_40 : checkPureDCert cf_40 = true := by
-  decide +kernel
-
-theorem cert_98 : checkPureDCert cf_98 = true := by
-  decide +kernel
-
-theorem cert_104 : checkPureDCert cf_104 = true := by
-  decide +kernel
-
-theorem cert_118 : checkPureCCert cf_118 eqR_118 eqI_118 lbl_118 = true := by
-  decide +kernel
-
-theorem cert_150 : checkPureDCert cf_150 = true := by
-  decide +kernel
-
-theorem cert_157 : checkPureDCert cf_157 = true := by
-  decide +kernel
-
-theorem cert_172 : checkPureDCert cf_172 = true := by
-  decide +kernel
-
-theorem cert_354 : checkPureDCert cf_354 = true := by
-  decide +kernel
-
-theorem cert_365 : checkPureCCert cf_365 eqR_365 eqI_365 lbl_365 = true := by
-  decide +kernel
-
-theorem cert_392 : checkPureDCert cf_392 = true := by
-  decide +kernel
-
-theorem cert_410 : checkPureCCert cf_410 eqR_410 eqI_410 lbl_410 = true := by
-  decide +kernel
-
-theorem cert_421 : checkPureDCert cf_421 = true := by
-  decide +kernel
-
-theorem cert_452 : checkPureDCert cf_452 = true := by
-  decide +kernel
-
-theorem cert_559 : checkPureDCert cf_559 = true := by
-  decide +kernel
+theorem shard_06_ok : checkIds shardIds_06 = true :=
+  checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (checkIds_append (sub_06_0) sub_06_1) sub_06_2) sub_06_3) sub_06_4) sub_06_5) sub_06_6) sub_06_7) sub_06_8) sub_06_9) sub_06_10) sub_06_11
 
 end PureCerts633

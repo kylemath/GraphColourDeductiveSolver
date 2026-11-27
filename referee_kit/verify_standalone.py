@@ -334,7 +334,7 @@ def verify_import_cone_and_trust() -> int:
     deductive_loc = buckets["novel"][1] + buckets["bridge"][1]
     classical_mods = buckets["simple"][0] + buckets["reducibility"][0]
     classical_loc = buckets["simple"][1] + buckets["reducibility"][1]
-    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (207, 25, 120, 62), (
+    assert (len(visited), deductive_mods, buckets["data"][0], classical_mods) == (175, 25, 88, 62), (
         len(visited),
         deductive_mods,
         buckets["data"][0],
@@ -344,9 +344,9 @@ def verify_import_cone_and_trust() -> int:
     assert "precompileModules" not in lake_txt, "lakefile.toml must not enable precompileModules!"
     assert 'name = "SimpleGraphPlanar"' in lake_txt, "lakefile.toml must declare SimpleGraphPlanar target!"
 
-    # Verify all 64 PureCerts00..63 shards are 100% zero-snapshot and zero-hex
+    # Verify all 32 PureCerts00..31 shards are 100% zero-snapshot and zero-hex
     pure_certs_bytes = 0
-    for sh_idx in range(64):
+    for sh_idx in range(32):
         sh_path = TANGLES_DIR / f"PureCerts{sh_idx:02d}.lean"
         sh_raw = sh_path.read_text(encoding="utf-8")
         pure_certs_bytes += len(sh_raw.encode("utf-8"))
