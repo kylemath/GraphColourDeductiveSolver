@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Interactive Proof Blueprint — Four Colour Theorem</title>
-  <link rel="stylesheet" href="styles.css?v=152cone">
+  <link rel="stylesheet" href="styles.css?v=154pie">
 </head>
 <body>
 
@@ -71,21 +71,17 @@
       </div>
     </section>
 
+    <div id="pane-resizer" class="pane-resizer" role="separator" aria-orientation="vertical" aria-label="Resize proof tree and 3D view" aria-valuemin="28" aria-valuemax="82" tabindex="0"></div>
+
     <!-- ===== RIGHT: DETAIL PANEL ===== -->
     <section id="detail-panel" class="panel">
-      <!-- Empty state -->
+      <!-- Empty state: full-bleed 3D tree. The proof-spine writeup lives in #tree3d-about. -->
       <div id="detail-empty" class="detail-empty tree3d-empty">
-        <div class="tree3d-caption">
-          <strong>Interactive Proof Blueprint — Zero-Blind-Spot Pure-Kernel Lean 4 Proof (26 Nov, Rev 152)</strong>
-          <p><strong>Condensed 5-Pillar Top-Down Proof Spine</strong> (<code>260</code> active modules, <code>111,557</code> LOC, <code>0 native_decide</code>, <code>0 sorry</code>, strictly <code>[propext, Classical.choice, Quot.sound]</code>, isolated behind the strict 1-module <code>ClassicalPlanarInterface.lean</code> cut over <code>62</code> classical planar-graph modules):
-          (1) <strong>60-Line Pure-Mathlib Euler Gate</strong> (<code>Statements.lean</code> &rarr; <code>Main.lean</code> &rarr; <code>Challenge.lean</code> + <code>comparator.json</code>: universe-polymorphic <code>four_color_euler.{u}</code>, <code>four_color_planar.{u}</code>, <code>five_color_planar.{u}</code>, and <code>isEulerSphereMap_iff : V + F = E + 2 &harr; IsPlanar &and; Connected</code> via &Fopf;₂ rank-nullity — connected bottom-up to <code>foundation/f-planemap-euler-equiv</code> &amp; <code>structural-gate-f</code>);
-          (2) <strong>In-Kernel <code>SingleRuleK3</code> Ear-Peeler</strong> (<code>PureTangleKempe.lean</code> synthesizes all <code>1,017</code> <code>K3Prog</code> ASTs from <code>seedK3</code> with <code>0</code> hardcoded ASTs, paired with <code>K3RewriteSystem.lean</code>);
-          (3) <strong>3-Part Farkas Duality Trilogy</strong> (graduated from <code>t8-deductive-phantom</code>: 1-cone sufficiency <code>PlanarSpanFarkas</code> &rarr; deg &le; 14 <code>TileTree</code>/<code>G132</code> ghost obstruction <code>ZeroKempeObstruction</code> &rarr; sharp 2-cone collapse <code>TwoConeFarkas</code>, <code>w₃ &equiv; 0</code>, closing all <code>633/633</code> configs);
-          (4) <strong>10/10 Witness-Free Circular DP Discharging</strong> (<code>35</code> schemas, <code>cpVal &le; 6</code> algebraically killing <code>d &ge; 15</code>, and <code>H9CircularDP</code> over <code>811</code> decoupled fan <code>topoEmbs</code> &rarr; <code>1,194</code> concrete, <code>0</code> trees, <code>0</code> gauges);
-          (5) <strong>Companion Bridges</strong>: <code>ConstructiveShowcase.lean</code> (<code>[propext]</code>-only <code>#eval</code> 4-colouring under <code>structural-algorithm</code>) and <code>SimpleEquivalences.lean</code> (&Fopf;₂/&Fopf;₃ Tait/Heawood reformulations under <code>track3/t3-tait</code>).
-          Visual maps: <a href="how_lean_proves_every_graph.svg" target="_blank" style="color:#00d2ff;">4-Block Proof Overview (SVG)</a> &middot; <a href="proof_slide5_farkas_trilogy_and_euler_gate.svg" target="_blank" style="color:#c084fc;">Farkas Trilogy &amp; Euler Gate (SVG)</a> &middot; <a href="three_cone_farkas_3d.html" style="color:#c084fc;">2-Cone Farkas 3D</a> &middot; <a href="../farkas/index.html" style="color:#c084fc;">Farkas &amp; Ghosts Guide</a>.</p>
+        <div id="tree3d-host">
+          <button type="button" id="btn-tree-mode" class="tree3d-about-btn tree3d-mode-btn" aria-pressed="false" title="Collapse into a flat tree and spread the branches">2D tree</button>
+          <button type="button" id="btn-tree3d-about" class="tree3d-about-btn" aria-haspopup="dialog" aria-controls="tree3d-about" aria-expanded="false" title="Open the proof-spine notes">Proof notes</button>
+          <div id="tree3d-legend" class="tree3d-legend"></div>
         </div>
-        <div id="tree3d-host"></div>
       </div>
 
       <!-- Populated state -->
@@ -203,6 +199,24 @@
       <div class="modal-actions">
         <button id="modal-cancel" class="action-btn">Cancel</button>
         <button id="modal-confirm" class="action-btn primary">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tree3d-about" class="modal-overlay" hidden>
+    <div class="modal tree3d-about-modal" role="dialog" aria-modal="true" aria-labelledby="tree3d-about-title">
+      <h3 id="tree3d-about-title">Interactive Proof Blueprint — Zero-Blind-Spot Pure-Kernel Lean 4 Proof (27 Nov, Rev 154)</h3>
+      <div class="tree3d-caption">
+        <p><strong>Condensed 5-Pillar Top-Down Proof Spine</strong> (<code>175</code> active modules, <code>65,924</code> LOC — only <code>9.0%</code> certificate data, <code>0 native_decide</code>, <code>0 sorry</code>, strictly <code>[propext, Classical.choice, Quot.sound]</code>, isolated behind the strict 1-module <code>ClassicalPlanarInterface.lean</code> cut over <code>62</code> classical planar-graph modules):
+        (1) <strong>60-Line Pure-Mathlib Euler Gate</strong> (<code>Statements.lean</code> &rarr; <code>Main.lean</code> &rarr; <code>Challenge.lean</code> + <code>comparator.json</code>: universe-polymorphic <code>four_color_euler.{u}</code>, <code>four_color_planar.{u}</code>, <code>five_color_planar.{u}</code>, strict <code>Lean.Expr.equal</code> + <code>levelParams</code> audit, and <code>isEulerSphereMap_iff : V + F = E + 2 &harr; IsPlanar &and; Connected</code> via &Fopf;₂ rank-nullity);
+        (2) <strong>In-Kernel <code>SingleRuleK3</code> Ear-Peeler</strong> (<code>PureTangleKempe.lean</code> synthesizes all <code>1,017</code> <code>K3Prog</code> ASTs from <code>seedK3</code> directly over <code>rsst633Configs</code> + <code>FastTangleData633.lean</code> [<code>493</code> LOC], paired with <code>K3RewriteSystem.lean</code>);
+        (3) <strong>3-Part Farkas Duality Trilogy</strong> (1-cone sufficiency <code>PlanarSpanFarkas</code> &rarr; deg &le; 14 <code>TileTree</code>/<code>G132</code> ghost obstruction <code>ZeroKempeObstruction</code> &rarr; unified allowed-pairing collapse <code>relative_allowed_farkas_of_basin</code> at <code>hi = 2</code> in <code>TwoConeFarkas</code>, <code>B = 3&middot;4<sup>r</sup></code>, <code>w₃ &equiv; 0</code>, closing all <code>633/633</code> configs across <code>PureCerts00..31</code>);
+        (4) <strong>10/10 Witness-Free Circular DP Discharging</strong> (<code>35</code> schemas, <code>cpVal &le; 6</code> algebraically killing <code>d &ge; 15</code>, and <code>H9CircularDP</code> over <code>811</code> decoupled fan <code>topoEmbs</code> &rarr; <code>1,194</code> concrete across <code>49</code> <code>H9Deg05..14</code> shards, <code>0</code> trees, <code>0</code> gauges);
+        (5) <strong>Companion Bridges</strong>: <code>ConstructiveShowcase.lean</code> (<code>[propext]</code>-only <code>#eval</code> 4-colouring under <code>structural-algorithm</code>) and <code>SimpleEquivalences.lean</code> (&Fopf;₂/&Fopf;₃ Tait/Heawood reformulations under <code>track3/t3-tait</code>).
+        Visual maps: <a href="how_lean_proves_every_graph.svg" target="_blank">4-Block Proof Overview (SVG)</a> &middot; <a href="proof_slide5_farkas_trilogy_and_euler_gate.svg" target="_blank">Farkas Trilogy &amp; Euler Gate (SVG)</a> &middot; <a href="three_cone_farkas_3d.html">2-Cone Farkas 3D</a> &middot; <a href="../farkas/index.html">Farkas &amp; Ghosts Guide</a>.</p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="tree3d-about-close" class="action-btn primary">Close</button>
       </div>
     </div>
   </div>

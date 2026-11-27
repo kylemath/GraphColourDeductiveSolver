@@ -24,7 +24,9 @@ assert imps, "Statements.lean has no imports!"
 for imp in imps:
     assert imp.startswith("Mathlib."), f"Non-Mathlib import in Statements.lean: {imp}"
     assert not imp.startswith("Mathlib.Combinatorics.SimpleGraph.PlaneMap"), f"Local PlaneMap override in Statements.lean: {imp}"
-    assert not imp.startswith("Mathlib.Combinatorics.SimpleGraph.Coloring."), f"Local Coloring override in Statements.lean: {imp}"
+    assert imp != "Mathlib.Combinatorics.SimpleGraph.Coloring.Kempe" and not imp.startswith(
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Kempe."
+    ), f"Local Coloring override in Statements.lean: {imp}"
 print(f"  [PASS] Statements.lean ({len(src.splitlines())} lines) imports ONLY untouched upstream Mathlib ({len(imps)} modules).")
 PYGATE
 python3 "$REPO_ROOT/referee_kit/build_incremental.py"

@@ -345,8 +345,142 @@ function generateId() {
 }
 
 
+/* ===== PANE SPLIT + PROOF NOTES ===== */
+function initPaneSplit() {
+  const main = document.getElementById('main');
+  const tree = document.getElementById('tree-panel');
+  const detail = document.getElementById('detail-panel');
+  const bar = document.getElementById('pane-resizer');
+  if (!main || !tree || !detail || !bar) return;
+
+  const KEY = 'navigator-pane-split';
+  const TREE_MIN = 300;
+  const DETAIL_MIN = 320;
+  const DEFAULT_RATIO = 0.62;
+  const stackedQuery = window.matchMedia('(max-width: 800px)');
+  let ratio = DEFAULT_RATIO;
+  try {
+    const saved = parseFloat(localStorage.getItem(KEY));
+    if (Number.isFinite(saved) && saved >= 0.28 && saved <= 0.82) ratio = saved;
+  } catch (err) { /* keep the default wider 3D pane */ }
+
+  function usableWidth() {
+    return Math.max(0, main.clientWidth - (bar.offsetWidth || 0));
+  }
+
+  function syncAria(width, total) {
+    const pct = total > 0 ? Math.round((width / total) * 100) : 62;
+    bar.setAttribute('aria-valuenow', String(pct));
+    bar.setAttribute('aria-valuetext', '3D pane ' + pct + ' percent of the width');
+  }
+
+  function applyDetailPx(detailPx, persist) {
+    if (stackedQuery.matches) {
+      detail.style.flex = '';
+      detail.style.width = '';
+      tree.style.flex = '';
+      return;
+    }
+    const total = usableWidth();
+    const maxDetail = Math.max(DETAIL_MIN, total - TREE_MIN);
+    const width = Math.round(Math.min(maxDetail, Math.max(DETAIL_MIN, detailPx)));
+    detail.style.flex = '0 0 ' + width + 'px';
+    detail.style.width = width + 'px';
+    tree.style.flex = '1 1 auto';
+    ratio = total > 0 ? width / total : ratio;
+    syncAria(width, total);
+    if (persist) {
+      try { localStorage.setItem(KEY, String(ratio)); } catch (err) { /* private mode */ }
+    }
+  }
+
+  function applyRatio() {
+    applyDetailPx(ratio * usableWidth(), false);
+  }
+
+  applyRatio();
+
+  let dragging = false;
+  bar.addEventListener('pointerdown', (event) => {
+    if (stackedQuery.matches || event.button !== 0) return;
+    dragging = true;
+    bar.setPointerCapture(event.pointerId);
+    document.body.classList.add('pane-resizing');
+    event.preventDefault();
+  });
+  bar.addEventListener('pointermove', (event) => {
+    if (!dragging) return;
+    const rect = main.getBoundingClientRect();
+    applyDetailPx(rect.right - event.clientX, false);
+  });
+  function stopDrag(event) {
+    if (!dragging) return;
+    dragging = false;
+    document.body.classList.remove('pane-resizing');
+    if (event && bar.hasPointerCapture && bar.hasPointerCapture(event.pointerId)) {
+      bar.releasePointerCapture(event.pointerId);
+    }
+    try { localStorage.setItem(KEY, String(ratio)); } catch (err) { /* private mode */ }
+  }
+  bar.addEventListener('pointerup', stopDrag);
+  bar.addEventListener('pointercancel', stopDrag);
+  bar.addEventListener('dblclick', () => {
+    ratio = DEFAULT_RATIO;
+    applyRatio();
+    try { localStorage.setItem(KEY, String(ratio)); } catch (err) { /* private mode */ }
+  });
+  bar.addEventListener('keydown', (event) => {
+    if (stackedQuery.matches) return;
+    const step = event.shiftKey ? 72 : 28;
+    const current = detail.getBoundingClientRect().width;
+    if (event.key === 'ArrowLeft') applyDetailPx(current + step, true);
+    else if (event.key === 'ArrowRight') applyDetailPx(current - step, true);
+    else if (event.key === 'Home') applyDetailPx(DETAIL_MIN, true);
+    else if (event.key === 'End') applyDetailPx(usableWidth() - TREE_MIN, true);
+    else return;
+    event.preventDefault();
+  });
+
+  window.addEventListener('resize', applyRatio);
+  if (typeof stackedQuery.addEventListener === 'function') {
+    stackedQuery.addEventListener('change', applyRatio);
+  }
+
+  const aboutBtn = document.getElementById('btn-tree3d-about');
+  const about = document.getElementById('tree3d-about');
+  const aboutClose = document.getElementById('tree3d-about-close');
+  function openAbout() {
+    if (!about) return;
+    about.hidden = false;
+    if (aboutBtn) aboutBtn.setAttribute('aria-expanded', 'true');
+    if (aboutClose) aboutClose.focus();
+  }
+  function closeAbout() {
+    if (!about || about.hidden) return;
+    about.hidden = true;
+    if (aboutBtn) {
+      aboutBtn.setAttribute('aria-expanded', 'false');
+      aboutBtn.focus();
+    }
+  }
+  if (aboutBtn) aboutBtn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    openAbout();
+  });
+  if (aboutClose) aboutClose.addEventListener('click', closeAbout);
+  if (about) {
+    about.addEventListener('click', (event) => {
+      if (event.target === about) closeAbout();
+    });
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && about && !about.hidden) closeAbout();
+  });
+}
+
 /* ===== INITIALIZATION ===== */
 document.addEventListener('DOMContentLoaded', () => {
+  initPaneSplit();
   window.State = State;
   window.Tree = Tree;
   State.init();

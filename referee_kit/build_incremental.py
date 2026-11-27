@@ -418,9 +418,11 @@ def main() -> None:
             if "LEAN_HEAVY_WORKERS" in os.environ and (has_red or has_dis):
                 workers = min(int(os.environ["LEAN_HEAVY_WORKERS"]), cpu_cap)
             elif has_red:
-                workers = min(int(os.environ.get("LEAN_REDUCIBILITY_WORKERS", "1")), cpu_cap)
+                red_cap = int(os.environ.get("LEAN_REDUCIBILITY_WORKERS", os.environ.get("LEAN_CERT_WORKERS", "1")))
+                workers = min(red_cap, cpu_cap)
             elif has_dis:
-                workers = min(int(os.environ.get("LEAN_DISCHARGING_WORKERS", "6")), cpu_cap)
+                dis_cap = int(os.environ.get("LEAN_DISCHARGING_WORKERS", os.environ.get("LEAN_H9_WORKERS", "6")))
+                workers = min(dis_cap, cpu_cap)
             else:
                 workers = min(8, cpu_cap)
             with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:

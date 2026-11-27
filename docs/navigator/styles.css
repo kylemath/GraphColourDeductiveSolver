@@ -158,35 +158,85 @@ html, body {
 }
 
 #tree-panel {
-  flex: 1;
-  min-width: 340px;
+  flex: 1 1 38%;
+  min-width: 300px;
+  border-right: none;
+}
+
+.pane-resizer {
+  flex: 0 0 7px;
+  cursor: col-resize;
+  touch-action: none;
+  background: var(--bg-0);
+  border-left: 1px solid var(--border);
   border-right: 1px solid var(--border);
+  position: relative;
+  z-index: 2;
+}
+
+.pane-resizer::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 3px;
+  height: 36px;
+  transform: translate(-50%, -50%);
+  border-radius: 2px;
+  background: var(--text-2);
+  opacity: 0.75;
+}
+
+.pane-resizer:hover,
+.pane-resizer:focus-visible,
+body.pane-resizing .pane-resizer {
+  background: var(--accent-dim);
+  outline: none;
+}
+
+.pane-resizer:hover::after,
+.pane-resizer:focus-visible::after,
+body.pane-resizing .pane-resizer::after {
+  background: var(--accent);
+  opacity: 1;
+}
+
+body.pane-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+
+body.pane-resizing #tree3d-host,
+body.pane-resizing #tree3d-host canvas {
+  pointer-events: none;
 }
 
 #detail-panel {
-  width: 480px;
+  flex: 1.55 1 62%;
+  width: auto;
   min-width: 320px;
   background: var(--bg-1);
-  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  padding: 12px;
+  padding: 0;
 }
 
 #detail-content {
   overflow-y: auto;
   flex: 1;
   min-height: 0;
+  padding: 12px 16px 16px;
 }
 
 .tree3d-empty {
   flex: 1;
-  height: auto;
+  height: 100%;
   min-height: 0;
   align-items: stretch;
-  justify-content: flex-start;
-  gap: 8px;
+  justify-content: stretch;
+  gap: 0;
+  padding: 0;
 }
 
 .tree3d-caption {
@@ -204,11 +254,118 @@ html, body {
 
 #tree3d-host {
   flex: 1;
-  min-height: 240px;
+  min-height: 0;
+  height: 100%;
   position: relative;
-  border-radius: var(--radius);
+  border-radius: 0;
   overflow: hidden;
   background: var(--bg-0);
+}
+
+.tree3d-about-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(22, 27, 34, 0.9);
+  color: var(--text-0);
+  cursor: pointer;
+}
+
+.tree3d-about-btn:hover,
+.tree3d-about-btn[aria-expanded="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(31, 58, 95, 0.95);
+}
+
+.tree3d-mode-btn {
+  left: 10px;
+  right: auto;
+}
+
+.tree3d-mode-btn.active {
+  border-color: var(--cyan);
+  color: var(--cyan);
+  background: rgba(10, 61, 53, 0.92);
+}
+
+.tree3d-legend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  max-width: min(460px, 78%);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(13, 17, 23, 0.84);
+  border: 1px solid var(--border);
+  pointer-events: none;
+}
+
+.tree3d-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-1);
+}
+
+.tree3d-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.tree3d-label {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  max-width: min(340px, 72%);
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: rgba(13, 17, 23, 0.92);
+  border: 1px solid var(--border);
+  color: var(--text-0);
+  font-size: 12px;
+  line-height: 1.35;
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+.tree3d-label-share {
+  color: var(--text-1);
+  font-size: 11px;
+}
+
+.tree3d-about-modal {
+  width: min(780px, 92vw);
+  max-height: min(82vh, 760px);
+  overflow: auto;
+}
+
+.tree3d-about-modal .tree3d-caption {
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.tree3d-about-modal .tree3d-caption a {
+  color: #00d2ff;
+}
+
+.tree3d-about-modal .tree3d-caption code {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-0);
 }
 
 #tree3d-host canvas {
@@ -782,8 +939,20 @@ textarea:focus { border-color: var(--accent); }
 /* ===== RESPONSIVE ===== */
 @media (max-width: 800px) {
   #main { flex-direction: column; }
-  #detail-panel { width: 100%; border-right: none; border-top: 1px solid var(--border); }
-  #tree-panel { border-right: none; }
+  .pane-resizer { display: none; }
+  #detail-panel {
+    width: 100% !important;
+    flex: 1 1 62% !important;
+    min-width: 0;
+    min-height: 340px;
+    border-top: 1px solid var(--border);
+  }
+  #tree-panel {
+    flex: 1 1 38%;
+    min-width: 0;
+    min-height: 220px;
+    border-right: none;
+  }
 }
 .planned-flag { font-style: italic; opacity: 0.7; margin-left: 4px; }
 
