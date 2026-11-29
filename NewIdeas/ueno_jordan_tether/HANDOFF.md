@@ -1,5 +1,13 @@
 # Next-Agent Handoff: Closing Moonshot 1 Lemma 3 (`moonshot1/jordan-tether-core`)
 
+> **ROUND 15 UPDATE — READ FIRST.** `Bridge Lemma P-EO`, `L1`, `L4`, `FSE`/`FSE-1(B)` and `L3(b)` are
+> **refuted** on `V71_I6C` by an explicit closed `TRUE_Ueno` 20-cycle (`ueno_core.V71_DEEP_CYCLE`, checked
+> from scratch in verifier section [7]). The old "certified UNSAT on `V71_I6C`" record came from the
+> tether depth bound `MD=18`; that cycle's chain has depth 25. Plans A1(B), A2 and the `L3(b)` half of A3
+> below are therefore **dead**; they are kept only so the reasoning trail is visible. Details, the proved
+> Theorem 22, and the `C1-POCKET` reduction are in `THEOREM_22_AND_V71_REFUTATION.md`; the revised target
+> list is `CORE_SPINE_AND_BARRIERS.md` §4 and §4′ below.
+
 ## 1. Starting State & Hard Guardrails
 - **Branch:** `moonshot1/jordan-tether-core` (branched cleanly off `main` `5774d1aae`).
 - **Workspace Root:** `/Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/`
@@ -7,6 +15,8 @@
   1. `CORE_SPINE_AND_BARRIERS.md` — Active 12-theorem Grade-A backbone (Theorems 0, 1, 5, 6, 9c, 10a–b, 11, 15A–B, 16A/B/D, 17A–C, 18A–B, 19A–C, 20A–C), 3 stand-alone reducibility wins, 1-page "Do-Not-Reattempt" barrier registry, and the exact open closing gap.
   2. `ueno_core.py` — Zero-pickle builders for all 7 litmus benchmarks (`Errera`, `HB_L5`, `V71_I6C`, `T67`, `T77`, `Ring_d7_5r`, `Fisk_Torus`), Ueno step/orbit engine, four-pocket decomposition, Theorem 17B Steiner spin certificates, Theorem 20C zero-depth spin walls, and fast `Dvar`-connectedness CaDiCaL SAT encoder.
   3. `verify_core_spine.py` — 9-second standalone regression verifier (`PYTHONPATH=NewIdeas/ueno_jordan_tether python3 NewIdeas/ueno_jordan_tether/verify_core_spine.py`).
+  4. `tether_forensics.py` — Round 15 SAT harness (three flip-set models, exact tether, selectors for UNSAT cores); its subcommands reproduce every non-verifier number in the Round 15 write-up.
+  5. `THEOREM_22_AND_V71_REFUTATION.md` — Round 15: the `V71_I6C` refutation and its root cause, the full proof of Theorem 22 (innermost lock wall), the `C1-POCKET` tether reduction, `T67` UNSAT-core forensics, the hub observation, and the list of refuted candidate mechanisms. (Verifier is now ~13–18 s; `--t67` adds the `T67` contrast, ~60–90 s.)
 - **Full Historical Archive (read-only reference, do NOT copy bloat back in):**
   - Branches `moonshot1/theorems-0-21-clean` (`1e46dea1e`) and `moonshot1/ueno-pentagram-tjoin` (`bbbd3510e`) hold all 73 earlier exploration files, `PROOF_SPINE_THEOREMS_0_TO_21.md`, and the 5-pathway audit (`NewIdeas/global_planar_invariants/REPORT.md`).
 - **HARD GUARDRAILS (NEVER VIOLATE):**
@@ -21,7 +31,7 @@ Let $T$ be a vertex-minimal planar $5$-chromatic triangulation ($\kappa(T)=\delt
 
 Moreover, in a counterexample, at **every** phase $t \in \mathbb{Z}_L$, the **entire** $\alpha$-fiber $\mathcal{F}_{r_t}^{(\alpha)}(s_t)$ of size $2^{\mathrm{loops}_\alpha(s_t)}$ (Theorem 16D) and transverse fibers $\mathcal{F}^{(\beta)}, \mathcal{F}^{(\gamma)}$ (Theorem 19A) must remain inside $X_{r_t}(D)$ ("$\alpha$-safe" at all $L$ phases).
 
-**Goal:** Derive a **finite, computer-free deductive contradiction** showing that no closed `TRUE_Ueno` $5m$-cycle on a $\kappa(T)=5$ planar triangulation can be $\alpha$-safe at all $L$ phases (proving **ANY ONE** of the targets in §4 below finishes Lemma 3 and 4CT).
+**Goal:** Derive a **finite, computer-free deductive contradiction** showing that no closed `TRUE_Ueno` $5m$-cycle on a $\kappa(T)=5$ planar triangulation can be $\alpha$-safe at all $L$ phases. *(Round 15: the shortcut targets of §4 that would have implied this are mostly refuted; see §4′.)*
 
 ---
 
@@ -39,7 +49,22 @@ Before attempting any proof, internalize the sharpest diagnostic boundary we hav
 
 ---
 
-## 4. Prioritized Attack Plans (Blaze Forward Here)
+## 4′. Revised Plan after Round 15 (supersedes §4)
+
+**What Round 15 established**
+- *Refuted on `V71_I6C`:* `P-EO`, `L1`, `L4`, `FSE`/`FSE-1(B)`, `L3(b)`. On closed 20-cycles `P-EO`/`L1`/`L4`/whole-fibre `FSE` are exact theorems of the four tube graphs `Errera`, `HB_L5`, `T67`, `T77` and nothing more.
+- *Proved:* Theorem 22 — the lock wall $S_t$ is the outer frontier of $E_t$; pocket $\Pi_t = E_t \sqcup \mathrm{holes}$; island/outer trichotomy; $W_{13}(t+1) = W_{12}(t)$; pentagram crossing $S_t \cap S_{t+2} \subseteq E_{t+1}$.
+- *Localisation:* on closed 20-cycles of the four tube graphs `TRUE_Ueno` coincides with `C1-POCKET` (**wall opacity**: nothing beyond the lock wall is recoloured; islands never occur), so every `C1-STRONG` cheat is an outer recolouring. On `T67` a single tethered phase, at two $B$-ring vertices, already kills `[1,2]`.
+- *Still unbroken everywhere, including the `V71_I6C` counterexamples:* `K_frozen != empty`; `L3(a)`; "not all 20 phases $\alpha$-safe" (depth $\le 30$ on `V71_I6C`); the **hub**: exactly one interior vertex is never inside a lock pocket, and it sits on a lock wall whenever its colour allows.
+
+**Do next, in this order**
+1. **Re-certify at exact depth.** Re-run every surviving claim on `V71_I6C` and `Ring_d7_5r` with `MD = |V|-2` (or via `C1-POCKET`, which is depth-free but converges slowly on these two graphs). Until then treat all their UNSAT records as unverified. `Ring_d7_5r` has no exact result at all yet.
+2. **Characterise the $\alpha$-safe phases of the deep `V71_I6C` cycles.** Every one sampled so far (14 samples) has exactly 6, of both parities (e.g. `{4,10,12,14,16,17}`); in the 6 profiled in detail, five safe phases have the hub in canonical team $\{0,1\}$ and exactly one in $\{2,3\}$, and exactly one safe phase has $|L|<|R|$. Find what replaces the parity law: the true statement is weaker than `P-EO` and stronger than "not all safe".
+3. **Hub Conjecture.** Try to prove $\bigcup_t \Pi_t \ne V(D)\setminus C_5$ for closed `C1-POCKET` cycles — five rotating corner pockets bounded by walls that are transported and crossed as in Theorem 22(e)–(f). It needs no $\alpha$-fibre and implies `K_frozen != empty`.
+4. **Bring in the transverse fibres.** A real counterexample is also $\beta$- and $\gamma$-safe at every phase (Thm 19A). With the $\alpha$-only parity lemmas gone, test whether the deep `V71_I6C` cycles survive $\beta$/$\gamma$-safety; if they do not, a mixed-fibre lemma is the natural replacement for `P-EO`.
+5. **Widen the zoo before conjecturing again.** Every orbit statement so far is about closed **20**-cycles at poles of tube-like graphs (no other degree-5 vertex that was run on `Errera`, `HB_L5`, `T67`, `T77` carries a closed 20-cycle, bar `T77`'s second pole). Build non-tube $\kappa=5$ examples with closed cycles, and test $L=40$.
+
+## 4. Prioritized Attack Plans (pre-Round-15; A1(B), A2 and `L3(b)` are refuted — see the banner)
 
 ### Plan A1 (Highest-Leverage 2-Step Path): `Bridge Lemma FSE-1` + `K_frozen != empty`
 1. **Prove `Bridge Lemma FSE-1` (Frozen-Core Single-Component Detonation):**
@@ -81,4 +106,6 @@ Before attempting any proof, internalize the sharpest diagnostic boundary we hav
 3. **Never use BFS depth truncation (`MD_K`)** when encoding $K_{01}/K_{23}$ — it caused a soundness bug (`T67` false MUS) in earlier rounds. Always use exact zero-depth **Theorem 20C** (`uc.spin_wall_20c`) or exact **Theorem 17B** (`uc.steiner_anchored_spin_cert`).
 4. **SAT Warm-Up Trick for Large Graphs (`V71_I6C`, `Ring_d7_5r`):** Always call 1 unconstrained `solve()` for a closed 20-cycle on the same CaDiCaL instance first so it learns the base lock clauses; subsequent assumption queries drop from `>15s` to `0.01s–0.12s`.
 5. **Respect the Barrier Table (`CORE_SPINE_AND_BARRIERS.md` §3):** Do **not** re-attempt static single-frame `S_safe`, `UNION64`, finite open-path horizons ($k \le 15$), pure-$\mathcal{R}_+$ I6C exclusion, single `S01`/`S23`, Baldridge–McCarty static ribbon caps, Baxter/Kasteleyn heights, Chevalley–Warning mod-3 counting, Agol–Krushkal $Q=4$ Gram matrix radicals, or linear 1-point marginals.
-6. **Hostile-Referee Gate:** Whenever you think you have proved a new Theorem (Theorem 22+), audit every logical step adversarially (explicit hypotheses, edge cases, non-vacuity, `Fisk_Torus` / `C1-STRONG` contrast) and add deterministic assertions to `verify_core_spine.py` before committing.
+6. **No depth-truncated UNSAT.** `make_closed_true_ueno_20_solver(..., MD=18)` bounds the depth of $E_t$; on `V71_I6C` that hid the counterexamples. For any UNSAT claim use `MD = |V|-2`, or the depth-free `C1-POCKET` route (`tether=False` + `add_pocket_cuts_22`), and say which one was used. SAT answers are always re-validated from scratch.
+7. **Vary the pole.** Re-test any new orbit conjecture with other degree-5 vertices as $v_0$ and in both ring orientations, and state for how many of them closed cycles exist at all.
+8. **Hostile-Referee Gate:** Whenever you think you have proved a new Theorem (Theorem 22+), audit every logical step adversarially (explicit hypotheses, edge cases, non-vacuity, `Fisk_Torus` / `C1-STRONG` contrast) and add deterministic assertions to `verify_core_spine.py` before committing.

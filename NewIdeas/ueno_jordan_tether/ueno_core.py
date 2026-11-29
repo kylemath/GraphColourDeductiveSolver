@@ -12,7 +12,9 @@ Includes:
   - Ueno schedule, canonicalization, R_+ raw step, 1-step trap check `is_in_X1`
   - Hemisphere & four-pocket split (Theorems 15A, 19B), Theorem 17B uniform-half path &
     Steiner-anchored `S_cert`, Theorem 20C zero-depth spin-wall certificate `(S_{K01}, S_{K23})`,
-    and fast `Dvar`-connectedness + lazy lock CaDiCaL solver for closed TRUE Ueno 20-cycles.
+    Theorem 22 innermost lock wall / pocket decomposition (`lock_wall_22`, `check_theorem_22`),
+    and fast `Dvar`-connectedness + lazy lock CaDiCaL solver for closed TRUE Ueno 20-cycles, plus the
+    truncation-free C1-STRONG / C1-POCKET relaxations (`tether=False`, `add_pocket_cuts_22`).
 """
 from __future__ import annotations
 from collections import defaultdict, deque
@@ -323,6 +325,36 @@ def build_fisk_torus() -> tuple[dict, int]:
     fs2 = [f for f in fs1 if not (m1 in f and m2 in f)] + [(m1, z0, x_v), (m2, z0, x_v)]
     return triang_from_faces(nv, fs2, "Fisk_Torus_5chrom"), m2
 
+# =============================================================================
+# 2b. EXPLICIT COUNTEREXAMPLE CERTIFICATE (REFUTES P-EO, L1, L4, FSE, L3(b) ON V71_I6C)
+# =============================================================================
+# Closed TRUE Ueno 20-cycle on V71_I6C with v0 = 0 and ring = get_vertex_cycle(T, 0) = [2, 3, 4, 5, 6].
+# Row t = raw colouring phi_t (character v = colour of vertex v, '.' = v0).  Its Kempe chain E_10 has
+# E_t-depth 25 > 18, so it is invisible to `make_closed_true_ueno_20_solver(..., MD=18)`.
+# alpha-safe phases (brute force over the whole fibre): {4, 10, 12, 14, 16, 17}; K_frozen = {1}.
+V71_DEEP_CYCLE = (
+    ".0010232101312321330320232103131032102023032313132012023013231312320201",
+    ".0013232101312321003023202130101302132320302010102312323310201012023231",
+    ".0013212103132321003023202130101302132320302010302312321130201032023213",
+    ".0023211103232312003013101230201301231320301020302321312130102031023123",
+    ".0023011123232312003013101230201301231320301020302321312130102031023123",
+    ".0323011120232312003013101230201301231320301020302321312130102031023123",
+    ".0321011320232132001031303210203103213120103020302121312130302031021323",
+    ".0321021310231232001031303210203103213120103020302121312230302031012323",
+    ".0301021310231232201031323212023103013102123202320101312032320231210303",
+    ".0301321010231232201301320212323130310102120232323131012302023201213030",
+    ".0101323010213232201301320212323130310102120232123131032102023203231010",
+    ".0102323010123231102302310121313230320201210131213232031201013103132020",
+    ".0102303012123231102302310121313230320201210131213232031201013103132020",
+    ".0132300012123231132302010121310230320231210131213232031201013103132020",
+    ".0132100032323211132302010121310230320231210131213232031201013103132020",
+    ".0232100031323121132302010121310230320231210131213232031201013103132020",
+    ".0230100231323121130320212101312032302031012131213032031021213123130202",
+    ".0230130201323121130320212101312032302031012131213032031021213123130202",
+    ".0210130201321321330320232103132032102013032313231012013023231321310202",
+    ".0210230101312321330320232103131032102023032313132012023013231312320201",
+)
+
 
 # =============================================================================
 # 3. UENO DYNAMICS, HEMISPHERE/POCKET TREE, & CERTIFICATES (THMS 15–20)
@@ -550,8 +582,111 @@ def spin_wall_20c(T: dict, v0: int, cyc: list[int], raw: list[int]) -> tuple[int
     return len(hp["L"]), len(hp["R"]), (SK01 if len(SK01) <= len(SK23) else SK23)
 
 
-def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int = 18):
-    """Build fast incremental CaDiCaL solver for closed TRUE Ueno 20-cycles with Dvar connectedness."""
+def comp_in(adj: list[set[int]], v0: int, start: int, allowed: set[int]) -> set[int]:
+    """Connected component of `start` in D[allowed] (D = T - v0)."""
+    vis = {start}
+    q = deque([start])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y != v0 and y in allowed and y not in vis:
+                vis.add(y)
+                q.append(y)
+    return vis
+
+
+def lock_wall_22(T: dict, v0: int, u5: tuple[int, ...], can: list[int], dual: bool = False) -> dict:
+    """Theorem 22 innermost lock wall & pocket of the boundary-anchored Kempe chain (canonical colours).
+
+    dual=False: E = C_{0,3}(u2);   wall S (colours {1,2}) joins u1 to u3;   pocket Pi contains u2.
+    dual=True : E = C_{0,2}(u0);   wall S (colours {1,3}) joins u4 to u1;   pocket Pi contains u0.
+    O  = component of D - E containing the four other ring vertices (requires the far ring vertex not in E),
+    S  = N_D(E) & O (outer frontier),  Pi = V(D) - O = E + holes,  holes = Pi - E.
+    """
+    adj = T["adj"]
+    VD = set(range(T["V"])) - {v0}
+    root, pair, far = (u5[0], (0, 2), u5[2]) if dual else (u5[2], (0, 3), u5[4])
+    E = kempe_comp(adj, v0, can, root, pair)
+    assert far not in E, "colouring is not 1-step trapped: the anchored chain reaches the far ring vertices"
+    O = comp_in(adj, v0, far, VD - E)
+    S = {y for x in E for y in adj[x] if y in O}
+    Pi = VD - O
+    return {"E": E, "O": O, "S": S, "Pi": Pi, "holes": Pi - E}
+
+
+def check_theorem_22(T: dict, v0: int, u5: tuple[int, ...], can: list[int]) -> tuple[dict, int, int]:
+    """Assert Theorem 22(a)-(d) for one colouring in X_1(D); returns (wall dict, #islands, #outer components)."""
+    adj = T["adj"]
+    VD = set(range(T["V"])) - {v0}
+    u0, u1, u2, u3, u4 = u5
+    w = lock_wall_22(T, v0, u5, can)
+    E, O, S, Pi = w["E"], w["O"], w["S"], w["Pi"]
+    # (a) one outer region, connected, holding the four other ring vertices
+    assert {u0, u1, u3, u4} <= O and comp_in(adj, v0, u0, O) == O
+    # (b) outer frontier = connected {1,2}-chain through u1 and u3, hence inside the lock component C_{1,2}(u1)
+    assert {u1, u3} <= S and all(can[x] in (1, 2) for x in S) and comp_in(adj, v0, u1, S) == S
+    C12 = kempe_comp(adj, v0, can, u1, (1, 2))
+    assert S <= C12
+    # (c) pocket of the lock component = E + holes, meets the ring only in u2, and its D-boundary is exactly S
+    assert comp_in(adj, v0, u2, VD - C12) == Pi and Pi & set(u5) == {u2}
+    assert {y for x in Pi for y in adj[x] if y != v0 and y not in Pi} == S
+    # (d) trichotomy of {0,3}-components: E itself / island inside a hole / outer (beyond the wall)
+    seen, n_isl, n_out = set(E), 0, 0
+    for v in sorted(VD):
+        if can[v] in (0, 3) and v not in seen:
+            H = kempe_comp(adj, v0, can, v, (0, 3))
+            seen |= H
+            if H <= Pi - E:
+                assert not (H & set(u5))
+                n_isl += 1
+            else:
+                assert H <= O - S
+                n_out += 1
+    return w, n_isl, n_out
+
+
+def add_pocket_cuts_22(s, T: dict, v0: int, cyc: list[int], Cvar, Fvar, cols: list[list[int]], guard: int | None = None) -> int:
+    """Lazy exact cuts for the C1-POCKET relaxation (Theorem 22 wall opacity, NO connectedness, NO depth bound):
+    every vertex changing colour at step t must lie in the pocket Pi_t of the lock component C_{1,2}(u1(t)).
+
+    For a model whose step t recolours v outside Pi_t with innermost wall S_t = N_D(Pi_t), add
+        guard & F(t,v)  ->  some w in S_t carries an active colour {a_t, b_t} at time t.
+    Sound for every assignment: if all of S_t keeps colours {1,2} then (D[S_t] connected, u1 in S_t)
+    S_t <= C'_{1,2}(u1), so the new pocket lies inside the component of u2 in D - S_t = Pi_t, which misses v.
+    """
+    L = len(cols)
+    adj = T["adj"]
+    VD = set(range(T["V"])) - {v0}
+    bcols, swaps = ueno_schedule(L)
+    cuts = 0
+    for t in range(L):
+        i0, i1, i2, i3, i4, a_t, b_t = swaps[t]
+        u1, u2 = cyc[i1], cyc[i2]
+        nxt = cols[(t + 1) % L]
+        flipped = {v for v in VD if cols[t][v] != nxt[v]}
+        C12 = kempe_comp(adj, v0, cols[t], u1, (bcols[t][i1], bcols[t][i3]))
+        Pi = comp_in(adj, v0, u2, VD - C12)
+        bad = flipped - Pi
+        if bad:
+            S = {y for x in Pi for y in adj[x] if y != v0 and y not in Pi}
+            assert comp_in(adj, v0, u1, S) == S, "Theorem 22(b) violated: wall not connected"
+            wall_lits = [Cvar(t, w, a_t) for w in sorted(S)] + [Cvar(t, w, b_t) for w in sorted(S)]
+            for v in sorted(bad):
+                s.add_clause(([-guard] if guard else []) + [-Fvar(t, v)] + wall_lits)
+                cuts += 1
+    return cuts
+
+
+def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int = 18, tether: bool = True):
+    """Build fast incremental CaDiCaL solver for closed TRUE Ueno 20-cycles with Dvar connectedness.
+
+    tether=True : E_t connected, every flipped vertex within E_t-distance <= MD of u2(t).  NOTE: MD is a depth
+                  bound on E_t; UNSAT answers are exact only if no closed cycle has a deeper E_t (true for
+                  Errera: |V(D)|=16 <= MD; SAT-verified exact on T67).  Prefer the truncation-free route below.
+    tether=False: pure C1-STRONG (flip set = any union of {a_t,b_t}-Kempe components containing u2(t) and no
+                  other ring vertex).  Combine with `add_pocket_cuts_22` for the exact C1-POCKET relaxation;
+                  TRUE <= C1-POCKET <= C1-STRONG, so C1-POCKET UNSAT certificates need no depth bound at all.
+    """
     V = T["V"]
     adj = T["adj"]
     L = 20
@@ -593,6 +728,8 @@ def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int = 
                 else:
                     s.add_clause([-Cvar(t, v, c), -Fvar(t, v)])
                     s.add_clause([-Cvar(t, v, c), Cvar(nt, v, c)])
+            if not tether:
+                continue
             s.add_clause([Dvar(t, v, 0)] if v == u2_v else [-Dvar(t, v, 0)])
             s.add_clause([-Fvar(t, v), Dvar(t, v, MD)])
             nbs = [w for w in adj[v] if w != v0]

@@ -12,8 +12,18 @@ Independently verifies in ~6s:
      full C_1(Errera) and closed TRUE Ueno 20-cycles on Errera, HB_L5, and V71_I6C.
   4. Bridge Lemma P-EO (all 100 even-odd pairs), FSE, and zero-depth L3(a)/L3(b) exact SAT UNSAT
      calibration on Errera & HB_L5.
+  5. Theorem 22 (innermost lock wall, pocket = E + holes, {0,3}-component trichotomy, wall transport
+     W13(t+1) = W12(t), pentagram wall-crossing) on full C_1(Errera) and the closed orbits, the genus-1
+     Jordan-dichotomy violation census on Fisk_Torus (236/236), and the empirical hub regression.
+  6. Tether Reduction: truncation-free C1-POCKET (wall opacity only, NO connectedness, NO depth bound)
+     UNSAT certificates for P-EO, FSE and K_frozen != empty on Errera & HB_L5.
+  7. REFUTATION certificate: an explicit closed TRUE Ueno 20-cycle on V71_I6C (E_t depth 25, beyond the
+     MD=18 tether bound) validated from scratch, on which P-EO, L1, L4, FSE and L3(b) all FAIL.
+  8. `--t67` (opt-in, ~60-90s): non-vacuous contrast on T67, C1-STRONG `[1,2]` SAT with an independently
+     validated witness that recolours beyond the lock wall, versus C1-POCKET UNSAT.
 """
 from __future__ import annotations
+import sys
 import time
 from collections import deque
 from pysat.solvers import Solver
@@ -58,6 +68,7 @@ def verify_benchmarks_and_fisk():
     # Enumerate all C_r(Tf - v0_f) across r = 0..4:
     rot_counts = []
     ueno_ok = 0
+    jordan_viol = 0
     for r in range(5):
         u5 = uc.cr_for_rot(cyc_f, r)
         cnt = 0
@@ -83,10 +94,13 @@ def verify_benchmarks_and_fisk():
                 E0 = uc.kempe_comp(adj_f, v0_f, col, u5[2], (0, 3))
                 if u5[0] not in E0 and u5[4] not in E0:
                     ueno_ok += 1
+                elif u5[3] in uc.kempe_comp(adj_f, v0_f, col, u5[1], (1, 2)):
+                    jordan_viol += 1  # chain reaches {u0,u4} AND the {1,2}-lock u1~u3 holds: impossible on a disk (Thm 22)
                 s.add_clause([-vf(v, col[v]) for v in range(Vf) if v != v0_f and v not in u5])
         rot_counts.append(cnt)
     assert sum(rot_counts) == 236 and sorted(rot_counts) == [0, 0, 0, 0, 236] and ueno_ok == 0
-    print(f"  All 7 benchmarks certified (V71_I6C & Ring_d7_5r I6C; Fisk_Torus g=1 chi=5, rot_counts={rot_counts}, Ueno-sep=0/236) [PASS]")
+    assert jordan_viol == 236  # Theorem 22 Jordan dichotomy fails on ALL 236 genus-1 colourings
+    print(f"  All 7 benchmarks certified (V71_I6C & Ring_d7_5r I6C; Fisk_Torus g=1 chi=5, rot_counts={rot_counts}, Ueno-sep=0/236, Jordan-dichotomy violations=236/236) [PASS]")
     return err, hb5, T71
 
 
@@ -248,6 +262,7 @@ def verify_core_theorems_and_corollaries(err: dict, hb5: dict, T71: dict):
             assert w0_s == hp["W0"]
 
     # Closed TRUE Ueno 20-cycles on Errera, HB_L5, and V71_I6C!
+    orbits = {}
     seen_19cb = set()
     for nm, Tx in (("Errera", err), ("HB_L5", hb5), ("V71_I6C", T71)):
         cyc_raw = uc.get_vertex_cycle(Tx, 0)
@@ -260,6 +275,7 @@ def verify_core_theorems_and_corollaries(err: dict, hb5: dict, T71: dict):
                 cyc = cand_cyc
                 break
         assert orb is not None and cyc is not None, f"No closed 20-cycle on {nm}!"
+        orbits[nm] = (Tx, cyc, orb)
         Vo, adjo = Tx["V"], Tx["adj"]
         # Verify exact R_+ transition & period 20:
         for t in range(20):
@@ -332,7 +348,7 @@ def verify_core_theorems_and_corollaries(err: dict, hb5: dict, T71: dict):
             ok_a, _ = uc.steiner_anchored_spin_cert(Tx, 0, cyc, orb[t])
             if ok_a:
                 assert all(cant[z] in (0, 1) for z in kf) and len(hp["L"]) > len(hp["R"])
-        print(f"  {nm:8s}: closed TRUE Ueno 20-cycle certified (|K_frozen|={len(kf)}, Thms 5-20C & FSE/L3b PASS)")
+        print(f"  {nm:8s}: closed TRUE Ueno 20-cycle certified (|K_frozen|={len(kf)}, Thms 5-20C PASS; FSE/L3b hold on THIS orbit only, see [7])")
     assert len(seen_19cb) == 4
 
     # Corollary 10d (Birkhoff diamond pure-R_+ <= 12 steps across all 5 rotations)
@@ -375,6 +391,7 @@ def verify_core_theorems_and_corollaries(err: dict, hb5: dict, T71: dict):
         max_by_a[a] = best
     assert max_by_a == {0: 12, 1: 10, 2: 8, 3: 11, 4: 9}
     print(f"  Corollary 10d (Birkhoff diamond pure-R_+ bounds {max_by_a}) & all 4 19C(b) subcases [PASS]")
+    return orbits
 
 
 def verify_bridge_lemmas_sat_calibration(err: dict, hb5: dict):
@@ -384,7 +401,8 @@ def verify_bridge_lemmas_sat_calibration(err: dict, hb5: dict):
         cyc_s = set(cyc)
         V = Tx["V"]
         VD = V - 1
-        s, Cvar, Fvar, Svar, top_id, add_locks = uc.make_closed_true_ueno_20_solver(Tx, 0, cyc, MD=18)
+        # MD = |V|-2 makes the tether depth bound vacuous (exact): MD=18 would truncate E_t on HB_L5 (|V(D)| = 26).
+        s, Cvar, Fvar, Svar, top_id, add_locks = uc.make_closed_true_ueno_20_solver(Tx, 0, cyc, MD=V - 2)
         Pvar = [top_id + 1 + t for t in range(20)]
         A_peo = top_id + 21
         A_l3a = top_id + 22
@@ -429,10 +447,317 @@ def verify_bridge_lemmas_sat_calibration(err: dict, hb5: dict):
         print(f"  {nm:8s}: Bridge Lemma P-EO (all 100 even-odd pairs), L3(a), & L3(b) EXACT UNSAT [PASS]")
 
 
+def verify_theorem_22_lock_wall(err: dict, orbits: dict):
+    print("=== [5] THEOREM 22: INNERMOST LOCK WALL, POCKET TRICHOTOMY, WALL TRANSPORT & PENTAGRAM CROSSING ===")
+    # (i) Full C_1(Errera): planar Jordan dichotomy (exactly one of: chain reaches {u0,u4} / lock u1~u3) + 22(a)-(d).
+    cyc_e = uc.get_vertex_cycle(err, 0)
+    Ve, adje = err["V"], err["adj"]
+    u5e = tuple(cyc_e)
+    col_cur = [-1] * Ve
+    for u, c in zip(cyc_e, (0, 1, 0, 2, 3)):
+        col_cur[u] = c
+    rem_vs = [v for v in range(1, Ve) if v not in cyc_e]
+    all_ext = []
+    def bt(idx):
+        if idx == len(rem_vs):
+            all_ext.append(list(col_cur))
+            return
+        v = rem_vs[idx]
+        used = {col_cur[w] for w in adje[v] if col_cur[w] != -1}
+        for c in range(4):
+            if c not in used:
+                col_cur[v] = c
+                bt(idx + 1)
+        col_cur[v] = -1
+    bt(0)
+    n_wall = 0
+    for col in all_ext:
+        E0 = uc.kempe_comp(adje, 0, col, u5e[2], (0, 3))
+        through = (u5e[0] in E0) or (u5e[4] in E0)
+        lock = u5e[3] in uc.kempe_comp(adje, 0, col, u5e[1], (1, 2))
+        assert through != lock  # Jordan dichotomy on the planar disk (236/236 violated on the torus, section [1])
+        if lock:
+            uc.check_theorem_22(err, 0, u5e, col)
+            n_wall += 1
+    assert len(all_ext) == 12 and n_wall >= 1
+    # (ii) All 20 phases of the closed orbits: 22(a)-(f) + empirical hub regression.
+    for nm, (Tx, cyc, orb) in orbits.items():
+        Vo, adjo = Tx["V"], Tx["adj"]
+        cs = set(cyc)
+        frames = []
+        for t in range(20):
+            _, rt, cant, _ = uc.classify_boundary_sector(Tx, 0, cyc, orb[t])
+            u5t = uc.cr_for_rot(cyc, rt)
+            w, n_isl, _ = uc.check_theorem_22(Tx, 0, u5t, cant)          # (a)-(d)
+            wd = uc.lock_wall_22(Tx, 0, u5t, cant, dual=True)             # dual wall of E^-_t = C_{0,2}(u0)
+            assert {u5t[1], u5t[4]} <= wd["S"] and all(cant[x] in (1, 3) for x in wd["S"])
+            assert uc.comp_in(adjo, 0, u5t[1], wd["S"]) == wd["S"]
+            assert n_isl == 0  # empirical: no {0,3}-island inside a hole of E_t on these orbits (not a theorem)
+            frames.append((u5t, cant, w, wd))
+        n_holes = 0
+        covered = set()
+        for t in range(20):
+            u5t, cant, w, wd = frames[t]
+            u5n, cann, wn, wdn = frames[(t + 1) % 20]
+            u5n2, cann2, wn2, _ = frames[(t + 2) % 20]
+            n_holes += len(w["holes"])
+            covered |= w["Pi"]
+            # (e) wall opacity + exact wall transport: W13(t+1) = W12(t), Pi^-(t+1) = Pi(t), E^-(t+1) = E(t)
+            assert all(orb[t][v] == orb[(t + 1) % 20][v] for v in w["O"] | w["holes"])
+            assert {v for v in range(1, Vo) if orb[t][v] != orb[(t + 1) % 20][v]} == w["E"]
+            assert wdn["S"] == w["S"] and wdn["Pi"] == w["Pi"] and wdn["E"] == w["E"]
+            # (f) the next chain crosses the old wall only at old-colour-1 vertices; pentagram wall-crossing
+            cross = wn["E"] & w["S"]
+            assert cross and all(cant[v] == 1 and cann[v] == 3 for v in cross)
+            assert all(v in wn["E"] and cann[v] == 3 and cant[v] == 1 and cann2[v] == 2 for v in w["S"] & wn2["S"])
+            for v in w["S"] & wn2["S"]:  # forced 7-step window t-1..t+5: colours 2,1,3,2,1,3,{0|2}  <=>  q = 0110110
+                win = [frames[(t + j) % 20][1][v] for j in range(-1, 6)]
+                assert win[:6] == [2, 1, 3, 2, 1, 3] and win[6] in (0, 2) and [c & 1 for c in win] == [0, 1, 1, 0, 1, 1, 0]
+        # Empirical hub regression (Observation 22.H, NOT a theorem): exactly one vertex is never inside a pocket;
+        # it is frozen and sits on the walls whenever its colour allows it.
+        kf = {v for v in range(1, Vo) if v not in cs and len({orb[t][v] for t in range(20)}) == 1}
+        core = set(range(1, Vo)) - covered - cs
+        assert len(core) == 1 and core <= kf
+        z = next(iter(core))
+        for t in range(20):
+            u5t, cant, w, wd = frames[t]
+            assert (z in w["S"]) == (cant[z] in (1, 2)) and (z in wd["S"]) == (cant[z] in (1, 3))
+        print(f"  {nm:8s}: Thm 22(a)-(f) on 20/20 phases (hole vertices={n_holes}, islands=0); hub z={z} (deg {len(adjo[z])}), |K_frozen|={len(kf)} [PASS]")
+    print(f"  C_1(Errera): Jordan dichotomy 12/12, lock walls certified on {n_wall}/12 [PASS]")
+
+
+def _c1_cegar(s, T, v0, cyc, Cvar, Fvar, Svar, Pvar, add_locks, assumps, pocket_guard=None, extra=None, max_it=200000):
+    """Exact CEGAR for closed C1-STRONG (pocket_guard=None) / C1-POCKET cycles with lazy 17B alpha-safety cuts.
+    Returns the 20 raw colourings of a genuine model, or None if UNSAT."""
+    V = T["V"]
+    cyc_s = set(cyc)
+    for _ in range(max_it):
+        if not s.solve(assumptions=assumps):
+            return None
+        m = set(x for x in s.get_model() if x > 0)
+        cols = [[(-1 if v == v0 else next(c for c in range(4) if Cvar(t, v, c) in m)) for v in range(V)] for t in range(20)]
+        cuts = add_locks(cols)
+        if cuts == 0 and pocket_guard is not None:
+            cuts = uc.add_pocket_cuts_22(s, T, v0, cyc, Cvar, Fvar, cols, guard=pocket_guard)
+        if cuts == 0:
+            for tp in range(20):
+                if Pvar[tp] in m:
+                    ok_f, S_cert = uc.steiner_anchored_spin_cert(T, v0, cyc, cols[tp])
+                    if not ok_f:
+                        s.add_clause([-Pvar[tp]] + [(-Svar(tp, v) if cols[tp][v] in (2, 3) else Svar(tp, v)) for v in S_cert if v not in cyc_s])
+                        cuts += 1
+        if cuts == 0 and extra is not None:
+            cuts = extra(cols)
+        if cuts == 0:
+            return cols
+    raise RuntimeError("CEGAR did not converge")
+
+
+def _c1_model(T, v0, cyc):
+    """C1-STRONG closed-20-cycle solver + selector variables for the bridge-lemma negations."""
+    V = T["V"]
+    cyc_s = set(cyc)
+    interior = [v for v in range(V) if v != v0 and v not in cyc_s]
+    bcols20, swaps20 = uc.ueno_schedule(20)
+    s, Cvar, Fvar, Svar, top_id, add_locks = uc.make_closed_true_ueno_20_solver(T, v0, cyc, MD=1, tether=False)
+    nxt = [top_id]
+    def new():
+        nxt[0] += 1
+        return nxt[0]
+    Pvar = [new() for _ in range(20)]
+    PK = new()                      # guard of the lazy pocket cuts (C1-POCKET)
+    Zv = {z: new() for z in interior}
+    for z in interior:
+        for t in range(20):
+            s.add_clause([-Zv[z], -Fvar(t, z)])
+    g_peo = new()                   # an even AND an odd alpha-safe phase
+    s.add_clause([-g_peo] + [Pvar[2 * k] for k in range(10)])
+    s.add_clause([-g_peo] + [Pvar[2 * k + 1] for k in range(10)])
+    g_fse, aux = new(), []          # a frozen z with s_t^can(z) = 1 at an alpha-safe phase t
+    for t in range(20):
+        team_b_is_23 = bcols20[t][swaps20[t][3]] in (2, 3)
+        for z in interior:
+            a = new()
+            s.add_clause([-a, Zv[z]])
+            s.add_clause([-a, Pvar[t]])
+            s.add_clause([-a, Svar(t, z) if team_b_is_23 else -Svar(t, z)])
+            aux.append(a)
+    s.add_clause([-g_fse] + aux)
+    g_kf = new()                    # K_frozen = empty: every interior vertex is recoloured at least once
+    for z in interior:
+        s.add_clause([-g_kf] + [Fvar(t, z) for t in range(20)])
+    return {"s": s, "C": Cvar, "F": Fvar, "S": Svar, "P": Pvar, "PK": PK, "locks": add_locks,
+            "g_peo": g_peo, "g_fse": g_fse, "g_kf": g_kf}
+
+
+def verify_tether_reduction(err: dict, hb5: dict):
+    print("=== [6] TETHER REDUCTION: TRUNCATION-FREE C1-POCKET (WALL OPACITY ONLY) UNSAT CERTIFICATES ===")
+    for nm, Tx in (("Errera", err), ("HB_L5", hb5)):
+        cyc = uc.get_vertex_cycle(Tx, 0)
+        M = _c1_model(Tx, 0, cyc)
+        run = lambda ass: _c1_cegar(M["s"], Tx, 0, cyc, M["C"], M["F"], M["S"], M["P"], M["locks"], ass, pocket_guard=M["PK"])
+        assert run([M["PK"]]) is not None                       # non-vacuous: pocket-confined closed cycles exist
+        assert run([M["PK"], M["g_peo"]]) is None               # Bridge Lemma P-EO (all 100 even-odd pairs)
+        assert run([M["PK"], M["g_fse"]]) is None               # Bridge Lemma FSE
+        assert run([M["PK"], M["g_kf"]]) is None                # K_frozen != empty
+        M["s"].delete()
+        print(f"  {nm:8s}: C1-POCKET closed cycles exist; P-EO, FSE, K_frozen != empty EXACT UNSAT with no depth bound [PASS]")
+
+
+def verify_v71_bridge_refutation(T71: dict):
+    print("=== [7] REFUTATION CERTIFICATE: P-EO, L1, L4, FSE & L3(b) FAIL ON V71_I6C (DEEP E_t, DEPTH 25 > MD=18) ===")
+    T, v0 = T71, 0
+    V, adj = T["V"], T["adj"]
+    cyc = uc.get_vertex_cycle(T, 0)
+    assert cyc == [2, 3, 4, 5, 6] and uc.is_kappa5(T) and len(uc.find_nontrivial_5cuts(T)) == 0
+    cols = [[-1 if ch == "." else int(ch) for ch in row] for row in uc.V71_DEEP_CYCLE]
+    assert len(cols) == 20 and all(len(c) == V for c in cols)
+    bcols20, swaps20 = uc.ueno_schedule(20)
+    dedges = [(u, w) for u, w in T["edges"] if u != v0 and w != v0]
+
+    def comp(col, start, pair):
+        vis = {start}
+        q = deque([start])
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if y != v0 and y not in vis and col[y] in pair:
+                    vis.add(y)
+                    q.append(y)
+        return vis
+
+    def locked(col, u1, u3, u4):
+        return u3 in comp(col, u1, (col[u1], col[u3])) and u4 in comp(col, u1, (col[u1], col[u4]))
+
+    # (1) It is a closed TRUE Ueno 20-cycle: proper, scheduled ring, both locks, exact R_+ step, period 20.
+    depth, safe, LR = [], [], []
+    for t in range(20):
+        col = cols[t]
+        i0, i1, i2, i3, i4, a_t, b_t = swaps20[t]
+        u0, u1, u2, u3, u4 = (cyc[i] for i in (i0, i1, i2, i3, i4))
+        assert col[v0] == -1 and all(col[v] in (0, 1, 2, 3) for v in range(1, V)) and all(col[u] != col[w] for u, w in dedges)
+        assert [col[cyc[j]] for j in range(5)] == list(bcols20[t]) and (a_t, b_t) == (col[u2], col[u4])
+        assert locked(col, u1, u3, u4)
+        E = comp(col, u2, (a_t, b_t))
+        assert u0 not in E and u4 not in E
+        assert [(-1 if v == v0 else ((b_t if col[v] == a_t else a_t) if v in E else col[v])) for v in range(V)] == cols[(t + 1) % 20]
+        dist = {u2: 0}
+        q = deque([u2])
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if y in E and y not in dist:
+                    dist[y] = dist[x] + 1
+                    q.append(y)
+        depth.append(max(dist.values()))
+        # (2) alpha-safety by brute force over the WHOLE alpha-fibre (independent of Theorem 17B), cross-checked with 17B.
+        pa, pb = tuple(sorted((col[u0], col[u1]))), tuple(sorted((col[u3], col[u4])))
+        K01, K23 = comp(col, u1, pa), comp(col, u3, pb)
+        rem, comps, seen = set(range(1, V)) - K01 - K23, [], set()
+        for v in sorted(rem):
+            if v not in seen:
+                C = comp(col, v, pa if col[v] in pa else pb)
+                seen |= C
+                comps.append(C)
+        sw = {pa[0]: pa[1], pa[1]: pa[0], pb[0]: pb[1], pb[1]: pb[0]}
+        unlocked = 0
+        for mask in range(1 << len(comps)):
+            psi = list(col)
+            for k, C in enumerate(comps):
+                if mask >> k & 1:
+                    for v in C:
+                        psi[v] = sw[psi[v]]
+            assert all(psi[u] != psi[w] for u, w in dedges)
+            unlocked += not locked(psi, u1, u3, u4)
+        assert (unlocked == 0) == uc.steiner_anchored_spin_cert(T, v0, cyc, col)[0]
+        if unlocked == 0:
+            safe.append(t)
+        _, rt, cant, _ = uc.classify_boundary_sector(T, v0, cyc, col)
+        hp = uc.hemisphere_and_pockets(T, v0, uc.cr_for_rot(cyc, rt), cant)
+        LR.append((len(hp["L"]), len(hp["R"])))
+    assert max(depth) == 25 and depth[10] == 25           # deeper than the MD=18 bound of the core tether encoding
+    assert safe == [4, 10, 12, 14, 16, 17]
+    kf = [v for v in range(1, V) if v not in cyc and len({cols[t][v] for t in range(20)}) == 1]
+    assert kf == [1]
+    # (3) The refutations.
+    assert 16 in safe and 17 in safe                       # P-EO (even & odd) and L1 ([t, t+1]) both fail
+    assert 12 in safe and 17 in safe                       # L4 ([t, t+5]) fails
+    z = kf[0]
+    assert (cols[17][z] in (2, 3)) == (bcols20[17][swaps20[17][3]] in (2, 3))   # FSE: frozen z has s_17^can(z) = 1 at a safe phase
+    assert LR[16] == (28, 42)                              # L3(b): alpha-safe phase 16 has |L| < |R|
+    assert min(L for L, _ in LR) < (V - 1) / 2             # (L3(a) and K_frozen != empty survive on this cycle)
+    # (4) What survives on this cycle: Theorem 22 at all 20 phases (as it must) and the empirical hub pattern.
+    covered, walls = set(), []
+    for t in range(20):
+        _, rt, cant, _ = uc.classify_boundary_sector(T, v0, cyc, cols[t])
+        u5t = uc.cr_for_rot(cyc, rt)
+        w, n_isl, _ = uc.check_theorem_22(T, v0, u5t, cant)
+        assert n_isl == 0
+        covered |= w["Pi"]
+        walls.append((cant, w["S"], uc.lock_wall_22(T, v0, u5t, cant, dual=True)["S"]))
+    assert set(range(1, V)) - covered - set(cyc) == {z}    # the hub is the unique never-pocketed vertex
+    assert all((z in S12) == (cant[z] in (1, 2)) and (z in S13) == (cant[z] in (1, 3)) for cant, S12, S13 in walls)
+    print(f"  V71_I6C : valid closed TRUE Ueno 20-cycle, max E_t depth {max(depth)}; alpha-safe phases {safe} (brute-force fibres)")
+    print("            => P-EO & L1 fail at [16,17], L4 fails at [12,17], FSE fails at (z=1, t=17), L3(b) fails at t=16 (|L|,|R|)=(28,42) [CERTIFIED]")
+    print("            survivors on this cycle: K_frozen = {1}, L3(a), Theorem 22 (20/20 phases), hub = {1} with the wall pattern")
+
+
+def verify_tether_contrast_t67():
+    print("=== [8] (--t67) NON-VACUOUS CONTRAST: C1-STRONG SAT vs C1-POCKET UNSAT ON T67 ===")
+    T = uc.build_t67()
+    cyc = uc.get_vertex_cycle(T, 0)
+    V, adj = T["V"], T["adj"]
+    VD = set(range(1, V))
+    bcols20, swaps20 = uc.ueno_schedule(20)
+    M = _c1_model(T, 0, cyc)
+    run = lambda ass, guard=None, extra=None: _c1_cegar(M["s"], T, 0, cyc, M["C"], M["F"], M["S"], M["P"], M["locks"], ass, pocket_guard=guard, extra=extra)
+    # C1-STRONG: phases 1 and 2 simultaneously alpha-safe -- SAT; validate the witness from scratch.
+    t1 = time.time()
+    wit = run([M["P"][1], M["P"][2]])
+    assert wit is not None
+    outer = 0
+    for t in range(20):
+        i0, i1, i2, i3, i4, a_t, b_t = swaps20[t]
+        nxt = wit[(t + 1) % 20]
+        flipped = {v for v in VD if wit[t][v] != nxt[v]}
+        assert [wit[t][cyc[j]] for j in range(5)] == list(bcols20[t]) and flipped & set(cyc) == {cyc[i2]}
+        seen = set()
+        for v in sorted(VD):                                    # flip set = union of whole {a_t,b_t}-Kempe components
+            if wit[t][v] in (a_t, b_t) and v not in seen:
+                K = uc.kempe_comp(adj, 0, wit[t], v, (a_t, b_t))
+                seen |= K
+                assert K <= flipped or not (K & flipped)
+                if K <= flipped:
+                    assert all(nxt[x] == (b_t if wit[t][x] == a_t else a_t) for x in K)
+        assert flipped <= seen
+        C12 = uc.kempe_comp(adj, 0, wit[t], cyc[i1], (bcols20[t][i1], bcols20[t][i3]))
+        outer += len(flipped - uc.comp_in(adj, 0, cyc[i2], VD - C12))
+    assert uc.steiner_anchored_spin_cert(T, 0, cyc, wit[1])[0] and uc.steiner_anchored_spin_cert(T, 0, cyc, wit[2])[0]
+    assert outer >= 1                                           # the witness MUST recolour beyond the lock wall
+    t_sat = time.time() - t1
+    # C1-POCKET: every bridge-lemma negation is UNSAT (hence also for TRUE_Ueno, with no depth bound).
+    t1 = time.time()
+    PK = M["PK"]
+    assert run([PK], guard=PK) is not None
+    assert run([PK, M["P"][1], M["P"][2]], guard=PK) is None
+    assert run([PK, M["P"][0], M["P"][5]], guard=PK) is None
+    assert run([PK, M["g_peo"]], guard=PK) is None
+    assert run([PK, M["g_fse"]], guard=PK) is None
+    assert run([PK, M["g_kf"]], guard=PK) is None
+    M["s"].delete()
+    print(f"  T67     : C1-STRONG [1,2] SAT ({t_sat:.1f}s; witness validated, {outer} recolourings beyond the wall) vs "
+          f"C1-POCKET [1,2], [0,5], P-EO, FSE, K_frozen EXACT UNSAT ({time.time() - t1:.1f}s) [PASS]")
+
+
 if __name__ == "__main__":
     t0 = time.time()
     err, hb5, T71 = verify_benchmarks_and_fisk()
     verify_theorem_11_homology()
-    verify_core_theorems_and_corollaries(err, hb5, T71)
+    orbits = verify_core_theorems_and_corollaries(err, hb5, T71)
     verify_bridge_lemmas_sat_calibration(err, hb5)
+    verify_theorem_22_lock_wall(err, orbits)
+    verify_tether_reduction(err, hb5)
+    verify_v71_bridge_refutation(T71)
+    if "--t67" in sys.argv[1:]:
+        verify_tether_contrast_t67()
     print(f"\nALL ACTIVE CORE SPINE & BARRIER ASSERTIONS PASSED in {time.time() - t0:.2f}s!")
