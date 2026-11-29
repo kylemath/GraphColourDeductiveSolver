@@ -12,6 +12,8 @@ Includes:
   - Ueno schedule, canonicalization, R_+ raw step, 1-step trap check `is_in_X1`
   - Hemisphere & four-pocket split (Theorems 15A, 19B), Theorem 17B uniform-half path &
     Steiner-anchored `S_cert`, Theorem 20C zero-depth spin-wall certificate `(S_{K01}, S_{K23})`,
+    Theorem 22A unified spin-component tree `spin_tree_22a`, Theorem 22D/22E zero-depth Jordan
+    12-lock wall `pocket_lock_wall_22d` & `make_closed_c1_pocket_20_solver` (zero Dvar, zero MD cap),
     and fast `Dvar`-connectedness + lazy lock CaDiCaL solver for closed TRUE Ueno 20-cycles.
 """
 from __future__ import annotations
@@ -278,6 +280,17 @@ def build_v71_i6c() -> dict:
     return triang_from_faces(nv, nf, "V71_I6C")
 
 
+# Explicit zero-solver-needed initial coloring on V71_I6C (v0 = 0, cyc = V71_DEEP25_CYC) generating a closed
+# period-20 TRUE_Ueno cycle with max_dist_in_Et = 25 > 18 (refuting L1, L4, P-EO, FSE-1, and L3(b), while
+# satisfying Theorems 5-20C, 22A-D, L1-3, FSE-2, L2, L3(a), F23, K4, K_frozen = [1], and Eye = [1]).
+V71_DEEP25_CYC = [2, 3, 4, 5, 6]
+V71_DEEP25_RAW0 = [
+    -1, 3, 0, 1, 0, 2, 3, 3, 3, 1, 2, 1, 0, 1, 2, 0, 2, 2, 1, 0, 1, 3, 0, 3,
+    2, 3, 2, 0, 2, 1, 2, 3, 0, 1, 3, 1, 0, 3, 0, 1, 2, 0, 2, 3, 2, 1, 2, 0,
+    2, 1, 0, 1, 0, 3, 1, 2, 0, 3, 2, 3, 2, 1, 2, 3, 1, 2, 1, 0, 3, 0, 3,
+]
+
+
 def build_t67() -> dict:
     r3 = tube_T([5, 15, 15, 15, 5], ["UDDD" * 5, "UD" * 15, "UD" * 15, "UUUD" * 5], "Ring_d7_3r")
     return splice_clean_sphere(r3, 1, build_errera(), 0, 0, "T67_Ring_d7_3r_#_Err")
@@ -539,6 +552,126 @@ def steiner_anchored_spin_cert(T: dict, v0: int, cyc: list[int], raw: list[int])
     return False, S_cert
 
 
+def steiner_cert_beta_gamma(T: dict, v0: int, cyc: list[int], raw: list[int], mode: str) -> tuple[bool, set[int]]:
+    """
+    Theorem 23A exact zero-depth Steiner-anchored beta- or gamma-fiber spin certificate:
+      - mode == 'beta' : {0,2} | {1,3} split; safe iff no uniform-half {0,3}-path u_2 -> {u_0, u_4}.
+      - mode == 'gamma': {0,3} | {1,2} split; safe iff no uniform-half {0,2}-path u_0 -> {u_2, u_3}.
+    Pinning the mode-spin bit on S_cert (rooted at C_5) preserves all root colors and interior components
+    visited by p_star, guaranteeing mode-unsafety with zero BFS truncation.
+    """
+    sec, rot, can, _ = classify_boundary_sector(T, v0, cyc, raw)
+    assert sec == "4_COLOR_SECTOR"
+    u5 = cr_for_rot(cyc, rot)
+    u0, u1, u2, u3, u4 = u5
+    adj = T["adj"]
+    V = T["V"]
+    if mode == "gamma":
+        pair0, pair1 = (0, 3), (1, 2)
+        roots = [([u1, u3], pair1), ([u2], pair0), ([u0, u4], pair0)]
+        target_cols = (0, 2)
+        src, dsts = u0, {u2, u3}
+    elif mode == "beta":
+        pair0, pair1 = (0, 2), (1, 3)
+        roots = [([u1, u4], pair1), ([u0], pair0), ([u2, u3], pair0)]
+        target_cols = (0, 3)
+        src, dsts = u2, {u0, u4}
+    else:
+        raise ValueError(mode)
+
+    def bfs_par(seeds, pr):
+        par = {sd: None for sd in seeds}
+        q = deque(seeds)
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if y != v0 and y not in par and can[y] in pr:
+                    par[y] = x
+                    q.append(y)
+        return par
+
+    root_pars = [bfs_par(sds, pr) for sds, pr in roots]
+    bnd_all = set().union(*(set(p.keys()) for p in root_pars))
+    rem = set(range(V)) - {v0} - bnd_all
+    comps, cid, vis = [], {}, set()
+    for v in sorted(rem):
+        if v in vis:
+            continue
+        pr = pair0 if can[v] in pair0 else pair1
+        C = {v}
+        vis.add(v)
+        q = deque([v])
+        while q:
+            x = q.popleft()
+            for y in adj[x]:
+                if y in rem and y not in vis and can[y] in pr:
+                    vis.add(y)
+                    C.add(y)
+                    q.append(y)
+        idx = len(comps)
+        comps.append(C)
+        for x in C:
+            cid[x] = idx
+
+    allow = {v for v in bnd_all if can[v] in target_cols} | rem
+    vis_p = {src}
+    path = [src]
+    used_h = {}
+
+    def dfs(x: int):
+        if x in dsts:
+            return list(path)
+        for y in adj[x]:
+            if y not in allow or y in vis_p:
+                continue
+            if y in cid:
+                ck = cid[y]
+                hy = 1 if can[y] in target_cols else 0
+                if ck in used_h and used_h[ck] != hy:
+                    continue
+                prev = used_h.get(ck)
+                used_h[ck] = hy
+                vis_p.add(y)
+                path.append(y)
+                res = dfs(y)
+                if res is not None:
+                    return res
+                path.pop()
+                vis_p.remove(y)
+                if prev is None:
+                    del used_h[ck]
+            else:
+                vis_p.add(y)
+                path.append(y)
+                res = dfs(y)
+                if res is not None:
+                    return res
+                path.pop()
+                vis_p.remove(y)
+        return None
+
+    p_star = dfs(src) if src in allow else None
+    if p_star is None:
+        return True, set()
+
+    S_cert = set(u5) | set(p_star)
+    for rp in root_pars:
+        for z in set(p_star) & set(rp.keys()):
+            cur = z
+            while cur is not None:
+                S_cert.add(cur)
+                cur = rp[cur]
+    for x in p_star:
+        if x in cid:
+            Ck = comps[cid[x]]
+            S_cert |= Ck
+            for z in Ck:
+                for w in adj[z]:
+                    if w != v0:
+                        S_cert.add(w)
+    return False, S_cert
+
+
 def spin_wall_20c(T: dict, v0: int, cyc: list[int], raw: list[int]) -> tuple[int, int, set[int]]:
     """Theorem 20C exact zero-depth spin-wall certificate: returns (|L|, |R|, argmin(|S_{K01}|, |S_{K23}|))."""
     _, rot, can, _ = classify_boundary_sector(T, v0, cyc, raw)
@@ -550,9 +683,213 @@ def spin_wall_20c(T: dict, v0: int, cyc: list[int], raw: list[int]) -> tuple[int
     return len(hp["L"]), len(hp["R"]), (SK01 if len(SK01) <= len(SK23) else SK23)
 
 
-def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int = 18):
-    """Build fast incremental CaDiCaL solver for closed TRUE Ueno 20-cycles with Dvar connectedness."""
+def spin_tree_22a(T: dict, v0: int, u5: tuple[int, ...], can: list[int]) -> dict:
+    """Theorem 22A unified spin-component quotient graph D / ~_s (a finite bipartite tree on planar D)."""
     V = T["V"]
+    adj = T["adj"]
+    hp = hemisphere_and_pockets(T, v0, u5, can)
+    nodes = [hp["K01"], hp["K23"]] + hp["comps"]
+    v2n = {x: idx for idx, nd in enumerate(nodes) for x in nd}
+    q_edges = sorted({
+        (min(v2n[u], v2n[w]), max(v2n[u], v2n[w]))
+        for u in range(V) if u != v0
+        for w in adj[u] if w > u and w != v0 and v2n[u] != v2n[w]
+    })
+    t_adj = [set() for _ in range(len(nodes))]
+    for a, b in q_edges:
+        t_adj[a].add(b)
+        t_adj[b].add(a)
+    par = {0: -1}
+    q = deque([0])
+    while q:
+        x = q.popleft()
+        for y in t_adj[x]:
+            if y not in par:
+                par[y] = x
+                q.append(y)
+    is_tree = (len(par) == len(nodes)) and (len(q_edges) == len(nodes) - 1)
+    return {"hp": hp, "nodes": nodes, "v2n": v2n, "edges": q_edges, "adj": t_adj, "par": par, "is_tree": is_tree}
+
+
+def innermost_lock_wall_22d(T: dict, v0: int, u5: tuple[int, ...], can: list[int], dual: bool = False) -> dict:
+    """
+    Theorem 22D(0) innermost lock wall S_t = N_D(E_t) & O_t = N_D(P_2(t)) (connected {1,2}-chain through
+    u_1, u_3; dual=True gives S_t^- = N_D(E_t^-) & O_t^-, connected {1,3}-chain through u_4, u_1).
+    """
+    adj = T["adj"]
+    VD = set(range(T["V"])) - {v0}
+    root, pair, far = (u5[0], (0, 2), u5[2]) if dual else (u5[2], (0, 3), u5[4])
+    E = kempe_comp(adj, v0, can, root, pair)
+    assert far not in E
+    O = {far}
+    q = deque([far])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y in VD and y not in E and y not in O:
+                O.add(y)
+                q.append(y)
+    S = {y for x in E for y in adj[x] if y in O}
+    Pi = VD - O
+    return {"E": E, "O": O, "S": S, "Pi": Pi, "holes": Pi - E}
+
+
+def pocket_lock_wall_22d(
+    T: dict, v0: int, cyc: list[int], raw: list[int], step_swap: tuple[int, ...], bcol_t: tuple[int, ...]
+) -> tuple[set[int], set[int], set[int]]:
+    """
+    Theorem 22D/22E exact Jordan 12-lock wall W_{12}(t), u_2(t)-pocket P_2(t), and zero-depth
+    innermost lock-wall certificate W_cert(t) = S_t <= W_{12}(t) pinning P_2'(t) <= P_2(t) with zero MD cap.
+    """
+    adj = T["adj"]
+    _, i1, i2, i3, _, _, _ = step_swap
+    c1, c2 = bcol_t[i1], bcol_t[i3]
+    u1_v, u2_v, u3_v = cyc[i1], cyc[i2], cyc[i3]
+    par = {u1_v: None}
+    q = deque([u1_v])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y != v0 and y not in par and raw[y] in (c1, c2):
+                par[y] = x
+                q.append(y)
+    W12 = set(par.keys())
+    P2 = {u2_v}
+    q2 = deque([u2_v])
+    bnd_w = set()
+    while q2:
+        x = q2.popleft()
+        for y in adj[x]:
+            if y == v0:
+                continue
+            if y in W12:
+                bnd_w.add(y)
+            elif y not in P2:
+                P2.add(y)
+                q2.append(y)
+    # By Theorem 22D(0), on planar D when u1_v ~_{1,2} u3_v, bnd_w == S_t is already connected through u1_v & u3_v!
+    if u1_v in bnd_w and u3_v in bnd_w:
+        vis_s = {u1_v}
+        qs = deque([u1_v])
+        while qs:
+            x = qs.popleft()
+            for y in adj[x]:
+                if y in bnd_w and y not in vis_s:
+                    vis_s.add(y)
+                    qs.append(y)
+        if vis_s == bnd_w:
+            return W12, P2, bnd_w
+    W_cert = set(bnd_w) | ({u1_v, u3_v} if u3_v in par else {u1_v})
+    for z in list(W_cert):
+        cur = z
+        while cur is not None:
+            W_cert.add(cur)
+            cur = par[cur]
+    return W12, P2, W_cert
+
+
+def make_closed_c1_pocket_20_solver(T: dict, v0: int, cyc: list[int]):
+    """
+    Zero-Dvar, zero-MD-truncation CaDiCaL solver for closed 20-cycles supporting both:
+      - C1-STRONG (no Pocket[t] assumed)
+      - C1-POCKET (Pocket[t] assumed on all or any subset of phases t in 0..19),
+    via Theorem 22E exact lazy Steiner lock-wall cuts.
+    """
+    V = T["V"]
+    adj = T["adj"]
+    L = 20
+    bcols20, swaps20 = ueno_schedule(L)
+    cyc_s = set(cyc)
+
+    def Cvar(t, v, c): return (t * V + v) * 4 + c + 1
+    F_off = 4 * L * V
+    def Fvar(t, v): return F_off + t * V + v + 1
+    S_off = F_off + L * V
+    def Svar(t, v): return S_off + t * V + v + 1
+    top_id = S_off + L * V
+    Pocket = [top_id + 1 + t for t in range(L)]
+    nxt_top_id = top_id + L
+
+    s = Solver(name="cadical195")
+    for t in range(L):
+        _, _, i2, _, _, a_t, b_t = swaps20[t]
+        nt = (t + 1) % L
+        for j in range(5):
+            s.add_clause([Cvar(t, cyc[j], bcols20[t][j])])
+            s.add_clause([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
+        for v in range(V):
+            if v == v0:
+                continue
+            s.add_clause([Cvar(t, v, c) for c in range(4)])
+            for c1 in range(4):
+                for c2 in range(c1 + 1, 4):
+                    s.add_clause([-Cvar(t, v, c1), -Cvar(t, v, c2)])
+            s.add_clause([-Cvar(t, v, 0), -Svar(t, v)])
+            s.add_clause([-Cvar(t, v, 1), -Svar(t, v)])
+            s.add_clause([-Cvar(t, v, 2), Svar(t, v)])
+            s.add_clause([-Cvar(t, v, 3), Svar(t, v)])
+            for c in range(4):
+                if c in (a_t, b_t):
+                    oc = b_t if c == a_t else a_t
+                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
+                    s.add_clause([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
+                else:
+                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v)])
+                    s.add_clause([-Cvar(t, v, c), Cvar(nt, v, c)])
+        for u in range(V):
+            if u == v0:
+                continue
+            for w in adj[u]:
+                if w > u and w != v0:
+                    for c in range(4):
+                        s.add_clause([-Cvar(t, u, c), -Cvar(t, w, c)])
+                    for ca, cb in ((a_t, b_t), (b_t, a_t)):
+                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), -Fvar(t, u), Fvar(t, w)])
+                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), Fvar(t, u), -Fvar(t, w)])
+
+    def add_lock_and_pocket_cuts(cols: list[list[int]], flips: list[list[bool]], model_set: set[int]) -> int:
+        cuts = 0
+        for t in range(L):
+            _, i1, _, i3, i4, _, _ = swaps20[t]
+            c1, c2, c3 = bcols20[t][i1], bcols20[t][i3], bcols20[t][i4]
+            u1, u3, u4 = cyc[i1], cyc[i3], cyc[i4]
+            for pr, tgt in (((c1, c2), u3), ((c1, c3), u4)):
+                vis = kempe_comp(adj, v0, cols[t], u1, pr)
+                if tgt not in vis:
+                    bnd = {w for x in vis for w in adj[x] if w != v0 and w not in vis}
+                    s.add_clause([Cvar(t, w, pr[0]) for w in bnd] + [Cvar(t, w, pr[1]) for w in bnd])
+                    cuts += 1
+        if cuts > 0:
+            return cuts
+        for t in range(L):
+            if Pocket[t] in model_set:
+                _, P2, W_cert = pocket_lock_wall_22d(T, v0, cyc, cols[t], swaps20[t], bcols20[t])
+                rogues = [v for v in range(V) if v != v0 and flips[t][v] and v not in P2]
+                if rogues:
+                    a_t, b_t = swaps20[t][5], swaps20[t][6]
+                    wall_lits = [Cvar(t, w, a_t) for w in W_cert if w not in cyc_s] + [
+                        Cvar(t, w, b_t) for w in W_cert if w not in cyc_s
+                    ]
+                    for rv in rogues:
+                        s.add_clause([-Pocket[t], -Fvar(t, rv)] + wall_lits)
+                    cuts += 1
+        return cuts
+
+    return s, Cvar, Fvar, Svar, Pocket, nxt_top_id, add_lock_and_pocket_cuts
+
+
+def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int | None = None):
+    """
+    Build incremental CaDiCaL solver for closed TRUE Ueno 20-cycles with Dvar connectedness.
+
+    SOUNDNESS NOTE: `MD` defaults to `T["V"] - 5` (the exact maximum simple-path length in
+    `D \\ {u_0, u_1, u_3, u_4}`, guaranteeing zero BFS truncation). A smaller `MD` may ONLY be passed
+    when searching for a positive SAT witness; NEVER pass `MD < T["V"] - 5` for UNSAT claims (for
+    zero-Dvar, zero-MD-cap UNSAT certificates, see also `make_closed_c1_pocket_20_solver`).
+    """
+    V = T["V"]
+    if MD is None:
+        MD = V - 5
     adj = T["adj"]
     L = 20
     bcols20, swaps20 = ueno_schedule(L)
