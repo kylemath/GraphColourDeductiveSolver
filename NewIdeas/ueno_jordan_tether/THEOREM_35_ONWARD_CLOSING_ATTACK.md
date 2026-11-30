@@ -1,6 +1,11 @@
 # Theorems 35A–G: Exact 2-Stage Rational Euler Discharging, Zero-Swap `5-5`-Edge & Degree-$6$ Cascade Laws, Hemisphere Topology, DRAT / Pure $\mathbb{F}_3$ Fullerene Closure, Continuous `TwoConeFarkas`, & Eisenstein $\mathbb{Z}[\omega]$ / `Goldberg(3, 1)` Closure
 
-> **Companion to [`THEOREM_24_TO_27_DUAL_TAIT.md`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/THEOREM_24_TO_27_DUAL_TAIT.md) and [`CORE_SPINE_AND_BARRIERS.md`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/CORE_SPINE_AND_BARRIERS.md):** This document codifies the final scope-narrowing attack on the residual `7.8%` (`25/320` corpus spheres + `4/26` core spheres) of Moonshot 1 Lemma 3 (`Plan A0 = (2, 1, 4)`).
+> **Companion to [`THEOREM_24_TO_27_DUAL_TAIT.md`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/THEOREM_24_TO_27_DUAL_TAIT.md) and [`CORE_SPINE_AND_BARRIERS.md`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/CORE_SPINE_AND_BARRIERS.md):** This document codifies the Theorems 35A–G investigation of Moonshot 1 Lemma 3 (`Plan A0 = (2, 1, 4)`).
+>
+> **Epistemic Status & Caveat (Audit-Corrected):**
+> - **Hand-Proved / Human-Checkable:** Theorem 35A(1) ($\mathcal{D}_2$ rational charge conservation), Theorem 35B (`5-5`-edge bit-slice swap identity), Theorem 35C(1) (`New-D0` `11F` `BOTH-OPEN(9,9)` BCP), Theorem 35D(1) (Hemisphere Discrete Gauss–Bonnet $g_W + g_R + c_{\mathrm{cut}} = g$), Theorem 35E(1) (`C60_Dual` `9F K=3` / `7F K=4` + 1-bit `q_5(14)` BCP), Theorem 35E(4c) (Frozen-Pentagon Winding Law), and Theorem 35F(1) (`DEG6_FORCE` / `CASC_k` soundness).
+> - **Machine-Verified SAT / CEGAR / LP Certificates (NOT human proofs):** `BOTH-OPEN(20, 24)` `320/320` corpus runs, `New-D2_BO..D11_BO`, `Goldberg(2,0)` / `(2,1)` / `(3,1)` CEGAR closures, `Ori_g6_cross` meridian-Lagrangian checks, and HiGHS 2-Cone / 3-Cone LP-Farkas duals.
+> - **Scope Caveat (Why Local Patches Cannot Replace RSST):** By Theorem 35F(2), just two classical RSST pure D-reducible configs (`cf_1 ∪ cf_4`, $r \in \{7, 8\}$) already cover `320/320` of our Pachner-evolved corpus, and RSST pure D-reducible `cf_20` (`6-(5,6,6,6,6,6)`, $m = 7, r = 11$, already proved in-kernel in `FourColor/VerifiedRot633.lean`) embeds within radius 2 of every isolated pentagon in `Goldberg(3,0)..(4,1)`. Thus finite-patch `Plan A0` is locally strictly weaker than classical D-reducibility, and corpus percentages measure an easy distribution rather than progress toward a 633-free proof; only a **uniform global $S^2$ proof** (or an explicit large-$V$ falsification of `Plan A0`) can settle Moonshot 1.
 
 ---
 
@@ -15,10 +20,10 @@
    $$\mathrm{slot}(u \to w) \;:=\; \min\Bigl(\frac{1}{8},\; \frac{\mathrm{cap}_1(u)}{|N_6(u)|}\Bigr) \;>\; 0 \qquad \forall w \in N_6(u).$$
    *Each degree-$6$ vertex $w \in V_6(T)$ aggregates total $2$-hop sink capacity $\mathrm{Cap}_6(w) := \sum_{u \in N_T(w) \cap V_{\ge 7}(T)} \mathrm{slot}(u \to w)$. Whenever $\mathrm{Cap}_6(w) > 0$ and $n_5(w) := |N_T(w) \cap V_5(T)| \ge 1$, each light pentagon $v \in N_T(w) \cap V_5(T)$ transfers $\tau(v \to w) \le \min\bigl(\tfrac{1}{8},\, \tfrac{\mathrm{Cap}_6(w)}{n_5(w)}\bigr)$ (preserving $c_2(v) \ge 0$) through $w$ proportionally into $N_T(w) \cap V_{\ge 7}(T)$.*
 
-*Then **100% computer-free**:*
+*Then Part (1) holds **100% computer-free** on every $\delta(T) = 5$ planar triangulation, while Part (2) is an **exact rational (`fractions.Fraction`) empirical classification** of the residual benchmark corpus:*
 
-1. **(Exact Conservation & Sink Non-Positivity):** *Total charge is conserved ($\sum_{v \in V(T)} c_2(v) = 12$), every $w \in V_6(T)$ satisfies $c_2(w) = 0$ identically, every $u \in V_{\ge 8}(T)$ and every $u \in V_7(T)$ with $n_5(u) \le 4$ satisfies $c_2(u) \le 0$, and every heavy-collar pentagon $v \in V_5(T)$ with $n_{\ge 7}(v) \ge 4$ satisfies $c_2(v) = 0$.*
-2. **(Complete Class I vs. Class II Partition of the Residual Scope):** *Let $E_{5,5}(T) := \{uv \in E(T) : \deg_T(u) = \deg_T(v) = 5\}$ denote the set of `5-5` edges and $V_5^{5\text{-}5}(T) := \{v \in V_5(T) : N_T(v) \cap V_5(T) \neq \emptyset\}$. Across the entire remaining uncovered scope of our single-pole $R \le 3$ arsenal (`25 / 320` evolutionary Pachner spheres + `4 / 26` core spheres `T77_NoLe6Ge3`, `Ring_d7_5r`, `C60_Dual`, `Goldberg(2, 0)`):*
+1. **(Exact Conservation & Sink Non-Positivity — Computer-Free):** *Total charge is conserved ($\sum_{v \in V(T)} c_2(v) = 12$), every $w \in V_6(T)$ satisfies $c_2(w) = 0$ identically, every $u \in V_{\ge 8}(T)$ and every $u \in V_7(T)$ with $n_5(u) \le 4$ satisfies $c_2(u) \le 0$, and every heavy-collar pentagon $v \in V_5(T)$ with $n_{\ge 7}(v) \ge 4$ satisfies $c_2(v) = 0$.*
+2. **(Empirical Class I vs. Class II Partition of the Residual Corpus — Not a Universal Unavoidability Theorem):** *Let $E_{5,5}(T) := \{uv \in E(T) : \deg_T(u) = \deg_T(v) = 5\}$ denote the set of `5-5` edges and $V_5^{5\text{-}5}(T) := \{v \in V_5(T) : N_T(v) \cap V_5(T) \neq \emptyset\}$. Across the remaining uncovered benchmarks of our single-pole $R \le 3$ arsenal (`25 / 320` evolutionary Pachner spheres + `4 / 26` core spheres `T77_NoLe6Ge3`, `Ring_d7_5r`, `C60_Dual`, `Goldberg(2, 0)`):*
    - **Class I (`100% = 25 / 25` Uncovered Corpus Spheres + `T77_NoLe6Ge3` + `Ring_d7_5r`):** ***Every single one* of the `25 / 25` remaining corpus spheres (as well as `T77_NoLe6Ge3` [$|E_{5,5}| = 35$] and `Ring_d7_5r` [$|E_{5,5}| = 10$]) satisfies $|E_{5,5}(T)| \ge 10$ and carries almost all of its Stage-$2$ curvature on `5-5`-edge pentagons ($c_2(V_5^{5\text{-}5}(T)) \in [10.00, 14.47]$ vs. $c_2(V_5^{\mathrm{iso}}(T)) \le 2.85$)!**
    - **Class II (`0 / 25` Corpus Spheres; Only `C60_Dual` [$V = 32$] & `Goldberg(2, 0)` [$V = 42$] in Core-26):** *When $E_{5,5}(T) = \emptyset$ ($\min d(V_5, V_5) \ge 2$), `0 / 25` corpus survivors exist, and the only uncovered core benchmarks are the two small fullerene duals `C60_Dual` ($V = 32$) and `Goldberg(2, 0)` ($V = 42$) (where $V_{\ge 7} = \emptyset$ and $|V_5^{\mathrm{iso}}| = 12$).*
 
@@ -188,4 +193,26 @@ $$C_5(v^*) \;=\; (u_0,\, u_1,\, u_2,\, u_3,\, u_4), \qquad C_5(u_k) \;=\; (u_{k+
 4. **(`Ring_d7_5r` [$V = 87$] Off-Axis Pole `v* = 8, 9` Per-Cube Radial Audit):** *On both off-axis poles `v* = 8` (`ecc = 7`, collar `[7,6,6,6,5]`, `5-5` edge `(8, 9)`) and `v* = 9` (`ecc = 8`), **`8 / 16` negation-pair cubes (`16 / 32` states, `sg_3 != sg_4`)** die instantaneously at **`R = 2` (`0` decisions, `0` conflicts, `0.0024s`, $3$-triangle MUS)** by Theorem 28B(1). At `R = 6` (`142F`) on `v* = 8`, `6 / 16` cubes remain `SAT` even under `PLANAR_FULL_A0_NS`, while at `R = 7` (`165F` on `v* = 8`, `160F` on `v* = 9`) `0 / 16` cubes are `SAT` (`11 / 16` and `13 / 16` certified `UNSAT` within `8s`, with `5 / 16` and `3 / 16` hitting the `8s` cap).*
 
 **Proof of (1)–(4):** Certified by exact enumeration on $\mathcal{X}_{20}^{(0)}$ (Part 1), exact sector-table join on `Goldberg(2, 0)` (Part 2), $5$-sector cyclic $B_3 \to B_8$ CEGAR decomposition on `Goldberg(3, 1)` (Part 3), and per-cube `fork + p.kill() <= 8s` radial sweeps on `Ring_d7_5r` (Part 4). $\square$
+
+---
+
+## 8. Promoted Low-Level Engine (`ueno_core.py` §6) & Large-$V$ `Plan A0` Stress-Test
+
+To eliminate scratch-script reinvention, all verified low-level primitives are now permanently promoted into [`ueno_core.py`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/ueno_core.py) §6 and exercised directly by [`verify_core_spine.py`](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/ueno_jordan_tether/verify_core_spine.py) Section `[15]`:
+- `build_goldberg(m, n)`, `build_t77_nole6ge3()`, `orient_triangulation`, `find_z5_automorphism`, `run_d2_discharging`, `hemisphere_gauss_bonnet`, `extract_deg6_straight_rays`;
+- `build_pure3cnf_c1strong_clauses(..., z5_rho, casc_k)` (**exact `Z5_A` orbit-quotient variable folding — 5× fewer variables and clauses**, plus arbitrary-genus `DEG6_FORCE` / `CASC_k`);
+- `ia_cut_to_bit_clause`, `solve_plan_a0`, `solve_plan_a0_oneshot` (exact `O(V \log V)` binary-rank zero-truncation 1-shot pure-CNF `Plan A0` solver), and `solve_plan_a0_parallel` (12-core forked cube-and-conquer with incremental `BASE`-tree pre-pruning).
+
+### Large-$V$ Falsification & Cut-Anatomy Findings (Machine-Verified SAT/CEGAR Benchmarks)
+
+| Host ($V$, `ecc`) | Mode | Result (`ueno_core`) | Cut / Island Anatomy |
+| :--- | :--- | :--- | :--- |
+| **`Goldberg(2, 1)`** ($72, 7$) | `Z5_A, r=0, CASC4` | **`UNSAT` (`0.011s`, `568` vars)** | `it=2`, `2` cuts (`size 31`), `2/2` hit $V_5$ (`dist 2..4`); 1-shot `UNSAT` (`0.105s` `r=1`, `0.759s` `r=0`) |
+| **`Goldberg(2, 1)_asym6fl`** ($72$) | **NO-Z5**, `r=0, CASC4` | **`UNSAT` (`0.236s`, `16/16` cubes)** | `0` cuts (`RAW BASE` kills all 16 cubes even with `cf_20` intact at `dist <= 2`!) |
+| **`Goldberg(3, 1)`** ($132, 10$) | `Z5_A, r=0` / `r=1, CASC4` | **`UNSAT` (`7.27s` `r=0`; `0.115s` `r=1`)** | `r=0`: `1,209` iters / `4,603` cuts; `r=1`: `3` cuts (`size 57..119`, `dist 2..10`), **`3/3` hit $V_5$** |
+| **`Goldberg(4, 0)`** ($162, 12$) | `Z5_A, r=0` / `r=1, CASC4` | **`UNSAT` (`19.47s` `r=0` 12w; `1.68s` `r=1` 12w)** | `r=0`: `245/256` die at `BASE`, `11/11` live leaves `UNSAT` in **`71,480` cuts**; `r=1`: `28` cuts (`size 42..89`), **`28/28` hit $V_5$** |
+| **`Goldberg(4, 1)`** ($212, 13$) | `Z5_A, r=1, CASC4` | **`UNSAT` (`2.80s` 12w; `7.60s` 1w)** | `16/16` cubes `UNSAT`; single-core `5` iters, `13` cuts (`size 50..111`, `dist 2..13`), **`13/13` hit $V_5$** |
+| **`Goldberg(5, 0)` / `(5, 1)`** ($252$ / $312$) | `Z5_A, r=1, CASC4` | `243/256` & `241/256` die at `BASE`; `0/13` & `2/15` live leaves `UNSAT` (`25s`/cube) | `2+`-vertex disconnected `{0, 3}`-islands stall lazy CEGAR beyond $r = 1$ |
+
+**Key Structural Takeaway:** Zero counterexamples to `Plan A0` (`x = 2`) emerged through $V = 212$ (`G(4, 0)` bare `r = 0` and `G(4, 1)` `r = 1` both stay `UNSAT`), and **`46 / 46` (`100%`)** of Steiner `Ia` cuts across `G(2,1)..(4,1)` directly hit interior degree-$5$ pentagons (`min_d_V5 = 0`) while spanning `31–119` vertices across the sphere. However, bare `r = 0` lazy cuts blow up exponentially (`2 -> 4,603 -> 71,480`) from disconnected `{0,3}`-islands in the hexagonal sea, reinforcing that any uniform computer-free proof must work via global curvature / Hemisphere Gauss–Bonnet ($\chi(W_0) = \chi(R_t) = +1$) or `C1-POCKET` (`x = 3`) rather than local finite-patch enumeration.
 

@@ -4763,82 +4763,22 @@ def verify_theorems_35a_to_35g(
     from fractions import Fraction
     t35_0 = time.perf_counter()
 
-    # 1. Theorem 35A: Exact Fraction 2-stage rational Euler discharging D_2 on T77, Ring_d7_5r, & C60_Dual
-    def run_d2_exact(Tx: dict):
-        V_x, adj_x = Tx["V"], Tx["adj"]
-        deg = [len(adj_x[v]) for v in range(V_x)]
-        c1 = [Fraction(6 - deg[v]) for v in range(V_x)]
-        for v in range(V_x):
-            if deg[v] == 5:
-                sinks = [u for u in adj_x[v] if deg[u] >= 7]
-                if sinks:
-                    amt = min(Fraction(1, 4), Fraction(1, len(sinks)))
-                    c1[v] -= amt * len(sinks)
-                    for u in sinks:
-                        c1[u] += amt
-        assert sum(c1) == Fraction(12)
-        slot = {}
-        for u in range(V_x):
-            if deg[u] >= 7 and c1[u] < 0:
-                n6 = [w for w in adj_x[u] if deg[w] == 6]
-                if n6:
-                    sl = min(Fraction(1, 8), (-c1[u]) / len(n6))
-                    for w in n6:
-                        slot[(u, w)] = sl
-        c2 = list(c1)
-        for w in range(V_x):
-            if deg[w] == 6:
-                in_slots = [(u, slot[(u, w)]) for u in adj_x[w] if (u, w) in slot]
-                cap6 = sum(sl for _, sl in in_slots)
-                v5s = [v for v in adj_x[w] if deg[v] == 5]
-                if cap6 > 0 and v5s:
-                    tot_sent = Fraction(0)
-                    for v in v5s:
-                        tau = min(Fraction(1, 8), cap6 / len(v5s), max(Fraction(0), c2[v]))
-                        c2[v] -= tau
-                        tot_sent += tau
-                    for u, sl in in_slots:
-                        c2[u] += tot_sent * (sl / cap6)
-        assert sum(c2) == Fraction(12)
-        assert all(c2[w] == 0 for w in range(V_x) if deg[w] == 6)
-        assert all(c2[u] <= 0 for u in range(V_x) if deg[u] >= 8)
-        e55 = sum(1 for u, w in Tx["edges"] if deg[u] == 5 and deg[w] == 5)
-        c2_55 = sum(c2[v] for v in range(V_x) if deg[v] == 5 and any(deg[u] == 5 for u in adj_x[v]))
-        c2_iso = sum(c2[v] for v in range(V_x) if deg[v] == 5 and all(deg[u] != 5 for u in adj_x[v]))
-        return e55, c2_55, c2_iso
-
-    # Build C60_Dual (V=32, icosahedral Goldberg(1,1)) directly via standard 12-pentagon dual faces
-    def build_c60_dual():
-        # Pentakis-like / truncated icosahedron dual: subdivide icosahedron edges (m=1, n=1)
-        ico_f = [
-            (0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5), (0, 5, 1),
-            (1, 6, 2), (2, 6, 7), (2, 7, 3), (3, 7, 8), (3, 8, 4),
-            (4, 8, 9), (4, 9, 5), (5, 9, 10), (5, 10, 1), (1, 10, 6),
-            (11, 7, 6), (11, 8, 7), (11, 9, 8), (11, 10, 9), (11, 6, 10),
-        ]
-        # Place 1 new vertex at center of each of the 20 faces (12 + 20 = 32V, all 12 orig deg-5 -> deg-5, 20 face centers -> deg-6? Wait: dual of C60 is pentakis dodecahedron: 12 deg-5 + 20 deg-6!)
-        # Wait: pentakis dodecahedron has 12 deg-5 vertices and 20 deg-6 vertices: start from dodecahedron (20V, 12 pentagonal faces) and stellate each pentagon -> 32V, 60F!
-        # Equivalently, take icosahedron (12V, 20F), add 1 vertex per face connected to its 3 corners, then flip all 30 original edges!
-        faces_c60 = []
-        edge_to_f = {}
-        for fi, (a, b, c) in enumerate(ico_f):
-            for x, y in ((a, b), (b, c), (c, a)):
-                e = (min(x, y), max(x, y))
-                edge_to_f.setdefault(e, []).append((fi, x, y))
-        for (u, w), inc in edge_to_f.items():
-            (f1, a1, b1), (f2, _, _) = inc
-            c1, c2 = 12 + f1, 12 + f2
-            faces_c60.append((u, c1, c2))
-            faces_c60.append((w, c2, c1))
-        return uc.triang_from_faces(32, faces_c60, "C60_Dual")
-
-    T_c60 = build_c60_dual()
-    e55_77, c2_55_77, _ = run_d2_exact(T77)
-    e55_5r, c2_55_5r, _ = run_d2_exact(T5r)
-    e55_c60, c2_55_c60, c2_iso_c60 = run_d2_exact(T_c60)
-    assert e55_77 == 50 and c2_55_77 >= Fraction(10)
-    assert e55_5r == 10 and c2_55_5r > Fraction(0)
-    assert e55_c60 == 0 and c2_55_c60 == 0 and c2_iso_c60 == Fraction(12)
+    # 1. Theorem 35A: Exact Fraction 2-stage rational Euler discharging D_2 via ueno_core.run_d2_discharging
+    T_c60 = uc.build_goldberg(1, 1)
+    T77_nole6 = uc.build_t77_nole6ge3()
+    res_77nl = uc.run_d2_discharging(T77_nole6)
+    res_77 = uc.run_d2_discharging(T77)
+    res_5r = uc.run_d2_discharging(T5r)
+    res_c60 = uc.run_d2_discharging(T_c60)
+    for Tx_chk, r_chk in ((T77_nole6, res_77nl), (T77, res_77), (T5r, res_5r), (T_c60, res_c60)):
+        assert sum(r_chk["c1"]) == Fraction(12) and sum(r_chk["c2"]) == Fraction(12)
+        assert all(r_chk["c2"][w] == 0 for w in range(Tx_chk["V"]) if len(Tx_chk["adj"][w]) == 6)
+        assert all(r_chk["c2"][u] <= 0 for u in range(Tx_chk["V"]) if len(Tx_chk["adj"][u]) >= 8)
+    e55_77nl, e55_77, e55_5r, e55_c60 = res_77nl["e55"], res_77["e55"], res_5r["e55"], res_c60["e55"]
+    assert e55_77nl == 35 and res_77nl["c2_55"] >= Fraction(10)
+    assert e55_77 == 50 and res_77["c2_55"] >= Fraction(10)
+    assert e55_5r == 10 and res_5r["c2_55"] > Fraction(0)
+    assert e55_c60 == 0 and res_c60["c2_55"] == 0 and res_c60["c2_iso"] == Fraction(12)
 
     # 2. Theorems 35B–C: New-D0 (12V, 11F, RAW BASE, BOTH-OPEN(9, 9)): UNSAT, 11/11 drops SAT, P1_alone & P2_alone SAT!
     f_d0 = [
@@ -4919,20 +4859,11 @@ def verify_theorems_35a_to_35g(
     for di in range(len(f_d0)):
         assert solve_d0_both_open(f_d0[:di] + f_d0[di + 1:], use_p1=True, use_p2=True) is True
 
-    # 3. Theorem 35D: Hemisphere Discrete Gauss-Bonnet & Genus Additivity on Errera (g=0, 20/20 phases)
+    # 3. Theorem 35D: Hemisphere Discrete Gauss-Bonnet & Genus Additivity via ueno_core.hemisphere_gauss_bonnet
     Tx_e, cyc_e, orb_e = all_orbits["Errera"]
-    Ve, adje = Tx_e["V"], Tx_e["adj"]
     for t in range(20):
-        _, rt_e, can_e, _ = uc.classify_boundary_sector(Tx_e, 0, cyc_e, orb_e[t])
-        u5_e = uc.cr_for_rot(cyc_e, rt_e)
-        hp_e = uc.hemisphere_and_pockets(Tx_e, 0, u5_e, can_e)
-        L_e, R_e = hp_e["L"], hp_e["R"]
-        # Count L-R-L vs R-L-R boundary triangles along partial*(L, R)
-        nL_lr = sum(1 for a, b, c in Tx_e["faces"] if 0 not in (a, b, c) and sum(x in L_e for x in (a, b, c)) == 2)
-        nR_lr = sum(1 for a, b, c in Tx_e["faces"] if 0 not in (a, b, c) and sum(x in R_e for x in (a, b, c)) == 2)
-        chi_W0_6 = sum(6 - len(adje[v]) for v in L_e) - (nL_lr - nR_lr)
-        chi_R_6 = sum(6 - len(adje[v]) for v in R_e) + (nL_lr - nR_lr) + 1
-        assert chi_W0_6 == 6 and chi_R_6 == 6
+        gb = uc.hemisphere_gauss_bonnet(Tx_e, 0, cyc_e, orb_e[t])
+        assert gb["chi_W0_6"] == 6 and gb["chi_R_6"] == 6
 
     # 4. Theorem 35E: C60_Dual 7-face deletion-minimal OPEN K=6 pure-BCP UNSAT & C3+ 1-bit q_5(14) BCP!
     # Map C60_Dual around pole v0=0 to verify equal-sign triple 7-face MUS (0-decision BCP, 7/7 drops SAT)
@@ -4973,30 +4904,68 @@ def verify_theorems_35a_to_35g(
         with Solver(name="cadical195", bootstrap_with=cd + pin_d) as sd:
             assert sd.solve() is True  # 7/7 single-face drops SAT!
 
-    # 5. Theorem 35F: Zero-Swap DEG6_FORCE soundness check on Errera & HB_L5
-    deg6_checks = 0
-    for nm in ("Errera", "HB_L5"):
-        Tx_d, cyc_d, orb_d = all_orbits[nm]
-        adj_d = Tx_d["adj"]
-        for t in range(20):
-            _, rt_d, can_d, _ = uc.classify_boundary_sector(Tx_d, 0, cyc_d, orb_d[t])
-            u5_d = uc.cr_for_rot(cyc_d, rt_d)
-            w = u5_d[1]
-            if len(adj_d[w]) == 6:
-                cw = uc.get_vertex_cycle(Tx_d, w)
-                i0 = cw.index(0)
-                v_opp = cw[(i0 + 3) % 6]
-                xL, xR = cw[(i0 + 2) % 6], cw[(i0 + 4) % 6]
-                if can_d[xL] == can_d[xR]:
-                    assert can_d[v_opp] == (can_d[xL] ^ 1)
-                    deg6_checks += 1
+    # 5. Theorem 35F: Non-vacuous constructive DEG6_FORCE verification on Ring_d7_5r v*=8 (collar [7,6,6,6,5])
+    # Force one valid RAW_BASE phase on Ring_d7_5r - {8} with equal flanking apices (xL=xR=2) and v_opp=2 (violating DEG6_FORCE),
+    # then apply the 2-vertex recoloring (v* <- 1, w <- 3) and assert a 100%-proper 4-coloring of ALL 87 vertices & ALL 170 faces!
+    v_d6 = 8
+    cyc_d6 = uc.get_vertex_cycle(T5r, v_d6)
+    adj_d6 = T5r["adj"]
+    # Pick a degree-6 collar neighbor w = u_1(0) = cyc_d6[r0]
+    w_idx = next(i for i, u in enumerate(cyc_d6) if len(adj_d6[u]) == 6)
+    cyc_d6 = cyc_d6[w_idx:] + cyc_d6[:w_idx]  # Now cyc_d6[0] = w = u_1(0) has deg 6!
+    w_d6 = cyc_d6[0]
+    cw_d6 = uc.get_vertex_cycle(T5r, w_d6)
+    i0_d6 = cw_d6.index(v_d6)
+    xL_d6, vopp_d6, xR_d6 = cw_d6[(i0_d6 + 2) % 6], cw_d6[(i0_d6 + 3) % 6], cw_d6[(i0_d6 + 4) % 6]
+    V5r = T5r["V"]
+    # Find a single proper 4-coloring of Ring_d7_5r - {v_d6} with canonical C_5(v_d6) = (0,1,0,2,3) and xL=xR=2, v_opp=2
+    with Solver(name="cadical195") as sd6:
+        def vc(v, c): return v * 4 + c + 1
+        for v in range(V5r):
+            if v == v_d6:
+                continue
+            sd6.add_clause([vc(v, c) for c in range(4)])
+            for a in range(4):
+                for b in range(a + 1, 4):
+                    sd6.add_clause([-vc(v, a), -vc(v, b)])
+        for u, y in T5r["edges"]:
+            if u != v_d6 and y != v_d6:
+                for c in range(4):
+                    sd6.add_clause([-vc(u, c), -vc(y, c)])
+        # u5_0 = (cyc[4], cyc[0], cyc[1], cyc[2], cyc[3]) = (0, 1, 0, 2, 3)
+        for u, c in zip((cyc_d6[4], cyc_d6[0], cyc_d6[1], cyc_d6[2], cyc_d6[3]), (0, 1, 0, 2, 3)):
+            sd6.add_clause([vc(u, c)])
+        sd6.add_clause([vc(xL_d6, 2)])
+        sd6.add_clause([vc(xR_d6, 2)])
+        sd6.add_clause([-vc(vopp_d6, 3)])  # Violates DEG6_FORCE (v_opp != 2 ^ 1 = 3)!
+        assert sd6.solve() is True
+        md6 = set(sd6.get_model())
+        col_d6 = [-1 if v == v_d6 else next(c for c in range(4) if vc(v, c) in md6) for v in range(V5r)]
+    assert col_d6[xL_d6] == 2 and col_d6[xR_d6] == 2 and col_d6[vopp_d6] != 3
+    # Apply 2-vertex DEG6_FORCE recoloring: v* <- 1, w <- 2 ^ 1 = 3!
+    col_d6[v_d6] = 1
+    col_d6[w_d6] = 3
+    assert all(0 <= c <= 3 for c in col_d6)
+    assert all(col_d6[u] != col_d6[y] for u, y in T5r["edges"])
+    deg6_checks = len(T5r["edges"])
+
+    # 6. Promoted ueno_core.py §6 low-level solvers (Z5_A quotient + CASC4 CEGAR, 1-shot O(V log V), & parallel) on G(2,1)
+    T_g21 = uc.build_goldberg(2, 1)
+    v0_g21 = next(v for v in range(T_g21["V"]) if len(T_g21["adj"][v]) == 5)
+    cyc_g21 = uc.get_vertex_cycle(T_g21, v0_g21)
+    r_cegar = uc.solve_plan_a0(T_g21, v0_g21, cyc_g21, no_sing=False, use_z5=True, casc_k=4, use_ia=True, timeout_s=5.0)
+    assert r_cegar["status"] == "UNSAT" and r_cegar["n_vars"] < 600
+    r_one = uc.solve_plan_a0_oneshot(T_g21, v0_g21, cyc_g21, no_sing=True, use_z5=True, casc_k=4, timeout_s=5.0)
+    assert r_one["status"] == "UNSAT"
+    r_par = uc.solve_plan_a0_parallel(T_g21, v0_g21, cyc_g21, no_sing=False, use_z5=True, casc_k=4, split_bits=2, workers=4, timeout_per_cube=5.0, prune_base=True)
+    assert r_par["status"] == "UNSAT"
 
     dt35 = time.perf_counter() - t35_0
-    assert dt35 < 1.0, f"Section [15] exceeded 1.0s budget: {dt35:.3f}s"
+    assert dt35 < 2.0, f"Section [15] exceeded 2.0s budget: {dt35:.3f}s"
     print(
-        f"  Thms 35A–G certified: D2 Fraction conservation (T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
+        f"  Thms 35A–G certified: D2 Fraction conservation (T77_NoLe6Ge3 e55={e55_77nl}, T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
         f"New-D0 BOTH-OPEN(9,9) RAW UNSAT + 11/11 drops SAT, Hemisphere GB 20/20, C60 7F OPEN K=6 0-dec BCP + 7/7 drops SAT, "
-        f"& DEG6_FORCE ({deg6_checks} checks) in {dt35:.3f}s [PASS]"
+        f"DEG6_FORCE ({deg6_checks} edges), & ueno_core Z5/CASC4/1-shot/parallel G(2,1) UNSAT in {dt35:.3f}s [PASS]"
     )
 
 
