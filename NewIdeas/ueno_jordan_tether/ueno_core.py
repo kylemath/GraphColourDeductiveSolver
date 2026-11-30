@@ -6,15 +6,19 @@ Moonshot 1 Lemma 3 (`NewIdeas/ueno_jordan_tether/`).
 Includes:
   - Triangulation & connectivity primitives (`triang_from_faces`, `get_vertex_cycle`,
     `get_oriented_link`, `splice_clean_sphere`, `tube_T`, `is_kappa5`, `find_nontrivial_5cuts`)
-  - All 7 deterministic benchmarks (0 pickles!):
-      Errera (V=17), HB_L5 (V=28), V71_I6C (V=71, I6C), T67 (V=67, S01=0/20),
-      T77 (V=77, S_safe(0)=0/16), Ring_d7_5r (V=87, CLEAN_I6C), Fisk_Torus (V=33, g=1, chi=5)
+  - All 9 deterministic benchmarks (0 pickles!):
+      Errera (V=17), HB_L5 (V=27), T37 (V=37, k=4), T52 (V=52, k=5, T_flip4 DUAL-TAIT witness),
+      V71_I6C (V=71, I6C), T67 (V=67, S01=0/20), T77 (V=77, S_safe(0)=0/16),
+      Ring_d7_5r (V=87, CLEAN_I6C), Fisk_Torus (V=33, g=1, chi=5)
   - Ueno schedule, canonicalization, R_+ raw step, 1-step trap check `is_in_X1`
   - Hemisphere & four-pocket split (Theorems 15A, 19B), Theorem 17B uniform-half path &
     Steiner-anchored `S_cert`, Theorem 20C zero-depth spin-wall certificate `(S_{K01}, S_{K23})`,
     Theorem 22A unified spin-component tree `spin_tree_22a`, Theorem 22D/22E zero-depth Jordan
     12-lock wall `pocket_lock_wall_22d` & `make_closed_c1_pocket_20_solver` (zero Dvar, zero MD cap),
-    and fast `Dvar`-connectedness + lazy lock CaDiCaL solver for closed TRUE Ueno 20-cycles.
+    Theorem 25B 1-shot pure-CNF `make_oneshot_c1_pocket_20_solver`, Theorem 27B Dual-Tait & zero-depth
+    Steiner `I_alpha` primitives (`ialpha_involution`, `ia_cut_steiner`, `build_dual_disk`,
+    `dual_tait_gamma_arc`), and fast `Dvar`-connectedness + lazy lock CaDiCaL solver for closed
+    TRUE Ueno 20-cycles.
 """
 from __future__ import annotations
 from collections import defaultdict, deque
@@ -289,6 +293,16 @@ V71_DEEP25_RAW0 = [
     2, 3, 2, 0, 2, 1, 2, 3, 0, 1, 3, 1, 0, 3, 0, 1, 2, 0, 2, 3, 2, 1, 2, 0,
     2, 1, 0, 1, 0, 3, 1, 2, 0, 3, 2, 3, 2, 1, 2, 3, 1, 2, 1, 0, 3, 0, 3,
 ]
+
+
+def build_t37() -> dict:
+    r1 = tube_T([5, 15, 5], ["UDDD" * 5, "UUUD" * 5], "Ring_d7_1r")
+    return splice_clean_sphere(r1, 1, build_errera(), 0, 0, "T37_Ring_d7_1r_#_Err")
+
+
+def build_t52() -> dict:
+    r2 = tube_T([5, 15, 15, 5], ["UDDD" * 5, "UD" * 15, "UUUD" * 5], "Ring_d7_2r")
+    return splice_clean_sphere(r2, 1, build_errera(), 0, 0, "T52_Ring_d7_2r_#_Err")
 
 
 def build_t67() -> dict:
@@ -811,41 +825,44 @@ def make_closed_c1_pocket_20_solver(T: dict, v0: int, cyc: list[int]):
     nxt_top_id = top_id + L
 
     s = Solver(name="cadical195")
+    cls_init = []
+    add_c = cls_init.append
     for t in range(L):
         _, _, i2, _, _, a_t, b_t = swaps20[t]
         nt = (t + 1) % L
         for j in range(5):
-            s.add_clause([Cvar(t, cyc[j], bcols20[t][j])])
-            s.add_clause([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
+            add_c([Cvar(t, cyc[j], bcols20[t][j])])
+            add_c([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
         for v in range(V):
             if v == v0:
                 continue
-            s.add_clause([Cvar(t, v, c) for c in range(4)])
+            add_c([Cvar(t, v, c) for c in range(4)])
             for c1 in range(4):
                 for c2 in range(c1 + 1, 4):
-                    s.add_clause([-Cvar(t, v, c1), -Cvar(t, v, c2)])
-            s.add_clause([-Cvar(t, v, 0), -Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 1), -Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 2), Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 3), Svar(t, v)])
+                    add_c([-Cvar(t, v, c1), -Cvar(t, v, c2)])
+            add_c([-Cvar(t, v, 0), -Svar(t, v)])
+            add_c([-Cvar(t, v, 1), -Svar(t, v)])
+            add_c([-Cvar(t, v, 2), Svar(t, v)])
+            add_c([-Cvar(t, v, 3), Svar(t, v)])
             for c in range(4):
                 if c in (a_t, b_t):
                     oc = b_t if c == a_t else a_t
-                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
-                    s.add_clause([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
+                    add_c([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
+                    add_c([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
                 else:
-                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v)])
-                    s.add_clause([-Cvar(t, v, c), Cvar(nt, v, c)])
+                    add_c([-Cvar(t, v, c), -Fvar(t, v)])
+                    add_c([-Cvar(t, v, c), Cvar(nt, v, c)])
         for u in range(V):
             if u == v0:
                 continue
             for w in adj[u]:
                 if w > u and w != v0:
                     for c in range(4):
-                        s.add_clause([-Cvar(t, u, c), -Cvar(t, w, c)])
+                        add_c([-Cvar(t, u, c), -Cvar(t, w, c)])
                     for ca, cb in ((a_t, b_t), (b_t, a_t)):
-                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), -Fvar(t, u), Fvar(t, w)])
-                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), Fvar(t, u), -Fvar(t, w)])
+                        add_c([-Cvar(t, u, ca), -Cvar(t, w, cb), -Fvar(t, u), Fvar(t, w)])
+                        add_c([-Cvar(t, u, ca), -Cvar(t, w, cb), Fvar(t, u), -Fvar(t, w)])
+    s.append_formula(cls_init)
 
     def add_lock_and_pocket_cuts(cols: list[list[int]], flips: list[list[bool]], model_set: set[int]) -> int:
         cuts = 0
@@ -904,48 +921,51 @@ def make_closed_true_ueno_20_solver(T: dict, v0: int, cyc: list[int], MD: int | 
     top_id = D_off + L * V * (MD + 1)
 
     s = Solver(name="cadical195")
+    cls_init = []
+    add_c = cls_init.append
     for t in range(L):
         i0, i1, i2, i3, i4, a_t, b_t = swaps20[t]
         u2_v = cyc[i2]
         nt = (t + 1) % L
         for j in range(5):
-            s.add_clause([Cvar(t, cyc[j], bcols20[t][j])])
-            s.add_clause([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
+            add_c([Cvar(t, cyc[j], bcols20[t][j])])
+            add_c([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
         for v in range(V):
             if v == v0:
                 continue
-            s.add_clause([Cvar(t, v, c) for c in range(4)])
+            add_c([Cvar(t, v, c) for c in range(4)])
             for c1 in range(4):
                 for c2 in range(c1 + 1, 4):
-                    s.add_clause([-Cvar(t, v, c1), -Cvar(t, v, c2)])
-            s.add_clause([-Cvar(t, v, 0), -Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 1), -Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 2), Svar(t, v)])
-            s.add_clause([-Cvar(t, v, 3), Svar(t, v)])
+                    add_c([-Cvar(t, v, c1), -Cvar(t, v, c2)])
+            add_c([-Cvar(t, v, 0), -Svar(t, v)])
+            add_c([-Cvar(t, v, 1), -Svar(t, v)])
+            add_c([-Cvar(t, v, 2), Svar(t, v)])
+            add_c([-Cvar(t, v, 3), Svar(t, v)])
             for c in range(4):
                 if c in (a_t, b_t):
                     oc = b_t if c == a_t else a_t
-                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
-                    s.add_clause([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
+                    add_c([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
+                    add_c([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
                 else:
-                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v)])
-                    s.add_clause([-Cvar(t, v, c), Cvar(nt, v, c)])
-            s.add_clause([Dvar(t, v, 0)] if v == u2_v else [-Dvar(t, v, 0)])
-            s.add_clause([-Fvar(t, v), Dvar(t, v, MD)])
+                    add_c([-Cvar(t, v, c), -Fvar(t, v)])
+                    add_c([-Cvar(t, v, c), Cvar(nt, v, c)])
+            add_c([Dvar(t, v, 0)] if v == u2_v else [-Dvar(t, v, 0)])
+            add_c([-Fvar(t, v), Dvar(t, v, MD)])
             nbs = [w for w in adj[v] if w != v0]
             for d in range(1, MD + 1):
-                s.add_clause([-Dvar(t, v, d), Fvar(t, v)])
-                s.add_clause([-Dvar(t, v, d), Dvar(t, v, d - 1)] + [Dvar(t, w, d - 1) for w in nbs])
+                add_c([-Dvar(t, v, d), Fvar(t, v)])
+                add_c([-Dvar(t, v, d), Dvar(t, v, d - 1)] + [Dvar(t, w, d - 1) for w in nbs])
         for u in range(V):
             if u == v0:
                 continue
             for w in adj[u]:
                 if w > u and w != v0:
                     for c in range(4):
-                        s.add_clause([-Cvar(t, u, c), -Cvar(t, w, c)])
+                        add_c([-Cvar(t, u, c), -Cvar(t, w, c)])
                     for ca, cb in ((a_t, b_t), (b_t, a_t)):
-                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), -Fvar(t, u), Fvar(t, w)])
-                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb), Fvar(t, u), -Fvar(t, w)])
+                        add_c([-Cvar(t, u, ca), -Cvar(t, w, cb), -Fvar(t, u), Fvar(t, w)])
+                        add_c([-Cvar(t, u, ca), -Cvar(t, w, cb), Fvar(t, u), -Fvar(t, w)])
+    s.append_formula(cls_init)
 
     def add_lock_cuts(cols):
         cuts = 0
@@ -982,3 +1002,496 @@ def find_one_closed_true_ueno_20(T: dict, v0: int, cyc: list[int], MD: int = 18,
         return None
     finally:
         s.delete()
+
+
+# =============================================================================
+# 4. DUAL-TAIT & 1-SHOT C1-POCKET PRIMITIVES (THEOREMS 25B & 27B)
+# =============================================================================
+
+def ialpha_involution(T: dict, v0: int, cyc: list[int], raw: list[int]) -> dict:
+    """
+    Compute canonical and raw boundary-complement involution I_alpha = J_{A_R} o J_{B_L}
+    (equivalently canonicalization of psi = can ^ 1_{R(phi)}) and its Lock-1 / Lock-2 status.
+    """
+    sec, rot, can, perm = classify_boundary_sector(T, v0, cyc, raw)
+    assert sec == "4_COLOR_SECTOR"
+    inv_perm = {c_can: c_raw for c_raw, c_can in perm.items()}
+    u5 = cr_for_rot(cyc, rot)
+    hp = hemisphere_and_pockets(T, v0, u5, can)
+    V = T["V"]
+    adj = T["adj"]
+    flip_can = hp["AR"] | hp["BL"]
+    can_ia = [-1 if v == v0 else ((can[v] ^ 1) if v in flip_can else can[v]) for v in range(V)]
+    raw_ia = [-1 if v == v0 else inv_perm[can_ia[v]] for v in range(V)]
+    psi = [-1 if v == v0 else ((can[v] ^ 1) if v in hp["R"] else can[v]) for v in range(V)]
+    ia_L1 = u5[3] in kempe_comp(adj, v0, can_ia, u5[1], (1, 2))
+    ia_L2 = u5[4] in kempe_comp(adj, v0, can_ia, u5[1], (1, 3))
+    return {
+        "can": can_ia,
+        "raw": raw_ia,
+        "psi": psi,
+        "L1": ia_L1,
+        "L2": ia_L2,
+        "in_X1": ia_L1 and ia_L2,
+        "u5": u5,
+        "rot": rot,
+        "hp": hp,
+    }
+
+
+def ia_cut_steiner(
+    T: dict, v0: int, cyc: list[int], raw: list[int], lock_mode: str = "BOTH"
+) -> tuple[bool, list[tuple[int, tuple[int, int]]]]:
+    """
+    Exact zero-depth Steiner-frontier cut forbidding I_alpha(raw) from failing lock_mode
+    ('L1', 'L2', or 'BOTH'), assuming `raw|_{cyc}` is fixed at the current schedule phase.
+
+    Pins W_0(phi') == W_0(phi) identically with zero BFS depth cap via a BFS Steiner tree
+    St23 <= K_{23} spanning {u_3, u_4} U F_sep23 plus bnd_L = N_L(F_sep23) -> {0,1}^can
+    (or, on planar sphere triangulations by Theorem 19B when smaller, St01 <= K_{01} plus
+    bnd_R = N_R(F_sep01) -> {2,3}^can), together with the smaller Kempe cut boundary
+    min(bnd_U(u_1), bnd_U(tgt)) of the failed Kempe chain in psi.
+    Returns (ok, lits) where lits is a list of (v, (c_raw_0, c_raw_1)) pairs whose disjunction
+    must hold whenever lock_mode is required.
+    """
+    if lock_mode == "BOTH":
+        ok1, lits1 = ia_cut_steiner(T, v0, cyc, raw, "L1")
+        if not ok1:
+            return False, lits1
+        return ia_cut_steiner(T, v0, cyc, raw, "L2")
+
+    sec, rot, can, perm = classify_boundary_sector(T, v0, cyc, raw)
+    assert sec == "4_COLOR_SECTOR"
+    inv_perm = {c_can: c_raw for c_raw, c_can in perm.items()}
+    u5 = cr_for_rot(cyc, rot)
+    u0, u1, u2, u3, u4 = u5
+    adj = T["adj"]
+    hp = hemisphere_and_pockets(T, v0, u5, can)
+    L_set, R_set, K01, K23, W0 = hp["L"], hp["R"], hp["K01"], hp["K23"], hp["W0"]
+
+    psi = [-1 if v == v0 else ((can[v] ^ 1) if v in R_set else can[v]) for v in range(T["V"])]
+    if lock_mode == "L1":
+        pr, tgt = (1, 3), u3
+    elif lock_mode == "L2":
+        pr, tgt = (1, 2), u4
+    else:
+        raise ValueError(lock_mode)
+
+    U1 = kempe_comp(adj, v0, psi, u1, pr)
+    if tgt in U1:
+        return True, []
+    U2 = kempe_comp(adj, v0, psi, tgt, pr)
+
+    cyc_s = set(cyc)
+    bnd_U1 = {w for x in U1 for w in adj[x] if w != v0 and w not in U1} - cyc_s
+    bnd_U2 = {w for x in U2 for w in adj[x] if w != v0 and w not in U2} - cyc_s
+    bnd_U = bnd_U1 if len(bnd_U1) <= len(bnd_U2) else bnd_U2
+
+    F_sep23 = {y for y in K23 if any(x in W0 for x in adj[y])}
+    bnd_L = {x for y in F_sep23 for x in adj[y] if x in L_set} - cyc_s
+    par23 = {u3: None, u4: None}
+    q = deque([u3, u4])
+    while q:
+        x = q.popleft()
+        for y in adj[x]:
+            if y in K23 and y not in par23:
+                par23[y] = x
+                q.append(y)
+    St23: set[int] = set()
+    for z in F_sep23:
+        cur = z
+        while cur is not None and cur not in St23:
+            St23.add(cur)
+            cur = par23[cur]
+    St23 -= cyc_s
+
+    raw01 = tuple(sorted((inv_perm[0], inv_perm[1])))
+    raw23 = tuple(sorted((inv_perm[2], inv_perm[3])))
+    hemi_pairs = [(y, raw01) for y in sorted(St23)] + [(x, raw23) for x in sorted(bnd_L)]
+
+    # On planar sphere triangulations (Theorem 19B: Comp_{v0}(T - K01) == {v0} U R), pick the smaller frontier
+    if (T["V"] - T["E"] + T["F"] == 2) and (2 * T["E"] == 3 * T["F"]):
+        R0_dual = {v0}
+        qd = deque([v0])
+        while qd:
+            x = qd.popleft()
+            for y in adj[x]:
+                if y not in K01 and y not in R0_dual:
+                    R0_dual.add(y)
+                    qd.append(y)
+        if R0_dual == ({v0} | R_set):
+            F_sep01 = {x for x in K01 if any(y in R0_dual for y in adj[x])}
+            bnd_R = {y for x in F_sep01 for y in adj[x] if y in R_set} - cyc_s
+            par01 = {u0: None, u1: None, u2: None}
+            q0 = deque([u0, u1, u2])
+            while q0:
+                x = q0.popleft()
+                for y in adj[x]:
+                    if y in K01 and y not in par01:
+                        par01[y] = x
+                        q0.append(y)
+            St01: set[int] = set()
+            for z in F_sep01:
+                cur = z
+                while cur is not None and cur not in St01:
+                    St01.add(cur)
+                    cur = par01[cur]
+            St01 -= cyc_s
+            if len(St01) + len(bnd_R) < len(St23) + len(bnd_L):
+                hemi_pairs = [(x, raw23) for x in sorted(St01)] + [(y, raw01) for y in sorted(bnd_R)]
+
+    pr_L = tuple(sorted((inv_perm[pr[0]], inv_perm[pr[1]])))
+    pr_R = tuple(sorted((inv_perm[pr[0] ^ 1], inv_perm[pr[1] ^ 1])))
+
+    seen = set()
+    lits: list[tuple[int, tuple[int, int]]] = []
+    for v, cs in hemi_pairs:
+        if (v, cs) not in seen:
+            seen.add((v, cs))
+            lits.append((v, cs))
+    for w in sorted(bnd_U):
+        allowed = pr_L if w in L_set else pr_R
+        if (w, allowed) not in seen:
+            seen.add((w, allowed))
+            lits.append((w, allowed))
+    return False, lits
+
+
+def build_dual_disk(T: dict, v0: int, cyc: list[int]) -> dict:
+    """
+    Build the oriented cubic dual 5-pole D* of D = T - v0 consistently with boundary 5-cycle `cyc`
+    (works on any oriented triangulated surface, planar or higher-genus).
+    """
+    cyc_ori, sign = get_oriented_link(T, v0)
+    idx0 = cyc_ori.index(cyc[0])
+    cyc_rot = cyc_ori[idx0:] + cyc_ori[:idx0]
+    if cyc_rot[1] != cyc[1]:
+        sign = [-s for s in sign]
+
+    d_faces = []
+    for fi, (a, b, c) in enumerate(T["faces"]):
+        if v0 in (a, b, c):
+            continue
+        ori = (a, b, c) if sign[fi] == 1 else (a, c, b)
+        d_faces.append(ori)
+
+    de2f = {}
+    for fi, (a, b, c) in enumerate(d_faces):
+        de2f[(a, b)] = fi
+        de2f[(b, c)] = fi
+        de2f[(c, a)] = fi
+
+    fwd_in = all((cyc[i], cyc[(i + 1) % 5]) in de2f for i in range(5))
+    rev_in = all((cyc[(i + 1) % 5], cyc[i]) in de2f for i in range(5))
+    assert fwd_in ^ rev_in
+    if fwd_in:
+        d_faces = [(a, c, b) for (a, b, c) in d_faces]
+        de2f = {}
+        for fi, (a, b, c) in enumerate(d_faces):
+            de2f[(a, b)] = fi
+            de2f[(b, c)] = fi
+            de2f[(c, a)] = fi
+
+    bnd_map = {(cyc[j], cyc[(j + 1) % 5]): j for j in range(5)}
+    dual_adj = []
+    bnd_face = [0] * 5
+    for fi, (a, b, c) in enumerate(d_faces):
+        nbrs = []
+        for u, w in ((a, b), (b, c), (c, a)):
+            if (w, u) in bnd_map:
+                j = bnd_map[(w, u)]
+                nbrs.append(((min(u, w), max(u, w)), -(j + 1), u, w))
+                bnd_face[j] = fi
+            else:
+                fj = de2f[(w, u)]
+                nbrs.append(((min(u, w), max(u, w)), fj, u, w))
+        dual_adj.append(nbrs)
+    return {"d_faces": d_faces, "dual_adj": dual_adj, "bnd_face": bnd_face, "cyc": list(cyc)}
+
+
+def dual_tait_gamma_arc(
+    T: dict, v0: int, cyc: list[int], raw: list[int], dual: dict | None = None
+) -> dict:
+    """
+    Theorem 27B Dual-Tait analyzer on D = T - v0:
+      - Extracts the unique open {beta, gamma}-arc Gamma_alpha(t) : e_2 <-> e_4 in D*.
+      - Compares Gamma_alpha(t) against the primal hemisphere cut partial_D*(L, R)
+        (`equals_lr_cut == True` unconditionally when H_1(D; Z_2) == 0).
+      - Compares primal I_alpha locks (`Ia_L1`, `Ia_L2`) against pure dual I_alpha* locks
+        (`IaS_L1`, `IaS_L2`, swapping beta <-> gamma on Gamma_alpha(t) ONLY).
+      - When `equals_lr_cut` holds, also extracts the Temperley-Lieb matchings `M_beta`, `M_gamma`
+        on {'e0', 'e1', 'e3', 1..m} and their 4-lock boundary pairings.
+    """
+    if dual is None:
+        dual = build_dual_disk(T, v0, cyc)
+    sec, rot, can, _ = classify_boundary_sector(T, v0, cyc, raw)
+    assert sec == "4_COLOR_SECTOR"
+    u5 = cr_for_rot(cyc, rot)
+    adj = T["adj"]
+    hp = hemisphere_and_pockets(T, v0, u5, can)
+    lr_edges = {(min(u, w), max(u, w)) for u in hp["L"] for w in adj[u] if w in hp["R"]}
+
+    e_glob = [(rot - 1 + k) % 5 for k in range(5)]
+    glob_to_can_e = {e_glob[k]: k for k in range(5)}
+    dual_adj = dual["dual_adj"]
+    bnd_face = dual["bnd_face"]
+
+    def edge_tau(u: int, w: int) -> int:
+        return can[u] ^ can[w]
+
+    gamma_faces = []
+    gamma_sides = []
+    gamma_alpha_nbr = []
+    gamma_edges = {(min(u5[2], u5[3]), max(u5[2], u5[3]))}
+
+    prev_node = -(e_glob[2] + 1)
+    cur_f = bnd_face[e_glob[2]]
+    assert edge_tau(u5[2], u5[3]) == 2
+
+    while True:
+        gamma_faces.append(cur_f)
+        nbrs = dual_adj[cur_f]
+        in_idx = next(i for i, (_, nb, _, _) in enumerate(nbrs) if nb == prev_node)
+        idx_1, idx_2 = (in_idx + 1) % 3, (in_idx + 2) % 3
+        e1, nb1, u1_, w1_ = nbrs[idx_1]
+        e2_, nb2, u2_, w2_ = nbrs[idx_2]
+        if edge_tau(u1_, w1_) == 1:
+            gamma_sides.append("L")
+            gamma_alpha_nbr.append(nb1)
+            nxt_e, nxt_nb = e2_, nb2
+        else:
+            assert edge_tau(u2_, w2_) == 1
+            gamma_sides.append("R")
+            gamma_alpha_nbr.append(nb2)
+            nxt_e, nxt_nb = e1, nb1
+        gamma_edges.add(nxt_e)
+        if nxt_nb < 0:
+            assert glob_to_can_e[-(nxt_nb + 1)] == 4
+            break
+        prev_node = cur_f
+        cur_f = nxt_nb
+
+    m = len(gamma_faces)
+    equals_lr_cut = gamma_edges == lr_edges
+
+    def trace_dual_leg(start_can_e: int, pr: tuple[int, int], swap_on_gamma: bool) -> int:
+        prev = -(e_glob[start_can_e] + 1)
+        cf = bnd_face[e_glob[start_can_e]]
+        while True:
+            for pe, nb, uu, ww in dual_adj[cf]:
+                if nb == prev:
+                    continue
+                tc = edge_tau(uu, ww)
+                if swap_on_gamma and pe in gamma_edges and tc in (2, 3):
+                    tc = 5 - tc
+                if tc in pr:
+                    if nb < 0:
+                        return glob_to_can_e[-(nb + 1)]
+                    prev, cf = cf, nb
+                    break
+
+    L1_ok = (trace_dual_leg(1, (1, 2), False) == 2) and (trace_dual_leg(0, (1, 2), False) == 3)
+    L2_ok = (trace_dual_leg(4, (1, 3), False) == 0) and (trace_dual_leg(1, (1, 3), False) == 3)
+    IaS_L1_ok = (trace_dual_leg(1, (1, 3), True) == 2) and (trace_dual_leg(0, (1, 3), True) == 3)
+    IaS_L2_ok = (trace_dual_leg(4, (1, 2), True) == 0) and (trace_dual_leg(1, (1, 2), True) == 3)
+
+    ia_info = ialpha_involution(T, v0, cyc, raw)
+    Ia_L1_ok, Ia_L2_ok = ia_info["L1"], ia_info["L2"]
+
+    M_beta, M_gamma = None, None
+    if equals_lr_cut:
+        gamma_face_to_k = {f: k + 1 for k, f in enumerate(gamma_faces)}
+
+        def trace_matching(second_col: int) -> dict:
+            match = {}
+            terms = ["e0", "e1", "e3"] + list(range(1, m + 1))
+            for src in terms:
+                if src in match:
+                    continue
+                if isinstance(src, str):
+                    ej = int(src[1])
+                    gj = e_glob[ej]
+                    prev_n = -(gj + 1)
+                    cur_n = bnd_face[gj]
+                    if cur_n in gamma_face_to_k and gamma_alpha_nbr[gamma_face_to_k[cur_n] - 1] == prev_n:
+                        k_hit = gamma_face_to_k[cur_n]
+                        match[src] = k_hit
+                        match[k_hit] = src
+                        continue
+                else:
+                    k = src
+                    prev_n = gamma_faces[k - 1]
+                    cur_n = gamma_alpha_nbr[k - 1]
+                    if cur_n < 0:
+                        dst = f"e{glob_to_can_e[-(cur_n + 1)]}"
+                        match[src] = dst
+                        match[dst] = src
+                        continue
+                    if cur_n in gamma_face_to_k and gamma_alpha_nbr[gamma_face_to_k[cur_n] - 1] == prev_n:
+                        k_hit = gamma_face_to_k[cur_n]
+                        match[src] = k_hit
+                        match[k_hit] = src
+                        continue
+                want = second_col
+                while True:
+                    found = next(nb for _, nb, uu, ww in dual_adj[cur_n] if nb != prev_n and edge_tau(uu, ww) == want)
+                    if found < 0:
+                        dst = f"e{glob_to_can_e[-(found + 1)]}"
+                        match[src] = dst
+                        match[dst] = src
+                        break
+                    if want == 1 and found in gamma_face_to_k and gamma_alpha_nbr[gamma_face_to_k[found] - 1] == cur_n:
+                        k_hit = gamma_face_to_k[found]
+                        match[src] = k_hit
+                        match[k_hit] = src
+                        break
+                    prev_n, cur_n = cur_n, found
+                    want = 1 if want == second_col else second_col
+            return match
+
+        M_beta = trace_matching(2)
+        M_gamma = trace_matching(3)
+
+    return {
+        "m": m,
+        "sides": "".join(gamma_sides),
+        "gamma_faces": gamma_faces,
+        "gamma_edges": gamma_edges,
+        "lr_edges": lr_edges,
+        "equals_lr_cut": equals_lr_cut,
+        "L1": L1_ok,
+        "L2": L2_ok,
+        "Ia_L1": Ia_L1_ok,
+        "Ia_L2": Ia_L2_ok,
+        "IaS_L1": IaS_L1_ok,
+        "IaS_L2": IaS_L2_ok,
+        "M_beta": M_beta,
+        "M_gamma": M_gamma,
+    }
+
+
+def make_oneshot_c1_pocket_20_solver(
+    T: dict, v0: int, cyc: list[int], MD: int | None = None, guarded_pockets: bool = False
+):
+    """
+    Theorem 25A-B 1-shot pure-CNF CaDiCaL solver for closed C1-POCKET 20-cycles at exact
+    path horizon `MD = T["V"] - 5` (zero lazy lock/pocket iterations, zero E_t-connectedness
+    assumption inside P_2(t), zero depth truncation).
+
+    Encodes InW(t, v) == W_{12}(t) (with u_3(t) in InW(t), enforcing all 40 locks by Theorem 25A)
+    and InP2(t, v) == P_2(t) via distance certificates DW and DP.
+    """
+    V = T["V"]
+    if MD is None:
+        MD = V - 5
+    adj = T["adj"]
+    L = 20
+    bcols20, swaps20 = ueno_schedule(L)
+
+    nid = [0]
+    def alloc_var(n: int = 1) -> int:
+        st = nid[0] + 1
+        nid[0] += n
+        return st
+
+    c_base = alloc_var(4 * L * V)
+    def Cvar(t: int, v: int, c: int) -> int: return c_base + (t * V + v) * 4 + c
+    f_base = alloc_var(L * V)
+    def Fvar(t: int, v: int) -> int: return f_base + t * V + v
+    s_base = alloc_var(L * V)
+    def Svar(t: int, v: int) -> int: return s_base + t * V + v
+    b_base = alloc_var(L * V)
+    def Bvar(t: int, v: int) -> int: return b_base + t * V + v
+    g_base = alloc_var(L * V)
+    def Gvar(t: int, v: int) -> int: return g_base + t * V + v
+    inw_base = alloc_var(L * V)
+    def InW(t: int, v: int) -> int: return inw_base + t * V + v
+    inp_base = alloc_var(L * V)
+    def InP2(t: int, v: int) -> int: return inp_base + t * V + v
+    dw_base = alloc_var(L * V * (MD + 1))
+    def DW(t: int, v: int, d: int) -> int: return dw_base + (t * V + v) * (MD + 1) + d
+    dp_base = alloc_var(L * V * (MD + 1))
+    def DP(t: int, v: int, d: int) -> int: return dp_base + (t * V + v) * (MD + 1) + d
+    Pocket = [alloc_var(1) for _ in range(L)] if guarded_pockets else None
+
+    s = Solver(name="cadical195")
+    for t in range(L):
+        i0, i1, i2, i3, i4, a_t, b_t = swaps20[t]
+        u0_v, u1_v, u2_v, u3_v, u4_v = cyc[i0], cyc[i1], cyc[i2], cyc[i3], cyc[i4]
+        c1_raw, c2_raw = bcols20[t][i1], bcols20[t][i3]
+        gp = {a_t, b_t}
+        bp = {bcols20[t][i0], bcols20[t][i3]}
+        nt = (t + 1) % L
+
+        for j in range(5):
+            s.add_clause([Cvar(t, cyc[j], bcols20[t][j])])
+            s.add_clause([Fvar(t, cyc[j])] if j == i2 else [-Fvar(t, cyc[j])])
+
+        s.add_clause([InW(t, u1_v)])
+        s.add_clause([InW(t, u3_v)])
+        s.add_clause([-InW(t, u0_v)])
+        s.add_clause([-InW(t, u2_v)])
+        s.add_clause([-InW(t, u4_v)])
+
+        s.add_clause([InP2(t, u2_v)])
+        s.add_clause([-InP2(t, u0_v)])
+        s.add_clause([-InP2(t, u1_v)])
+        s.add_clause([-InP2(t, u3_v)])
+        s.add_clause([-InP2(t, u4_v)])
+
+        for v in range(V):
+            if v == v0:
+                continue
+            s.add_clause([Cvar(t, v, c) for c in range(4)])
+            for ca in range(4):
+                for cb2 in range(ca + 1, 4):
+                    s.add_clause([-Cvar(t, v, ca), -Cvar(t, v, cb2)])
+            for c in range(4):
+                s.add_clause([-Cvar(t, v, c), Svar(t, v) if c in (2, 3) else -Svar(t, v)])
+                s.add_clause([-Cvar(t, v, c), Bvar(t, v) if c in bp else -Bvar(t, v)])
+                s.add_clause([-Cvar(t, v, c), Gvar(t, v) if c in gp else -Gvar(t, v)])
+                if c not in (c1_raw, c2_raw):
+                    s.add_clause([-InW(t, v), -Cvar(t, v, c)])
+                if c in (a_t, b_t):
+                    oc = b_t if c == a_t else a_t
+                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v), Cvar(nt, v, oc)])
+                    s.add_clause([-Cvar(t, v, c), Fvar(t, v), Cvar(nt, v, c)])
+                else:
+                    s.add_clause([-Cvar(t, v, c), -Fvar(t, v)])
+                    s.add_clause([-Cvar(t, v, c), Cvar(nt, v, c)])
+
+            if Pocket is not None:
+                s.add_clause([-Pocket[t], -Fvar(t, v), InP2(t, v)])
+            else:
+                s.add_clause([-Fvar(t, v), InP2(t, v)])
+            s.add_clause([-InP2(t, v), -InW(t, v)])
+
+            s.add_clause([DW(t, v, 0)] if v == u1_v else [-DW(t, v, 0)])
+            s.add_clause([-InW(t, v), DW(t, v, MD)])
+            s.add_clause([DP(t, v, 0)] if v == u2_v else [-DP(t, v, 0)])
+            s.add_clause([-InP2(t, v), DP(t, v, MD)])
+            nbs = [w for w in adj[v] if w != v0]
+            for d in range(1, MD + 1):
+                s.add_clause([-DW(t, v, d), InW(t, v)])
+                s.add_clause([-DW(t, v, d), DW(t, v, d - 1)] + [DW(t, w, d - 1) for w in nbs])
+                s.add_clause([-DP(t, v, d), InP2(t, v)])
+                s.add_clause([-DP(t, v, d), DP(t, v, d - 1)] + [DP(t, w, d - 1) for w in nbs])
+
+        for u in range(V):
+            if u == v0:
+                continue
+            for w in adj[u]:
+                if w > u and w != v0:
+                    for c in range(4):
+                        s.add_clause([-Cvar(t, u, c), -Cvar(t, w, c)])
+                    for ca, cb2 in ((a_t, b_t), (b_t, a_t)):
+                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb2), -Fvar(t, u), Fvar(t, w)])
+                        s.add_clause([-Cvar(t, u, ca), -Cvar(t, w, cb2), Fvar(t, u), -Fvar(t, w)])
+                    for cw in (c1_raw, c2_raw):
+                        s.add_clause([-InW(t, u), -Cvar(t, w, cw), InW(t, w)])
+                        s.add_clause([-InW(t, w), -Cvar(t, u, cw), InW(t, u)])
+                    s.add_clause([-InP2(t, u), InW(t, w), InP2(t, w)])
+                    s.add_clause([-InP2(t, w), InW(t, u), InP2(t, u)])
+
+    return s, Cvar, Fvar, Svar, Bvar, Gvar, InW, InP2, Pocket, alloc_var
+

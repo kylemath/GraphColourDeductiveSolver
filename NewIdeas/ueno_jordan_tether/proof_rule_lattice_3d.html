@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moonshot 1 Lemma 3 — 3D Deductive Rule Lattice &amp; SAT/UNSAT Monotonicity Explorer</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      --bg: #070b14;
+      --bg-grad: radial-gradient(ellipse at 34% 20%, #101d38 0%, #070b14 70%);
+      --panel: rgba(12, 19, 35, 0.92);
+      --panel-solid: #0d1424;
+      --card: rgba(20, 30, 52, 0.84);
+      --card-hover: rgba(30, 44, 74, 0.94);
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.35);
+      --fg: #eef2ff;
+      --fg-muted: #94a3b8;
+      --fg-dim: #64748b;
+      --accent: #38bdf8;
+      --sat: #f43f5e;
+      --sat-soft: rgba(244, 63, 94, 0.15);
+      --unsat: #10b981;
+      --unsat-soft: rgba(16, 185, 129, 0.15);
+      --pend: #f59e0b;
+      --pend-soft: rgba(245, 158, 11, 0.15);
+      --satel: #a855f7;
+      --satel-soft: rgba(168, 85, 247, 0.15);
+      --watershed: #fbbf24;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.46);
+      color-scheme: dark;
+    }
+
+    html.light {
+      --bg: #f4f7fb;
+      --bg-grad: radial-gradient(ellipse at 34% 20%, #ffffff 0%, #e8eef7 74%);
+      --panel: rgba(255, 255, 255, 0.94);
+      --panel-solid: #ffffff;
+      --card: rgba(241, 245, 249, 0.92);
+      --card-hover: rgba(226, 232, 240, 0.96);
+      --border: rgba(15, 23, 42, 0.13);
+      --border-strong: rgba(15, 23, 42, 0.26);
+      --fg: #0f172a;
+      --fg-muted: #475569;
+      --fg-dim: #64748b;
+      --accent: #0284c7;
+      --sat: #e11d48;
+      --sat-soft: rgba(225, 29, 72, 0.11);
+      --unsat: #059669;
+      --unsat-soft: rgba(5, 150, 105, 0.12);
+      --pend: #d97706;
+      --pend-soft: rgba(217, 119, 6, 0.12);
+      --satel: #7e22ce;
+      --satel-soft: rgba(126, 34, 206, 0.11);
+      --watershed: #b45309;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.11);
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      background: var(--bg-grad);
+      color: var(--fg);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    header {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, var(--sat) 0%, #6366f1 50%, var(--unsat) 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 11.5px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--fg-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preset-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    button, select {
+      font-family: inherit;
+      font-size: 11.8px;
+      color: var(--fg);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      line-height: 1.25;
+    }
+
+    button:hover, select:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    button:active { transform: translateY(1px); }
+
+    button.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.preset-watershed.active {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--sat);
+      color: #fda4af;
+    }
+    html.light button.preset-watershed.active { color: var(--sat); }
+
+    button.preset-frontier.active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--unsat);
+      color: #6ee7b7;
+    }
+    html.light button.preset-frontier.active { color: var(--unsat); }
+
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    .stage {
+      flex: 1 1 0%;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    canvas#latticeCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#latticeCanvas:active { cursor: grabbing; }
+
+    /* Compact Floating HUD Overlays on 3D Stage */
+    .hud-top-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-width: min(500px, calc(100% - 20px));
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-box {
+      pointer-events: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .filter-row button {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+
+    .filter-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--fg-muted);
+      margin-right: 3px;
+    }
+
+    .hud-bottom-left {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      max-width: min(440px, calc(100% - 210px));
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .legend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fg-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .legend-body {
+      margin-top: 6px;
+    }
+    .legend-body.collapsed {
+      display: none;
+    }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      font-size: 11px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--fg);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .dot-sat { background: var(--sat); box-shadow: 0 0 6px var(--sat); }
+    .dot-watershed { background: var(--sat); border: 2px solid #fbbf24; box-shadow: 0 0 6px #fbbf24; }
+    .dot-unsat { background: var(--unsat); transform: rotate(45deg); border-radius: 2px; box-shadow: 0 0 6px var(--unsat); }
+    .dot-pend { background: transparent; border: 2px dashed var(--pend); }
+    .dot-satel { background: var(--satel); border-radius: 2.5px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--fg-muted);
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid var(--border);
+    }
+
+    .toggle-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      color: var(--fg);
+    }
+
+    .hud-bottom-right {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      display: flex;
+      gap: 4px;
+      z-index: 10;
+    }
+
+    .cone-banner {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+    .cone-banner strong { font-weight: 700; }
+    .cone-banner .close-btn {
+      padding: 2px 6px;
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    #tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: var(--panel-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+      box-shadow: var(--shadow);
+      max-width: 320px;
+      font-size: 11.8px;
+      display: none;
+      user-select: none;
+    }
+
+    /* Right Inspector Sidebar */
+    aside.inspector {
+      width: clamp(310px, 32vw, 415px);
+      flex: 0 0 clamp(310px, 32vw, 415px);
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 15;
+      user-select: text;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      padding: 0 8px;
+      gap: 3px;
+      flex: 0 0 auto;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      padding: 8px 9px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--fg-muted);
+    }
+    .tab-btn:hover { background: transparent; color: var(--fg); }
+    .tab-btn.active {
+      background: transparent;
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .inspector-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 11px 13px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.8px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-sat { background: var(--sat-soft); color: var(--sat); border: 1px solid rgba(244, 63, 94, 0.35); }
+    .badge-unsat { background: var(--unsat-soft); color: var(--unsat); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .badge-pend { background: var(--pend-soft); color: var(--pend); border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-satel { background: var(--satel-soft); color: var(--satel); border: 1px solid rgba(168, 85, 247, 0.35); }
+    .badge-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    .coord-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 5px;
+      margin-top: 8px;
+      font-size: 11.8px;
+    }
+
+    .coord-pill {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.08);
+      border-left: 3px solid var(--accent);
+    }
+    .coord-pill.axis-x { border-left-color: #fb7185; }
+    .coord-pill.axis-y { border-left-color: #a78bfa; }
+    .coord-pill.axis-z { border-left-color: #38bdf8; }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.4px;
+      margin-top: 6px;
+    }
+    .bench-table th, .bench-table td {
+      padding: 5px 6px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    .bench-table th {
+      color: var(--fg-muted);
+      font-weight: 600;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .bench-table tr:last-child td { border-bottom: none; }
+    .bench-table tr.active-lens {
+      background: rgba(56, 189, 248, 0.12);
+    }
+
+    .node-list-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .node-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      text-align: left;
+      width: 100%;
+    }
+    .node-row:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+    .node-row.selected {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .sibling-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .section-title {
+      font-size: 10.8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+      margin-bottom: 5px;
+    }
+
+    .prose-sm {
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--fg);
+      margin: 6px 0 0;
+    }
+
+    .note-callout {
+      font-size: 11.4px;
+      line-height: 1.45;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: var(--fg);
+    }
+
+    .formula-box {
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.26);
+      font-size: 11.4px;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+    html.light .formula-box {
+      background: rgba(226, 232, 240, 0.65);
+    }
+
+    @media (max-width: 760px) {
+      body { overflow-y: auto; height: auto; min-height: 100vh; }
+      .workspace { flex-direction: column; overflow: visible; }
+      .stage { flex: 0 0 auto; display: flex; flex-direction: column; min-height: 0; }
+      .hud-top-left {
+        position: static;
+        max-width: 100%;
+        padding: 8px 10px 0;
+        order: -1;
+      }
+      canvas#latticeCanvas { height: 390px; }
+      aside.inspector {
+        width: 100%;
+        flex: 0 0 auto;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+      .hud-bottom-left { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">3D</div>
+      <div style="min-width:0">
+        <div class="brand-title">Moonshot 1 Lemma 3 — 3D Proof-Rule Poset &amp; Monotonicity Cone Explorer</div>
+        <div class="brand-sub">&Omega;_bad(x,y,z) = X_L(D) &cap; T_x(D) &cap; S_y(D) = &empty; &nbsp;|&nbsp; 5 &times; 4 &times; 5 = 100 Lattice States</div>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <button id="btnWatershed" class="preset-watershed active" title="Highlight V71_CONSEC7_14OF20_5FL &amp; V71_DEEP25_RAW0 downward SAT refutation union vs sole universal UNSAT frontier">
+        &#9889; Super-Watershed 5FL Cone
+      </button>
+      <button id="btnFrontier" class="preset-frontier" title="Highlight sole universal closing target All-20-Safe(Ialpha) (x=2) &amp; upward valid cones">
+        &#10022; Universal UNSAT Frontier
+      </button>
+      <button id="btnJordanJump" title="Compare C1-STRONG (x=2) disconnected cheats vs C1-POCKET (x=3) &amp; Fisk_Torus">
+        Jordan Jump (x: 2 &rarr; 3)
+      </button>
+      <button id="btnPeriodicity" title="Compare Static (z=0) &amp; Open K-step (z=1) SAT witnesses vs Closed 20-Cycle (z>=2)">
+        Periodicity (z: 0,1 &rarr; 2+)
+      </button>
+      <button id="btnProj" title="Toggle Perspective vs Isometric 3D projection">Perspective</button>
+      <button id="btnTheme" title="Switch Dark / Light scientific theme">&#9789; Theme</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <div class="stage" id="stageContainer">
+      <canvas id="latticeCanvas"></canvas>
+
+      <!-- Top-Left Controls: Family Filter + Benchmark Lens + Active Cone Readout -->
+      <div class="hud-top-left" id="hudTopLeft">
+        <div class="hud-box">
+          <div class="filter-row" id="familyBar">
+            <span class="filter-label">Family:</span>
+            <button data-fam="all" class="active" id="btnFamAll">All</button>
+            <button data-fam="l1">L1 / Consecutive</button>
+            <button data-fam="fse">FSE / Frozen-Star</button>
+            <button data-fam="l3">L3 / Hemisphere</button>
+            <button data-fam="structural">Structural</button>
+          </div>
+          <div class="filter-row" style="margin-top:5px;">
+            <span class="filter-label">Benchmark Lens:</span>
+            <select id="benchSelect" aria-label="Benchmark Lens">
+              <option value="global">Global Planar Worst-Case (Incl. 5-Flip I6C V71_CONSEC7_5FL &amp; PockEvo_32)</option>
+              <option value="V71_I6C">V71_I6C (V=71, Certified Base I6C — Deep dist=25)</option>
+              <option value="T67">T67 (V=67, &kappa;=5 — Separates C1-STRONG vs C1-POCKET)</option>
+              <option value="T77">T77 (V=77, &kappa;=5 — S_safe(0)=0/16)</option>
+              <option value="Ring_d7_5r">Ring_d7_5r (V=87, CLEAN_I6C — Certified Exact MD=82)</option>
+              <option value="Errera">Errera (V=17, &kappa;=5 — Small Baseline)</option>
+              <option value="HB_L5">HB_L5 (V=27, &kappa;=5 — 5-Ring Tube)</option>
+              <option value="Fisk_Torus">Fisk_Torus (V=33, g=1 Non-Planar Torus Control)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="hud-box" id="coneBannerBox">
+          <div class="cone-banner">
+            <div id="coneBannerText"></div>
+            <button class="close-btn" id="btnClearCone" title="Clear highlighted cone (Esc)">Clear</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Left Legend & Layer Toggles (Collapsible) -->
+      <div class="hud-bottom-left" id="hudBottomLeft">
+        <div class="hud-box">
+          <div class="legend-header">
+            <span>Legend &amp; Layers <span style="font-weight:400;text-transform:none;">(Drag: Orbit &middot; Wheel: Zoom &middot; Shift+Drag: Pan)</span></span>
+            <button id="btnToggleLegend" style="padding:1px 6px;font-size:10.5px;" title="Collapse/Expand Legend">&#9662;</button>
+          </div>
+          <div class="legend-body" id="legendBody">
+            <div class="legend-grid">
+              <div class="legend-item"><span class="dot dot-watershed"></span><span><b>SAT Refuted</b> (V71_CONSEC7_5FL / DEEP25)</span></div>
+              <div class="legend-item"><span class="dot dot-unsat"></span><span><b>EXACT UNSAT</b> (Plan A0 Frontier)</span></div>
+              <div class="legend-item"><span class="dot dot-sat"></span><span><b>SAT Refuted</b> (Static / Open / x&le;2)</span></div>
+              <div class="legend-item"><span class="dot dot-pend"></span><span><b>Pending</b> (Open x=3 / 5r Checks)</span></div>
+              <div class="legend-item"><span class="dot dot-satel"></span><span><b>Out-of-Lattice</b> / 4CT Ceiling</span></div>
+              <div class="legend-item"><span style="color:var(--fg-muted)">Click node &rarr; Exact 3D Cone</span></div>
+            </div>
+            <div class="toggle-row">
+              <label><input type="checkbox" id="chkGrid" checked /> Hasse Grid (100)</label>
+              <label><input type="checkbox" id="chkJordanWall" checked /> Jordan Wall (x=2.5)</label>
+              <label><input type="checkbox" id="chkSatellites" checked /> Satellites</label>
+              <label><input type="checkbox" id="chkLabels" checked /> 3D Labels</label>
+              <label><input type="checkbox" id="chkSpin" /> Auto-Orbit</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom-Right Camera Presets -->
+      <div class="hud-bottom-right" id="hudBottomRight">
+        <button id="camFront" title="Standard 3/4 Lattice View">3/4 View</button>
+        <button id="camXY" title="Front X (Tether) vs Y (Fibers)">X–Y</button>
+        <button id="camXZ" title="Top-Down X (Tether) vs Z (Horizon)">X–Z</button>
+        <button id="camYZ" title="Side Z (Horizon) vs Y (Fibers)">Z–Y</button>
+        <button id="camReset" title="Reset Zoom &amp; Pan">Reset</button>
+      </div>
+    </div>
+
+    <!-- Right Inspector Panel -->
+    <aside class="inspector">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="detail">Node &amp; Cone Inspector</button>
+        <button class="tab-btn" data-tab="directory" id="tabDirBtn">All Rules</button>
+        <button class="tab-btn" data-tab="axes">Poset Axes &amp; Guide</button>
+      </div>
+
+      <div class="inspector-body" id="inspectorBody"></div>
+    </aside>
+  </div>
+
+  <div id="tooltip"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      // =========================================================================
+      // 1. EXACT 3-AXIS POSET DEFINITION (5 x 4 x 5 = 100 LATTICE COORDINATES)
+      // =========================================================================
+      const AXES = {
+        x: {
+          name: "Axis X — Planar Step / Tether Model (T)",
+          short: "Tether T_x",
+          colorDark: "#fb7185",
+          colorLight: "#e11d48",
+          levels: [
+            { idx: 0, tick: "Static", code: "Static", label: "0: Static", desc: "No Ueno step; single canonical 1-step-trapped coloring in X_r(D)." },
+            { idx: 1, tick: "X_20 / Dual", code: "Pure X_20 / DUAL-TAIT", label: "1: X_20 / DUAL-TAIT", desc: "Local C1 boundary swap schedule / pure Dual-Tait cubic 5-pole edge dynamics (Theorem 27B)." },
+            { idx: 2, tick: "C1-STRONG", code: "C1-STRONG", label: "2: C1-STRONG", desc: "Lock walls u1~_{12}u3 & u1~_{13}u4 + {a_t,b_t}-closed F_t (disconnected flip islands allowed)." },
+            { idx: 3, tick: "C1-POCKET", code: "C1-POCKET", label: "3: C1-POCKET", desc: "Planar Jordan lock wall F_t <= P_2(t) (Theorem 22E: zero Dvar, zero MD cap)." },
+            { idx: 4, tick: "TRUE_Ueno", code: "TRUE_Ueno", label: "4: TRUE_Ueno", desc: "Connected active tether E_t = C_{a,b}(u_2(t)), exact MD = V - 5 (zero truncation)." }
+          ]
+        },
+        y: {
+          name: "Axis Y — Safety / Kempe Fiber Breadth (S)",
+          short: "Fiber S_y",
+          colorDark: "#a78bfa",
+          colorLight: "#7c3aed",
+          levels: [
+            { idx: 0, tick: "Structural", code: "Structural (0-fib)", label: "0: Structural", desc: "0 fibers; pure orbit/hemisphere geometry (Eye != 0, K_frozen != 0, L3(a))." },
+            { idx: 1, tick: "Alpha F^(a)", code: "Alpha-Fiber F^(a)", label: "1: Alpha-Fiber", desc: "F^(alpha) <= X_r(D): 2^{loops_alpha} Ising spin torsor (Theorems 16D & 17B)." },
+            { idx: 2, tick: "Safe3 (a^b^g)", code: "Safe3 (a^b^g)", label: "2: Safe3 (All 3)", desc: "All 3 boundary-fixing fibers F^(alpha) u F^(beta) u F^(gamma) <= X_r(D) (Thms 18B & 23A-B)." },
+            { idx: 3, tick: "Full G_K", code: "Full G_K(phi_t)", label: "3: Full G_K", desc: "Full multi-step Kempe equivalence group G_K(phi_t) (non-deductive 4CT ceiling)." }
+          ]
+        },
+        z: {
+          name: "Axis Z — Temporal Horizon (H)",
+          short: "Horizon H_z",
+          colorDark: "#38bdf8",
+          colorLight: "#0284c7",
+          levels: [
+            { idx: 0, tick: "1-Frame", code: "1-Frame Static", label: "0: 1-Frame", desc: "Single phase snapshot t = 0." },
+            { idx: 1, tick: "Open K-Step", code: "Open K-Step", label: "1: Open K-Step", desc: "Non-periodic open Ueno trajectory window (K = 2..5, no cycle closure)." },
+            { idx: 2, tick: "2-Phase [O]", code: "Closed 2-Phase", label: "2: Closed 2-Phase", desc: "2-phase pair ([t,t+1], [t_3,t_3+2], or [t,t+5]) on a closed periodic 20-cycle." },
+            { idx: 3, tick: "3-Phase [O]", code: "Closed 3-Phase", label: "3: Closed 3-Phase", desc: "3-phase window [t, t+1, t+2] on a closed periodic 20-cycle." },
+            { idx: 4, tick: "20-Cycle [O]", code: "Full 20-Cycle", label: "4: Full 20-Cycle", desc: "Global 20-phase closed-orbit invariant (K_frozen, Eye, min_t |L|, parity)." }
+          ]
+        }
+      };
+
+      const BENCHMARKS = [
+        { id: "Errera", label: "Errera", meta: "V=17, F=30, k=5 planar" },
+        { id: "HB_L5", label: "HB_L5", meta: "V=27, F=50, k=5 5-ring" },
+        { id: "T67", label: "T67", meta: "V=67, k=5, S01=0/20" },
+        { id: "T77", label: "T77", meta: "V=77, k=5, S_safe(0)=0/16" },
+        { id: "V71_I6C", label: "V71_I6C", meta: "V=71, I6C, max ecc=25" },
+        { id: "Ring_d7_5r", label: "Ring_d7_5r", meta: "V=87, CLEAN_I6C" },
+        { id: "Fisk_Torus", label: "Fisk_Torus", meta: "V=33, g=1 torus (chi=5)" }
+      ];
+
+      // =========================================================================
+      // 2. COMPLETE VERIFIED EXPERIMENTAL DATASET (40 NODES INCL. SATELLITES)
+      // =========================================================================
+      // predicate: exact logical predicate chain so implication arcs NEVER cross
+      // incomparable rules (e.g. L1 vs L4 vs P-EO, FSE-1 vs FSE-2, L3(a) vs L3(b)).
+      const NODES = [
+        // --- SOLE UNIVERSAL CLOSING TARGET & SUPER-WATERSHED FRONTIER ---
+        {
+          id: "unsat_all20_ia_c1s",
+          short: "All-20-Safe(Ia) [C1-S]",
+          title: "Sole Universal Closing Target (Plan A0) — C1-STRONG All-20-Safe(Ialpha) (x = 2)",
+          x: 2, y: 1, z: 4,
+          family: "l1",
+          predicate: "all20_ia",
+          status: "unsat",
+          closingTarget: true,
+          formula: "C1-STRONG (F_t <= V_{0,3}^can) closed 20-cycle + All-20(Ialpha) = EXACT UNSAT (0 / 350+ SAT!)",
+          summary: "SOLE SURVIVING UNIVERSAL CLOSING TARGET (Plan A0, Theorems 27A-E, 28A-C, 29A-D, 30A-E, 31A-D, 32A-D, 33A-D, & 34A, strictly above sat_dualtait_t52 at (1,1,4)!): requiring I_alpha(phi_t) in X_{r_t}(D) across all 20 phases is EXACT UNSAT already under pure C1-STRONG (x=2, global F_t <= V_{0,3}^can, zero Pocket, zero Dvar) across ALL 350+ planar I6C adversaries — including 0.037s UNSAT on 5-flip asymmetric I6C V71_CONSEC7_14OF20_5FL (4-clause R*=4 / r1<=2 Errera cap on P_MUS=[4,9]) and 0.09-1.15s UNSAT across all 32/32 states (12/12 poles) of chiral Goldberg(2,1) (V=72: 12-pentagon odd-wheel holonomy snap at R=7 gives 1-clause it=2 UNSAT on {A,B}, unique 4-phase P_SMUS=[0,1,2,3], & exact IHS |L_SMUS|=7!). Theorems 32D & 33D prove Z_4={0,5,10,15} symmetry on every asymmetric disk, |P_MUS|<=4 on 16/16 disks, and STRICT collar locality R*(T)<=6 < ecc_T(v_0) (0 vertices at r>=7!) across 7/7 open-collar disks EVEN UNDER BARE C1-STRONG (r_isl=0, 0 walls)! Computer-free arbitrary-genus finite-patch arsenal inside (2,1,4) now closes 295/320 = 92.2% of the Pachner corpus (EXACT local R<=3 ceiling; 9/9 light collars & Lebesgue 7-fans certified 20/20 concrete 3-Kempe planar SAT!): 5F Birkhoff (Thm 32A, 4 lines), New-A1 (9F) & New-A2 (10F) (Thm 33A, 6-line parity telescoping at (2,0,1)), Case-D/C locally sealed New-B1 (12F), New-B2 (14F), New-B3 (12V,12F, 2-clause D+C, 47.2% corpus hits!), New-B3' (13V,12F, 1-clause Case D!), & New-C1 (17F) (Thms 33B & 34A), 100% of (5,5,5,*,*) poles (Thm 29C: 84.4%), (5,5,5,5,d_4), {R7_1r}^*#B, (R7_2r)^2#B, & (R7_2r#R6_3r)#B — while full-space r<=3 closes Goldberg(2,2) (V=122) & chiral Goldberg(3,1) (V=132) across 32/32 states (Thm 33C), and Goldberg(4,0)/(4,1) (V=162/212, 12/12 r<=4/7 BASE SAT) prove y>=1 is globally tight under min_{v* in V_5(T)}!",
+          witness: "EXACT UNSAT on V71_CONSEC7_14OF20_5FL (0.037s, P_MUS=[4,9], 4 clauses at R*=4), Goldberg(2,1) (V=72: |P_SMUS|=4 [0..3], |L_SMUS|=7, {A,B} 1-clause it=2!), Goldberg(3,1)/(4,0) Z5_A (0.065s/0.30s, 1 lock, 2 clauses!), T77_NoLe6Ge3 (42/42 RAW BASE UNSAT), Goldberg(3,0) (12/12 NO_SING UNSAT), Errera..Ring_d7_5r, & 0/350+ Pachner adversaries!",
+          bench: {
+            Errera: ["UNSAT", "EXACT C1-STRONG UNSAT (0.01s, it=5; NonOri V=62 & Ori g=5,6 SAT -> POCK/TRUE/NO_SING UNSAT)"],
+            HB_L5: ["UNSAT", "EXACT C1-STRONG UNSAT (0.04s, it=13; 5-tri Birkhoff dies in 4-line pure BASE at (2,0,1)!)"],
+            T67: ["UNSAT", "EXACT C1-STRONG UNSAT (24.5s; Thm F5 r<=3 islands localize PockEvo & T67 to R*<=6 < ecc!)"],
+            T77: ["UNSAT", "EXACT C1-STRONG UNSAT (2.4s; T77_NoLe6Ge3 is 42/42 poles 100% RAW BASE UNSAT!)"],
+            V71_I6C: ["UNSAT", "EXACT C1-STRONG UNSAT (0.07s; V71_CONSEC7_5FL dies in 4 clauses on 7-vertex Errera cap!)"],
+            Ring_d7_5r: ["UNSAT", "EXACT C1-STRONG UNSAT (205.5s 8-cube parallel; 20/22 poles NO_SING BASE UNSAT <=8.87s/cube!)"],
+            Fisk_Torus: ["VIOL", "g=1 orientable (Ori g=5,6 Ori_ABup_1C_m3_r1 & R6hex15 C1S+Ia SAT via H_1!=0 + singletons!)"]
+          }
+        },
+        {
+          id: "sat_v71_consec7_5fl",
+          short: "Consec-7 [5FL I6C]",
+          title: "Super-Watershed V71_CONSEC7_14OF20_5FL — Refutes All Sub-Horizon & Multi-Fiber Targets (Thm 31D)",
+          x: 4, y: 2, z: 3.5,
+          coordText: "(4, 2, 7/2)",
+          zHorizonNote: "7/2 (Sub-L Consec-7 / 14-of-20 Window on Closed Orbit)",
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "5-flip asymmetric I6C V71_CONSEC7_14OF20_5FL (ecc=17<18): Consec-7 Ia_BOTH [7..13] (14/20) & L1^(3)/L1^(20-inv)/L1-3 = SAT!",
+          summary: "Theorem 31D asymmetric I6C super-watershed at (4, 2, 7/2): applying 5 interior Pachner 2-2 flips [(23,40),(18,19),(37,44),(25,33),(32,39)] to V71_I6C preserves V=71, k=5, d=5, I6C (0 nontrivial 5-cuts), |Aut|=1, max ecc=17 < 18, and keeps Q = V71_DEEP25_RAW0 with 0/70 vertex words changed! Simultaneously refutes L1^(4-inv) (5 pairs), L1^(3) ([1,2]) & L1^(20-inv) ([1,2],[8,9]), L1-3(a) ([8,9,10]), FSE-2 ((1,8,10),(1,10,12)), L3(b)^(4-inv) & L3(b)^(3) (t=1 [33<37], t=2 [35=35], t=9 [34<36]), and consec-7 Ia_BOTH [7..13] (14/20) — ruling out 60/100 downward sub-horizon states and isolating Plan A0 All-20-Safe(Ialpha) at (2, 1, 4) as the SOLE SURVIVING UNIVERSAL CLOSING TARGET!",
+          witness: "Constructed in <0.05s from V71_I6C via 5 flips [(23,40),(18,19),(37,44),(25,33),(32,39)] (plus PockEvo_32_V67 hitting [0,5,10,15] & |L_0|=30<36); Plan A0 C1-STRONG All-20(Ia) kills V71_CONSEC7_14OF20_5FL in 0.037s!",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on baseline V=17 Errera"],
+            HB_L5: ["UNSAT", "UNSAT on baseline V=27 HB_L5"],
+            T67: ["UNSAT", "UNSAT on unmutated T67 (consec-4 SAT on 4-flip PockEvo_21_V67!)"],
+            T77: ["UNSAT", "UNSAT on baseline T77"],
+            V71_I6C: ["UNSAT", "UNSAT on unmutated V71_I6C -> SUPER-WATERSHED SAT after 5 Pachner flips!"],
+            Ring_d7_5r: ["UNSAT", "UNSAT on baseline Z_5-symmetric Ring_d7_5r (MD=82)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+        {
+          id: "unsat_l1_4inv",
+          short: "L1^(4-inv) [Refuted]",
+          title: "Retired Plan A1: Bridge Lemma L1^(4-inv) — Refuted on Asymmetric I6C (Thms 26B & 31D)",
+          x: 3, y: 1.5, z: 2,
+          coordText: "(3, 3/2, 2)",
+          yFiberNote: "3/2 (4 Global Involutions — Zero Sub-Pockets)",
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "{Ialpha(t), JallG(t), Ialpha(t+1), JallB(t+1)} <= X(D) = SAT on V71_CONSEC7_14OF20_5FL!",
+          summary: "UNSAT across all 6 symmetric/baseline planar benchmarks (Errera..Ring_d7_5r), but REFUTED GLOBALLY (Theorem 31D) on asymmetric k=5, I6C planar V71_CONSEC7_14OF20_5FL across 5 consecutive pairs [1,2],[7,8],[8,9],[10,11],[11,12]! By Theorem 31B's Chiral Complementarity (A_1^(beta)(t+1) = A_2^(gamma)(t) ^ 1 ^ F_t), whenever V_int^(gamma)(t) = empty, L1^(4-inv) collapses directly to Ia_BOTH([t,t+1]).",
+          witness: "SAT at 5 pairs [1,2],[7,8],[8,9],[10,11],[11,12] on 5-flip I6C V71_CONSEC7_14OF20_5FL (TRUE_Ueno, ecc=17); UNSAT on unmutated V71_I6C (9-15s) and Ring_d7_5r (MD=82).",
+          bench: {
+            Errera: ["UNSAT", "1-shot C1-POCKET (MD=12) EXACT UNSAT (<0.1s)"],
+            HB_L5: ["UNSAT", "1-shot C1-POCKET (MD=22) EXACT UNSAT (<0.2s)"],
+            T67: ["UNSAT", "1-shot C1-POCKET (MD=62) EXACT UNSAT"],
+            T77: ["UNSAT", "1-shot C1-POCKET (MD=72) EXACT UNSAT"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at 5 pairs on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Certified EXACT MD=82 UNSAT at x=4 TRUE_Ueno across all 8 cubes!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar (236/236 spine collapse)"]
+          }
+        },
+        {
+          id: "unsat_l3b_4inv",
+          short: "L3(b)^(4-inv) [Ref]",
+          title: "Retired Plan A2: Bridge Lemma L3(b)^(4-inv) — Refuted on Asymmetric I6C (Thm 31D)",
+          x: 3, y: 1.5, z: 4,
+          coordText: "(3, 3/2, 4)",
+          yFiberNote: "3/2 (4 Global Involutions — Zero Sub-Pockets)",
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "{S23(t), Ialpha(t), JallG(t), JallB(t)} <= X_{r_t}(D) & |L| <= |R| = SAT on V71_CONSEC7_5FL!",
+          summary: "UNSAT across all 6 baseline planar benchmarks, but REFUTED GLOBALLY (Theorem 31D) on asymmetric I6C V71_CONSEC7_14OF20_5FL at t=1 (|L|=33 < 37=|R|), t=2 (35=35), and t=9 (34 < 36), as well as on 4-flip PockEvo_32_V67 at t=0 (|L|=30 < 36=|R|)!",
+          witness: "SAT on V71_CONSEC7_14OF20_5FL (t=1 [33<37], t=2 [35=35], t=9 [34<36]) & PockEvo_32_V67 (t=0 [30<36]); UNSAT on unmutated Errera, HB_L5, T67, T77, V71_I6C, and Ring_d7_5r.",
+          bench: {
+            Errera: ["UNSAT", "1-shot C1-POCKET EXACT UNSAT (<0.1s)"],
+            HB_L5: ["UNSAT", "1-shot C1-POCKET EXACT UNSAT (<0.2s)"],
+            T67: ["UNSAT", "UNSAT on base T67; SAT at t=0 [30<36] on 4-flip PockEvo_32_V67!"],
+            T77: ["UNSAT", "1-shot C1-POCKET EXACT UNSAT (3-inv already UNSAT)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at t=1,2,9 on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Certified EXACT MD=82 UNSAT at x=4 TRUE_Ueno across all 8 cubes!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+        {
+          id: "unsat_l1_3fib",
+          short: "L1^(3) [Refuted]",
+          title: "Retired Bridge Lemma L1^(3) & L1^(20-inv) — Refuted on V71_CONSEC7_14OF20_5FL (Thm 31D)",
+          x: 4, y: 2, z: 2,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "Safe3[t] & Safe3[t+1] = SAT at [1,2] (and L1^(20-inv) at [1,2],[8,9]) on V71_CONSEC7_5FL!",
+          summary: "Certified UNSAT across all 6 fixed baseline benchmarks (Errera..Ring_d7_5r), but REFUTED GLOBALLY (Theorem 31D, brute-force verified across all 2^{loops} 3-fiber states!) on asymmetric I6C V71_CONSEC7_14OF20_5FL: Safe3 = {1,2,9,19} gives Safe3[1] & Safe3[2] = SAT, while all 10 global involutions hold at {1,2,8,9,15,19} giving L1^(20-inv) at [1,2] and [8,9]!",
+          witness: "SAT at [1,2] (full 2^{loops} Safe3) and [1,2],[8,9] (all 20 global involutions) on V71_CONSEC7_14OF20_5FL (x=4 TRUE_Ueno); UNSAT on base Errera, HB_L5, T67, T77, V71_I6C, Ring_d7_5r.",
+          bench: {
+            Errera: ["UNSAT", "Exact UNSAT even at C1-STRONG (2,2,2)"],
+            HB_L5: ["UNSAT", "Exact UNSAT even at C1-STRONG (2,2,2)"],
+            T67: ["UNSAT", "Exact UNSAT at C1-STRONG (11.19s, it=402; MUS (a0,b0,a1))"],
+            T77: ["UNSAT", "Exact UNSAT at C1-STRONG (9.92s, it=144)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at [1,2] on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["UNSAT", "EXACT MD=82 UNSAT across all 8 (FWD/REV, raw_0(1)) cubes + 1 in K_frozen!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control (0/236 Ueno sep)"]
+          }
+        },
+        {
+          id: "unsat_fse2",
+          short: "FSE-2 [Refuted]",
+          title: "Retired Bridge Lemma FSE-2 — Refuted on V71_CONSEC7_14OF20_5FL (Thm 31D)",
+          x: 4, y: 1, z: 2,
+          family: "fse",
+          predicate: "fse2",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "z in K_frozen, s_t(z)=s_{t+2}(z)=1 & Safe_a[t] & Safe_a[t+2] = SAT at (1,8,10) & (1,10,12)!",
+          summary: "Certified UNSAT on the 6 fixed baseline benchmarks, but REFUTED GLOBALLY (Theorem 31D) on asymmetric I6C V71_CONSEC7_14OF20_5FL: z=1 in K_frozen has can_8(1)=3, can_10(1)=2, can_12(1)=3 with t=8, 10, 12 ALL alpha-safe, violating FSE-2 simultaneously at [8, 10] and [10, 12]!",
+          witness: "SAT at (z=1, [8,10]) & (z=1, [10,12]) on 5-flip I6C V71_CONSEC7_14OF20_5FL (TRUE_Ueno); UNSAT on unmutated V71_I6C (152s-371s), Errera, HB_L5, T67, T77.",
+          bench: {
+            Errera: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,1,2) (0.04s)"],
+            HB_L5: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,1,2) (0.09s)"],
+            T67: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,1,2) (2.36s; MUS Pocket[0,2])"],
+            T77: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,1,2)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at [8,10],[10,12] on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Sampled orbits PASS; exact MD=82 check pending"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+        {
+          id: "unsat_l1_3step",
+          short: "L1-3 [Refuted]",
+          title: "Retired Bridge Lemma L1-3 — Refuted at [8,9,10] on V71_CONSEC7_14OF20_5FL (Thm 31D)",
+          x: 4, y: 1, z: 3,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "Safe_a[t] & Safe_a[t+1] & Safe_a[t+2] = SAT at [8,9,10] on V71_CONSEC7_14OF20_5FL!",
+          summary: "Certified UNSAT on the 6 fixed baseline benchmarks, but REFUTED GLOBALLY (Theorem 31D) on asymmetric I6C V71_CONSEC7_14OF20_5FL where alpha-safe = [1,2,8,9,10,12,17,19] contains 3-consecutive [8,9,10] (and Ia_BOTH holds on consec-7 [7..13])!",
+          witness: "SAT at [8,9,10] on 5-flip I6C V71_CONSEC7_14OF20_5FL (and consec-4 Ia_BOTH [15..18] on PockEvo_21_V67); UNSAT on unmutated V71_I6C (310.9s), Errera, HB_L5, T67, T77.",
+          bench: {
+            Errera: ["UNSAT", "Exact UNSAT even at C1-STRONG (0.01s)"],
+            HB_L5: ["UNSAT", "Exact UNSAT even at C1-STRONG (0.05s)"],
+            T67: ["UNSAT", "Exact UNSAT at C1-STRONG (23.1s, it=393; consec-4 SAT on PockEvo_21_V67!)"],
+            T77: ["UNSAT", "Exact UNSAT at C1-STRONG (26.7s, it=1531)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at [8,9,10] on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Sampled orbits PASS; exact MD=82 check pending"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+        {
+          id: "unsat_l3b_3fib",
+          short: "L3(b)^(3) [Refuted]",
+          title: "Retired Bridge Lemma L3(b)^(3) — Refuted on V71_CONSEC7_5FL & PockEvo_32 (Thm 31D)",
+          x: 4, y: 2, z: 4,
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "Closed TRUE_Ueno 20-cycle & Safe3[t] & |L| <= |R| = SAT (t=1 [33<37], t=2 [35=35], t=9 [34<36])!",
+          summary: "Certified UNSAT on the 6 fixed baseline benchmarks, but REFUTED GLOBALLY (Theorem 31D) at x=4 TRUE_Ueno on asymmetric I6C V71_CONSEC7_14OF20_5FL (Safe3 holds at t=1 with |L|=33<37=|R|, t=2 with 35=35, and t=9 with 34<36) and on 4-flip PockEvo_32_V67 (t=0 with |L|=30<36=|R|) — retiring Plan A2!",
+          witness: "SAT on V71_CONSEC7_14OF20_5FL (t=1 [33<37], t=2 [35=35], t=9 [34<36]) & PockEvo_32_V67 (t=0 [30<36]); UNSAT on base Errera, HB_L5, T67, T77, V71_I6C, and Ring_d7_5r.",
+          bench: {
+            Errera: ["UNSAT", "Zero-depth C1-POCKET UNSAT (even alpha-only)"],
+            HB_L5: ["UNSAT", "Zero-depth C1-POCKET UNSAT (even alpha-only)"],
+            T67: ["UNSAT", "UNSAT on base T67 (18.0s); SAT at t=0 [30<36] on PockEvo_32_V67!"],
+            T77: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,2,4) (2.81s, it=70)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT at t=1,2,9 on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["UNSAT", "EXACT MD=82 UNSAT across all 8 (FWD/REV, raw_0(1)) cubes (via L3(b)^(4-inv))!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+        {
+          id: "unsat_kf_eye",
+          short: "K_frozen & Eye != 0",
+          title: "Structural Law — Non-Empty Pentagram Eye & Frozen Core",
+          x: 3, y: 0, z: 4,
+          family: "structural",
+          predicate: "nofrozen",
+          status: "unsat",
+          closingTarget: false,
+          formula: "E_eye(O) <= K_frozen(O) != empty on k=5 planar C1-POCKET 20-cycle",
+          summary: "Every closed C1-POCKET 20-cycle on a 5-connected planar triangulation leaves a non-empty Pentagram Eye E_eye = (V(D)\\C_5) \\ U_t P_2(t) <= K_frozen(O) (Theorem 22D(3)). Moreover, by Theorem 33C(2), 1-Shot Pure-CNF C1-POCKET (x=3, y=0, ia=0, island_r=0) is EXACT UNSAT across all 32/32 full-space states of Goldberg(2,1) (V=72) & Goldberg(3,0) (V=92) and across Z5_A on ALL 8 Goldberg spheres up to Goldberg(5,0) (V=252) & Goldberg(3,3) (V=272)!",
+          witness: "EXACT ZERO-DEPTH C1-POCKET UNSAT on Errera, HB_L5, T67 (3.5s / 7.9s-10.5s), T77, and V71_I6C (0.00s), plus unconditional 1 in K_frozen at MD=82 on Ring_d7_5r. (Note: k=4 T295 ONLY broke NoFrozen under C1-STRONG #comps<=25, NEVER under C1-POCKET or TRUE_Ueno!)",
+          bench: {
+            Errera: ["UNSAT", "Exact UNSAT (already at x=1 Pure X_20)"],
+            HB_L5: ["UNSAT", "Exact UNSAT (already at x=1 Pure X_20)"],
+            T67: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (3.5s / 7.9s; SAT at x=2!)"],
+            T77: ["UNSAT", "Exact UNSAT (already at x=1 Pure X_20)"],
+            V71_I6C: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (0.00s; Eye=[1] on DEEP25)"],
+            Ring_d7_5r: ["PENDING", "Certified 1 in K_frozen at x=4 MD=82; x=3 C1-POCKET open on V=87"],
+            Fisk_Torus: ["SAT", "236/236 P_2 breaches on g=1 torus"]
+          }
+        },
+        {
+          id: "unsat_l3a_true",
+          short: "L3(a) [TRUE_Ueno]",
+          title: "Structural Hemisphere Law L3(a) — Cycle Minimum Below Half",
+          x: 4, y: 0, z: 4,
+          family: "l3",
+          predicate: "l3a",
+          status: "unsat",
+          closingTarget: false,
+          formula: "min_{t in Z_20} |L(phi_t)| < |V(D)| / 2",
+          summary: "Every closed TRUE_Ueno 20-cycle visits at least one phase where the v_0-hemisphere L(phi_t) has strictly fewer than half the disk vertices. Forms half of the L3(a) + L3(b)^(3) closing pair.",
+          witness: "EXACT MD=66 UNSAT on V71_I6C (61.02s; min |L|=3 < 35 on V71_DEEP25_RAW0 at t in [4,8,10,14]). Already C1-POCKET UNSAT at (3,0,4) on Errera, HB_L5, T67 (MUS Pocket[14,16,18,19], 3.94s), T77, and V71_I6C (v0=0).",
+          bench: {
+            Errera: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,0,4) (0.01s)"],
+            HB_L5: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,0,4) (0.04s)"],
+            T67: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,0,4) (3.94s, MUS Pocket[14,16,18,19])"],
+            T77: ["UNSAT", "Zero-depth C1-POCKET UNSAT at (3,0,4)"],
+            V71_I6C: ["UNSAT", "EXACT MD=66 UNSAT (61.02s; min |L|=3 on DEEP25)"],
+            Ring_d7_5r: ["PENDING", "Sampled orbits have min |L|=3; exact MD=82 pending"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar control"]
+          }
+        },
+
+        // --- WATERSHED V71_DEEP25_RAW0 SAT REFUTATIONS (x = 4 TRUE_Ueno) ---
+        {
+          id: "sat_l1_alpha",
+          short: "L1 [t,t+1] (a)",
+          title: "Refuted Legacy L1 — Alpha-Only Consecutive Exclusion",
+          x: 4, y: 1, z: 2,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          formula: "Safe_a[t] & Safe_a[t+1] = SAT (Refuted at [1, 2]!)",
+          summary: "Legacy conjecture that no two consecutive phases are alpha-safe. Masked by legacy MD=18 cap on V71_I6C, but REFUTED at exact full depth by V71_DEEP25_RAW0 (ecc(E_t) = 25 > 18)! Rules out the entire 30-point downward cone (x<=4, y<=1, z<=2) for consecutive exclusion, pushing up to L1^(3) (4,2,2) and L1-3 (4,1,3).",
+          witness: "V71_DEEP25_RAW0 on I6C planar V71_I6C: alpha-safe = [1, 2, 9, 15, 17, 19], consecutive safe pair [1, 2] (|E_1|=2, B_L(1)=0 -> |E_2|=27, A_R(2)=0). Verified deterministically in 0.02s.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on small V=17 graph"],
+            HB_L5: ["UNSAT", "UNSAT on V=27 5-ring"],
+            T67: ["UNSAT", "C1-POCKET UNSAT (singleton MUS [Pocket[18]]!)"],
+            T77: ["UNSAT", "C1-POCKET UNSAT"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 (dist=25, pair [1,2])!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_l4_alpha",
+          short: "L4 [t,t+5] (a)",
+          title: "Refuted Legacy L4 — Alpha-Only Quarter-Turn Exclusion",
+          x: 4, y: 1, z: 2,
+          family: "l1",
+          predicate: "l4_step5",
+          status: "sat",
+          watershed: true,
+          formula: "Safe_a[t] & Safe_a[t+5] = SAT (Refuted at [17, 2]!)",
+          summary: "Same-rotation 5-step pair [t, t+5] alpha-exclusion is refuted on V71_DEEP25_RAW0 (and dominated downward by L4^(3) at (4, 2, 2)).",
+          witness: "V71_DEEP25_RAW0 on V71_I6C: t=17 and t=(17+5) mod 20 = 2 are both alpha-safe.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on small V=17 graph"],
+            HB_L5: ["UNSAT", "UNSAT on V=27 5-ring"],
+            T67: ["UNSAT", "UNSAT on T67"],
+            T77: ["UNSAT", "UNSAT on T77"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 ([17, 2])!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_l4_3fib",
+          short: "L4^(3) [t,t+5]",
+          title: "Refuted L4^(3) — 3-Fiber Quarter-Turn Exclusion",
+          x: 4, y: 2, z: 2,
+          family: "l1",
+          predicate: "l4_step5",
+          status: "sat",
+          watershed: true,
+          formula: "Safe3[t] & Safe3[t+5] = SAT (Refuted at [17, 2]!)",
+          summary: "Even upgrading to all 3 boundary-fixing Kempe fibers (Safe3 = alpha ^ beta ^ gamma) does NOT save [t, t+5] exclusion! Rules out all 45 lattice points (x<=4, y<=2, z<=2) for 5-step spacing, contrasting sharply with L1^(3) [t,t+1] at the exact same (4,2,2) coordinate!",
+          witness: "V71_DEEP25_RAW0 on V71_I6C: ALL3-safe = [2, 9, 15, 17, 19] still contains both 17 and 2 (17 + 5 = 2 mod 20).",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["UNSAT", "UNSAT on T67"],
+            T77: ["UNSAT", "UNSAT on T77"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 (ALL3 has [17, 2])!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_peo_alpha",
+          short: "P-EO (a-Parity)",
+          title: "Refuted Legacy P-EO — Alpha-Only Chiral Parity Monopoly",
+          x: 4, y: 1, z: 4,
+          family: "l1",
+          predicate: "peo",
+          status: "sat",
+          watershed: true,
+          formula: "(exists even Safe_a) & (exists odd Safe_a) = SAT",
+          summary: "Conjecture that safe phases on a closed 20-cycle must all share the same parity (all even or all odd). Refuted by V71_DEEP25_RAW0 (and dominated downward by P-EO^(3) at y=2).",
+          witness: "V71_DEEP25_RAW0 on V71_I6C: t=2 (even) and t=1,9,15,17,19 (odd) are simultaneously alpha-safe.",
+          bench: {
+            Errera: ["UNSAT", "Zero-depth C1-POCKET UNSAT"],
+            HB_L5: ["UNSAT", "Zero-depth C1-POCKET UNSAT"],
+            T67: ["UNSAT", "UNSAT on T67"],
+            T77: ["UNSAT", "UNSAT on T77"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 (2 even vs 1,9,15,17,19 odd)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_peo_3fib",
+          short: "P-EO^(3) (Safe3)",
+          title: "Refuted P-EO^(3) — 3-Fiber Chiral Parity Monopoly",
+          x: 4, y: 2, z: 4,
+          family: "l1",
+          predicate: "peo",
+          status: "sat",
+          watershed: true,
+          formula: "(exists even Safe3) & (exists odd Safe3) = SAT",
+          summary: "Strongest parity-monopoly refutation: even under full closed-cycle TRUE_Ueno + 3-fiber Safe3 at (4, 2, 4), both parities occur on the same orbit! Rules out a massive 75-point downward cone (x<=4, y<=2, z<=4) for parity monopoly.",
+          witness: "V71_DEEP25_RAW0 on V71_I6C: ALL3-safe = [2, 9, 15, 17, 19] has t=2 (even) alongside t=9,15,17,19 (odd).",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["UNSAT", "UNSAT on T67"],
+            T77: ["UNSAT", "UNSAT on T77"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 (2 even vs 9,15,17,19 odd)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_fse1_alpha",
+          short: "FSE-1 (1-Ph a)",
+          title: "Refuted Legacy FSE-1 — 1-Phase Frozen-Star Exclusion (Alpha)",
+          x: 4, y: 1, z: 1.5,
+          coordText: "(4, 1, 1/2)",
+          zHorizonNote: "1/2 (1-Phase check on Closed Orbit)",
+          family: "fse",
+          predicate: "fse1",
+          status: "sat",
+          watershed: true,
+          formula: "z in K_frozen & s_t(z)=1 & Safe_a[t] = SAT (coord (4, 1, 1/2))",
+          summary: "Single-phase frozen-star exclusion at (4, 1, 1/2) (testing 1 safety phase t on a closed orbit, strictly below z=2 2-phase FSE-2) fails because z can sit directly on the central spin frontier F_23 <= K_23 with its entire closed star inside K_01 u K_23!",
+          witness: "V71_DEEP25_RAW0 at t=2: z=1 in K_frozen has can_2(1)=2, yet N_D[1] = {1,14}_{K23} u {11,12,13,15}_{K01} <= K01 u K23 (A_R(2) = empty). Forced upgrade along Z to 2-phase FSE-2 at (4, 1, 2)!",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["UNSAT", "C1-POCKET UNSAT (quarter-turn MUS [Pocket[0,2]])"],
+            T77: ["UNSAT", "C1-POCKET UNSAT"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 at t=2 (A_R(2)=empty)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_fse1_3fib",
+          short: "FSE-1^(3) (Safe3)",
+          title: "Refuted FSE-1^(3) — 3-Fiber 1-Phase Frozen-Star Exclusion",
+          x: 4, y: 2, z: 1.5,
+          coordText: "(4, 2, 1/2)",
+          zHorizonNote: "1/2 (1-Phase check on Closed Orbit)",
+          family: "fse",
+          predicate: "fse1",
+          status: "sat",
+          watershed: true,
+          formula: "z in K_frozen & s_t(z)=1 & Safe3[t] = SAT (coord (4, 2, 1/2))",
+          summary: "Even 3-fiber safety Safe3 at (4, 2, 1/2) does NOT rescue single-phase frozen-star exclusion: t=2 on V71_DEEP25_RAW0 survives all three fibers alpha, beta, gamma! Proves the 2-phase [t_3, t_3+2] conjugation in FSE-2 (z=2) is indispensable.",
+          witness: "V71_DEEP25_RAW0 at t=2: z=1 in K_frozen has can_2(1)=2 and t=2 belongs to ALL3-safe = [2, 9, 15, 17, 19].",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["UNSAT", "C1-POCKET UNSAT"],
+            T77: ["UNSAT", "C1-POCKET UNSAT"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 (t=2 in ALL3-safe)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_l3b_alpha",
+          short: "L3(b) (a-Only)",
+          title: "Refuted Legacy L3(b) — Alpha-Only Hemisphere Majority",
+          x: 4, y: 1, z: 4,
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: true,
+          formula: "Closed 20-cycle & Safe_a[t] & |L| <= |R| = SAT",
+          summary: "Alpha-only safety on a closed TRUE_Ueno 20-cycle is NOT strong enough to force |L(phi_t)| > |R(phi_t)|! Rules out (x<=4, y<=1, z<=4) (50 lattice states) and forces upgrading y: 1 -> 2 to L3(b)^(3) via Theorem 23A-B.",
+          witness: "V71_DEEP25_RAW0 at t=1: alpha-safe = True with (|L|, |R|) = (28, 42) (|L| < |R|!). Resurrected at y=2 because t=1 fails gamma-safety!",
+          bench: {
+            Errera: ["UNSAT", "Zero-depth C1-POCKET UNSAT"],
+            HB_L5: ["UNSAT", "Zero-depth C1-POCKET UNSAT"],
+            T67: ["UNSAT", "C1-POCKET UNSAT"],
+            T77: ["UNSAT", "C1-POCKET UNSAT"],
+            V71_I6C: ["SAT", "WATERSHED SAT via V71_DEEP25_RAW0 at t=1 (|L|=28 < 42=|R|)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already refuted on I6C V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+
+        // --- OPEN K-STEP NON-PERIODIC REFUTATIONS (x = 4, z = 1) ---
+        {
+          id: "sat_open_safe3",
+          short: "Open Safe3 (K=2,3)",
+          title: "Open K-Step Safe3 Trajectory — Proves Periodicity Required",
+          x: 4, y: 2, z: 1,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: false,
+          formula: "Non-periodic TRUE_Ueno Safe3[0..K-1] (K=2, 3) = SAT",
+          summary: "Without closed 20-cycle periodicity (z=1 Open K-Step), consecutive Safe3 steps ARE satisfiable even under exact TRUE_Ueno on V71_I6C! Proves z >= 2 (phi_20 = phi_0 monodromy) is strictly necessary for L1^(3).",
+          witness: "SAT on V71_I6C in 1.19s at K=3 (and up to L=7 open alpha-safe path); EXACT UNSAT on Errera (0/12) and HB_L5 (0/1,680 canonical extensions).",
+          bench: {
+            Errera: ["UNSAT", "EXACT UNSAT across all 12 extensions (0/12)"],
+            HB_L5: ["UNSAT", "EXACT UNSAT across all 1,680 extensions (0/1680)"],
+            T67: ["PENDING", "Not needed (already SAT on I6C V71_I6C at K=3)"],
+            T77: ["PENDING", "Not needed (already SAT on I6C V71_I6C at K=3)"],
+            V71_I6C: ["SAT", "SAT in 1.19s at K=3 (proves closed cycle z>=2 needed!)"],
+            Ring_d7_5r: ["PENDING", "Not needed (already SAT on I6C V71_I6C at K=3)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "sat_open_fse2",
+          short: "Open FSE-2 (K=3..5)",
+          title: "Open K-Step FSE-2 — Proves Closed Periodicity Required",
+          x: 4, y: 1, z: 1,
+          family: "fse",
+          predicate: "fse2",
+          status: "sat",
+          watershed: false,
+          formula: "Open K=3..5 locally-unflipped z with Safe_a[0] & Safe_a[2] = SAT",
+          summary: "Testing FSE-2 on an open K=3,4,5 TRUE_Ueno window (without global 20-cycle closure) yields SAT! Proves global P_3-collar reciprocity / closed monodromy (z >= 2) is strictly required for FSE-2.",
+          witness: "SAT on both T67 (fixing z=56 over K=3..5) and V71_I6C (fixing z=1 over K=3..5).",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on V=17"],
+            HB_L5: ["UNSAT", "UNSAT on V=27"],
+            T67: ["SAT", "SAT for K=3,4,5 at z=56 (needs closed 20-cycle!)"],
+            T77: ["PENDING", "Not needed (already SAT on T67 & V71_I6C)"],
+            V71_I6C: ["SAT", "SAT for K=3,4,5 at z=1 (needs closed 20-cycle!)"],
+            Ring_d7_5r: ["PENDING", "Not needed (already SAT on T67 & V71_I6C)"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+
+        // --- STATIC 1-FRAME REFUTATIONS (x = 0, z = 0) ---
+        {
+          id: "sat_static_w0_4",
+          short: "Safe3 & |W0|==4",
+          title: "Static 1-Frame Minimal-Cap Exclusion (|W_0| = 4)",
+          x: 0, y: 2, z: 0,
+          family: "l3",
+          predicate: "w0_4",
+          status: "sat",
+          watershed: false,
+          formula: "Static 1-frame Safe3(phi_0) & |W_0(phi_0)| == 4 = SAT",
+          summary: "Even when L(phi_0) = {u_0, u_1, u_2} has minimal possible size |L|=3 (|W_0|=4), a static 1-frame coloring on an I6C planar triangulation can still be 3-fiber Safe3!",
+          witness: "SAT (0.18s) on I6C Ring_d7_5r seed=6 mutation (|L|=3, |R|=83); UNSAT on Errera, HB_L5, T67, and base Ring_d7_5r.",
+          bench: {
+            Errera: ["UNSAT", "EXACT UNSAT on Errera"],
+            HB_L5: ["UNSAT", "EXACT UNSAT on HB_L5"],
+            T67: ["UNSAT", "EXACT UNSAT on T67"],
+            T77: ["PENDING", "Base S_safe(0)=0/16; full pole scan not needed"],
+            V71_I6C: ["PENDING", "Not needed (refuted by I6C Ring_d7_5r seed=6)"],
+            Ring_d7_5r: ["SAT", "SAT (0.18s) on I6C seed=6 (|L|=3, |R|=83; base UNSAT)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_static_l_le_r",
+          short: "Safe3 & |L|<=|R|",
+          title: "Static 1-Frame Hemisphere Majority Failure",
+          x: 0, y: 2, z: 0,
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: false,
+          formula: "Static 1-frame Safe3(phi_0) & |L(phi_0)| <= |R(phi_0)| = SAT",
+          summary: "In a static 1-frame snapshot (x=0, z=0), Safe3 does NOT imply |L| > |R|! Only closed-cycle planar pocket/tether dynamics (x>=3, z=4) forces |L| > |R| (Bridge Lemma L3(b)^(3)).",
+          witness: "SAT on T67 ((|L|,|R|) = (33, 33)), T77 ((36, 40)), V71_I6C ((32, 38)), and Ring_d7_5r ((39, 47)); UNSAT on Errera & HB_L5.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on small V=17"],
+            HB_L5: ["UNSAT", "UNSAT on V=27"],
+            T67: ["SAT", "Static SAT with (|L|,|R|) = (33, 33)"],
+            T77: ["SAT", "Static SAT at v0=0 with (|L|,|R|) = (36, 40)"],
+            V71_I6C: ["SAT", "Static SAT with (|L|,|R|) = (32, 38)"],
+            Ring_d7_5r: ["SAT", "Static SAT with (|L|,|R|) = (39, 47)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+
+        // --- PURE X_20 / UNRESTRICTED DUAL-TAIT (x = 1) & C1-STRONG (x = 2) CHEATS ---
+        {
+          id: "sat_dualtait_t52",
+          short: "All-20(Ia*) [DUAL]",
+          title: "All-20(Ia*) [Unrestricted DUAL-TAIT] — Planar k=5 T52 T_flip4 Witness (Thm 28C)",
+          x: 1, y: 1, z: 4,
+          family: "l1",
+          predicate: "all20_ia",
+          status: "sat",
+          watershed: false,
+          closingTarget: false,
+          formula: "Unrestricted DUAL-TAIT L=20 + forbid_L10 + M_L(e1)<M_L(e0) + All-20(Ia*) = SAT on planar k=5 T52!",
+          summary: "Sharp x=1 boundary witness (Theorems 28C & 29A) proving x=2 (full C1-STRONG: F_t <= V_{0,3}^can) is the true minimal UNSAT frontier on Axis X! Unrestricted 1-step DUAL-TAIT allows interior {alpha_t, beta_t}-cycles ({1,2}^can-flips): on T52, flipping f_4*(t) in S_t turns T^5 = -id into (T_flip4)^5 = +id with fixed points {--+++, ++---}. By Theorem 29A(2), f0_f3_f4_noswap == f4_noswap identically on every cubic 5-pole; while f4_noswap kills uncollared T52 (0.95s), boundary-only DUAL-TAIT + f4_noswap is STILL SAT on collared planar k=5 T102 = R7_3r # T52 (0.12s), orientable g=5 Err_g5_m3 (V=62), and non-planar VarCol(1^5)*Pent+ (nV*=35) — proving global F_t <= V_{0,3}^can (C1-STRONG) is strictly required!",
+          witness: "SAT on planar k=5, d=5 T52 = R7_2r # Errera (V=52, nV*=95: it=48, 6.41s unpinned / 0.33s Steiner; f_4*(t) in S_t at 20/20 steps, stilde(t) == '--+++', LL boundary stubs, M_L(e1)<M_L(e0)), nV*=9 Diamond-Pentagram (0.01s), and collared k=5 T102 = R7_3r # T52 (0.12s even under f4_noswap!); EXACT UNSAT on Errera, HB_L5, R7_1r (0.02s), T37, R7_2r (0.19s), and V71_I6C (0.38s).",
+          bench: {
+            Errera: ["UNSAT", "Unrestricted DUAL-TAIT UNSAT (0.01s, it=3; 6-state hand proof)"],
+            HB_L5: ["UNSAT", "Unrestricted DUAL-TAIT UNSAT (0.03s, it=6)"],
+            T67: ["PENDING", "Not needed (already SAT on planar k=5 T52 = R7_2r#Err; x=2 C1-STRONG UNSAT!)"],
+            T77: ["PENDING", "Not needed (already SAT on planar k=5 T52 = R7_2r#Err; x=2 C1-STRONG UNSAT!)"],
+            V71_I6C: ["UNSAT", "Unrestricted DUAL-TAIT UNSAT (0.38s, it=5; rot=4 deg-(5,5,5) collar!)"],
+            Ring_d7_5r: ["PENDING", "Not needed (already SAT on planar k=5 T52 = R7_2r#Err; x=2 C1-STRONG UNSAT!)"],
+            Fisk_Torus: ["VIOL", "g=1 torus: 138/236 cut/edge div, 222/236 lock div"]
+          }
+        },
+        {
+          id: "sat_x20_nofrozen",
+          short: "NoFrozen [X_20]",
+          title: "Pure X_20 NoFrozen / Eye==0 Cheat (x = 1)",
+          x: 1, y: 0, z: 4,
+          family: "structural",
+          predicate: "nofrozen",
+          status: "sat",
+          watershed: false,
+          formula: "Pure X_20 closed 20-cycle with K_frozen = empty = SAT",
+          summary: "Under Pure X_20 (local boundary swap rules without lock walls or Jordan pocket), interior vertices can flip freely to avoid any frozen vertex on T67 and Ring_d7_5r (though remarkably already UNSAT on Errera, HB_L5, V71_I6C, T77!).",
+          witness: "SAT on T67, Ring_d7_5r, and k=4 T295; already UNSAT at (1,0,4) on Errera, HB_L5, V71_I6C, and T77.",
+          bench: {
+            Errera: ["UNSAT", "Already UNSAT even under Pure X_20!"],
+            HB_L5: ["UNSAT", "Already UNSAT even under Pure X_20!"],
+            T67: ["SAT", "SAT under Pure X_20 (needs x>=3 C1-POCKET)"],
+            T77: ["UNSAT", "Already UNSAT even under Pure X_20!"],
+            V71_I6C: ["UNSAT", "Already UNSAT even under Pure X_20!"],
+            Ring_d7_5r: ["SAT", "SAT under Pure X_20"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_c1s_nofrozen",
+          short: "NoFrozen [C1-STR]",
+          title: "C1-STRONG Disconnected-Flip Cheat on K_frozen / Eye (x = 2)",
+          x: 2, y: 0, z: 4,
+          family: "structural",
+          predicate: "nofrozen",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG closed 20-cycle with K_frozen = Eye = empty = SAT",
+          summary: "Crucial separator between x=2 and x=3 (Theorem 22E): C1-STRONG enforces X_{r_t}(D) lock walls but allows disconnected {0,3}-flip islands outside P_2(t), letting T67 and Ring_d7_5r erase K_frozen and Eye!",
+          witness: "SAT on T67, Ring_d7_5r, and T295 (k=4); flips to EXACT ZERO-DEPTH UNSAT on T67 the instant C1-POCKET (x=3) is turned on!",
+          bench: {
+            Errera: ["UNSAT", "UNSAT at x=1,2"],
+            HB_L5: ["UNSAT", "UNSAT at x=1,2"],
+            T67: ["SAT", "C1-STRONG SAT -> C1-POCKET (x=3) EXACT UNSAT (7.9s)!"],
+            T77: ["UNSAT", "UNSAT at x=1,2"],
+            V71_I6C: ["UNSAT", "UNSAT at x=1,2"],
+            Ring_d7_5r: ["SAT", "C1-STRONG SAT (disconnected interior flips)"],
+            Fisk_Torus: ["SAT", "236/236 Jordan breaches"]
+          }
+        },
+        {
+          id: "sat_c1s_l3a",
+          short: "Fail L3(a) [C1-STR]",
+          title: "C1-STRONG Disconnected Cheat on L3(a) (min_t |L| >= |V(D)|/2)",
+          x: 2, y: 0, z: 4,
+          family: "l3",
+          predicate: "l3a",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG closed 20-cycle with min_t |L(phi_t)| >= |V(D)|/2 = SAT",
+          summary: "Without planar pocket containment F_t <= P_2(t), disconnected interior flip islands keep |L| > |R| at ALL 20 phases on T67! Proves L3(a) strictly requires planar Jordan separation x >= 3.",
+          witness: "SAT under C1-STRONG on T67 with min_t(|L| - |R|) = +6 (min |L| = 36 >= 33); becomes EXACT UNSAT at x=3 C1-POCKET (3.94s, MUS Pocket[14,16,18,19])! (Already UNSAT at v0=0 on Errera, HB_L5, T77 [2.19s], and V71_I6C [0.03s].)",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["SAT", "C1-STRONG SAT (min(|L|-|R|)=+6) -> C1-POCKET UNSAT (3.94s)!"],
+            T77: ["UNSAT", "UNSAT at v0=0 across all 5 rots (2.19s, it=96); C1-POCKET UNSAT"],
+            V71_I6C: ["UNSAT", "UNSAT at v0=0 across all 5 rots (0.03s, it=6); MD=66 UNSAT"],
+            Ring_d7_5r: ["PENDING", "Not separately run at x=2 (already SAT on k=5 T67)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_c1s_fse2",
+          short: "FSE-2 [C1-STR]",
+          title: "C1-STRONG Disconnected Cheat on FSE-2 [t_3, t_3+2]",
+          x: 2, y: 1, z: 2,
+          family: "fse",
+          predicate: "fse2",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG + z in K_frozen + Safe_a[t_3] & Safe_a[t_3+2] = SAT",
+          summary: "Under C1-STRONG (x=2), disconnected {0,3}-flips outside P_2(t) reconfigure interior pockets between t_3 and t_3+2 without touching N_D[z], violating FSE-2! Proves x >= 3 is mandatory.",
+          witness: "SAT under C1-STRONG on T67 (flips to UNSAT under Pocket[0,2] at x=3!); on V71_I6C even local Pocket[18..4] and odd pockets are SAT.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on V=17"],
+            HB_L5: ["UNSAT", "UNSAT on V=27"],
+            T67: ["SAT", "C1-STRONG SAT -> C1-POCKET [Pocket[0,2]] UNSAT!"],
+            T77: ["PENDING", "Certified C1-POCKET UNSAT at x=3; x=2 not needed"],
+            V71_I6C: ["SAT", "C1-STRONG SAT (0.34s, z=1 at [0,2]/[3,5]) -> x=3 1-shot C1-POCKET UNSAT!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already SAT on T67 & V71_I6C)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_c1s_l1_3fib",
+          short: "L1^(3) [C1-STR]",
+          title: "C1-STRONG Boundary Cheat on L1^(3) [t, t+1] (V71_I6C)",
+          x: 2, y: 2, z: 2,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG Safe3[t] & Safe3[t+1] = SAT on V71_I6C (UNSAT on T67/T77!)",
+          summary: "Remarkable benchmark separator! L1^(3) is ALREADY EXACT UNSAT at x=2 (C1-STRONG) on Errera, HB_L5, T67 (11.2s), and T77 (9.9s), but deep Z_{5,62}-tube disconnected flips on V71_I6C make (2,2,2) SAT in 0.14s!",
+          witness: "SAT under C1-STRONG on V71_I6C (0.14s, it=16); killed to EXACT UNSAT at x=4 TRUE_Ueno (MD=66).",
+          bench: {
+            Errera: ["UNSAT", "EXACT UNSAT already at C1-STRONG (2,2,2)!"],
+            HB_L5: ["UNSAT", "EXACT UNSAT already at C1-STRONG (2,2,2)!"],
+            T67: ["UNSAT", "EXACT UNSAT already at C1-STRONG (11.19s, it=402)!"],
+            T77: ["UNSAT", "EXACT UNSAT already at C1-STRONG (9.92s, it=144)!"],
+            V71_I6C: ["SAT", "C1-STRONG SAT (0.14s, it=16) -> x=4 MD=66 UNSAT!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already SAT on I6C V71_I6C)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_c1s_l1_3step",
+          short: "L1-3 [C1-STR]",
+          title: "C1-STRONG Boundary Cheat on L1-3 [t, t+1, t+2] (V71_I6C)",
+          x: 2, y: 1, z: 3,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG Safe_a[t] & Safe_a[t+1] & Safe_a[t+2] = SAT on V71_I6C",
+          summary: "Like L1^(3), 3-step alpha exclusion L1-3 is ALREADY EXACT UNSAT under pure C1-STRONG (zero Pocket!) on Errera, HB_L5, T67 (23.1s), and T77 (26.7s), but disconnected flips inside V71_I6C's Z_{5,62} tube find a cheat in 48 iterations!",
+          witness: "SAT under C1-STRONG on V71_I6C (it=48); killed to EXACT UNSAT at x=4 TRUE_Ueno (MD=66, 310.9s).",
+          bench: {
+            Errera: ["UNSAT", "EXACT UNSAT already at C1-STRONG!"],
+            HB_L5: ["UNSAT", "EXACT UNSAT already at C1-STRONG!"],
+            T67: ["UNSAT", "EXACT UNSAT already at C1-STRONG (23.1s, it=393)!"],
+            T77: ["UNSAT", "EXACT UNSAT already at C1-STRONG (26.7s, it=1531)!"],
+            V71_I6C: ["SAT", "C1-STRONG SAT (it=48) -> x=4 MD=66 UNSAT (310.9s)!"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already SAT on I6C V71_I6C)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+        {
+          id: "sat_c1s_l3b_3fib",
+          short: "Fail L3(b)^(3) [C1-S]",
+          title: "C1-STRONG Disconnected Cheat on L3(b)^(3)",
+          x: 2, y: 2, z: 4,
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: false,
+          formula: "C1-STRONG closed 20-cycle Safe3[t] & |L| <= |R| = SAT",
+          summary: "Even with full 20-cycle closure and Safe3 fibers, C1-STRONG (x=2) fails L3(b)^(3) on T67; adding C1-POCKET (x=3) immediately makes it EXACT UNSAT (18.0s, it=28)!",
+          witness: "SAT under C1-STRONG on T67 -> EXACT ZERO-DEPTH UNSAT under C1-POCKET at (3,2,4) on T67 (18.0s) & T77 (2.8s)!",
+          bench: {
+            Errera: ["UNSAT", "UNSAT on Errera"],
+            HB_L5: ["UNSAT", "UNSAT on HB_L5"],
+            T67: ["SAT", "C1-STRONG SAT -> C1-POCKET (3,2,4) UNSAT (18.0s)!"],
+            T77: ["PENDING", "Certified C1-POCKET UNSAT (2.8s) at (3,2,4); x=2 not needed"],
+            V71_I6C: ["PENDING", "Certified MD=66 UNSAT at (4,2,4); x=2 not needed"],
+            Ring_d7_5r: ["PENDING", "Open on V=87 (already SAT on k=5 T67)"],
+            Fisk_Torus: ["SAT", "Non-planar"]
+          }
+        },
+
+        // --- C1-POCKET (x = 3) & RING_D7_5R (V = 87) BOUNDARY NODES ---
+        {
+          id: "pend_pock_fse2",
+          short: "FSE-2 [C1-POCK]",
+          title: "C1-POCKET FSE-2 at (3, 1, 2) — Baseline UNSAT, Globally Refuted by 5FL (Thms 25B & 31D)",
+          x: 3, y: 1, z: 2,
+          family: "fse",
+          predicate: "fse2",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "C1-POCKET FSE-2: UNSAT on base V71_I6C, SAT on 5-flip I6C V71_CONSEC7_14OF20_5FL!",
+          summary: "UNSAT under 1-shot C1-POCKET on Errera, HB_L5, T67, T77, and unmutated V71_I6C (Theorem 25B), but REFUTED GLOBALLY on 5-flip asymmetric I6C V71_CONSEC7_14OF20_5FL (which is TRUE_Ueno, hence C1-POCKET, with z=1 safe at [8,10] & [10,12])!",
+          witness: "SAT on 5-flip I6C V71_CONSEC7_14OF20_5FL (x=4 => x=3); EXACT C1-POCKET UNSAT on Errera, HB_L5, T67, T77, and base V71_I6C.",
+          bench: {
+            Errera: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (0.04s)"],
+            HB_L5: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (0.09s)"],
+            T67: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (2.36s, Pocket[0,2])"],
+            T77: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Open at x=3 on V=87"],
+            Fisk_Torus: ["VIOL", "236/236 P_2 breaches"]
+          }
+        },
+        {
+          id: "pend_pock_l1_3fib",
+          short: "L1^(3) [C1-POCK]",
+          title: "C1-POCKET L1^(3) at (3, 2, 2) — Baseline UNSAT, Globally Refuted by 5FL (Thms 25B & 31D)",
+          x: 3, y: 2, z: 2,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "C1-POCKET L1^(3): UNSAT on base V71_I6C (7-pocket MUS), SAT at [1,2] on V71_CONSEC7_5FL!",
+          summary: "UNSAT on Errera, HB_L5, T67, T77, and unmutated V71_I6C (7-pocket MUS [1,3,5,7,13,15,19], Theorem 25B), but REFUTED GLOBALLY at [1,2] on 5-flip asymmetric I6C V71_CONSEC7_14OF20_5FL (TRUE_Ueno => C1-POCKET)!",
+          witness: "SAT at [1,2] on 5-flip I6C V71_CONSEC7_14OF20_5FL; UNSAT on base Errera, HB_L5, T67, T77, and V71_I6C.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT even at x=2"],
+            HB_L5: ["UNSAT", "UNSAT even at x=2"],
+            T67: ["UNSAT", "UNSAT even at x=2 (11.2s)"],
+            T77: ["UNSAT", "UNSAT even at x=2 (9.9s)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C (7-pocket MUS); SAT on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Certified EXACT MD=82 UNSAT at x=4 TRUE_Ueno; x=3 open"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "pend_pock_l1_3step",
+          short: "L1-3 [C1-POCK]",
+          title: "C1-POCKET L1-3 at (3, 1, 3) — Globally Refuted at [8,9,10] by 5FL (Thm 31D)",
+          x: 3, y: 1, z: 3,
+          family: "l1",
+          predicate: "consec",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "C1-POCKET Safe_a[t..t+2]: SAT at [8,9,10] on V71_CONSEC7_14OF20_5FL!",
+          summary: "Already EXACT UNSAT at (2,1,3) on Errera, HB_L5, T67, T77, and MD=66 UNSAT at (4,1,3) on unmutated V71_I6C, but REFUTED GLOBALLY at [8,9,10] on 5-flip I6C V71_CONSEC7_14OF20_5FL (TRUE_Ueno => C1-POCKET)!",
+          witness: "SAT at [8,9,10] on 5-flip I6C V71_CONSEC7_14OF20_5FL; UNSAT on Errera, HB_L5, T67, T77.",
+          bench: {
+            Errera: ["UNSAT", "UNSAT even at x=2"],
+            HB_L5: ["UNSAT", "UNSAT even at x=2"],
+            T67: ["UNSAT", "UNSAT even at x=2 (23.1s)"],
+            T77: ["UNSAT", "UNSAT even at x=2 (26.7s)"],
+            V71_I6C: ["PENDING", "SAT at x=2 (it=48) -> ? at x=3 on base V71_I6C (SAT on 5-flip 5FL!)"],
+            Ring_d7_5r: ["PENDING", "Open exact check"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "pend_pock_l3b_3fib",
+          short: "L3(b)^(3) [C1-POCK]",
+          title: "C1-POCKET L3(b)^(3) at (3, 2, 4) — Baseline UNSAT, Globally Refuted by 5FL & PockEvo_32",
+          x: 3, y: 2, z: 4,
+          family: "l3",
+          predicate: "l3b",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "C1-POCKET Safe3[t] & |L| <= |R|: SAT on V71_CONSEC7_5FL & PockEvo_32_V67!",
+          summary: "UNSAT under C1-POCKET across Errera, HB_L5, T67, T77, and unmutated V71_I6C (Theorem 25B), but REFUTED GLOBALLY on 5-flip I6C V71_CONSEC7_14OF20_5FL (t=1 [33<37], t=2 [35=35], t=9 [34<36]) and PockEvo_32_V67 (t=0 [30<36])!",
+          witness: "SAT on V71_CONSEC7_14OF20_5FL & PockEvo_32_V67 (TRUE_Ueno => C1-POCKET); UNSAT on base Errera, HB_L5, T67, T77, V71_I6C.",
+          bench: {
+            Errera: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT"],
+            HB_L5: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT"],
+            T67: ["UNSAT", "UNSAT on base T67 (18.0s); SAT on 4-flip PockEvo_32_V67!"],
+            T77: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (2.81s, it=70)"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; SAT on 5-flip V71_CONSEC7_5FL!"],
+            Ring_d7_5r: ["PENDING", "Certified EXACT MD=82 UNSAT at x=4 TRUE_Ueno; x=3 open"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "pend_pock_l3a",
+          short: "L3(a) [C1-POCK]",
+          title: "Certified C1-POCKET Frontier — L3(a) at (3, 0, 4)",
+          x: 3, y: 0, z: 4,
+          family: "l3",
+          predicate: "l3a",
+          status: "unsat",
+          closingTarget: false,
+          formula: "C1-POCKET closed 20-cycle => min_t |L(phi_t)| < |V(D)|/2",
+          summary: "Certified EXACT ZERO-DEPTH UNSAT under C1-POCKET at (3,0,4) on Errera, HB_L5, T67 (3.94s, sharp 4-pocket MUS Pocket[14,16,18,19]), T77, and v0=0 of V71_I6C (plus EXACT MD=66 UNSAT at (4,0,4) on V71_I6C in 61.0s). Note: universal orbit mean satisfies mean_t |L| > |V(D)|/2, so L3(a) requires cycle variance!",
+          witness: "T67 C1-POCKET UNSAT in 3.94s (MUS Pocket[14,16,18,19]); T77 & V71_I6C (v0=0, 0.03s) UNSAT; Ring_d7_5r (V=87) open.",
+          bench: {
+            Errera: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (0.01s)"],
+            HB_L5: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (0.04s)"],
+            T67: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT (3.94s, MUS Pocket[14,16,18,19])"],
+            T77: ["UNSAT", "EXACT ZERO-DEPTH C1-POCKET UNSAT"],
+            V71_I6C: ["UNSAT", "UNSAT at v0=0 (0.03s) & EXACT MD=66 UNSAT at (4,0,4) (61.02s)"],
+            Ring_d7_5r: ["PENDING", "Open exact zero-truncation check on V=87"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "pend_ring5r_md82",
+          short: "Ring_d7_5r [Sub-L]",
+          title: "CLEAN_I6C Sub-Horizon Scaling Check — Ring_d7_5r UNSAT vs Global 5FL SAT (Thm 31D)",
+          x: 4, y: 2, z: 3,
+          family: "structural",
+          predicate: "ring5r_exact",
+          status: "sat",
+          watershed: true,
+          closingTarget: false,
+          formula: "Sub-horizon 4-inv on CLEAN_I6C: UNSAT on symmetric Ring_d7_5r (MD=82), SAT on asymmetric 5FL!",
+          summary: "On Z_5-symmetric CLEAN_I6C Ring_d7_5r (V=87, MD=82), Psi_FWD (dt=3) and Psi_REV (dt=7) certify sub-horizon L1^(4-inv) and L3(b)^(4-inv) EXACT UNSAT across all 8 (FWD/REV, raw_0(1)) cubes. Globally, however, Theorem 31D's asymmetric CLEAN_I6C witness V71_CONSEC7_14OF20_5FL (|Aut|=1, 0 nontrivial 5-cuts) refutes ALL sub-horizon z<=3 targets, leaving Ring_d7_5r's z=4 certifications — Plan A0 All-20(Ia) at (2,1,4) and 1 in K_frozen at (3,0,4) — as the true universal survivors!",
+          witness: "UNSAT across all 8 (FWD/REV, raw_0(1) in 0..3) cubes on symmetric Ring_d7_5r (MD=82); sub-horizon 4-inv refuted globally by asymmetric I6C V71_CONSEC7_14OF20_5FL, while z=4 All-20(Ia) & K_frozen!=0 hold universally!",
+          bench: {
+            Errera: ["UNSAT", "Certified exact zero-truncation UNSAT"],
+            HB_L5: ["UNSAT", "Certified exact zero-truncation UNSAT"],
+            T67: ["UNSAT", "Certified exact zero-truncation UNSAT"],
+            T77: ["UNSAT", "Certified exact zero-truncation UNSAT"],
+            V71_I6C: ["UNSAT", "UNSAT on base V71_I6C; sub-horizon refuted on 5-flip 5FL!"],
+            Ring_d7_5r: ["UNSAT", "EXACT MD=82 UNSAT across all 8 (FWD/REV, raw_0(1)) cubes + C1-S All-20(Ia)!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+
+        // --- NON-DEDUCTIVE 4CT CEILING & TOGGLEABLE OUT-OF-LATTICE SATELLITES ---
+        {
+          id: "ceil_4ct_gk",
+          short: "4CT Ceiling G_K",
+          title: "Full Kempe Group G_K(phi_0) Ceiling (y = 3 Reference)",
+          x: 0, y: 3, z: 0,
+          family: "structural",
+          predicate: "ceiling_4ct",
+          status: "satellite",
+          isCeiling: true,
+          formula: "Full Kempe Group G_K(phi_0) unlocks C_5(v_0) on all planar D",
+          summary: "Classical 4CT equivalency: at y=3 (arbitrary finite sequences of Kempe swaps), static 1-frame (0,3,0) is already UNSAT on planar graphs (covering all 25 states in the y=3 ceiling plane), but proving it directly IS the Four-Color Theorem. Moonshot 1 seeks a human proof strictly inside y <= 2!",
+          witness: "Reference ceiling anchoring Axis Y = 3 (Full Kempe Group G_K); fails on genus-1 Fisk_Torus (chi=5).",
+          bench: {
+            Errera: ["UNSAT", "Unlocks via Kempe tree"],
+            HB_L5: ["UNSAT", "Unlocks via Kempe tree"],
+            T67: ["UNSAT", "Unlocks via Kempe tree"],
+            T77: ["UNSAT", "Unlocks via Kempe tree"],
+            V71_I6C: ["UNSAT", "Unlocks via Kempe tree"],
+            Ring_d7_5r: ["UNSAT", "Unlocks via Kempe tree"],
+            Fisk_Torus: ["SAT", "chi(Fisk_Torus) = 5 (g=1 torus!)"]
+          }
+        },
+        {
+          id: "satel_fisk",
+          short: "Fisk_Torus (g=1)",
+          title: "Non-Planar Control — Fisk_Torus (V=33, g=1, chi=5)",
+          x: 2.5, y: 0.45, z: 4.58,
+          anchor: [2.5, 0, 4],
+          family: "structural",
+          predicate: "satel_fisk",
+          status: "satellite",
+          isSatellite: true,
+          formula: "H_1(D; Z_2) != 0 => 236/236 Jordan (J) & P_2 breaches",
+          summary: "Genus-1 sharpness control separating x <= 2 from planar x >= 3: on Fisk_Torus, 0/236 boundary-canonical colorings Ueno-separate, 236/236 violate Jordan dichotomy (J) & P_2 lock-wall separation, and 32/236 spin quotients fail to be trees (Theorem 22A).",
+          witness: "Exact exhaustive CaDiCaL census in verify_core_spine.py §1 (236/236 Jordan violations).",
+          bench: {
+            Errera: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            HB_L5: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            T67: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            T77: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            V71_I6C: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            Ring_d7_5r: ["UNSAT", "Planar g=0: 0 Jordan violations"],
+            Fisk_Torus: ["SAT", "236/236 Jordan & P_2 breaches; 32/236 non-trees!"]
+          }
+        },
+        {
+          id: "satel_route6_poles",
+          short: "Route 6/10: Poles",
+          title: "Out-of-Lattice Escape — Franklin/Lebesgue Whole-Sphere Multi-Pole Audit (Thms 29C, 31D, 32A-B, 33A-C, & 34A)",
+          x: 4.68, y: 1.35, z: 4.55,
+          anchor: [4, 1, 4],
+          family: "structural",
+          predicate: "satel_poles",
+          status: "satellite",
+          isSatellite: true,
+          formula: "min_{v* in V_5(T)}: 295/320 = 92.2% computer-free closed (New-B3/B3' exact R<=3 ceiling); G(2,2)/G(3,1) r<=3 UNSAT vs G(4,0)/(4,1) y>=1!",
+          summary: "Whole-sphere multi-pole audit across all v* in V_5(T) (Theorems 29C, 31D(3), 32A-B, 33A-C, & 34A): strict 32/32 computer-free finite-patch lemmas — 5F Birkhoff (Thm 32A), (5,5,5,*,*) (Thm 29C), (5,5,5,5,*) (Thm 31C), New-A1/A2 (9F/10F, Thm 33A), New-B1/B2 (12F/14F, Thm 33B), & New-B3/B3' (12F, 47.2% hits / 1-clause Case D, Thm 34A) — close 295/320 (92.2%, 10/10 champions, 22/26 core), the EXACT local (R<=3) ceiling of AG+CaseD (0/25 survivors close at R<=3; 9/9 light collars & Lebesgue 7-fans admit 20/20 concrete 3-Kempe planar exteriors)! Exact y=0 (ia=0) Goldberg island ladder: V<=62 r=0 UNSAT; G(2,1)/G(3,0) r=1 UNSAT; G(2,2)/G(3,1) (V=122/132) 32/32 full-space r<=3 UNSAT; and G(4,0)/G(4,1) (V=162/212, 12/12 r<=4/7 SAT) prove y=1 (All-20(Ia)) in Plan A0 = (2,1,4) is globally indispensable!",
+          witness: "295/320 = 92.2% computer-free closed (New-B3 151/320 = 47.2% hits); T77_NoLe6Ge3 42/42 RAW BASE UNSAT (66V,114F AG+D MUS) & G(2,1) B_6(3) AG+D UNSAT; G(3,1)/(4,0)/(4,1) y=0 r<=1/4/7 SAT -> Plan A0 y=1 required!",
+          bench: {
+            Errera: ["UNSAT", "10/12 Birkhoff poles closed in 4 lines by Thm 32A; all 12 by Thm 29C"],
+            HB_L5: ["UNSAT", "10/12 Birkhoff poles closed in 4 lines by Thm 32A; all 12 by Thm 29C"],
+            T67: ["UNSAT", "25 / 27 deg-5 poles have ZERO closed cycles (RAW BASE UNSAT)!"],
+            T77: ["UNSAT", "T77_NoLe6Ge3 is 42/42 (100%) RAW BASE UNSAT across all 5 orbits!"],
+            V71_I6C: ["UNSAT", "Closed at rot=4 by Thm 29C; 18/20 poles cycle-free!"],
+            Ring_d7_5r: ["UNSAT", "22/22 RAW BASE SAT -> 20/22 poles NO_SING & r<=3 BASE UNSAT (<=8.87s/cube)!"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        },
+        {
+          id: "satel_route5_extremal",
+          short: "Route 5: Extremal phi*",
+          title: "Out-of-Lattice Escape — Route 5 Orbit-Global Extremal phi* / L2",
+          x: 4.68, y: 2.45, z: 3.50,
+          anchor: [4, 2, 4],
+          family: "l3",
+          predicate: "satel_extremal",
+          status: "satellite",
+          isSatellite: true,
+          formula: "phi* in argmin |W_0(phi)| (across orbit or global C(D)) => unsafe",
+          summary: "Selects an extremal coloring minimizing |W_0(phi)| across the closed orbit (Bridge Lemma L2) or across all colorings of D (Route 5), where Theorem 19C(b)'s transverse frontier descent shrinks |W_0| strictly below minimum if unlocked!",
+          witness: "On V71_DEEP25_RAW0, min |W_0| = 4 (|L|=3) at t in [4, 8, 10, 14] — 0 / 4 are alpha-safe!",
+          bench: {
+            Errera: ["UNSAT", "Global min |W_0| always unlocks"],
+            HB_L5: ["UNSAT", "Global min |W_0| always unlocks"],
+            T67: ["UNSAT", "Cycle argmin |W_0| never safe"],
+            T77: ["UNSAT", "Cycle argmin |W_0| never safe"],
+            V71_I6C: ["UNSAT", "DEEP25 min |W_0|=4 at [4,8,10,14]: 0/4 safe!"],
+            Ring_d7_5r: ["PENDING", "Global orbit check pending"],
+            Fisk_Torus: ["VIOL", "g=1 non-planar"]
+          }
+        }
+      ];
+
+      function formatCoord(n) {
+        if (n.isSatellite) return "Satellite";
+        if (n.coordText) return n.coordText;
+        return `(${n.x}, ${n.y}, ${n.z})`;
+      }
+
+      // Compute clean deterministic micro-offsets for co-located nodes at the same (x,y,z)
+      // with distinct vertical heights (wy) so co-located nodes & labels never smash together!
+      const groupsByCoord = new Map();
+      for (const n of NODES) {
+        if (n.isSatellite) {
+          n.wx = n.x; n.wy = n.y; n.wz = n.z;
+          n.hasOffset = true;
+          continue;
+        }
+        const key = `${n.x},${n.y},${n.z}`;
+        if (!groupsByCoord.has(key)) groupsByCoord.set(key, []);
+        groupsByCoord.get(key).push(n);
+      }
+      for (const [, arr] of groupsByCoord.entries()) {
+        if (arr.length === 1) {
+          const only = arr[0];
+          only.wx = only.x;
+          only.wy = only.y;
+          only.wz = only.z;
+          // Fractional y or z (like 4-inv at y=1.5 or FSE-1 at z=1.5) gets a subtle tether spoke to its rail
+          only.hasOffset = !Number.isInteger(only.y) || !Number.isInteger(only.z);
+          if (only.hasOffset) {
+            only.anchor = [only.x, Math.ceil(only.y), Math.ceil(only.z)];
+          }
+        } else {
+          arr.sort((a, b) => (a.status === "unsat" ? -1 : 1) - (b.status === "unsat" ? -1 : 1));
+          const rad = arr.length === 2 ? 0.19 : 0.24;
+          arr.forEach((n, idx) => {
+            const ang = (idx / arr.length) * Math.PI * 2 + 0.42;
+            const ySpread = (idx - (arr.length - 1) * 0.5) * 0.16;
+            n.wx = n.x + Math.cos(ang) * rad;
+            n.wy = n.y + ySpread;
+            n.wz = n.z + Math.sin(ang) * rad;
+            n.hasOffset = true;
+          });
+        }
+      }
+
+      // =========================================================================
+      // 3. APPLICATION STATE
+      // =========================================================================
+      const state = {
+        mode: "watershed",        // "watershed" | "frontier" | "jordan" | "periodicity" | "node" | "none"
+        selectedId: "sat_v71_consec7_5fl",
+        hoveredId: null,
+        familyFilter: "all",
+        benchLens: "global",
+        activeTab: "detail",
+        perspective: true,
+        showGrid: true,
+        showJordanWall: true,
+        showSatellites: true,
+        showLabels: true,
+        autoSpin: false,
+        legendCollapsed: false,
+        // Camera centered cleanly in open right-center viewport (clear of left HUD cards!)
+        yaw: -0.66,
+        pitch: 0.42,
+        zoom: 0.84,
+        panX: 76,
+        panY: -16,
+        pulse: 0
+      };
+
+      // =========================================================================
+      // 4. MONOTONICITY CONE MATHEMATICS ON {0..4} x {0..3} x {0..4}
+      // =========================================================================
+      function effectiveStatus(node) {
+        if (node.isSatellite) return "satellite";
+        if (state.benchLens === "global") {
+          return node.status; // "unsat" | "sat" | "pending" | "satellite" (for ceil_4ct_gk)
+        }
+        const entry = node.bench[state.benchLens];
+        if (!entry) return node.status;
+        const code = entry[0];
+        if (code === "UNSAT") return "unsat";
+        if (code === "SAT" || code === "VIOL") return "sat";
+        return "pending";
+      }
+
+      function matchesFamily(node) {
+        return state.familyFilter === "all" || node.family === state.familyFilter;
+      }
+
+      function getActiveDeductiveNodes() {
+        return NODES.filter(n => !n.isSatellite && !n.isCeiling && matchesFamily(n));
+      }
+
+      function getDownConeNodes() {
+        const pool = getActiveDeductiveNodes();
+        if (state.mode === "watershed") {
+          if (state.benchLens === "global" || state.benchLens === "V71_I6C") {
+            return pool.filter(n => n.watershed && effectiveStatus(n) === "sat");
+          }
+          return pool.filter(n => effectiveStatus(n) === "sat");
+        }
+        if (state.mode === "jordan") {
+          return pool.filter(n => n.x <= 2 && effectiveStatus(n) === "sat");
+        }
+        if (state.mode === "periodicity") {
+          return pool.filter(n => n.z <= 1 && effectiveStatus(n) === "sat");
+        }
+        if (state.mode === "node") {
+          const sel = NODES.find(n => n.id === state.selectedId);
+          if (sel && !sel.isSatellite && effectiveStatus(sel) === "sat") return [sel];
+        }
+        return [];
+      }
+
+      function getUpConeNodes() {
+        const pool = getActiveDeductiveNodes();
+        if (state.mode === "frontier" || state.mode === "watershed") {
+          return pool.filter(n => effectiveStatus(n) === "unsat");
+        }
+        if (state.mode === "jordan") {
+          return pool.filter(n => n.x >= 3 && effectiveStatus(n) === "unsat");
+        }
+        if (state.mode === "periodicity") {
+          return pool.filter(n => n.z >= 2 && effectiveStatus(n) === "unsat");
+        }
+        if (state.mode === "node") {
+          const sel = NODES.find(n => n.id === state.selectedId);
+          if (sel && !sel.isSatellite) {
+            const st = effectiveStatus(sel);
+            if (st === "unsat" || sel.isCeiling) return [sel];
+          }
+        }
+        return [];
+      }
+
+      function isGridPointInDownCone(gx, gy, gz) {
+        const downNodes = getDownConeNodes();
+        for (let i = 0; i < downNodes.length; i++) {
+          const n = downNodes[i];
+          if (gx <= Math.floor(n.x) && gy <= Math.floor(n.y) && gz <= Math.floor(n.z)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function isGridPointInUpCone(gx, gy, gz) {
+        const upNodes = getUpConeNodes();
+        for (let i = 0; i < upNodes.length; i++) {
+          const n = upNodes[i];
+          if (gx >= Math.ceil(n.x) && gy >= Math.ceil(n.y) && gz >= Math.ceil(n.z)) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function countConePoints(node) {
+        if (node.isSatellite) return { type: "satellite", count: 0 };
+        const st = effectiveStatus(node);
+        const fx = Math.floor(node.x), fy = Math.floor(node.y), fz = Math.floor(node.z);
+        const cx = Math.ceil(node.x), cy = Math.ceil(node.y), cz = Math.ceil(node.z);
+        if (node.isCeiling && st === "satellite") {
+          return {
+            type: "ceiling",
+            count: (5 - cx) * (4 - cy) * (5 - cz),
+            dims: `${5 - cx} x ${4 - cy} x ${5 - cz}`
+          };
+        }
+        if (st === "sat") {
+          return {
+            type: "down",
+            count: (fx + 1) * (fy + 1) * (fz + 1),
+            dims: `${fx + 1} x ${fy + 1} x ${fz + 1}`,
+            zCap: fz
+          };
+        }
+        if (st === "unsat") {
+          return {
+            type: "up",
+            count: (5 - cx) * (4 - cy) * (5 - cz),
+            dims: `${5 - cx} x ${4 - cy} x ${5 - cz}`,
+            zMin: cz
+          };
+        }
+        return {
+          type: "pending",
+          downIfSat: (fx + 1) * (fy + 1) * (fz + 1),
+          upIfUnsat: (5 - cx) * (4 - cy) * (5 - cz)
+        };
+      }
+
+      // Exact same-predicate deductive implication check: NEVER links incomparable rules!
+      function isDominatedInPredicate(selected, other) {
+        if (!selected || !other || selected.id === other.id) return false;
+        if (selected.isSatellite || other.isSatellite) return false;
+        if (!selected.predicate || selected.predicate !== other.predicate) return false;
+        const stSel = effectiveStatus(selected);
+        const stOth = effectiveStatus(other);
+        if (stSel === "sat") {
+          if (stOth === "unsat") return false;
+          return other.x <= selected.x && other.y <= selected.y && other.z <= selected.z;
+        }
+        if (stSel === "unsat") {
+          if (stOth === "sat") return false;
+          return other.x >= selected.x && other.y >= selected.y && other.z >= selected.z;
+        }
+        return false;
+      }
+
+      // =========================================================================
+      // 5. NATIVE 3D PROJECTION & CANVAS RENDERING ENGINE (ZERO CDN NEEDED)
+      // =========================================================================
+      const canvas = document.getElementById("latticeCanvas");
+      const ctx = canvas.getContext("2d");
+      const stageContainer = document.getElementById("stageContainer");
+      const tooltipEl = document.getElementById("tooltip");
+
+      const SX = 1.12, SY = 1.08, SZ = 1.12;
+      function toWorld(lx, ly, lz) {
+        return [(lx - 2.0) * SX, (ly - 1.5) * SY, (lz - 2.0) * SZ];
+      }
+
+      let vpWidth = 800, vpHeight = 600, dpr = 1;
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        vpWidth = Math.max(300, rect.width || stageContainer.getBoundingClientRect().width);
+        vpHeight = Math.max(260, rect.height || stageContainer.getBoundingClientRect().height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(vpWidth * dpr);
+        canvas.height = Math.round(vpHeight * dpr);
+      }
+      window.addEventListener("resize", resizeCanvas);
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(resizeCanvas).observe(stageContainer);
+      }
+      resizeCanvas();
+
+      function projectWorld(wx, wy, wz) {
+        const cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
+        const cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
+
+        const x1 = wx * cy - wz * sy;
+        const z1 = wx * sy + wz * cy;
+        const y2 = wy * cp - z1 * sp;
+        const z2 = wy * sp + z1 * cp;
+
+        const baseScale = Math.min(vpWidth, vpHeight) * 0.132 * state.zoom;
+        const camDist = 11.5;
+        let persp = 1.0;
+        if (state.perspective) {
+          persp = camDist / Math.max(2.5, camDist - z2);
+        }
+        const panScale = vpWidth < 760 ? 0.15 : 1.0;
+        const sx = vpWidth * 0.5 + state.panX * panScale + x1 * baseScale * persp;
+        const syScreen = vpHeight * 0.50 + state.panY * panScale - y2 * baseScale * persp;
+        return { sx, sy: syScreen, depth: z2, scale: baseScale * persp };
+      }
+
+      function projectLattice(lx, ly, lz) {
+        const [wx, wy, wz] = toWorld(lx, ly, lz);
+        return projectWorld(wx, wy, wz);
+      }
+
+      function buildBoxFaces(x0, x1, y0, y1, z0, z1, fillRgba, strokeRgba, lineWidth) {
+        const pad = 0.13;
+        const ax0 = x0 - pad, ax1 = x1 + pad;
+        const ay0 = y0 - pad, ay1 = y1 + pad;
+        const az0 = z0 - pad, az1 = z1 + pad;
+
+        const corners = [
+          projectLattice(ax0, ay0, az0),
+          projectLattice(ax1, ay0, az0),
+          projectLattice(ax1, ay1, az0),
+          projectLattice(ax0, ay1, az0),
+          projectLattice(ax0, ay0, az1),
+          projectLattice(ax1, ay0, az1),
+          projectLattice(ax1, ay1, az1),
+          projectLattice(ax0, ay1, az1)
+        ];
+        const quads = [
+          [0, 1, 2, 3], [4, 5, 6, 7],
+          [0, 1, 5, 4], [2, 3, 7, 6],
+          [0, 3, 7, 4], [1, 2, 6, 5]
+        ];
+        return quads.map(q => {
+          const pts = q.map(i => corners[i]);
+          const avgDepth = (pts[0].depth + pts[1].depth + pts[2].depth + pts[3].depth) / 4;
+          return {
+            kind: "poly",
+            depth: avgDepth - 0.05,
+            pts,
+            fill: fillRgba,
+            stroke: strokeRgba,
+            lw: lineWidth || 1.3
+          };
+        });
+      }
+
+      // Compute non-redundant maximal downward generators and minimal upward generators for clean 3D cone boxes
+      function getNonRedundantBoxes(nodes, dir) {
+        if (nodes.length === 0) return [];
+        const pts = nodes.map(n => dir === "down"
+          ? [Math.floor(n.x), Math.floor(n.y), Math.floor(n.z)]
+          : [Math.ceil(n.x), Math.ceil(n.y), Math.ceil(n.z)]
+        );
+        // Deduplicate
+        const uniq = [];
+        const seen = new Set();
+        for (const p of pts) {
+          const k = p.join(",");
+          if (!seen.has(k)) { seen.add(k); uniq.push(p); }
+        }
+        return uniq.filter((a, i) => !uniq.some((b, j) => {
+          if (i === j) return false;
+          if (dir === "down") return b[0] >= a[0] && b[1] >= a[1] && b[2] >= a[2];
+          return b[0] <= a[0] && b[1] <= a[1] && b[2] <= a[2];
+        }));
+      }
+
+      let renderedNodesScreen = [];
+      let placedLabelsDebug = [];
+
+      function isLightTheme() {
+        return document.documentElement.classList.contains("light");
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w * 0.5, h * 0.5);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.lineTo(x + w - rr, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + rr);
+        c.lineTo(x + w, y + h - rr);
+        c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+        c.lineTo(x + rr, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - rr);
+        c.lineTo(x, y + rr);
+        c.quadraticCurveTo(x, y, x + rr, y);
+        c.closePath();
+      }
+
+      function getHudObstacleRects() {
+        const stg = canvas.getBoundingClientRect();
+        const rects = [];
+        for (const id of ["hudTopLeft", "hudBottomLeft", "hudBottomRight"]) {
+          const el = document.getElementById(id);
+          if (!el || el.offsetParent === null) continue;
+          if (getComputedStyle(el).position === "static") continue;
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            rects.push({
+              x0: r.left - stg.left - 4,
+              y0: r.top - stg.top - 4,
+              x1: r.right - stg.left + 4,
+              y1: r.bottom - stg.top + 4
+            });
+          }
+        }
+        return rects;
+      }
+
+      function renderScene() {
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, vpWidth, vpHeight);
+
+        const light = isLightTheme();
+        const primitives = [];
+
+        // 1. Subtle Floor (y=0) Grid Lines
+        const gridStroke = light ? "rgba(15, 23, 42, 0.09)" : "rgba(148, 163, 184, 0.10)";
+        for (let x = 0; x <= 4; x++) {
+          primitives.push({
+            kind: "line",
+            p0: projectLattice(x, 0, 0),
+            p1: projectLattice(x, 0, 4),
+            stroke: gridStroke,
+            lw: 1,
+            depthBias: -2
+          });
+        }
+        for (let z = 0; z <= 4; z++) {
+          primitives.push({
+            kind: "line",
+            p0: projectLattice(0, 0, z),
+            p1: projectLattice(4, 0, z),
+            stroke: gridStroke,
+            lw: 1,
+            depthBias: -2
+          });
+        }
+
+        // 2. Planar Jordan Separator Curtain at x = 2.5
+        if (state.showJordanWall) {
+          const jc = [
+            projectLattice(2.5, -0.10, -0.12),
+            projectLattice(2.5, 3.10, -0.12),
+            projectLattice(2.5, 3.10, 4.12),
+            projectLattice(2.5, -0.10, 4.12)
+          ];
+          const avgD = (jc[0].depth + jc[1].depth + jc[2].depth + jc[3].depth) / 4;
+          primitives.push({
+            kind: "poly",
+            depth: avgD,
+            pts: jc,
+            fill: state.mode === "jordan"
+              ? (light ? "rgba(14, 165, 233, 0.16)" : "rgba(56, 189, 248, 0.15)")
+              : (light ? "rgba(99, 102, 241, 0.055)" : "rgba(99, 102, 241, 0.07)"),
+            stroke: state.mode === "jordan"
+              ? (light ? "rgba(2, 132, 199, 0.68)" : "rgba(56, 189, 248, 0.68)")
+              : (light ? "rgba(99, 102, 241, 0.28)" : "rgba(129, 140, 248, 0.30)"),
+            lw: state.mode === "jordan" ? 1.8 : 1.1,
+            dashed: [5, 4]
+          });
+        }
+
+        // 3. Dynamic Translucent 3D Monotonicity Bounding Boxes (respecting mode, lens, & family!)
+        const selNode = NODES.find(n => n.id === state.selectedId);
+        if (state.mode === "node" && selNode && !selNode.isSatellite) {
+          const st = effectiveStatus(selNode);
+          if (selNode.isCeiling && st === "satellite") {
+            primitives.push(...buildBoxFaces(
+              0, 4, 3, 3, 0, 4,
+              light ? "rgba(126, 34, 206, 0.10)" : "rgba(168, 85, 247, 0.12)",
+              light ? "rgba(126, 34, 206, 0.50)" : "rgba(192, 132, 252, 0.55)",
+              1.5
+            ));
+          } else if (st === "sat") {
+            primitives.push(...buildBoxFaces(
+              0, Math.floor(selNode.x), 0, Math.floor(selNode.y), 0, Math.floor(selNode.z),
+              light ? "rgba(225, 29, 72, 0.085)" : "rgba(244, 63, 94, 0.095)",
+              light ? "rgba(225, 29, 72, 0.46)" : "rgba(251, 113, 133, 0.50)",
+              1.4
+            ));
+          } else if (st === "unsat") {
+            primitives.push(...buildBoxFaces(
+              Math.ceil(selNode.x), 4, Math.ceil(selNode.y), 3, Math.ceil(selNode.z), 4,
+              light ? "rgba(5, 150, 105, 0.095)" : "rgba(16, 185, 129, 0.11)",
+              light ? "rgba(5, 150, 105, 0.52)" : "rgba(52, 211, 153, 0.55)",
+              1.5
+            ));
+          }
+        } else if (state.mode !== "none") {
+          const downBoxes = getNonRedundantBoxes(getDownConeNodes(), "down").slice(0, 3);
+          const upBoxes = getNonRedundantBoxes(getUpConeNodes(), "up").slice(0, 3);
+          for (const [bx, by, bz] of downBoxes) {
+            primitives.push(...buildBoxFaces(
+              0, bx, 0, by, 0, bz,
+              light ? "rgba(225, 29, 72, 0.05)" : "rgba(244, 63, 94, 0.06)",
+              light ? "rgba(225, 29, 72, 0.32)" : "rgba(251, 113, 133, 0.34)",
+              1.2
+            ));
+          }
+          for (const [bx, by, bz] of upBoxes) {
+            primitives.push(...buildBoxFaces(
+              bx, 4, by, 3, bz, 4,
+              light ? "rgba(5, 150, 105, 0.085)" : "rgba(16, 185, 129, 0.10)",
+              light ? "rgba(5, 150, 105, 0.45)" : "rgba(52, 211, 153, 0.48)",
+              1.35
+            ));
+          }
+        }
+
+        // 4. 100 Discrete Lattice Vertices & Hasse Cover Edges
+        const gridProj = [];
+        const ceilSelected = state.mode === "node" && selNode && selNode.isCeiling && effectiveStatus(selNode) === "satellite";
+        for (let x = 0; x <= 4; x++) {
+          gridProj[x] = [];
+          for (let y = 0; y <= 3; y++) {
+            gridProj[x][y] = [];
+            for (let z = 0; z <= 4; z++) {
+              const p = projectLattice(x, y, z);
+              const inDown = isGridPointInDownCone(x, y, z);
+              const inUp = isGridPointInUpCone(x, y, z);
+              const inCeil = ceilSelected && y === 3;
+              gridProj[x][y][z] = { p, inDown, inUp, inCeil };
+
+              if (state.showGrid || inDown || inUp || inCeil) {
+                primitives.push({
+                  kind: "gridDot",
+                  depth: p.depth,
+                  p,
+                  inDown,
+                  inUp,
+                  inCeil
+                });
+              }
+            }
+          }
+        }
+
+        if (state.showGrid || state.mode !== "none") {
+          const dirs = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+          for (let x = 0; x <= 4; x++) {
+            for (let y = 0; y <= 3; y++) {
+              for (let z = 0; z <= 4; z++) {
+                const a = gridProj[x][y][z];
+                for (const [dx, dy, dz] of dirs) {
+                  const nx = x + dx, ny = y + dy, nz = z + dz;
+                  if (nx > 4 || ny > 3 || nz > 4) continue;
+                  const b = gridProj[nx][ny][nz];
+                  const bothDown = a.inDown && b.inDown;
+                  const bothUp = a.inUp && b.inUp;
+                  const bothCeil = a.inCeil && b.inCeil;
+                  if (!state.showGrid && !bothDown && !bothUp && !bothCeil) continue;
+
+                  let stroke = light ? "rgba(15, 23, 42, 0.065)" : "rgba(148, 163, 184, 0.065)";
+                  let lw = 0.8;
+                  if (bothCeil) {
+                    stroke = light ? "rgba(126, 34, 206, 0.55)" : "rgba(192, 132, 252, 0.6)";
+                    lw = 1.5;
+                  } else if (bothUp) {
+                    stroke = light ? "rgba(5, 150, 105, 0.55)" : "rgba(52, 211, 153, 0.55)";
+                    lw = 1.6;
+                  } else if (bothDown) {
+                    stroke = light ? "rgba(225, 29, 72, 0.36)" : "rgba(251, 113, 133, 0.36)";
+                    lw = 1.25;
+                  }
+                  primitives.push({
+                    kind: "line",
+                    p0: a.p,
+                    p1: b.p,
+                    stroke,
+                    lw,
+                    depthBias: -0.02
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // 5. Outer Silhouette Coordinate Axes (never cut through interior nodes!)
+        const colX = light ? AXES.x.colorLight : AXES.x.colorDark;
+        const colY = light ? AXES.y.colorLight : AXES.y.colorDark;
+        const colZ = light ? AXES.z.colorLight : AXES.z.colorDark;
+
+        // Choose outer silhouette floor edges based on screen projection
+        const zForXAxis = projectLattice(2, 0, 4).sy >= projectLattice(2, 0, 0).sy ? 4 : 0;
+        const xForZAxis = projectLattice(0, 0, 2).sx <= projectLattice(4, 0, 2).sx ? 0 : 4;
+        const yPillars = [[0, 0], [4, 0], [0, 4], [4, 4]];
+        let bestYPillar = yPillars[0];
+        let minPillarSx = Infinity;
+        for (const [px, pz] of yPillars) {
+          const ps = projectLattice(px, 1.5, pz).sx;
+          if (ps < minPillarSx) { minPillarSx = ps; bestYPillar = [px, pz]; }
+        }
+
+        primitives.push(
+          { kind: "axis", p0: projectLattice(0, 0, zForXAxis), p1: projectLattice(4.32, 0, zForXAxis), stroke: colX, label: "X: Tether T_x ->", align: "left" },
+          { kind: "axis", p0: projectLattice(bestYPillar[0], 0, bestYPillar[1]), p1: projectLattice(bestYPillar[0], 3.34, bestYPillar[1]), stroke: colY, label: "Y: Fiber S_y ^", align: "left" },
+          { kind: "axis", p0: projectLattice(xForZAxis, 0, 0), p1: projectLattice(xForZAxis, 0, 4.32), stroke: colZ, label: "Z: Horizon H_z ->", align: "left" }
+        );
+
+        // 6. Experimental Rule Nodes + Tethers + Exact Same-Predicate Implication Arcs
+        renderedNodesScreen = [];
+        const labelCandidates = [];
+
+        for (const node of NODES) {
+          if (node.isSatellite && !state.showSatellites) continue;
+          const famMatch = matchesFamily(node);
+          const pNode = projectLattice(node.wx, node.wy, node.wz);
+
+          if (node.hasOffset) {
+            const [ax, ay, az] = node.anchor ? node.anchor : [node.x, node.y, node.z];
+            const pAnc = projectLattice(ax, ay, az);
+            primitives.push({
+              kind: "line",
+              p0: pAnc,
+              p1: pNode,
+              stroke: famMatch
+                ? (light ? "rgba(71, 85, 105, 0.55)" : "rgba(203, 213, 225, 0.48)")
+                : (light ? "rgba(71, 85, 105, 0.14)" : "rgba(148, 163, 184, 0.13)"),
+              lw: node.isSatellite ? 1.3 : 1.1,
+              dashed: node.isSatellite ? [4, 3] : null,
+              depthBias: -0.01
+            });
+          }
+
+          if (state.mode === "node" && selNode && famMatch && isDominatedInPredicate(selNode, node)) {
+            const pSel = projectLattice(selNode.wx, selNode.wy, selNode.wz);
+            const stSel = effectiveStatus(selNode);
+            primitives.push({
+              kind: "line",
+              p0: pSel,
+              p1: pNode,
+              stroke: stSel === "sat"
+                ? (light ? "rgba(225, 29, 72, 0.88)" : "rgba(251, 113, 133, 0.92)")
+                : (light ? "rgba(5, 150, 105, 0.88)" : "rgba(52, 211, 153, 0.92)"),
+              lw: 2.3,
+              dashed: [4, 3],
+              depthBias: 0.04
+            });
+          }
+
+          primitives.push({
+            kind: "node",
+            depth: pNode.depth + 0.08,
+            node,
+            p: pNode,
+            famMatch,
+            labelCollector: labelCandidates
+          });
+        }
+
+        // Depth-sort back-to-front
+        primitives.sort((a, b) => {
+          const da = a.depth !== undefined ? a.depth : ((a.p0.depth + a.p1.depth) * 0.5 + (a.depthBias || 0));
+          const db = b.depth !== undefined ? b.depth : ((b.p0.depth + b.p1.depth) * 0.5 + (b.depthBias || 0));
+          return da - db;
+        });
+
+        for (const item of primitives) {
+          if (item.kind === "poly") {
+            ctx.beginPath();
+            ctx.moveTo(item.pts[0].sx, item.pts[0].sy);
+            for (let i = 1; i < item.pts.length; i++) ctx.lineTo(item.pts[i].sx, item.pts[i].sy);
+            ctx.closePath();
+            ctx.fillStyle = item.fill;
+            ctx.fill();
+            if (item.stroke) {
+              ctx.save();
+              if (item.dashed) ctx.setLineDash(item.dashed);
+              ctx.strokeStyle = item.stroke;
+              ctx.lineWidth = item.lw || 1;
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else if (item.kind === "line") {
+            ctx.save();
+            if (item.dashed) ctx.setLineDash(item.dashed);
+            ctx.beginPath();
+            ctx.moveTo(item.p0.sx, item.p0.sy);
+            ctx.lineTo(item.p1.sx, item.p1.sy);
+            ctx.strokeStyle = item.stroke;
+            ctx.lineWidth = item.lw || 1;
+            ctx.stroke();
+            ctx.restore();
+          } else if (item.kind === "axis") {
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(item.p0.sx, item.p0.sy);
+            ctx.lineTo(item.p1.sx, item.p1.sy);
+            ctx.strokeStyle = item.stroke;
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(item.p1.sx, item.p1.sy, 3.3, 0, Math.PI * 2);
+            ctx.fillStyle = item.stroke;
+            ctx.fill();
+            ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+            ctx.fillStyle = item.stroke;
+            const tw = ctx.measureText(item.label).width;
+            let lx = item.p1.sx + 6;
+            if (lx + tw + 8 > vpWidth) lx = item.p1.sx - tw - 6;
+            ctx.fillText(item.label, Math.max(6, lx), Math.min(vpHeight - 8, Math.max(14, item.p1.sy + 4)));
+            ctx.restore();
+          } else if (item.kind === "gridDot") {
+            let r = 1.9;
+            let fill = light ? "rgba(15, 23, 42, 0.20)" : "rgba(148, 163, 184, 0.23)";
+            if (item.inCeil) {
+              r = 3.2;
+              fill = light ? "rgba(126, 34, 206, 0.85)" : "rgba(192, 132, 252, 0.90)";
+            } else if (item.inUp) {
+              r = 3.3;
+              fill = light ? "rgba(5, 150, 105, 0.86)" : "rgba(52, 211, 153, 0.92)";
+            } else if (item.inDown) {
+              r = 2.8;
+              fill = light ? "rgba(225, 29, 72, 0.72)" : "rgba(251, 113, 133, 0.78)";
+            }
+            ctx.beginPath();
+            ctx.arc(item.p.sx, item.p.sy, r, 0, Math.PI * 2);
+            ctx.fillStyle = fill;
+            ctx.fill();
+          } else if (item.kind === "node") {
+            drawRuleNodeBody(item.node, item.p, item.famMatch, light, item.labelCollector);
+          }
+        }
+
+        // 7. Outer Silhouette Axis Ticks (all 5 X ticks, all 4 Y ticks, all 5 Z ticks incl. z=0!)
+        drawAxisTicks(light, zForXAxis, bestYPillar, xForZAxis);
+
+        if (state.showJordanWall) {
+          const jp = projectLattice(2.5, 3.16, 2.0);
+          ctx.save();
+          ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = light ? "rgba(67, 56, 202, 0.85)" : "rgba(165, 180, 252, 0.88)";
+          ctx.fillText("Planar Jordan Wall (x = 2.5)", jp.sx, jp.sy - 4);
+          ctx.restore();
+        }
+
+        // 8. Post-Pass Collision-Free 2D Pill Label Layout with Leader Lines
+        drawDeoverlappedLabels(labelCandidates, light);
+
+        ctx.restore();
+      }
+
+      function drawAxisTicks(light, zForX, yPillar, xForZ) {
+        ctx.save();
+        ctx.font = "600 9.8px ui-monospace, SFMono-Regular, Menlo, monospace";
+        const dimX = light ? "rgba(190, 18, 60, 0.88)" : "rgba(253, 164, 175, 0.88)";
+        const dimY = light ? "rgba(109, 40, 217, 0.88)" : "rgba(196, 181, 253, 0.88)";
+        const dimZ = light ? "rgba(3, 105, 161, 0.88)" : "rgba(125, 211, 252, 0.88)";
+
+        const zOutX = zForX === 4 ? 4.18 : -0.18;
+        for (let x = 0; x <= 4; x++) {
+          const p = projectLattice(x, -0.14, zOutX);
+          ctx.fillStyle = dimX;
+          ctx.textAlign = "center";
+          ctx.fillText(`x=${x}:${AXES.x.levels[x].tick}`, p.sx, p.sy + 11);
+        }
+
+        const xOutY = yPillar[0] === 0 ? -0.18 : 4.18;
+        const zOutY = yPillar[1] === 0 ? -0.18 : 4.18;
+        for (let y = 0; y <= 3; y++) {
+          const p = projectLattice(xOutY, y, zOutY);
+          ctx.fillStyle = dimY;
+          ctx.textAlign = "right";
+          ctx.fillText(`y=${y}:${AXES.y.levels[y].tick}`, Math.max(88, p.sx - 4), p.sy + 3);
+        }
+
+        const xOutZ = xForZ === 0 ? -0.18 : 4.18;
+        for (let z = 0; z <= 4; z++) {
+          const p = projectLattice(xOutZ, -0.14, z);
+          ctx.fillStyle = dimZ;
+          ctx.textAlign = xForZ === 0 ? "right" : "left";
+          const tx = xForZ === 0 ? p.sx - 4 : p.sx + 4;
+          ctx.fillText(`z=${z}:${AXES.z.levels[z].tick}`, tx, p.sy + 10);
+        }
+        ctx.restore();
+      }
+
+      function drawRuleNodeBody(node, p, famMatch, light, labelCollector) {
+        const st = effectiveStatus(node);
+        const isSelected = node.id === state.selectedId;
+        const isHovered = node.id === state.hoveredId;
+        const alpha = famMatch ? 1.0 : 0.16;
+
+        const baseR = node.closingTarget ? 9.0 : (node.watershed ? 8.0 : 7.0);
+        const r = Math.max(5.0, baseR * Math.min(1.28, Math.max(0.78, p.scale / 85)));
+
+        renderedNodesScreen.push({ node, sx: p.sx, sy: p.sy, r: r + 5, famMatch, depth: p.depth });
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        const pulseWave = 0.5 + 0.5 * Math.sin(state.pulse * 3.2);
+        const highlightWatershed = state.mode === "watershed" && (node.watershed || node.closingTarget || node.id === "unsat_kf_eye");
+        const highlightFrontier = state.mode === "frontier" && st === "unsat";
+
+        if (isSelected || isHovered || (famMatch && (highlightWatershed || highlightFrontier))) {
+          ctx.beginPath();
+          const haloR = r + (isSelected ? 7.5 : 4.2 + pulseWave * 2.4);
+          ctx.arc(p.sx, p.sy, haloR, 0, Math.PI * 2);
+          if (isSelected) {
+            ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.0;
+            ctx.fill();
+            ctx.stroke();
+          } else if (st === "unsat") {
+            ctx.fillStyle = "rgba(16, 185, 129, 0.23)";
+            ctx.fill();
+          } else if (node.watershed) {
+            ctx.fillStyle = "rgba(251, 191, 36, 0.23)";
+            ctx.fill();
+          }
+        }
+
+        if (st === "unsat") {
+          const d = r * 1.18;
+          ctx.beginPath();
+          ctx.moveTo(p.sx, p.sy - d);
+          ctx.lineTo(p.sx + d, p.sy);
+          ctx.lineTo(p.sx, p.sy + d);
+          ctx.lineTo(p.sx - d, p.sy);
+          ctx.closePath();
+          const grad = ctx.createRadialGradient(p.sx - d * 0.25, p.sy - d * 0.25, 1, p.sx, p.sy, d);
+          grad.addColorStop(0, "#6ee7b7");
+          grad.addColorStop(0.55, "#10b981");
+          grad.addColorStop(1, "#047857");
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = light ? "#064e3b" : "#ecfdf5";
+          ctx.lineWidth = node.closingTarget ? 1.8 : 1.2;
+          ctx.stroke();
+        } else if (st === "sat") {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+          const grad = ctx.createRadialGradient(p.sx - r * 0.3, p.sy - r * 0.3, 1, p.sx, p.sy, r);
+          grad.addColorStop(0, "#fda4af");
+          grad.addColorStop(0.55, "#f43f5e");
+          grad.addColorStop(1, "#9f1239");
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.strokeStyle = node.watershed ? "#fbbf24" : (light ? "#881337" : "rgba(255,255,255,0.75)");
+          ctx.lineWidth = node.watershed ? 2.1 : 1.1;
+          ctx.stroke();
+        } else if (st === "pending") {
+          ctx.beginPath();
+          ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2);
+          ctx.fillStyle = light ? "rgba(254, 243, 199, 0.92)" : "rgba(120, 53, 15, 0.72)";
+          ctx.fill();
+          ctx.save();
+          ctx.setLineDash([3, 2.5]);
+          ctx.strokeStyle = light ? "#d97706" : "#fbbf24";
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+          ctx.restore();
+        } else {
+          const s = r * 0.95;
+          roundRectPath(ctx, p.sx - s, p.sy - s, s * 2, s * 2, 3.5);
+          ctx.fillStyle = light ? "#9333ea" : "#a855f7";
+          ctx.fill();
+          ctx.strokeStyle = light ? "#581c87" : "#f3e8ff";
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        if (famMatch && (state.showLabels || isSelected || isHovered)) {
+          let prio = 1;
+          if (isSelected) prio = 100;
+          else if (isHovered) prio = 90;
+          else if (node.closingTarget) prio = 70;
+          else if (st === "unsat") prio = 60;
+          else if (node.watershed) prio = 50;
+          else if (st === "pending") prio = 40;
+          labelCollector.push({ node, sx: p.sx, sy: p.sy, r, st, isSelected, isHovered, prio, depth: p.depth });
+        }
+      }
+
+      function rectsOverlapArea(a, b) {
+        const ox = Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0));
+        const oy = Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0));
+        return ox * oy;
+      }
+
+      function drawDeoverlappedLabels(items, light) {
+        placedLabelsDebug = [];
+        if (items.length === 0) return;
+
+        // Place highest-priority & frontmost labels first
+        items.sort((a, b) => (b.prio - a.prio) || (b.depth - a.depth));
+
+        const hudRects = getHudObstacleRects();
+        const nodeDiscs = renderedNodesScreen.filter(n => n.famMatch);
+        const placed = [];
+
+        // Candidate (mode, side, dy) offsets around node center (multi-tier for dense X-Y / Z-Y projections)
+        const dySteps = [0, -16, 16, -32, 32, -48, 48, -64, 64, -80, 80, -96, 96, -114, 114, -132, 132, -150, 150, -168, 168, -186, 186];
+        const tiers = [
+          { kind: "near", extraGap: 6, penBase: 0 },
+          { kind: "center", extraGap: 0, penBase: 14 },
+          { kind: "far", extraGap: 62, penBase: 26 },
+          { kind: "ultra", extraGap: 118, penBase: 38 },
+          { kind: "wide", extraGap: 174, penBase: 50 }
+        ];
+
+        ctx.save();
+        for (const item of items) {
+          const { node, sx, sy, r, st, isSelected, isHovered } = item;
+          const fontStr = (isSelected || node.closingTarget)
+            ? "700 10.2px -apple-system, BlinkMacSystemFont, sans-serif"
+            : "600 9.8px -apple-system, BlinkMacSystemFont, sans-serif";
+          ctx.font = fontStr;
+          const txt = node.short;
+          const tw = ctx.measureText(txt).width;
+          const bw = tw + 9;
+          const bh = 15;
+
+          const preferLeft = sx > vpWidth * 0.72;
+          const sides = preferLeft ? [-1, 1] : [1, -1];
+
+          let bestRect = null;
+          let bestScore = Infinity;
+
+          for (const tier of tiers) {
+            for (const dy of dySteps) {
+              if (tier.kind === "center" && Math.abs(dy) < 20) continue;
+              const sideList = tier.kind === "center" ? [0] : sides;
+              for (const side of sideList) {
+                const gap = r + tier.extraGap;
+                let x0 = side === 0 ? (sx - bw * 0.5) : (side > 0 ? (sx + gap) : (sx - gap - bw));
+                let y0 = sy + dy - bh * 0.5;
+
+                // Clamp inside stage bounds
+                x0 = Math.max(6, Math.min(vpWidth - bw - 6, x0));
+                y0 = Math.max(6, Math.min(vpHeight - bh - 6, y0));
+                const cand = { x0, y0, x1: x0 + bw, y1: y0 + bh };
+
+                // Compute penalty: label-label overlap + HUD overlap + covering other node centers + distance
+                let pen = tier.penBase + Math.abs(dy) * 0.45 + (side === sides[0] || side === 0 ? 0 : 8);
+                // Pad by 2px so labels maintain crisp breathing room
+                const padded = { x0: cand.x0 - 2, y0: cand.y0 - 2, x1: cand.x1 + 2, y1: cand.y1 + 2 };
+
+                for (let k = 0; k < placed.length; k++) {
+                  const ov = rectsOverlapArea(padded, placed[k]);
+                  if (ov > 0) pen += 5000 + ov * 25;
+                }
+                for (let k = 0; k < hudRects.length; k++) {
+                  const ov = rectsOverlapArea(cand, hudRects[k]);
+                  if (ov > 0) pen += 2500 + ov * 10;
+                }
+                for (let k = 0; k < nodeDiscs.length; k++) {
+                  const nd = nodeDiscs[k];
+                  const nr = nd.node.id === node.id ? (r - 1) : 6;
+                  const ndRect = { x0: nd.sx - nr, y0: nd.sy - nr, x1: nd.sx + nr, y1: nd.sy + nr };
+                  const ov = rectsOverlapArea(cand, ndRect);
+                  if (ov > 0) pen += (nd.node.id === node.id ? 900 : 1200) + ov * 12;
+                }
+
+                if (pen < bestScore) {
+                  bestScore = pen;
+                  bestRect = cand;
+                  if (pen < 1.0) break;
+                }
+              }
+              if (bestScore < 1.0) break;
+            }
+            if (bestScore < 1.0) break;
+          }
+
+          // Viewport-wide collision-free fallback scan when local tiers saturate on narrower stages
+          if (bestScore >= 5000) {
+            const xStep = Math.max(18, Math.round(bw * 0.28));
+            const yStep = 17;
+            for (let gy = 6; gy <= vpHeight - bh - 6; gy += yStep) {
+              for (let gx = 6; gx <= vpWidth - bw - 6; gx += xStep) {
+                const cand = { x0: gx, y0: gy, x1: gx + bw, y1: gy + bh };
+                const padded = { x0: cand.x0 - 2, y0: cand.y0 - 2, x1: cand.x1 + 2, y1: cand.y1 + 2 };
+                let collides = false;
+                for (let k = 0; k < placed.length; k++) {
+                  if (rectsOverlapArea(padded, placed[k]) > 0) { collides = true; break; }
+                }
+                if (collides) continue;
+                let pen = 80 + Math.hypot((gx + bw * 0.5) - sx, (gy + bh * 0.5) - sy) * 0.55;
+                for (let k = 0; k < hudRects.length; k++) {
+                  const ov = rectsOverlapArea(cand, hudRects[k]);
+                  if (ov > 0) pen += 2500 + ov * 10;
+                }
+                for (let k = 0; k < nodeDiscs.length; k++) {
+                  const nd = nodeDiscs[k];
+                  const nr = nd.node.id === node.id ? (r - 1) : 6;
+                  const ndRect = { x0: nd.sx - nr, y0: nd.sy - nr, x1: nd.sx + nr, y1: nd.sy + nr };
+                  const ov = rectsOverlapArea(cand, ndRect);
+                  if (ov > 0) pen += (nd.node.id === node.id ? 900 : 1200) + ov * 12;
+                }
+                if (pen < bestScore) {
+                  bestScore = pen;
+                  bestRect = cand;
+                }
+              }
+            }
+          }
+
+          if (bestScore >= 5000 && !isSelected && !isHovered) continue;
+          placed.push(bestRect);
+          placedLabelsDebug.push({ id: node.id, short: txt, ...bestRect });
+
+          // Leader line if displaced noticeably from node rim
+          const nearX = Math.max(bestRect.x0, Math.min(bestRect.x1, sx));
+          const nearY = Math.max(bestRect.y0, Math.min(bestRect.y1, sy));
+          const distToBox = Math.hypot(nearX - sx, nearY - sy);
+          if (distToBox > r + 4) {
+            ctx.beginPath();
+            ctx.moveTo(sx, sy);
+            ctx.lineTo(nearX, nearY);
+            ctx.strokeStyle = light ? "rgba(71, 85, 105, 0.42)" : "rgba(148, 163, 184, 0.40)";
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          }
+
+          // Pill box + text
+          ctx.font = fontStr;
+          ctx.fillStyle = light ? "rgba(255, 255, 255, 0.90)" : "rgba(7, 11, 20, 0.84)";
+          ctx.strokeStyle = isSelected
+            ? "#38bdf8"
+            : (st === "unsat" ? "rgba(16,185,129,0.50)" : (node.watershed ? "rgba(251,191,36,0.48)" : "rgba(148,163,184,0.26)"));
+          ctx.lineWidth = isSelected ? 1.4 : 1;
+          roundRectPath(ctx, bestRect.x0, bestRect.y0, bw, bh, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = st === "unsat"
+            ? (light ? "#065f46" : "#6ee7b7")
+            : (st === "sat" ? (light ? "#9f1239" : "#fecdd3") : (st === "pending" ? (light ? "#92400e" : "#fde68a") : (light ? "#581c87" : "#e9d5ff")));
+          ctx.textAlign = "left";
+          ctx.fillText(txt, bestRect.x0 + 4.5, bestRect.y0 + 11);
+        }
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 6. POINTER INTERACTION (ORBIT, PAN, ZOOM, HOVER, CLICK)
+      // =========================================================================
+      let dragging = false, dragMoved = false, dragShift = false;
+      let lastX = 0, lastY = 0;
+
+      function hitTestNode(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const mx = clientX - rect.left;
+        const my = clientY - rect.top;
+        // Check nodes front-to-back first
+        let best = null, bestDist = Infinity;
+        for (let i = renderedNodesScreen.length - 1; i >= 0; i--) {
+          const item = renderedNodesScreen[i];
+          if (!item.famMatch) continue;
+          const d = Math.hypot(mx - item.sx, my - item.sy);
+          if (d <= item.r + 3 && d < bestDist) {
+            best = item.node;
+            bestDist = d;
+          }
+        }
+        if (best) return best;
+        // Also allow clicking directly on a node's pill label!
+        for (let i = 0; i < placedLabelsDebug.length; i++) {
+          const lb = placedLabelsDebug[i];
+          if (mx >= lb.x0 && mx <= lb.x1 && my >= lb.y0 && my <= lb.y1) {
+            return NODES.find(n => n.id === lb.id) || null;
+          }
+        }
+        return null;
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        dragging = true;
+        dragMoved = false;
+        dragShift = e.shiftKey || e.button === 2;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener("contextmenu", e => e.preventDefault());
+
+      canvas.addEventListener("pointermove", e => {
+        if (dragging) {
+          const dx = e.clientX - lastX;
+          const dy = e.clientY - lastY;
+          if (Math.hypot(dx, dy) > 3) dragMoved = true;
+          lastX = e.clientX;
+          lastY = e.clientY;
+          state.autoSpin = false;
+          document.getElementById("chkSpin").checked = false;
+
+          if (dragShift) {
+            state.panX += dx;
+            state.panY += dy;
+          } else {
+            state.yaw += dx * 0.0075;
+            state.pitch = Math.max(-1.35, Math.min(1.35, state.pitch + dy * 0.0075));
+          }
+          tooltipEl.style.display = "none";
+          return;
+        }
+
+        const hit = hitTestNode(e.clientX, e.clientY);
+        state.hoveredId = hit ? hit.id : null;
+        canvas.style.cursor = hit ? "pointer" : "grab";
+        if (hit) {
+          const st = effectiveStatus(hit);
+          const coordTxt = formatCoord(hit);
+          const badgeCol = st === "unsat" ? "#10b981" : (st === "sat" ? "#f43f5e" : (st === "pending" ? "#f59e0b" : "#a855f7"));
+          const actionHint = st === "sat"
+            ? "downward SAT refutation cone"
+            : (st === "unsat" ? "upward UNSAT implication cone" : (hit.isCeiling ? "y=3 4CT ceiling plane" : "boundary details"));
+          tooltipEl.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:3px;">
+              <strong style="color:${badgeCol}">${esc(hit.short)}</strong>
+              <span class="mono" style="font-size:11px;color:var(--fg-muted)">${esc(coordTxt)}</span>
+            </div>
+            <div style="font-weight:600;margin-bottom:3px;">${esc(hit.title)}</div>
+            <div class="mono" style="font-size:11px;color:var(--fg-muted);">${esc(hit.formula)}</div>
+            <div style="font-size:10.5px;color:var(--accent);margin-top:4px;">Click to inspect ${actionHint} &rarr;</div>
+          `;
+          tooltipEl.style.display = "block";
+          tooltipEl.style.left = Math.min(window.innerWidth - 330, e.clientX + 14) + "px";
+          tooltipEl.style.top = Math.min(window.innerHeight - 135, e.clientY + 14) + "px";
+        } else {
+          tooltipEl.style.display = "none";
+        }
+      });
+
+      canvas.addEventListener("pointerup", e => {
+        if (!dragging) return;
+        dragging = false;
+        if (!dragMoved) {
+          const hit = hitTestNode(e.clientX, e.clientY);
+          if (hit) selectNode(hit.id, true);
+        }
+      });
+
+      canvas.addEventListener("pointerleave", () => {
+        tooltipEl.style.display = "none";
+        state.hoveredId = null;
+      });
+
+      canvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        const factor = Math.exp(-e.deltaY * 0.0012);
+        state.zoom = Math.max(0.50, Math.min(2.6, state.zoom * factor));
+      }, { passive: false });
+
+      // =========================================================================
+      // 7. UI CONTROLS, PRESETS, & SIDEBAR RENDERING
+      // =========================================================================
+      function countMarkedGridPoints() {
+        let downCnt = 0, upCnt = 0;
+        for (let x = 0; x <= 4; x++) {
+          for (let y = 0; y <= 3; y++) {
+            for (let z = 0; z <= 4; z++) {
+              if (isGridPointInDownCone(x, y, z)) downCnt++;
+              if (isGridPointInUpCone(x, y, z)) upCnt++;
+            }
+          }
+        }
+        return { downCnt, upCnt };
+      }
+
+      function syncPresetButtons() {
+        document.getElementById("btnWatershed").classList.toggle("active", state.mode === "watershed");
+        document.getElementById("btnFrontier").classList.toggle("active", state.mode === "frontier");
+        document.getElementById("btnJordanJump").classList.toggle("active", state.mode === "jordan");
+        document.getElementById("btnPeriodicity").classList.toggle("active", state.mode === "periodicity");
+        updateConeBanner();
+      }
+
+      function updateConeBanner() {
+        const box = document.getElementById("coneBannerBox");
+        const txt = document.getElementById("coneBannerText");
+        if (state.mode === "none") {
+          box.style.display = "none";
+          return;
+        }
+        box.style.display = "block";
+        const { downCnt, upCnt } = countMarkedGridPoints();
+        const lensNote = state.benchLens === "global" ? "" : ` <span class="badge badge-mono" style="margin-left:3px;">Lens: ${esc(state.benchLens)}</span>`;
+
+        if (state.mode === "watershed") {
+          if (state.benchLens === "global") {
+            const filterNote = state.familyFilter === "all"
+              ? `9 upward closing states; ${upCnt}/100 total z=4 UNSAT states incl. structural Eye/L3(a)`
+              : `9 upward closing states; ${upCnt}/100 active-filter z=4 UNSAT states`;
+            txt.innerHTML = `
+              <span style="color:var(--sat);font-weight:700;">&#9889; Super-Watershed <code class="mono">V71_CONSEC7_14OF20_5FL</code> (5 flips, I6C, ecc=17):</span>${lensNote}
+              Refutes <b>L1^(4-inv)</b>, <b>L1^(3)</b>, <b>L1^(20-inv)</b>, <b>L1-3(a)</b>, <b>FSE-2</b>, <b>L3(b)^(3)</b>, &amp; <b>Consec-7</b> (${downCnt}/100 downward states), isolating <span style="color:var(--unsat);font-weight:700;">Plan A0: All-20-Safe(Ialpha)</span> at <b>(2, 1, 4)</b> (${filterNote}, 0.037s UNSAT, 0/350+ SAT) as the <b>sole universal closing target</b>!
+            `;
+          } else if (state.benchLens === "V71_I6C") {
+            txt.innerHTML = `
+              <span style="color:var(--sat);font-weight:700;">&#9889; Base Watershed <code class="mono">V71_DEEP25_RAW0</code> (dist=25):</span>${lensNote}
+              On unmutated V71_I6C, refutes <b>L1</b>, <b>FSE-1^(3)</b>, <b>L4^(3)</b>, <b>L3(b)</b>, &amp; <b>P-EO^(3)</b> (${downCnt}/100 states), while 5 Pachner flips (<code class="mono">V71_CONSEC7_5FL</code>) refute sub-horizon rules globally!
+            `;
+          } else {
+            txt.innerHTML = `
+              <span style="color:var(--accent);font-weight:700;">Benchmark Lens Cone Summary:</span>${lensNote}
+              <b>${downCnt} / 100</b> downward SAT-refuted states vs <b>${upCnt} / 100</b> upward UNSAT-certified states (matching active family filter).
+            `;
+          }
+        } else if (state.mode === "frontier") {
+          txt.innerHTML = `
+            <span style="color:var(--unsat);font-weight:700;">&#10022; Universal Zero-Truncation UNSAT Frontier:</span>${lensNote}
+            ${upCnt > 0
+              ? `Active certified UNSAT rules carry upward across <b>${upCnt} / 100</b> stronger lattice states! Globally across all I6C planar disks, <b>Plan A0: All-20-Safe(Ialpha)</b> at <b>(2, 1, 4)</b> is the sole universal closing target.`
+              : `<b>0 / 100</b> deductive (y&le;2) states certified UNSAT under this non-planar g=1 control lens.`}
+          `;
+        } else if (state.mode === "jordan") {
+          txt.innerHTML = `
+            <span style="color:var(--accent);font-weight:700;">Planar Jordan Jump (x = 2 &rarr; 3):</span>${lensNote}
+            Local <code class="mono">C1-STRONG</code> (x&le;2: ${downCnt} states) cheats on local k-step rules (while global <b>All-20(Ia)</b> ALREADY holds at x=2 via F_t&subseteq;V_{0,3}^can + H_1(D;Z_2)=0!), and 1-shot <code class="mono">C1-POCKET</code> (x&ge;3: ${upCnt} UNSAT states) resolves V71_I6C!
+          `;
+        } else if (state.mode === "periodicity") {
+          txt.innerHTML = `
+            <span style="color:var(--accent);font-weight:700;">Periodicity Threshold (z = 0, 1 &rarr; 2+):</span>${lensNote}
+            Static 1-frame (z=0) and Open K-step (z=1: ${downCnt} states) are <b>SAT</b> even under <code class="mono">TRUE_Ueno</code>, proving closed 20-cycle monodromy (z&ge;2: ${upCnt} UNSAT states) is strictly required!
+          `;
+        } else if (state.mode === "node") {
+          const n = NODES.find(i => i.id === state.selectedId);
+          if (!n || n.isSatellite) {
+            txt.innerHTML = `<b>${esc(n ? n.short : "")}</b>:${lensNote} Out-of-lattice escape route / topological separator outside the (x,y,z) product box.`;
+          } else {
+            const st = effectiveStatus(n);
+            const c = countConePoints(n);
+            const cStr = esc(formatCoord(n));
+            if (c.type === "ceiling") {
+              txt.innerHTML = `<span style="color:var(--satel);font-weight:700;">4CT Reference Ceiling ${cStr}:</span>${lensNote} Full Kempe group <code class="mono">G_K</code> spans all <b>${c.count} / 100</b> ceiling states (y=3); Moonshot 1 targets a deductive proof strictly inside y&le;2.`;
+            } else if (st === "sat") {
+              txt.innerHTML = `<span style="color:var(--sat);font-weight:700;">Downward SAT Refutation Cone &darr;${cStr}:</span>${lensNote} <b>${esc(n.short)}</b> rules out all <b>${c.count} / 100</b> weaker integer states <code class="mono">(x'&le;${Math.floor(n.x)}, y'&le;${Math.floor(n.y)}, z'&le;${c.zCap})</code> [${esc(c.dims)}] for this predicate!`;
+            } else if (st === "unsat") {
+              txt.innerHTML = `<span style="color:var(--unsat);font-weight:700;">Upward UNSAT Implication Cone &uarr;${cStr}:</span>${lensNote} <b>${esc(n.short)}</b> automatically certifies all <b>${c.count} / 100</b> stronger integer states <code class="mono">(x'&ge;${Math.ceil(n.x)}, y'&ge;${Math.ceil(n.y)}, z'&ge;${c.zMin})</code> [${esc(c.dims)}]!`;
+            } else {
+              txt.innerHTML = `<span style="color:var(--pend);font-weight:700;">Open Boundary Node ${cStr}:</span>${lensNote} If UNSAT, certifies <b>${c.upIfUnsat}</b> upward states; if SAT, rules out <b>${c.downIfSat}</b> downward states.`;
+            }
+          }
+        }
+      }
+
+      function selectNode(id, activateNodeCone) {
+        state.selectedId = id;
+        if (activateNodeCone) {
+          state.mode = "node";
+        }
+        state.activeTab = "detail";
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "detail"));
+        syncPresetButtons();
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const body = document.getElementById("inspectorBody");
+        if (state.activeTab === "axes") {
+          body.innerHTML = `
+            <div class="note-callout">
+              <b>Why Monotonicity Multiplies Every Witness:</b> Each coordinate <code class="mono">(x, y, z)</code> defines a nested regime <code class="mono">C(x,y,z) = T_x &cap; S_y &cap; H_z</code> where higher coordinates impose stronger hypotheses (<code class="mono">C(x',y',z') &supseteq; C(x,y,z)</code> for <code class="mono">(x',y',z') &le; (x,y,z)</code>).
+              <br/><br/>
+              &bull; A single <b>SAT counterexample</b> at <code class="mono">(x,y,z)</code> automatically inhabits every weaker <code class="mono">(x'&le;x, y'&le;y, z'&le;z)</code>, ruling out the entire downward cone for that rule predicate.<br/>
+              &bull; An <b>EXACT UNSAT theorem</b> at <code class="mono">(x*,y*,z*)</code> automatically holds across every stronger <code class="mono">(x'&ge;x*, y'&ge;y*, z'&ge;z*)</code>.<br/>
+              &bull; <i>Distinct predicates at one coordinate:</i> Co-located rules (e.g. <code class="mono">L1 [t,t+1]</code> vs <code class="mono">FSE-2 [t_3,t_3+2]</code> at <code class="mono">(4,1,2)</code>) test different phase patterns at the same ambient strength and are tethered separately around the lattice pin.
+            </div>
+            ${["x", "y", "z"].map(k => {
+              const ax = AXES[k];
+              return `
+                <div class="card">
+                  <div class="section-title" style="color:${isLightTheme() ? ax.colorLight : ax.colorDark}">${esc(ax.name)}</div>
+                  <div style="display:flex;flex-direction:column;gap:6px;">
+                    ${ax.levels.map(lv => `
+                      <div style="font-size:12px;line-height:1.4;">
+                        <span class="badge badge-mono">${esc(lv.label)}</span>
+                        <span style="color:var(--fg-muted);margin-left:4px;">${esc(lv.desc)}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          `;
+          return;
+        }
+
+        if (state.activeTab === "directory") {
+          const groups = [
+            { title: "Universal UNSAT Frontier & Structural Laws", filter: n => effectiveStatus(n) === "unsat" },
+            { title: "Watershed SAT Refutations (V71_CONSEC7_5FL & DEEP25)", filter: n => effectiveStatus(n) === "sat" && n.watershed },
+            { title: "Static, Open K-Step, X_20 / DUAL-TAIT & C1-STRONG SAT Cheats", filter: n => effectiveStatus(n) === "sat" && !n.watershed },
+            { title: "Pending Boundary Nodes (Active Lens)", filter: n => effectiveStatus(n) === "pending" },
+            { title: "Out-of-Lattice Satellites & 4CT Ceiling", filter: n => effectiveStatus(n) === "satellite" }
+          ].filter(g => NODES.some(g.filter));
+          body.innerHTML = groups.map(g => {
+            const items = NODES.filter(g.filter);
+            return `
+              <div>
+                <div class="section-title">${esc(g.title)} (${items.length})</div>
+                <div class="node-list-group">
+                  ${items.map(n => {
+                    const st = effectiveStatus(n);
+                    const bClass = st === "unsat" ? "badge-unsat" : (st === "sat" ? "badge-sat" : (st === "pending" ? "badge-pend" : "badge-satel"));
+                    const bLabel = st === "unsat" ? "UNSAT" : (st === "sat" ? "SAT" : (st === "pending" ? "PEND" : (n.isCeiling ? "CEIL" : "SATEL")));
+                    const coord = n.isSatellite ? "Out" : formatCoord(n).replace(/\s+/g, "");
+                    return `
+                      <button class="node-row ${n.id === state.selectedId ? "selected" : ""}" data-pick="${esc(n.id)}">
+                        <div style="min-width:0;">
+                          <div style="font-weight:700;font-size:12px;">${esc(n.short)}</div>
+                          <div style="font-size:11px;color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(n.title)}</div>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                          <span class="mono" style="font-size:10.8px;color:var(--fg-muted);">${esc(coord)}</span>
+                          <span class="badge ${bClass}">${bLabel}</span>
+                        </div>
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          body.querySelectorAll("[data-pick]").forEach(btn => {
+            btn.addEventListener("click", () => selectNode(btn.dataset.pick, true));
+          });
+          return;
+        }
+
+        // Detail Tab
+        const n = NODES.find(item => item.id === state.selectedId) || NODES[0];
+        const st = effectiveStatus(n);
+        const bClass = st === "unsat" ? "badge-unsat" : (st === "sat" ? "badge-sat" : (st === "pending" ? "badge-pend" : "badge-satel"));
+        const bText = st === "unsat"
+          ? (n.closingTarget ? "SOLE UNIVERSAL UNSAT TARGET (PLAN A0)" : "EXACT UNSAT IN ACTIVE LENS")
+          : (st === "sat" ? (n.watershed ? "SUPER-WATERSHED SAT REFUTED (5FL / DEEP25)" : "SAT REFUTED (COUNTEREXAMPLE)") : (st === "pending" ? "PENDING / OPEN BOUNDARY" : (n.isCeiling ? "NON-DEDUCTIVE 4CT CEILING (y = 3)" : "OUT-OF-LATTICE ESCAPE / CONTROL")));
+
+        const cone = countConePoints(n);
+        const cDisp = esc(formatCoord(n));
+        const singleConeActive = state.mode === "node";
+        const focusBtnHtml = singleConeActive
+          ? `<span style="font-size:10.8px;color:var(--accent);font-weight:600;">&#10003; Isolated 3D Cone Active on Canvas</span>`
+          : `<button id="btnFocusNodeCone" style="font-size:11px;padding:3px 8px;">Isolate Only This Node's 3D Cone</button>`;
+
+        let coneHtml = "";
+        if (cone.type === "down") {
+          coneHtml = `
+            <div class="note-callout" style="border-color:rgba(244,63,94,0.38);background:var(--sat-soft);margin-top:9px;">
+              <b>Downward Monotonicity Cone &darr;${cDisp}:</b> Rules out <b>${cone.count} / 100</b> integer lattice states (<code class="mono">${esc(cone.dims)}</code> box <code class="mono">x'&le;${Math.floor(n.x)}, y'&le;${Math.floor(n.y)}, z'&le;${cone.zCap}</code>) for this predicate.
+              <div style="margin-top:5px;">${focusBtnHtml}</div>
+            </div>
+          `;
+        } else if (cone.type === "up") {
+          coneHtml = `
+            <div class="note-callout" style="border-color:rgba(16,185,129,0.4);background:var(--unsat-soft);margin-top:9px;">
+              <b>Upward Monotonicity Cone &uarr;${cDisp}:</b> Certifies <b>${cone.count} / 100</b> stronger integer states (<code class="mono">${esc(cone.dims)}</code> box <code class="mono">x'&ge;${Math.ceil(n.x)}, y'&ge;${Math.ceil(n.y)}, z'&ge;${cone.zMin}</code>).
+              <div style="margin-top:5px;">${focusBtnHtml}</div>
+            </div>
+          `;
+        } else if (cone.type === "ceiling") {
+          coneHtml = `
+            <div class="note-callout" style="border-color:rgba(168,85,247,0.42);background:var(--satel-soft);margin-top:9px;">
+              <b>4CT Ceiling Plane (y = 3):</b> Covers all <b>${cone.count} / 100</b> full-Kempe-group states (<code class="mono">${esc(cone.dims)}</code>). Moonshot 1 closes Lemma 3 deductively inside <code class="mono">y &le; 2</code>.
+              <div style="margin-top:5px;">${focusBtnHtml}</div>
+            </div>
+          `;
+        } else if (cone.type === "pending") {
+          coneHtml = `
+            <div class="note-callout" style="border-color:rgba(245,158,11,0.4);background:var(--pend-soft);margin-top:9px;">
+              <b>Decision Leverage at ${cDisp}:</b> Proving UNSAT certifies <b>${cone.upIfUnsat}</b> upward states; finding SAT rules out <b>${cone.downIfSat}</b> downward states.
+            </div>
+          `;
+        }
+
+        const siblings = !n.isSatellite
+          ? NODES.filter(o => !o.isSatellite && o.id !== n.id && o.x === n.x && o.y === n.y && o.z === n.z)
+          : [];
+
+        const siblingsHtml = siblings.length > 0 ? `
+          <div style="margin-top:9px;padding-top:8px;border-top:1px solid var(--border);">
+            <div class="section-title" style="margin-bottom:4px;">Co-Located Rules at Coordinate ${cDisp}:</div>
+            <div class="sibling-chips">
+              ${siblings.map(s => {
+                const sst = effectiveStatus(s);
+                const col = sst === "unsat" ? "var(--unsat)" : (sst === "sat" ? "var(--sat)" : "var(--pend)");
+                return `<button data-pick="${esc(s.id)}" style="font-size:11px;padding:3px 7px;border-color:${col};">${esc(s.short)} (${esc(sst.toUpperCase())})</button>`;
+              }).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        // Same-predicate deductive relatives
+        const entailed = !n.isSatellite
+          ? NODES.filter(o => isDominatedInPredicate(n, o))
+          : [];
+        const entailedHtml = entailed.length > 0 ? `
+          <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);">
+            <div class="section-title" style="margin-bottom:4px;">${st === "sat" ? "Weaker Same-Predicate Rules Dominated Downward:" : "Stronger Same-Predicate Rules Certified Upward:"}</div>
+            <div class="sibling-chips">
+              ${entailed.map(s => `<button data-pick="${esc(s.id)}" style="font-size:11px;padding:3px 7px;">${esc(s.short)} ${esc(formatCoord(s))}</button>`).join("")}
+            </div>
+          </div>
+        ` : "";
+
+        const yLevelDesc = Number.isInteger(n.y)
+          ? `<b>Y = ${n.y}</b> (${esc(AXES.y.levels[n.y].code)})`
+          : `<b>Y = ${esc(n.yFiberNote || n.y)}</b>`;
+
+        const zLevelDesc = Number.isInteger(n.z)
+          ? `<b>Z = ${n.z}</b> (${esc(AXES.z.levels[n.z].code)})`
+          : `<b>Z = ${esc(n.zHorizonNote || n.z)}</b>`;
+
+        const coordsSection = !n.isSatellite ? `
+          <div class="coord-grid">
+            <div class="coord-pill axis-x"><span><b>X = ${n.x}</b> (${esc(AXES.x.levels[n.x].code)})</span><span style="font-size:11px;color:var(--fg-muted);">Tether</span></div>
+            <div class="coord-pill axis-y"><span>${yLevelDesc}</span><span style="font-size:11px;color:var(--fg-muted);">Fibers</span></div>
+            <div class="coord-pill axis-z"><span>${zLevelDesc}</span><span style="font-size:11px;color:var(--fg-muted);">Horizon</span></div>
+          </div>
+        ` : `
+          <div class="coord-grid">
+            <div class="coord-pill"><span><b>Out-of-Lattice Escape / Control</b></span><span class="mono" style="font-size:11px;color:var(--fg-muted);">Tethered to (${n.anchor.join(",")})</span></div>
+          </div>
+        `;
+
+        body.innerHTML = `
+          <div class="card">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+              <span class="badge ${bClass}">${esc(bText)}</span>
+              <span class="badge badge-mono">${cDisp}</span>
+            </div>
+            <div style="font-size:14.5px;font-weight:700;line-height:1.3;">${esc(n.title)}</div>
+            <div class="mono formula-box">${esc(n.formula)}</div>
+            ${coordsSection}
+            <p class="prose-sm">${esc(n.summary)}</p>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11.6px;line-height:1.45;">
+              <b style="color:var(--fg-muted);">Verified Witness / Solver Record:</b><br/>
+              ${esc(n.witness)}
+            </div>
+            ${coneHtml}
+            ${siblingsHtml}
+            ${entailedHtml}
+          </div>
+
+          <div class="card">
+            <div class="section-title">Per-Benchmark Experimental Breakdown (7 Graphs)</div>
+            <table class="bench-table">
+              <thead>
+                <tr><th>Benchmark</th><th>Result</th><th>Exact Timing / Witness</th></tr>
+              </thead>
+              <tbody>
+                ${BENCHMARKS.map(b => {
+                  const row = n.bench[b.id] || ["PENDING", "—"];
+                  const rCode = row[0];
+                  const cls = rCode === "UNSAT" ? "badge-unsat" : ((rCode === "SAT" || rCode === "VIOL") ? "badge-sat" : "badge-pend");
+                  const activeCls = state.benchLens === b.id ? "active-lens" : "";
+                  return `
+                    <tr class="${activeCls}">
+                      <td>
+                        <div class="mono" style="font-weight:700;">${esc(b.label)}</div>
+                        <div style="font-size:10.3px;color:var(--fg-dim);">${esc(b.meta)}</div>
+                      </td>
+                      <td><span class="badge ${cls}">${esc(rCode)}</span></td>
+                      <td style="color:var(--fg-muted);line-height:1.35;">${esc(row[1])}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+
+        const btnFocus = document.getElementById("btnFocusNodeCone");
+        if (btnFocus) {
+          btnFocus.addEventListener("click", () => {
+            state.mode = "node";
+            syncPresetButtons();
+            renderInspector();
+          });
+        }
+        body.querySelectorAll("[data-pick]").forEach(btn => {
+          btn.addEventListener("click", () => selectNode(btn.dataset.pick, true));
+        });
+      }
+
+      // Wire Header Preset & Mode Buttons
+      document.getElementById("btnWatershed").addEventListener("click", () => {
+        state.mode = "watershed";
+        state.selectedId = "sat_v71_consec7_5fl";
+        syncPresetButtons();
+        renderInspector();
+      });
+      document.getElementById("btnFrontier").addEventListener("click", () => {
+        state.mode = "frontier";
+        state.selectedId = "unsat_all20_ia_c1s";
+        syncPresetButtons();
+        renderInspector();
+      });
+      document.getElementById("btnJordanJump").addEventListener("click", () => {
+        state.mode = "jordan";
+        state.selectedId = "sat_c1s_nofrozen";
+        state.showJordanWall = true;
+        document.getElementById("chkJordanWall").checked = true;
+        syncPresetButtons();
+        renderInspector();
+      });
+      document.getElementById("btnPeriodicity").addEventListener("click", () => {
+        state.mode = "periodicity";
+        state.selectedId = "sat_open_safe3";
+        syncPresetButtons();
+        renderInspector();
+      });
+      document.getElementById("btnClearCone").addEventListener("click", () => {
+        state.mode = "none";
+        syncPresetButtons();
+        renderInspector();
+      });
+
+      document.getElementById("btnProj").addEventListener("click", e => {
+        state.perspective = !state.perspective;
+        e.currentTarget.textContent = state.perspective ? "Perspective" : "Isometric";
+        e.currentTarget.classList.toggle("active", !state.perspective);
+      });
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        document.documentElement.classList.toggle("light");
+        document.documentElement.classList.toggle("dark");
+        renderInspector();
+      });
+      window.addEventListener("themechange", () => renderInspector());
+
+      document.getElementById("btnToggleLegend").addEventListener("click", e => {
+        state.legendCollapsed = !state.legendCollapsed;
+        document.getElementById("legendBody").classList.toggle("collapsed", state.legendCollapsed);
+        e.currentTarget.innerHTML = state.legendCollapsed ? "&#9656;" : "&#9662;";
+      });
+
+      // Family Filter Bar
+      document.querySelectorAll("#familyBar button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.familyFilter = btn.dataset.fam;
+          document.querySelectorAll("#familyBar button").forEach(b => b.classList.toggle("active", b === btn));
+          updateConeBanner();
+        });
+      });
+
+      // Benchmark Lens
+      document.getElementById("benchSelect").addEventListener("change", e => {
+        state.benchLens = e.target.value;
+        updateConeBanner();
+        renderInspector();
+      });
+
+      // Checkboxes
+      document.getElementById("chkGrid").addEventListener("change", e => { state.showGrid = e.target.checked; });
+      document.getElementById("chkJordanWall").addEventListener("change", e => { state.showJordanWall = e.target.checked; });
+      document.getElementById("chkSatellites").addEventListener("change", e => { state.showSatellites = e.target.checked; });
+      document.getElementById("chkLabels").addEventListener("change", e => { state.showLabels = e.target.checked; });
+      document.getElementById("chkSpin").addEventListener("change", e => { state.autoSpin = e.target.checked; });
+
+      // Camera Angle Buttons
+      document.getElementById("camFront").addEventListener("click", () => { state.yaw = -0.66; state.pitch = 0.42; state.panX = 76; state.panY = -16; });
+      document.getElementById("camXY").addEventListener("click", () => { state.yaw = 0.0; state.pitch = 0.05; state.panX = 56; state.panY = -10; });
+      document.getElementById("camXZ").addEventListener("click", () => { state.yaw = 0.0; state.pitch = 1.30; state.panX = 56; state.panY = 0; });
+      document.getElementById("camYZ").addEventListener("click", () => { state.yaw = -Math.PI / 2; state.pitch = 0.08; state.panX = 56; state.panY = -10; });
+      document.getElementById("camReset").addEventListener("click", () => { state.yaw = -0.66; state.pitch = 0.42; state.zoom = 0.84; state.panX = 76; state.panY = -16; });
+
+      // Optional URL hash deep-linking (e.g. #theme=light&mode=frontier&lens=T67&proj=iso&node=ceil_4ct_gk)
+      function applyHashParams() {
+        const raw = (window.location.hash || "").replace(/^#/, "");
+        if (!raw) return;
+        const params = new URLSearchParams(raw);
+        if (params.get("theme") === "light") {
+          document.documentElement.classList.add("light");
+          document.documentElement.classList.remove("dark");
+        } else if (params.get("theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.documentElement.classList.remove("light");
+        }
+        if (params.get("proj") === "iso") {
+          state.perspective = false;
+          const bp = document.getElementById("btnProj");
+          bp.textContent = "Isometric";
+          bp.classList.add("active");
+        }
+        const fam = params.get("fam");
+        if (fam && ["all", "l1", "fse", "l3", "structural"].includes(fam)) {
+          state.familyFilter = fam;
+          document.querySelectorAll("#familyBar button").forEach(b => b.classList.toggle("active", b.dataset.fam === fam));
+        }
+        const lens = params.get("lens");
+        if (lens && (lens === "global" || BENCHMARKS.some(b => b.id === lens))) {
+          state.benchLens = lens;
+          document.getElementById("benchSelect").value = lens;
+        }
+        const mode = params.get("mode");
+        if (mode && ["watershed", "frontier", "jordan", "periodicity", "node", "none"].includes(mode)) {
+          state.mode = mode;
+        }
+        const nodeId = params.get("node");
+        if (nodeId && NODES.some(n => n.id === nodeId)) {
+          state.selectedId = nodeId;
+          if (!mode) state.mode = "node";
+        }
+      }
+
+      // Sidebar Tabs
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+          renderInspector();
+        });
+      });
+
+      // Keyboard Shortcuts
+      window.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          state.mode = "none";
+          syncPresetButtons();
+          renderInspector();
+        }
+      });
+
+      // =========================================================================
+      // 8. ANIMATION LOOP
+      // =========================================================================
+      let lastTs = performance.now();
+      function frame(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        state.pulse += dt;
+        if (state.autoSpin && !dragging) {
+          state.yaw += dt * 0.28;
+        }
+        renderScene();
+        requestAnimationFrame(frame);
+      }
+
+      // Initialize UI
+      document.getElementById("btnFamAll").textContent = `All (${NODES.length})`;
+      document.getElementById("tabDirBtn").textContent = `All Rules (${NODES.length})`;
+      applyHashParams();
+      window.addEventListener("hashchange", () => { applyHashParams(); syncPresetButtons(); renderInspector(); });
+      syncPresetButtons();
+      renderInspector();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
