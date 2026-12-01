@@ -2300,6 +2300,189 @@ def solve_plan_a0_parallel(
     }
 
 
+def _solve_subset_locks_worker(T, v0, cyc, active_locks, no_sing, casc_k, q_out):
+    """Solve C1-STRONG + exact subset of half-locks `active_locks` <= {(t, 'L1'/'L2') : t in 0..19}."""
+    t0 = time.perf_counter()
+    V = T["V"]
+    cls, Qv, Sv = build_pure3cnf_c1strong_clauses(
+        T, v0, cyc, L=20, no_sing=no_sing, z5_rho=None, casc_k=casc_k
+    )
+    it = 0
+    cuts = 0
+    with Solver(name="cadical195", bootstrap_with=cls) as slv:
+        while True:
+            it += 1
+            if not slv.solve():
+                q_out.put({"status": "UNSAT", "it": it, "cuts": cuts, "time_s": round(time.perf_counter() - t0, 4)})
+                return
+            mset = set(slv.get_model())
+            cols = [
+                [-1 if v == v0 else (((1 if Sv(t, v) in mset else 0) << 1) | (1 if Qv(t, v) in mset else 0)) for v in range(V)]
+                for t in range(20)
+            ]
+            new_c = 0
+            for t, mode in active_locks:
+                ok_ia, lits_ia = ia_cut_steiner(T, v0, cyc, cols[t], mode)
+                if not ok_ia:
+                    slv.add_clause(ia_cut_to_bit_clause(cols[t], t, lits_ia, Qv, Sv))
+                    new_c += 1
+                    cuts += 1
+            if new_c == 0:
+                # Count total satisfied phases (out of 20) and half-locks (out of 40) on this exact witness!
+                sat_l1 = [t for t in range(20) if ia_cut_steiner(T, v0, cyc, cols[t], "L1")[0]]
+                sat_l2 = [t for t in range(20) if ia_cut_steiner(T, v0, cyc, cols[t], "L2")[0]]
+                sat_both = [t for t in range(20) if (t in sat_l1 and t in sat_l2)]
+                q_out.put({
+                    "status": "SAT",
+                    "it": it,
+                    "cuts": cuts,
+                    "n_phases_20": len(sat_both),
+                    "n_locks_40": len(sat_l1) + len(sat_l2),
+                    "failed_locks": [
+                        (t, m) for t in range(20) for m in ("L1", "L2")
+                        if not ia_cut_steiner(T, v0, cyc, cols[t], m)[0]
+                    ],
+                    "time_s": round(time.perf_counter() - t0, 4),
+                })
+                return
+
+
+def solve_subset_locks(
+    T: dict,
+    v0: int,
+    cyc: list[int],
+    active_locks: list[tuple[int, str]],
+    no_sing: bool = False,
+    casc_k: int = 4,
+    timeout_s: float = 12.0,
+) -> dict:
+    """Fork-timeout-safe zero-truncation solver for an arbitrary subset of the 40 (t, 'L1'/'L2') half-locks."""
+    ctx = mp.get_context("fork")
+    q = ctx.Queue()
+    p = ctx.Process(target=_solve_subset_locks_worker, args=(T, v0, cyc, active_locks, no_sing, casc_k, q))
+    p.start()
+    p.join(timeout_s)
+    if p.is_alive():
+        p.kill()
+        p.join()
+        return {"status": f"TIMEOUT({timeout_s:.0f}s)"}
+    return q.get() if not q.empty() else {"status": "ERROR"}
+
+
+def _grow_mss_40_worker(T, v0, cyc, no_sing, casc_k, n_restarts, seed, q_out):
+    """Fast unguarded MARCO Grow-MSS algorithm over the 40 (t, 'L1'/'L2') half-locks."""
+    import random as _rnd
+    t0 = time.perf_counter()
+    V = T["V"]
+    cls, Qv, Sv = build_pure3cnf_c1strong_clauses(T, v0, cyc, L=20, no_sing=no_sing, z5_rho=None, casc_k=casc_k)
+    top_base = max(abs(x) for c in cls for x in c)
+    locks40 = [(t, m) for t in range(20) for m in ("L1", "L2")]
+    rng = _rnd.Random(seed)
+
+    best_mss: list[tuple[int, str]] = []
+    best_phases = 0
+    best_failed: list[tuple[int, str]] = locks40[:]
+
+    for r_idx in range(n_restarts):
+        if time.perf_counter() - t0 > 8.0 and r_idx > 0:
+            break
+        order = list(locks40)
+        if r_idx > 0:
+            rng.shuffle(order)
+        cur_top = top_base
+        with Solver(name="cadical195", bootstrap_with=cls) as slv:
+            if not slv.solve():
+                q_out.put({"status": "BASE_UNSAT", "max_locks": 0, "max_phases": 0, "failed_locks": locks40, "time_s": round(time.perf_counter() - t0, 4)})
+                return
+            mset = set(slv.get_model())
+            cols = [[-1 if v == v0 else (((1 if Sv(t, v) in mset else 0) << 1) | (1 if Qv(t, v) in mset else 0)) for v in range(V)] for t in range(20)]
+            active_set = {lk for lk in locks40 if ia_cut_steiner(T, v0, cyc, cols[lk[0]], lk[1])[0]}
+
+            for cand_lk in order:
+                if cand_lk in active_set:
+                    continue
+                if time.perf_counter() - t0 > 9.5:
+                    break
+                cur_top += 1
+                gate = cur_top
+                test_set = active_set | {cand_lk}
+                ok_cand = False
+                for _ in range(120):
+                    if not slv.solve(assumptions=[gate]):
+                        slv.add_clause([-gate])  # Permanently retire failed trial gate
+                        break
+                    mset = set(slv.get_model())
+                    cols = [[-1 if v == v0 else (((1 if Sv(t, v) in mset else 0) << 1) | (1 if Qv(t, v) in mset else 0)) for v in range(V)] for t in range(20)]
+                    new_c = 0
+                    for t_l, m_l in test_set:
+                        ok_ia, lits_ia = ia_cut_steiner(T, v0, cyc, cols[t_l], m_l)
+                        if not ok_ia:
+                            cl_b = ia_cut_to_bit_clause(cols[t_l], t_l, lits_ia, Qv, Sv)
+                            if (t_l, m_l) in active_set:
+                                slv.add_clause(cl_b)  # Permanent UNGUARDED cut!
+                            else:
+                                slv.add_clause([-gate] + cl_b)
+                            new_c += 1
+                    if new_c == 0:
+                        ok_cand = True
+                        slv.add_clause([gate])  # Permanently commit cand_lk unguarded!
+                        # Bonus: harvest ALL additional locks satisfied by this model for free!
+                        for lk2 in locks40:
+                            if lk2 not in active_set and ia_cut_steiner(T, v0, cyc, cols[lk2[0]], lk2[1])[0]:
+                                active_set.add(lk2)
+                        break
+                if not ok_cand:
+                    pass
+                if len(active_set) == 40:
+                    for t_v, m_v in locks40:
+                        assert ia_cut_steiner(T, v0, cyc, cols[t_v], m_v)[0]
+                    q_out.put({
+                        "status": "PLAN_A0_SAT_COUNTEREXAMPLE_40_OF_40",
+                        "max_locks": 40,
+                        "max_phases": 20,
+                        "failed_locks": [],
+                        "time_s": round(time.perf_counter() - t0, 4),
+                    })
+                    return
+
+            n_ph = sum(1 for t in range(20) if (t, "L1") in active_set and (t, "L2") in active_set)
+            if (len(active_set), n_ph) > (len(best_mss), best_phases):
+                best_mss = sorted(active_set)
+                best_phases = n_ph
+                best_failed = [lk for lk in locks40 if lk not in active_set]
+
+    q_out.put({
+        "status": "MSS_CERTIFIED",
+        "max_locks": len(best_mss),
+        "max_phases": best_phases,
+        "failed_locks": best_failed,
+        "time_s": round(time.perf_counter() - t0, 4),
+    })
+
+
+def find_maximal_lock_subset(
+    T: dict,
+    v0: int,
+    cyc: list[int],
+    no_sing: bool = False,
+    casc_k: int = 4,
+    n_restarts: int = 4,
+    seed: int = 42,
+    timeout_s: float = 12.0,
+) -> dict:
+    """Fork-timeout-safe unguarded MARCO Grow-MSS 40-lock maximizer."""
+    ctx = mp.get_context("fork")
+    q = ctx.Queue()
+    p = ctx.Process(target=_grow_mss_40_worker, args=(T, v0, cyc, no_sing, casc_k, n_restarts, seed, q))
+    p.start()
+    p.join(timeout_s)
+    if p.is_alive():
+        p.kill()
+        p.join()
+        return {"status": "TIMEOUT", "max_locks": -1, "max_phases": -1, "time_s": timeout_s}
+    return q.get() if not q.empty() else {"status": "ERROR", "max_locks": -1}
+
+
 def _encode_binary_lt(bits_a: list[int], bits_b: list[int], alloc) -> tuple[int, list[list[int]]]:
     """Return literal `lt` <=> unsigned(bits_a) < unsigned(bits_b) (MSB-first), plus Tseitin clauses."""
     # Recursive from LSB to MSB: lt_0 = False; lt_{k+1} = (~a & b) | ((a == b) & lt_k)

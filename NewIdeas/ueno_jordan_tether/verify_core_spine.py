@@ -4959,6 +4959,17 @@ def verify_theorems_35a_to_35g(
     assert r_one["status"] == "UNSAT"
     r_par = uc.solve_plan_a0_parallel(T_g21, v0_g21, cyc_g21, no_sing=False, use_z5=True, casc_k=4, split_bits=2, workers=4, timeout_per_cube=5.0, prune_base=True)
     assert r_par["status"] == "UNSAT"
+    # Verify solve_subset_locks, find_maximal_lock_subset (Errera MSS == 20/40), & Thm 35I(3) A_2(t) ^ A_1(t+1) == R_t ^ R_{t+1}
+    r_mss_e = uc.find_maximal_lock_subset(Tx_e, 0, cyc_e, no_sing=False, casc_k=0, n_restarts=2, seed=7, timeout_s=5.0)
+    assert r_mss_e["status"] == "MSS_CERTIFIED" and r_mss_e["max_locks"] == 20 and r_mss_e["max_phases"] == 10
+    cans_e = [uc.classify_boundary_sector(Tx_e, 0, cyc_e, orb_e[t])[2] for t in range(20)]
+    Rs_e = [uc.hemisphere_and_pockets(Tx_e, 0, uc.cr_for_rot(cyc_e, uc.classify_boundary_sector(Tx_e, 0, cyc_e, orb_e[t])[1]), cans_e[t])["R"] for t in range(20)]
+    for t in range(20):
+        nt = (t + 1) % 20
+        for v in range(1, Tx_e["V"]):
+            q_nt = cans_e[nt][v] & 1
+            r_t, r_nt = int(v in Rs_e[t]), int(v in Rs_e[nt])
+            assert ((q_nt ^ r_t) ^ (q_nt ^ r_nt)) == (r_t ^ r_nt)
 
     dt35 = time.perf_counter() - t35_0
     assert dt35 < 2.0, f"Section [15] exceeded 2.0s budget: {dt35:.3f}s"

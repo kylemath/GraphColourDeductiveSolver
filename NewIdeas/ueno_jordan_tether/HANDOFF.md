@@ -42,13 +42,15 @@
 
 > **Retired Sub-Horizon Routes (`Do Not Reattempt`):** `Plan A1` (`Bridge Lemma L1^(4-inv)` / `L1^(3)` / `L1^(20-inv)`), `Plan A2` (`L3(a) + Bridge Lemma L3(b)^(4-inv)` / `L3(b)^(3)`), `FSE-2`, and `L1-3` are **formally retired (`SAT`)** on asymmetric `I6C` planar triangulations by **`V71_CONSEC7_14OF20_5FL`** and **`PockEvo_32_V67`** (**Theorem 31D**).
 
-### Definitive Route — `Plan A0`: **`All-20-Safe(Ialpha)` at `x = 2` (`C1-STRONG`) + Whole-Sphere Franklin/Lebesgue Unavoidable Collar Discharging & Multi-Ring Forward Spatial PDR**
-1. **Whole-Sphere Franklin/Lebesgue Unavoidable Collar Discharging Across $v^* \in V_5(T)$ (`Theorems 29C & 31D(3)`):**
-   - Since **Theorem 29C** (`(5,5,5,*,*)`) and **Theorem 31C** (`(5,5,5,5,d_4)`, `(6,*,6,5,5)` + $\deg(w_2,w_3,w_4)=6$, `R6_1r_k5`, `TYPE_II` `(5,*,5,*,5)` w/ $m_{\mathrm{in}} \le 8$) already close `84.4%` (`270/320`) of evolved `I6C` graphs, discharge Euler charge across $V_5(T) \cup V_6(T) \cup V_{\ge 7}(T)$ between the two remaining extremal brackets:
-     - **Degree-$6$-rich fullerene/Goldberg collars `(6, 6, 6, 6, 6)`** (`C60_Dual` [$V=32$], `Goldberg_T(2,0)` [$V=42$], both `C1-STRONG BASE = UNSAT` via Theorem 31B's Perimeter-Parity / `NO_r_ISLAND_V03_FLIPS` pipe obstruction across degree-$6$ rings), and
-     - **Degree-$7$-rich collars `(5, 7, 5, 7, 7)` / `(5, 7, 6, 7, 7)`** anchored at unavoidable Lebesgue degree-$7$ fans `(5,5,5,5,7,5,7)` / `(5,5,5,7,5,6,7)` (`T77_NoLe6Ge3`, $V=77$).
-2. **380-Bit Seam Spatial Craig Interpolation & Multi-Ring Forward PDR Closure (`Theorems 30B–C, 31B, & 31C`):**
-   - Extend Theorem 31C's $19$-bit/phase ($380$-bit) seam transition automaton ($\mathrm{Post}_{R7\_1r}(\Sigma_0^*) = \{\mathrm{shift}(\Sigma_0^*)\}$ and period-$10$ `Q1_R72` Forward PDR closure of `(R7_2r)^2 # B` and `(R7_2r # R6_3r) # B`) to inductive planar seam invariants (`P1–P3` + $H_1(D; \mathbb{Z}_2) = 0$ + Theorem 31B's Pocket-Bit & $3$-Step Extinction laws) closing the remaining $\le 2$-consecutive degree-$5$ collars (`M_75755_3r # Err` [$V=49$], `T67`, `R7_4r`, `Ring_d7_5r`, `T77_NoLe6Ge3`).
+### Definitive Remaining Uniform Route — `(3, 1, 4)` (`C1-POCKET + All-20(Ia)` on Static Closed $S^2$ — All Finite-Patch, Sub-Horizon, & Ring-Boundary Catalan Routes Retired!)
+1. **Why Finite-Patch & Ring-Boundary Catalan Routes Are Formally Retired (`Theorems 35F & 35I`):**
+   - [`FourColor/VerifiedRot633.lean`](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/VerifiedRot633.lean) already proves all 633 RSST configurations (including pure D-reducible `cf_20` [`6-(5,6,6,6,6,6)`, $r = 11$] within distance 2 of every isolated pentagon), whereas **Theorem 35I(1)** proves that even exact coupled 20-phase Catalan conservation $M_{\mathrm{cat}}^{(2)}(t+1) \equiv M_{\mathrm{cat}}^{(3)}(t)$ + `TRUE_Ueno` + `Strict3Cubes` + concrete $\delta(T_t) = 5$ planar exteriors $M_t$ is **`SAT` across all `6 / 6` light collars** (including `(6,6,6,6,6)`) via time-varying $M_t \neq M_{t+1}$.
+   - Likewise, `T67` and `HB_L5` formally refute `Bridge Lemma L2`, `FSE-All10`, `U1` (`All-20(Omega_cross != 0)`), and `U2` (`HalfCross-EvenOdd` `20/40` locks).
+2. **Sole Viable Computer-Free Target — The `(3, 0, 4)` Pole-Collapse & Universal Frozen-Core Dichotomy (`Theorem 35I(2)–(3)`):**
+   - Across `240` adversarially evolved $\kappa = 5, \delta = 5$ spheres ($V = 67..110$) and exact whole-sphere `MSS` censuses, `max_locks(x = 2) <= 36 / 40` (`0` hits at `37..40/40`) and **`max_locks(x = 3, C1-POCKET) <= 28 / 40`** (`#failed_locks >= 12`!).
+   - **Analytical Two-Step Global Target on Static Closed $S^2$:**
+     1. **Step A (`(3, 0, 4)` Frozen-Core Dichotomy):** Prove on static planar $T$ ($\chi(S^2) = 2$) that if `(3, 0, 4)` (`C1-POCKET` at `ia = 0`, which already kills `12/12` poles of `Goldberg(2,1)`, `25/27` of `T67`, `18/20` of `V71_I6C`, and `23/25` of `V71_CONSEC7_5FL`) admits a closed 20-cycle $\mathcal{O}$, then **$K_{\mathrm{frozen}}(\mathcal{O}) \neq \emptyset$** (verified `32/32` apex states on `HB_L5, T52, T67, T77, V71_I6C, V71_CONSEC7_5FL`).
+     2. **Step B (Frozen-Tether $\implies$ Full-40 `Ia` Obstruction):** Prove on static planar $T$ ($\chi(W_0(t)) = \chi(R_t) = +1$, Theorem 35D) that $z^* \in K_{\mathrm{frozen}}(\mathcal{O})$ + Theorem 22C's 2-step star conjugation + Hemisphere-Flip Complementarity $A_2(t) \oplus A_1(t+1) \equiv R_t \oplus R_{t+1}$ (Theorem 35I(3)) prevents all 40 half-locks from simultaneously holding around $\mathbb{Z}_{20}$.
 
 ---
 
