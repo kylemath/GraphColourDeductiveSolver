@@ -5018,6 +5018,11 @@ def verify_theorems_35a_to_35g(
         if v not in set(cyc4):
             s4.add_clause([Fv4(t, v) for t in range(20)])
     assert s4.solve(assumptions=list(Pk4)) is False
+    # Verify promoted ueno_core.solve_c1_pocket_2bit (20x sound cut mult) on Errera: Free SAT (K_frozen=[1]) vs NoFrozen UNSAT!
+    r_p2_fr = uc.solve_c1_pocket_2bit(Tx_e, 0, cyc_e, require_nofrozen=False, use_sym_cuts=True, timeout_s=5.0)
+    assert r_p2_fr["status"] == "SAT" and r_p2_fr["k_frozen"] == [1] and r_p2_fr["sym_mult"] == 20
+    r_p2_nf = uc.solve_c1_pocket_2bit(Tx_e, 0, cyc_e, require_nofrozen=True, use_sym_cuts=True, timeout_s=5.0)
+    assert r_p2_nf["status"] == "UNSAT"
 
     dt35 = time.perf_counter() - t35_0
     assert dt35 < 3.0, f"Section [15] exceeded 3.0s budget: {dt35:.3f}s"

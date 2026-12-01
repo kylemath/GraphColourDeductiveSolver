@@ -2648,3 +2648,197 @@ def solve_plan_a0_oneshot(
     return q.get() if not q.empty() else {"status": "ERROR"}
 
 
+def _solve_c1_pocket_2bit_worker(
+    T: dict,
+    v0: int,
+    cyc: list[int],
+    require_nofrozen: bool,
+    force_flip_v: int | None,
+    force_flip_t0: bool,
+    use_sym_cuts: bool,
+    max_rogues_per_phase: int,
+    q_out,
+) -> None:
+    """2-bit pure-3CNF C1-POCKET solver with 1-literal Steiner wall cuts [-Fv(t,rv)] + [-Qv(t+1,w)]
+    and 100% sound Z4 (or Z5 x Z4 when Aut exists) cut multiplication (zero symmetry assumption on solution)."""
+    t0 = time.perf_counter()
+    V = T["V"]
+    adj = T["adj"]
+    cyc_s = set(cyc)
+    L = 20
+    cls, Qv, Sv = build_pure3cnf_c1strong_clauses(T, v0, cyc, L=L, no_sing=False, z5_rho=None, casc_k=0)
+    f_off = max(abs(x) for c in cls for x in c)
+
+    def Fv(t: int, v: int) -> int:
+        return f_off + (t % L) * V + v + 1
+
+    extra: list[list[int]] = []
+    for v in range(V):
+        if v == v0 or v in cyc_s:
+            continue
+        for t in range(L):
+            q0, q2, fv = Qv(t, v), Qv(t + 2, v), Fv(t, v)
+            extra.append([-q0, -q2, fv])
+            extra.append([q0, q2, fv])
+            extra.append([-q0, q2, -fv])
+            extra.append([q0, -q2, -fv])
+        if require_nofrozen:
+            extra.append([Fv(t, v) for t in range(L)])
+    if force_flip_v is not None:
+        if force_flip_t0:
+            extra.append([Fv(0, force_flip_v)])
+        else:
+            extra.append([Fv(t, force_flip_v) for t in range(L)])
+
+    rho = find_z5_automorphism(T, v0, cyc) if use_sym_cuts else None
+    sym_maps: list[tuple[int, list[int]]] = []
+    if use_sym_cuts and rho is not None:
+        p_cur = list(range(V))
+        for d in range(5):
+            for m4 in range(4):
+                sym_maps.append(((8 * d + 5 * m4) % L, list(p_cur)))
+            p_cur = [rho[x] for x in p_cur]
+    elif use_sym_cuts:
+        p_id = list(range(V))
+        for m4 in range(4):
+            sym_maps.append((5 * m4, p_id))
+    else:
+        sym_maps.append((0, list(range(V))))
+
+    u5s = [[cyc[((2 * t) % 5 - 1 + j) % 5] for j in range(5)] for t in range(L)]
+    seen_cuts: set[tuple[int, ...]] = set()
+    its = 0
+    lock_cuts = 0
+    pock_cuts = 0
+
+    with Solver(name="cadical195") as slv:
+        slv.append_formula(cls)
+        slv.append_formula(extra)
+
+        def add_sym_clause(t: int, lits_fn) -> int:
+            cnt = 0
+            for dt, perm in sym_maps:
+                cl = lits_fn((t + dt) % L, perm)
+                key = tuple(cl)
+                if key not in seen_cuts:
+                    seen_cuts.add(key)
+                    slv.add_clause(cl)
+                    cnt += 1
+            return cnt
+
+        while True:
+            its += 1
+            if not slv.solve():
+                q_out.put({
+                    "status": "UNSAT",
+                    "iters": its,
+                    "lock_cuts": lock_cuts,
+                    "pock_cuts": pock_cuts,
+                    "sym_mult": len(sym_maps),
+                    "time_s": round(time.perf_counter() - t0, 4),
+                })
+                return
+            m = set(slv.get_model())
+            added = 0
+            for t in range(L):
+                _, u1, _, u3, _ = u5s[t]
+                vis = {u1}
+                dq = deque([u1])
+                while dq:
+                    x = dq.popleft()
+                    for y in adj[x]:
+                        if y != v0 and y not in vis and (Qv(t + 1, y) in m):
+                            vis.add(y)
+                            dq.append(y)
+                if u3 not in vis:
+                    bnd = sorted(w for x in vis for w in adj[x] if w != v0 and w not in vis and w not in cyc_s)
+                    lock_cuts += add_sym_clause(t, lambda tp, perm, b=bnd: [Qv(tp + 1, perm[w]) for w in b])
+                    added += 1
+            if added > 0:
+                continue
+
+            for t in range(L):
+                _, u1, u2, u3, _ = u5s[t]
+                par = {u1: None}
+                dq = deque([u1])
+                while dq:
+                    x = dq.popleft()
+                    for y in adj[x]:
+                        if y != v0 and y not in par and (Qv(t + 1, y) in m):
+                            par[y] = x
+                            dq.append(y)
+                W12 = set(par.keys())
+                P2 = {u2}
+                dq2 = deque([u2])
+                bnd_w: set[int] = set()
+                while dq2:
+                    x = dq2.popleft()
+                    for y in adj[x]:
+                        if y == v0:
+                            continue
+                        if y in W12:
+                            bnd_w.add(y)
+                        elif y not in P2:
+                            P2.add(y)
+                            dq2.append(y)
+                rogues = [v for v in range(V) if v != v0 and v not in cyc_s and (Fv(t, v) in m) and v not in P2]
+                if rogues:
+                    W_cert: set[int] = set()
+                    for z in (bnd_w | {u3}):
+                        cur = z
+                        while cur is not None and cur not in W_cert:
+                            W_cert.add(cur)
+                            cur = par[cur]
+                    wc_list = sorted(w for w in W_cert if w not in cyc_s)
+                    if force_flip_v is not None and force_flip_v in rogues:
+                        chosen = [force_flip_v] + [r for r in rogues if r != force_flip_v][: max(0, max_rogues_per_phase - 1)]
+                    else:
+                        chosen = rogues[:max_rogues_per_phase] if max_rogues_per_phase > 0 else rogues
+                    for rv in chosen:
+                        pock_cuts += add_sym_clause(
+                            t,
+                            lambda tp, perm, r_=rv, wc_=wc_list: [-Fv(tp, perm[r_])] + [-Qv(tp + 1, perm[w]) for w in wc_],
+                        )
+                    added += 1
+            if added == 0:
+                kf = [v for v in range(V) if v != v0 and v not in cyc_s and not any(Fv(t, v) in m for t in range(L))]
+                q_out.put({
+                    "status": "SAT",
+                    "iters": its,
+                    "lock_cuts": lock_cuts,
+                    "pock_cuts": pock_cuts,
+                    "sym_mult": len(sym_maps),
+                    "k_frozen": kf,
+                    "time_s": round(time.perf_counter() - t0, 4),
+                })
+                return
+
+
+def solve_c1_pocket_2bit(
+    T: dict,
+    v0: int,
+    cyc: list[int],
+    require_nofrozen: bool = False,
+    force_flip_v: int | None = None,
+    force_flip_t0: bool = False,
+    use_sym_cuts: bool = True,
+    max_rogues_per_phase: int = 3,
+    timeout_s: float = 30.0,
+) -> dict:
+    """Fork-timeout-safe 2-bit pure-3CNF C1-POCKET solver (1-literal Steiner wall cuts + sound Z5xZ4 cut mult)."""
+    ctx = mp.get_context("fork")
+    q = ctx.Queue()
+    p = ctx.Process(
+        target=_solve_c1_pocket_2bit_worker,
+        args=(T, v0, cyc, require_nofrozen, force_flip_v, force_flip_t0, use_sym_cuts, max_rogues_per_phase, q),
+    )
+    p.start()
+    p.join(timeout_s)
+    if p.is_alive():
+        p.kill()
+        p.join()
+        return {"status": f"TIMEOUT({timeout_s:.0f}s)"}
+    return q.get() if not q.empty() else {"status": "ERROR"}
+
+
+
