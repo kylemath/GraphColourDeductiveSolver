@@ -4959,24 +4959,72 @@ def verify_theorems_35a_to_35g(
     assert r_one["status"] == "UNSAT"
     r_par = uc.solve_plan_a0_parallel(T_g21, v0_g21, cyc_g21, no_sing=False, use_z5=True, casc_k=4, split_bits=2, workers=4, timeout_per_cube=5.0, prune_base=True)
     assert r_par["status"] == "UNSAT"
-    # Verify solve_subset_locks, find_maximal_lock_subset (Errera MSS == 20/40), & Thm 35I(3) A_2(t) ^ A_1(t+1) == R_t ^ R_{t+1}
+    # Verify solve_subset_locks, find_maximal_lock_subset (Errera MSS == 20/40), Thm 35I(3) A_2(t) ^ A_1(t+1) == R_t ^ R_{t+1},
+    # & Thm 35J(2)-(3): Ring_d7_1r/2r C1-POCKET+NoFrozen UNSAT, Ring_d7_4r C1S+NoFrozen SAT vs Z5 C1P UNSAT, & L2(t) cap L1(t+1) => R_t == R_{t+1}!
     r_mss_e = uc.find_maximal_lock_subset(Tx_e, 0, cyc_e, no_sing=False, casc_k=0, n_restarts=2, seed=7, timeout_s=5.0)
     assert r_mss_e["status"] == "MSS_CERTIFIED" and r_mss_e["max_locks"] == 20 and r_mss_e["max_phases"] == 10
     cans_e = [uc.classify_boundary_sector(Tx_e, 0, cyc_e, orb_e[t])[2] for t in range(20)]
     Rs_e = [uc.hemisphere_and_pockets(Tx_e, 0, uc.cr_for_rot(cyc_e, uc.classify_boundary_sector(Tx_e, 0, cyc_e, orb_e[t])[1]), cans_e[t])["R"] for t in range(20)]
+    psis_e = [[-1 if v == 0 else ((cans_e[t][v] ^ 1) if v in Rs_e[t] else cans_e[t][v]) for v in range(Tx_e["V"])] for t in range(20)]
+    cross_hits_e = 0
     for t in range(20):
         nt = (t + 1) % 20
         for v in range(1, Tx_e["V"]):
-            q_nt = cans_e[nt][v] & 1
+            a2_t, a1_nt = int(psis_e[t][v] in (1, 2)), int(psis_e[nt][v] in (1, 3))
             r_t, r_nt = int(v in Rs_e[t]), int(v in Rs_e[nt])
-            assert ((q_nt ^ r_t) ^ (q_nt ^ r_nt)) == (r_t ^ r_nt)
+            assert (a2_t ^ a1_nt) == (r_t ^ r_nt)
+            if a2_t == 1 and a1_nt == 1:
+                assert r_t == r_nt
+                cross_hits_e += 1
+    assert cross_hits_e == 0  # On Errera, A_2(t) cap A_1(t+1) == empty at all 20 phases!
+    # On V71_I6C (all_orbits), verify A_2(t) cap A_1(t+1) != empty AND every crossing vertex obeys R_t == R_{t+1}!
+    Tx_71, cyc_71, orb_71 = all_orbits["V71_I6C"]
+    cans_71 = [uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[2] for t in range(20)]
+    Rs_71 = [uc.hemisphere_and_pockets(Tx_71, 0, uc.cr_for_rot(cyc_71, uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[1]), cans_71[t])["R"] for t in range(20)]
+    psis_71 = [[-1 if v == 0 else ((cans_71[t][v] ^ 1) if v in Rs_71[t] else cans_71[t][v]) for v in range(Tx_71["V"])] for t in range(20)]
+    cross_hits = 0
+    for t in range(20):
+        nt = (t + 1) % 20
+        for v in range(1, Tx_71["V"]):
+            a2_t, a1_nt = int(psis_71[t][v] in (1, 2)), int(psis_71[nt][v] in (1, 3))
+            r_t, r_nt = int(v in Rs_71[t]), int(v in Rs_71[nt])
+            assert (a2_t ^ a1_nt) == (r_t ^ r_nt)
+            if a2_t == 1 and a1_nt == 1:
+                assert r_t == r_nt
+                cross_hits += 1
+    assert cross_hits > 0
+    # Theorem 35J(2): Ring_d7_1r/2r C1P+NoFrozen UNSAT & Ring_d7_4r Z5 C1P+NoFrozen UNSAT
+    for k_r in (1, 2):
+        Tkr = uc.tube_T([5] + [15] * k_r + [5], ["UDDD" * 5] + ["UD" * 15] * (k_r - 1) + ["UUUD" * 5], f"Ring_d7_{k_r}r")
+        cyck = uc.get_vertex_cycle(Tkr, 0)
+        sk, Cvk, Fvk, _, Pkk, tidk, _ = uc.make_closed_c1_pocket_20_solver(Tkr, 0, cyck)
+        for v in range(1, Tkr["V"]):
+            if v not in set(cyck):
+                sk.add_clause([Fvk(t, v) for t in range(20)])
+        assert sk.solve(assumptions=list(Pkk)) is False
+    T4r = uc.tube_T([5] + [15] * 4 + [5], ["UDDD" * 5] + ["UD" * 15] * 3 + ["UUUD" * 5], "Ring_d7_4r")
+    cyc4 = uc.get_vertex_cycle(T4r, 0)
+    rho4 = uc.find_z5_automorphism(T4r, 0, cyc4)
+    s4, Cv4, Fv4, _, Pk4, _, _ = uc.make_closed_c1_pocket_20_solver(T4r, 0, cyc4)
+    for t in range(20):
+        nt = (t + 4) % 20
+        for v in range(1, T4r["V"]):
+            rv = rho4[v]
+            for c in range(4):
+                s4.add_clause([-Cv4(t, v, c), Cv4(nt, rv, c)])
+            s4.add_clause([-Fv4(t, v), Fv4(nt, rv)])
+            s4.add_clause([Fv4(t, v), -Fv4(nt, rv)])
+    for v in range(1, T4r["V"]):
+        if v not in set(cyc4):
+            s4.add_clause([Fv4(t, v) for t in range(20)])
+    assert s4.solve(assumptions=list(Pk4)) is False
 
     dt35 = time.perf_counter() - t35_0
-    assert dt35 < 2.0, f"Section [15] exceeded 2.0s budget: {dt35:.3f}s"
+    assert dt35 < 3.0, f"Section [15] exceeded 3.0s budget: {dt35:.3f}s"
     print(
-        f"  Thms 35A–G certified: D2 Fraction conservation (T77_NoLe6Ge3 e55={e55_77nl}, T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
+        f"  Thms 35A–J certified: D2 Fraction conservation (T77_NoLe6Ge3 e55={e55_77nl}, T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
         f"New-D0 BOTH-OPEN(9,9) RAW UNSAT + 11/11 drops SAT, Hemisphere GB 20/20, C60 7F OPEN K=6 0-dec BCP + 7/7 drops SAT, "
-        f"DEG6_FORCE ({deg6_checks} edges), & ueno_core Z5/CASC4/1-shot/parallel G(2,1) UNSAT in {dt35:.3f}s [PASS]"
+        f"DEG6_FORCE ({deg6_checks} edges), ueno_core Z5/CASC4/1-shot/parallel G(2,1) UNSAT, & Thm 35J Ring_d7_1r/2r/4r + L2nL1 ({cross_hits} hits) in {dt35:.3f}s [PASS]"
     )
 
 
