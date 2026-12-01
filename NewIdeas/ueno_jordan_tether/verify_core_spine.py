@@ -4977,22 +4977,39 @@ def verify_theorems_35a_to_35g(
                 assert r_t == r_nt
                 cross_hits_e += 1
     assert cross_hits_e == 0  # On Errera, A_2(t) cap A_1(t+1) == empty at all 20 phases!
-    # On V71_I6C (all_orbits), verify A_2(t) cap A_1(t+1) != empty AND every crossing vertex obeys R_t == R_{t+1}!
+    # On V71_I6C (all_orbits), verify A_2(t) cap A_1(t+1) != empty, R_t == R_{t+1}, & Thm 35K(1)-(2) (Crossing-Pocket Dichotomy + Seam-Edge Law)!
     Tx_71, cyc_71, orb_71 = all_orbits["V71_I6C"]
     cans_71 = [uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[2] for t in range(20)]
-    Rs_71 = [uc.hemisphere_and_pockets(Tx_71, 0, uc.cr_for_rot(cyc_71, uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[1]), cans_71[t])["R"] for t in range(20)]
+    hps_71 = [uc.hemisphere_and_pockets(Tx_71, 0, uc.cr_for_rot(cyc_71, uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[1]), cans_71[t]) for t in range(20)]
+    Rs_71 = [hp["R"] for hp in hps_71]
     psis_71 = [[-1 if v == 0 else ((cans_71[t][v] ^ 1) if v in Rs_71[t] else cans_71[t][v]) for v in range(Tx_71["V"])] for t in range(20)]
     cross_hits = 0
+    seam_checks = 0
+    cyc_71_s = set(cyc_71)
     for t in range(20):
         nt = (t + 1) % 20
+        L_set, R_set, K23 = hps_71[t]["L"], hps_71[t]["R"], hps_71[t]["K23"]
+        for u in L_set:
+            for w in Tx_71["adj"][u]:
+                if w in R_set:
+                    if psis_71[t][u] in (1, 3) and psis_71[t][w] in (1, 3):
+                        assert cans_71[t][u] == 1 and cans_71[t][w] == 2 and w in K23
+                        seam_checks += 1
+                    if psis_71[t][u] in (1, 2) and psis_71[t][w] in (1, 2):
+                        assert cans_71[t][u] == 1 and cans_71[t][w] == 3 and w in K23
+                        seam_checks += 1
         for v in range(1, Tx_71["V"]):
             a2_t, a1_nt = int(psis_71[t][v] in (1, 2)), int(psis_71[nt][v] in (1, 3))
             r_t, r_nt = int(v in Rs_71[t]), int(v in Rs_71[nt])
             assert (a2_t ^ a1_nt) == (r_t ^ r_nt)
             if a2_t == 1 and a1_nt == 1:
                 assert r_t == r_nt
+                if v not in cyc_71_s:
+                    in_pock = (v in hps_71[t]["BL"]) or (v in hps_71[nt]["BL"]) or (v in hps_71[t]["AR"]) or (v in hps_71[nt]["AR"])
+                    is_f3 = (cans_71[t][v] == 3) and (cans_71[nt][v] == 2) and (v in hps_71[t]["K23"] or v in hps_71[t]["BR"])
+                    assert in_pock or is_f3
                 cross_hits += 1
-    assert cross_hits > 0
+    assert cross_hits > 0 and seam_checks > 0
     # Theorem 35J(2): Ring_d7_1r/2r C1P+NoFrozen UNSAT & Ring_d7_4r Z5 C1P+NoFrozen UNSAT
     for k_r in (1, 2):
         Tkr = uc.tube_T([5] + [15] * k_r + [5], ["UDDD" * 5] + ["UD" * 15] * (k_r - 1) + ["UUUD" * 5], f"Ring_d7_{k_r}r")
