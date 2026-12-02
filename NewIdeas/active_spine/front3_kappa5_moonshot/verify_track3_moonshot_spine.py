@@ -32,10 +32,10 @@ from collections import defaultdict, deque
 from pysat.solvers import Solver
 
 REPO_ROOT = "/Users/kylemathewson/GraphColourDeductiveSolver"
-sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/moonshot1_heawood_f3"))
-sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/ueno_jordan_tether"))
+sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/archive/moonshot1_heawood_f3"))
+sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/archive/ueno_jordan_tether"))
 sys.path.insert(0, "/Users/kylemathewson/.gemini/antigravity/brain/e9223762-c2b1-4ef7-ab6b-431eca7b9669/scratch")
-sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/track3_jordan_moonshot"))
+sys.path.insert(0, os.path.join(REPO_ROOT, "NewIdeas/archive/track3_jordan_moonshot"))
 
 import heawood_f3_explorer as hf
 import track2_petersen_even_2factor_repair as t2

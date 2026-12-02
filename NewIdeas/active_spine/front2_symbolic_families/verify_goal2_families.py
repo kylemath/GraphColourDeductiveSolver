@@ -8,11 +8,11 @@ from scipy.sparse import csc_matrix
 from scipy.optimize import linprog
 
 t0 = time.time()
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")) if "__file__" in globals() else os.getcwd()
+REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")) if "__file__" in globals() else os.getcwd()
 sys.path.insert(0, os.path.join(REPO, "referee_kit"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "ueno_jordan_tether"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "play4_book_proof"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "track1_zeroloop_pured"))
+sys.path.insert(0, os.path.join(REPO, "NewIdeas", "archive", "ueno_jordan_tether"))
+sys.path.insert(0, os.path.join(REPO, "NewIdeas", "archive", "play4_book_proof"))
+sys.path.insert(0, os.path.join(REPO, "NewIdeas", "archive", "track1_zeroloop_pured"))
 
 import generate_from_first_principles as gfp
 import ueno_core as uc
