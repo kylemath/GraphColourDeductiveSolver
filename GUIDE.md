@@ -73,3 +73,12 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
 | Unified 2-stratum 633 registry | `249` `D` + `384` `C` | `TangleEngine.TangleRegistry` | [`FourColor/Tangles/TangleCore.lean`](FourColor/Tangles/TangleCore.lean) |
 | 35 Kirchhoff discharging schemas | $w \in \{1,2\}$ at scale $10$ | `DischargingExec.schemas35` | [`FourColor/Discharging/DischargingData633.lean`](FourColor/Discharging/DischargingData633.lean) |
 | 3-gram incoming charge ceiling | $\text{cpVal} \le 6 \implies 60 - 4d \le 0$ | `SimpleGraph.SphericalMap.cpVal_le_six` | [`FourColor/Discharging/SphericalKirchhoffKarp.lean`](FourColor/Discharging/SphericalKirchhoffKarp.lean) |
+
+---
+
+## 4. Active Simplification Research & Proven Barriers (`NewIdeas/`)
+
+For ongoing proof-simplification work beyond the verified `633`-config baseline, start with:
+- **[`NewIdeas/RESEARCH_MAP.md`](NewIdeas/RESEARCH_MAP.md)** — the focused working set (`NewIdeas/active_spine/`) covering the 3 open simplification fronts (Pure-D Zero-Loop `deg 7..10`, Symbolic Families & 1-Anchor Collapse, and Primal $\kappa = 5$ `Law 3C-L1`).
+- **[`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md)** — proven dead ends, falsified conjectures, and exact mathematical obstructions (read before proposing new methods).
+- `NewIdeas/archive/` — historical explorations and superseded round logs (do not load unless retrieving a specific archived witness).
