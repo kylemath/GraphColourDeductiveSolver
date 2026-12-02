@@ -5010,6 +5010,21 @@ def verify_theorems_35a_to_35g(
                     assert in_pock or is_f3
                 cross_hits += 1
     assert cross_hits > 0 and seam_checks > 0
+    # Theorem 35L(1)-(2): A_2(t) cap A_1(t+1) cap C_5 == empty, 1-shell collar equivalences |R_t|==2 & |L_t|==3,
+    # and two-sided boundary-collapse lock obstruction on V71_I6C!
+    shell_checks_35l = 0
+    for t in range(20):
+        nt = (t + 1) % 20
+        u5_t = uc.cr_for_rot(cyc_71, uc.classify_boundary_sector(Tx_71, 0, cyc_71, orb_71[t])[1])
+        assert all(not (psis_71[t][u] in (1, 2) and psis_71[nt][u] in (1, 3)) for u in cyc_71)
+        nb_34 = {w for u in (u5_t[3], u5_t[4]) for w in Tx_71["adj"][u] if w != 0 and w not in cyc_71_s}
+        nb_012 = {w for u in (u5_t[0], u5_t[1], u5_t[2]) for w in Tx_71["adj"][u] if w != 0 and w not in cyc_71_s}
+        assert (len(Rs_71[t]) == 2) == all(cans_71[t][w] in (0, 1) for w in nb_34)
+        assert (len(hps_71[t]["L"]) == 3) == all(cans_71[t][w] in (2, 3) for w in nb_012)
+        if (len(Rs_71[t]) == 2 and len(hps_71[nt]["L"]) == 3) or (len(hps_71[t]["L"]) == 3 and len(Rs_71[nt]) == 2):
+            assert not (uc.ia_cut_steiner(Tx_71, 0, cyc_71, cans_71[t], "L2")[0] and uc.ia_cut_steiner(Tx_71, 0, cyc_71, cans_71[nt], "L1")[0])
+        shell_checks_35l += 1
+    assert shell_checks_35l == 20
     # Theorem 35J(2): Ring_d7_1r/2r C1P+NoFrozen UNSAT & Ring_d7_4r Z5 C1P+NoFrozen UNSAT
     for k_r in (1, 2):
         Tkr = uc.tube_T([5] + [15] * k_r + [5], ["UDDD" * 5] + ["UD" * 15] * (k_r - 1) + ["UUUD" * 5], f"Ring_d7_{k_r}r")
@@ -5044,9 +5059,215 @@ def verify_theorems_35a_to_35g(
     dt35 = time.perf_counter() - t35_0
     assert dt35 < 3.0, f"Section [15] exceeded 3.0s budget: {dt35:.3f}s"
     print(
-        f"  Thms 35A–J certified: D2 Fraction conservation (T77_NoLe6Ge3 e55={e55_77nl}, T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
+        f"  Thms 35A–L certified: D2 Fraction conservation (T77_NoLe6Ge3 e55={e55_77nl}, T77 e55={e55_77}, Ring_d7_5r e55={e55_5r}, C60 e55={e55_c60}), "
         f"New-D0 BOTH-OPEN(9,9) RAW UNSAT + 11/11 drops SAT, Hemisphere GB 20/20, C60 7F OPEN K=6 0-dec BCP + 7/7 drops SAT, "
-        f"DEG6_FORCE ({deg6_checks} edges), ueno_core Z5/CASC4/1-shot/parallel G(2,1) UNSAT, & Thm 35J Ring_d7_1r/2r/4r + L2nL1 ({cross_hits} hits) in {dt35:.3f}s [PASS]"
+        f"DEG6_FORCE ({deg6_checks} edges), ueno_core Z5/CASC4/1-shot/parallel G(2,1) UNSAT, & Thms 35J–L Ring_d7_1r/2r/4r + L2nL1 ({cross_hits} hits) in {dt35:.3f}s [PASS]"
+    )
+
+
+def verify_theorem_35m():
+    print("=== [16] THEOREM 35M: COUPLED `(T \\ {xy}) / {z1 = z2}` SPINE, JORDAN-DISK GLUING, & BARRIERS 35M-B1/B2 ===")
+    t35m_0 = time.perf_counter()
+
+    # 1. Build strictly-I6C ChiralHB_L5_STRICT_I6C (V=27, E=75, F=50) & non-Hamiltonian Tutte_46 (V=25, F=46)
+    faces_hb5_i6c = [
+        (0, 2, 3), (0, 2, 6), (0, 3, 4), (0, 4, 5), (0, 5, 6),
+        (1, 22, 23), (1, 22, 26), (1, 23, 24), (1, 24, 25), (1, 25, 26),
+        (2, 3, 7), (2, 6, 11), (2, 7, 11), (3, 4, 8), (3, 7, 8),
+        (4, 5, 9), (4, 8, 14), (4, 9, 14), (5, 6, 10), (5, 9, 10),
+        (6, 10, 11), (7, 8, 13), (7, 11, 12), (7, 12, 17), (7, 13, 17),
+        (8, 13, 14), (9, 10, 15), (9, 14, 15), (10, 11, 16), (10, 15, 16),
+        (11, 12, 16), (12, 16, 21), (12, 17, 21), (13, 14, 18), (13, 17, 18),
+        (14, 15, 19), (14, 18, 19), (15, 16, 20), (15, 19, 25), (15, 20, 25),
+        (16, 20, 21), (17, 18, 23), (17, 21, 22), (17, 22, 23), (18, 19, 24),
+        (18, 23, 24), (19, 24, 25), (20, 21, 26), (20, 25, 26), (21, 22, 26),
+    ]
+    Thb = uc.triang_from_faces(27, faces_hb5_i6c, "ChiralHB_L5_STRICT_I6C")
+    assert min(len(Thb["adj"][v]) for v in range(27)) == 5
+    assert uc.is_kappa5(Thb) and len(uc.find_nontrivial_5cuts(Thb)) == 0  # Strictly I6C!
+
+    # Theorem 35M(1): Universal z1 !~ z2 across ALL 75/75 edges of strictly-I6C Thb!
+    ef_hb = defaultdict(list)
+    for fi, (a, b, c) in enumerate(Thb["faces"]):
+        for u, w in ((a, b), (b, c), (c, a)):
+            ef_hb[(min(u, w), max(u, w))].append(fi)
+    assert len(ef_hb) == 75
+    for (u, w), (f1, f2) in ef_hb.items():
+        z1 = next(v for v in Thb["faces"][f1] if v not in (u, w))
+        z2 = next(v for v in Thb["faces"][f2] if v not in (u, w))
+        assert z2 not in Thb["adj"][z1]
+
+    def kempe_comp_txy(adj, x0, y0, phi, sv, cpair):
+        if phi[sv] not in cpair:
+            return set()
+        vis = {sv}
+        dq = deque([sv])
+        while dq:
+            u = dq.popleft()
+            for w in adj[u]:
+                if (u == x0 and w == y0) or (u == y0 and w == x0):
+                    continue
+                if w not in vis and phi[w] in cpair:
+                    vis.add(w)
+                    dq.append(w)
+        return vis
+
+    def is_0step_unlocked(adj, x0, y0, phi):
+        c0 = phi[x0]
+        return any(y0 not in kempe_comp_txy(adj, x0, y0, phi, x0, (c0, c)) for c in range(4) if c != c0)
+
+    def exact_prep_kempe_depth(adj, V, x0, y0, phi0, max_d=4):
+        if is_0step_unlocked(adj, x0, y0, phi0):
+            return 0
+        seen = {tuple(phi0)}
+        dq = deque([(list(phi0), 0)])
+        pairs = ((0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3))
+        while dq:
+            cur, d = dq.popleft()
+            if d >= max_d:
+                continue
+            for ca, cb in pairs:
+                vis_v = set()
+                for v in range(V):
+                    if cur[v] in (ca, cb) and v not in vis_v:
+                        comp = kempe_comp_txy(adj, x0, y0, cur, v, (ca, cb))
+                        vis_v |= comp
+                        if x0 in comp or y0 in comp:
+                            continue
+                        nxt = [(cb if cur[w] == ca else (ca if cur[w] == cb else cur[w])) if w in comp else cur[w] for w in range(V)]
+                        tn = tuple(nxt)
+                        if tn not in seen:
+                            if is_0step_unlocked(adj, x0, y0, nxt):
+                                return d + 1
+                            seen.add(tn)
+                            dq.append((nxt, d + 1))
+        return -1
+
+    def verify_jordan_gluing_4col(T_g, x0, y0, phi_g, S_set):
+        """Verifies Theorem 35M(3): Jordan disk connectivity, boundary NMT, and explicit F_2 coboundary
+        gluing on G_0(S), G_1(S) producing a verified proper 4-coloring phi* of T_g! Also returns (b1_G0, b1_G1).
+        """
+        V_g, adj_g = T_g["V"], T_g["adj"]
+        S_bar = set(range(V_g)) - S_set
+        assert x0 in S_set and y0 in S_bar
+        for part in (S_set, S_bar):
+            st_v = next(iter(part))
+            vis_p = {st_v}
+            dq_p = deque([st_v])
+            while dq_p:
+                u = dq_p.popleft()
+                for w in adj_g[u]:
+                    if w in part and w not in vis_p:
+                        vis_p.add(w)
+                        dq_p.append(w)
+            assert len(vis_p) == len(part)
+        ta = [1 if c in (2, 3) else 0 for c in phi_g]
+        t_star = [ta[v] ^ (1 if v in S_set else 0) for v in range(V_g)]
+        for a, b, c in T_g["faces"]:
+            assert not (t_star[a] == t_star[b] == t_star[c])
+
+        eps_v = [0] * V_g
+        b1_pair = []
+        for in_v, out_v in (
+            ({v for v in S_set if phi_g[v] in (2, 3)}, {v for v in S_bar if phi_g[v] in (0, 1)}),
+            ({v for v in S_set if phi_g[v] in (0, 1)}, {v for v in S_bar if phi_g[v] in (2, 3)}),
+        ):
+            cid = {}
+            comps = []
+            for vset in (in_v, out_v):
+                for s in sorted(vset):
+                    if s not in cid:
+                        idx_c = len(comps)
+                        cset = {s}
+                        cid[s] = idx_c
+                        dq_c = deque([s])
+                        while dq_c:
+                            u = dq_c.popleft()
+                            for w in adj_g[u]:
+                                if w in vset and w not in cid:
+                                    cid[w] = idx_c
+                                    cset.add(w)
+                                    dq_c.append(w)
+                        comps.append(cset)
+            m_edges = 0
+            g_adj = defaultdict(list)
+            for u in in_v:
+                for w in adj_g[u]:
+                    if w in out_v:
+                        m_edges += 1
+                        req = 1 ^ (phi_g[u] & 1) ^ (phi_g[w] & 1)
+                        g_adj[cid[u]].append((cid[w], req))
+                        g_adj[cid[w]].append((cid[u], req))
+            c_eps = {}
+            n_cc = 0
+            for c_i in range(len(comps)):
+                if c_i not in c_eps:
+                    n_cc += 1
+                    c_eps[c_i] = 0
+                    dq_g = deque([c_i])
+                    while dq_g:
+                        uc_n = dq_g.popleft()
+                        for wc_n, rq in g_adj[uc_n]:
+                            want = c_eps[uc_n] ^ rq
+                            if wc_n not in c_eps:
+                                c_eps[wc_n] = want
+                                dq_g.append(wc_n)
+                            else:
+                                assert c_eps[wc_n] == want
+            for c_i, cset in enumerate(comps):
+                for v in cset:
+                    eps_v[v] = c_eps[c_i]
+            b1_pair.append(m_edges - len(comps) + n_cc)
+
+        phi_star = [((phi_g[v] ^ 2) if v in S_set else phi_g[v]) ^ eps_v[v] for v in range(V_g)]
+        for u, w in T_g["edges"]:
+            assert phi_star[u] != phi_star[w]
+        assert phi_star[x0] in (2, 3) and phi_star[y0] in (0, 1)
+        return tuple(b1_pair)
+
+    # 2. Verify Barrier 35M-B1 & Theorem 35M(2)-(3) on strictly-I6C ChiralHB_L5_STRICT_I6C witness!
+    phi_hb = [2, 3, 3, 1, 0, 3, 1, 0, 3, 2, 0, 2, 3, 2, 1, 3, 1, 1, 3, 0, 2, 0, 2, 0, 2, 1, 0]
+    x_hb, y_hb, z1_hb, z2_hb = 21, 26, 20, 22
+    assert phi_hb[x_hb] == 0 and phi_hb[y_hb] == 0 and phi_hb[z1_hb] == 2 and phi_hb[z2_hb] == 2
+    for u, w in Thb["edges"]:
+        if (u, w) != (x_hb, y_hb):
+            assert phi_hb[u] != phi_hb[w]
+    # Theorem 35M(2): Jordan Apex Separation holds (`z1 !~_{23} z2` and `z1 !~_{12} z2`)!
+    assert y_hb in kempe_comp_txy(Thb["adj"], x_hb, y_hb, phi_hb, x_hb, (0, 1))
+    assert y_hb in kempe_comp_txy(Thb["adj"], x_hb, y_hb, phi_hb, x_hb, (0, 3))
+    assert z2_hb not in kempe_comp_txy(Thb["adj"], x_hb, y_hb, phi_hb, z1_hb, (2, 3))
+    assert z2_hb not in kempe_comp_txy(Thb["adj"], x_hb, y_hb, phi_hb, z1_hb, (1, 2))
+    # Barrier 35M-B1: Exact preparatory sequential Kempe depth is 3 (refutes universal seq_d <= 2 on I6C!)
+    d_hb = exact_prep_kempe_depth(Thb["adj"], 27, x_hb, y_hb, phi_hb, max_d=3)
+    assert d_hb == 3
+    # Yet BOTH Team A and Team B unlock in 1 single Jordan disk toggle (Theorem 35M(3)), including |S_b|=7 & pure-forest b1==(0,0)!
+    b1_hb_a = verify_jordan_gluing_4col(Thb, x_hb, y_hb, phi_hb, {0, 1, 4, 5, 6, 7, 11, 12, 13, 16, 20, 21, 25})
+    phi_hb_b = [3 if c == 1 else (1 if c == 3 else c) for c in phi_hb]
+    b1_hb_b_min = verify_jordan_gluing_4col(Thb, x_hb, y_hb, phi_hb_b, {6, 7, 10, 16, 17, 21, 23})
+    b1_hb_b = verify_jordan_gluing_4col(Thb, x_hb, y_hb, phi_hb_b, {0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21})
+    assert b1_hb_a == (0, 0) and b1_hb_b == (0, 0) and len(b1_hb_b_min) == 2
+
+    # 3. Verify Barrier 35M-B2 on non-Hamiltonian Tutte_46 (b1_multi >= 1 even-holonomy cycle in G_k(S))!
+    faces_t46 = [
+        (0, 1, 6), (0, 1, 24), (0, 2, 10), (0, 2, 13), (0, 3, 17), (0, 3, 20),
+        (0, 6, 10), (0, 13, 17), (0, 20, 24), (1, 2, 3), (1, 2, 9), (1, 3, 23),
+        (1, 6, 7), (1, 7, 9), (1, 19, 22), (1, 19, 23), (1, 22, 24), (2, 3, 16),
+        (2, 5, 8), (2, 5, 9), (2, 8, 10), (2, 13, 14), (2, 14, 16), (3, 12, 15),
+        (3, 12, 16), (3, 15, 17), (3, 20, 21), (3, 21, 23), (4, 5, 7), (4, 5, 8),
+        (4, 6, 7), (4, 6, 10), (4, 8, 10), (5, 7, 9), (11, 12, 14), (11, 12, 15),
+        (11, 13, 14), (11, 13, 17), (11, 15, 17), (12, 14, 16), (18, 19, 21), (18, 19, 22),
+        (18, 20, 21), (18, 20, 24), (18, 22, 24), (19, 21, 23),
+    ]
+    Tt46 = uc.triang_from_faces(25, faces_t46, "Tutte_46")
+    phi_t46 = [1, 0, 0, 2, 0, 1, 2, 3, 2, 2, 3, 1, 0, 2, 3, 3, 1, 0, 1, 2, 0, 3, 3, 1, 2]
+    b1_t46 = verify_jordan_gluing_4col(Tt46, 1, 2, phi_t46, {0, 1, 3, 5, 6, 9, 11, 13, 16, 18, 19, 20, 21, 22, 23, 24})
+    assert sum(b1_t46) >= 1  # Non-forest even-holonomy cycle in G_k(S) that still glues consistently to 4-col!
+
+    dt35m = time.perf_counter() - t35m_0
+    assert dt35m < 2.0, f"Section [16] exceeded 2.0s budget: {dt35m:.3f}s"
+    print(
+        f"  Theorem 35M certified: strict-I6C ChiralHB_L5 (75/75 z1!~z2, ApexSep PASS, Barrier 35M-B1 seq_d={d_hb} vs "
+        f"1-toggle |S_b|=7 PASS) & non-Hamiltonian Tutte_46 even-holonomy gluing b1={b1_t46} in {dt35m:.3f}s [PASS]"
     )
 
 
@@ -5067,4 +5288,5 @@ if __name__ == "__main__":
     verify_theorems_33a_to_33d(T67)
     verify_theorems_34a()
     verify_theorems_35a_to_35g(all_orbits, T77, T5r)
-    print(f"\nALL ACTIVE CORE SPINE, THEOREMS 22–35G, & SUPER-WATERSHED BARRIER ASSERTIONS PASSED in {time.time() - t0:.2f}s!")
+    verify_theorem_35m()
+    print(f"\nALL ACTIVE CORE SPINE, THEOREMS 22–35M, & SUPER-WATERSHED BARRIER ASSERTIONS PASSED in {time.time() - t0:.2f}s!")
