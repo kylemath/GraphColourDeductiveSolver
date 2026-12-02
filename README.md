@@ -1,5 +1,7 @@
 # Deductive Lean 4 Proof of the Four-Colour Theorem
 
+> **Navigation Funnel (Macro → Narrow):** Start here or in **[`GUIDE.md`](GUIDE.md)** for the verified `633`-config Lean 4 proof baseline (`FourColor/` + `SimpleGraph/`) → **[`STATUS.md`](STATUS.md)** for the **3 active open simplification challenges** (`NewIdeas/active_spine/`) → **[`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md)** for proven dead ends. Agents: see **[`AGENTS.md`](AGENTS.md)**.
+
 <p align="center">
   <img src="screenshot.png" alt="Deductive Lean 4 Proof of the Four-Colour Theorem" width="720" />
 </p>

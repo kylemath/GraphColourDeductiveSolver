@@ -1,35 +1,20 @@
 ---
-description: Project conventions for the Graph Colouring / Four Colour Theorem research project
+description: Project conventions and focused reading order for the Four-Colour Theorem simplification repo
 alwaysApply: true
 ---
 
-# Graph Colour Project Conventions
+# Project Navigation & Conventions
 
-## Environment
-- Always use virtual environments for pip install — never install globally
-- Python venv at project root: `python3 -m venv .venv && source .venv/bin/activate`
+Follow **`AGENTS.md`** at the repository root as the canonical onboarding guide.
 
-## Agent System
-- Agents are numbered (e.g., Agent 1007, Agent 1012, Agent 1221)
-- Each agent gets a folder: `backgroundMaterial/agent[ID]/`
-- Agent reports are named `agent[ID]Report.md`
-- Sub-reports: `sub_[topic].md` alongside the main report
+## Mandatory Reading Order (Macro → Narrow)
+1. **`GUIDE.md`** — Verified `633`-config Lean 4 baseline (`FourColor/` + `SimpleGraph/`).
+2. **`STATUS.md`** — Current status & the **3 remaining narrow open challenges** (`NewIdeas/active_spine/`).
+3. **`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`** — Proven dead ends (never retry).
+4. **`NewIdeas/RESEARCH_MAP.md`** — Exact files and `< 9s` verification commands for `active_spine/`.
 
-## File Structure
-- Web demos: `folder/index.html` + separated `.css` and `.js` files, zero dependencies
-- Reports and plans: `.md` files with mathematical notation
-- Formalizations: `compute/` for Python, `lean4/` for Lean 4
-- Strategy documents: `SolvingFrameworkPlan/`
-- Proof navigator state: `ProofNavigator/`
-
-## Code Conventions
-- Never remove features or code that might be used elsewhere
-- Python: type hints, docstrings, test against known mathematical results
-- JavaScript: zero external dependencies, dark theme, canvas with devicePixelRatio
-- Lean 4: track `sorry` count, comment each sorry with TODO
-
-## Mathematical Writing
-- Use `$...$` for inline math in Markdown
-- Rate feasibility explicitly: Low / Medium-Low / Medium / Medium-High / High
-- Every analysis ends with concrete next steps
-- Be honest about uncertainty — "speculative" not "might work"
+## Context Hygiene
+- Do **not** read or scan `NewIdeas/archive/`, `GCOct26/`, `Papers/`, or `docs/` unless explicitly asked.
+- Do **not** break tracked baseline proof files in `FourColor/`, `SimpleGraph/`, `Challenge.lean`, or `referee_kit/`.
+- End goal is **human interpretability and eliminating computer checks**; use bit-parallel/binary search only to accelerate discovery, then re-abstract into human-readable proofs.
+- Never use BFS depth truncation for UNSAT claims.
