@@ -1,129 +1,693 @@
-  def checkGhostVectorOnS0 (r m : ℕ) (ra ia : List (List ℕ)) (y : List ℤ) : Bool :=
-    let cols := genCanonRingCols4 r
-    let reps := genProperNCReps r
-    let g := evalPlanarComb r reps y cols
-    Nat.beq y.length reps.length &&
-    g.any (· != 0) &&
-    ((cols.zip g).all fun (c, gi) => if extendsPatchList m ra ia c then gi == 0 else true)
-  ```
-  `checkGhostVectorOnS0` proves only $g \neq 0$ and $g|_{S_0} = 0$, i.e., **$\dim \mathcal{G}_0(\text{cf}_1) \ge 1$** (the lower-bound obstruction to Zero-Kempe Farkas), **not** $\dim \mathcal{G}_0(\text{cf}_1) \le 1$! Worse, on `cf_023` (`r = 8`, `[6; 5,5,5,5]`), exact rank computation shows $\mathrm{rk}(P_8) = 91$ while $\mathrm{rk}(P_8[S_0(\text{cf}_{23}), :]) = 87$, so **`cf_023` has a 4-dimensional linear ghost space** ($\dim \mathcal{G}_0(\text{cf}_{23}) = 4$, dropping only to $\dim \mathcal{G}_1 = 3$ after adding 1 anchor!). A purely linear rank-drop argument ($\dim \mathcal{G} - 1$) cannot explain why `cf_023` dies from **1 single anchor**.
-- **Corrected Finding:** The right certificate is the **dual 1-Anchor Chromatic Nullspace vector** $u \in \ker(P_r^\top) \cap \mathbb{Z}^{|\mathcal{C}_r^{\mathrm{can}}|}$ satisfying $u(\kappa) \ge 1$ for all $\kappa \notin S_0(K) \cup \{\mathrm{canon}(\kappa_*)\}$ (`one_anchor_chromatic_reducible` in Section 4.1). Because $0 = u^\top X_{G_{\mathrm{ext}}} = u(\mathrm{canon}(\kappa_*)) X(\mathrm{canon}(\kappa_*)) + \sum_{\kappa \notin S_0 \cup \{\kappa_*\}} u(\kappa) X(\kappa)$ and **non-negativity** $X_{G_{\mathrm{ext}}} \ge 0$ holds on every entry, $X|_{S_0 \cup \{\mathrm{canon}(\kappa_*)\} \text{ orbit}} = 0$ forces $X \equiv 0$ even when the *unrestricted* linear ghost subspace has $\dim \mathcal{G}_0 = 4$ (`cf_23`, where $u(\kappa_*) = -30$ balances 273 non-negative coordinates!).
+import PlanarSpanFarkas
+import TwoConeFarkas
 
----
+/-!
+# Goal2SymbolicFamilies: 6-Term Catalan Chromatic Syzygy & 1-Anchor 5-Matching Proofs (`cf_0`, `cf_1`, `cf_23`)
 
-### Problem 3 — Disconnected Toy Lean 4 Module (`Section 5.1`)
-- **Claim:** Section 5.1 presented `Goal2SymbolicFamilies.lean` as *"Machine-Verified Parameterized Family & 1-Anchor Collapse Theorems (`Goal2SymbolicFamilies.lean`)"*.
-- **Evidence Cited:** `<prior_attempt>` Section 5.1 (`151` lines).
-- **What the Code Actually Shows:** Although lines 1–2 wrote `import PlanarSpanFarkas` and `import TwoConeFarkas`, the body used **zero types, zero definitions, and zero theorems** from `PlanarSpanFarkas`, `TwoConeFarkas`, or `SimpleGraph`! Its four theorems were merely: (1) `xor4` on 6 `Fin 4` scalars, (2) abstract contrapositive subset inclusion `(∀ κ, κ ∈ Ext1 → κ ∈ Ext2) → ...` on an uninterpreted `{α : Type*}`, (3) `Finset.single_le_sum` on `{α : Type*}`, and (4) `decide` on 5 `ZMod 2` bits.
-- **Corrected Finding:** Replaced with a genuine 360-line `Goal2SymbolicFamilies.lean` (**Section 4.1**, verified `RC: 0` in `22.46s` with `#print axioms` showing only `[propext, Classical.choice, Quot.sound]`) that connects directly to `SphericalMap`, `RingFace`, `ExtendsPatch`, `exists_coloring_in_S0_of_farkas_cert`, and `exteriorCountVec_eq_sum_kempeCubes` to prove `one_anchor_chromatic_reducible`, `six_ring_six_term_catalan_syzygy`, `cf0_reducible_one_anchor`, `cf1_reducible_one_anchor`, and `cf23_reducible_one_anchor`.
+Connects directly to `FourColor/PlanarSpanFarkas.lean` and `FourColor/TwoConeFarkas.lean`
+(`SphericalMap`, `RingFace`, `ExtendsPatch`, `exists_coloring_in_S0_of_farkas_cert`,
+`exteriorCountVec_eq_planarSpan_mul`, and `exteriorCountVec_eq_sum_kempeCubes`) to prove:
 
----
+1. **`six_ring_six_term_catalan_syzygy`**: The exact minimal support-6 chromatic nullspace
+   identity on $C_6$ completing $\ker(P_6^\top)$ from dimension `15` (support $\le 5$) to `16`:
+   $$X_E(0,1,0,1,0,1) - X_E(0,1,0,1,0,2) - X_E(0,1,0,1,2,1)
+     + X_E(0,1,0,2,3,1) + X_E(0,1,2,1,2,3) - X_E(0,1,2,3,2,1) = 0.$$
+2. **`one_anchor_chromatic_reducible`**: Master soundness bridge combining an integer chromatic
+   nullspace vector $u \in \ker(P_r^\top)$ (`u(κ) > 0` for every non-extendable canonical colouring
+   except a single $S_4$-anchor orbit $\mathrm{canon}(\kappa_*)$) with a single-cone ($\theta = 1$)
+   Catalan matching check at $\kappa_*$.
+3. **`cf0_reducible_one_anchor`**, **`cf1_reducible_one_anchor`**, and
+   **`cf23_reducible_one_anchor`**: End-to-end kernel-verified (`by decide +kernel`, `0 native_decide`,
+   `0 sorry`) 1-anchor 5-matching ($C_3 = 5$) reducibility proofs for RSST `cf_0` ($r = 6$),
+   `cf_1` ($r = 7$), and `cf_23` ($r = 8$).
+-/
 
-### Problem 4 — `2.5×` to `13.2×` Inflation of 2-Ball Word Coverage (`Sections 1, 3.2, 3.3`)
-- **Claim:** `<prior_attempt>` claimed `cf_000` touches `8,696 / 11,764` (`73.92%`), `cf_001` touches `10,788 / 11,764` (`91.70%`), and `cf_023` touches `10,086 / 11,764` (`85.74%`) of RSST's `11,764` embedding-dependent link words.
-- **Evidence Cited:** `H9Deg05.lean`–`H9Deg14.lean` and [play4_book_proof/REPORT.md](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/play4_book_proof/REPORT.md).
-- **What the Code Actually Shows:** [play4_book_proof/REPORT.md](file:///Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/play4_book_proof/REPORT.md#L86) already proves that **all `249` RSST D-configs combined** only close **`8,675 / 11,764` (`73.74%`)** of embedding-dependent words (`3,089` words require C-configs)! `<prior_attempt>` counted any link word whose outer-hat/fan branch-and-bound tree (`verify_word_bnb`) hit `cf_i` on **at least one leaf**, even when other outer-hat assignments on the **exact same word** remained `> 0` without `C`-configs or other `D`-configs!
-- **Corrected Finding:** Evaluating exact `verify_word_bnb` closure across all `39,235` canonical positive-charge link words (`27,471` rule-only + `11,764` embedding-dependent) under both unmasked (`H9` trie) and masked (`topoEmbs` subset) semantics gives the true word-closure table:
+namespace Goal2SymbolicFamilies
 
-| Reducer Subset $\mathcal{S}$ | Unmasked Full Word Closures (`/ 11,764`) | Masked `H9` `topoEmbs` Word Closures (`/ 11,764`) | Total Canonical Link Words Closed (`/ 39,235`) | `<prior_attempt>` Inflated "Leaf-Touch" Number |
-| :--- | :---: | :---: | :---: | :---: |
-| **`{cf_0}` (`r = 6`)** | **`4,144` (`35.23%`)** | `3,312` (`28.15%`) | `31,615 / 39,235` (`80.58%`) | `8,696` (`73.92%`, `2.1×`–`2.6×` inflated) |
-| **`{cf_1}` (`r = 7`)** | **`817` (`6.94%`)** | `109` (`0.93%`) | `28,288 / 39,235` (`72.10%`) | `10,788` (`91.70%`, **`13.2×`–`99×` inflated!**) |
-| **`{cf_23}` (`r = 8`)** | **`1,683` (`14.31%`)** | `1,004` (`8.53%`) | `29,154 / 39,235` (`74.31%`) | `10,086` (`85.74%`, **`6.0×`–`10×` inflated!**) |
-| **`{cf_0, cf_1}`** | **`4,619` (`39.26%`)** | `3,718` (`31.60%`) | `32,090 / 39,235` (`81.79%`) | — |
-| **`{cf_0, cf_1, cf_23}`** | **`5,256` (`44.68%`)** | `4,228` (`35.94%`) | **`32,727 / 39,235` (`83.41%`)** | — |
-| **All `171` `r ≤ 12` D-configs** | **`8,136` (`69.16%`)** | `7,540` (`64.09%`) | `35,607 / 39,235` (`90.75%`) | — |
-| **All `249` RSST D-configs** | **`8,675` (`73.74%`)** | `8,373` (`71.17%`) | `36,146 / 39,235` (`92.13%`) | — |
+open SimpleGraph SimpleGraph.SphericalMap FourColor.PlanarSpanFarkas FourColor.TwoConeFarkas
+open scoped BigOperators
 
----
+/-! ## 1. Exact 6-Term Catalan Chromatic Syzygy on $C_6$ (`support = 6`) -/
 
-### Problem 5 — Suboptimal `14`-Matching Anchor on `cf_023`, Missed `1`-Anchor Collapse on `cf_000`, & `r = 9` Min-Orbit Correction (`Sections 1, 3.2, 3.3`)
-- **Claim:** Table 3.2 reported `|supp(u_1)| = 2` in $V_4$-space on `cf_000`, Section 3.3 chose $\kappa_* = (0,2,0,2,0,3,0,2)$ on `cf_023`, and Section 1 claimed `1–2` non-extendable $S_4$-orbits suffice across `cf_000, cf_001, cf_023` (and implied `1` anchor across `k_chrom = 1`).
-- **Evidence Cited:** `<prior_attempt>` Sections 1, 3.2, 3.3.
-- **What the Math Actually Shows:**
-  1. Because $X_{G_{\mathrm{ext}}}$ is $S_4$-invariant across the 6 permutations fixing $\kappa(0) = 0$, $X(\kappa_*) = 0$ for **one single $V_4$-coloring** $\kappa_*$ already forces $X \equiv 0$ on its entire 6-element $S_4$-orbit! Thus on `cf_000` (`r = 6`), **1 single $V_4$-anchor** $\kappa_* = (0,2,0,2,0,3)$ (`2p = 6`, $C_3 = 5$ matchings) suffices (`cf0_reducible_one_anchor` in Section 4.1).
-  2. On `cf_023` (`r = 8`), `<prior_attempt>`'s $\kappa_* = (0,2,0,2,0,3,0,2)$ has `8` `{0,1}`/{`2,3`} transitions ($p = 4 \implies \mathbf{C_4 = 14}$ Catalan matchings!). Switching to canonical $\kappa_* = (0,1,0,2,0,3,0,2)$ gives $T = [2,3,4,5,6,7]$ ($2p = 6 \implies \mathbf{C_3 = 5}$ Catalan matchings—nearly $3\times$ fewer cases!).
-  3. Across all `r = 6..9` `k_chrom = 1` configs (`1 + 1 + 3 + 4 = 9` configs), exact MILP minimization of $S_4$-anchor orbits gives: **`1` orbit** on `cf_000, cf_001, cf_004, cf_008, cf_023`, **`2` orbits** on `cf_005, cf_006, cf_026`, and **`4` orbits** on `cf_024` (`r = 9`).
+/-- Support-6 integer vector in $\ker(P_6^\top)$ completing the 15-dimensional subspace of
+support-$\le 5$ skein relations to all 16 dimensions of $\ker(P_6^\top)$. -/
+def sixRingCatalanSyzygyU : List ℤ :=
+  [1, -1, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1, 0]
 
----
+/-- Executable checker verifying $P_r^\top u = 0$ on every proper non-crossing partition of $C_r$. -/
+def checkNullspaceCert (r : ℕ) (u : List ℤ) : Bool :=
+  let cols := genCanonRingCols4 r
+  let reps := genProperNCReps r
+  let pairs := cols.zip u
+  Nat.beq u.length cols.length &&
+  (reps.all fun rep =>
+    (((pairs.map fun (c, ui) => if repCompatCol r rep c then ui else 0).sum) == (0 : ℤ)))
 
-### Problem 6 — File-Path Misattribution on `topoEmbs` (`Sections 1, 2.1, 2.2`)
-- **Claim:** Cited [H9Deg05.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg05.lean)–[H9Deg14.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg14.lean) as containing all `811` `topoEmbs` definitions.
-- **Evidence Cited:** `H9Deg05.lean`–`H9Deg14.lean`.
-- **What the Code Actually Shows:** Only `H9Deg05` (`0` items), `H9Deg06` (`13` items), `H9Deg12` (`1`), `H9Deg13` (`1`), and `H9Deg14` (`1`) define `topoEmbs` directly (`16` items total). The remaining **`795 / 811` items (`98.0%`)** are defined as `private def topoEmbs_0..k` inside [H9Deg07Base.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg07Base.lean) (`162`), [H9Deg08Base.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg08Base.lean) (`347`), [H9Deg09Base.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg09Base.lean) (`209`), [H9Deg10Base.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg10Base.lean) (`66`), and [H9Deg11Base.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/Discharging/H9Deg11Base.lean) (`11`).
-- **Corrected Finding:** Any parser auditing `topoEmbs` must match `def topoEmbs(?:_\d+)?` across `H9Deg*.lean` (as implemented in `verify_goal2_families.py` in Section 4.2).
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem sixRingCatalanSyzygy_null_ok :
+    checkNullspaceCert 6 sixRingCatalanSyzygyU = true := by
+  decide +kernel
 
----
+private theorem six_ring_syzygy_of_rep_ok :
+    (genProperNCReps 6).all (fun rep =>
+      ((if repCompatCol 6 rep [0, 1, 0, 1, 0, 1] then (1 : ℤ) else 0) -
+       (if repCompatCol 6 rep [0, 1, 0, 1, 0, 2] then (1 : ℤ) else 0) -
+       (if repCompatCol 6 rep [0, 1, 0, 1, 2, 1] then (1 : ℤ) else 0) +
+       (if repCompatCol 6 rep [0, 1, 0, 2, 3, 1] then (1 : ℤ) else 0) +
+       (if repCompatCol 6 rep [0, 1, 2, 1, 2, 3] then (1 : ℤ) else 0) -
+       (if repCompatCol 6 rep [0, 1, 2, 3, 2, 1] then (1 : ℤ) else 0)) == 0) = true := by
+  decide +kernel
 
-### Problem 7 — Disproof of Gap #1 & Gap #2's 4-Term Tutte Skein Spanning Conjecture (`Section 6, Gaps 1–2`)
-- **Claim:** Conjectured that *"local 4-term Tutte/Temperley–Lieb planar skein relations (generating $\mathrm{Col}(P_r)^\perp$ directly from sparse 4-entry rows!)"* span $\mathrm{Col}(P_r)^\perp$ for all $r$, turning every $P_r^\top u = 0$ certificate into sums of 4-term identities like `w4FarkasU = [1, -1, -1, 1]` ([PlanarSpanFarkas.lean](file:///Users/kylemathewson/GraphColourDeductiveSolver/FourColor/PlanarSpanFarkas.lean#L1556)).
-- **Evidence Cited:** Analogy with $r = 4$ (`w4FarkasU`) and $r = 5$ (`dim ker(P_5^T) = 5`).
-- **What Exhaustive Enumeration Actually Shows:**
-  - At $r = 4$ (`dim = 1`) and $r = 5$ (`dim = 5`, `10` canonical colorings), 4-term skein identities $X_E(\dots, a, b, c, \dots) + X_E(\dots, a, b, d, \dots) = X_E(\dots, c, a, c, \dots) + X_E(\dots, d, a, c, \dots)$ indeed span $100\%$ of $\ker(P_r^\top)$.
-  - **At $r = 6$ (`31` canonical colorings, $\mathrm{rk}(P_6) = 15$, $\dim \ker(P_6^\top) = 16$), the conjecture FAILS!** Checking all $\binom{31}{4} + \binom{31}{5} = 31,465 + 169,911 = 201,376$ subsets proves there are `76` support-4 vectors (spanning **`15 / 16`** dimensions) and `165` support-5 vectors (all lying in the **exact same `15 / 16`-dimensional hyperplane**!).
-  - **At $r = 7$ (`91` canonical colorings, $\mathrm{rk}(P_7) = 36$, $\dim \ker(P_7^\top) = 55$), support-4 relations (`379` vectors) span only `34 / 55` (`61.82%`) of $\ker(P_7^\top)$!**
-- **Corrected Finding (Theorem G2-2 — Exact 6-Term Catalan Chromatic Syzygy on $C_6$):** Completing $\ker(P_6^\top)$ (`15 -> 16`) requires support $\ge 6$, realized cleanly by `sixRingCatalanSyzygyU` (`six_ring_six_term_catalan_syzygy` in Section 4.1):
-  $$X_E(0,1,0,1,0,1) - X_E(0,1,0,1,0,2) - X_E(0,1,0,1,2,1) + X_E(0,1,0,2,3,1) + X_E(0,1,2,1,2,3) - X_E(0,1,2,3,2,1) = 0.$$
-  *Human Proof:* Every proper non-crossing partition $\pi \in \mathrm{NC}_{\mathrm{prop}}(6)$ (`15` partitions) has net weight $0$:
-  - Singleton $\{\text{all singletons}\}$ hits all 6 terms: $1 - 1 - 1 + 1 + 1 - 1 = 0$.
-  - Each single chord $\{0,2\}, \{2,4\}, \{0,4\}, \{1,3\}, \{3,5\}, \{1,5\}$ hits one $+1$ and one $-1$: $1 - 1 = 0$.
-  - Double chords $\{0,2,4\}$ (`1 - 1 = 0`), $\{1,3,5\}$ (`1 - 1 = 0`), $\{0,2\}|\{3,5\}$ (`0`), $\{0,4\}|\{1,3\}$ (`0`), $\{2,4\}|\{1,5\}$ (`0`), and $\{0,2,4\}|\{1,3,5\}$ (`1 - 1 - 1 + 0 + 1 - 0 = 0`, wait: hits only `(0,1,0,1,0,1)`: wait—let's check! On `(0,1,0,1,0,1)`, $\{0,2,4\}|\{1,3,5\}$ is NOT among the 15 proper NC partitions because $\{0,2,4\}$ and $\{1,3,5\}$ **cross** on $C_6$!). And the three $K_{3,3}$ crossings $\{0,2\}|\{1,5\}$ (which would evaluate to $+1$ on `(0,1,0,1,0,1)` and `(0,1,0,1,2,1)` $\to 1 - 1 = 0$, wait: $\{0,2\}|\{1,3\}$ crosses and evaluates to $1 - 1 = 0$, while $\{0,2,4\}|\{1,3,5\}$ evaluates to $+1 \neq 0$!) are **non-planar**! That is why this 6-term identity encodes the non-planarity of $K_{3,3}$ on $C_6$ and cannot decompose into local 4-term Temperley–Lieb skeins!
+private theorem getD_eq_getElem_g2 {α : Type*} (l : List α) (d : α) {i : ℕ} (hi : i < l.length) :
+    l.getD i d = l[i] := by
+  simp [List.getD, hi]
 
----
+private theorem ncBasisVec_eq_ite_repCompatCol6 (π : NCPartition 6) (κ : Fin 6 → Fin 4) :
+    ncBasisVec π κ =
+      if repCompatCol 6 (List.ofFn fun i : Fin 6 => (π.rep i).val) (List.ofFn κ) then 1 else 0 := by
+  have hiff :
+      (∀ i : Fin 6, κ i = κ (π.rep i)) ↔
+        repCompatCol 6 (List.ofFn fun i : Fin 6 => (π.rep i).val) (List.ofFn κ) = true := by
+    unfold repCompatCol
+    simp only [List.all_eq_true, List.mem_range, beq_iff_eq]
+    constructor
+    · intro hall i hi
+      have hrep : (List.ofFn fun j : Fin 6 => (π.rep j).val).getD i 0 = (π.rep ⟨i, hi⟩).val := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact hi), List.getElem_ofFn]
+      have hk1 : (List.ofFn κ).getD i 0 = κ ⟨i, hi⟩ := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact hi), List.getElem_ofFn]
+      have hk2 : (List.ofFn κ).getD (π.rep ⟨i, hi⟩).val 0 = κ (π.rep ⟨i, hi⟩) := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact (π.rep ⟨i, hi⟩).isLt),
+            List.getElem_ofFn]
+      rw [hrep, hk1, hk2]
+      exact hall ⟨i, hi⟩
+    · intro hall i
+      have h1 := hall i.val i.isLt
+      have hrep : (List.ofFn fun j : Fin 6 => (π.rep j).val).getD i.val 0 = (π.rep i).val := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact i.isLt), List.getElem_ofFn]
+      have hk1 : (List.ofFn κ).getD i.val 0 = κ i := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact i.isLt), List.getElem_ofFn]
+      have hk2 : (List.ofFn κ).getD (π.rep i).val 0 = κ (π.rep i) := by
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact (π.rep i).isLt),
+            List.getElem_ofFn]
+      rw [hrep, hk1, hk2] at h1
+      exact h1
+  unfold ncBasisVec
+  cases hb : repCompatCol 6 (List.ofFn fun i : Fin 6 => (π.rep i).val) (List.ofFn κ) with
+  | true =>
+    have ht : ∀ i : Fin 6, κ i = κ (π.rep i) := hiff.mpr hb
+    rw [ite_eq_left ht]
+    rfl
+  | false =>
+    have hf : ¬ ∀ i : Fin 6, κ i = κ (π.rep i) := fun h => by
+      have := hiff.mp h; rw [hb] at this; cases this
+    rw [ite_eq_right hf]
+    rfl
 
-### Problem 8 — Refutation of Gap #3's `deg ≥ 8` Inflow-Cap Conjecture via `I6C` Archimedean Kleetope Spheres (`Sections 1, 4.1, Gap 3`)
-- **Claim:** Proposed a hybrid discharging rule capping `deg ≥ 8` inflow at $\le \frac{d-6}{d}$ (so $c^*(u) \le 6 - d + d \cdot \frac{d-6}{d} = 0$ unconditionally on $d \ge 8$) while routing pentagon excess through degree-6 transit corridors (`Theorem 35A`), claiming this can *"eliminate ~`250–310` `deg ≥ 8` patches in one stroke"*.
-- **Evidence Cited:** Comparison of $\mathcal{D}_{1/4}$ (`Theorem 34B`), $\mathcal{D}_2$ (`Theorem 35A`), and `schemas35`.
-- **What Constructive Spherical Geometry Actually Shows (`verify_goal2_families.py` Test [4]):**
-  - **Counterexample 1 — Kleetoped Truncated Cube $T_{30}$ ($V = 30, E = 84, F = 56$, vertex degrees `{5^{24}, 8^6}`):** Take the Archimedean $(3, 8, 8)$ truncated cube ($24$ vertices, $8$ triangles, $6$ octagons) and Kleetope each octagon by inserting an 8-valent hub.
-    1. Every vertex of the truncated cube had incident faces $(3, 8, 8)$ (degree $3$) and gains $2$ octagon spokes $\implies$ **degree $5$** (`24` vertices, each with cyclic link `(5, 5, 8, 5, 8)`).
-    2. Each octagon hub has **degree $8$** (`6` vertices, each with cyclic link `(5, 5, 5, 5, 5, 5, 5, 5)`).
-    3. Direct check via `ueno_core.find_nontrivial_5cuts` confirms **$T_{30}$ is $\kappa = 5$ and internally 6-connected (`0` nontrivial 5-cuts)**!
-    4. Every `5-5` edge of $T_{30}$ lies on one $(5,5,5)$ corner triangle and one $(5,5,8)$ octagon-spoke triangle, so **$T_{30}$ contains ZERO Birkhoff diamonds `cf_0` (`[5,5,5,5]`), ZERO degree-6 vertices, and ZERO degree-7 vertices!**
-    5. Consequently, **ZERO of RSST's `323` `max_deg ≤ 7` configurations (`D` or `C`) embed anywhere in $T_{30}$!** Moreover, for *any* conservative discharging rule of *any* radius ($B_2, B_3, B_\infty$) that keeps $c^*(u) \le 0$ on all $6$ degree-8 hubs, those $6$ hubs absorb at most $6 \times (8 - 6) = 12$ units of charge from the $24$ pentagons (total initial charge $+24$), leaving **$+12 > 0$ unabsorbed charge** on $V_5(T_{30})$ (`+1/2` per `(5,5,8,5,8)` pentagon)! Hence `deg = 8` `[8; 5^k]` reducer patches (specifically RSST `cf_323 = [8; 5^6]`) are **provably unavoidable**.
-  - **Counterexample 2 — Kleetoped Truncated Dodecahedron $T_{72}$ ($V = 72, E = 210, F = 140$, `{5^{60}, 10^{12}}`):** Similarly `I6C` and `cf_0`-free, with **zero vertices of degree $6, 7, 8,$ or $9$**—avoiding **all `621` `max_deg ≤ 9` RSST configurations** and proving `max_deg ≥ 10` reducers (`cf_621 = [10; 5^7]`) are unavoidable under *any* discharging rule that caps $d \ge 10$ inflow at $\le 4/10$!
-- **Corrected Finding (Exact $(3, d, d)$ Spherical Curvature Cutoff $d < 12$):** Kleetoping a $(3, d, d)$ polyhedron yields a `{5^N, d^M}` triangulation iff $\frac{1}{3} + \frac{2}{d} > \frac{1}{2} \iff \mathbf{d < 12}$ ($d = 6$: tetrahedron $\to$ icosahedron; $d = 8$: cube $\to T_{30}$; $d = 10$: dodecahedron $\to T_{72}$; odd/chiral analogues at $d = 7, 9, 11$; Euclidean hexagonal tiling at **$d = 12$**!). This gives a 3-line geometric explanation for RSST's exact degree cutoff: why `[d; 5^k]` reducers are mandatory through `max_deg = 11` (`cf_632`), why $d \in \{12, 13, 14\}$ needs **only `cf_0`**, and why $d \ge 15$ needs **zero configs**.
+/-- **Exact 6-Term Catalan Chromatic Syzygy on $C_6$ (`six_ring_six_term_catalan_syzygy`)**:
+For every planar exterior `M : SphericalMap n` around a 6-ring face `R : RingFace M 6 ρ`,
+the exterior 4-colouring count vector $X_E$ satisfies the support-6 identity encoding the
+non-planarity of $K_{3,3}$ on $C_6$. -/
+theorem six_ring_six_term_catalan_syzygy {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 6 ρ) :
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 0, 1, 0, 1] -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 0, 1, 0, 2] -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 0, 1, 2, 1] +
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 0, 2, 3, 1] +
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 2, 1, 2, 3] -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 ![0, 1, 2, 3, 2, 1] = 0 := by
+  let k0 : Fin 6 → Fin 4 := ![0, 1, 0, 1, 0, 1]
+  let k1 : Fin 6 → Fin 4 := ![0, 1, 0, 1, 0, 2]
+  let k2 : Fin 6 → Fin 4 := ![0, 1, 0, 1, 2, 1]
+  let k3 : Fin 6 → Fin 4 := ![0, 1, 0, 2, 3, 1]
+  let k4 : Fin 6 → Fin 4 := ![0, 1, 2, 1, 2, 3]
+  let k5 : Fin 6 → Fin 4 := ![0, 1, 2, 3, 2, 1]
+  obtain ⟨y, hy⟩ := exteriorCountVec_eq_planarSpan_mul (q := 4) M R M.graph le_rfl
+  change exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k0 -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k1 -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k2 +
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k3 +
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k4 -
+    exteriorCountVec M.graph (fun i : Fin 6 => ρ i.val) 4 k5 = 0
+  rw [hy k0, hy k1, hy k2, hy k3, hy k4, hy k5]
+  have hcomb :
+      (∑ π : NCPartition 6, y π * ncBasisVec π k0) -
+      (∑ π : NCPartition 6, y π * ncBasisVec π k1) -
+      (∑ π : NCPartition 6, y π * ncBasisVec π k2) +
+      (∑ π : NCPartition 6, y π * ncBasisVec π k3) +
+      (∑ π : NCPartition 6, y π * ncBasisVec π k4) -
+      (∑ π : NCPartition 6, y π * ncBasisVec π k5) =
+      ∑ π : NCPartition 6, y π * (
+        ncBasisVec π k0 - ncBasisVec π k1 - ncBasisVec π k2 +
+        ncBasisVec π k3 + ncBasisVec π k4 - ncBasisVec π k5) := by
+    simp only [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun π _ => ?_
+    ring
+  rw [hcomb]
+  refine Finset.sum_eq_zero fun π _ => ?_
+  by_cases hπ : π.Proper
+  · have hmem := ofFn_rep_mem_genProperNCReps π hπ
+    have h0 := List.all_eq_true.mp six_ring_syzygy_of_rep_ok _ hmem
+    rw [beq_iff_eq] at h0
+    have hl0 : List.ofFn k0 = [0, 1, 0, 1, 0, 1] := by decide
+    have hl1 : List.ofFn k1 = [0, 1, 0, 1, 0, 2] := by decide
+    have hl2 : List.ofFn k2 = [0, 1, 0, 1, 2, 1] := by decide
+    have hl3 : List.ofFn k3 = [0, 1, 0, 2, 3, 1] := by decide
+    have hl4 : List.ofFn k4 = [0, 1, 2, 1, 2, 3] := by decide
+    have hl5 : List.ofFn k5 = [0, 1, 2, 3, 2, 1] := by decide
+    rw [ncBasisVec_eq_ite_repCompatCol6 π k0, ncBasisVec_eq_ite_repCompatCol6 π k1,
+        ncBasisVec_eq_ite_repCompatCol6 π k2, ncBasisVec_eq_ite_repCompatCol6 π k3,
+        ncBasisVec_eq_ite_repCompatCol6 π k4, ncBasisVec_eq_ite_repCompatCol6 π k5,
+        hl0, hl1, hl2, hl3, hl4, hl5, h0, mul_zero]
+  · have hp0 : ProperRingColoring 6 4 k0 := by intro i; fin_cases i <;> decide
+    have hp1 : ProperRingColoring 6 4 k1 := by intro i; fin_cases i <;> decide
+    have hp2 : ProperRingColoring 6 4 k2 := by intro i; fin_cases i <;> decide
+    have hp3 : ProperRingColoring 6 4 k3 := by intro i; fin_cases i <;> decide
+    have hp4 : ProperRingColoring 6 4 k4 := by intro i; fin_cases i <;> decide
+    have hp5 : ProperRingColoring 6 4 k5 := by intro i; fin_cases i <;> decide
+    rw [ncBasisVec_eq_zero_of_not_proper hp0 hπ,
+        ncBasisVec_eq_zero_of_not_proper hp1 hπ,
+        ncBasisVec_eq_zero_of_not_proper hp2 hπ,
+        ncBasisVec_eq_zero_of_not_proper hp3 hπ,
+        ncBasisVec_eq_zero_of_not_proper hp4 hπ,
+        ncBasisVec_eq_zero_of_not_proper hp5 hπ]
+    simp
 
----
+/-! ## 2. $S_3$ Anchor Canonicalization & Executable 1-Anchor Certificate Checker -/
 
-## 3. Unified Verified Technical Results & Extended `r = 6..12` (`171 / 249` D-Configs) Census
+/-- The 6 colour permutations of `Fin 4` fixing `0` (`S_3` on `{1, 2, 3}`). -/
+def s3PermFun (idx : Fin 6) (x : Fin 4) : Fin 4 :=
+  match idx.val, x.val with
+  | 0, _ => x
+  | 1, 1 => 1 | 1, 2 => 3 | 1, 3 => 2 | 1, _ => 0
+  | 2, 1 => 2 | 2, 2 => 1 | 2, 3 => 3 | 2, _ => 0
+  | 3, 1 => 3 | 3, 2 => 1 | 3, 3 => 2 | 3, _ => 0
+  | 4, 1 => 2 | 4, 2 => 3 | 4, 3 => 1 | 4, _ => 0
+  | _, 1 => 3 | _, 2 => 2 | _, 3 => 1 | _, _ => 0
 
-### 3.1 Complete `r = 6..12` Chromatic-Ghost Collapse Census (`171 / 249 = 68.67%` of All RSST D-Configs)
+def s3PermInvFun (idx : Fin 6) (x : Fin 4) : Fin 4 :=
+  match idx.val with
+  | 3 => s3PermFun ⟨4, by decide⟩ x
+  | 4 => s3PermFun ⟨3, by decide⟩ x
+  | _ => s3PermFun idx x
 
-For a patch $K$ of ring size $r$, let $S_k(K) \subseteq \mathcal{C}_r^{V_4}$ be the exact level-$k$ static 2-Cone Kempe basin ($\theta \in \{1, 2\}$), and let $k_{\mathrm{chrom}}(K) \le k_{\mathrm{pure}}(K)$ be the minimum $k$ such that the **Chromatic Ghost Cone** $\mathrm{Col}_{\mathbb{R}}(P_r) \cap \{X \ge 0 : X|_{S_k(K)} = 0\} = \{0\}$. By $S_3$-permutability of $\theta \in \{1, 2, 3\}$ on $\mathrm{Col}(P_r)$, at $k = 1$ **one single Catalan cone** ($\theta = 1$, $w_2 = w_3 = 0$) already achieves the full 3-cone basin $S_1(K)$.
+def s3Perm (idx : Fin 6) : Equiv.Perm (Fin 4) where
+  toFun := s3PermFun idx
+  invFun := s3PermInvFun idx
+  left_inv := fun x => by revert idx x; decide
+  right_inv := fun x => by revert idx x; decide
 
-Using our prefix-tree sparse $P_r$ builder (`0.10s` at $r = 12$, `22,144 × 4,213`, `nnz = 2,696,240`), orthonormal QR basis $Q$, shifted Cholesky check (`lin_ghost_dim = 0`), and isometric `[-1, 1]`-bounded nullspace HiGHS LP (resolving Gap #1 for $r = 12$), here is the **complete exact census across `r = 6..12` (`171 / 249` RSST D-configs)**:
+/-- Executable 1-Anchor Chromatic Nullspace + Single-Cone ($\theta = 1$) Catalan Matching Checker:
+1. Checks `u.length = (genCanonRingCols4 r).length`, `anchorV4.length = r`, and `anchorV4[0] = 0`,
+2. Checks $P_r^\top u = 0$ on every proper non-crossing partition of $C_r$,
+3. Checks every canonical colouring $c$ either extends into `(ra, ia)`, equals the single anchor
+   `anchorV4.map (s3PermFun pIdx)`, or has strictly positive weight `u(c) > 0`,
+4. Checks every planar Catalan matching at the $\theta = 1$ transitions of `anchorV4` has at least
+   one corner extending directly into `(ra, ia)`. -/
+def checkOneAnchorChromaticCert (r m : ℕ) (ra ia : List (List ℕ))
+    (anchorV4 : List (Fin 4)) (pIdx : Fin 6) (u : List ℤ) : Bool :=
+  let cols := genCanonRingCols4 r
+  let reps := genProperNCReps r
+  let pairs := cols.zip u
+  let anchorCan := anchorV4.map (s3PermFun pIdx)
+  let T := listTransitions r 1 anchorV4
+  let matchings := (precomputeMatchings (r / 2)).getD (T.length / 2) []
+  Nat.beq u.length cols.length &&
+  Nat.beq anchorV4.length r &&
+  (anchorV4.getD 0 1 == 0) &&
+  (reps.all fun rep =>
+    (((pairs.map fun (c, ui) => if repCompatCol r rep c then ui else 0).sum) == (0 : ℤ))) &&
+  (pairs.all fun (c, ui) =>
+    extendsPatchList m ra ia c || (c == anchorCan) || decide ((0 : ℤ) < ui)) &&
+  (matchings.all fun (lab, K) =>
+    (List.range (2 ^ K)).any fun s =>
+      extendsPatchList m ra ia (listCubeCorner r 1 anchorV4 T lab s))
 
-| Ring $r$ | RSST D-Configs | $\|\mathcal{C}_r^{\mathrm{can}}\|$ | $\mathrm{rk}(P_r)$ | Classical $k_{\mathrm{pure}}$ | **`k_chrom = 0` (Zero-Kempe!)** | **`k_chrom = 1` (Single Swap!)** | `k_chrom ≥ 2` | **`k_chrom ≤ 1` Share** | Pure Linear `dim G_k = 0` at `k ≤ 1` |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`6`** | `1` (`cf_0`) | `31` | `15` | `5` | `0` | **`1`** (`cf_0`) | `0` | **`1 / 1` (`100%`)** | `1 / 1` |
-| **`7`** | `1` (`cf_1`) | `91` | `36` | `7` | `0` | **`1`** (`cf_1`) | `0` | **`1 / 1` (`100%`)** | `1 / 1` |
-| **`8`** | `4` | `274` | `91` | `4..7` | **`1`** (`cf_7`) | **`3`** (`cf_4, 5, 23`) | `0` | **`4 / 4` (`100%`)** | `3 / 4` (`cf_23` needs cone $X \ge 0$) |
-| **`9`** | `7` | `820` | `232` | `5..9` | **`3`** (`cf_11, 37, 323`) | **`4`** (`cf_6, 8, 24, 26`) | `0` | **`7 / 7` (`100%`)** | `6 / 7` |
-| **`10`** | `21` | `2,461` | `603` | `5..11` | **`5`** (`cf_18, 47, 76, 328, 343`) | **`15`** | `1` (`cf_32`: `3`) | **`20 / 21` (`95.2%`)** | `14 / 21` |
-| **`11`** | `44` | `7,381` | `1,585` | `5..12` | **`9`** (`cf_20, 77, 81, 104, 129, 201, 362, 404, 582`) | **`30`** | `5` (`334:2, 56:3, 50:4, 58:5, 60:5`) | **`39 / 44` (`88.6%`)** | `25 / 44` |
-| **`12`** | **`93`** | `22,144` | `4,213` | `5..18` | **`10`** (`cf_97, 98, 99, 108, 235, 382, 390, 391, 392, 490`) | **`64`** | `19` (`3` at `2`, `5` at `3`, `2` at `4`, `5` at `5`, `4` at `6`) | **`74 / 93` (`79.6%`)** | **`45 / 93`** |
-| **Total `6..12`** | **`171` (`68.7%` of D)** | — | — | **`4..18`** (`0` at `≤ 3`) | **`28` (`16.37%`)** | **`118` (`69.01%`)** | **`25` (`14.62%`)** | **`146 / 171` (`85.38%`)** | **`95 / 171` (`55.56%`)** |
+/-! ## 3. Master Soundness Bridge: `one_anchor_chromatic_reducible` -/
 
-**Notable Highlights from the New `r = 12` Census:**
-- **10 new Zero-Kempe (`k_chrom = 0`) `r = 12` configurations** require **zero Kempe chains** under `PlanarSpanFarkas`, including the odd degree-7 wheel `cf_99` (`[7; 5^7]`, classical `k_pure = 9 -> 0`) and high-degree `[8; ...]` / `[9; ...]` stars `cf_382, cf_390, cf_391, cf_392, cf_490`!
-- **`74 / 93` (`79.6%`)** of `r = 12` D-configs collapse from `5..18` classical Kempe rounds down to **$\le 1$ swap**.
+section SoundnessBridge
 
----
+private theorem mem_zip_fst_g2 {α β : Type*} {xs : List α} {ys : List β} {p : α × β}
+    (hp : p ∈ xs.zip ys) : p.1 ∈ xs :=
+  (List.of_mem_zip hp).1
 
-### 3.2 Human-Checkable 1-Anchor 5-Matching Proofs of `cf_000`, `cf_001`, and `cf_023` (Kernel-Verified in Section 4.1)
+private theorem list_sum_pos_of_nonneg_of_mem_g2 {α : Type*} {xs : List α} (f : α → ℤ)
+    (hnonneg : ∀ x ∈ xs, 0 ≤ f x) {x₀ : α} (hx₀ : x₀ ∈ xs) (hpos : 0 < f x₀) :
+    0 < (xs.map f).sum := by
+  induction xs with
+  | nil => cases hx₀
+  | cons hd tl ih =>
+    simp only [List.map_cons, List.sum_cons]
+    rcases List.mem_cons.mp hx₀ with rfl | hrest
+    · have hrest_nn : 0 ≤ (tl.map f).sum :=
+        List.sum_nonneg (by
+          intro y hy
+          rw [List.mem_map] at hy
+          obtain ⟨z, hz, rfl⟩ := hy
+          exact hnonneg z (List.mem_cons_of_mem _ hz))
+      omega
+    · have ha_nn : 0 ≤ f hd := hnonneg hd List.mem_cons_self
+      have hrest_pos : 0 < (tl.map f).sum :=
+        ih (fun z hz => hnonneg z (List.mem_cons_of_mem _ hz)) hrest
+      omega
 
-All three foundational small-ring RSST configurations (`cf_0`, `cf_1`, `cf_23`, closing **`5,256 / 11,764` (`44.68%`)** of embedding link words and **`32,727 / 39,235` (`83.41%`)** of all canonical positive-charge link words) now share an identical **2-step human/kernel template** (`one_anchor_chromatic_reducible`):
-1. **Step A (Chromatic Nullspace Certificate $P_r^\top u = 0$):** Integer vector $u \in \mathbb{Z}^{|\mathcal{C}_r^{\mathrm{can}}|}$ orthogonal to all proper non-crossing partitions (`15`, `36`, `91` columns) with $u(\kappa) \ge 1$ for every non-extendable canonical coloring **except a single anchor** $\mathrm{canon}(\kappa_*)$. Since $X_{G_{\mathrm{ext}}} \ge 0$ and $u^\top X_{G_{\mathrm{ext}}} = 0$, if $G_{\mathrm{ext}}$ avoids $S_0(K)$, it **must** realize $\kappa_*$ ($X_{G_{\mathrm{ext}}}(\kappa_*) > 0$).
-2. **Step B ($C_3 = 5$-Matching Catalan Check at $\kappa_*$):** For all three configurations, our optimal anchor $\kappa_*$ has **only $2p = 6$ transitions** in $\theta = 1$ (`{0,1}` vs. `{2,3}`), so there are **only $C_3 = 5$ planar Catalan matchings** to check by hand:
-   - **`cf_000` (`r = 6`, `[5,5,5,5]`):** $\kappa_* = (0, 2, 0, 2, 0, 3)$ (`max |u| = 13`, `T = [0,1,2,3,4,5]`, `5` matchings). Every matching has an isolated boundary singleton arc whose `{0,1}`/`{2,3}` toggle extends immediately into the 4-vertex diamond (`cf0_reducible_one_anchor`).
-   - **`cf_001` (`r = 7`, `[6,5,5,5]`):** $\kappa_* = (0, 2, 3, 1, 3, 0, 3)$ (`max |u| = 27`, `T = [0,2,3,4,5,6]`, `5` matchings). By `fan_adjacent_deg5_spokes_hat_neq` ($u_1 = c_* \oplus_4 r_{\text{prev}} \oplus_4 r_{\text{mid}}$), toggling any isolated `{0,1}`/`{2,3}` region among `{0}, {3}, {4}, {5}, {6}` breaks the spoke-hat collision (`cf1_reducible_one_anchor`).
-   - **`cf_023` (`r = 8`, `[6; 5,5,5,5]`):** $\kappa_* = (0, 1, 0, 2, 0, 3, 0, 2)$ (`max |u| = 67`, `T = [2,3,4,5,6,7]`, **`5` matchings** instead of `<prior_attempt>`'s `14`!). Every one of the `5` matchings on the 4-arc `{0,1}`/`{2,3}` suffix leaves at least one singleton boundary arc `{3}`, `{4}`, `{5}`, `{6}`, or `{7..2}`, whose single Kempe swap extends into the `[6; 5,5,5,5]` fan (`cf23_reducible_one_anchor`).
+/-- **MASTER 1-ANCHOR CHROMATIC REDUCIBILITY THEOREM**:
+Whenever `checkOneAnchorChromaticCert r m ra ia anchorV4 pIdx u = true` (`2 ≤ r`), every
+4-colourable planar exterior `M : SphericalMap n` around an `r`-ring face `R : RingFace M r ρ`
+admits a proper 4-colouring extending into the patch `(ra, ia)`. -/
+theorem one_anchor_chromatic_reducible {n r m : ℕ} (hr : 2 ≤ r)
+    {ra ia : List (List ℕ)} {anchorV4 : List (Fin 4)} {pIdx : Fin 6} {u : List ℤ}
+    (hcert : checkOneAnchorChromaticCert r m ra ia anchorV4 pIdx u = true)
+    (M : SphericalMap n) {ρ : ℕ → Fin n} (R : RingFace M r ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ x y, M.Adj x y → c x ≠ c y) :
+    ∃ c : Fin n → Fin 4,
+      (∀ x y, M.Adj x y → c x ≠ c y) ∧
+      ExtendsPatch r m ra ia (fun i : Fin r => c (ρ i.val)) := by
+  let cols := genCanonRingCols4 r
+  let reps := genProperNCReps r
+  let pairs := cols.zip u
+  let π₀ : Equiv.Perm (Fin 4) := s3Perm pIdx
+  let anchorCan := anchorV4.map (s3PermFun pIdx)
+  unfold checkOneAnchorChromaticCert at hcert
+  simp only [Bool.and_eq_true, List.all_eq_true, Bool.or_eq_true, beq_iff_eq,
+    decide_eq_true_eq] at hcert
+  obtain ⟨⟨⟨⟨⟨hlen_eq, hanc_len_eq⟩, hanc0_eq⟩, hnull_list⟩, hpos_list⟩, hswap_list⟩ := hcert
+  have hlen_u : u.length = cols.length := Nat.eq_of_beq_eq_true hlen_eq
+  have hanc_len : anchorV4.length = r := Nat.eq_of_beq_eq_true hanc_len_eq
+  let κStar : Fin r → Fin 4 := fun i => anchorV4.getD i.val 0
+  have hofFn_anc : List.ofFn κStar = anchorV4 := by
+    apply List.ext_getElem
+    · rw [List.length_ofFn, hanc_len]
+    · intro i hi1 hi2
+      rw [List.getElem_ofFn]
+      exact getD_eq_getElem_g2 anchorV4 0 hi2
+  have hofFn_can : List.ofFn (fun i : Fin r => π₀ (κStar i)) = anchorCan := by
+    change List.ofFn (fun i : Fin r => s3PermFun pIdx (κStar i)) = anchorV4.map (s3PermFun pIdx)
+    rw [← hofFn_anc, List.map_ofFn]
+    rfl
+  have hanc0 : κStar ⟨0, R.pos⟩ = 0 := by
+    have h0lt : 0 < anchorV4.length := by omega
+    have h1 := getD_eq_getElem_g2 anchorV4 0 h0lt
+    have h2 := getD_eq_getElem_g2 anchorV4 1 h0lt
+    dsimp only [κStar]
+    rw [h1, ← h2]
+    exact hanc0_eq
+  let S1 : (Fin r → Fin 4) → Prop := fun κ =>
+    ExtendsPatch r m ra ia κ ∨ ∃ τ : Equiv.Perm (Fin 4), ∀ i : Fin r, τ (κ i) = κStar i
+  let w := symFarkasWeight (r := r) pairs
+  have hex_S1 : ∃ c₁ : Fin n → Fin 4,
+      (∀ x y, M.Adj x y → c₁ x ≠ c₁ y) ∧ S1 (fun i : Fin r => c₁ (ρ i.val)) := by
+    apply exists_coloring_in_S0_of_farkas_cert M R S1 w
+    · -- 1) `hw_supp`: `w κ = 0` when `κ` is not a proper ring colouring
+      intro κ hnot
+      unfold w symFarkasWeight
+      apply Finset.sum_eq_zero
+      intro σ _
+      suffices hall0 : ∀ p ∈ pairs,
+          (if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else (0 : ℤ)) = 0 by
+        have hsum0 : ∀ ps : List (List (Fin 4) × ℤ),
+            (∀ p ∈ ps, (if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else (0 : ℤ)) = 0) →
+            (ps.map fun p => if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0).sum = 0 := by
+          intro ps
+          induction ps with
+          | nil => intro _; rfl
+          | cons hd tl ih =>
+            intro hall
+            simp only [List.map_cons, List.sum_cons]
+            rw [hall hd List.mem_cons_self, zero_add]
+            exact ih (fun p hp => hall p (List.mem_cons_of_mem _ hp))
+        exact hsum0 pairs hall0
+      intro ⟨c, ui⟩ hp
+      have hc_mem : c ∈ cols := mem_zip_fst_g2 hp
+      obtain ⟨hclen, hcprop⟩ := mem_genCanonRingCols4_props hc_mem
+      dsimp only
+      split_ifs with heq
+      · exfalso
+        apply hnot
+        intro i hi
+        have h1 : c.getD i.val 0 ≠ c.getD ((i.val + 1) % r) 0 := hcprop (by omega) i
+        rw [← heq] at h1
+        rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact i.isLt),
+          getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact Nat.mod_lt _ (Fin.pos i)),
+          List.getElem_ofFn, List.getElem_ofFn] at h1
+        exact h1 (congrArg σ hi)
+      · rfl
+    · -- 2) `hnull`: `wᵀ P = 0` on every proper `π : NCPartition r`
+      intro π hπ
+      unfold w symFarkasWeight
+      calc
+        ∑ κ : Fin r → Fin 4,
+            (∑ σ : Equiv.Perm (Fin 4),
+              (pairs.map fun p => if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0).sum) *
+            ncBasisVec π κ
+          = ∑ σ : Equiv.Perm (Fin 4),
+              ∑ κ : Fin r → Fin 4,
+                (pairs.map fun p => if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0).sum *
+                ncBasisVec π κ := by
+              simp only [Finset.sum_mul]
+              exact Finset.sum_comm
+        _ = 0 := by
+          apply Finset.sum_eq_zero
+          intro σ _
+          let eqv : (Fin r → Fin 4) ≃ (Fin r → Fin 4) := Equiv.piCongrRight (fun _ => σ)
+          have hreindex :
+              (∑ κ : Fin r → Fin 4,
+                (pairs.map fun p => if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0).sum *
+                ncBasisVec π κ) =
+              ∑ κ' : Fin r → Fin 4,
+                (pairs.map fun p => if List.ofFn κ' = p.1 then p.2 else 0).sum *
+                ncBasisVec π κ' := by
+            refine Fintype.sum_equiv eqv _ _ (fun κ => ?_)
+            have hbasis : ncBasisVec π κ = ncBasisVec π (eqv κ) := by
+              unfold ncBasisVec
+              congr 1
+              exact propext ⟨fun h i => congrArg σ (h i), fun h i => σ.injective (h i)⟩
+            rw [hbasis]
+            rfl
+          rw [hreindex]
+          let repL := List.ofFn (fun i : Fin r => (π.rep i).val)
+          have hrep_mem : repL ∈ reps := ofFn_rep_mem_genProperNCReps π hπ
+          have hzero := hnull_list repL hrep_mem
+          have hcollapse :
+              (∑ κ' : Fin r → Fin 4,
+                (pairs.map fun p => if List.ofFn κ' = p.1 then p.2 else 0).sum *
+                ncBasisVec π κ') =
+              (pairs.map fun p => if repCompatCol r repL p.1 then p.2 else 0).sum := by
+            have hlist_each : ∀ ps : List (List (Fin 4) × ℤ),
+                (∀ p ∈ ps, p.1 ∈ cols) →
+                (∑ κ' : Fin r → Fin 4,
+                  (ps.map fun p => if List.ofFn κ' = p.1 then p.2 else 0).sum * ncBasisVec π κ') =
+                (ps.map fun p => if repCompatCol r repL p.1 then p.2 else 0).sum := by
+              intro ps
+              induction ps with
+              | nil => intro _; simp
+              | cons hd tl ih =>
+                intro hmem_ps
+                rcases hd with ⟨c, ui⟩
+                simp only [List.map_cons, List.sum_cons, add_mul, Finset.sum_add_distrib]
+                rw [ih (fun p hp => hmem_ps p (List.mem_cons_of_mem _ hp))]
+                congr 1
+                have hc_mem : c ∈ cols := hmem_ps (c, ui) List.mem_cons_self
+                obtain ⟨hclen, _⟩ := mem_genCanonRingCols4_props hc_mem
+                let κc : Fin r → Fin 4 := fun i => c.getD i.val 0
+                have hofFn_κc : List.ofFn κc = c := by
+                  apply List.ext_getElem
+                  · rw [List.length_ofFn, hclen]
+                  · intro i hi1 hi2
+                    rw [List.getElem_ofFn]
+                    exact getD_eq_getElem_g2 c 0 hi2
+                have huniq : ∀ κ' : Fin r → Fin 4, List.ofFn κ' = c ↔ κ' = κc := by
+                  intro κ'
+                  constructor
+                  · intro heq; funext i
+                    have h1 : (List.ofFn κ').getD i.val 0 = c.getD i.val 0 :=
+                      congrArg (fun l => l.getD i.val 0) heq
+                    rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact i.isLt),
+                        List.getElem_ofFn] at h1
+                    exact h1
+                  · rintro rfl; exact hofFn_κc
+                simp_rw [huniq]
+                have hsingle :
+                    (∑ κ' : Fin r → Fin 4, (if κ' = κc then ui else 0) * ncBasisVec π κ') =
+                    ui * ncBasisVec π κc := by
+                  rw [Finset.sum_eq_single κc]
+                  · simp
+                  · intro b _ hb; simp [hb]
+                  · intro habs; exact absurd (Finset.mem_univ κc) habs
+                rw [hsingle]
+                have hcompat_iff :
+                    (∀ i : Fin r, κc i = κc (π.rep i)) ↔ repCompatCol r repL c = true := by
+                  unfold repCompatCol
+                  simp only [List.all_eq_true, List.mem_range, beq_iff_eq]
+                  constructor
+                  · intro hall i hi
+                    have hrep_get : repL.getD i 0 = (π.rep ⟨i, hi⟩).val := by
+                      rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact hi),
+                          List.getElem_ofFn]
+                    rw [hrep_get]
+                    exact hall ⟨i, hi⟩
+                  · intro hall i
+                    have h1 := hall i.val i.isLt
+                    have hrep_get : repL.getD i.val 0 = (π.rep i).val := by
+                      rw [getD_eq_getElem_g2 _ 0 (by rw [List.length_ofFn]; exact i.isLt),
+                          List.getElem_ofFn]
+                    rw [hrep_get] at h1
+                    exact h1
+                unfold ncBasisVec
+                cases hc_ok : repCompatCol r repL c with
+                | true =>
+                  have htrue : ∀ i : Fin r, κc i = κc (π.rep i) := hcompat_iff.mpr hc_ok
+                  rw [ite_eq_left htrue, mul_one]
+                  rfl
+                | false =>
+                  have hfalse : ¬ ∀ i : Fin r, κc i = κc (π.rep i) := by
+                    intro h; have := hcompat_iff.mp h; rw [hc_ok] at this; cases this
+                  rw [ite_eq_right hfalse, mul_zero]
+                  rfl
+            exact hlist_each pairs (fun p hp => mem_zip_fst_g2 hp)
+          rw [hcollapse]
+          exact hzero
+    · -- 3) `hpos`: `0 < w κ` on every bad proper ring colouring `κ ∉ S1`
+      intro κ hκ_prop hκ_bad
+      unfold w symFarkasWeight
+      have hcell_nn : ∀ (σ : Equiv.Perm (Fin 4)) (p : List (Fin 4) × ℤ), p ∈ pairs →
+          0 ≤ (if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0) := by
+        intro σ ⟨c, ui⟩ hp
+        dsimp only
+        split_ifs with heq
+        · rcases hpos_list (c, ui) hp with (hext | hcan_eq) | hui_pos
+          · exfalso
+            dsimp only at hext
+            rw [← heq] at hext
+            obtain ⟨cInt, hring, hint⟩ := extendsPatch_of_extendsPatchList hext
+            apply hκ_bad; left
+            refine ⟨fun a => σ.symm (cInt a), ?_, ?_⟩
+            · intro a t ht hr_lt hcontra; exact hring a t ht hr_lt (by simpa using congrArg σ hcontra)
+            · intro a b hba hmem hcontra; exact hint a b hba hmem (σ.symm.injective hcontra)
+          · exfalso
+            dsimp only at hcan_eq
+            have hcan_eq' : List.ofFn (fun i : Fin r => σ (κ i)) =
+                List.ofFn (fun i : Fin r => π₀ (κStar i)) :=
+              (heq.trans hcan_eq).trans hofFn_can.symm
+            have hfun := List.ofFn_injective hcan_eq'
+            apply hκ_bad; right
+            refine ⟨σ.trans π₀.symm, fun i => ?_⟩
+            have hi : σ (κ i) = π₀ (κStar i) := congrFun hfun i
+            simp only [Equiv.trans_apply]
+            exact π₀.symm_apply_eq.mpr hi
+          · exact le_of_lt hui_pos
+        · exact le_rfl
+      have hσ_nonneg : ∀ σ : Equiv.Perm (Fin 4),
+          0 ≤ (pairs.map fun p => if List.ofFn (fun i : Fin r => σ (κ i)) = p.1 then p.2 else 0).sum := by
+        intro σ
+        apply List.sum_nonneg
+        intro y hy
+        rw [List.mem_map] at hy
+        obtain ⟨p, hp, rfl⟩ := hy
+        exact hcell_nn σ p hp
+      obtain ⟨σ₀, hσ₀_mem⟩ := exists_perm_mem_genCanonRingCols4 hr hκ_prop
+      change List.ofFn (fun i : Fin r => σ₀ (κ i)) ∈ cols at hσ₀_mem
+      obtain ⟨idx, hidx_lt, hget_c⟩ := List.mem_iff_getElem.mp hσ₀_mem
+      have hidx_u : idx < u.length := by omega
+      let p₀ : List (Fin 4) × ℤ := (cols[idx], u[idx])
+      have hp₀_mem : p₀ ∈ pairs := by
+        have hlen_pairs : idx < pairs.length := by
+          simp [pairs, List.length_zip, hlen_u, hidx_lt]
+        have hget_p : pairs[idx]'hlen_pairs = p₀ := by
+          simp [pairs, p₀]
+        rw [← hget_p]
+        exact List.getElem_mem _
+      have hp₀_pos : 0 < (if List.ofFn (fun i : Fin r => σ₀ (κ i)) = p₀.1 then p₀.2 else 0) := by
+        have heq0 : List.ofFn (fun i : Fin r => σ₀ (κ i)) = p₀.1 := hget_c.symm
+        split_ifs
+        rcases hpos_list p₀ hp₀_mem with (hext | hcan_eq) | hui_pos
+        · exfalso; dsimp only [p₀] at hext; rw [hget_c] at hext
+          obtain ⟨cInt, hring, hint⟩ := extendsPatch_of_extendsPatchList hext
+          apply hκ_bad; left
+          refine ⟨fun a => σ₀.symm (cInt a), ?_, ?_⟩
+          · intro a t ht hr_lt hcontra; exact hring a t ht hr_lt (by simpa using congrArg σ₀ hcontra)
+          · intro a b hba hmem hcontra; exact hint a b hba hmem (σ₀.symm.injective hcontra)
+        · exfalso; dsimp only [p₀] at hcan_eq
+          have hcan_eq' : List.ofFn (fun i : Fin r => σ₀ (κ i)) =
+              List.ofFn (fun i : Fin r => π₀ (κStar i)) :=
+            (hget_c.symm.trans hcan_eq).trans hofFn_can.symm
+          have hfun := List.ofFn_injective hcan_eq'
+          apply hκ_bad; right
+          refine ⟨σ₀.trans π₀.symm, fun i => ?_⟩
+          have hi : σ₀ (κ i) = π₀ (κStar i) := congrFun hfun i
+          simp only [Equiv.trans_apply]
+          exact π₀.symm_apply_eq.mpr hi
+        · exact hui_pos
+      exact Finset.sum_pos' (fun σ _ => hσ_nonneg σ) ⟨σ₀, Finset.mem_univ σ₀,
+        list_sum_pos_of_nonneg_of_mem_g2 _ (fun p hp => hcell_nn σ₀ p hp) hp₀_mem hp₀_pos⟩
+    · exact hcol
+  obtain ⟨c₁, hc₁, hS1⟩ := hex_S1
+  rcases hS1 with hext | ⟨τ, hτ⟩
+  · exact ⟨c₁, hc₁, hext⟩
+  · by_contra hnone
+    push Not at hnone
+    let cStarCol : Fin n → Fin 4 := fun v => τ (c₁ v)
+    have hcStar_prop : ∀ x y, M.Adj x y → cStarCol x ≠ cStarCol y :=
+      fun x y hxy heq => hc₁ x y hxy (τ.injective heq)
+    have hκStar_0 : κStar ⟨0, R.pos⟩ = 0 := hanc0
+    have hX_pos : 0 < exteriorCountVec M.graph (fun i : Fin r => ρ i.val) 4 κStar := by
+      unfold exteriorCountVec
+      have hmem : cStarCol ∈ Finset.univ.filter (fun c : Fin n → Fin 4 =>
+          (∀ u v, M.Adj u v → c u ≠ c v) ∧ (∀ i : Fin r, c (ρ i.val) = κStar i)) := by
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        exact ⟨hcStar_prop, fun i => hτ i⟩
+      exact Int.natCast_pos.mpr (Finset.card_pos.mpr ⟨cStarCol, hmem⟩)
+    obtain ⟨α, hα⟩ := exteriorCountVec_eq_sum_kempeCubes M R hr (by decide : 1 ≤ 1) (by decide : 1 ≤ 3)
+    rw [hα κStar hκStar_0] at hX_pos
+    have hex_Q : ∃ Q : KempeCube r 1, 0 < α Q ∧ κStar ∈ Q.corners := by
+      by_contra hall0
+      push Not at hall0
+      have hz : (∑ Q : KempeCube r 1, (α Q : ℤ) * (cubeMult Q κStar : ℤ)) = 0 := by
+        apply Finset.sum_eq_zero; intro Q _
+        by_cases hpos : 0 < α Q
+        · have hnot : κStar ∉ Q.corners := hall0 Q hpos
+          unfold cubeMult; rw [ite_eq_right hnot]; simp
+        · have h0 : α Q = 0 := by omega
+          rw [h0]; simp
+      omega
+    obtain ⟨Q, hαQ_pos, hκStar_in⟩ := hex_Q
+    obtain ⟨κ₀, hκ₀, M_cat, hM_mem, hQ_eq⟩ := Q.property
+    have hκStar_img : κStar ∈ cubeCornerFinset κ₀ 1 M_cat := by
+      rwa [← hQ_eq, ← KempeCube.corners]
+    unfold cubeCornerFinset at hκStar_img
+    dsimp only at hκStar_img
+    rw [Finset.mem_image] at hκStar_img
+    obtain ⟨s₀, hs₀_mem, hs₀_eq⟩ := hκStar_img
+    have hs₀_lt := Finset.mem_range.mp hs₀_mem
+    have hT_eq : listTransitions r 1 anchorV4 = listTransitions r 1 (List.ofFn κ₀) := by
+      rw [← hofFn_anc, ← hs₀_eq]
+      exact listTransitions_cubeCorner (by decide : 1 < 4) κ₀ M_cat s₀
+    have hcorners_eq : Q.corners = cubeCornerFinset κStar 1 M_cat := by
+      rw [KempeCube.corners, hQ_eq, ← hs₀_eq]
+      exact (cubeCornerFinset_shift (by decide : 1 < 4) κ₀ M_cat hs₀_lt).symm
+    set T := listTransitions r 1 anchorV4
+    have hT_even : T.length % 2 = 0 := by
+      dsimp only [T]
+      rw [← hofFn_anc, listTransitions_ofFn_eq_TL κStar]
+      exact DCheck.R2.TL_even r 1 (ringNatSeq κStar) (ringNatSeq_lt κStar) (by decide) (by decide) (by omega)
+    have hT_le : T.length ≤ r := by
+      unfold T listTransitions; exact (List.length_filter_le _ _).trans (by simp)
+    let p := T.length / 2
+    have hp_eq : 2 * p = T.length := by omega
+    let K := (DCheck.faceReps M_cat T.length).length - 1
+    let lab := (DCheck.arcRegions T.length M_cat).toList
+    have hm_in : (lab, K) ∈ (precomputeMatchings (r / 2)).getD p [] := by
+      have hmt_len : p < (precomputeMatchings (r / 2)).length := by simp [precomputeMatchings]; omega
+      rw [getD_eq_getElem_g2 _ [] hmt_len]
+      simp only [precomputeMatchings, List.getElem_map, List.getElem_range]
+      rw [List.mem_map]
+      refine ⟨M_cat, ?_, ?_⟩
+      · rw [hp_eq, hT_eq]; exact hM_mem
+      · simp only [hp_eq]; rfl
+    have hany := hswap_list (lab, K) hm_in
+    rw [List.any_eq_true] at hany
+    obtain ⟨s, hs_mem, hs_ext⟩ := hany
+    have hs_lt : s < 2 ^ K := List.mem_range.mp hs_mem
+    have hcorner_eq : listCubeCorner r 1 anchorV4 T lab s = List.ofFn (cubeCorner κStar 1 M_cat s) := by
+      have h := (ofFn_cubeCorner_eq_listCubeCorner (θ := 1) κStar M_cat s).symm
+      simpa [hofFn_anc, T, lab] using h
+    rw [hcorner_eq] at hs_ext
+    have hext_sem := extendsPatch_of_extendsPatchList hs_ext
+    have hwin_in_Q : cubeCorner κStar 1 M_cat s ∈ Q.corners := by
+      rw [hcorners_eq]
+      unfold cubeCornerFinset; dsimp only
+      rw [hofFn_anc]
+      exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr hs_lt, rfl⟩
+    let κWin := cubeCorner κStar 1 M_cat s
+    have hκWin_0 : κWin ⟨0, R.pos⟩ = 0 := (mem_kempeCube_v4Proper (by decide) Q hwin_in_Q).2 R.pos
+    have hXWin_pos : 0 < exteriorCountVec M.graph (fun i : Fin r => ρ i.val) 4 κWin := by
+      rw [hα κWin hκWin_0]
+      refine Finset.sum_pos' (fun Q' _ => mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _))
+        ⟨Q, Finset.mem_univ Q, ?_⟩
+      unfold cubeMult; rw [ite_eq_left hwin_in_Q, Nat.cast_one, mul_one]
+      exact Int.natCast_pos.mpr hαQ_pos
+    unfold exteriorCountVec at hXWin_pos
+    obtain ⟨cWin, hcWin⟩ := Finset.card_pos.mp (Int.natCast_pos.mp hXWin_pos)
+    obtain ⟨hcWin_prop, hcWin_bd⟩ := (Finset.mem_filter.mp hcWin).2
+    exact hnone cWin hcWin_prop ((funext hcWin_bd).symm ▸ hext_sem)
 
----
+end SoundnessBridge
 
-## 4. Verbatim Drop-In Deliverables for `NewIdeas/goal2_symbolic_families/`
+/-! ## 4. End-to-End 1-Anchor 5-Matching Proofs of `cf_0`, `cf_1`, and `cf_23` -/
 
-### 4.1 `NewIdeas/goal2_symbolic_families/Goal2SymbolicFamilies.lean` (`RC: 0` in `22.46s`, `0` Warnings, `0` `sorryAx`, `0` `native_decide`)
+def cf0Anchor : List (Fin 4) := [0, 2, 0, 2, 0, 3]
+def cf0OneAnchorU : List ℤ :=
+  [1, -13, -3, 6, 4, 7, 1, -5, 1, 1, 0, 1, 1, -5, 1, 1,
+   1, 1, 11, 0, 0, 3, 1, -7, -1, -7, -4, 1, 1, 0, 1]
 
-Verified directly against the prebuilt `LEAN_PATH` cache (`referee_kit/build_incremental.py`):
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem cf0_one_anchor_cert_ok :
+    checkOneAnchorChromaticCert 6 4 birkhoffRA birkhoffIA cf0Anchor ⟨3, by decide⟩ cf0OneAnchorU = true := by
+  decide +kernel
+
+theorem cf0_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 6 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 6 4 birkhoffRA birkhoffIA (fun i : Fin 6 => c (ρ i.val)) :=
+  one_anchor_chromatic_reducible (by omega) cf0_one_anchor_cert_ok M R hcol
+
+def cf1Anchor : List (Fin 4) := [0, 2, 3, 1, 3, 0, 3]
+def cf1OneAnchorU : List ℤ :=
+  [1, -8, 1, -8, -4, 1, -8, 1, 1, -10, 1, 1, 0, 0, 1, 3, 1, 1, 1, -8,
+   -7, 1, 9, 1, 1, 6, 0, 0, -1, 22, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1,
+   17, 0, -13, 1, 1, 4, -14, 1, 0, 1, -11, 1, 1, 1, 1, 1, 1, 3, 1, -5,
+   1, 1, 9, 1, 0, -5, 17, 1, 1, 1, 1, 1, 1, 1, 1, 1, -11, 1, 7, -14,
+   1, 1, 1, -2, 3, -27, 19, 1, -23, 4, 1]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem cf1_one_anchor_cert_ok :
+    checkOneAnchorChromaticCert 7 4 sevenRingRA sevenRingIA cf1Anchor ⟨3, by decide⟩ cf1OneAnchorU = true := by
+  decide +kernel
+
+theorem cf1_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 7 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 7 4 sevenRingRA sevenRingIA (fun i : Fin 7 => c (ρ i.val)) :=
+  one_anchor_chromatic_reducible (by omega) cf1_one_anchor_cert_ok M R hcol
+
+def cf23RA : List (List ℕ) := [[0, 1, 2], [2, 3, 4], [4, 5], [5, 6], [0, 6, 7]]
+def cf23IA : List (List ℕ) := [[1, 2, 3, 4], [0, 2], [0, 1, 3], [0, 2, 4], [0, 3]]
+def cf23Anchor : List (Fin 4) := [0, 1, 0, 2, 0, 3, 0, 2]
+def cf23OneAnchorU : List ℤ :=
+  [1, 1, 1, 1, 1, -12, 0, -30, -3, -12, 28, 1, 1, 1, -12, 1, 1, 1, 0, -23,
+   1, 0, 1, 1, -4, 0, 1, -23, 1, -35, 28, 1, 1, 1, 0, 17, -29, 53, -12, 67,
+   0, -7, 1, 1, -27, 0, -35, -14, -15, -7, 0, 28, 1, 1, 1, 1, 1, 1, -28, -15,
+   -13, 1, 1, 1, 1, -11, -9, 1, 1, 1, -31, 1, 1, 1, 1, 1, -4, 1, 1, 55,
+   23, 1, 33, 0, -7, 20, -27, 28, 1, 1, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+   1, 1, 1, 1, 1, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3,
+   0, 1, 1, 1, -22, 54, 25, -27, 1, 1, 1, 1, 1, 1, 1, 1, -17, 1, 1, -22,
+   -45, 1, 0, 11, -7, -24, 1, 8, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, -16, 1,
+   1, 12, 1, 1, 1, 1, 1, 52, -48, 14, 44, 1, -6, 1, 1, 1, 1, 23, -9, 1,
+   1, 1, 1, -20, -13, 19, 1, 1, 1, 1, -17, 15, -17, 1, 1, 1, 1, -15, -12, 0,
+   1, 1, 1, 1, 1, 1, 1, -6, 1, -10, 1, 16, 1, -11, 1, 1, 1, 1, -17, 1,
+   1, 1, 1, 1, 1, 1, 1, 46, 1, 0, 1, -17, 10, 18, 1, 1, 1, 1, 1, 0,
+   18, 2, -43, 1, 1, 1, -31, -42, -35, 25, 1, -6, 1, -10]
+
+set_option maxRecDepth 2000000 in
+set_option maxHeartbeats 20000000 in
+theorem cf23_one_anchor_cert_ok :
+    checkOneAnchorChromaticCert 8 5 cf23RA cf23IA cf23Anchor ⟨0, by decide⟩ cf23OneAnchorU = true := by
+  decide +kernel
+
+theorem cf23_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
+    (R : RingFace M 8 ρ)
+    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
+    ∃ c : Fin n → Fin 4,
+      (∀ u v, M.Adj u v → c u ≠ c v) ∧
+      ExtendsPatch 8 5 cf23RA cf23IA (fun i : Fin 8 => c (ρ i.val)) :=
+  one_anchor_chromatic_reducible (by omega) cf23_one_anchor_cert_ok M R hcol
+
+end Goal2SymbolicFamilies

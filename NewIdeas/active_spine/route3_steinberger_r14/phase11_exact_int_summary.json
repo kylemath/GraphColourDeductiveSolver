@@ -1,0 +1,54 @@
+{
+  "scale": 1000000000,
+  "strictly_negative_exact_Z": true,
+  "max_q_all_Z": -3037546,
+  "max_q_all_ratio": -0.003037546,
+  "worst_tile": {
+    "q_Z": -3037546,
+    "mid": 24371,
+    "d": 7,
+    "w": "5665777",
+    "s": "5676755",
+    "cat": "d7_nonlifted"
+  },
+  "max_q_by_cat_Z": {
+    "d5_lifted": -3037552,
+    "d6_lifted": -3037551,
+    "d7_lifted": -3037546,
+    "d6_nonlifted": -3037549,
+    "d7_nonlifted": -3037546
+  },
+  "n_tiles_nonnegative": 0,
+  "min_crown_Z": 2,
+  "min_diam_Z": 3,
+  "min_bc_Z": 0,
+  "max_env6_Z": 0,
+  "max_env7_Z": 0,
+  "repairs": {
+    "max_crown_def": 1,
+    "bump_f": 1,
+    "max_env_bump": 0,
+    "max_diam_def": 1,
+    "bump_e": 1
+  },
+  "bc_Z": [
+    -2873525,
+    3201614,
+    -3201613,
+    2873525
+  ],
+  "n_crowns_checked": 48981,
+  "n_diams_checked": 39506,
+  "n_tiles_checked": 144479,
+  "tot_wheels_checked": {
+    "5": 11886989,
+    "6": 12815870,
+    "7": 10110869
+  },
+  "dead_wheels_by_d": {
+    "5": 0,
+    "6": 0,
+    "7": 0
+  },
+  "wall_seconds": 9.245524883270264
+}

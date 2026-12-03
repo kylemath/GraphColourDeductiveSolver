@@ -1,0 +1,54 @@
+{
+  "pure_pruned_diamond12_t_star": 0.01854610516189475,
+  "pure_pruned_diamond12_v_floor": 647.0361240405059,
+  "t_star": 0.010536542430044517,
+  "v_floor": 1138.8935297961211,
+  "max_viol_tile": 1.1818490630588485e-11,
+  "max_viol_crown": 2.9169305859610972e-12,
+  "max_viol_diam": 5.1521009680755014e-12,
+  "max_bal_p12": 1.1527569560693738e-11,
+  "max_bal_s10": 1.1522715209289283e-11,
+  "max_bal_w8": 1.2566760132504129e-11,
+  "sum_lam": 0.9999999999818696,
+  "sum_z_crown": 1.9964878191493736,
+  "sum_w_diam": 2.994731728729307,
+  "n_tiles_total": 145836,
+  "n_crown15_alive": 49378,
+  "n_diamond12_alive": 41643,
+  "dead_diamond12_removed": 313,
+  "tile_support_size": 1999,
+  "crown15_support_size": 3367,
+  "diamond12_support_size": 4943,
+  "deg_counts": {
+    "5": 330,
+    "6": 693,
+    "7": 976
+  },
+  "deg_masses": {
+    "5": 0.40699357217619575,
+    "6": 0.19654939805537872,
+    "7": 0.39645702975029545
+  },
+  "oriented_tiles": 3862,
+  "tri_ac_hist": [
+    3862,
+    3862
+  ],
+  "wheel_ac_hist": [
+    3862,
+    3013,
+    2148,
+    1509,
+    1013,
+    678,
+    433,
+    233,
+    90,
+    41,
+    16,
+    4,
+    0,
+    0
+  ],
+  "wall_seconds": 325.367947101593
+}

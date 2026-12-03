@@ -35,19 +35,24 @@ This standalone pure-Mathlib / `SimpleEquivalences` companion module extends
      instant `t = 5` collision `y_L(5) = 1 = y_R(5)` across `y_L ~ y_R`, while Case II (`(++--)`)
      splits `p(1) ∈ {0, 2}` and routes both `y_R` and `y_L` directly into `Theorem 32A`.
 
-3. **Positive `𝔽₃` Region-Tree Law (`HeawoodRegionTree`, Character Orthogonality & Leaf Involution)**:
-   - Formalizes `psiF3 : ZMod 3 → ℤ` and `chiReF3 : ZMod 3 → ℤ`, proving the finite-Abelian `𝔽₃`
+3. **Conditional `𝔽₃` Region-Tree Counting Identity (`HeawoodRegionTree`, Character Orthogonality & Leaf Involution)**:
+   - Formalizes `psiF3 : ZMod 3 → ℤ` and `chiReF3 : ZMod 3 → ℤ`, proving finite-Abelian `𝔽₃`
      shift-vanishing (`psiF3_sum_shift_eq_zero`), vertex-holonomy character orthogonality
-     (`chiReF3_orthogonality`), and discrete `𝔽₃`-Fourier eigenfunction law
+     (`chiReF3_orthogonality`), and the discrete `𝔽₃`-Fourier eigenfunction law
      (`psiF3_fourier_eigenfunction`).
-   - Proves the exact two-valued triangle criterion (`zmod3_sum_ne_zero_iff_two_valued`), **zero sign
-     cancellation** (`∏_f psiF3(...) = +1`) on every proper `ZMod 3` colouring of an even-boundary
-     region partition (`even_boundary_triangle_product_eq_one`), and **exact involution cancellation**
-     (`subtree_reflection_odd_cut_sum_eq_zero`, `leaf_odd_cut_fiber_sum_eq_zero`: flipping `u ↦ -u`
-     relative to the parent colour on a leaf region `R₀` with `|F_cut(R₀)|` odd negates `∏_f psiF3`
-     while preserving all non-cut faces, forcing `∑_c ∏_f psiF3 = 0`).
-   - Proves the `3 · 2^k` fiber count on every `(k + 1)`-region tree (`card_proper_zmod3_tree_colorings`),
-     derives `3 · N_Heawood = ∑_{P ∈ P_even} 2^(|P| - 1)`, and proves `K₇` converse failure on `𝕋²`.
+   - Proves the exact two-valued triangle criterion (`zmod3_sum_ne_zero_iff_two_valued`), positive
+     face-product evaluation (`∏_f psiF3(...) = +1`) on every proper `ZMod 3` colouring of an
+     even-boundary region partition (`even_boundary_triangle_product_eq_one`), and exact involution
+     cancellation (`subtree_reflection_odd_cut_sum_eq_zero`, `leaf_odd_cut_fiber_sum_eq_zero`:
+     flipping `u ↦ 2 c(p₀) - u` on a subtree with odd cut-face count negates `∏_f psiF3` while
+     preserving all non-cut faces, forcing `∑_c ∏_f psiF3 = 0`).
+   - Proves the exact `3 · 2^k` fiber count on every `(k + 1)`-region tree
+     (`card_proper_zmod3_tree_colorings`) and packages these fiber evaluations into the **abstract
+     conditional counting identity** `heawood_f3_positive_region_tree_identity`: parametric in
+     `A.nHeawood` given the assumed `A.poisson_vigneron_sum` field, it derives
+     `3 · A.nHeawood = ∑_{p ∈ even} 2^(edgeCount p)` (an abstract recount of the Tait even-2-factor /
+     Heawood 12-to-1 correspondence, **not** a proof of the Four-Color Theorem and **not** a
+     resolution of an open Lerner problem), alongside the pigeonhole witness `¬ (⊤ : SimpleGraph (Fin 7)).Colorable 4`.
 
 Zero `sorry`, zero custom axioms, `autoImplicit = false` compliant.
 -/
@@ -421,7 +426,7 @@ theorem theorem29C_collar_sign_collapse (s : Fin 5 → Bool)
       rw [boolSignShift_iterate_five_apply, hs2]; rfl
     refine ⟨⟨hm4, hm0, hm1, hm2⟩, ?_⟩
     dsimp [boolSignShift]
-    simp [hm0, hm1, hm2, hm4]
+    simp [hs0, hs1, hs2, hs4]
 
 /-- Disjointness of the `{1,3}` (`shadeBit = 1`) and `{0,2}` (`shadeBit = 0`) Kempe subgraphs used
 in `Theorem 29C`'s alternating 6-cycle chord obstruction (`0 < 1 < 2 < 3`). -/
@@ -630,7 +635,7 @@ theorem even_boundary_triangle_product_eq_one {V F R : Type*}
   · subst hij
     have hemp : Finset.univ.filter (fun f : F => majReg f = i ∧ minReg f = i) = ∅ := by
       ext f
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.not_mem_empty, iff_false]
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
       rintro ⟨h1, h2⟩
       exact hmaj_ne f (h1.trans h2.symm)
     rw [hemp, Finset.card_empty, pow_zero]
@@ -644,7 +649,7 @@ theorem even_boundary_triangle_product_eq_one {V F R : Type*}
       exact psiF3_two_one_pow_even hcij (heven_pair i j hij)
     · have hemp2 : Finset.univ.filter (fun f : F => majReg f = i ∧ minReg f = j) = ∅ := by
         ext f
-        simp only [Finset.not_mem_empty, iff_false]
+        simp only [Finset.notMem_empty, iff_false]
         intro hf
         exact hnonempty ⟨f, hf⟩
       rw [hemp2, Finset.card_empty, pow_zero]
@@ -862,7 +867,7 @@ theorem leaf_odd_cut_fiber_sum_eq_zero {F R : Type*}
 
 /-- Parent specification for a rooted tree on `k + 1` regions (`Fin (k + 1)`): each non-root region
 `i + 1` (`i : Fin k`) attaches to a unique parent region in `Fin (i.val + 1)`. -/
-def TreeParentSpec (k : ℕ) : Type :=
+abbrev TreeParentSpec (k : ℕ) : Type :=
   (i : Fin k) → Fin (i.val + 1)
 
 /-- Properness of a `ZMod 3` region colouring `c : Fin (k + 1) → ZMod 3` along the `k` tree edges. -/
@@ -914,16 +919,19 @@ def treeColoringPeelEquiv {k : ℕ} (P : TreeParentSpec (k + 1)) :
         exact pair.1.property ⟨i.val, hi⟩
       · have hik : i.val = k := by omega
         have hi_eq : i = ⟨k, by omega⟩ := Fin.ext hik
-        subst hi_eq
-        have h1 : ¬ (k + 1 < k + 1) := by omega
-        have h2 : (P ⟨k, by omega⟩).val < k + 1 := (P ⟨k, by omega⟩).isLt
-        simp only [h1, h2, ↓reduceDIte]
+        have h1 : ¬ (i.val + 1 < k + 1) := by omega
+        have h2 : (P i).val < k + 1 := by omega
+        dsimp only
+        rw [dite_eq_right h1, dite_eq_left h2]
+        have hp_eq : (⟨(P i).val, h2⟩ : Fin (k + 1)) = pLast :=
+          Fin.ext (congrArg (fun x : Fin (k + 1) => (P x).val) hi_eq)
+        rw [hp_eq]
         exact zmod3Step_ne (c₀ pLast) pair.2⟩
   left_inv c := Subtype.ext <| funext fun j => by
-    dsimp
+    dsimp only
     by_cases hj : j.val < k + 1
-    · simp only [hj, ↓reduceDIte]
-    · simp only [hj, ↓reduceDIte]
+    · rw [dite_eq_left hj]
+    · rw [dite_eq_right hj]
       have hjk : j.val = k + 1 := by omega
       have hj_eq : (⟨k + 1, by omega⟩ : Fin (k + 2)) = j := Fin.ext hjk.symm
       have hne := c.property ⟨k, by omega⟩
@@ -933,15 +941,12 @@ def treeColoringPeelEquiv {k : ℕ} (P : TreeParentSpec (k + 1)) :
   right_inv pair := by
     rcases pair with ⟨⟨c₀, hc₀⟩, b⟩
     refine Prod.ext (Subtype.ext (funext fun j => ?_)) ?_
-    · dsimp
-      have hj : j.val < k + 1 := j.isLt
-      simp only [hj, ↓reduceDIte]
-    · dsimp
+    · dsimp only
+      rw [dite_eq_left j.isLt]
+    · dsimp only
       have h1 : ¬ (k + 1 < k + 1) := by omega
-      simp only [h1, ↓reduceDIte]
-      have hp : (⟨(P ⟨k, by omega⟩).val, (P ⟨k, by omega⟩).isLt⟩ : Fin (k + 1)) = P ⟨k, by omega⟩ :=
-        Fin.ext rfl
-      rw [hp]
+      have h2 : (P ⟨k, by omega⟩).val < k + 1 := (P ⟨k, by omega⟩).isLt
+      rw [dite_eq_left h2, dite_eq_right h1]
       exact zmod3Unstep_step (c₀ (P ⟨k, by omega⟩)) b
 
 /-- **Exact `3 · 2^k` Region-Tree Fiber Theorem (`card_proper_zmod3_tree_colorings`)**:
@@ -995,17 +1000,22 @@ theorem even_tree_fiber_sum_eq_three_mul_two_pow {F : Type*} [Fintype F] [Decida
       left_inv := fun _ => rfl
       right_inv := fun _ => rfl }
   rw [Fintype.card_congr hequiv, card_proper_zmod3_tree_colorings k P]
-  simp [nsmul_eq_mul]
+  simp
 
 
-/-! ### 3E. Assembled Positive `𝔽₃` Region-Tree Sum Law & Torus Converse-Failure Witness -/
+/-! ### 3E. Abstract Conditional `𝔽₃` Region-Tree Counting Identity & `K₇` Chromatic Obstruction -/
 
-/-- Partition-indexed assembly witnessing the Positive `𝔽₃` Region-Tree Identity on a spherical
-triangulation `T`: each partition `p : PType` carries its concrete rooted region-tree structure
-(`TreeParentSpec (edgeCount p)`) and face split (`majReg p, minReg p`), while odd-boundary partitions
-carry a witness subtree/leaf cut (`oddSubtree p`, `oddParent p`) discharged unconditionally by
-`subtree_reflection_odd_cut_sum_eq_zero` and even-boundary partitions are discharged unconditionally
-by `even_tree_fiber_sum_eq_three_mul_two_pow`! -/
+/-- Abstract partition-indexed assembly for the conditional `𝔽₃` region-tree counting identity:
+each partition `p : PType` carries a rooted region-tree structure (`TreeParentSpec (edgeCount p)`)
+and face split (`majReg p, minReg p`), odd-boundary partitions carry a witness subtree/leaf cut
+discharged by `subtree_reflection_odd_cut_sum_eq_zero`, and even-boundary partitions are evaluated
+by `even_tree_fiber_sum_eq_three_mul_two_pow`.
+
+**Scope note:** `nHeawood : ℕ` is a free numeric parameter constrained solely by the assumed
+structure field `poisson_vigneron_sum`. Thus `heawood_f3_positive_region_tree_identity` is an
+abstract conditional counting identity (a recount of Tait's even-2-factor / Heawood 12-to-1
+correspondence once the spherical Poisson + Vigneron parity bridge is supplied externally), **not**
+a proof of the Four-Color Theorem and **not** a resolution of an open Lerner problem. -/
 structure ConcreteHeawoodRegionTreeAssembly
     (F PType : Type*) [Fintype F] [DecidableEq F] [Fintype PType] [DecidableEq PType] where
   /-- Number of nowhere-zero Heawood solutions `ε ∈ {+1, -1}^F` to `M_T ε ≡ 0 (mod 3)`. -/
@@ -1047,11 +1057,15 @@ structure ConcreteHeawoodRegionTreeAssembly
         ∑ c : {c : Fin (edgeCount p + 1) → ZMod 3 // IsFaceProper (majReg p) (minReg p) c},
           facePsiProd (majReg p) (minReg p) c.val
 
-/-- **The Concrete Positive `𝔽₃` Region-Tree Theorem (`heawood_f3_positive_region_tree_identity`)**:
-Directly invokes `subtree_reflection_odd_cut_sum_eq_zero` to annihilate every odd-boundary partition
-and `even_tree_fiber_sum_eq_three_mul_two_pow` to evaluate every even-boundary tree fiber to
-`+3 · 2^(|P| - 1)`, proving with **zero axiomatic fiber-weight assumptions**:
-$$3 \cdot N_{\mathrm{Heawood}}(T) = \sum_{P \in \mathcal{P}_{\mathrm{even}}(T)} 2^{|P| - 1}.$$ -/
+/-- **Abstract Conditional `𝔽₃` Region-Tree Counting Identity (`heawood_f3_positive_region_tree_identity`)**:
+Given an assembly `A : ConcreteHeawoodRegionTreeAssembly F PType` (whose assumed
+`A.poisson_vigneron_sum` field relates `9 · A.nHeawood` to the sum of `facePsiProd` over proper
+fibers), invokes `subtree_reflection_odd_cut_sum_eq_zero` on odd-boundary partitions and
+`even_tree_fiber_sum_eq_three_mul_two_pow` on even-boundary partitions to deduce:
+$$3 \cdot A.\mathrm{nHeawood} = \sum_{p \in \mathrm{even}(A)} 2^{A.\mathrm{edgeCount}(p)}.$$
+This is a conditional algebraic/combinatorial recount of the Tait even-2-factor / Heawood 12-to-1
+correspondence (parametric in `A.nHeawood` given `A.poisson_vigneron_sum`), not a proof of the
+Four-Color Theorem or a resolution of an open Lerner problem. -/
 theorem heawood_f3_positive_region_tree_identity
     {F PType : Type*} [Fintype F] [DecidableEq F] [Fintype PType] [DecidableEq PType]
     (A : ConcreteHeawoodRegionTreeAssembly F PType) :

@@ -1,0 +1,47 @@
+{
+  "t_star_quintuple": 6.312593054678545e-13,
+  "t_rigorous_raw": 6.328136177023297e-13,
+  "v_floor_raw": 18962929469771.15,
+  "t_rigorous_ieee_conservative": 1.6328136177023298e-12,
+  "v_floor_ieee_conservative": 7349277265880.606,
+  "max_vc": 2.220446049250313e-16,
+  "max_ve": 0.0,
+  "max_vd": 2.220446049250313e-16,
+  "max_vt": 4.440892098500626e-16,
+  "total_surviving_2balls": 144760,
+  "total_surviving_crown15": 49007,
+  "total_surviving_diamond12": 39555,
+  "total_surviving_5w": 11888512,
+  "total_surviving_6w_lifted": 12828373,
+  "total_surviving_7w_lifted": 10142124,
+  "total_wheels_verified": 34859009,
+  "unpruned_violated_wheels_all_killed_by_1954_bank": "608/608 (100.0%, alive=0)",
+  "t_57_crystal_tiles": [
+    {
+      "mid": 1218,
+      "d": 5,
+      "w": "55777",
+      "s": "77577",
+      "weight": 0.5
+    },
+    {
+      "mid": 22394,
+      "d": 7,
+      "w": "5757777",
+      "s": "5555755",
+      "weight": 0.25
+    },
+    {
+      "mid": 161673,
+      "d": 7,
+      "w": "5575577",
+      "s": "5775777",
+      "weight": 0.25
+    }
+  ],
+  "t_57_crystal_refuted_at_r12_m11": true,
+  "t_57_unique_verified_killers": 11,
+  "t_57_brand_new_killers": 11,
+  "grand_total_unique_verified_pured_r9_14": 1965,
+  "scope_caveat": "Proved for Delta <= 7 ({5,6,7}) I6C triangulations relative to the legacy 2,991 {5,6,7} megapool + our 1,965 standalone-dred_exact-verified r=9..14 Pure-D configs; double-precision LP hits t*=6.31e-13 (exact rational t=0 or strict-negative t<0 closure after killing T_{5,7} is the immediate Phase 11 formalization step)."
+}

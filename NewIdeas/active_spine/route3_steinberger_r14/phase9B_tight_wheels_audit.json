@@ -1,0 +1,222 @@
+{
+  "total_tight_wheels_audited": 797,
+  "d5_tight_total": 396,
+  "d5_tight_killed": 229,
+  "d5_tight_killed_pct": 57.82828282828283,
+  "d5_tight_killed_mass": 0.1930085804392868,
+  "d5_tight_total_mass": 0.40498799038691247,
+  "d5_tight_killed_mass_pct": 47.6578528303747,
+  "d6_tight_total": 401,
+  "d6_tight_killed": 275,
+  "d6_tight_killed_pct": 68.5785536159601,
+  "d6_tight_killed_mass": 0.11173402595985645,
+  "d6_tight_total_mass": 0.17394835036534154,
+  "d6_tight_killed_mass_pct": 64.23402448208498,
+  "combined_killed": 504,
+  "combined_killed_pct": 63.237139272271015,
+  "unique_wheel_configs_verified": 416,
+  "grand_total_dedup_unique_verified_all_files": 1954,
+  "bank_dedup_table": [
+    {
+      "file": "benders_discovered_pured_bank.txt",
+      "lines": 659,
+      "file_uniq": 659,
+      "newly_added": 659,
+      "cum_uniq": 661
+    },
+    {
+      "file": "phase3_extra_pured_bank.txt",
+      "lines": 108,
+      "file_uniq": 108,
+      "newly_added": 108,
+      "cum_uniq": 769
+    },
+    {
+      "file": "phase3_extra_pured_bank_r2.txt",
+      "lines": 85,
+      "file_uniq": 85,
+      "newly_added": 85,
+      "cum_uniq": 854
+    },
+    {
+      "file": "phase4_crown_non2ball_cfgs.txt",
+      "lines": 295,
+      "file_uniq": 295,
+      "newly_added": 295,
+      "cum_uniq": 1149
+    },
+    {
+      "file": "phase5_crown15_cfgs.txt",
+      "lines": 69,
+      "file_uniq": 69,
+      "newly_added": 69,
+      "cum_uniq": 1218
+    },
+    {
+      "file": "phase6_crown15_cfgs.txt",
+      "lines": 2,
+      "file_uniq": 2,
+      "newly_added": 2,
+      "cum_uniq": 1220
+    },
+    {
+      "file": "phase6_diamond12_cfgs.txt",
+      "lines": 122,
+      "file_uniq": 122,
+      "newly_added": 122,
+      "cum_uniq": 1342
+    },
+    {
+      "file": "phase8_crown15_cfgs.txt",
+      "lines": 55,
+      "file_uniq": 55,
+      "newly_added": 51,
+      "cum_uniq": 1393
+    },
+    {
+      "file": "phase8_diamond12_cfgs.txt",
+      "lines": 182,
+      "file_uniq": 176,
+      "newly_added": 121,
+      "cum_uniq": 1514
+    },
+    {
+      "file": "phase9A_t_inf_killers.txt",
+      "lines": 12,
+      "file_uniq": 6,
+      "newly_added": 6,
+      "cum_uniq": 1520
+    },
+    {
+      "file": "phase9B_tight_wheels_verified_cfgs.txt",
+      "lines": 416,
+      "file_uniq": 416,
+      "newly_added": 415,
+      "cum_uniq": 1935
+    },
+    {
+      "file": "phase9_shifted_diamond12_cfgs.txt",
+      "lines": 19,
+      "file_uniq": 19,
+      "newly_added": 19,
+      "cum_uniq": 1954
+    }
+  ],
+  "ring_size_hist": {
+    "12": 3,
+    "13": 14,
+    "14": 399
+  },
+  "rm_hist": {
+    "12,9": 2,
+    "12,10": 1,
+    "13,9": 1,
+    "13,10": 4,
+    "13,11": 5,
+    "13,12": 4,
+    "14,9": 1,
+    "14,10": 46,
+    "14,11": 172,
+    "14,12": 180
+  },
+  "round1_wheel_ac_by_degree_1e7": {
+    "d5_lifted": {
+      "pass": 697,
+      "total": 750,
+      "pct": 92.93333333333334
+    },
+    "d6_lifted": {
+      "pass": 725,
+      "total": 775,
+      "pct": 93.54838709677419
+    },
+    "d6_plain": {
+      "pass": 780,
+      "total": 956,
+      "pct": 81.58995815899581
+    },
+    "d7_plain": {
+      "pass": 2043,
+      "total": 2380,
+      "pct": 85.84033613445378
+    }
+  },
+  "smallest_10_wheel_killers": [
+    {
+      "r": 12,
+      "m": 9,
+      "S0": 23700,
+      "rounds": 7,
+      "degs": "556777555"
+    },
+    {
+      "r": 12,
+      "m": 9,
+      "S0": 23928,
+      "rounds": 6,
+      "degs": "557667655"
+    },
+    {
+      "r": 12,
+      "m": 10,
+      "S0": 26994,
+      "rounds": 6,
+      "degs": "5576775655"
+    },
+    {
+      "r": 13,
+      "m": 9,
+      "S0": 51090,
+      "rounds": 11,
+      "degs": "667765555"
+    },
+    {
+      "r": 13,
+      "m": 10,
+      "S0": 60600,
+      "rounds": 8,
+      "degs": "5676775555"
+    },
+    {
+      "r": 13,
+      "m": 10,
+      "S0": 60648,
+      "rounds": 8,
+      "degs": "6575756755"
+    },
+    {
+      "r": 13,
+      "m": 10,
+      "S0": 60828,
+      "rounds": 8,
+      "degs": "5677565755"
+    },
+    {
+      "r": 13,
+      "m": 10,
+      "S0": 63006,
+      "rounds": 8,
+      "degs": "6566765755"
+    },
+    {
+      "r": 13,
+      "m": 11,
+      "S0": 64794,
+      "rounds": 7,
+      "degs": "55577766655"
+    },
+    {
+      "r": 13,
+      "m": 11,
+      "S0": 65430,
+      "rounds": 6,
+      "degs": "65676775555"
+    }
+  ],
+  "unbounded_wheel_ac_1e7": {
+    "start": 4855,
+    "round1": 4245,
+    "final": 0,
+    "rounds": 44
+  }
+}

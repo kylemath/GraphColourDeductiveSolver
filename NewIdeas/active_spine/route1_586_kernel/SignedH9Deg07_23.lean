@@ -1,0 +1,19 @@
+import SignedH9Deg07Base
+
+set_option maxRecDepth 2000000
+set_option maxHeartbeats 0
+
+namespace SignedH9D07
+open DampedB2Core H9CircularDP Route1Proto586 SignedH9DP586
+
+theorem ok_5558 : enumTryValSigned 7 20 3 [5, 5, 5] 0 8 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 3) = true := by decide +kernel
+theorem ok_5559 : enumTryValSigned 7 20 3 [5, 5, 5] 0 9 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 3) = true := by decide +kernel
+theorem ok_556767 : enumTryValSigned 7 20 1 [5, 5, 6, 7, 6] 0 7 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 1) = true := by decide +kernel
+theorem ok_557665 : enumTryValSigned 7 20 1 [5, 5, 7, 6, 6] 0 5 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 1) = true := by decide +kernel
+theorem ok_5585 : enumTryValSigned 7 20 3 [5, 5, 8] 0 5 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 3) = true := by decide +kernel
+theorem ok_566779 : enumTryValSigned 7 20 1 [5, 6, 6, 7, 7] 0 9 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 1) = true := by decide +kernel
+theorem ok_56695 : enumTryValSigned 7 20 2 [5, 6, 6, 9] 0 5 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 2) = true := by decide +kernel
+theorem ok_5777 : enumTryValSigned 7 20 3 [5, 7, 7] 0 7 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 3) = true := by decide +kernel
+theorem ok_6677 : enumTryValSigned 7 20 3 [6, 6, 7] 0 7 (enumDegSignedDPAux 7 outPos outNegClq posTbl negTbl embEntries 20 3) = true := by decide +kernel
+
+end SignedH9D07

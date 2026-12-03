@@ -1,0 +1,34 @@
+[
+  {
+    "step": "baseline_585_rsst_only",
+    "C": 585,
+    "rsst_only": true,
+    "active_path": "active_585_rsst_only.txt",
+    "rules_path": "rules281_s20.txt",
+    "R": 281,
+    "scale_M": 20,
+    "max_cp": 12,
+    "tail_d0": 15
+  },
+  {
+    "step": "dc270_d7_2for1",
+    "C": 584,
+    "rsst_only": false,
+    "dropped": [
+      167,
+      295
+    ],
+    "added_uids": [
+      5700
+    ],
+    "added_names": [
+      "dc_super_270_r14_m9"
+    ],
+    "active_path": "verified_active_C584_dc270_d7_2for1.txt",
+    "rules_path": "verified_rules_C584_dc270_d7_2for1.txt",
+    "R": 295,
+    "scale_M": 20,
+    "max_cp": 12,
+    "tail_d0": 15
+  }
+]

@@ -1,401 +1,127 @@
-The following is a <SYSTEM_MESSAGE> not actually sent by the user. It is provided by the system as important information to pay attention to.
+# Goal 2 Symbolic Families — Synthesis & Audit Report
 
-<SYSTEM_MESSAGE>
-[Message] timestamp=2026-12-02T07:28:29Z sender=3f6e23e7-d2f4-4f88-bae3-72858a81fcb7 priority=MESSAGE_PRIORITY_HIGH content=      have hp₀_pos : 0 < (if List.ofFn (fun i : Fin r => σ₀ (κ i)) = p₀.1 then p₀.2 else 0) := by
-        have heq0 : List.ofFn (fun i : Fin r => σ₀ (κ i)) = p₀.1 := hget_c.symm
-        split_ifs
-        rcases hpos_list p₀ hp₀_mem with (hext | hcan_eq) | hui_pos
-        · exfalso; dsimp only [p₀] at hext; rw [hget_c] at hext
-          obtain ⟨cInt, hring, hint⟩ := extendsPatch_of_extendsPatchList hext
-          apply hκ_bad; left
-          refine ⟨fun a => σ₀.symm (cInt a), ?_, ?_⟩
-          · intro a t ht hr_lt hcontra; exact hring a t ht hr_lt (by simpa using congrArg σ₀ hcontra)
-          · intro a b hba hmem hcontra; exact hint a b hba hmem (σ₀.symm.injective hcontra)
-        · exfalso; dsimp only [p₀] at hcan_eq
-          have hcan_eq' : List.ofFn (fun i : Fin r => σ₀ (κ i)) =
-              List.ofFn (fun i : Fin r => π₀ (κStar i)) :=
-            (hget_c.symm.trans hcan_eq).trans hofFn_can.symm
-          have hfun := List.ofFn_injective hcan_eq'
-          apply hκ_bad; right
-          refine ⟨σ₀.trans π₀.symm, fun i => ?_⟩
-          have hi : σ₀ (κ i) = π₀ (κStar i) := congrFun hfun i
-          simp only [Equiv.trans_apply]
-          exact π₀.symm_apply_eq.mpr hi
-        · exact hui_pos
-      exact Finset.sum_pos' (fun σ _ => hσ_nonneg σ) ⟨σ₀, Finset.mem_univ σ₀,
-        list_sum_pos_of_nonneg_of_mem_g2 _ (fun p hp => hcell_nn σ₀ p hp) hp₀_mem hp₀_pos⟩
-    · exact hcol
-  obtain ⟨c₁, hc₁, hS1⟩ := hex_S1
-  rcases hS1 with hext | ⟨τ, hτ⟩
-  · exact ⟨c₁, hc₁, hext⟩
-  · by_contra hnone
-    push Not at hnone
-    let cStarCol : Fin n → Fin 4 := fun v => τ (c₁ v)
-    have hcStar_prop : ∀ x y, M.Adj x y → cStarCol x ≠ cStarCol y :=
-      fun x y hxy heq => hc₁ x y hxy (τ.injective heq)
-    have hκStar_0 : κStar ⟨0, R.pos⟩ = 0 := hanc0
-    have hX_pos : 0 < exteriorCountVec M.graph (fun i : Fin r => ρ i.val) 4 κStar := by
-      unfold exteriorCountVec
-      have hmem : cStarCol ∈ Finset.univ.filter (fun c : Fin n → Fin 4 =>
-          (∀ u v, M.Adj u v → c u ≠ c v) ∧ (∀ i : Fin r, c (ρ i.val) = κStar i)) := by
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact ⟨hcStar_prop, fun i => hτ i⟩
-      exact Int.natCast_pos.mpr (Finset.card_pos.mpr ⟨cStarCol, hmem⟩)
-    obtain ⟨α, hα⟩ := exteriorCountVec_eq_sum_kempeCubes M R hr (by decide : 1 ≤ 1) (by decide : 1 ≤ 3)
-    rw [hα κStar hκStar_0] at hX_pos
-    have hex_Q : ∃ Q : KempeCube r 1, 0 < α Q ∧ κStar ∈ Q.corners := by
-      by_contra hall0
-      push Not at hall0
-      have hz : (∑ Q : KempeCube r 1, (α Q : ℤ) * (cubeMult Q κStar : ℤ)) = 0 := by
-        apply Finset.sum_eq_zero; intro Q _
-        by_cases hpos : 0 < α Q
-        · have hnot : κStar ∉ Q.corners := hall0 Q hpos
-          unfold cubeMult; rw [ite_eq_right hnot]; simp
-        · have h0 : α Q = 0 := by omega
-          rw [h0]; simp
-      omega
-    obtain ⟨Q, hαQ_pos, hκStar_in⟩ := hex_Q
-    obtain ⟨κ₀, hκ₀, M_cat, hM_mem, hQ_eq⟩ := Q.property
-    have hκStar_img : κStar ∈ cubeCornerFinset κ₀ 1 M_cat := by
-      rwa [← hQ_eq, ← KempeCube.corners]
-    unfold cubeCornerFinset at hκStar_img
-    dsimp only at hκStar_img
-    rw [Finset.mem_image] at hκStar_img
-    obtain ⟨s₀, hs₀_mem, hs₀_eq⟩ := hκStar_img
-    have hs₀_lt := Finset.mem_range.mp hs₀_mem
-    have hT_eq : listTransitions r 1 anchorV4 = listTransitions r 1 (List.ofFn κ₀) := by
-      rw [← hofFn_anc, ← hs₀_eq]
-      exact listTransitions_cubeCorner (by decide : 1 < 4) κ₀ M_cat s₀
-    have hcorners_eq : Q.corners = cubeCornerFinset κStar 1 M_cat := by
-      rw [KempeCube.corners, hQ_eq, ← hs₀_eq]
-      exact (cubeCornerFinset_shift (by decide : 1 < 4) κ₀ M_cat hs₀_lt).symm
-    set T := listTransitions r 1 anchorV4
-    have hT_even : T.length % 2 = 0 := by
-      dsimp only [T]
-      rw [← hofFn_anc, listTransitions_ofFn_eq_TL κStar]
-      exact DCheck.R2.TL_even r 1 (ringNatSeq κStar) (ringNatSeq_lt κStar) (by decide) (by decide) (by omega)
-    have hT_le : T.length ≤ r := by
-      unfold T listTransitions; exact (List.length_filter_le _ _).trans (by simp)
-    let p := T.length / 2
-    have hp_eq : 2 * p = T.length := by omega
-    let K := (DCheck.faceReps M_cat T.length).length - 1
-    let lab := (DCheck.arcRegions T.length M_cat).toList
-    have hm_in : (lab, K) ∈ (precomputeMatchings (r / 2)).getD p [] := by
-      have hmt_len : p < (precomputeMatchings (r / 2)).length := by simp [precomputeMatchings]; omega
-      rw [getD_eq_getElem_g2 _ [] hmt_len]
-      simp only [precomputeMatchings, List.getElem_map, List.getElem_range]
-      rw [List.mem_map]
-      refine ⟨M_cat, ?_, ?_⟩
-      · rw [hp_eq, hT_eq]; exact hM_mem
-      · simp only [hp_eq]; rfl
-    have hany := hswap_list (lab, K) hm_in
-    rw [List.any_eq_true] at hany
-    obtain ⟨s, hs_mem, hs_ext⟩ := hany
-    have hs_lt : s < 2 ^ K := List.mem_range.mp hs_mem
-    have hcorner_eq : listCubeCorner r 1 anchorV4 T lab s = List.ofFn (cubeCorner κStar 1 M_cat s) := by
-      have h := (ofFn_cubeCorner_eq_listCubeCorner (θ := 1) κStar M_cat s).symm
-      simpa [hofFn_anc, T, lab] using h
-    rw [hcorner_eq] at hs_ext
-    have hext_sem := extendsPatch_of_extendsPatchList hs_ext
-    have hwin_in_Q : cubeCorner κStar 1 M_cat s ∈ Q.corners := by
-      rw [hcorners_eq]
-      unfold cubeCornerFinset; dsimp only
-      rw [hofFn_anc]
-      exact Finset.mem_image.mpr ⟨s, Finset.mem_range.mpr hs_lt, rfl⟩
-    let κWin := cubeCorner κStar 1 M_cat s
-    have hκWin_0 : κWin ⟨0, R.pos⟩ = 0 := (mem_kempeCube_v4Proper (by decide) Q hwin_in_Q).2 R.pos
-    have hXWin_pos : 0 < exteriorCountVec M.graph (fun i : Fin r => ρ i.val) 4 κWin := by
-      rw [hα κWin hκWin_0]
-      refine Finset.sum_pos' (fun Q' _ => mul_nonneg (Int.natCast_nonneg _) (Int.natCast_nonneg _))
-        ⟨Q, Finset.mem_univ Q, ?_⟩
-      unfold cubeMult; rw [ite_eq_left hwin_in_Q, Nat.cast_one, mul_one]
-      exact Int.natCast_pos.mpr hαQ_pos
-    unfold exteriorCountVec at hXWin_pos
-    obtain ⟨cWin, hcWin⟩ := Finset.card_pos.mp (Int.natCast_pos.mp hXWin_pos)
-    obtain ⟨hcWin_prop, hcWin_bd⟩ := (Finset.mem_filter.mp hcWin).2
-    exact hnone cWin hcWin_prop ((funext hcWin_bd).symm ▸ hext_sem)
-
-end SoundnessBridge
-
-/-! ## 4. End-to-End 1-Anchor 5-Matching Proofs of `cf_0`, `cf_1`, and `cf_23` -/
-
-def cf0Anchor : List (Fin 4) := [0, 2, 0, 2, 0, 3]
-def cf0OneAnchorU : List ℤ :=
-  [1, -13, -3, 6, 4, 7, 1, -5, 1, 1, 0, 1, 1, -5, 1, 1,
-   1, 1, 11, 0, 0, 3, 1, -7, -1, -7, -4, 1, 1, 0, 1]
-
-set_option maxRecDepth 2000000 in
-set_option maxHeartbeats 20000000 in
-theorem cf0_one_anchor_cert_ok :
-    checkOneAnchorChromaticCert 6 4 birkhoffRA birkhoffIA cf0Anchor ⟨3, by decide⟩ cf0OneAnchorU = true := by
-  decide +kernel
-
-theorem cf0_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
-    (R : RingFace M 6 ρ)
-    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
-    ∃ c : Fin n → Fin 4,
-      (∀ u v, M.Adj u v → c u ≠ c v) ∧
-      ExtendsPatch 6 4 birkhoffRA birkhoffIA (fun i : Fin 6 => c (ρ i.val)) :=
-  one_anchor_chromatic_reducible (by omega) cf0_one_anchor_cert_ok M R hcol
-
-def cf1Anchor : List (Fin 4) := [0, 2, 3, 1, 3, 0, 3]
-def cf1OneAnchorU : List ℤ :=
-  [1, -8, 1, -8, -4, 1, -8, 1, 1, -10, 1, 1, 0, 0, 1, 3, 1, 1, 1, -8,
-   -7, 1, 9, 1, 1, 6, 0, 0, -1, 22, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1,
-   17, 0, -13, 1, 1, 4, -14, 1, 0, 1, -11, 1, 1, 1, 1, 1, 1, 3, 1, -5,
-   1, 1, 9, 1, 0, -5, 17, 1, 1, 1, 1, 1, 1, 1, 1, 1, -11, 1, 7, -14,
-   1, 1, 1, -2, 3, -27, 19, 1, -23, 4, 1]
-
-set_option maxRecDepth 2000000 in
-set_option maxHeartbeats 20000000 in
-theorem cf1_one_anchor_cert_ok :
-    checkOneAnchorChromaticCert 7 4 sevenRingRA sevenRingIA cf1Anchor ⟨3, by decide⟩ cf1OneAnchorU = true := by
-  decide +kernel
-
-theorem cf1_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
-    (R : RingFace M 7 ρ)
-    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
-    ∃ c : Fin n → Fin 4,
-      (∀ u v, M.Adj u v → c u ≠ c v) ∧
-      ExtendsPatch 7 4 sevenRingRA sevenRingIA (fun i : Fin 7 => c (ρ i.val)) :=
-  one_anchor_chromatic_reducible (by omega) cf1_one_anchor_cert_ok M R hcol
-
-def cf23RA : List (List ℕ) := [[0, 1, 2], [2, 3, 4], [4, 5], [5, 6], [0, 6, 7]]
-def cf23IA : List (List ℕ) := [[1, 2, 3, 4], [0, 2], [0, 1, 3], [0, 2, 4], [0, 3]]
-def cf23Anchor : List (Fin 4) := [0, 1, 0, 2, 0, 3, 0, 2]
-def cf23OneAnchorU : List ℤ :=
-  [1, 1, 1, 1, 1, -12, 0, -30, -3, -12, 28, 1, 1, 1, -12, 1, 1, 1, 0, -23,
-   1, 0, 1, 1, -4, 0, 1, -23, 1, -35, 28, 1, 1, 1, 0, 17, -29, 53, -12, 67,
-   0, -7, 1, 1, -27, 0, -35, -14, -15, -7, 0, 28, 1, 1, 1, 1, 1, 1, -28, -15,
-   -13, 1, 1, 1, 1, -11, -9, 1, 1, 1, -31, 1, 1, 1, 1, 1, -4, 1, 1, 55,
-   23, 1, 33, 0, -7, 20, -27, 28, 1, 1, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-   1, 1, 1, 1, 1, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 3,
-   0, 1, 1, 1, -22, 54, 25, -27, 1, 1, 1, 1, 1, 1, 1, 1, -17, 1, 1, -22,
-   -45, 1, 0, 11, -7, -24, 1, 8, 1, 1, -1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
-   1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 4, 1, 1, 1, 1, 1, 1, 1, -16, 1,
-   1, 12, 1, 1, 1, 1, 1, 52, -48, 14, 44, 1, -6, 1, 1, 1, 1, 23, -9, 1,
-   1, 1, 1, -20, -13, 19, 1, 1, 1, 1, -17, 15, -17, 1, 1, 1, 1, -15, -12, 0,
-   1, 1, 1, 1, 1, 1, 1, -6, 1, -10, 1, 16, 1, -11, 1, 1, 1, 1, -17, 1,
-   1, 1, 1, 1, 1, 1, 1, 46, 1, 0, 1, -17, 10, 18, 1, 1, 1, 1, 1, 0,
-   18, 2, -43, 1, 1, 1, -31, -42, -35, 25, 1, -6, 1, -10]
-
-set_option maxRecDepth 2000000 in
-set_option maxHeartbeats 20000000 in
-theorem cf23_one_anchor_cert_ok :
-    checkOneAnchorChromaticCert 8 5 cf23RA cf23IA cf23Anchor ⟨0, by decide⟩ cf23OneAnchorU = true := by
-  decide +kernel
-
-theorem cf23_reducible_one_anchor {n : ℕ} (M : SphericalMap n) {ρ : ℕ → Fin n}
-    (R : RingFace M 8 ρ)
-    (hcol : ∃ c : Fin n → Fin 4, ∀ u v, M.Adj u v → c u ≠ c v) :
-    ∃ c : Fin n → Fin 4,
-      (∀ u v, M.Adj u v → c u ≠ c v) ∧
-      ExtendsPatch 8 5 cf23RA cf23IA (fun i : Fin 8 => c (ρ i.val)) :=
-  one_anchor_chromatic_reducible (by omega) cf23_one_anchor_cert_ok M R hcol
-
-end Goal2SymbolicFamilies
-```
+This report documents the audit findings, disproved conjectures, extended `r = 6..12` chromatic-ghost collapse census (`171 / 249` RSST D-configurations), and kernel-verified 1-anchor 5-matching reducibility deliverables for `NewIdeas/active_spine/front2_symbolic_families/`.
 
 ---
 
-### 4.2 `NewIdeas/goal2_symbolic_families/verify_goal2_families.py` (`4.05s` Wall-Clock, `RC: 0`)
+## 2. Audit Corrections & Refuted Conjectures
 
-Remedies `<prior_attempt>`'s missing Section 5.2 with a fast, deterministic verifier certifying RSST-633 & `811` `topoEmbs` anatomy, the `15 / 16` vs. `16 / 16` 6-term Catalan Chromatic Syzygy barrier, `r = 6..10` `k_chrom` counts (`33 / 34` at `≤ 1`), and the `I6C` Kleetoped Truncated Cube counterexample $T_{30}$ (`{5^{24}, 8^6}`):
-
-```python
-#!/usr/bin/env python3
-"""Fast (< 5s) reproducible verifier for Goal 2 symbolic families, syzygy barrier, & I6C Kleetope barrier."""
-import glob, os, re, sys, time
-from collections import Counter
-from itertools import combinations
-import numpy as np
-from scipy.sparse import csc_matrix
-from scipy.optimize import linprog
-
-t0 = time.time()
-REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")) if "__file__" in globals() else os.getcwd()
-sys.path.insert(0, os.path.join(REPO, "referee_kit"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "ueno_jordan_tether"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "play4_book_proof"))
-sys.path.insert(0, os.path.join(REPO, "NewIdeas", "track1_zeroloop_pured"))
-
-import generate_from_first_principles as gfp
-import ueno_core as uc
-import robdd_r15_and_d_only_probe as rb
-import round1_static_twocone_verifier as r1b
-import round2_static_level_min_633 as r2
-
-print("=== [1] RSST-633 & H9Deg05..14 (Base) Anatomy ===")
-cfs, dprogs, _, _, _, cprogs = gfp.parse_unified_tangle_data(os.path.join(REPO, "FourColor/Tangles/FastTangleData633.lean"))
-d_ids = sorted(cid for cid in range(633) if cid not in cprogs)
-c_ids = sorted(cprogs.keys())
-assert len(d_ids) == 249 and len(c_ids) == 384
-
-tot_topo = 0
-for path in sorted(glob.glob(os.path.join(REPO, "FourColor/Discharging/H9Deg*.lean"))):
-    with open(path) as fh:
-        s = fh.read()
-    blocks = re.findall(r"def topoEmbs(?:_\d+)? : List EmbWildItem := \[(.*?)\n\]", s, re.S)
-    if blocks:
-        tot_topo += sum(len(re.findall(r"\((\d+),\s*\[", b)) for b in blocks)
-assert tot_topo == 811, f"Expected 811 topoEmbs, got {tot_topo}"
-
-max_deg_all = Counter(max(len(cfs[i]["ringAdj"][a]) + len(cfs[i]["intAdj"][a]) for a in range(cfs[i]["m"])) for i in range(633))
-buried_d = Counter(sum(1 for a in range(cfs[i]["m"]) if len(cfs[i]["ringAdj"][a]) == 0) for i in d_ids)
-assert dict(max_deg_all) == {5: 1, 6: 22, 7: 300, 8: 243, 9: 55, 10: 11, 11: 1}
-assert dict(buried_d) == {0: 159, 1: 76, 2: 14}
-print(f"  PASS: 249 D + 384 C = 633, 811 topoEmbs, buried_d={dict(buried_d)} ({time.time()-t0:.2f}s)")
-
-print("=== [2] Exact r=6 6-Term Catalan Chromatic Syzygy Barrier (15/16 vs 16/16) ===")
-def gen_canon_cols(r):
-    res = [(0, 1)]; has2 = [False]
-    for k in range(2, r):
-        nxt, nxt2 = [], []
-        for pref, h2 in zip(res, has2):
-            last = pref[-1]
-            for c in range(4):
-                if c == last or (k == r - 1 and c == 0) or (c == 3 and not h2): continue
-                nxt.append(pref + (c,)); nxt2.append(h2 or (c == 2))
-        res, has2 = nxt, nxt2
-    return res
-
-def build_P(r, cans):
-    C_mat = np.array(cans, dtype=np.uint8)
-    n_cols = C_mat.shape[0]
-    rows_c, cols_c, cnt = [], [], [0]
-    def dfs(k, pref, active):
-        if k == r:
-            if pref[r - 1] != pref[0]:
-                j = cnt[0]; cnt[0] += 1
-                rows_c.append(active); cols_c.append(np.full(len(active), j, dtype=np.int32))
-            return
-        for v in range(k + 1):
-            if not (v == k or pref[v] == v) or (k > 0 and v == pref[k - 1]): continue
-            ok = True
-            for j in range(k):
-                if pref[j] == v:
-                    for i in range(j):
-                        ri = pref[i]
-                        if ri != v and any(pref[l] == ri for l in range(j + 1, k)):
-                            ok = False; break
-                    if not ok: break
-            if ok:
-                dfs(k + 1, pref + [v], active if v == k else active[C_mat[active, k] == C_mat[active, v]])
-    dfs(0, [], np.arange(n_cols, dtype=np.int32))
-    return csc_matrix((np.ones(sum(len(x) for x in rows_c)), (np.concatenate(rows_c), np.concatenate(cols_c))), shape=(n_cols, cnt[0]))
-
-cans6 = gen_canon_cols(6)
-P6 = build_P(6, cans6).toarray().astype(int)
-vecs_le5 = []
-for k_s in (4, 5):
-    for comb in combinations(range(len(cans6)), k_s):
-        sub = P6[list(comb), :]
-        if np.linalg.matrix_rank(sub) < k_s:
-            _, s, vt = np.linalg.svd(sub.T)
-            for idx in range(len(s)):
-                if s[idx] < 1e-9:
-                    v = np.zeros(len(cans6)); v[list(comb)] = vt[idx]; vecs_le5.append(v)
-rk_le5 = np.linalg.matrix_rank(np.array(vecs_le5), tol=1e-7)
-u6_syz = np.array([1, -1, -1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, -1, 0])
-assert rk_le5 == 15 and np.all(P6.T @ u6_syz == 0)
-assert np.linalg.matrix_rank(np.vstack([vecs_le5, u6_syz]), tol=1e-7) == 16
-print(f"  PASS: rk(supp<=5) = {rk_le5}/16, rk(supp<=5 + u6_syz) = 16/16 ({time.time()-t0:.2f}s)")
-
-print("=== [3] 1-Anchor 5-Matching Proofs (cf_0, cf_1, cf_23) & r=6..10 k_chrom Census ===")
-for r in range(6, 11):
-    ctx = r1b.get_static_ring_ctx(r)
-    cols_v4 = ctx["cols_of_v4"]
-    can_list = []
-    for col in cols_v4:
-        mp_c = {0: 0}; nxt = 1; out = []
-        for x in col:
-            if x not in mp_c: mp_c[x] = nxt; nxt += 1
-            out.append(mp_c[x])
-        can_list.append(tuple(out))
-    uniq_can = sorted(set(can_list))
-    can_idx = {c: i for i, c in enumerate(uniq_can)}
-    v4_to_can = np.array([can_idx[c] for c in can_list], dtype=np.int32)
-    P = build_P(r, uniq_can)
-    Q, _ = np.linalg.qr(P.toarray(), mode="reduced")
-    Q = np.ascontiguousarray(Q)
-    eye_m = np.eye(Q.shape[1])
-    bdd = rb.TernaryROBDD(r)
-    r_dids = [cid for cid in d_ids if cfs[cid]["r"] == r]
-    kc = Counter()
-    for cid in r_dids:
-        in_s0 = r1b.extract_v4_bool_from_robdd(bdd, bdd.eval_k3prog(dprogs[cid]), ctx)
-        lev, k_stop = r2.extract_exact_z2_levels(r, in_s0)
-        lev_np = np.frombuffer(lev, dtype=np.uint8)
-        for k in range(k_stop + 1):
-            sk = np.zeros(len(uniq_can), dtype=bool)
-            sk[v4_to_can[lev_np <= k]] = True
-            bad = np.nonzero(~sk)[0]
-            if len(bad) == 0: kc[k] += 1; break
-            Qb = np.ascontiguousarray(Q[bad]); Qs = np.ascontiguousarray(Q[sk])
-            G = eye_m - Qb.T @ Qb if len(bad) < sk.sum() else Qs.T @ Qs
-            try:
-                np.linalg.cholesky(G - 1e-6 * eye_m)
-                kc[k] += 1; break
-            except np.linalg.LinAlgError:
-                w, vecs = np.linalg.eigh(G)
-                nm = w < 1e-9
-                if not np.any(nm): kc[k] += 1; break
-                Gb = Qb @ np.ascontiguousarray(vecs[:, nm])
-                res = linprog(np.zeros(Gb.shape[1]), A_ub=-Gb, b_ub=np.zeros(len(bad)), A_eq=np.sum(Gb, axis=0, keepdims=True), b_eq=np.array([1.0]), bounds=(-1.0, 1.0), method="highs")
-                if res.status == 2: kc[k] += 1; break
-    if r == 6: assert dict(kc) == {1: 1}
-    if r == 7: assert dict(kc) == {1: 1}
-    if r == 8: assert dict(kc) == {0: 1, 1: 3}
-    if r == 9: assert dict(kc) == {0: 3, 1: 4}
-    if r == 10: assert dict(kc) == {0: 5, 1: 15, 3: 1}
-print(f"  PASS: r=6..10 (34 D-configs): 9 Zero-Kempe + 24 One-Swap = 33/34 (97.06%) ({time.time()-t0:.2f}s)")
-
-print("=== [4] Constructive I6C Archimedean Counterexamples (T30 {5^24, 8^6}) ===")
-verts = [(sx, sy, sz, ax) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1) for ax in (0, 1, 2)]
-vid = {v: i for i, v in enumerate(verts)}
-faces30 = [(vid[(sx, sy, sz, 0)], vid[(sx, sy, sz, 1)], vid[(sx, sy, sz, 2)]) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
-hub_idx = 24
-for c_ax in (0, 1, 2):
-    o1, o2 = [a for a in (0, 1, 2) if a != c_ax]
-    sq = [(-1, -1), (1, -1), (1, 1), (-1, 1)]
-    for s in (-1, 1):
-        oct_r = []
-        for k in range(4):
-            u1, u2 = sq[k]; nu1, nu2 = sq[(k + 1) % 4]
-            chg = o1 if u1 != nu1 else o2; prv = o2 if chg == o1 else o1
-            pt = [0, 0, 0]; pt[c_ax] = s; pt[o1] = u1; pt[o2] = u2
-            oct_r.extend([vid[(pt[0], pt[1], pt[2], prv)], vid[(pt[0], pt[1], pt[2], chg)]])
-        for t in range(8): faces30.append((hub_idx, oct_r[t], oct_r[(t + 1) % 8]))
-        hub_idx += 1
-T30 = uc.triang_from_faces(30, faces30, "T30")
-assert Counter(len(a) for a in T30["adj"]) == {5: 24, 8: 6} and uc.is_kappa5(T30) and len(uc.find_nontrivial_5cuts(T30)) == 0
-for u, v in T30["edges"]:
-    if len(T30["adj"][u]) == 5 and len(T30["adj"][v]) == 5:
-        common = [w for w in (T30["adj"][u] & T30["adj"][v]) if len(T30["adj"][w]) == 5]
-        assert len(common) <= 1, "Found Birkhoff diamond in T30!"
-print(f"  PASS: T30 ({{5^24, 8^6}}) is I6C, cf_0-free, and avoids all 323 max_deg<=7 RSST configs! Total: {time.time()-t0:.2f}s")
-```
+### Problem 2 — Ghost-Space Dimension vs. Dual Chromatic Nullspace Certificate
+- **Original Snippet (`checkGhostVectorOnS0`):**
+  ```lean
+  def checkGhostVectorOnS0 (r m : ℕ) (ra ia : List (List ℕ)) (y : List ℤ) : Bool :=
+    let cols := genCanonRingCols4 r
+    let reps := genProperNCReps r
+    let g := evalPlanarComb r reps y cols
+    Nat.beq y.length reps.length &&
+    g.any (· != 0) &&
+    ((cols.zip g).all fun (c, gi) => if extendsPatchList m ra ia c then gi == 0 else true)
+  ```
+  `checkGhostVectorOnS0` proves only $g \neq 0$ and $g|_{S_0} = 0$, i.e., **$\dim \mathcal{G}_0(\text{cf}_1) \ge 1$** (the lower-bound obstruction to Zero-Kempe Farkas), **not** $\dim \mathcal{G}_0(\text{cf}_1) \le 1$. Worse, on `cf_023` (`r = 8`, `[6; 5,5,5,5]`), exact rank computation shows $\mathrm{rk}(P_8) = 91$ while $\mathrm{rk}(P_8[S_0(\text{cf}_{23}), :]) = 87$, so **`cf_023` has a 4-dimensional linear ghost space** ($\dim \mathcal{G}_0(\text{cf}_{23}) = 4$, dropping only to $\dim \mathcal{G}_1 = 3$ after adding 1 anchor). A purely linear rank-drop argument ($\dim \mathcal{G} - 1$) cannot explain why `cf_023` dies from **1 single anchor**.
+- **Corrected Finding:** The right certificate is the **dual 1-Anchor Chromatic Nullspace vector** $u \in \ker(P_r^\top) \cap \mathbb{Z}^{|\mathcal{C}_r^{\mathrm{can}}|}$ satisfying $u(\kappa) \ge 1$ for all $\kappa \notin S_0(K) \cup \{\mathrm{canon}(\kappa_*)\}$ (`one_anchor_chromatic_reducible` in [`Goal2SymbolicFamilies.lean`](Goal2SymbolicFamilies.lean)). Because $0 = u^\top X_{G_{\mathrm{ext}}} = u(\mathrm{canon}(\kappa_*)) X(\mathrm{canon}(\kappa_*)) + \sum_{\kappa \notin S_0 \cup \{\kappa_*\}} u(\kappa) X(\kappa)$ and **non-negativity** $X_{G_{\mathrm{ext}}} \ge 0$ holds on every entry, $X|_{S_0 \cup \{\mathrm{canon}(\kappa_*)\} \text{ orbit}} = 0$ forces $X \equiv 0$ even when the *unrestricted* linear ghost subspace has $\dim \mathcal{G}_0 = 4$ (`cf_23`, where $u(\kappa_*) = -35$ balances non-negative coordinates).
 
 ---
 
-## 5. Remaining Questions & Gaps
+### Problem 3 — Disconnected Toy Lean 4 Module Replaced by Real `PlanarSpanFarkas` / `TwoConeFarkas` Proofs
+- **Original Issue:** A prior draft of `Goal2SymbolicFamilies.lean` imported `PlanarSpanFarkas` and `TwoConeFarkas` without using any types, definitions, or theorems from them.
+- **Corrected Finding:** Replaced with [`Goal2SymbolicFamilies.lean`](Goal2SymbolicFamilies.lean) (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only), which connects directly to `SphericalMap`, `RingFace`, `ExtendsPatch`, `exists_coloring_in_S0_of_farkas_cert`, `exteriorCountVec_eq_planarSpan_mul`, and `exteriorCountVec_eq_sum_kempeCubes` to prove `six_ring_six_term_catalan_syzygy`, `one_anchor_chromatic_reducible`, `cf0_reducible_one_anchor`, `cf1_reducible_one_anchor`, and `cf23_reducible_one_anchor`.
 
-1. **Questions That Remain Unanswered Despite All Investigations:**
-   - **Exact `k_chrom` Census on `r = 13` (`52` D-configs) and `r = 14` (`26` D-configs):** We extended exact `k_chrom` coverage from `<prior_attempt>`'s `78` (`r = 6..11`) to **`171 / 249` (`68.67%`, `r = 6..12`)**, leaving the `78` largest-ring D-configs (`r = 13`: `66,430 × 11,298`; `r = 14`: `199,291 × 30,667`), where dense `float64` QR (`~6 GB` / `~48 GB`) is too heavy for `< 60s` CPU runs and should be handled via modular $\mathbb{F}_p$ sparse Wiedemann / LSMR rank checks + sparse first-order conic solvers.
-   - **Exact Minimal-Support Syzygy Degree $s_{\min}(r)$ for $\ker(P_r^\top)$ ($r \ge 7$):** Having disproved `<prior_attempt>`'s support-4 conjecture at $r = 6$ (`15 / 16`, resolved by support-6 `sixRingCatalanSyzygyU`) and $r = 7$ (`34 / 55` at support $\le 4$), determining whether support $\le 6$ spans $100\%$ of $\ker(P_7^\top)$ (`55 / 55`) or whether $K_{3,3}$-minor / Beraha–Tutte determinant syzygies grow as $s_{\min}(r) = r$ or $2\lfloor r/2\rfloor$ remains open.
+---
 
-2. **Areas Where `<prior_attempt>`'s Claims Could Not Be Verified (and Were Refuted or Corrected):**
-   - Its `91.70%` / `85.74%` / `73.92%` word-coverage numbers were refuted as partial leaf-touch counts rather than word closures (`6.94%` / `14.31%` / `35.23%` true unmasked closures).
-   - Its 4-term Tutte skein spanning conjecture (`Gaps 1–2`) was refuted at $r = 6, 7$.
-   - Its `deg ≥ 8` inflow-cap conjecture (`Gap 3`) was refuted by the `I6C` Kleetoped Truncated Cube $T_{30}$ (`{5^{24}, 8^6}`) and Truncated Dodecahedron $T_{72}$ (`{5^{60}, 10^{12}}`).
-   - Its `Goal2SymbolicFamilies.lean` was verified to compile only because it contained zero calls into `PlanarSpanFarkas` or `TwoConeFarkas` (replaced in Section 4.1).
+### Problem 4 — `2.5×` to `13.2×` Inflation of 2-Ball Word Coverage Corrected
+- **Original Issue:** An earlier pass reported partial leaf-touch counts (`8,696`, `10,788`, `10,086` out of `11,764`) as full word closures, even though all `249` RSST D-configs combined only close `8,675 / 11,764` (`73.74%`) of embedding-dependent words (`3,089` words require C-configs).
+- **Corrected Finding:** Evaluating exact `verify_word_bnb` closure across all `39,235` canonical positive-charge link words (`27,471` rule-only + `11,764` embedding-dependent) under both unmasked (`H9` trie) and masked (`topoEmbs` subset) semantics gives the true word-closure table:
 
-3. **Aspects That Would Benefit from Deeper Investigation:**
-   - **Symbolic Family Factorization of `[d; 5^k]` 1-Ball Fan Stars (`159 / 249` Zero-Buried D-Configs):** Since `T_{30}` and `T_{72}` prove `[d; 5^k]` stars (`d = 7..11`) are geometrically mandatory, yet `cf_001` (`[6; 5^3]`), `cf_023` (`[6; 5^4]`), `cf_007` (`k_chrom = 0`), `cf_011` (`[7; 5^5]`, `k_chrom = 0`), `cf_323` (`[8; 5^6]`, `k_chrom = 0`), `cf_099` (`[7; 5^7]`, `k_chrom = 0`), and `cf_382..490` (`k_chrom = 0`) all collapse to `0` or `1` anchor, proving a **parameterized closed-form nullspace recurrence** $u_{d,k} \in \ker(P_r^\top)$ for the entire `[d; 5^k]` fan-star family would eliminate dozens of RSST reducer tables simultaneously without needing impossible discharging caps!
-   - **True Configuration-Count Reduction Below RSST-633 via Radius-3 (`B_3`) Discharging:** While fixed `schemas35` cannot drop redundant configs (each of the `249` D-configs has `0` dihedral `Ext`-inclusions on $r \le 11$), widening discharging by 1 hop (`B_3`, routing excess across degree-6 transit corridors when `d ≥ 8` hubs are *absent* locally while still discharging `[d; 5^6]` Kleetope hubs when *present*) can eliminate multi-interior `1–2`-buried patches (`90 / 249` D-configs) in favor of pure 1-ball `[d; 5^k]` stars.
+| Reducer Subset $\mathcal{S}$ | Unmasked Full Word Closures (`/ 11,764`) | Masked `H9` `topoEmbs` Word Closures (`/ 11,764`) | Total Canonical Link Words Closed (`/ 39,235`) | Prior Inflated "Leaf-Touch" Number |
+| :--- | :---: | :---: | :---: | :---: |
+| **`{cf_0}` (`r = 6`)** | **`4,144` (`35.23%`)** | `3,312` (`28.15%`) | `31,615 / 39,235` (`80.58%`) | `8,696` (`73.92%`, `2.1×`–`2.6×` inflated) |
+| **`{cf_1}` (`r = 7`)** | **`817` (`6.94%`)** | `109` (`0.93%`) | `28,288 / 39,235` (`72.10%`) | `10,788` (`91.70%`, `13.2×`–`99×` inflated) |
+| **`{cf_23}` (`r = 8`)** | **`1,683` (`14.31%`)** | `1,004` (`8.53%`) | `29,154 / 39,235` (`74.31%`) | `10,086` (`85.74%`, `6.0×`–`10×` inflated) |
+| **`{cf_0, cf_1}`** | **`4,619` (`39.26%`)** | `3,718` (`31.60%`) | `32,090 / 39,235` (`81.79%`) | — |
+| **`{cf_0, cf_1, cf_23}`** | **`5,256` (`44.68%`)** | `4,228` (`35.94%`) | **`32,727 / 39,235` (`83.41%`)** | — |
+| **All `171` `r ≤ 12` D-configs** | **`8,136` (`69.16%`)** | `7,540` (`64.09%`) | `35,607 / 39,235` (`90.75%`) | — |
+| **All `249` RSST D-configs** | **`8,675` (`73.74%`)** | `8,373` (`71.17%`) | `36,146 / 39,235` (`92.13%`) | — |
 
-4. **What a Follow-Up Investigation Should Focus On First:**
-   1. **Materialize `NewIdeas/goal2_symbolic_families/`:** Save `Goal2SymbolicFamilies.lean` (Section 4.1) and `verify_goal2_families.py` (Section 4.2) directly into `NewIdeas/goal2_symbolic_families/` and run both (`~26s` combined).
-   2. **Symbolic Recurrence for `[d; 5^k]` Stars (`cf_1, cf_7, cf_11, cf_23, cf_99, cf_323, cf_328, cf_382, cf_490`):** Derive a closed-form inductive formula lifting $u \in \ker(P_r^\top)$ across degree-5 fan extensions $(r, d) \mapsto (r+1, d+1)$ using `fan_adjacent_deg5_spokes_hat_neq` + chromatic deletion-contraction on the boundary spoke, turning the mandatory Kleetope `[d; 5^k]` family (`d = 6..11`) into a single parameterized theorem.
-   3. **Sparse $\mathbb{F}_p$ / First-Order Completion of `r = 13..14` (`78` D-configs):** Run sparse modular rank (`lin_ghost_dim = 0` at $k \le 1$) on `P_13` and `P_14` without dense `qr` materialization to complete the `249 / 249` `k_chrom` table in `< 60s`.
-</SYSTEM_MESSAGE>
+---
+
+### Problem 5 — Suboptimal `14`-Matching Anchor on `cf_023`, `1`-Anchor Collapse on `cf_000`, & `r = 9` Min-Orbit Counts
+- Because $X_{G_{\mathrm{ext}}}$ is $S_4$-invariant across the 6 permutations fixing $\kappa(0) = 0$, $X(\kappa_*) = 0$ for **one single $V_4$-colouring** $\kappa_*$ forces $X \equiv 0$ on its entire 6-element $S_4$-orbit. Thus on `cf_000` (`r = 6`), **1 single $V_4$-anchor** $\kappa_* = (0,2,0,2,0,3)$ (`2p = 6`, $C_3 = 5$ matchings) suffices (`cf0_reducible_one_anchor`).
+- On `cf_023` (`r = 8`), $\kappa_* = (0,2,0,2,0,3,0,2)$ has `8` `{0,1}`/`{2,3}` transitions ($p = 4 \implies C_4 = 14$ Catalan matchings). Switching to canonical $\kappa_* = (0,1,0,2,0,3,0,2)$ gives $T = [2,3,4,5,6,7]$ ($2p = 6 \implies C_3 = 5$ Catalan matchings — nearly $3\times$ fewer cases).
+- Across all `r = 6..9` `k_chrom = 1` configs (`1 + 1 + 3 + 4 = 9` configs), exact MILP minimization of $S_4$-anchor orbits gives: **`1` orbit** on `cf_000, cf_001, cf_004, cf_008, cf_023`, **`2` orbits** on `cf_005, cf_006, cf_026`, and **`4` orbits** on `cf_024` (`r = 9`).
+
+---
+
+### Problem 6 — File-Path Attribution for `topoEmbs`
+- Only `H9Deg05` (`0` items), `H9Deg06` (`13` items), `H9Deg12` (`1`), `H9Deg13` (`1`), and `H9Deg14` (`1`) define `topoEmbs` directly (`16` items total). The remaining **`795 / 811` items (`98.0%`)** are defined as `private def topoEmbs_0..k` inside `H9Deg07Base.lean` (`162`), `H9Deg08Base.lean` (`347`), `H9Deg09Base.lean` (`209`), `H9Deg10Base.lean` (`66`), and `H9Deg11Base.lean` (`11`).
+- Any parser auditing `topoEmbs` must match `def topoEmbs(?:_\d+)?` across `FourColor/Discharging/H9Deg*.lean` (as implemented in [`verify_goal2_families.py`](verify_goal2_families.py)).
+
+---
+
+### Problem 7 — Disproof of the 4-Term Tutte Skein Spanning Conjecture
+- At $r = 4$ (`dim = 1`) and $r = 5$ (`dim = 5`, `10` canonical colourings), 4-term skein identities span $100\%$ of $\ker(P_r^\top)$.
+- **At $r = 6$ (`31` canonical colourings, $\mathrm{rk}(P_6) = 15$, $\dim \ker(P_6^\top) = 16$), the conjecture fails:** checking all $\binom{31}{4} + \binom{31}{5} = 201,376$ subsets proves there are `76` support-4 vectors (spanning **`15 / 16`** dimensions) and `165` support-5 vectors (all lying in the **exact same `15 / 16`-dimensional hyperplane**).
+- **At $r = 7$ (`91` canonical colourings, $\mathrm{rk}(P_7) = 36$, $\dim \ker(P_7^\top) = 55$), support-4 relations (`379` vectors) span only `34 / 55` (`61.82%`) of $\ker(P_7^\top)$.**
+- **Corrected Finding (Exact 6-Term Catalan Chromatic Syzygy on $C_6$):** Completing $\ker(P_6^\top)$ (`15 -> 16`) requires support $\ge 6$, realized by `sixRingCatalanSyzygyU` (`six_ring_six_term_catalan_syzygy` in [`Goal2SymbolicFamilies.lean`](Goal2SymbolicFamilies.lean)):
+  $$X_E(0,1,0,1,0,1) - X_E(0,1,0,1,0,2) - X_E(0,1,0,1,2,1) + X_E(0,1,0,2,3,1) + X_E(0,1,2,1,2,3) - X_E(0,1,2,3,2,1) = 0.$$
+  Every proper non-crossing partition $\pi \in \mathrm{NC}_{\mathrm{prop}}(6)$ (`15` partitions) evaluates to $0$, whereas the crossing partition $\{0,2,4\}|\{1,3,5\}$ (encoding $K_{3,3}$ non-planarity on $C_6$) evaluates to $+1 \neq 0$, explaining why this 6-term identity cannot decompose into local 4-term Temperley–Lieb skeins.
+
+---
+
+### Problem 8 — Refutation of the `deg ≥ 8` Inflow-Cap Conjecture via `I6C` Archimedean Kleetope Spheres
+- **Counterexample 1 — Kleetoped Truncated Cube $T_{30}$ ($V = 30, E = 84, F = 56$, vertex degrees `{5^{24}, 8^6}`):** Take the Archimedean $(3, 8, 8)$ truncated cube ($24$ vertices, $8$ triangles, $6$ octagons) and Kleetope each octagon by inserting an 8-valent hub.
+  1. Every truncated-cube vertex gains $2$ octagon spokes $\implies$ degree $5$ (`24` vertices, cyclic link `(5, 5, 8, 5, 8)`).
+  2. Each octagon hub has degree $8$ (`6` vertices, cyclic link `(5, 5, 5, 5, 5, 5, 5, 5)`).
+  3. Direct verification confirms $T_{30}$ is $\kappa = 5$ and internally 6-connected (`0` nontrivial 5-cuts).
+  4. $T_{30}$ contains zero Birkhoff diamonds `cf_0`, zero degree-6 vertices, and zero degree-7 vertices, avoiding all `323` `max_deg ≤ 7` RSST configurations. Any conservative discharging rule of any radius keeping $c^*(u) \le 0$ on all $6$ degree-8 hubs absorbs at most $6 \times (8 - 6) = 12$ units of charge from the $24$ pentagons (total initial charge $+24$), leaving $+12 > 0$ unabsorbed charge. Hence `deg = 8` `[8; 5^k]` reducers (specifically `cf_323 = [8; 5^6]`) are unavoidable.
+- **Counterexample 2 — Kleetoped Truncated Dodecahedron $T_{72}$ ($V = 72, E = 210, F = 140$, `{5^{60}, 10^{12}}`):** Similarly `I6C` and `cf_0`-free, avoiding all `621` `max_deg ≤ 9` RSST configurations and proving `max_deg ≥ 10` reducers (`cf_621 = [10; 5^7]`) are unavoidable under any rule capping $d \ge 10$ inflow at $\le 4/10$.
+- **Exact $(3, d, d)$ Spherical Curvature Cutoff ($d < 12$):** Kleetoping a $(3, d, d)$ polyhedron yields a `{5^N, d^M}` triangulation iff $\frac{1}{3} + \frac{2}{d} > \frac{1}{2} \iff d < 12$ ($d = 6$: icosahedron; $d = 8$: $T_{30}$; $d = 10$: $T_{72}$; odd/chiral analogues at $d = 7, 9, 11$; Euclidean hexagonal tiling at $d = 12$), explaining RSST's exact degree cutoff (`max_deg = 11` for `cf_632`, only `cf_0` at $d \in \{12, 13, 14\}$, zero configs for $d \ge 15$).
+
+---
+
+## 3. Unified Technical Results & Extended `r = 6..12` (`171 / 249` D-Configs) Census
+
+### 3.1 Complete `r = 6..12` Chromatic-Ghost Collapse Census (`171 / 249 = 68.67%` of All RSST D-Configs)
+
+For a patch $K$ of ring size $r$, let $S_k(K) \subseteq \mathcal{C}_r^{V_4}$ be the exact level-$k$ static 2-Cone Kempe basin ($\theta \in \{1, 2\}$), and let $k_{\mathrm{chrom}}(K) \le k_{\mathrm{pure}}(K)$ be the minimum $k$ such that the **Chromatic Ghost Cone** $\mathrm{Col}_{\mathbb{R}}(P_r) \cap \{X \ge 0 : X|_{S_k(K)} = 0\} = \{0\}$. By $S_3$-permutability of $\theta \in \{1, 2, 3\}$ on $\mathrm{Col}(P_r)$, at $k = 1$ one single Catalan cone ($\theta = 1$, $w_2 = w_3 = 0$) already achieves the full 3-cone basin $S_1(K)$.
+
+| Ring $r$ | RSST D-Configs | $\|\mathcal{C}_r^{\mathrm{can}}\|$ | $\mathrm{rk}(P_r)$ | Classical $k_{\mathrm{pure}}$ | **`k_chrom = 0` (Zero-Kempe)** | **`k_chrom = 1` (Single Swap)** | `k_chrom ≥ 2` | **`k_chrom ≤ 1` Share** | Pure Linear `dim G_k = 0` at `k ≤ 1` |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`6`** | `1` (`cf_0`) | `31` | `15` | `5` | `0` | **`1`** (`cf_0`) | `0` | **`1 / 1` (`100%`)** | `1 / 1` |
+| **`7`** | `1` (`cf_1`) | `91` | `36` | `7` | `0` | **`1`** (`cf_1`) | `0` | **`1 / 1` (`100%`)** | `1 / 1` |
+| **`8`** | `4` | `274` | `91` | `4..7` | **`1`** (`cf_7`) | **`3`** (`cf_4, 5, 23`) | `0` | **`4 / 4` (`100%`)** | `3 / 4` (`cf_23` needs cone $X \ge 0$) |
+| **`9`** | `7` | `820` | `232` | `5..9` | **`3`** (`cf_11, 37, 323`) | **`4`** (`cf_6, 8, 24, 26`) | `0` | **`7 / 7` (`100%`)** | `6 / 7` |
+| **`10`** | `21` | `2,461` | `603` | `5..11` | **`5`** (`cf_18, 47, 76, 328, 343`) | **`15`** | `1` (`cf_32`: `3`) | **`20 / 21` (`95.2%`)** | `14 / 21` |
+| **`11`** | `44` | `7,381` | `1,585` | `5..12` | **`9`** (`cf_20, 77, 81, 104, 129, 201, 362, 404, 582`) | **`30`** | `5` (`334:2, 56:3, 50:4, 58:5, 60:5`) | **`39 / 44` (`88.6%`)** | `25 / 44` |
+| **`12`** | **`93`** | `22,144` | `4,213` | `5..18` | **`10`** (`cf_97, 98, 99, 108, 235, 382, 390, 391, 392, 490`) | **`64`** | `19` (`3` at `2`, `5` at `3`, `2` at `4`, `5` at `5`, `4` at `6`) | **`74 / 93` (`79.6%`)** | **`45 / 93`** |
+| **Total `6..12`** | **`171` (`68.7%` of D)** | — | — | **`4..18`** (`0` at `≤ 3`) | **`28` (`16.37%`)** | **`118` (`69.01%`)** | **`25` (`14.62%`)** | **`146 / 171` (`85.38%`)** | **`95 / 171` (`55.56%`)** |
+
+**Highlights from the `r = 12` Census:**
+- **10 Zero-Kempe (`k_chrom = 0`) `r = 12` configurations** require zero Kempe chains under `PlanarSpanFarkas`, including the odd degree-7 wheel `cf_99` (`[7; 5^7]`, classical `k_pure = 9 -> 0`) and high-degree `[8; ...]` / `[9; ...]` stars `cf_382, cf_390, cf_391, cf_392, cf_490`.
+- **`74 / 93` (`79.6%`)** of `r = 12` D-configs collapse from `5..18` classical Kempe rounds down to $\le 1$ swap.
+
+---
+
+### 3.2 Human-Checkable 1-Anchor 5-Matching Proofs of `cf_000`, `cf_001`, and `cf_023`
+
+All three foundational small-ring RSST configurations (`cf_0`, `cf_1`, `cf_23`, closing `5,256 / 11,764` (`44.68%`) of embedding link words and `32,727 / 39,235` (`83.41%`) of all canonical positive-charge link words) share the same 2-step template (`one_anchor_chromatic_reducible` in [`Goal2SymbolicFamilies.lean`](Goal2SymbolicFamilies.lean)):
+1. **Step A (Chromatic Nullspace Certificate $P_r^\top u = 0$):** Integer vector $u \in \mathbb{Z}^{|\mathcal{C}_r^{\mathrm{can}}|}$ orthogonal to all proper non-crossing partitions (`15`, `36`, `91` columns) with $u(\kappa) \ge 1$ for every non-extendable canonical colouring except a single anchor $\mathrm{canon}(\kappa_*)$.
+2. **Step B ($C_3 = 5$-Matching Catalan Check at $\kappa_*$):** For all three configurations, the optimal anchor $\kappa_*$ has only $2p = 6$ transitions in $\theta = 1$ (`{0,1}` vs. `{2,3}`), leaving only $C_3 = 5$ planar Catalan matchings:
+   - **`cf_000` (`r = 6`, `[5,5,5,5]`):** $\kappa_* = (0, 2, 0, 2, 0, 3)$ (`max |u| = 13`, `T = [0,1,2,3,4,5]`, `5` matchings) -> `cf0_reducible_one_anchor`.
+   - **`cf_001` (`r = 7`, `[6,5,5,5]`):** $\kappa_* = (0, 2, 3, 1, 3, 0, 3)$ (`max |u| = 27`, `T = [0,2,3,4,5,6]`, `5` matchings) -> `cf1_reducible_one_anchor`.
+   - **`cf_023` (`r = 8`, `[6; 5,5,5,5]`):** $\kappa_* = (0, 1, 0, 2, 0, 3, 0, 2)$ (`max |u| = 67`, `T = [2,3,4,5,6,7]`, `5` matchings) -> `cf23_reducible_one_anchor`.
+
+---
+
+## 4. Deliverables in `NewIdeas/active_spine/front2_symbolic_families/`
+
+- **4.1 [`Goal2SymbolicFamilies.lean`](Goal2SymbolicFamilies.lean):** Pure-kernel Lean 4 formalization (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`) proving `six_ring_six_term_catalan_syzygy`, `one_anchor_chromatic_reducible`, `cf0_reducible_one_anchor`, `cf1_reducible_one_anchor`, and `cf23_reducible_one_anchor`.
+- **4.2 [`verify_goal2_families.py`](verify_goal2_families.py):** Fast deterministic Python verifier certifying RSST-633 & `811` `topoEmbs` anatomy, the `15 / 16` vs. `16 / 16` 6-term Catalan Chromatic Syzygy barrier, `r = 6..10` `k_chrom` counts (`33 / 34` at `≤ 1`), and the `I6C` Kleetoped Truncated Cube counterexample $T_{30}$ (`{5^{24}, 8^6}`).
+
+---
+
+## 5. Remaining Questions & Open Directions
+
+1. **Exact `k_chrom` Census on `r = 13` (`52` D-configs) and `r = 14` (`26` D-configs):** Completing the remaining `78` largest-ring D-configs (`r = 13`: `66,430 × 11,298`; `r = 14`: `199,291 × 30,667`) via modular $\mathbb{F}_p$ sparse rank checks and sparse first-order conic solvers.
+2. **Exact Minimal-Support Syzygy Degree $s_{\min}(r)$ for $\ker(P_r^\top)$ ($r \ge 7$):** Determining whether support $\le 6$ spans $100\%$ of $\ker(P_7^\top)$ (`55 / 55`) or how $s_{\min}(r)$ grows with $r$.
+3. **Symbolic Recurrence for `[d; 5^k]` 1-Ball Fan Stars (`159 / 249` Zero-Buried D-Configs):** Deriving a closed-form inductive formula lifting $u \in \ker(P_r^\top)$ across degree-5 fan extensions $(r, d) \mapsto (r+1, d+1)$ for the geometrically mandatory Kleetope `[d; 5^k]` family (`d = 6..11`).
+4. **Configuration-Count Reduction via Radius-3 (`B_3`) Discharging:** Exploring whether widening discharging by 1 hop (`B_3`) can replace multi-interior `1–2`-buried patches (`90 / 249` D-configs) with pure 1-ball `[d; 5^k]` stars while still discharging `[d; 5^6]` Kleetope hubs.
