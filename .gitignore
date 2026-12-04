@@ -95,6 +95,14 @@ Papers/**/*.aux
 Papers/**/*.blg
 Papers/**/*.out
 Papers/**/*.bbl
+NewIdeas/active_spine/manuscripts/**/*.aux
+NewIdeas/active_spine/manuscripts/**/*.bbl
+NewIdeas/active_spine/manuscripts/**/*.blg
+NewIdeas/active_spine/manuscripts/**/*.out
+NewIdeas/active_spine/manuscripts/**/*.fls
+NewIdeas/active_spine/manuscripts/**/*.fdb_latexmk
+NewIdeas/active_spine/manuscripts/**/*.synctex.gz
+NewIdeas/active_spine/manuscripts/**/rendered_pages/
 
 # NewIdeas/active_spine build caches, compiled C++ binaries, and oversized JSONL logs
 NewIdeas/active_spine/**/.build/
@@ -107,6 +115,7 @@ NewIdeas/active_spine/front1_pured_zeroloop/r14_full_closure/b2_emb_matcher
 NewIdeas/active_spine/front1_pured_zeroloop/r14_full_closure/dred_exact64
 NewIdeas/active_spine/front1_pured_zeroloop/r14_full_closure/mine_b2_pured_r14
 NewIdeas/active_spine/route2_sub586_extremal/route2_hitting_281
+NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/referee_cpp_sub584
 NewIdeas/active_spine/route3_steinberger_r14/audit_189_and_d5_fast
 NewIdeas/active_spine/route3_steinberger_r14/audit_189_for_missing_pured
 NewIdeas/active_spine/route3_steinberger_r14/audit_pij_raw_dred
@@ -131,3 +140,4 @@ NewIdeas/active_spine/route3_steinberger_r14/phase7_5wheel_warmstart
 NewIdeas/active_spine/route3_steinberger_r14/tri_ac_full
 NewIdeas/active_spine/route3_steinberger_r14/wheel_1ring_audit
 NewIdeas/active_spine/route3_steinberger_r14/wheel_ac_check
+NewIdeas/active_spine/route4_zero_kempe_obstruction/higher_fulleroid_probe/fast_zk_cone_probe_bin

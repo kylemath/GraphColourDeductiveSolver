@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>I6C Spheres — Interactive Three.js 3D Explorer</title>
+  <style>
+    :root {
+      --bg-0: #060913;
+      --bg-glass: rgba(11, 17, 32, 0.84);
+      --bg-card: rgba(17, 25, 44, 0.90);
+      --border: rgba(116, 152, 224, 0.24);
+      --border-hi: rgba(56, 189, 248, 0.65);
+      --text: #eef4ff;
+      --muted: #93a8cc;
+      --cyan: #38bdf8;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --crimson: #fb7185;
+      --violet: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 50% 38%, #101b36 0%, #060913 74%);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #canvas-wrap { position: fixed; inset: 0; cursor: grab; }
+    #canvas-wrap:active { cursor: grabbing; }
+
+    .panel {
+      position: fixed; top: 14px; bottom: 14px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      overflow-y: auto;
+      z-index: 10;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55);
+    }
+    .panel::-webkit-scrollbar { width: 5px; }
+    .panel::-webkit-scrollbar-thumb { background: rgba(147,168,204,0.28); border-radius: 4px; }
+
+    #left-panel { left: 14px; width: 274px; }
+    #right-panel { right: 14px; width: 312px; }
+
+    .brand h1 {
+      font-size: 16px; font-weight: 700; letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #e0f2fe, #38bdf8, #a78bfa);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .brand p { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .sec-title {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--muted);
+      margin-top: 4px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .sphere-list { display: flex; flex-direction: column; gap: 5px; }
+    .sphere-btn {
+      width: 100%; text-align: left;
+      background: rgba(20, 31, 56, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .sphere-btn:hover { border-color: var(--border-hi); background: rgba(30, 47, 84, 0.78); }
+    .sphere-btn.active {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .sphere-btn.noni6c.active {
+      border-color: var(--crimson);
+      background: rgba(251, 113, 133, 0.16);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35);
+    }
+    .row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .s-name { font-size: 12.5px; font-weight: 650; }
+    .s-sub { font-size: 11px; color: var(--muted); }
+    .pill {
+      font-size: 9.5px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      letter-spacing: 0.04em; white-space: nowrap;
+    }
+    .pill.ok { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.4); }
+    .pill.bad { background: rgba(251, 113, 133, 0.18); color: #fda4af; border: 1px solid rgba(251, 113, 133, 0.45); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 11px;
+    }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn {
+      background: rgba(20, 31, 56, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      color: var(--text);
+      font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .mode-btn:hover { border-color: var(--border-hi); }
+    .mode-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan); color: #e0f2fe;
+    }
+
+    .slider-row {
+      display: flex; flex-direction: column; gap: 4px; margin-top: 8px;
+    }
+    .slider-hdr {
+      display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+    }
+    .slider-hdr span:last-child { color: var(--text); font-family: ui-monospace, SFMono-Regular, monospace; }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 8px; font-size: 12px; color: var(--text);
+    }
+    .toggle-row input { width: 15px; height: 15px; accent-color: var(--cyan); cursor: pointer; }
+
+    .stat-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 6px;
+    }
+    .stat-box {
+      background: rgba(8, 13, 26, 0.65);
+      border: 1px solid rgba(116, 152, 224, 0.16);
+      border-radius: 8px; padding: 6px; text-align: center;
+    }
+    .stat-val { font-size: 15px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, monospace; }
+    .stat-lbl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+
+    .check-list { display: flex; flex-direction: column; gap: 4px; margin-top: 7px; font-size: 11.5px; }
+    .chk { display: flex; justify-content: space-between; align-items: center; }
+    .chk .good { color: var(--emerald); font-weight: 700; }
+    .chk .fail { color: var(--crimson); font-weight: 700; }
+
+    .desc-text { font-size: 12px; line-height: 1.48; color: #c7d6f0; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; font-size: 11px; color: var(--muted); }
+    .leg-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+
+    #vertex-readout {
+      font-size: 11.5px; line-height: 1.45; color: #dbeafe;
+      background: rgba(56, 189, 248, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      border-radius: 8px; padding: 8px 10px;
+    }
+
+    .footer-hint {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 11.5px; color: var(--muted);
+      backdrop-filter: blur(10px);
+      z-index: 9; pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      #left-panel { width: 220px; }
+      #right-panel { width: 245px; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-wrap"></div>
+
+  <!-- Left Sphere Gallery -->
+  <aside id="left-panel" class="panel">
+    <div class="brand">
+      <h1>I6C Spheres 3D Studio</h1>
+      <p>Internally 6-Connected spherical triangulations from our Lean 4 &amp; Steinberger research bank, vs. Non-I6C cut counterexamples.</p>
+    </div>
+
+    <div class="sec-title">
+      <span>Certified I6C Spheres</span>
+      <span class="pill ok">8 Real Models</span>
+    </div>
+    <div id="list-i6c" class="sphere-list"></div>
+
+    <div class="sec-title" style="margin-top:8px;">
+      <span>Non-I6C Counterexamples</span>
+      <span class="pill bad">3 Cut Modes</span>
+    </div>
+    <div id="list-noni6c" class="sphere-list"></div>
+  </aside>
+
+  <!-- Right Controls & Mathematical Inspector -->
+  <aside id="right-panel" class="panel">
+    <div class="card">
+      <div class="row-top">
+        <div id="cur-title" style="font-size:15px;font-weight:700;">—</div>
+        <span id="cur-badge" class="pill ok">I6C</span>
+      </div>
+      <div id="cur-sub" style="font-size:11.5px;color:var(--muted);margin-top:2px;">—</div>
+
+      <div class="stat-grid">
+        <div class="stat-box"><div id="st-v" class="stat-val">—</div><div class="stat-lbl">Vertices V</div></div>
+        <div class="stat-box"><div id="st-e" class="stat-val">—</div><div class="stat-lbl">Edges E</div></div>
+        <div class="stat-box"><div id="st-f" class="stat-val">—</div><div class="stat-lbl">Faces F</div></div>
+      </div>
+
+      <div style="margin-top:8px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>Degrees:</span>
+        <span id="st-deg" style="font-family:ui-monospace,monospace;color:var(--text);">—</span>
+      </div>
+      <div style="margin-top:3px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;">
+        <span>Euler Σ(6 − d):</span>
+        <span style="font-family:ui-monospace,monospace;color:var(--emerald);font-weight:700;">+12 (V − E + F = 2)</span>
+      </div>
+
+      <div id="i6c-checks" class="check-list"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title" style="margin-top:0;margin-bottom:6px;">Visual Mode</div>
+      <div class="mode-grid">
+        <button class="mode-btn active" data-mode="degree">Degree / 6−d</button>
+        <button class="mode-btn" data-mode="cut">I6C Cut / Ring</button>
+        <button class="mode-btn" data-mode="color4">4-Coloring</button>
+        <button class="mode-btn" data-mode="dual">Dual Fullerene</button>
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-hdr"><span>Split Cut / Pop Vertex</span><span id="val-split">0%</span></div>
+        <input id="sl-split" type="range" min="0" max="100" value="0" />
+      </div>
+
+      <div class="slider-row">
+        <div class="slider-hdr"><span>Surface Glass Opacity</span><span id="val-opacity">62%</span></div>
+        <input id="sl-opacity" type="range" min="0" max="95" value="62" />
+      </div>
+
+      <label class="toggle-row">
+        <span>Overlay Dual Cubic Map</span>
+        <input id="chk-dual" type="checkbox" />
+      </label>
+
+      <label class="toggle-row">
+        <span>Auto-Rotate Sphere</span>
+        <input id="chk-rot" type="checkbox" checked />
+      </label>
+
+      <div id="legend-box" class="legend"></div>
+    </div>
+
+    <div id="vertex-readout">
+      Click any vertex on the 3D sphere to inspect its degree, curvature (6−d), 1-ring link cycle, and 2-ball neighborhood.
+    </div>
+
+    <div class="card">
+      <div class="sec-title" style="margin-top:0;margin-bottom:5px;">Why This Sphere Matters</div>
+      <p id="cur-role" class="desc-text">—</p>
+    </div>
+  </aside>
+
+  <div class="footer-hint">Drag to orbit · Scroll to zoom · Click any vertex to inspect 1-ring &amp; 2-ball · Try "Split Cut" on Non-I6C spheres!</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './vendor/OrbitControls.js';
+    import { SPHERES } from './spheres_data.js';
+
+    // ==================== COLOR PALETTES ====================
+    const DEG_COLORS = {
+      3: 0xf43f5e,  // red (illegal in I6C)
+      4: 0xfb7185,  // rose (illegal in I6C)
+      5: 0xfbbf24,  // warm amber (+1 curvature pentagon)
+      6: 0x2dd4bf,  // teal (0 curvature flat hexagon)
+      7: 0x38bdf8,  // sky blue (-1 curvature heptagon)
+      8: 0x818cf8,  // indigo (-2)
+      9: 0xa78bfa,  // violet (-3)
+      10: 0xc084fc, // purple (-4)
+      15: 0xe11d48, // crimson (-9 hub in G132)
+    };
+    const FOUR_COLORS = [0xef4444, 0x3b82f6, 0x10b981, 0xf59e0b];
+
+    function colorForDegree(d) {
+      if (DEG_COLORS[d] !== undefined) return DEG_COLORS[d];
+      return d > 10 ? 0xe11d48 : 0xa78bfa;
+    }
+
+    // ==================== THREE.JS SCENE ====================
+    const wrap = document.getElementById('canvas-wrap');
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 100);
+    camera.position.set(0, 0.45, 3.35);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    wrap.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 1.45;
+    controls.maxDistance = 8.0;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.75;
+
+    // Lighting
+    scene.add(new THREE.AmbientLight(0xdbeafe, 0.95));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.4);
+    keyLight.position.set(4, 5, 6);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.85);
+    rimLight.position.set(-5, -3, -4);
+    scene.add(rimLight);
+    const warmLight = new THREE.DirectionalLight(0xfbbf24, 0.45);
+    warmLight.position.set(2, -5, 3);
+    scene.add(warmLight);
+
+    // Subtle background starfield
+    {
+      const starGeo = new THREE.BufferGeometry();
+      const pts = new Float32Array(900 * 3);
+      for (let i = 0; i < 900; i++) {
+        const r = 12 + Math.random() * 25;
+        const th = Math.random() * Math.PI * 2;
+        const ph = Math.acos(2 * Math.random() - 1);
+        pts[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        pts[i * 3 + 1] = r * Math.sin(ph) * Math.sin(th);
+        pts[i * 3 + 2] = r * Math.cos(ph);
+      }
+      starGeo.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+      const starMat = new THREE.PointsMaterial({ color: 0x93c5fd, size: 0.055, transparent: true, opacity: 0.35 });
+      scene.add(new THREE.Points(starGeo, starMat));
+    }
+
+    // ==================== STATE ====================
+    let curSphere = SPHERES[0];
+    let curMode = 'degree'; // degree | cut | color4 | dual
+    let selectedVertex = null;
+    let splitAmt = 0.0;
+    let facetOpacity = 0.62;
+    let showDualOverlay = false;
+
+    const rootGroup = new THREE.Group();
+    scene.add(rootGroup);
+
+    let vertexMeshes = [];
+    let currentPositions = [];
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function computeDeformedPositions(S) {
+      const base = S.pos.map(p => new THREE.Vector3(p[0], p[1], p[2]));
+      if (splitAmt <= 0.001) return base;
+
+      if (!S.is_i6c && S.side_a.length > 0 && S.side_b.length > 0) {
+        // Compute axis separating Side A centroid from Side B centroid
+        const cA = new THREE.Vector3();
+        for (const u of S.side_a) cA.add(base[u]);
+        cA.divideScalar(S.side_a.length);
+        const cB = new THREE.Vector3();
+        for (const u of S.side_b) cB.add(base[u]);
+        cB.divideScalar(S.side_b.length);
+        const axis = cA.clone().sub(cB);
+        if (axis.lengthSq() < 1e-6) axis.set(0, 1, 0);
+        axis.normalize();
+        const setA = new Set(S.side_a);
+        const setB = new Set(S.side_b);
+        const shift = splitAmt * 0.65;
+        return base.map((p, idx) => {
+          if (setA.has(idx)) return p.clone().addScaledVector(axis, shift);
+          if (setB.has(idx)) return p.clone().addScaledVector(axis, -shift);
+          return p.clone();
+        });
+      }
+
+      if (selectedVertex !== null) {
+        // Pop selected vertex outward + slight radial lift on its 1-ring
+        const dir = base[selectedVertex].clone().normalize();
+        const ringSet = new Set(S.adj[selectedVertex]);
+        return base.map((p, idx) => {
+          if (idx === selectedVertex) return p.clone().addScaledVector(dir, splitAmt * 0.45);
+          if (ringSet.has(idx)) return p.clone().addScaledVector(p.clone().normalize(), splitAmt * 0.14);
+          return p.clone();
+        });
+      }
+
+      // Gentle breathing explode
+      return base.map(p => p.clone().multiplyScalar(1 + splitAmt * 0.15));
+    }
+
+    function clearGroup(g) {
+      while (g.children.length > 0) {
+        const ch = g.children[0];
+        if (ch.geometry) ch.geometry.dispose();
+        if (ch.material) {
+          if (Array.isArray(ch.material)) ch.material.forEach(m => m.dispose());
+          else ch.material.dispose();
+        }
+        g.remove(ch);
+      }
+    }
+
+    function makeTube(p1, p2, radius, color, emissive = 0x000000, emissiveIntensity = 0.5) {
+      const curve = new THREE.LineCurve3(p1, p2);
+      const geo = new THREE.TubeGeometry(curve, 1, radius, 8, false);
+      const mat = new THREE.MeshStandardMaterial({
+        color, emissive, emissiveIntensity, roughness: 0.25, metalness: 0.15
+      });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    function rebuildScene() {
+      clearGroup(rootGroup);
+      vertexMeshes = [];
+
+      const S = curSphere;
+      const pts = computeDeformedPositions(S);
+      currentPositions = pts;
+
+      const cutSet = new Set(S.cut_cycle || []);
+      const sideASet = new Set(S.side_a || []);
+      const sideBSet = new Set(S.side_b || []);
+
+      // 1-ring and 2-ball sets for selected vertex
+      const ring1Set = new Set(selectedVertex !== null ? S.adj[selectedVertex] : []);
+      const ball2Set = new Set();
+      if (selectedVertex !== null) {
+        for (const r of ring1Set) {
+          for (const w of S.adj[r]) {
+            if (w !== selectedVertex && !ring1Set.has(w)) ball2Set.add(w);
+          }
+        }
+      }
+
+      // Cut-cycle edge set
+      const cutEdgeSet = new Set();
+      if (S.cut_cycle && S.cut_cycle.length >= 3) {
+        const L = S.cut_cycle.length;
+        for (let i = 0; i < L; i++) {
+          const u = S.cut_cycle[i], v = S.cut_cycle[(i + 1) % L];
+          cutEdgeSet.add(`${Math.min(u, v)}_${Math.max(u, v)}`);
+        }
+      }
+
+      // 1-ring edge set around selected vertex
+      const ring1EdgeSet = new Set();
+      if (selectedVertex !== null) {
+        for (const [u, v] of S.edges) {
+          if (ring1Set.has(u) && ring1Set.has(v)) {
+            ring1EdgeSet.add(`${Math.min(u, v)}_${Math.max(u, v)}`);
+          }
+        }
+      }
+
+      // 1. Translucent triangulated mesh (vertex-colored per face)
+      if (facetOpacity > 0.01 && curMode !== 'dual') {
+        const posArr = [];
+        const colArr = [];
+        const cTmp = new THREE.Color();
+
+        for (const [a, b, c] of S.faces) {
+          const vs = [a, b, c];
+          let faceHex = 0x1e293b;
+          if (curMode === 'cut') {
+            if (!S.is_i6c) {
+              const inA = vs.some(v => sideASet.has(v));
+              const inB = vs.some(v => sideBSet.has(v));
+              if (inA && !inB) faceHex = 0x0ea5e9;
+              else if (inB && !inA) faceHex = 0xd97706;
+              else faceHex = 0x475569;
+            } else if (selectedVertex !== null) {
+              if (vs.includes(selectedVertex)) faceHex = 0x10b981;
+              else if (vs.every(v => ring1Set.has(v) || ball2Set.has(v))) faceHex = 0x6366f1;
+              else faceHex = 0x1e293b;
+            } else {
+              faceHex = 0x1e3a5f;
+            }
+          } else if (curMode === 'color4') {
+            // Soft blend of vertex 4-colors
+            faceHex = 0x1e293b;
+          } else {
+            // Degree mode: tint faces containing high-degree hubs or pentagons
+            const maxD = Math.max(S.degs[a], S.degs[b], S.degs[c]);
+            if (maxD >= 10) faceHex = 0x5c1931;
+            else if (maxD >= 8) faceHex = 0x2e235c;
+            else if (maxD === 5) faceHex = 0x3b2f16;
+            else faceHex = 0x172a45;
+          }
+
+          for (const v of vs) {
+            const p = pts[v];
+            posArr.push(p.x, p.y, p.z);
+            if (curMode === 'color4') {
+              cTmp.setHex(FOUR_COLORS[S.colors[v]]).multiplyScalar(0.55);
+            } else {
+              cTmp.setHex(faceHex);
+            }
+            colArr.push(cTmp.r, cTmp.g, cTmp.b);
+          }
+        }
+
+        const meshGeo = new THREE.BufferGeometry();
+        meshGeo.setAttribute('position', new THREE.Float32BufferAttribute(posArr, 3));
+        meshGeo.setAttribute('color', new THREE.Float32BufferAttribute(colArr, 3));
+        meshGeo.computeVertexNormals();
+
+        const meshMat = new THREE.MeshPhysicalMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: facetOpacity,
+          roughness: 0.35,
+          metalness: 0.08,
+          side: THREE.DoubleSide,
+          polygonOffset: true,
+          polygonOffsetFactor: 1,
+          polygonOffsetUnits: 1,
+        });
+        rootGroup.add(new THREE.Mesh(meshGeo, meshMat));
+      }
+
+      // 2. Primal Edges
+      const linePos = [];
+      const lineCol = [];
+      const cLine = new THREE.Color();
+
+      for (const [u, v] of S.edges) {
+        const key = `${Math.min(u, v)}_${Math.max(u, v)}`;
+        const isCutEdge = cutEdgeSet.has(key);
+        const isRingEdge = ring1EdgeSet.has(key);
+        const isSpokeEdge = selectedVertex !== null && (u === selectedVertex || v === selectedVertex);
+
+        if (isCutEdge) {
+          rootGroup.add(makeTube(pts[u], pts[v], 0.022, 0xff2a55, 0xff1e4d, 0.95));
+          continue;
+        }
+        if (isRingEdge) {
+          rootGroup.add(makeTube(pts[u], pts[v], 0.017, 0x34d399, 0x10b981, 0.85));
+          continue;
+        }
+        if (isSpokeEdge) {
+          rootGroup.add(makeTube(pts[u], pts[v], 0.011, 0x38bdf8, 0x0284c7, 0.65));
+          continue;
+        }
+
+        linePos.push(pts[u].x, pts[u].y, pts[u].z, pts[v].x, pts[v].y, pts[v].z);
+        if (curMode === 'dual') {
+          cLine.setHex(0x334155);
+        } else if (curMode === 'cut' && !S.is_i6c) {
+          const inA = sideASet.has(u) || sideASet.has(v);
+          const inB = sideBSet.has(u) || sideBSet.has(v);
+          cLine.setHex(inA && !inB ? 0x38bdf8 : (inB && !inA ? 0xfbbf24 : 0x64748b));
+        } else {
+          cLine.setHex(0x7aa2d4);
+        }
+        lineCol.push(cLine.r, cLine.g, cLine.b, cLine.r, cLine.g, cLine.b);
+      }
+
+      if (linePos.length > 0) {
+        const edgeGeo = new THREE.BufferGeometry();
+        edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+        edgeGeo.setAttribute('color', new THREE.Float32BufferAttribute(lineCol, 3));
+        const edgeMat = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: curMode === 'dual' ? 0.22 : 0.72,
+        });
+        rootGroup.add(new THREE.LineSegments(edgeGeo, edgeMat));
+      }
+
+      // 3. Vertices (clickable spheres)
+      const baseRadius = S.V <= 20 ? 0.058 : (S.V <= 45 ? 0.044 : (S.V <= 80 ? 0.033 : 0.024));
+      const sphGeo = new THREE.SphereGeometry(1, 20, 16);
+
+      for (let u = 0; u < S.V; u++) {
+        const d = S.degs[u];
+        let hex = colorForDegree(d);
+        let em = 0x000000;
+        let emI = 0.2;
+        let rad = baseRadius * (d >= 10 ? 1.45 : (d >= 8 ? 1.22 : 1.0));
+
+        if (curMode === 'color4') {
+          hex = FOUR_COLORS[S.colors[u]];
+          em = hex; emI = 0.25;
+        } else if (curMode === 'cut') {
+          if (!S.is_i6c) {
+            if (cutSet.has(u)) { hex = 0xff2a55; em = 0xff1e4d; emI = 0.85; rad *= 1.3; }
+            else if (sideASet.has(u)) { hex = 0x38bdf8; em = 0x0284c7; emI = 0.35; }
+            else if (sideBSet.has(u)) { hex = 0xfbbf24; em = 0xd97706; emI = 0.35; }
+          } else {
+            if (u === selectedVertex) { hex = 0xffffff; em = 0x38bdf8; emI = 0.9; rad *= 1.45; }
+            else if (ring1Set.has(u)) { hex = 0x34d399; em = 0x10b981; emI = 0.65; rad *= 1.22; }
+            else if (ball2Set.has(u)) { hex = 0xa78bfa; em = 0x7c3aed; emI = 0.45; rad *= 1.08; }
+            else { hex = colorForDegree(d); }
+          }
+        } else if (u === selectedVertex) {
+          hex = 0xffffff; em = 0x38bdf8; emI = 0.9; rad *= 1.4;
+        } else if (ring1Set.has(u)) {
+          em = 0x34d399; emI = 0.55; rad *= 1.15;
+        } else if (cutSet.has(u)) {
+          hex = 0xff2a55; em = 0xff1e4d; emI = 0.7; rad *= 1.25;
+        } else {
+          em = hex; emI = 0.22;
+        }
+
+        if (curMode === 'dual') rad *= 0.55;
+
+        const mat = new THREE.MeshStandardMaterial({
+          color: hex, emissive: em, emissiveIntensity: emI, roughness: 0.25, metalness: 0.2
+        });
+        const m = new THREE.Mesh(sphGeo, mat);
+        m.position.copy(pts[u]);
+        m.scale.setScalar(rad);
+        m.userData.vertexId = u;
+        rootGroup.add(m);
+        vertexMeshes.push(m);
+      }
+
+      // 4. Dual Cubic Polyhedron (Fullerene / Map Dual)
+      if (curMode === 'dual' || showDualOverlay) {
+        const dualPts = S.faces.map(([a, b, c]) => {
+          const p = pts[a].clone().add(pts[b]).add(pts[c]).divideScalar(3);
+          return p.normalize().multiplyScalar(1.03 + splitAmt * 0.08);
+        });
+        const dPos = [];
+        for (const [fi, fj] of S.dual_edges) {
+          dPos.push(dualPts[fi].x, dualPts[fi].y, dualPts[fi].z, dualPts[fj].x, dualPts[fj].y, dualPts[fj].z);
+        }
+        const dGeo = new THREE.BufferGeometry();
+        dGeo.setAttribute('position', new THREE.Float32BufferAttribute(dPos, 3));
+        const dMat = new THREE.LineBasicMaterial({
+          color: 0xfbbf24, transparent: true, opacity: curMode === 'dual' ? 0.95 : 0.65
+        });
+        rootGroup.add(new THREE.LineSegments(dGeo, dMat));
+
+        const dRad = S.F <= 40 ? 0.028 : (S.F <= 120 ? 0.020 : 0.013);
+        const dVertMat = new THREE.MeshStandardMaterial({
+          color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 0.6, roughness: 0.3
+        });
+        for (const dp of dualPts) {
+          const dm = new THREE.Mesh(sphGeo, dVertMat);
+          dm.position.copy(dp);
+          dm.scale.setScalar(dRad);
+          rootGroup.add(dm);
+        }
+      }
+    }
+
+    // ==================== UI SYNC ====================
+    function updateLegend() {
+      const box = document.getElementById('legend-box');
+      if (curMode === 'degree') {
+        box.innerHTML = `
+          <div class="leg-item"><span class="dot" style="background:#fbbf24"></span>d=5 (+1)</div>
+          <div class="leg-item"><span class="dot" style="background:#2dd4bf"></span>d=6 (0)</div>
+          <div class="leg-item"><span class="dot" style="background:#38bdf8"></span>d=7 (−1)</div>
+          <div class="leg-item"><span class="dot" style="background:#818cf8"></span>d=8 (−2)</div>
+          <div class="leg-item"><span class="dot" style="background:#c084fc"></span>d=10 (−4)</div>
+          <div class="leg-item"><span class="dot" style="background:#e11d48"></span>d=15 (−9)</div>`;
+      } else if (curMode === 'color4') {
+        box.innerHTML = `
+          <div class="leg-item"><span class="dot" style="background:#ef4444"></span>Color 0</div>
+          <div class="leg-item"><span class="dot" style="background:#3b82f6"></span>Color 1</div>
+          <div class="leg-item"><span class="dot" style="background:#10b981"></span>Color 2</div>
+          <div class="leg-item"><span class="dot" style="background:#f59e0b"></span>Color 3</div>`;
+      } else if (curMode === 'cut') {
+        if (!curSphere.is_i6c) {
+          box.innerHTML = `
+            <div class="leg-item"><span class="dot" style="background:#ff2a55"></span>Forbidden ${curSphere.cut_cycle.length}-Cut</div>
+            <div class="leg-item"><span class="dot" style="background:#38bdf8"></span>Side A (${curSphere.side_a.length} vtx)</div>
+            <div class="leg-item"><span class="dot" style="background:#fbbf24"></span>Side B (${curSphere.side_b.length} vtx)</div>`;
+        } else {
+          box.innerHTML = `
+            <div class="leg-item"><span class="dot" style="background:#ffffff"></span>Selected v</div>
+            <div class="leg-item"><span class="dot" style="background:#34d399"></span>1-Ring Link</div>
+            <div class="leg-item"><span class="dot" style="background:#a78bfa"></span>2-Ball Layer</div>`;
+        }
+      } else {
+        box.innerHTML = `
+          <div class="leg-item"><span class="dot" style="background:#fbbf24"></span>Dual Cubic Edges (3-regular)</div>
+          <div class="leg-item"><span class="dot" style="background:#64748b"></span>Primal Triangulation</div>`;
+      }
+    }
+
+    function updateVertexReadout() {
+      const el = document.getElementById('vertex-readout');
+      const S = curSphere;
+      if (!S.is_i6c && selectedVertex === null) {
+        const k = S.cut_cycle.length;
+        el.innerHTML = `<strong style="color:#fda4af;">Forbidden ${k}-Cycle Cut Detected!</strong><br>
+          Cycle vertices: <code>[${S.cut_cycle.join(', ')}]</code>.<br>
+          Removing these ${k} vertices disconnects <b>Side A (${S.side_a.length} vtx)</b> from <b>Side B (${S.side_b.length} vtx)</b>.
+          Drag <b>Split Cut</b> above to pull the two hemispheres apart!`;
+        return;
+      }
+      if (selectedVertex === null) {
+        el.innerHTML = `Click any vertex on <b>${S.title}</b> to inspect its degree, curvature <code>(6 − d)</code>, 1-ring link cycle, and 2-ball neighborhood.`;
+        return;
+      }
+      const u = selectedVertex;
+      const d = S.degs[u];
+      const curv = 6 - d;
+      const ring = S.adj[u];
+      const ringDegs = ring.map(w => S.degs[w]);
+      const ringSet = new Set(ring);
+      const b2 = new Set();
+      for (const r of ring) for (const w of S.adj[r]) if (w !== u && !ringSet.has(w)) b2.add(w);
+      el.innerHTML = `<b>Vertex #${u}</b> · Degree <b>d = ${d}</b> · Euler charge <b>${curv >= 0 ? '+' + curv : curv}</b> · 4-Color <b>#${S.colors[u]}</b><br>
+        1-Ring link (${ring.length} vtx): degrees <code>[${ringDegs.join(', ')}]</code> · 2-Ball outer ring: <b>${b2.size}</b> vtx.<br>
+        ${d === 5 && S.is_i6c ? '<span style="color:#6ee7b7;">This 5-cycle is a <b>trivial</b> 5-cut (only 1 vertex inside!).</span>' : ''}`;
+    }
+
+    function selectSphere(id) {
+      curSphere = SPHERES.find(s => s.id === id) || SPHERES[0];
+      selectedVertex = null;
+
+      // Auto-switch to Cut Inspector when selecting a Non-I6C counterexample
+      if (!curSphere.is_i6c) {
+        curMode = 'cut';
+        splitAmt = 0.42;
+        document.getElementById('sl-split').value = 42;
+        document.getElementById('val-split').textContent = '42%';
+      } else {
+        if (curMode === 'cut') curMode = 'degree';
+        splitAmt = 0.0;
+        document.getElementById('sl-split').value = 0;
+        document.getElementById('val-split').textContent = '0%';
+      }
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === curMode));
+      document.querySelectorAll('.sphere-btn').forEach(b => b.classList.toggle('active', b.dataset.id === curSphere.id));
+
+      document.getElementById('cur-title').textContent = curSphere.title;
+      document.getElementById('cur-sub').textContent = curSphere.subtitle;
+      const badge = document.getElementById('cur-badge');
+      badge.textContent = curSphere.is_i6c ? 'CERTIFIED I6C ✓' : 'NOT I6C ✗';
+      badge.className = 'pill ' + (curSphere.is_i6c ? 'ok' : 'bad');
+
+      document.getElementById('st-v').textContent = curSphere.V;
+      document.getElementById('st-e').textContent = curSphere.E;
+      document.getElementById('st-f').textContent = curSphere.F;
+      document.getElementById('st-deg').textContent = curSphere.deg_sig;
+      document.getElementById('cur-role').textContent = curSphere.role;
+
+      const checks = document.getElementById('i6c-checks');
+      const sep3ok = curSphere.is_i6c || curSphere.cut_cycle.length !== 3;
+      const sep4ok = curSphere.is_i6c || curSphere.cut_cycle.length !== 4;
+      const sep5ok = curSphere.is_i6c || curSphere.cut_cycle.length !== 5;
+      checks.innerHTML = `
+        <div class="chk"><span>Min degree ≥ 5 &amp; simple</span><span class="${curSphere.kappa >= 5 ? 'good' : 'fail'}">${curSphere.kappa >= 5 ? 'PASS ✓' : 'FAIL (κ=' + curSphere.kappa + ') ✗'}</span></div>
+        <div class="chk"><span>0 separating 3-cycles</span><span class="${sep3ok ? 'good' : 'fail'}">${sep3ok ? 'PASS ✓' : 'FAIL (3-cut) ✗'}</span></div>
+        <div class="chk"><span>0 separating 4-cycles</span><span class="${sep4ok ? 'good' : 'fail'}">${sep4ok ? 'PASS ✓' : 'FAIL (4-cut) ✗'}</span></div>
+        <div class="chk"><span>0 nontrivial 5-cuts (≥2 each side)</span><span class="${sep5ok ? 'good' : 'fail'}">${sep5ok ? 'PASS ✓' : 'FAIL (6 vs 6) ✗'}</span></div>
+        ${curSphere.rsst_hits !== null ? `<div class="chk"><span>RSST-633 hits inside sphere</span><span style="color:var(--cyan);font-weight:700;">${curSphere.rsst_hits} configs</span></div>` : ''}
+      `;
+
+      updateLegend();
+      updateVertexReadout();
+      rebuildScene();
+    }
+
+    // Build Left Lists
+    const listI6C = document.getElementById('list-i6c');
+    const listNon = document.getElementById('list-noni6c');
+    for (const S of SPHERES) {
+      const btn = document.createElement('button');
+      btn.className = 'sphere-btn' + (S.is_i6c ? '' : ' noni6c');
+      btn.dataset.id = S.id;
+      btn.innerHTML = `
+        <div class="row-top">
+          <span class="s-name">${S.title}</span>
+          <span class="pill ${S.is_i6c ? 'ok' : 'bad'}">V=${S.V}</span>
+        </div>
+        <div class="s-sub">${S.subtitle}</div>`;
+      btn.addEventListener('click', () => selectSphere(S.id));
+      (S.is_i6c ? listI6C : listNon).appendChild(btn);
+    }
+
+    // Bind Controls
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        curMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b === btn));
+        updateLegend();
+        rebuildScene();
+      });
+    });
+
+    document.getElementById('sl-split').addEventListener('input', e => {
+      splitAmt = Number(e.target.value) / 100;
+      document.getElementById('val-split').textContent = `${e.target.value}%`;
+      rebuildScene();
+    });
+
+    document.getElementById('sl-opacity').addEventListener('input', e => {
+      facetOpacity = Number(e.target.value) / 100;
+      document.getElementById('val-opacity').textContent = `${e.target.value}%`;
+      rebuildScene();
+    });
+
+    document.getElementById('chk-dual').addEventListener('change', e => {
+      showDualOverlay = e.target.checked;
+      rebuildScene();
+    });
+
+    document.getElementById('chk-rot').addEventListener('change', e => {
+      controls.autoRotate = e.target.checked;
+    });
+
+    // Click vertex selection
+    renderer.domElement.addEventListener('pointerdown', e => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener('pointerup', e => {
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (dx * dx + dy * dy > 25) return; // drag, not click
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(vertexMeshes, false);
+      if (hits.length > 0) {
+        const vid = hits[0].object.userData.vertexId;
+        selectedVertex = (selectedVertex === vid) ? null : vid;
+        if (curSphere.is_i6c && selectedVertex !== null && curMode === 'degree') {
+          curMode = 'cut';
+          document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === curMode));
+          updateLegend();
+        }
+        updateVertexReadout();
+        rebuildScene();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Start on G132 or I12? Start on V19 or G132? Let's start on G132 (so dramatic!) or I12? Let's start on V19_Front3 or G132 -> G132 is visually jaw-dropping!
+    selectSphere('G132');
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

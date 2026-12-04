@@ -1,0 +1,268 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+
+\input{stats_macros}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\ColZ}{\mathrm{Col}_{\Z}}
+\newcommand{\lean}[1]{{\small\ttfamily\upshape\def\_{\textunderscore\allowbreak}\def\slash{/\allowbreak}#1}}
+
+\title{\textbf{A Sharp Degree-14 Impossibility Wall for Static Zero-Kempe Reducibility on Internally 6-Connected Triangulations}}
+
+\author{Kyle E.\ Mathewson\\
+\small Department of Psychology, University of Alberta, Edmonton, Canada\\
+\small \texttt{kyle.mathewson@ualberta.ca}}
+
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every known proof of the Four-Colour Theorem combines a discharging argument with a large computer-verified family of Kempe-chain or contraction-reducible configurations. A natural simplification asks whether Kempe-chain alternation and contraction reducers can be eliminated altogether in favour of \emph{static Zero-Kempe} direct reducibility, in which a linear Farkas witness orthogonal to the Birkhoff--Tutte non-crossing planar partition span certifies that every four-colourable exterior around a configuration ring admits a directly extendable boundary colouring. Here we prove a sharp impossibility wall for this static relaxation on internally $6$-connected spherical triangulations. We construct an explicit internally $6$-connected triangulation on \GVerts{} vertices whose degree sequence consists solely of \GHubs{} vertices of degree \GHubDeg{} and \GTileVerts{} vertices of degree \GTileDeg{}, built by substituting \GTiles{} copies of a twelve-vertex pentagonal building block into the faces of the regular icosahedron and reconnecting opposite bridge corridors (\texttt{G132}, \GEdges{} edges, \GFaces{} triangular faces). By lifting the unique normalized planar-span ghost of the twelve-vertex tile inductively to arbitrary tile trees, pushing ghosts inward across planar annuli via non-crossing forest insertion and Whitney's cluster expansion, and proving a discrete Jordan-disk compiler on the explicit triangulation, we establish unconditionally that \emph{no} simple-ring disk patch of any ring size whose interior vertices have degree at most $14$ admits a static Zero-Kempe Farkas certificate over the integers, rationals, or reals (\texttt{zero\_kempe\_deg14\_unavoidability\_wall}). Thus any static Zero-Kempe unavoidable set for internally $6$-connected triangulations must contain a vertex of degree at least \GHubDeg{}. Our entire proof, including spherical planarity, internal $6$-connectivity, the general tile-tree spherical map, the discrete Jordan-disk compiler, and two concrete non-vacuity witnesses, is formally verified in pure-kernel Lean~4 without \texttt{sorry}, \texttt{native\_decide}, or custom axioms (\LocRouteFourTotal{}~LOC across four companion modules, \HeadlineTheorems{} audited headline theorems, \TimeRouteFourTotal{}~s single-core build).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+All complete proofs of the Four-Colour Theorem follow the two-stage strategy pioneered by Birkhoff~\cite{birkhoff1913} and brought to completion by Appel, Haken, and Koch~\cite{appel1977a,appel1977b}, Robertson, Sanders, Seymour, and Thomas~\cite{robertson1997}, and Gonthier's formal proof in Coq~\cite{gonthier2008}. First, a discharging argument shows that every minimal counterexample---necessarily an internally $6$-connected planar triangulation---must contain at least one configuration from a finite unavoidable set. Second, a reducibility verification shows that no configuration in that unavoidable set can appear in a minimal counterexample. In the classical framework, reducibility relies heavily on two non-local operations: iterated Kempe-chain colour swaps along alternating two-colour paths in the exterior of a configuration's boundary ring (giving \emph{D-reducibility} when every proper ring colouring lies in the Kempe closure of the directly extendable set $S_0$), and graph-modifying contractions or vertex identifications inside the configuration (giving \emph{C-reducibility} when a smaller reduced graph forces a colouring into the Kempe closure of $S_0$). Even when contraction reducers are dropped entirely, Steinberger~\cite{steinberger2010} proved that an unavoidable set of Kempe-chain D-reducible configurations still exists, requiring $2{,}822$ configurations of ring size at most $16$.
+
+A longstanding algebraic perspective, rooted in Whitney's cluster expansion~\cite{whitney1932}, the Birkhoff--Lewis chromatic-polynomial equations~\cite{birkhoff1946}, and Tutte's golden-ratio identities~\cite{tutte1970}, suggests an even cleaner linear-algebraic relaxation of reducibility that avoids Kempe chains altogether. For any planar exterior attached to an $r$-vertex boundary cycle, the vector counting proper four-colourings of the exterior that match each boundary colouring $\kappa$ lies strictly inside the integer column space of the non-crossing partition indicator matrix, which we denote by $\ColZ(P_r)$ (formalized in \texttt{FourColor/PlanarSpanFarkas.lean}, \LocPlanarSpan{}~LOC). Consequently, if one exhibits a weight vector $w$ supported on proper ring colourings that is orthogonal to every proper non-crossing partition column and strictly positive on every non-extendable proper ring colouring outside $S_0$, then every four-colourable planar exterior must have strictly positive total count on $S_0$ itself, guaranteeing direct extendability with \emph{zero Kempe swaps} and \emph{zero C-reductions}. We refer to this purely static linear-programming relaxation as \emph{static Zero-Kempe D-reducibility}.
+
+Does static Zero-Kempe D-reducibility suffice to build a finite unavoidable set of modest maximum degree on internally $6$-connected triangulations, or does eliminating Kempe chains hit a hard structural barrier? In this paper, we answer this question decisively by establishing a sharp degree-$14$ impossibility wall. Specifically, we construct an explicit \GVerts{}-vertex internally $6$-connected spherical triangulation in which every vertex has degree either \GTileDeg{} or \GHubDeg{} (\texttt{G132Map}; Figure~\ref{fig:t6-g132}), and we prove unconditionally that \emph{every} simple-ring planar disk patch embedded in this triangulation whose interior vertices all have degree at most $14$---regardless of how large its boundary ring $r$ may be---admits a non-negative integer planar-span ghost vanishing on all extendable ring colourings and strictly positive at some proper non-extendable boundary colouring. By linear duality, no static Zero-Kempe Farkas certificate exists for any such patch over $\Z$, $\Q$, $\R$, or any strictly ordered commutative ring.
+
+Our work makes four concrete contributions: (1)~we promote the explicit \GVerts{}-vertex graph to a fully kernel-verified spherical triangulation satisfying the exact internal $6$-connectivity predicate used in Four-Colour Theorem formalizations, closing all planarity and short-separating-cycle obligations (\texttt{G132SphericalMap.lean}, \LocSphericalMap{}~LOC); (2)~we prove a general planar annulus pushforward theorem showing that pushing any integer planar-span ghost inward across any planar annulus between two distinct boundary ring faces preserves membership in the non-crossing partition span, even when the outer and inner rings share vertices (\texttt{G132ZeroKempeBridge.lean}, \LocBridge{}~LOC); (3)~we construct an explicit spherical map for arbitrary inductively glued tile trees together with a tracked edge-deletion lemma (\texttt{TileTreeSphericalMap.lean}, \LocTileTreeMap{}~LOC) and a complete discrete Jordan-disk compiler that converts \emph{any} interface-free degree-$\le 14$ simple-ring disk patch in the \GVerts{}-vertex triangulation into a covering tile-tree annulus (\texttt{G132DiskImpossibility.lean}, \LocDiskWall{}~LOC); and (4)~we resolve two subtle structural pitfalls discovered during formal verification---distinguishing the twelve-vertex building block from the classical eight-ring configuration \texttt{cf\_2}, and proving that the five-tile covering fan fails simple subgraph embedding because its central hub attains degree \DegFourteenHubDeg{}---while demonstrating non-vacuity on both a minimal five-ring patch and a non-injective five-tile wrap-around witness of ring size \WitTwoRing{} (Figure~\ref{fig:wrap-annulus}).
+
+The remainder of the paper is organized as follows. Section~\ref{sec:farkas} formalizes static Zero-Kempe reducibility and the ordered-ring dual obstruction principle. Section~\ref{sec:t6-g132} introduces the twelve-vertex building block, its exact planar-span ghost, inductive tile trees, and the internally $6$-connected triangulation on \GVerts{} vertices. Section~\ref{sec:compiler} develops the planar annulus pushforward theorem and the discrete Jordan-disk compiler. Section~\ref{sec:main} states the unconditional impossibility wall, presents the two concrete witnesses, and documents the two structural clarifications. Section~\ref{sec:lean} summarizes the pure-kernel Lean~4 verification architecture and audit metrics, and Section~\ref{sec:discussion} delineates exact scope boundaries and open questions.
+
+\section{Static Zero-Kempe Reducibility and Planar-Span Ghosts}
+\label{sec:farkas}
+
+We begin by stating the algebraic setting of static Zero-Kempe reducibility over an arbitrary ring size $r \ge 3$ and four colours, matching the definitions in our verified Lean~4 foundation (\texttt{FourColor/PlanarSpanFarkas.lean}).
+
+\begin{definition}[Proper ring colourings and non-crossing partition basis]
+\label{def:nc-basis}
+Let $r \ge 3$ and write $\mathrm{Fin}\,r = \{0, 1, \dots, r-1\}$ with cyclic addition modulo $r$. A boundary colouring $\kappa \colon \mathrm{Fin}\,r \to \mathrm{Fin}\,4$ is \emph{proper} if $\kappa(i) \neq \kappa(i + 1 \bmod r)$ for every $i \in \mathrm{Fin}\,r$ (\texttt{ProperRingColoring}). A set partition $\pi$ of $\mathrm{Fin}\,r$ is \emph{non-crossing} if there exist no indices $i < j < k < \ell$ with $i, k$ in one block and $j, \ell$ in a distinct block (\texttt{NCPartition}); it is \emph{proper} if no block contains two cyclically adjacent indices $i$ and $i + 1 \bmod r$ (\texttt{NCPartition.Proper}). Each non-crossing partition $\pi$ defines a binary indicator column vector $P_\pi \colon (\mathrm{Fin}\,r \to \mathrm{Fin}\,4) \to \Z$ given by
+\begin{equation}
+\label{eq:nc-basis}
+P_\pi(\kappa) =
+\begin{cases}
+1 & \text{if } \kappa \text{ is constant on every block of } \pi,\\
+0 & \text{otherwise},
+\end{cases}
+\end{equation}
+where the integer linear span of all such columns is written $\ColZ(P_r) = \mathrm{span}_{\Z}\{P_\pi\}$ over all non-crossing partitions $\pi$ of $\mathrm{Fin}\,r$ (\lean{ncBasisVec}).
+\end{definition}
+
+Why does the submodule $\ColZ(P_r)$ govern all planar exteriors around an $r$-ring? Given any finite simple graph $G$ embedded as a spanning subgraph of a spherical map $M$ with a designated simple $r$-ring face $\rho$, Whitney's cluster expansion~\cite{whitney1932} expands the proper-colouring indicator over spanning edge subsets $A \subseteq E(G)$, yielding an exact integer count vector of proper four-colourings of $G$ extending $\kappa$ along $\rho$:
+\begin{equation}
+\label{eq:whitney}
+N_{G,\rho}(\kappa) = \sum_{A \subseteq E(G)} (-1)^{|A|} \, 4^{k_{\mathrm{int}}(A)} \, P_{\pi(A)}(\kappa),
+\end{equation}
+where $k_{\mathrm{int}}(A)$ counts connected components of $(V(G), A)$ disjoint from $\rho$ and $\pi(A)$ is the partition of $\mathrm{Fin}\,r$ induced by connected components of $(V(G), A)$. Planarity of the spherical map $M$ guarantees via the discrete Jordan curve property that every spanning subgraph partition $\pi(A)$ is non-crossing, so $N_{G,\rho} \in \ColZ(P_r)$ unconditionally (\texttt{exteriorCountVec\_mem\_colP}). Moreover, whenever $\kappa$ is proper, $P_\pi(\kappa) = 0$ for every improper non-crossing partition $\pi$, so only proper non-crossing partitions---whose cardinality equals the Riordan number ($R_4 = 3$, $R_5 = 6$, $R_6 = \TSixProperNC$, $R_7 = 36$, $R_8 = 91$)---contribute on proper boundary colourings.
+
+This planar-span invariance immediately motivates static Zero-Kempe Farkas reducibility. Suppose a planar configuration $K$ with boundary ring size $r$ has directly extendable boundary colouring set $S_0 \subseteq (\mathrm{Fin}\,r \to \mathrm{Fin}\,4)$, and let $R$ be any strictly ordered commutative ring (such as $\Z$, $\Q$, or $\R$). A \emph{static Zero-Kempe Farkas certificate} for $S_0$ over $R$ is a weight function $w \colon (\mathrm{Fin}\,r \to \mathrm{Fin}\,4) \to R$ satisfying three linear conditions: (1)~support on proper colourings, meaning $w(\kappa) = 0$ whenever $\kappa$ is improper; (2)~orthogonality to the proper non-crossing span, meaning $\sum_{\kappa} w(\kappa)\, P_\pi(\kappa) = 0$ in $R$ for every proper non-crossing partition $\pi$ of $\mathrm{Fin}\,r$; and (3)~strict positivity on non-extendable proper colourings, meaning $w(\kappa) > 0$ whenever $\kappa$ is proper and $\kappa \notin S_0$. If such a vector $w$ exists, then for every four-colourable planar exterior $M$ around the ring, $\sum_{\kappa} w(\kappa) N_{M,\rho}(\kappa) = 0$ forces $N_{M,\rho}(\kappa) > 0$ for at least one $\kappa \in S_0$, certifying direct four-colourability without a single Kempe swap (\texttt{exists\_coloring\_in\_S0\_of\_farkas\_cert}).
+
+To prove impossibility of such certificates simultaneously over $\Z$, $\Q$, and $\R$, we use the following elementary dual obstruction lemma, which even rules out weakened cone-separation certificates requiring only $w \ge 0$ on non-extendable colourings and $w(\kappa_0) > 0$ at a single bad colouring.
+
+\begin{lemma}[Ordered-ring planar-span dual obstruction]
+\label{lem:dual-obstruction}
+Let $r \ge 3$, let $S_0 \subseteq (\mathrm{Fin}\,r \to \mathrm{Fin}\,4)$, and let $R$ be any strictly ordered commutative ring. Suppose there exists an integer vector $g \in \ColZ(P_r)$ such that (1)~$g(\kappa) \ge 0$ for every proper colouring $\kappa$; (2)~$g(\kappa) = 0$ for every $\kappa \in S_0$; and (3)~$g(\kappa_0) > 0$ for at least one proper colouring $\kappa_0 \notin S_0$. Then no static Zero-Kempe Farkas certificate $w \colon (\mathrm{Fin}\,r \to \mathrm{Fin}\,4) \to R$ exists for $S_0$ over $R$ (\texttt{no\_zero\_kempe\_farkas\_cert\_orderedRing}).
+\end{lemma}
+
+\begin{proof}
+Because $g \in \ColZ(P_r)$, we may write $g = \sum_{\pi} \alpha_\pi P_\pi$ with integer coefficients $\alpha_\pi \in \Z$. Suppose for contradiction that a certificate $w \colon (\mathrm{Fin}\,r \to \mathrm{Fin}\,4) \to R$ exists. Because $w(\kappa) = 0$ on improper colourings and $P_\pi(\kappa) = 0$ whenever $\kappa$ is proper and $\pi$ is improper, the orthogonality condition on proper non-crossing partitions extends to all non-crossing partitions, giving $\sum_{\kappa} w(\kappa)\,(g(\kappa) : R) = \sum_{\pi} (\alpha_\pi : R) \sum_{\kappa} w(\kappa)\,(P_\pi(\kappa) : R) = 0$ in $R$. On the other hand, every term $w(\kappa)\,(g(\kappa) : R)$ vanishes for improper $\kappa$ and for $\kappa \in S_0$, is non-negative for every proper $\kappa \notin S_0$ since $w(\kappa) > 0$ and $g(\kappa) \ge 0$, and is strictly positive at $\kappa_0$ since $w(\kappa_0) > 0$ and $(g(\kappa_0) : R) > 0$ in a strictly ordered ring. Hence $\sum_{\kappa} w(\kappa)\,(g(\kappa) : R) > 0$, a contradiction.
+\end{proof}
+
+Notice that Lemma~\ref{lem:dual-obstruction} closes a natural referee concern about rational versus integer Farkas witnesses: because any integer ghost $g \in \ColZ(P_r)$ embeds via the canonical ring homomorphism $\Z \to R$, a single non-negative integer ghost simultaneously obstructs certificates over $\Z$, $\Q$, $\R$, and every strictly ordered commutative ring.
+
+\section{The \texorpdfstring{$T_6$}{T6} Building Block, Inductive Tile Trees, and \texorpdfstring{$G_{132}$}{G132}}
+\label{sec:t6-g132}
+
+Our impossibility construction starts from a compact, three-fold symmetric twelve-vertex planar triangulation patch $T_6$ and scales it both into arbitrary inductive trees and into a closed spherical triangulation on \GVerts{} vertices (Figure~\ref{fig:t6-g132}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig1_t6_g132_geometry.pdf}
+\caption{\textbf{Geometry of the twelve-vertex building block $T_6$ and the internally $6$-connected spherical triangulation $G_{132}$.} \textbf{(A)}~Exact planar embedding of $T_6$ (\TSixVerts{} vertices, \TSixEdges{} edges, \TSixFaces{} interior triangles) showing the three outer hub corners (squares $0, 2, 4$), three outer bridge ports (diamonds $1, 3, 5$), and six interior degree-\GTileDeg{} vertices (circles $6$--$11$). On the \TSixProperCols{} proper four-colourings of the outer $6$-ring, the integer planar-span ghost $g_6$ vanishes identically on all \TSixExtendableCols{} extendable colourings and equals $1$ on all \TSixNonExtCols{} non-extendable colourings, including the alternating two-colouring $(0, 1, 0, 1, 0, 1)$. \textbf{(B)}~Crossing-free azimuthal geodesic projection of $G_{132}$ (\GVerts{} vertices, \GEdges{} edges, \GFaces{} faces, Euler characteristic $2$) centered on tile~$0$, constructed by substituting \GTiles{} copies of $T_6$ into the icosahedron faces, deleting the \GBridges{} hub-hub edges, and connecting opposite interior bridge vertices along \GBridges{} inter-tile bridge edges flanked by \GFlankingTris{} hub triangles. Every vertex of $G_{132}$ has degree either \GTileDeg{} (\GTileVerts{} tile vertices) or \GHubDeg{} (\GHubs{} hubs $0$--$11$).}
+\label{fig:t6-g132}
+\end{figure}
+
+\paragraph{The $T_6$ tile and its exact indicator ghost.}
+The planar patch $T_6$ consists of an outer $6$-ring $(0, 1, 2, 3, 4, 5)$---alternating between three \emph{hub corners} $A = 0$, $B = 2$, $C = 4$ and three \emph{outer bridge ports} $o_{AB} = 1$, $o_{BC} = 3$, $o_{CA} = 5$---enclosing six interior vertices of exact degree \GTileDeg{}: a central triangle $(s_A, s_B, s_C) = (6, 7, 8)$ and three bridge-adjacent vertices $(w_{AB}, w_{BC}, w_{CA}) = (9, 10, 11)$, with \TSixEdges{} edges and \TSixFaces{} interior triangles in total (Figure~\ref{fig:t6-g132}A; \lean{T6Graph} in \lean{FourColor\slash ZeroKempeObstruction.lean}). Among the \TSixProperCols{} proper four-colourings of the $6$-ring (\TSixProperClasses{} equivalence classes under $S_4$ colour permutation), exactly \TSixExtendableCols{} colourings (\TSixExtendableClasses{} classes) extend properly to the six interior vertices, while \TSixNonExtCols{} colourings (\TSixNonExtClasses{} classes, including the two-colour alternating ring colouring $\kappa_{\mathrm{alt}} = (0, 1, 0, 1, 0, 1)$) fail to extend.
+
+Remarkably, the complement of the extendable set $S_0(T_6)$ inside proper $6$-ring colourings lies \emph{exactly} in $\ColZ(P_6)$. Specifically, combining the \TSixProperNC{} proper non-crossing partition basis vectors with the explicit integer coefficient vector
+\begin{equation}
+\label{eq:alpha6}
+\alpha_6 = (3, 1, -2, -1, 1, 1, -1, -2, -1, 1, -2, -1, -1, -1, 3)
+\end{equation}
+in the canonical lexicographical ordering of proper non-crossing $6$-partitions defines an integer ghost $g_6 = \sum_\pi \alpha_6(\pi) P_\pi \in \ColZ(P_6)$ (\texttt{g6\_mem\_planarSpan}) satisfying $g_6(\kappa) = 0$ on all \TSixExtendableCols{} extendable colourings and $g_6(\kappa) = 1$ on all \TSixNonExtCols{} non-extendable proper colourings (\texttt{g6\_zero\_on\_S0}, \texttt{g6\_nonneg\_on\_proper}, \texttt{g6\_pos\_alt}). Multiplying $g_6$ by the proper-ring indicator via inclusion--exclusion over the six adjacent pairs of the $6$-ring yields a globally non-negative integer ghost $g_6^{\mathrm{prop}} \in \ColZ(P_6)$ equal to $1$ on proper non-extendable colourings and $0$ everywhere else (\texttt{g6Prop}).
+
+\paragraph{Forced bridge colours, inductive tile trees, and strong greedy deletion.}
+A single tile $T_6$ obstructs itself, yet arbitrary disk patches inside a larger triangulation can cut across multiple adjacent tiles. Three structural properties of $T_6$ enable exact inductive scaling across arbitrary tile trees (\texttt{TileTree K}, built inductively from a base tile $K = 1$ by gluing a new leaf $T_6$ tile across any of the $K + 2$ outer bridge edges of a $K$-tile tree, yielding $6K$ degree-\GTileDeg{} interior vertices, $2(K + 2)$ boundary vertices, and $8K + 4$ vertices in total).
+
+First, $T_6$ obeys the \emph{Forced Bridge-Colour Lemma} (\texttt{t6\_forced\_bridge\_color}): in any proper four-colouring $c$ of $T_6$, replacing the outer bridge port colour $c(1)$ by any colour $z \notin \{c(0), c(2)\}$ can produce a nonzero ghost value $g_6(c(0), z, c(2), c(3), c(4), c(5)) \neq 0$ \emph{only} when $z = c(9)$ equals the colour of the interior bridge neighbor $w_{AB}$, because any other choice of $z$ merely recolours the degree-$3$ vertex $1$ to give an extendable $6$-ring colouring. Consequently, contracting two ghosts across a shared bridge port via
+\begin{equation}
+\label{eq:gtree}
+g_{\mathrm{Tree}}(\mathrm{step}(T, k), \kappa) = \sum_{z \in \mathrm{Fin}\,4} g_{\mathrm{Tree}}(T, \mathrm{splice}_k(z, \kappa)) \, g_6^{\mathrm{prop}}(\mathrm{leaf}_k(z, \kappa))
+\end{equation}
+preserves membership in $\ColZ(P_{2(K+2)})$, global non-negativity, strict positivity on the alternating two-colour boundary $\kappa_{\mathrm{alt}} = (0, 1, 0, 1, \dots, 0, 1)$, and exact vanishing on all extendable colourings $S_0(T)$ (\texttt{gTree\_mem\_planarSpan}, \texttt{gTree\_nonneg}, \texttt{gTree\_zero\_on\_S0}, \texttt{gTree\_pos\_alt}). Indeed, if a proper colouring $c$ of the glued tree extends $\kappa$, then the interior bridge edge $(w_{\mathrm{parent}}, w_{\mathrm{leaf}})$ forces $c(w_{\mathrm{parent}}) \neq c(w_{\mathrm{leaf}})$, so for every $z \in \mathrm{Fin}\,4$ at least one of the two factors in~\eqref{eq:gtree} vanishes by the Forced Bridge-Colour Lemma.
+
+Second, $T_6$ satisfies the \emph{Strong Greedy Deletion Lemma} (\texttt{t6\_deleted\_vertex\_colorable}): whenever any single interior vertex $v \in \{6, \dots, 11\}$ is deleted from $T_6$ and any nonzero colour $f \in \{1, 2, 3\}$ is forbidden on the parent bridge vertex $w_{AB} = 9$, the remaining five interior vertices admit a proper $\{1, 2, 3\}$-colouring that sets all three hubs $A = B = C = 0$ and avoids colour $1$ on the two child bridge vertices $w_{BC} = 10$ and $w_{CA} = 11$. By structural induction over arbitrary tile trees, whenever an interior vertex subset $I \subseteq \mathrm{Fin}\,K \times \mathrm{Fin}\,6$ hits every tile of a $K$-tile tree $T$, the complementary annulus graph $T \setminus I$ admits a proper four-colouring extending the alternating boundary colouring $\kappa_{\mathrm{alt}}$ on the outer $2(K + 2)$-ring (\texttt{tileTree\_annulus\_colorable} in \texttt{G132ZeroKempeBridge.lean}). Crucially, this connects the deletion lemma directly to proper non-extendable witnesses on arbitrary sub-patches of any tile tree.
+
+\paragraph{The internally $6$-connected triangulation $G_{132}$.}
+To realize these tile trees inside a single closed planar triangulation without low-degree hubs, we substitute \GTiles{} copies of $T_6$ into the \GTiles{} triangular faces of the regular icosahedron (vertices $0$--$11$), delete all \GBridges{} icosahedral hub-hub edges, and join the two opposite bridge vertices $w$ across each deleted icosahedral edge while adding the \GFlankingTris{} flanking hub triangles (Figure~\ref{fig:t6-g132}B). The resulting simple graph on \GVerts{} vertices (\texttt{G132}) has \GEdges{} edges, \GFaces{} triangular faces (verifying Euler's formula $\GVerts{} - \GEdges{} + \GFaces{} = 2$), exact degree \GHubDeg{} on the \GHubs{} icosahedral hubs $0$--$11$, and exact degree \GTileDeg{} on the \GTileVerts{} interior tile vertices $12$--$131$ (\texttt{G132\_degree\_dichotomy}). Note that $G_{132}$ is itself four-colourable (\texttt{G132\_colorable\_four}), confirming that it is a benign planar triangulation rather than a counterexample to the Four-Colour Theorem.
+
+We promote this graph to a genuine spherical triangulation and establish its internal $6$-connectivity inside Lean's pure kernel (\texttt{G132SphericalMap.lean}).
+
+\begin{proposition}[Spherical triangulation and internal $6$-connectivity of $G_{132}$]
+\label{prop:g132-i6c}
+There exists an explicit cyclic rotation system on $G_{132}$ defining a spherical map (\lean{G132Map : SimpleGraph.SphericalMap 132}) with \GFaces{} triangular faces (\lean{G132\_isEulerSphereMap}, \lean{R132\_fills}, \lean{G132Map\_triangulated}). Moreover, $G_{132}$ contains zero non-facial $3$-cycles, zero chordless $4$-cycles, and exactly \GChordlessFive{} chordless $5$-cycles, each equal to the $5$-star link of a unique degree-\GTileDeg{} vertex; consequently both $G_{132}$ and its mirror image satisfy the exact internal $6$-connectivity predicate used in the repository's Four-Colour Theorem proof (\lean{G132Map\_internally6}, \lean{G132Map\_mirror\_internally6}).
+\end{proposition}
+
+A second global property of $G_{132}$ governs cycles in its $20$-tile dual dodecahedron. Treating the $12$-vertex icosahedron as a spherical cell complex over $\Ftwo$, every nonempty even edge set $\psi \colon \mathrm{Fin}\,30 \to \Ftwo$ in the dual dodecahedron corresponds to a nonempty coboundary on the $12$ icosahedral hubs, partitioning $\{0, \dots, 11\}$ into two nonempty sets separated by the edges in the support of $\psi$ (\texttt{G132\_dual\_cycle\_separates\_hubs} in \texttt{G132ZeroKempeBridge.lean}). Intuitively, no cycle of $T_6$ tiles in $G_{132}$ can bound a hub-avoiding disk without enclosing at least one degree-\GHubDeg{} hub on each side.
+
+\section{Planar Annulus Pushforward and the Discrete Jordan-Disk Compiler}
+\label{sec:compiler}
+
+Knowing that complete tile trees have planar-span ghosts and that dual tile cycles separate hubs does not yet finish the proof for an \emph{arbitrary} hub-avoiding disk patch $D$ embedded in $G_{132}$. Two major obstacles intervene: first, a disk interior $I \subseteq \{12, \dots, 131\}$ typically intersects boundary tiles only partially rather than consuming complete $T_6$ tiles, leaving a planar annulus $H = T \setminus I_T$ between the tile tree's outer ring $R_{\mathrm{out}}$ and the disk's inner ring $R_{\mathrm{in}}$; second, a disk that wraps around a degree-\GHubDeg{} hub can hit all five tiles around that hub without enclosing the hub itself, forcing the covering tile tree to immerse \emph{non-injectively} into $G_{132}$ and causing $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$ to share boundary vertices. We resolve both obstacles completely inside Lean~4 through four interlocking components.
+
+\paragraph{Planar annulus pushforward of non-crossing ghosts.}
+Let $M$ be any spherical map on $\mathrm{Fin}\,n$ with two distinct simple boundary ring faces $R_{\mathrm{out}}$ (of length $r_{\mathrm{out}}$ along $\rho_{\mathrm{out}}$) and $R_{\mathrm{in}}$ (of length $r_{\mathrm{in}}$ along $\rho_{\mathrm{in}}$), and let $H \le M.\mathrm{graph}$ be any spanning subgraph. Given any outer-ring weight function $g_{\mathrm{out}} \colon (\mathrm{Fin}\,r_{\mathrm{out}} \to \mathrm{Fin}\,4) \to \Z$, we define its \emph{annulus pushforward} to the inner ring by summing over proper four-colourings of $H$ extending each inner boundary colouring $\kappa_{\mathrm{in}}$:
+\begin{equation}
+\label{eq:pushforward}
+(\mathcal{P}_H g_{\mathrm{out}})(\kappa_{\mathrm{in}})
+= \sum_{\substack{c \colon \mathrm{Fin}\,n \to \mathrm{Fin}\,4 \\ c \text{ proper on } H,\; c \circ \rho_{\mathrm{in}} = \kappa_{\mathrm{in}}}}
+g_{\mathrm{out}}(c \circ \rho_{\mathrm{out}}).
+\end{equation}
+Because the annulus pushforward is linear in $g_{\mathrm{out}}$, proving that $\mathcal{P}_H$ maps $\ColZ(P_{r_{\mathrm{out}}})$ into $\ColZ(P_{r_{\mathrm{in}}})$ reduces to checking every basis column $g_{\mathrm{out}} = P_\pi$ for a non-crossing partition $\pi$ of $\mathrm{Fin}\,r_{\mathrm{out}}$. For any such $\pi$, we construct an explicit non-crossing spanning forest of chords connecting the consecutive vertices of every block of $\pi$ and recursively insert those chords inside the face $R_{\mathrm{out}}$ using planar face splitting (\texttt{ncForestChords}, \texttt{embed\_nc\_chords}, \texttt{RotationSystem.split\_fills}). Because $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$ are distinct faces, splitting $R_{\mathrm{out}}$ preserves $R_{\mathrm{in}}$ verbatim as a ring face of an augmented spherical map $M'$ containing both $H$ and the chord forest $F_\pi$ (even when $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$ share vertices or edges along their boundaries!). Expanding the indicator of proper colourings of $H$ that are constant on every chord of $F_\pi$ via Whitney's cluster expansion over $E(H)$ and the monochromatic chord forest expresses $\mathcal{P}_H P_\pi$ directly as an integer linear combination of non-crossing partition indicators on $R_{\mathrm{in}}$.
+
+\begin{theorem}[Planar annulus pushforward and sub-patch obstruction]
+\label{thm:annulus-pushforward}
+For any spherical map $M$, spanning subgraph $H \le M.\mathrm{graph}$, and distinct simple ring faces $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$, the pushforward operator $\mathcal{P}_H$ maps $\ColZ(P_{r_{\mathrm{out}}})$ into $\ColZ(P_{r_{\mathrm{in}}})$ (\texttt{annulusPushforward\_mem\_colP}). Consequently, for any sub-patch $K = (I, R_{\mathrm{in}})$ inside a tile tree $T$ hitting every tile of $T$ and realized by a planar annulus $H = T \setminus I$ with gluing soundness (\texttt{TileTreeSubpatchAnnulus}), the pushed-forward ghost $g_K = \mathcal{P}_H(g_{\mathrm{Tree}}(T))$ lies in $\ColZ(P_{r_{\mathrm{in}}})$, is non-negative, vanishes on all extendable patch colourings, and is strictly positive at the proper non-extendable boundary colouring obtained from the Strong Greedy Deletion Lemma, obstructing static Zero-Kempe Farkas certificates for $K$ over every strictly ordered commutative ring $R$ (\texttt{tileTree\_subpatch\_no\_zero\_kempe\_farkas}).
+\end{theorem}
+
+\paragraph{Spherical maps of arbitrary tile trees and tracked edge deletion.}
+To instantiate Theorem~\ref{thm:annulus-pushforward} automatically for arbitrary tile trees $T$ of arbitrary size $K \ge 1$, we construct an explicit planar rotation system on every inductive tile tree (\texttt{TileTreeSphericalMap.lean}, \LocTileTreeMap{}~LOC). Starting from the explicit rotation system of $T_6$, each leaf attachment splices the cyclic neighbor permutations at the three attachment vertices on the outer boundary while preserving all interior triangular faces and expanding the outer ring from length $2(K + 2)$ to $2(K + 3)$ (\texttt{tileTreeRotStep}). Counting faces inductively proves exact Euler cardinality $16K + 1$ ($16K$ interior triangles plus the single outer face) alongside $8K + 4$ vertices and $24K + 3$ edges, yielding a genuine spherical map on $\mathrm{Fin}(8K + 4)$ with a verified outer ring face $R_{\mathrm{out}}$ (\texttt{tileTreeRot\_card\_face}, \texttt{tileTreeSphericalMap}, \texttt{tileTree\_R\_out}).
+
+Deleting the interior vertex subset $I_T$ from this spherical map produces the annulus subgraph $H \le M_T.\mathrm{graph}$. Rather than merely asserting existence of an arbitrary spherical embedding for $H$, we refine subgraph closure by induction on deleted edges to prove a \emph{tracked subgraph deletion theorem} (\texttt{subgraph\_closed\_tracked}, \texttt{tracked\_next\_eq}): there exists a spherical map $M_{\mathrm{ann}}$ with underlying graph $H$ whose rotation successor on every surviving dart $d$ equals the first surviving $H$-dart encountered along the forward rotation orbit of $d$ in $M_T$. This deterministic orbit characterization allows us to certify the face-step equations of both $R_{\mathrm{out}}$ (in one step) and $R_{\mathrm{in}}$ (sweeping across the deleted interior sector of $I_T$ in $m \ge 2$ steps) directly from local cyclic sectors.
+
+\paragraph{Interface-free disk patches and acyclicity of the tile-bridge graph.}
+To eliminate every tile-tree or annulus assumption from the final theorem statement, we define an \emph{interface-free degree-$\le 14$ disk patch} inside $G_{132}$ (\texttt{G132Deg14Disk r} in \texttt{G132DiskImpossibility.lean}): a nonempty interior vertex set $I \subseteq \mathrm{Fin}\,132$ whose vertices all satisfy $\deg_{G_{132}}(v) \le 14$, bounded by a simple cyclic ring $\rho \colon \mathbb{N} \to \mathrm{Fin}\,132$ of arbitrary period $r \ge 3$ disjoint from $I$, such that every edge leaving $I$ lands on $\rho$ and at every ring vertex $\rho(t+1)$ the forward rotation sector from $\rho(t)$ to $\rho(t+2)$ in $G_{132}$ consists precisely of the $I$-neighbors of $\rho(t+1)$. Its exact four-colouring extendability predicate $S_0(I, \rho)$ asks whether $\kappa \colon \mathrm{Fin}\,r \to \mathrm{Fin}\,4$ extends to a colouring of $G_{132}$ proper on all edges incident to $I$ (\texttt{S0\_disk}).
+
+From these purely local axioms on $G_{132}$, we deduce the global planar topology of the disk patch completely inside Lean: (1)~since every vertex of $G_{132}$ has degree \GTileDeg{} or \GHubDeg{}, $I$ avoids all \GHubs{} hubs (\texttt{hub\_avoid}); (2)~both the exterior $G_{132} \setminus I$ and the interior induced subgraph $G_{132}[I]$ are connected (\texttt{outside\_connected}, \texttt{interior\_connected}), and no exterior vertex pinches $I$ into two separated local sectors (\texttt{no\_local\_pinch}); (3)~for every tile $f \in \mathrm{Fin}\,\GTiles$ intersected by $I$, the non-pinching slice $I \cap V_{\mathrm{int}}(f)$ is connected inside $T_6$ and separates the flanking hubs whenever it crosses two distinct bridge corridors (\texttt{t6\_slice\_connected}, \texttt{t6\_slice\_separates\_hub}, \texttt{disk\_tileSlice\_connected}); and (4)~defining the \emph{tile-bridge graph} $B(D)$ on the nonempty set of tiles hit by $I$ by joining two tiles whenever both endpoints of their shared inter-tile bridge lie in $I$, the graph $B(D)$ is connected (\texttt{diskBridgeGraph\_connected}) and strictly acyclic (\texttt{diskBridgeGraph\_acyclic}), because any simple cycle in $B(D)$ would yield a nonempty even dual edge set separating the \GHubs{} hubs by \texttt{G132\_dual\_cycle\_separates\_hubs} while blocking all paths between the two hub sides inside $G_{132} \setminus I$, contradicting exterior connectedness. Thus $B(D)$ is always a finite tree.
+
+\paragraph{Leaf peeling, non-injective covering immersions, and annulus compilation.}
+Because $B(D)$ is a finite nonempty tree of $K \ge 1$ tiles, peeling leaves inductively constructs an inductive tile tree $T \colon \texttt{TileTree}\,K$ together with a covering map $\pi \colon V(T) \to \mathrm{Fin}\,132$ (\texttt{ImmersedTileTree}, \texttt{G132Deg14Disk.immersedTree}). Crucially, $\pi$ is bijective on interior vertices mapping into $I$, preserves all edges, and acts as an exact local rotation isomorphism at every interior tile vertex---yet it is \emph{not} required to be injective on outer boundary vertices of $T$. That freedom is mathematically essential whenever $D$ wraps around a degree-\GHubDeg{} hub, as illustrated in Figure~\ref{fig:wrap-annulus}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.95\textwidth]{fig2_annulus_pushforward_wrap.pdf}
+\caption{\textbf{Concrete five-tile wrap-around witness and its opened covering annulus.} \textbf{(A)}~Local five-tile neighborhood of hub~$0$ inside $G_{132}$ showing the kernel-verified witness disk \texttt{g132Wrap5TileDisk} (ring size $r = \WitTwoRing$, \WitTwoInt{} interior vertices $I = \{12, \dots, 35\} \cup \{39\}$ shaded in coral, bounded by the teal $13$-ring $\rho$). Although $I$ hits all \WitTwoTiles{} tiles surrounding hub~$0$, only \WitTwoBridges{} inter-tile bridges lie wholly inside $I$ (purple edges), while the fifth bridge $(17, 40)$ remains open (dashed vermilion spoke) because vertex $40$ lies on $\rho$. \textbf{(B)}~The corresponding opened five-tile universal covering tree ($K = \DegFourteenTiles$, outer \DegFourteenRing{}-ring $R_{\mathrm{out}}$ in blue) after deleting the lifted interior $I_T$ to form the surviving planar annulus $H = T \setminus I_T$ (mint wedge, \WitTwoAnnVerts{} surviving vertices). Opening the slit along spoke $(0, 8)$ splits hub~$8$ into two distinct outer boundary vertices ($8$ and $8'$) and maps the two cut ports to $40'$ and $17'$, yielding a non-injective immersion $\pi$ whose outer \DegFourteenRing{}-ring $R_{\mathrm{out}}$ and lifted inner \WitTwoRing{}-ring $R_{\mathrm{in}}$ share \WitTwoSharedVerts{} vertices while remaining distinct faces of the tracked spherical annulus map $M_{\mathrm{ann}}$.}
+\label{fig:wrap-annulus}
+\end{figure}
+
+Walking step-by-step around the triangular faces bordering $\rho$ lifts $\rho$ into a simple cyclic inner ring $u_T$ in $T$ (\texttt{g132\_disk\_ring\_lift}). Deleting $I_T = \{p : \pi(\mathrm{inr}\,p) \in I\}$ from $M_T = \texttt{tileTreeSphericalMap}\,T$ via \texttt{subgraph\_closed\_tracked} yields the spherical annulus $M_{\mathrm{ann}}$ on $H = M_T \setminus I_T$, carrying both $R_{\mathrm{out}}$ and the lifted inner ring $R_{\mathrm{in}}$. Even when $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$ share vertices, comparing rotation successors in $M_T$ along any putative shared dart shows that the dart on $R_{\mathrm{in}}$ steps inward into $I_T$ whereas the dart on $R_{\mathrm{out}}$ steps along the outer boundary, proving that $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$ are strictly distinct faces of $M_{\mathrm{ann}}$ (\texttt{rings\_distinct}). Finally, because every edge leaving $I_T$ in $T$ lands on a lifted ring vertex $u_T(t)$ rather than leaking across an unbridged outer boundary port (\texttt{hsep\_boundary}), any extendable colouring of $I$ and any proper annulus colouring of $H$ matching on $R_{\mathrm{in}}$ paste consistently into a proper colouring of $T$ even when $\pi$ is non-injective outside $I_T$. This establishes the complete discrete Jordan-disk compiler (\texttt{G132Deg14Disk.exists\_tileTreeSubpatchAnnulus}).
+
+\section{Main Theorem, Concrete Witnesses, and Clarifications}
+\label{sec:main}
+
+Composing Proposition~\ref{prop:g132-i6c}, Theorem~\ref{thm:annulus-pushforward}, and the discrete Jordan-disk compiler yields our standalone, interface-free main theorem.
+
+\begin{theorem}[Sharp degree-14 static Zero-Kempe unavoidability wall]
+\label{thm:main-wall}
+The explicit \GVerts{}-vertex spherical map \lean{G132Map} is an internally $6$-connected triangulation (\lean{ClaimGlue.Internally6 G132Map}) whose vertices all have degree \GTileDeg{} or \GHubDeg{}. For every ring size $r \ge 3$, every degree-$\le 14$ simple-ring disk patch $D \colon \text{\lean{G132Deg14Disk}}\,r$ embedded in \lean{G132Map}, and every strictly ordered commutative ring $R$ (in particular $R \in \{\Z, \Q, \R\}$), there exists a non-negative integer planar-span ghost $g_D \in \ColZ(P_r)$ vanishing on $S_0(D.I, D.\rho)$ and strictly positive at some proper non-extendable boundary colouring $\kappa_0$; consequently, no static Zero-Kempe Farkas certificate $w \colon (\mathrm{Fin}\,r \to \mathrm{Fin}\,4) \to R$ exists for $D$ (\lean{G132\_deg14\_disk\_no\_zero\_kempe\_farkas}, \lean{zero\_kempe\_deg14\_unavoidability\_wall}).
+\end{theorem}
+
+\paragraph{Non-vacuity witnesses.}
+To confirm that our interface-free disk specification (\lean{G132Deg14Disk r}) captures genuine configurations inside $G_{132}$---ranging from minimal single-vertex patches to complex non-injective multi-tile wrap-arounds---we construct and kernel-verify two concrete inhabitants using a computable boolean verifier (\lean{mkG132Deg14Disk}) and instantiate Theorem~\ref{thm:main-wall} unconditionally over $\Q$ on both. The first witness is a single degree-\GTileDeg{} vertex $I = \{12\}$ bounded by its $5$-wheel ring $\rho = (0, 17, 14, 13, 15)$ (\lean{g132SingleVertDisk}, $r = \WitOneRing$, $|I| = \WitOneInt$, $K = 1$ tile; \lean{g132SingleVertDisk\_no\_farkas\_rat}). The second witness is the five-tile wrap-around disk $I = \{12, \dots, 35\} \cup \{39\}$ bounded by the simple $13$-ring $\rho = (0, 40, 8, 47, 1, 57, 5, 100, 11, 131, 7, 36, 37)$ (\lean{g132Wrap5TileDisk}, $r = \WitTwoRing$, $|I| = \WitTwoInt$, $K = \WitTwoTiles$ tiles, \WitTwoBridges{} active bridges, \WitTwoAnnVerts{} surviving annulus vertices, \WitTwoSharedVerts{} shared vertices between $R_{\mathrm{out}}$ and $R_{\mathrm{in}}$; Figure~\ref{fig:wrap-annulus}; \lean{g132Wrap5TileDisk\_no\_farkas\_rat}). Table~\ref{tab:objects} collects the exact structural parameters of all objects in our construction.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{Verified combinatorial parameters of the building block, triangulation, five-tile covering fan, and concrete disk witnesses.} Every entry is generated programmatically from the verified Lean~4 source files via \lean{gen\_stats\_and\_figures.py}.}
+\label{tab:objects}
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Object & Verts & Edges / Br. & $r$ & $|I|$ & Key structural property \\
+\midrule
+Tile $T_6$ & \TSixVerts{} & \TSixEdges{} & \TSixRing{} & \TSixIntVerts{} & $[5^6]$ interior; $g_6 = \mathbf{1}_{\mathrm{Proper} \setminus S_0}$ (\TSixNonExtCols{}/\TSixProperCols{}) \\
+Triangulation $G_{132}$ & \GVerts{} & \GEdges{} (\GBridges{}) & --- & --- & Internally $6$-connected; deg $\in \{\GTileDeg{}, \GHubDeg{}\}$ \\
+Fan (\lean{deg14Tree}) & \DegFourteenVerts{} & \DegFourteenEdges{} & \DegFourteenRing{} & \DegFourteenIntVerts{} & Hub deg $\DegFourteenHubDeg{} > \GHubDeg{}$ (non-embeddable) \\
+Witness~1 (1-vert.) & \GVerts{} & 0 active & \WitOneRing{} & \WitOneInt{} & Single deg-\GTileDeg{} vertex ($K = 1$ tile) \\
+Witness~2 (5-tile wrap) & \GVerts{} & \WitTwoBridges{} active & \WitTwoRing{} & \WitTwoInt{} & Non-injective wrap (\WitTwoSharedVerts{} shared) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Two formally proved structural clarifications.}
+Rigorous formalization exposed two subtle conflations that can easily mislead informal presentations of $T_6$ and $G_{132}$, and we include machine-checked proofs of both in our bridge module (\texttt{G132ZeroKempeBridge.lean}) for full transparency. First, every interior vertex of $T_6$ has degree \GTileDeg{} (\texttt{T6Graph\_interior\_deg5}), so $T_6$ is a $[5^6]$ configuration on a $6$-ring rather than the classical eight-ring configuration of Robertson, Sanders, Seymour, and Thomas~\cite{robertson1997} (\texttt{cf\_2}), which has seven interior vertices of degree profile $[6, 5^6]$ (while the sole $6$-ring configuration in the RSST unavoidable set is the four-vertex Birkhoff diamond $[5^4]$). Second, the five-tile covering fan is named for its \DegFourteenRing{}-vertex outer ring ($2(5 + 2) = \DegFourteenRing{}$) rather than an embedded degree-$14$ hub (\texttt{deg14Tree} in \texttt{FourColor/ZeroKempeObstruction.lean}): its central outer-boundary hub has degree \DegFourteenHubDeg{}---fifteen interior spokes across the five glued tiles plus two outer-ring edges---and therefore this five-tile fan cannot embed as a simple subgraph into $G_{132}$, whose maximum degree is \GHubDeg{} (\texttt{deg14Tree\_boundary\_hub0\_degree}, \texttt{deg14Tree\_not\_embed\_in\_G132}). As Figure~\ref{fig:wrap-annulus} demonstrates, this non-embedding is not a flaw in the obstruction mechanism; rather, it explains why a genuine discrete Jordan-disk compiler must lift hub-wrapping disks into \emph{non-injective} covering immersions of tile trees instead of simple subgraphs.
+
+\section{Formal Verification Architecture in Lean~4}
+\label{sec:lean}
+
+The entire proof is checked by the pure kernel of Lean~4~\cite{moura2021} across six modular files: two foundational files already tracked in the repository (\texttt{PlanarSpanFarkas.lean} and \texttt{ZeroKempeObstruction.lean}) and four standalone companion modules introduced for this study (\texttt{G132SphericalMap.lean}, \texttt{G132ZeroKempeBridge.lean}, \texttt{TileTreeSphericalMap.lean}, and \texttt{G132DiskImpossibility.lean}), totaling \LocRouteFourTotal{} lines in the four companion modules and \LocGrandTotal{} lines across the full Zero-Kempe stack. Table~\ref{tab:verification} summarizes exact line counts, public theorem counts, and single-core compilation timings measured by our standalone reproducibility harness (\lean{verify\_route4.py}, running \lean{lean~-j~1}).
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5.5pt}
+\caption{\textbf{Module-by-module Lean~4 verification metrics for the Route~4 formalization.} Single-core compilation times (\lean{lean~-j~1}) and hygiene scans are measured by \lean{verify\_route4.py}. All four companion modules compile with zero errors, zero warnings, zero \lean{sorry}, zero \lean{native\_decide}, and zero \lean{maxHeartbeats} overrides.}
+\label{tab:verification}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Lean~4 module & Lines (LOC) & Public theorems & Compile time (s) & Warnings / Errors \\
+\midrule
+\lean{G132SphericalMap.lean} & \LocSphericalMap{} & \ThmSphericalMap{} & \TimeSphericalMap{} & 0 / 0 \\
+\lean{G132ZeroKempeBridge.lean} & \LocBridge{} & \ThmBridge{} & \TimeBridge{} & 0 / 0 \\
+\lean{TileTreeSphericalMap.lean} & \LocTileTreeMap{} & \ThmTileTreeMap{} & \TimeTileTreeMap{} & 0 / 0 \\
+\lean{G132DiskImpossibility.lean} & \LocDiskWall{} & \ThmDiskWall{} & \TimeDiskWall{} & 0 / 0 \\
+\midrule
+\textbf{Route~4 companion total} & \textbf{\LocRouteFourTotal{}} & \textbf{\ThmRouteFourTotal{}} & \textbf{\TimeRouteFourTotal{}} & \textbf{0 / 0} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Axiom audit and kernel hygiene.}
+Running \texttt{\#print axioms} across all \HeadlineTheorems{} headline theorems and definitions in the four companion modules confirms in \TimeAxiomAudit{}~s that every result depends strictly on Lean's \StandardAxioms{} standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}), with zero occurrences of \texttt{sorryAx}, \texttt{Lean.ofReduceBool}, \texttt{Lean.trustCompiler}, or user-declared axioms. An automated comment-stripped token audit further confirms zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{unsafe}, or \texttt{implemented\_by} across all \LocRouteFourTotal{} lines.
+
+\paragraph{Kernel-engineering lessons for finite planar topology.}
+Two engineering techniques proved decisive in keeping the entire \LocRouteFourTotal{}-line development within Lean~4's default $200{,}000$-heartbeat budget and a single-core build time of \TimeRouteFourTotal{}~s without resorting to \texttt{native\_decide}. First, finite combinatorial checks on $G_{132}$ were factored along local symmetry orbits before invoking kernel reduction (\texttt{decide +kernel}): for instance, exploiting the independence of the \GHubs{} hubs (\texttt{G132\_hubs\_indep}) and indexing tile vertices explicitly via quotient/remainder coordinates cut the chordless $5$-cycle classification and $T_6$ bridge-correspondence checks from quadratic $132^2$ or cubic $132^3$ searches to sub-second kernel evaluations. Second, separating the triangle-by-triangle ring lifting lemma (\texttt{g132\_disk\_ring\_lift}) from the annulus assembly theorem (\texttt{exists\_tileTreeSubpatchAnnulus}) and returning an existential witness rather than a transparent \texttt{Classical.choose}-laden definition prevented downstream \texttt{whnf} unfolding blowups while maintaining clean modularity.
+
+\section{Discussion and Scope Boundaries}
+\label{sec:discussion}
+
+Our main result draws a sharp, formally verified boundary around purely static linear-algebraic approaches to the Four-Colour Theorem. Because our \GVerts{}-vertex triangulation is internally $6$-connected with degree dichotomy $\{\GTileDeg{}, \GHubDeg{}\}$ (\texttt{G132Map}) and every degree-$\le 14$ simple-ring disk patch of arbitrary ring size inside it is obstructed over $\Z$, $\Q$, and $\R$, no unavoidable set of static Zero-Kempe D-reducible configurations can exist unless it includes vertices of degree at least \GHubDeg{}. Put differently, every unavoidable set of maximum interior degree at most $14$---including classical sets such as Robertson, Sanders, Seymour, and Thomas~\cite{robertson1997} (maximum interior degree $11$, ring size at most $14$)---necessarily relies on dynamic Kempe-chain colour alternation, C-reducer contractions, or both.
+
+At the same time, transparency demands stating clearly what Theorem~\ref{thm:main-wall} does \emph{not} rule out. First, our obstruction applies strictly to the \emph{static} non-crossing planar-span relaxation without Kempe-chain closure. Once Kempe-chain alternation is permitted, D-reducibility alone becomes sufficient to construct finite unavoidable sets, as demonstrated by Steinberger's $2{,}822$-configuration D-only unavoidable set at ring size at most $16$~\cite{steinberger2010}. Second, our theorem does not obstruct C-reducibility or hybrid Kempe-plus-contraction proofs; indeed, $G_{132}$ itself is four-colourable and contains standard Birkhoff-diamond and RSST Kempe-reducible patches.
+
+Two concrete open questions emerge naturally from this work. First, is the threshold of degree \GHubDeg{} sharp for static Zero-Kempe D-reducibility, or can the impossibility wall be pushed even higher? Notice that Euler's formula caps the minimum degree of any base spherical triangulation at $5$, so substituting $T_6$---which contributes $3$ spokes per incident face to each corner hub---cannot push the minimum hub degree above $3 \times 5 = \GHubDeg{}$ on the sphere. Advancing the wall beyond degree $14$ therefore requires discovering a larger zero-Kempe-obstructed building block contributing $k \ge 4$ spokes per face to each corner hub (which would raise the icosahedral hub degree to $5k \ge 20$), whereas proving tightness at degree \GHubDeg{} would require constructing a static Zero-Kempe unavoidable set that exploits degree-\GHubDeg{} hubs. Second, for a fixed small ring size such as $r \le 14$, what is the minimum number of Kempe-chain alternation rounds required to break the $G_{132}$ obstruction across all embedded patches? Answering these questions will sharpen our quantitative understanding of exactly how much dynamic Kempe-chain machinery the Four-Colour Theorem truly demands.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

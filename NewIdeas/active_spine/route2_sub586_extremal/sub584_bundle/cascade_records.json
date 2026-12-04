@@ -1,0 +1,39 @@
+[
+  {
+    "step_idx": 0,
+    "step": "seed_C584_dc270",
+    "C": 584,
+    "dropped": [
+      167,
+      295
+    ],
+    "added_uids": [
+      5700
+    ],
+    "added_names": [
+      "dc_super_270_r14_m9"
+    ],
+    "active_path": "/Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/active_spine/route2_sub586_extremal/verified_active_C584_dc270_d7_2for1.txt",
+    "rules_path": "/Users/kylemathewson/GraphColourDeductiveSolver/NewIdeas/active_spine/route2_sub586_extremal/verified_rules_C584_dc270_d7_2for1.txt",
+    "R": 295,
+    "scale_M": 20,
+    "max_cp": 12,
+    "tail_d0": 15
+  },
+  {
+    "step_idx": 1,
+    "step": "s01_drop1_315",
+    "C": 583,
+    "dropped": [
+      315
+    ],
+    "added_uids": [],
+    "added_names": [],
+    "active_path": "verified_active_C583_s01_drop1_315.txt",
+    "rules_path": "verified_rules_C583_s01_drop1_315.txt",
+    "R": 319,
+    "scale_M": 20,
+    "max_cp": 12,
+    "tail_d0": 15
+  }
+]

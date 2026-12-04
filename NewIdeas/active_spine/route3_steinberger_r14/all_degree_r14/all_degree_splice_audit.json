@@ -1,0 +1,87 @@
+{
+  "scale_s1": 1000000000,
+  "scale_s2": 720720,
+  "scale_glob": 9009000000000,
+  "m1": 9009,
+  "m2": 12500000,
+  "overall_all_degree_status": "PARTIAL_VERIFIED_WITH_EXACT_SEAM_OBSTRUCTIONS",
+  "check1_mixed_graph_exact_z_conservation": {
+    "passed": true,
+    "num_vertices": 642,
+    "deg_hist": {
+      "5": 37,
+      "6": 591,
+      "7": 11,
+      "8": 1,
+      "9": 1,
+      "15": 1
+    },
+    "dist_to_ge8_hist": {
+      "0": 3,
+      "1": 32,
+      "2": 46,
+      "3": 54,
+      "4": 507
+    },
+    "sum_delta_base": 0,
+    "sum_delta_drain": 0,
+    "sum_q_glob_div_s_glob": 12,
+    "dist01_isolation_verified": true,
+    "phase11_unit_stats": {
+      "edge_killed_patch_zero": 375,
+      "edge_dist3_diamond_gated_off": 40,
+      "edge_real_phase11": 1360,
+      "crown_killed_patch_zero": 1117,
+      "crown_real_phase11": 32
+    }
+  },
+  "check2_deep_567_exact_z": {
+    "verified": true,
+    "max_q_s1": -3037546,
+    "max_q_glob": -27365251914,
+    "compressed_bank_size": 1821,
+    "original_bank_size": 2893,
+    "verified_tiles_leaked": 0
+  },
+  "check3_high_degree_reservoir_exact_z": {
+    "verified": true,
+    "d_ge_15_max_surviving_spoke_tenths": 5,
+    "d_ge_15_surviving_at_6_tenths": "0 / 41",
+    "d15_q_ub_glob": -13513500000000,
+    "d15_free_slack_per_spoke_glob": 900900000000,
+    "d10_to_14_tight_words": "0 / 3,158"
+  },
+  "check4_5_exact_seam_obstructions": {
+    "raw_phase11_min_al_q5_s1": {
+      "d5": -3276190570,
+      "d6": -2053239790,
+      "d7": -1948695595
+    },
+    "raw_phase11_req_tau3_zp_glob": 29515200845130,
+    "raw_phase11_min_om_s1": -5367742411,
+    "raw_phase11_uncovered_om_dist3_glob": 48357991380699,
+    "raw_phase11_max_abs_s1": {
+      "al": 4900235006,
+      "psi": 4432908162,
+      "phi": 4855734623,
+      "om": 5367742411
+    },
+    "raw_phase11_gauge_floor_float": 4.3979,
+    "front1_orig_tight_counts": {
+      "d8": 481,
+      "d9": 137,
+      "d10_14": 0
+    },
+    "pumped_ckpt_tight_counts": {
+      "d8": 579,
+      "d9": 218,
+      "d10_14": 0,
+      "open_lmax8_d7": 3
+    },
+    "closure_requirements": [
+      "1. Residualize Phase 11 on top of Phi_all + Delta_B2 with om == 0 (eliminating the dist=3 fxu/fxv diamond12 leak), bc_bound <= 0.05, and bounded crown/edge residual <= 0.005.",
+      "2. Re-solve Phi_all at S2 = 720,720 to push the 481 tight d=8 words, 137 tight d=9 words, and 3 open lmax=8 d=7 words strictly below -0.05 (creating >= 0.01/spoke drain reservoir at d=8, 9)."
+    ]
+  },
+  "wall_seconds": 0.36
+}
