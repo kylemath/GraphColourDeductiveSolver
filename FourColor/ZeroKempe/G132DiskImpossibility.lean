@@ -30,15 +30,15 @@ This module seals the final discrete Jordan-disk compiler on the explicit `132`-
    D-reducibility Farkas certificate over `ℤ`, `ℚ`, `ℝ`, or any strictly ordered commutative ring.
 -/
 
-namespace Route4.G132DiskImpossibility
+namespace FourColor.ZeroKempe.G132DiskImpossibility
 
 open SimpleGraph
 open SimpleGraph.SphericalMap
 open FourColor.PlanarSpanFarkas
 open FourColor.ZeroKempeObstruction
-open Route4.G132SphericalMap
-open Route4.G132ZeroKempeBridge
-open Route4.TileTreeSphericalMap
+open FourColor.ZeroKempe.G132SphericalMap
+open FourColor.ZeroKempe.G132ZeroKempeBridge
+open FourColor.ZeroKempe.TileTreeSphericalMap
 
 /-! ## 1. Interface-Free Definition of a Degree-≤14 Disk Patch in `G132Map` -/
 
@@ -3518,4 +3518,4 @@ theorem g132Wrap5TileDisk_no_farkas_rat :
         ¬ S0_disk g132Wrap5TileDisk.I 13 g132Wrap5TileDisk.ρ κ → 0 < w κ) :=
   G132_deg14_disk_no_zero_kempe_farkas_rat g132Wrap5TileDisk
 
-end Route4.G132DiskImpossibility
+end FourColor.ZeroKempe.G132DiskImpossibility

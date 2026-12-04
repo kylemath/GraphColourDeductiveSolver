@@ -68,6 +68,45 @@
 'FourColor.ZeroKempeObstruction.t6_deleted_vertex_colorable' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.ZeroKempeObstruction.G132_triangle_count' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FourColor.ZeroKempeObstruction.G132_colorable_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempe.G132SphericalMap.G132Map_internally6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourColor.ZeroKempe.G132SphericalMap.G132Map_mirror_internally6' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_rat' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_real' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.Pure5PhaseTransition.h7_reducible_zero_kempe' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132PinchedRing.compl_connected_of_single_faceWalk' does not depend on any axioms
+'FourColor.ZeroKempe.G132PinchedRing.no_bridge_cycle_of_compl_connected' does not depend on any axioms
+'FourColor.ZeroKempe.G132FaceWalkImpossibility.faceWalk_subgraph_rep_nonCrossing' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132FaceWalkImpossibility.faceWalk_exteriorCountVec_mem_colP' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132FaceWalkImpossibility.exists_coloring_in_S0_of_farkas_cert_faceWalk' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132FaceWalkImpossibility.ConfigOccW.colorable_of_zero_kempe_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FourColor.ZeroKempe.G132FaceWalkImpossibility.tileTree_faceWalk_subpatch_no_zero_kempe_farkas' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
 'SimpleGraph.IsPlanar.of_embedding' depends on axioms: [propext, Classical.choice, Quot.sound]
 'SimpleGraph.IsPlanar.of_isMinorOf' depends on axioms: [propext, Classical.choice, Quot.sound]
 'not_isPlanar_of_k5_minor' depends on axioms: [propext, Classical.choice, Quot.sound]

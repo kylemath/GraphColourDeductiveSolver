@@ -45,12 +45,12 @@ any tracked baseline files:
 Zero `sorry`, zero `native_decide`, zero custom axioms.
 -/
 
-namespace Route4.G132ZeroKempeBridge
+namespace FourColor.ZeroKempe.G132ZeroKempeBridge
 
 open SimpleGraph SimpleGraph.RotationSystem SimpleGraph.SphericalMap
 open SimpleGraph.PlaneMapConstruction
 open FourColor.PlanarSpanFarkas FourColor.ZeroKempeObstruction
-open Route4.G132SphericalMap
+open FourColor.ZeroKempe.G132SphericalMap
 open scoped BigOperators
 
 /-! ## 1. Ordered-Ring (`ℤ`, `ℚ`, `ℝ`) Zero-Kempe Farkas Obstruction (Gap #4a) -/
@@ -617,7 +617,7 @@ def ncForestChords {r : ℕ} (π : NCPartition r) : List (ℕ × ℕ) :=
   (List.finRange r).filterMap fun j =>
     if h : π.rep j < j then some ((prevInBlock π j h).val, j.val) else none
 
-private theorem ncForestChords_props {r : ℕ} (π : NCPartition r) :
+theorem ncForestChords_props {r : ℕ} (π : NCPartition r) :
     (∀ p ∈ ncForestChords π, p.1 < p.2 ∧ p.2 < r) ∧
     (∀ p ∈ ncForestChords π, ∀ (h1 : p.1 < r) (h2 : p.2 < r),
       π.rep ⟨p.1, h1⟩ = π.rep ⟨p.2, h2⟩) ∧
@@ -654,7 +654,7 @@ private theorem ncForestChords_props {r : ℕ} (π : NCPartition r) :
     exact absurd h1 (not_lt.mpr hle)
 
 /-- Every `j : Fin r` is reachable from `π.rep j` along the edges of `ncForestChords π`. -/
-private theorem ncForestChords_reachable {r : ℕ} (π : NCPartition r) (G : SimpleGraph (Fin r))
+theorem ncForestChords_reachable {r : ℕ} (π : NCPartition r) (G : SimpleGraph (Fin r))
     (hG : ∀ p ∈ ncForestChords π, ∀ (h1 : p.1 < r) (h2 : p.2 < r), G.Adj ⟨p.1, h1⟩ ⟨p.2, h2⟩) :
     ∀ j : Fin r, G.Reachable (π.rep j) j := by
   intro j
@@ -1005,7 +1005,7 @@ private theorem split_ringFace_chords {n r_out : ℕ} (M : SphericalMap n)
 Any list of pairwise non-crossing chords inside a `RingFace` `R_out` can be embedded into a larger
 `SphericalMap` `M'` (`M.graph ≤ M'.graph`) without altering `faceNext` or merging faces for any
 dart outside `R_out`. -/
-private theorem embed_nc_chords :
+theorem embed_nc_chords :
     ∀ (m : ℕ) {n r_out : ℕ} (M : SphericalMap n) {ρ_out : ℕ → Fin n}
       (R_out : RingFace M r_out ρ_out) (chords : List (ℕ × ℕ)),
       chords.length ≤ m →
@@ -2349,4 +2349,4 @@ theorem deg14Tree_not_embed_in_G132 :
   have h15 : G132.degree (f (.inl 0)) ≤ 15 := G132_max_degree_15 (f (.inl 0))
   omega
 
-end Route4.G132ZeroKempeBridge
+end FourColor.ZeroKempe.G132ZeroKempeBridge

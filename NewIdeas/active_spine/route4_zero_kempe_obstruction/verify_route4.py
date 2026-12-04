@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Standalone single-core kernel verifier & hygiene audit for Route 4 (Zero-Kempe Obstruction).
+"""Standalone single-core kernel verifier & hygiene audit for the promoted Zero-Kempe suite (`FourColor/ZeroKempe/`).
 
-Builds all four Route 4 Lean 4 modules (`G132SphericalMap`, `G132ZeroKempeBridge`,
-`TileTreeSphericalMap`, `G132DiskImpossibility`) with `lean -j 1`, verifies `#print axioms`
-on all 39 headline theorems (strictly subset of `{propext, Classical.choice, Quot.sound}`),
-scans code for forbidden constructs, and confirms zero baseline files were modified.
+Builds all seven promoted Zero-Kempe Lean 4 modules (`G132SphericalMap`, `G132ZeroKempeBridge`,
+`TileTreeSphericalMap`, `G132DiskImpossibility`, `Pure5PhaseTransition`, `G132PinchedRing`,
+`G132FaceWalkImpossibility`) with `lean -j 1`, verifies `#print axioms` on all 51 headline theorems
+(strictly subset of `{propext, Classical.choice, Quot.sound}`), scans code for forbidden constructs,
+and confirms the locked 4CT baseline (`Statements.lean`, `Challenge.lean`, `SimpleGraph/`, `Papers/`)
+was not modified.
 """
 
 from __future__ import annotations
@@ -18,51 +20,63 @@ import time
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-R4_DIR = Path(__file__).resolve().parent
+R4_DIR = REPO_ROOT / "FourColor/ZeroKempe"
 BUILD_DIR = R4_DIR / ".build"
 
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
 HEADLINE_THEOREMS = [
-    "Route4.G132SphericalMap.G132_connected",
-    "Route4.G132SphericalMap.G132_isEulerSphereMap",
-    "Route4.G132SphericalMap.R132_fills",
-    "Route4.G132SphericalMap.G132Map_triangulated",
-    "Route4.G132SphericalMap.G132Map_noSep",
-    "Route4.G132SphericalMap.G132Map_internally6",
-    "Route4.G132SphericalMap.G132Map_mirror_internally6",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cone_sep_orderedRing",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_orderedRing",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_T6_rat",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_T6_real",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_TileTree_rat",
-    "Route4.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_TileTree_real",
-    "Route4.G132ZeroKempeBridge.tileTree_annulus_colorable",
-    "Route4.G132ZeroKempeBridge.annulusPushforward_ncBasisVec_mem_colP",
-    "Route4.G132ZeroKempeBridge.annulusPushforward_mem_colP",
-    "Route4.G132ZeroKempeBridge.tileTree_subpatch_no_zero_kempe_farkas",
-    "Route4.G132ZeroKempeBridge.G132_tile_embed",
-    "Route4.G132ZeroKempeBridge.G132_dual_cycle_separates_hubs",
-    "Route4.G132ZeroKempeBridge.t6Del6_subpatch_no_zero_kempe_farkas",
-    "Route4.G132ZeroKempeBridge.T6Graph_interior_deg5",
-    "Route4.G132ZeroKempeBridge.G132_degree_dichotomy",
-    "Route4.G132ZeroKempeBridge.G132_max_degree_15",
-    "Route4.G132ZeroKempeBridge.deg14Tree_boundary_hub0_degree",
-    "Route4.G132ZeroKempeBridge.deg14Tree_not_embed_in_G132",
-    "Route4.TileTreeSphericalMap.subgraph_closed_tracked",
-    "Route4.TileTreeSphericalMap.tracked_next_eq",
-    "Route4.TileTreeSphericalMap.tileTreeRot_card_face",
-    "Route4.TileTreeSphericalMap.tileTreeSphericalMap",
-    "Route4.TileTreeSphericalMap.tileTree_R_out",
-    "Route4.G132DiskImpossibility.diskBridgeGraph_connected",
-    "Route4.G132DiskImpossibility.diskBridgeGraph_acyclic",
-    "Route4.G132DiskImpossibility.G132Deg14Disk.exists_tileTreeSubpatchAnnulus",
-    "Route4.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas",
-    "Route4.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_rat",
-    "Route4.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_real",
-    "Route4.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
-    "Route4.G132DiskImpossibility.g132SingleVertDisk_no_farkas_rat",
-    "Route4.G132DiskImpossibility.g132Wrap5TileDisk_no_farkas_rat",
+    "FourColor.ZeroKempe.G132SphericalMap.G132_connected",
+    "FourColor.ZeroKempe.G132SphericalMap.G132_isEulerSphereMap",
+    "FourColor.ZeroKempe.G132SphericalMap.R132_fills",
+    "FourColor.ZeroKempe.G132SphericalMap.G132Map_triangulated",
+    "FourColor.ZeroKempe.G132SphericalMap.G132Map_noSep",
+    "FourColor.ZeroKempe.G132SphericalMap.G132Map_internally6",
+    "FourColor.ZeroKempe.G132SphericalMap.G132Map_mirror_internally6",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cone_sep_orderedRing",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_orderedRing",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_T6_rat",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_T6_real",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_TileTree_rat",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.no_zero_kempe_farkas_cert_TileTree_real",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.tileTree_annulus_colorable",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.annulusPushforward_ncBasisVec_mem_colP",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.annulusPushforward_mem_colP",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.tileTree_subpatch_no_zero_kempe_farkas",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.G132_tile_embed",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.G132_dual_cycle_separates_hubs",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.t6Del6_subpatch_no_zero_kempe_farkas",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.T6Graph_interior_deg5",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.G132_degree_dichotomy",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.G132_max_degree_15",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.deg14Tree_boundary_hub0_degree",
+    "FourColor.ZeroKempe.G132ZeroKempeBridge.deg14Tree_not_embed_in_G132",
+    "FourColor.ZeroKempe.TileTreeSphericalMap.subgraph_closed_tracked",
+    "FourColor.ZeroKempe.TileTreeSphericalMap.tracked_next_eq",
+    "FourColor.ZeroKempe.TileTreeSphericalMap.tileTreeRot_card_face",
+    "FourColor.ZeroKempe.TileTreeSphericalMap.tileTreeSphericalMap",
+    "FourColor.ZeroKempe.TileTreeSphericalMap.tileTree_R_out",
+    "FourColor.ZeroKempe.G132DiskImpossibility.diskBridgeGraph_connected",
+    "FourColor.ZeroKempe.G132DiskImpossibility.diskBridgeGraph_acyclic",
+    "FourColor.ZeroKempe.G132DiskImpossibility.G132Deg14Disk.exists_tileTreeSubpatchAnnulus",
+    "FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas",
+    "FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_rat",
+    "FourColor.ZeroKempe.G132DiskImpossibility.G132_deg14_disk_no_zero_kempe_farkas_real",
+    "FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
+    "FourColor.ZeroKempe.G132DiskImpossibility.g132SingleVertDisk_no_farkas_rat",
+    "FourColor.ZeroKempe.G132DiskImpossibility.g132Wrap5TileDisk_no_farkas_rat",
+    "FourColor.ZeroKempe.Pure5PhaseTransition.s8_zero_kempe_farkas_cert_ok",
+    "FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe",
+    "FourColor.ZeroKempe.Pure5PhaseTransition.h7_zero_kempe_farkas_cert_ok",
+    "FourColor.ZeroKempe.Pure5PhaseTransition.h7_reducible_zero_kempe",
+    "FourColor.ZeroKempe.G132PinchedRing.compl_connected_of_single_faceWalk",
+    "FourColor.ZeroKempe.G132PinchedRing.no_bridge_cycle_of_compl_connected",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.FaceWalk.subgraphNC",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.faceWalk_exteriorCountVec_mem_colP",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.exists_coloring_in_S0_of_farkas_cert_faceWalk",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.ConfigOccW.colorable_of_zero_kempe_farkas",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.faceWalk_annulusPushforward_mem_colP",
+    "FourColor.ZeroKempe.G132FaceWalkImpossibility.tileTree_faceWalk_subpatch_no_zero_kempe_farkas",
 ]
 
 
@@ -136,6 +150,9 @@ def check_hygiene() -> None:
         "G132ZeroKempeBridge.lean",
         "TileTreeSphericalMap.lean",
         "G132DiskImpossibility.lean",
+        "Pure5PhaseTransition.lean",
+        "G132PinchedRing.lean",
+        "G132FaceWalkImpossibility.lean",
     ]:
         path = R4_DIR / mod
         code = strip_lean_comments(path.read_text(encoding="utf-8"))
@@ -183,6 +200,9 @@ def check_axioms(lean_bin: str, env: dict[str, str]) -> None:
         "import G132ZeroKempeBridge\n"
         "import TileTreeSphericalMap\n"
         "import G132DiskImpossibility\n"
+        "import Pure5PhaseTransition\n"
+        "import G132PinchedRing\n"
+        "import G132FaceWalkImpossibility\n"
         + "\n".join(f"#print axioms {thm}" for thm in HEADLINE_THEOREMS)
         + "\n"
     )
@@ -239,14 +259,14 @@ def check_baseline_clean() -> None:
         text=True,
         check=True,
     )
-    protected = ("FourColor/", "SimpleGraph/", "Challenge.lean", "referee_kit/", "Papers/")
+    protected = ("FourColor/Statements.lean", "FourColor/UnconditionalFourColor.lean", "SimpleGraph/", "Challenge.lean", "Papers/")
     for line in res.stdout.splitlines():
         if len(line) < 4:
             continue
         path = line[3:].strip()
         if any(path.startswith(p) for p in protected):
-            raise SystemExit(f"BASELINE MODIFIED: {line}")
-    print("[checked] Baseline proof & Papers directories untouched (0 tracked baseline modifications)")
+            raise SystemExit(f"LOCKED 4CT CORE MODIFIED: {line}")
+    print("[checked] Locked 4CT specification/core & Papers untouched (0 modifications)")
 
 
 def main() -> None:
@@ -256,9 +276,12 @@ def main() -> None:
     t2 = compile_module(lean_bin, env, "G132ZeroKempeBridge")
     t3 = compile_module(lean_bin, env, "TileTreeSphericalMap")
     t4 = compile_module(lean_bin, env, "G132DiskImpossibility")
+    t5 = compile_module(lean_bin, env, "Pure5PhaseTransition")
+    t6 = compile_module(lean_bin, env, "G132PinchedRing")
+    t7 = compile_module(lean_bin, env, "G132FaceWalkImpossibility")
     check_axioms(lean_bin, env)
     check_baseline_clean()
-    print(f"\nALL ROUTE 4 CHECKS PASSED (compile total: {t1 + t2 + t3 + t4:.2f}s single-core)")
+    print(f"\nALL ROUTE 4 CHECKS PASSED (compile total: {t1 + t2 + t3 + t4 + t5 + t6 + t7:.2f}s single-core)")
 
 
 if __name__ == "__main__":

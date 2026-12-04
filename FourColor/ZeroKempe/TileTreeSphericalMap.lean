@@ -19,7 +19,7 @@ Constructs an explicit `SimpleGraph.SphericalMap (8 * K + 4)` for every `T : Til
 Zero `sorry`, zero `native_decide`, zero custom axioms.
 -/
 
-namespace Route4.TileTreeSphericalMap
+namespace FourColor.ZeroKempe.TileTreeSphericalMap
 
 open SimpleGraph SimpleGraph.RotationSystem SimpleGraph.SphericalMap
 open FourColor.ZeroKempeObstruction
@@ -3220,4 +3220,4 @@ theorem tileTree_R_out {K : ℕ} (T : TileTree K) :
     dsimp only at h2
     rwa [Nat.mod_eq_of_lt hs, Nat.mod_eq_of_lt ht] at h2
 
-end Route4.TileTreeSphericalMap
+end FourColor.ZeroKempe.TileTreeSphericalMap

@@ -307,19 +307,24 @@ def verify_import_cone_and_trust() -> int:
 
     # Also scan referee_kit audit/benchmark files, Main, ZeroKempeObstruction, and companion showcase modules
     extra_scanned = 0
-    extra_lean_files = list(sorted(REF_DIR.glob("*.lean"))) + [
-        p
-        for p in (
-            FC_DIR / "Statements.lean",
-            FC_DIR / "Main.lean",
-            FC_DIR / "ZeroKempeObstruction.lean",
-            FC_DIR / "K3RewriteSystem.lean",
-            FC_DIR / "BookShowcase.lean",
-            FC_DIR / "SimpleEquivalences.lean",
-            FC_DIR / "ConstructiveShowcase.lean",
-        )
-        if p.exists()
-    ]
+    extra_lean_files = (
+        list(sorted(REF_DIR.glob("*.lean")))
+        + list(sorted((FC_DIR / "ZeroKempe").glob("*.lean")))
+        + [
+            p
+            for p in (
+                FC_DIR / "Statements.lean",
+                FC_DIR / "EulerHomology.lean",
+                FC_DIR / "Main.lean",
+                FC_DIR / "ZeroKempeObstruction.lean",
+                FC_DIR / "K3RewriteSystem.lean",
+                FC_DIR / "BookShowcase.lean",
+                FC_DIR / "SimpleEquivalences.lean",
+                FC_DIR / "ConstructiveShowcase.lean",
+            )
+            if p.exists()
+        ]
+    )
     seen_extra: set[Path] = set()
     for extra_p in extra_lean_files:
         _, clean_ex = scan_lean_file(extra_p, is_layer4=True)

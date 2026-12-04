@@ -1,6 +1,6 @@
 import ZeroKempeObstruction
 import Statements
-import Main
+import EulerHomology
 import ClaimGlue
 import DCheckMirror
 
@@ -27,7 +27,7 @@ baseline files:
 Zero `sorry`, zero `native_decide`, zero custom axioms.
 -/
 
-namespace Route4.G132SphericalMap
+namespace FourColor.ZeroKempe.G132SphericalMap
 
 open SimpleGraph SimpleGraph.RotationSystem SimpleGraph.SphericalMap
 open SimpleGraph.SphericalMap.ClaimGlue
@@ -1509,4 +1509,4 @@ theorem G132Map_mirror_internally6 : ClaimGlue.Internally6 G132Map.mirror where
     (fun h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 =>
       G132_chordless_C5_center h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15)
 
-end Route4.G132SphericalMap
+end FourColor.ZeroKempe.G132SphericalMap

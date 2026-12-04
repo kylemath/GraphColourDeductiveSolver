@@ -1,9 +1,14 @@
 import Statements
+import EulerHomology
 import UnconditionalFourColor
 import BookShowcase
 import PlanarSpanFarkas
 import TwoConeFarkas
 import ZeroKempeObstruction
+import G132DiskImpossibility
+import Pure5PhaseTransition
+import G132PinchedRing
+import G132FaceWalkImpossibility
 import Mathlib.Combinatorics.SimpleGraph.PlaneMap.RotationBoundary
 
 /-!
@@ -36,9 +41,6 @@ open SimpleGraph FourColor.Statements
 open scoped BigOperators
 
 /-! ## 1. Homological Bridge: Euler's Formula $V + F = E + 2 \iff \ker \partial_1 = \operatorname{im} \partial_2$ -/
-
-private lemma zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b h; decide
 
 private theorem faceRelation_iff_eqvGen {V : Type*} {G : SimpleGraph V}
     (R : RotationSystem G) (d e : G.Dart) :
@@ -82,202 +84,6 @@ private def mapIsoFaceEquiv {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ 
       change R₂.faceOf (φ.iso.mapDart (φ.iso.symm.mapDart d)) = R₂.faceOf d
       simp
     · rfl
-
-/-- **Converse Euler Homology Theorem (`Fin n`)**:
-On any finite connected graph `G : SimpleGraph (Fin n)`, if a rotation system `R` satisfies
-Euler's polyhedral formula `n + |Face| = |E| + 2`, then its cellular chain complex over `𝔽₂`
-is exact at `C₁` (`R.Fills`: every even edge subgraph bounds a sum of faces). -/
-theorem fills_of_euler_fin {n : ℕ} {G : SimpleGraph (Fin n)} (R : RotationSystem G)
-    (hconn : G.Connected)
-    (heuler : n + Nat.card R.Face = Nat.card G.edgeSet + 2) :
-    R.Fills := by
-  classical
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card] at heuler
-  by_cases hne : Nonempty G.Dart
-  · obtain ⟨d₀⟩ := hne
-    let B : (R.Face → ZMod 2) →ₗ[ZMod 2] (G.edgeSet → ZMod 2) :=
-      { toFun := RotationSystem.faceSum R
-        map_add' := fun c₁ c₂ => by
-          ext e
-          simp only [RotationSystem.faceSum, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-        map_smul' := fun a c => by
-          ext e
-          simp only [RotationSystem.faceSum, Pi.smul_apply, RingHom.id_apply, smul_eq_mul,
-            Finset.mul_sum, mul_assoc] }
-    let I : (G.edgeSet → ZMod 2) →ₗ[ZMod 2] (Fin n → ZMod 2) :=
-      { toFun := fun φ x => edgeIncidence G φ x
-        map_add' := fun φ ψ => by
-          ext x
-          simp only [Pi.add_apply]
-          unfold edgeIncidence
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun e _ => ?_
-          split_ifs <;> simp
-        map_smul' := fun a φ => by
-          ext x
-          simp only [Pi.smul_apply, RingHom.id_apply]
-          unfold edgeIncidence
-          rw [Finset.smul_sum]
-          refine Finset.sum_congr rfl fun e _ => ?_
-          split_ifs <;> simp }
-    -- (1) ∂₁ ∘ ∂₂ = 0: every sum of face boundaries has even degree at every vertex
-    have hsub : LinearMap.range B ≤ LinearMap.ker I := by
-      rintro _ ⟨c, rfl⟩
-      rw [LinearMap.mem_ker]
-      ext v
-      exact RotationSystem.faceSum_even R c v
-    -- (2) dim(ker B) ≤ 1 on connected G (only the two constant face potentials bound 0)
-    let oneF : R.Face → ZMod 2 := fun _ => 1
-    have hker_span : LinearMap.ker B ≤ Submodule.span (ZMod 2) {oneF} := by
-      intro c hc
-      have hBc : B c = 0 := LinearMap.mem_ker.mp hc
-      have hc_symm : ∀ d : G.Dart, c (R.faceOf d) = c (R.faceOf d.symm) := by
-        intro d
-        apply zmod2_eq_of_add_eq_zero
-        have h0 := congrFun hBc (RotationSystem.edgeOfDart d)
-        exact (RotationSystem.faceSum_edgeOfDart R c d).symm.trans h0
-      have hc_next : ∀ d : G.Dart, c (R.faceOf (R.next d)) = c (R.faceOf d) := by
-        intro d
-        have hfn : R.next d = R.faceNext d.symm := by simp [RotationSystem.face_next_apply]
-        rw [hfn, R.face_of_face_next, ← hc_symm d]
-      have hc_iter : ∀ (d : G.Dart) (k : ℕ), c (R.faceOf ((R.next^[k]) d)) = c (R.faceOf d) := by
-        intro d k
-        induction k with
-        | zero => rfl
-        | succ k ih => rw [Function.iterate_succ_apply', hc_next, ih]
-      have hc_fst : ∀ {d e : G.Dart}, d.fst = e.fst → c (R.faceOf d) = c (R.faceOf e) := by
-        intro d e hfst
-        obtain ⟨k, rfl⟩ := R.cyclic d e hfst
-        exact (hc_iter d k).symm
-      have hc_walk : ∀ {u v : Fin n} (p : G.Walk u v) (du dv : G.Dart),
-          du.fst = u → dv.fst = v → c (R.faceOf du) = c (R.faceOf dv) := by
-        intro u v p
-        induction p with
-        | nil =>
-            intro du dv hu hv
-            exact hc_fst (hu.trans hv.symm)
-        | @cons a b w hab p ih =>
-            intro du dv hu hv
-            let dab : G.Dart := ⟨(a, b), hab⟩
-            exact (hc_fst hu).trans ((hc_symm dab).trans (ih dab.symm dv rfl hv))
-      have hc_const : ∀ f : R.Face, c f = c (R.faceOf d₀) := by
-        intro f
-        rcases f with q | iso
-        · refine Quotient.inductionOn q fun d => ?_
-          obtain ⟨p⟩ := hconn.preconnected d.fst d₀.fst
-          exact hc_walk p d d₀ rfl rfl
-        · exact (iso.property.false d₀).elim
-      rw [Submodule.mem_span_singleton]
-      refine ⟨c (R.faceOf d₀), ?_⟩
-      ext f
-      simp [oneF, hc_const f]
-    have hkerB : Module.finrank (ZMod 2) (LinearMap.ker B) ≤ 1 := by
-      calc Module.finrank (ZMod 2) (LinearMap.ker B)
-          ≤ Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {oneF}) := Submodule.finrank_mono hker_span
-        _ ≤ ({oneF} : Set (R.Face → ZMod 2)).toFinset.card := finrank_span_le_card _
-        _ = 1 := by simp
-    -- (3) n ≤ rank(I) + 1 via walk telescoping on connected G
-    let δ : Fin n → (Fin n → ZMod 2) := fun v => Pi.single (M := fun _ => ZMod 2) v 1
-    have hI_edge : ∀ {u w : Fin n} (hab : G.Adj u w),
-        I (Pi.single (M := fun _ => ZMod 2) ⟨s(u, w), hab⟩ 1) = δ u + δ w := by
-      intro u w hab
-      ext x
-      change edgeIncidence G (Pi.single (M := fun _ => ZMod 2) ⟨s(u, w), hab⟩ 1) x =
-        δ u x + δ w x
-      unfold edgeIncidence
-      rw [Finset.sum_eq_single (⟨s(u, w), hab⟩ : G.edgeSet)]
-      · simp only [δ, Pi.single_eq_same, Sym2.mem_iff]
-        have hne_uw : u ≠ w := hab.ne
-        by_cases hxu : x = u
-        · subst hxu; simp [hne_uw]
-        · by_cases hxw : x = w
-          · subst hxw; simp [hxu]
-          · simp [hxu, hxw]
-      · intro e _ he
-        simp [Pi.single_eq_of_ne he]
-      · intro hm
-        exact (hm (Finset.mem_univ _)).elim
-    have hwalk_mem : ∀ {u v : Fin n}, G.Walk u v →
-        δ u + δ v ∈ LinearMap.range I := by
-      intro u v p
-      induction p with
-      | @nil u' =>
-          have hz : δ u' + δ u' = 0 := by
-            ext x
-            by_cases hx : x = u'
-            · subst hx; simp [δ]; rfl
-            · simp [δ, hx]
-          rw [hz]
-          exact (LinearMap.range I).zero_mem
-      | @cons a b w hab p ih =>
-          have h1 : δ a + δ b ∈ LinearMap.range I :=
-            ⟨Pi.single (M := fun _ => ZMod 2) ⟨s(a, b), hab⟩ 1, hI_edge hab⟩
-          have hadd := (LinearMap.range I).add_mem h1 ih
-          have htel : (δ a + δ b) + (δ b + δ w) = δ a + δ w := by
-            ext x
-            simp only [Pi.add_apply]
-            have hcancel : ∀ za zb zw : ZMod 2, (za + zb) + (zb + zw) = za + zw := by decide
-            exact hcancel (δ a x) (δ b x) (δ w x)
-          rwa [htel] at hadd
-    let v₀ : Fin n := d₀.fst
-    have htop_le : (⊤ : Submodule (ZMod 2) (Fin n → ZMod 2)) ≤
-        Submodule.span (ZMod 2) {δ v₀} ⊔ LinearMap.range I := by
-      intro f _
-      let g₁ : Fin n → ZMod 2 := (∑ v : Fin n, f v) • δ v₀
-      let g₂ : Fin n → ZMod 2 := ∑ v : Fin n, f v • (δ v₀ + δ v)
-      have hg₁ : g₁ ∈ Submodule.span (ZMod 2) {δ v₀} :=
-        Submodule.mem_span_singleton.mpr ⟨∑ v : Fin n, f v, rfl⟩
-      have hg₂ : g₂ ∈ LinearMap.range I := by
-        refine Submodule.sum_mem (LinearMap.range I) fun v _ => ?_
-        obtain ⟨p⟩ := hconn.preconnected v₀ v
-        exact Submodule.smul_mem (LinearMap.range I) (f v) (hwalk_mem p)
-      have hfg : g₁ + g₂ = f := by
-        ext x
-        simp only [g₁, g₂, Pi.add_apply, Pi.smul_apply, Finset.sum_apply, smul_eq_mul,
-          mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
-        have h2 : (∑ i : Fin n, f i) * δ v₀ x + (∑ i : Fin n, f i) * δ v₀ x = 0 := by
-          have hzz : ∀ z : ZMod 2, z + z = 0 := by decide
-          exact hzz _
-        have hfx : (∑ v : Fin n, f v * δ v x) = f x := by
-          rw [Finset.sum_eq_single x]
-          · simp [δ]
-          · intro v _ hvx
-            simp only [δ]
-            rw [Pi.single_eq_of_ne (Ne.symm hvx), mul_zero]
-          · intro hx
-            exact (hx (Finset.mem_univ x)).elim
-        rw [← add_assoc, h2, zero_add, hfx]
-      rw [← hfg]
-      exact Submodule.add_mem_sup hg₁ hg₂
-    have hrangeI : n ≤ Module.finrank (ZMod 2) (LinearMap.range I) + 1 := by
-      have htop_dim : Module.finrank (ZMod 2) (⊤ : Submodule (ZMod 2) (Fin n → ZMod 2)) = n := by
-        simp [Module.finrank_fintype_fun_eq_card]
-      have hle_sup := Submodule.finrank_mono htop_le
-      have hsup := Submodule.finrank_sup_add_finrank_inf_eq
-        (Submodule.span (ZMod 2) {δ v₀}) (LinearMap.range I)
-      have hsp1 : Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {δ v₀}) ≤ 1 := by
-        calc Module.finrank (ZMod 2) (Submodule.span (ZMod 2) {δ v₀})
-            ≤ ({δ v₀} : Set (Fin n → ZMod 2)).toFinset.card := finrank_span_le_card _
-          _ = 1 := by simp
-      omega
-    -- (4) Combine rank-nullity + Euler's formula n + F = E + 2 to force range B = ker I
-    have hi := I.finrank_range_add_finrank_ker
-    have hb := B.finrank_range_add_finrank_ker
-    simp only [Module.finrank_fintype_fun_eq_card] at hi hb
-    have hle_rb := Submodule.finrank_mono hsub
-    have hfin_eq : Module.finrank (ZMod 2) (LinearMap.range B) =
-        Module.finrank (ZMod 2) (LinearMap.ker I) := by omega
-    have heq_sub : LinearMap.range B = LinearMap.ker I :=
-      Submodule.eq_of_le_of_finrank_eq hsub hfin_eq
-    intro φ hφ
-    have hmem : φ ∈ LinearMap.ker I := LinearMap.mem_ker.mpr (funext hφ)
-    rw [← heq_sub] at hmem
-    obtain ⟨c, hc⟩ := hmem
-    refine ⟨c, fun d => ?_⟩
-    have hd := congrFun hc (RotationSystem.edgeOfDart d)
-    exact hd.symm.trans (RotationSystem.faceSum_edgeOfDart R c d)
-  · have : IsEmpty G.Dart := not_nonempty_iff.mp hne
-    exact fun _ _ => ⟨fun _ => 0, fun d => isEmptyElim d⟩
 
 /-- **Exact Two-Way Bridge (`IsEulerSphereMap ↔ IsPlanar ∧ Connected`)**:
 A finite graph satisfies the pure-`Mathlib` Euler condition `V + F = E + 2` (`IsEulerSphereMap`)
@@ -382,11 +188,37 @@ and non-positive on extendable colourings `S₀` forces `N_{G_ext}` to hit `S₀
 abbrev one_cone_farkas_sufficient :=
   @FourColor.PlanarSpanFarkas.exists_coloring_in_S0_of_farkas_cert
 
+/-- **Trilogy Part I (Pinched/Folded `FaceWalk` Upgrade)**:
+Upgrades 1-cone Zero-Kempe Farkas soundness from embedded `RingFace`s to arbitrary pinched/folded
+`FaceWalk`s and `ConfigOccW` occurrences (`FourColor/ZeroKempe/G132FaceWalkImpossibility.lean`). -/
+abbrev one_cone_farkas_faceWalk_sufficient :=
+  @FourColor.ZeroKempe.G132FaceWalkImpossibility.ConfigOccW.colorable_of_zero_kempe_farkas
+
+/-- **Trilogy Part I (Positive-Curvature Phase Transition — `S_8 = [5^8]` & `H_7 = [6; 5^6]`)**:
+Explicit static 1-cone Zero-Kempe Farkas reducers on `6`-rings (`max|w| = 5`, `0` Kempe swaps). -/
+abbrev one_cone_farkas_phase_transition_s8 :=
+  @FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe
+
+abbrev one_cone_farkas_phase_transition_h7 :=
+  @FourColor.ZeroKempe.Pure5PhaseTransition.h7_reducible_zero_kempe
+
 /-- **Trilogy Part II — 1-Cone Degree-14 Obstruction (`ZeroKempeObstruction`)**:
 Arbitrary trees of degree-5 `T_6` tiles (`TileTree K`) carry a non-negative `{0,1}` planar ghost
 `gTree ∈ Col_ℤ(P_{2K+4})` vanishing on `S₀`, blocking 1-cone Farkas reducibility below degree 15. -/
 abbrev one_cone_farkas_fails_deg14 :=
   @FourColor.ZeroKempeObstruction.TileTree.deg14_zero_kempe_obstruction
+
+/-- **Trilogy Part II (Interface-Free Arbitrary-Disk Upgrade on `G132`)**:
+Every simple boundary disk of interior degree `≤ 14` in the verified I6C spherical triangulation
+`G132Map` (`V = 132`, `15¹² 5¹²⁰`) blocks 1-cone Zero-Kempe Farkas reducibility over `ℤ`, `ℚ`, `ℝ`. -/
+abbrev one_cone_farkas_fails_deg14_arbitrary_disk :=
+  @FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall
+
+/-- **Trilogy Part II (Pinched/Folded `FaceWalk` Obstruction Upgrade)**:
+Extends the `G132` 1-cone Zero-Kempe obstruction to arbitrary pinched/folded inner `FaceWalk`s
+(`TileTreeFaceWalkAnnulus`). -/
+abbrev one_cone_farkas_fails_deg14_faceWalk :=
+  @FourColor.ZeroKempe.G132FaceWalkImpossibility.tileTree_faceWalk_subpatch_no_zero_kempe_farkas
 
 /-- **Trilogy Part III — Sharp 2-Cone Static Farkas Completeness (`TwoConeFarkas`, `w₃ ≡ 0`)**:
 Every finite-fuel 2-cone Kempe basin `InTwoConeBasin r S₀ fuel` (using strictly `θ ∈ {1, 2}` and

@@ -40,10 +40,15 @@ name = "FourColorDischarging"
 srcDir = "FourColor/Discharging"
 
 [[lean_lib]]
+name = "FourColorZeroKempe"
+srcDir = "FourColor/ZeroKempe"
+
+[[lean_lib]]
 name = "FourColor"
 srcDir = "FourColor"
 globs = [
   "ClassicalPlanarInterface",
+  "EulerHomology",
   "SingleRuleK3",
   "VerifiedRotPure633",
   "VerifiedRot633",

@@ -66,6 +66,7 @@ RED_DIR = FC_DIR / "Reducibility"
 TAN_DIR = FC_DIR / "Tangles"
 IMM_DIR = FC_DIR / "Immersion"
 DIS_DIR = FC_DIR / "Discharging"
+ZK_DIR = FC_DIR / "ZeroKempe"
 
 TDEPS = FC_DIR / ".build_deps"
 BBUILD = FC_DIR / ".build"
@@ -73,6 +74,7 @@ RBUILD = TDEPS / "dc"
 TBUILD = TAN_DIR / ".build"
 IBUILD = IMM_DIR / ".build"
 DBUILD = DIS_DIR / ".build"
+ZBUILD = ZK_DIR / ".build"
 
 
 _CODE_STOP_RE = re.compile(r"/-|--|\"|'")
@@ -182,7 +184,7 @@ def parse_imports(clean_src: str) -> list[str]:
 
 
 def ensure_dirs_and_mathlib() -> str:
-    for d in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD, TDEPS / "tangle"]:
+    for d in [RBUILD, TBUILD, IBUILD, DBUILD, ZBUILD, BBUILD, TDEPS / "tangle"]:
         d.mkdir(parents=True, exist_ok=True)
 
     # Preserve previously built TangleCore.olean if migrated from TDEPS/tangle
@@ -251,7 +253,7 @@ def ensure_dirs_and_mathlib() -> str:
                     seen_pkg_names.add(pname)
                     pkgs.append(lib)
 
-    lp_dirs = [str(BBUILD), str(IBUILD), str(DBUILD), str(TBUILD), str(RBUILD), str(TDEPS)] + pkgs
+    lp_dirs = [str(BBUILD), str(ZBUILD), str(IBUILD), str(DBUILD), str(TBUILD), str(RBUILD), str(TDEPS)] + pkgs
     return ":".join(lp_dirs)
 
 
@@ -274,6 +276,7 @@ def discover_modules() -> dict[str, tuple[Path, Path, Path]]:
         (TAN_DIR, TBUILD),
         (IMM_DIR, IBUILD),
         (DIS_DIR, DBUILD),
+        (ZK_DIR, ZBUILD),
         (FC_DIR, BBUILD),
     ]:
         if d.exists():
@@ -312,7 +315,7 @@ def purge_deleted_oleans(mods: dict[str, tuple[Path, Path, Path]]) -> None:
                         for ext in [".olean", ".olean.server", ".olean.private", ".ilean", ".ir", ".trace"]:
                             p.with_suffix(ext).unlink(missing_ok=True)
 
-    for bdir in [RBUILD, TBUILD, IBUILD, DBUILD, BBUILD]:
+    for bdir in [RBUILD, TBUILD, IBUILD, DBUILD, ZBUILD, BBUILD]:
         for p in list(bdir.glob("*.olean")):
             try:
                 if p.resolve() not in valid_oleans:
@@ -365,6 +368,7 @@ def main() -> None:
         companion_roots = [
             m for m in (
                 "Statements",
+                "EulerHomology",
                 "Main",
                 "K3RewriteSystem",
                 "BookShowcase",
@@ -373,6 +377,13 @@ def main() -> None:
                 "PlanarSpanFarkas",
                 "TwoConeFarkas",
                 "ZeroKempeObstruction",
+                "G132SphericalMap",
+                "G132ZeroKempeBridge",
+                "TileTreeSphericalMap",
+                "G132DiskImpossibility",
+                "Pure5PhaseTransition",
+                "G132PinchedRing",
+                "G132FaceWalkImpossibility",
             )
             if m in mods
         ]
