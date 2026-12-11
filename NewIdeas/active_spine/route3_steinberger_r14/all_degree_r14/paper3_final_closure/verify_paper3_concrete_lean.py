@@ -64,7 +64,7 @@ def certDwDen : ℤ := {dw_den}
 def certDwNums : List ℤ := [{", ".join(str(x) for x in dw_nums)}]
 
 theorem cert_scale_consistent :
-    ({scale_hb} : ℤ) = scaleHB ∧ ({mult} : ℤ) = multI ∧ ({scale_i} : ℤ) = scaleI := by
+    ({scale_hb} : ℤ) = scaleHB ∧ ({mult} : ℤ) = scaleMult ∧ ({scale_i} : ℤ) = scaleI := by
   decide
 
 theorem cert_d15_tail_strict_neg (d : ℤ) (hd : 15 ≤ d) :
@@ -101,7 +101,7 @@ end Paper3ConcreteCert
     build_p3.mkdir(parents=True, exist_ok=True)
     env["LEAN_PATH"] = f"{build_p3}:{env['LEAN_PATH']}"
     olean = build_p3 / "Paper3ConcreteCert.olean"
-    r = subprocess.run(["nice", "-n", "10", lean_bin, "-j", "1", "-o", str(olean), str(cert_lean)],
+    r = subprocess.run(["nice", "-n", "10", lean_bin, "-j", "1", f"--root={P3}", "-o", str(olean), str(cert_lean)],
                        env=env, capture_output=True, text=True)
     assert r.returncode == 0 and not r.stdout.strip() and not r.stderr.strip(), f"Compile failed:\n{r.stdout}\n{r.stderr}"
 
