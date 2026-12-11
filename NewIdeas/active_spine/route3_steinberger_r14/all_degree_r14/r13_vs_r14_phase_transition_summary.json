@@ -1,0 +1,71 @@
+{
+  "theorem_5A_T6_lattice": {
+    "total_disks_r_le_14": 83,
+    "r_le_13_disks": 34,
+    "r_le_13_dred_hits": 0,
+    "r_eq_14_disks": 49,
+    "r_eq_14_dred_hits": 1,
+    "unique_r14_breaker": {
+      "name": "T6_82_m10_r14",
+      "r": 14,
+      "m": 10,
+      "S0": 121563,
+      "rem": 0
+    },
+    "by_r_total": {
+      "6": 1,
+      "8": 1,
+      "9": 1,
+      "10": 3,
+      "11": 2,
+      "12": 12,
+      "13": 14,
+      "14": 49
+    },
+    "by_r_hits": {
+      "14": 1
+    }
+  },
+  "theorem_5B_C5_geodesic_sphere": {
+    "total_disks_r_le_13": 327,
+    "r_le_10_disks": 16,
+    "r_le_10_dred_hits": 0,
+    "r_eq_11_dred_hits": 1,
+    "first_c5_breaker": {
+      "name": "C5_199_m7_r11",
+      "r": 11,
+      "m": 7,
+      "S0": 8286,
+      "rem": 0
+    },
+    "total_r_le_13_dred_hits": 32,
+    "by_r_total": {
+      "5": 1,
+      "7": 1,
+      "8": 1,
+      "9": 5,
+      "10": 8,
+      "11": 28,
+      "12": 66,
+      "13": 217
+    },
+    "by_r_hits": {
+      "11": 1,
+      "12": 5,
+      "13": 26
+    }
+  },
+  "theorem_5C_r13_567_farkas_exact_int": {
+    "n_r13_configs_checked": 5560,
+    "witness_support_size": 460,
+    "witness_killed_by_r13": 0,
+    "orbits_balanced_exact_zero": 577,
+    "P_int_digits": 21,
+    "N_int_digits": 23,
+    "reduced_num_prefix": "453518049018300328746",
+    "reduced_den_prefix": "11476592859021038134037",
+    "exact_bound_gt_395167_over_1e7": true
+  },
+  "wall_seconds": 17.03,
+  "status": "PASS_ZERO_FLOAT_EXACT_INT"
+}

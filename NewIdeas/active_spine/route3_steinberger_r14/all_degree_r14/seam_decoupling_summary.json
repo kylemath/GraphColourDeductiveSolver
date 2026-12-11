@@ -1,0 +1,30 @@
+{
+  "status": "PASS_EXACT_Z_SEAM_CHEBYSHEV_DECOUPLING",
+  "scale_hb": 720720,
+  "scale_glob": 720720000,
+  "seam_dim": 357,
+  "monotone_orthant_certified": true,
+  "uniform_chebyshev_radius_hb_int": 0,
+  "beta_E_inward_slack_hb_int": {
+    "min": 0,
+    "median": 1,
+    "max": 74641
+  },
+  "beta_F_inward_slack_hb_int": {
+    "min": 2,
+    "median": 2,
+    "max": 2
+  },
+  "tau_inward_slack_hb_int": [
+    1,
+    1,
+    1
+  ],
+  "decoupled_lp_shape": [
+    77956,
+    6316
+  ],
+  "decoupled_lp_z_opt": 0.0,
+  "decoupled_lp_wall_seconds": 126.77,
+  "wall_seconds": 126.96
+}

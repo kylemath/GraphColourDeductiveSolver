@@ -1,0 +1,36 @@
+{
+  "certificate_file": "clamped_I_147k_zeroB7_exact_int.npz",
+  "scale": 1000000000,
+  "om_identically_zero": true,
+  "B_F7_zero_verified": true,
+  "B_F7_min_int": 50,
+  "B_F7_corner_count": 31994,
+  "all_faces_min_int": -99999950,
+  "all_faces_max_int": 200000100,
+  "extended_crown15_checked": 49114,
+  "extended_crown15_min_int": 149,
+  "env567_checked": 43631,
+  "env567_max_gap_int": -50,
+  "extended_diamond12_checked": 39348,
+  "extended_diamond12_min_int": 100,
+  "e_bc_sums_int": [
+    100,
+    100,
+    1000100
+  ],
+  "dist_ge_3_closed_100pct": true,
+  "dist_ge_3_nonlifted_count": 140600,
+  "dist_ge_3_nonlifted_max_q_int": -498852,
+  "dist_ge_3_lifted_count": 3879,
+  "dist_ge_3_lifted_max_q_int": -499200,
+  "dist_ge_3_max_q_int": -498852,
+  "u_reopened_7_count": 3184,
+  "u_reopened_7_max_q_int": -499098,
+  "tau_55q8_int": [
+    38806760,
+    0,
+    3125100
+  ],
+  "total_clamped_I_tiles_verified": 147663,
+  "wall_seconds": 13.27
+}

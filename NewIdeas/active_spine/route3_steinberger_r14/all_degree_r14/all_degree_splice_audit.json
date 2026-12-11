@@ -4,7 +4,7 @@
   "scale_glob": 9009000000000,
   "m1": 9009,
   "m2": 12500000,
-  "overall_all_degree_status": "PARTIAL_VERIFIED_WITH_EXACT_SEAM_OBSTRUCTIONS",
+  "overall_all_degree_status": "STEP1_OM0_BD3_0_VERIFIED_EXACT_Z__DIST2_AND_DIST01_RESIDUALS_AUDITED",
   "check1_mixed_graph_exact_z_conservation": {
     "passed": true,
     "num_vertices": 642,
@@ -23,25 +23,53 @@
       "3": 54,
       "4": 507
     },
+    "tau3_zp": 0,
     "sum_delta_base": 0,
     "sum_delta_drain": 0,
     "sum_q_glob_div_s_glob": 12,
     "dist01_isolation_verified": true,
-    "phase11_unit_stats": {
-      "edge_killed_patch_zero": 375,
-      "edge_dist3_diamond_gated_off": 40,
-      "edge_real_phase11": 1360,
-      "crown_killed_patch_zero": 1117,
-      "crown_real_phase11": 32
+    "dist3_diamond12_leaks": 0,
+    "phase11_om0_unit_stats": {
+      "edge_killed_patch_zero": 43,
+      "edge_real_phase11_om0": 1692,
+      "edge_dist2_ref_fallback_zero_dist3_leak": 40,
+      "crown_killed_patch_zero": 1108,
+      "crown_real_phase11_om0": 41
     }
   },
-  "check2_deep_567_exact_z": {
+  "check2_step1_om0_minseam_exact_z": {
     "verified": true,
-    "max_q_s1": -3037546,
-    "max_q_glob": -27365251914,
+    "certificate_file": "phase11_om0_minseam_exact_int.npz",
+    "standalone_verifier": "verify_phase11_om0_exact_int.py",
+    "om_identically_zero": true,
+    "B_d3_q5_s1": 0,
+    "required_tau3_zp_glob": 0,
+    "B_face_neg_s1": 67361748,
+    "B_face_neg_float": 0.067361748,
+    "B_edge_jump_s1": 43948543,
+    "B_edge_jump_float": 0.043948543,
+    "reduction_vs_raw_phase11": {
+      "B_face_neg_factor": 72.75,
+      "B_edge_jump_factor": 110.49,
+      "om_dist3_leak": "5.3677 -> 0.0000 (ANNIHILATED)",
+      "tau3_zp_spike": "3.2762 -> 0.0000 (ANNIHILATED)"
+    },
+    "max_q_s1": -499996,
+    "max_q_glob": -4504463964,
     "compressed_bank_size": 1821,
     "original_bank_size": 2893,
-    "verified_tiles_leaked": 0
+    "verified_tiles_leaked": 0,
+    "dist3_conservative_wildcard_audit": {
+      "nonlifted_closed": "140,600 / 140,600 (100.00%)",
+      "lifted_closed_even_conservative_wildcard": "3,832 / 3,879 (98.79%)",
+      "total_closed_with_tau3_0": "144,432 / 144,479 (99.967%)",
+      "lifted_zp_ge8_dag_breakage_residual": {
+        "d5": 36,
+        "d6": 7,
+        "d7": 4,
+        "total": 47
+      }
+    }
   },
   "check3_high_degree_reservoir_exact_z": {
     "verified": true,
@@ -49,39 +77,24 @@
     "d_ge_15_surviving_at_6_tenths": "0 / 41",
     "d15_q_ub_glob": -13513500000000,
     "d15_free_slack_per_spoke_glob": 900900000000,
-    "d10_to_14_tight_words": "0 / 3,158"
+    "d10_to_14_tight_words_front1": "0 / 3,158",
+    "step2d_outer1_d8_neg_reservoir": "0 / 25,395 open at Q <= -0.010",
+    "step2d_outer1_d10_14_neg_reservoir": "0 / 7,542 open at Q <= -0.050",
+    "step2d_outer1_raw_max_5g": 0.5858
   },
-  "check4_5_exact_seam_obstructions": {
-    "raw_phase11_min_al_q5_s1": {
-      "d5": -3276190570,
-      "d6": -2053239790,
-      "d7": -1948695595
+  "check4_5_honest_remaining_residuals": {
+    "dist2_lp_optimal_single_spoke_jump_s1": 178672039,
+    "dist2_lp_optimal_single_spoke_jump_float": 0.178672039,
+    "dist2_vs_d15_per_target_ratio": 7.15,
+    "dist2_structural_conclusion": "HiGHS Status 7 Optimal for om==0, B_d3==0 anchored to ref_map gives B_face_neg + B_edge_jump = 0.111310 (single-spoke jump 0.17867). Pure gate-off + 2-hop tau2 drain cannot absorb 0.17867 from d=15 (0.025/target) or d=8 (<=0.0018/target); closing dist==2 requires direct coupled/bridged evaluation on surviving dist==2 2-balls.",
+    "step2_dist01_baseline_open_lmax8_d7": 3,
+    "step2_dist01_3_words_pured_alive": true,
+    "step2k_restricted_basis_dual_barrier": {
+      "basis": "exist_273 + to89_sp + 3g (K=1,187)",
+      "unregularized_z_lp": 0.00955,
+      "min_charge_lower_bound": 0.00155
     },
-    "raw_phase11_req_tau3_zp_glob": 29515200845130,
-    "raw_phase11_min_om_s1": -5367742411,
-    "raw_phase11_uncovered_om_dist3_glob": 48357991380699,
-    "raw_phase11_max_abs_s1": {
-      "al": 4900235006,
-      "psi": 4432908162,
-      "phi": 4855734623,
-      "om": 5367742411
-    },
-    "raw_phase11_gauge_floor_float": 4.3979,
-    "front1_orig_tight_counts": {
-      "d8": 481,
-      "d9": 137,
-      "d10_14": 0
-    },
-    "pumped_ckpt_tight_counts": {
-      "d8": 579,
-      "d9": 218,
-      "d10_14": 0,
-      "open_lmax8_d7": 3
-    },
-    "closure_requirements": [
-      "1. Residualize Phase 11 on top of Phi_all + Delta_B2 with om == 0 (eliminating the dist=3 fxu/fxv diamond12 leak), bc_bound <= 0.05, and bounded crown/edge residual <= 0.005.",
-      "2. Re-solve Phi_all at S2 = 720,720 to push the 481 tight d=8 words, 137 tight d=9 words, and 3 open lmax=8 d=7 words strictly below -0.05 (creating >= 0.01/spoke drain reservoir at d=8, 9)."
-    ]
+    "step2d_full_basis_status": "K=2,447 feasible at z_lp=0.00000 across 23,154 shells (d8=0/25,395 <= -0.010, d10..14=0/7,542 <= -0.050, raw max_5g=0.5858 < 0.6000), but 2-ring Benders convergence on d=5,6,7 (lmax>=8) remains open (~187/7,448)."
   },
-  "wall_seconds": 0.36
+  "wall_seconds": 0.59
 }

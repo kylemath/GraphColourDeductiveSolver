@@ -1,0 +1,60 @@
+{
+  "status": "PASS_ALL_EXIT_0",
+  "workers": 3,
+  "hb_cert_present": false,
+  "jobs_total": 8,
+  "jobs_failed": 0,
+  "suite_wall_seconds": 127.48,
+  "serial_sum_seconds": 206.35,
+  "parallel_speedup": 1.62,
+  "results": [
+    {
+      "name": "Dir4_LeanSteinbergerSpine",
+      "exit_code": 0,
+      "wall_seconds": 9.85,
+      "tail": "PASS_LEAN_STEINBERGER_SPINE: ALL 23 PURE-KERNEL THEOREMS VERIFIED (0 sorry, 0 native_decide, 0 custom axioms)!"
+    },
+    {
+      "name": "Dir5_R13vsR14PhaseTransition",
+      "exit_code": 0,
+      "wall_seconds": 18.49,
+      "tail": "PASS_DIRECTION_5_PHASE_TRANSITION (EXIT 0) [18.2s]"
+    },
+    {
+      "name": "Dir2_ClampedIDist2Sound",
+      "exit_code": 0,
+      "wall_seconds": 14.79,
+      "tail": "PASS_ZERO_FLOAT_EXACT_INT (dist>=2-SOUND!): 144,479 U_144k (140,600 nl max=-568935, 3,879 lift max=-569283) + 3,184 U_reop(7) (max=-569184) | 49,114 c15>=149, 39,348 d12>=100, B_F7>=50 [14.42s]"
+    },
+    {
+      "name": "Route3_ClampedI147k",
+      "exit_code": 0,
+      "wall_seconds": 13.62,
+      "tail": "  Wrote summary       : clamped_I_147k_zeroB7_summary.json [13.27s]"
+    },
+    {
+      "name": "Route3_567PureDExactInt",
+      "exit_code": 0,
+      "wall_seconds": 11.13,
+      "tail": "======================================================================"
+    },
+    {
+      "name": "Route3_AllDegBarriers",
+      "exit_code": 0,
+      "wall_seconds": 0.68,
+      "tail": "=========================================================================================="
+    },
+    {
+      "name": "Route3_Phase11Om0",
+      "exit_code": 0,
+      "wall_seconds": 10.31,
+      "tail": "*** EXIT 0: `phase11_om0_minseam_exact_int.npz` 100% ZERO-FLOAT EXACT-Z VERIFIED (10.12s)! ***"
+    },
+    {
+      "name": "Dir1_SeamChebyshevDecoupling",
+      "exit_code": 0,
+      "wall_seconds": 127.47,
+      "tail": "*** SAVED seam_decoupling_summary.json [126.96s] ***"
+    }
+  ]
+}

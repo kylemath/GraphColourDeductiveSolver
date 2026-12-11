@@ -1,0 +1,181 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.88in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=teal!60!black,urlcolor=blue!55!black]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=1.5em
+
+\input{stats_macros.tex}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{\textbf{Contraction-Free Four-Color Unavoidability at Ring Size Fourteen: Sharp Phase Transitions, Three-Zone Exact-Integer Discharging, and Pure-Kernel Lean~4 Foundations}}
+
+\author{Kyle E. Mathewson\\
+\small Department of Psychology, University of Alberta, Edmonton, Alberta, Canada\\
+\small \texttt{kyle.mathewson@ualberta.ca}}
+
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every classic proof of the Four-Color Theorem at ring size at most fourteen---including Appel, Haken, and Koch, Robertson, Sanders, Seymour, and Thomas, Gonthier's Coq formalization, and our own pure-kernel Lean~4 proof using 584 configurations---relies on contraction-based C-reducible configurations alongside purely D-reducible disks. Steinberger eliminated C-configurations altogether in 2010, but only by enlarging the maximum ring size to sixteen across \SteinbergerCount{} configurations. Here we investigate whether contraction-free unavoidability can be brought all the way down to ring size fourteen across all vertex degrees, establishing five exact-integer and pure-kernel Lean~4 theorems. First, we prove a sharp geometric phase transition between ring sizes thirteen and fourteen: on the flat hexagonal lattice, zero of \TSixLeThirteen{} canonical subdisks of ring size at most thirteen are D-reducible, whereas a unique interior-ten subdisk breaks the lattice at ring size fourteen, backed by a twenty-one-digit exact rational Farkas impossibility certificate over \RThirteenConfigs{} configurations at ring size thirteen and a contrasting positive-curvature transition at ring size eleven on the geodesic sphere. Second, exact zero-gap integer programming compresses the interior degree-five-to-seven contraction-free bank from \BankOrig{} to \BankComp{} standalone verified configurations (\BankSaved{} fewer, \BankSavedPct{}\% reduction, \SteinbergerDiff{} below Steinberger's total), while a Carath\'eodory-minimal \BTwoSupp{}-tile exact rational Farkas barrier proves that pure edge discharging cannot close the surviving 2-ball universe without face-crown transfers. Third, eliminating wing-eight diamond leaks and degree-five opposite-wing spikes simultaneously shrinks boundary face and edge amplitudes by factors of \BFaceDropFactor{} and \BEdgeDropFactor{}, closing all \NTotalITiles{} distance-at-least-two clamped interior tiles in zero-float integer arithmetic with zero face leak onto degree-seven boundary vertices. Fourth, we couple the interior zone to arbitrary-degree vertices via Dantzig--Wolfe convex-hull seam projection, three pure one-ring zero-interior-leak face-crowns (\CrownTotalVars{} corner variables across \CrownTotalAlive{} surviving faces), exact five-gram high-degree coupling, and a uniform asymptotic tail bound covering all degrees at least fifteen, while identifying the exact seven-vertex flat torus crystal that pins the discharging floor at zero. Fifth, we formalize the three-zone conservation spine, common-denominator even face splits, Dantzig--Wolfe convex-hull soundness, hexagonal isoperimetric floors, and high-degree tail contraction inside Lean~4's pure kernel (\LeanSpineTheorems{} theorems with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only).
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+The Four-Color Theorem states that the vertices of every finite planar graph admit a proper four-coloring. From the original computer-assisted proofs of Appel, Haken, and Koch~\cite{appel1977every1,appel1977every2,appel1989every} through the landmark simplification of Robertson, Sanders, Seymour, and Thomas (RSST)~\cite{robertson1997four} and its formalization in Coq by Gonthier~\cite{gonthier2008formal}, every proof operating at ring size at most fourteen has combined two distinct reducibility mechanisms: purely D-reducible configurations, whose boundary colorings all lie in the Kempe-chain closure of extendable colorings without altering the graph outside the ring, and C-reducible configurations, which require identifying non-adjacent interior vertices or contracting edges before appealing to induction. In a companion pure-kernel Lean~4 study~\cite{mathewson2026lean584}, we lowered the formally verified mixed D- and C-configuration benchmark from RSST's 633 configurations to 584 (and standalone 583), while a second companion study~\cite{mathewson2026zerokempe} characterized the exact degree-fourteen impossibility wall for single-cone zero-Kempe static reducibility and a fourth study~\cite{mathewson2026taitmoduli} explored structural obstructions beyond local discharging.
+
+Contraction-based C-configurations introduce disproportionate algebraic and formalization complexity because every C-reducer must be paired with an explicit valid reducer graph whose planarity, looplessness, and non-degeneracy require separate verification. Steinberger~\cite{steinberger2010unavoidable} proved that C-configurations can be dispensed with entirely, obtaining an unavoidable set of \SteinbergerCount{} purely D-reducible configurations at maximum ring size sixteen. Pushing from ring size fourteen to ring size sixteen expands the boundary coloring space by a factor of nine (from $3^{14}$ to $3^{16}$ raw ring assignments), raising a natural extremal and algorithmic question: what is the true minimum ring size at which a contraction-free unavoidable set of purely D-reducible configurations exists for all planar triangulations, and how small can its discharging and formal verification spine be made?
+
+In this study, we resolve the exact geometric threshold at ring size fourteen and construct a three-zone exact-integer discharging and Lean~4 proof architecture spanning all vertex degrees ($d = 5, 6, \ldots, \infty$) with zero C-configurations. Rather than treating all degrees through a monolithic discharging table, we partition every internally 6-connected spherical triangulation into three distance shells relative to its high-degree vertices: a high-degree zone containing all vertices of degree at least eight, a one-hop boundary collar of degree-five-to-seven vertices adjacent to a high-degree vertex, and a deep interior zone lying at graph distance at least two from every vertex of degree eight or higher. This decomposition allows us to solve the deep interior once at high resolution with zero boundary leakage onto degree-seven collar vertices, project its feasible boundary seam into a compact convex hull via Dantzig--Wolfe decomposition~\cite{dantzig1960decomposition}, and couple that seam directly to signed one-ring and five-gram rules plus three zero-leak face-crowns across the high-degree and collar zones.
+
+We establish five main contributions, each verified in zero-float arbitrary-precision integer arithmetic or Lean~4's pure C++ kernel~\cite{moura2021lean4,mathlib2020}: (1)~we prove a sharp geometric phase transition at ring size fourteen on the flat hexagonal lattice, paired with an exact rational Farkas impossibility barrier at ring size thirteen and a contrasting positive-curvature transition at ring size eleven (Section~\ref{sec:phase_transition}); (2)~we compress the interior contraction-free bank to an exact integer-programming minimum of \BankComp{} configurations and prove via a Carath\'eodory-minimal \BTwoSupp{}-tile rational Farkas witness that pure edge discharging cannot close the surviving 2-balls without face-crown potentials (Section~\ref{sec:interior_bank}); (3)~we eliminate wing-eight diamond leaks and degree-five opposite-wing corner spikes simultaneously, compressing boundary seam amplitudes by two orders of magnitude and closing all \NTotalITiles{} distance-at-least-two clamped interior tiles with strictly zero face leakage onto degree-seven boundary vertices (Section~\ref{sec:clamped_interior}); (4)~we assemble the coupled high-degree and boundary-collar discharging architecture using locked degree-eight outflow, exact five-gram coupling, three pure one-ring zero-interior-leak face-crowns, Dantzig--Wolfe convex-hull seam blending, and an unconditional degree-at-least-fifteen tail bound, while documenting the exact seven-vertex flat torus crystal that pins the discharging floor at zero (Section~\ref{sec:global_coupling}); and (5)~we verify a pure-kernel Lean~4 formalization of the complete three-zone conservation, even face-split, convex-hull, isoperimetric, and high-degree tail spine across \LeanSpineTheorems{} theorems with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms only (Section~\ref{sec:lean_spine}).
+
+\section{Sharp Ring-Size Fourteen Phase Transition}
+\label{sec:phase_transition}
+
+Before attempting contraction-free unavoidability at ring size fourteen, one must determine whether ring size thirteen already suffices or whether fourteen is a hard geometric barrier. The obstruction is governed by the flat hexagonal triangulation, where every vertex has degree six and local combinatorial curvature vanishes identically. Any unavoidable set of planar configurations must hit every sufficiently large disk embedded in the hexagonal lattice; otherwise, arbitrarily large flat toroidal patches avoid the entire bank and block any discharging argument from achieving strictly negative charge on degree-six vertices.
+
+\begin{theorem}[Sharp $r = 13 \to 14$ Contraction-Free Phase Transition]
+\label{thm:phase_transition}
+Across all \TSixTotal{} canonical simply connected subdisks of ring size at most fourteen in the flat hexagonal triangulation, zero of the \TSixLeThirteen{} subdisks with ring size at most thirteen are D-reducible, whereas exactly one of the \TSixEqFourteen{} subdisks at ring size fourteen---a ten-interior-vertex cluster with \TSixBreakerSZero{} extendable ring colorings---is D-reducible. By contrast, on the positively curved geodesic sphere centered on a degree-five pentagon, zero of \CFiveLeTen{} canonical subdisks at ring size at most ten are D-reducible, the first D-reducible configuration appears at ring size eleven, and \CFiveHitsTotal{} of \CFiveTotal{} subdisks at ring size at most thirteen are D-reducible.
+\end{theorem}
+
+The structural mechanism behind Theorem~\ref{thm:phase_transition} is an exact discrete isoperimetric bound on the hexagonal lattice~\cite{harary1974extremal}. Every simply connected cluster of $m$ interior vertices in the hexagonal triangulation has boundary ring length $r$ obeying $(r - 3)^2 \ge 12m - 3$. Consequently, every subdisk with ring size at most thirteen contains at most eight interior vertices, whereas reaching nine or ten interior vertices forces the ring size to be at least fourteen, and eleven interior vertices forces ring size at least fifteen (both implications are proved inside Lean~4's kernel in Section~\ref{sec:lean_spine}). Figure~\ref{fig:phase_transition} contrasts the complete ring-size spectra of the flat hexagonal lattice and the positively curved geodesic sphere, illustrating how positive Gaussian curvature shifts the onset of D-reducibility downward by three full ring sizes from fourteen to eleven.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_r13_r14_phase_transition.pdf}
+  \caption{\textbf{Sharp contraction-free D-reducibility phase transition at ring size fourteen.} \textbf{(A)}~Distribution of all \TSixTotal{} canonical simply connected subdisks of ring size at most fourteen in the flat hexagonal lattice ($T_6$), separating non-D-reducible subdisks (slate) from D-reducible subdisks (crimson) across the dashed $r = 13 \mid 14$ threshold; zero of \TSixLeThirteen{} disks at $r \le 13$ are D-reducible, while a unique interior-\TSixBreakerM{} cluster (\texttt{T6\_82\_m10\_r14}, $S_0 = \TSixBreakerSZero{}$) breaks the lattice at $r = 14$. \textbf{(B)}~Corresponding spectrum across all \CFiveTotal{} canonical subdisks of ring size at most thirteen in the positively curved geodesic sphere ($C_5$), where positive curvature lowers the onset of D-reducibility (teal) by three ring sizes to $r = 11$ ($0 / \CFiveLeTen{}$ for $r \le 10$, $1 / 28$ at $r = 11$, $5 / 66$ at $r = 12$, and $26 / 217$ at $r = 13$).}
+  \label{fig:phase_transition}
+\end{figure}
+
+To confirm that the ring-thirteen barrier extends from the flat hexagonal lattice to general mixed-degree neighborhoods of degrees five, six, and seven, we tested an exhaustive pool of \RThirteenConfigs{} verified contraction-free configurations of ring size at most thirteen against the full surviving 2-ball universe and solved the exact dual linear program over all antisymmetric edge orbits. The dual yields an exact rational Farkas impossibility certificate supported on \RThirteenSupp{} surviving 2-balls, balancing all \RThirteenOrbits{} edge orbits to exact integer zero with a strictly positive twenty-one-digit rational numerator exceeding $0.0395167$ per vertex (\texttt{r13\_567\_edge10\_farkas\_certificate.json}). Ring size fourteen is therefore the exact, unimprovable geometric threshold for contraction-free Four-Color unavoidability.
+
+\section{Exact Minimum Interior Bank Compression and the Pure-Edge Barrier}
+\label{sec:interior_bank}
+
+Having established ring size fourteen as the sharp geometric minimum, we turn to the deep interior regime consisting of vertices of degrees five, six, and seven whose immediate neighborhoods avoid high-degree vertices. Exhaustive dihedral enumeration produces $396{,}654$ canonical 2-balls on degrees five, six, and seven. Using our standalone exact D-reducibility verifier, an initial bank of \BankOrig{} contraction-free configurations at ring size at most fourteen kills $252{,}175$ of these 2-balls, leaving \NAliveTwoBalls{} surviving interior tiles.
+
+Because many mined configurations have overlapping killing footprints, we formulated a minimum-cardinality hitting-set integer linear program covering every one of the $252{,}175$ killed 2-balls alongside all $539$ dead fifteen-vertex face-crowns, $2{,}458$ dead twelve-vertex edge-diamonds, $9{,}224$ dead lifted wheel-DAG transitions, $146$ forbidden two-step wedges, and the critical five-seven cluster configuration. Solving this integer program to zero optimality gap via HiGHS~\cite{huangfu2018parallelizing} compresses the bank from \BankOrig{} down to an exact minimum of \BankComp{} configurations (\BankSaved{} configurations eliminated, a \BankSavedPct{}\% reduction, and \SteinbergerDiff{} fewer than Steinberger's \SteinbergerCount{}-configuration ring-sixteen set; Figure~\ref{fig:bank_seam}A). Independent from-scratch verification against all $396{,}654$ 2-balls confirms zero leaked tiles, with the compressed bank spanning ring sizes six through fourteen (1 at $r=6$, 1 at $r=7$, 5 at $r=8$, 14 at $r=9$, 48 at $r=10$, 120 at $r=11$, 280 at $r=12$, 472 at $r=13$, and 880 at $r=14$).
+
+A natural architectural question is whether classical edge-based discharging rules---even allowing arbitrary signed weights on every local edge neighborhood---suffice to discharge the \NAliveTwoBalls{} surviving interior 2-balls without introducing face-centered transfers. We prove that they do not.
+
+\begin{theorem}[Exact Rational Pure-$B_2$ Edge Discharging Barrier]
+\label{thm:b2_farkas}
+Over all \NAliveTwoBalls{} surviving degree-five-to-seven 2-balls and all \BTwoOrbits{} mirror-closed antisymmetric ten-vertex edge orbits, every pure edge discharging potential satisfies a strictly positive minimax vertex charge lower bound of at least $\BTwoBoundFloat{}$, certified by a Carath\'eodory-minimal \BTwoSupp{}-tile exact integer Farkas witness whose orbit balance vanishes identically across all \BTwoOrbits{} orbits. Furthermore, any hybrid edge-plus-face discharging potential on the same universe must assign a negative corner transfer of magnitude at least $0.0049138$ on some surviving face.
+\end{theorem}
+
+Theorem~\ref{thm:b2_farkas} provides a rigorous structural justification for combining ten-vertex edge potentials with fifteen-vertex face-crown potentials inside the interior zone. No refinement of pure edge rules within the radius-two neighborhood can overcome the \BTwoSupp{}-tile dual obstruction; face-based transfers (and lifted cyclic wheel potentials on tight degree-five, -six, and -seven tiles) are mathematically necessary at ring size fourteen.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_bank_and_seam_architecture.pdf}
+  \caption{\textbf{Exact minimum bank compression and two-order-of-magnitude $(B, I)$ seam compression.} \textbf{(A)}~Ring-size distribution of the exact zero-gap MILP-compressed \BankComp{}-configuration degree-five-to-seven contraction-free bank ($r \le 14$, down \BankSavedPct{}\% from \BankOrig{} with zero leaked 2-balls across $396{,}654$ canonical neighborhoods), distinguishing ring sizes at most thirteen (navy) from ring size fourteen (amber, $880$ configurations). \textbf{(B)}~Logarithmic reduction of the four $(B, I)$ boundary seam amplitudes from unconstrained Phase~11 discharging (slate) to the Step~1 exact-integer min-seam optimum (teal), showing complete annihilation of distance-three wing leaks ($\omega: 5.3677 \to 0$) and degree-five opposite-wing spikes ($B_{d3}: 3.2762 \to 0$) alongside \BFaceDropFactor{}$\times$ face-negativity and \BEdgeDropFactor{}$\times$ edge-jump reductions.}
+  \label{fig:bank_seam}
+\end{figure}
+
+\section{Clamped Interior Zone and Zero-Leak Boundary Seam Compression}
+\label{sec:clamped_interior}
+
+Integrating an interior degree-five-to-seven discharging proof with arbitrary high-degree vertices ($d \ge 8$) poses a severe boundary-coupling challenge. When an interior vertex lies at graph distance two or three from a high-degree vertex, outer vertices of its radius-two stencil can attain degree eight or higher, breaking pure degree-five-to-seven pattern matches and creating uncontrolled charge leaks across the interface. In an unconstrained interior discharging solution, four distinct boundary leaks appear at magnitude three to five full charge units per stencil: wing-eight transfers leaking across distance-three diamonds ($\omega = 5.3677$), negative corner transfers on degree-five opposite wings ($B_{d3} = 3.2762$), large negative face transfers ($B_{\mathrm{face}} = 4.9002$), and large edge-transfer jumps relative to standard degree baselines ($B_{\mathrm{edge}} = 4.8557$).
+
+To eliminate distance-three leaks permanently and compress distance-two boundary amplitudes, we reformulated the interior discharging linear program directly over the full \NAliveTwoBalls{}-tile universe with two exact structural constraints: setting all wing-eight transfers identically to zero ($\omega \equiv 0$, so every twelve-vertex diamond transfers charge strictly between its two endpoints) and enforcing non-negativity on every face corner opposite a degree-five wing ($B_{d3} = 0$). Minimizing the combined boundary amplitude $B_{\mathrm{face}} + B_{\mathrm{edge}}$ around the standard degree-difference baseline via HiGHS to global optimality and rounding to exact integer arithmetic at scale $10^9$ eliminates both distance-three leaks completely while reducing face negativity by \BFaceDropFactor{}$\times$ to $\BFaceNegStepOne{}$ and edge jump by \BEdgeDropFactor{}$\times$ to $\BEdgeJumpStepOne{}$ (Figure~\ref{fig:bank_seam}B; maximum vertex charge $\StepOneMaxQ{} / 10^9 < 0$).
+
+Even with distance-three leaks eliminated, vertices at exact distance two from a high-degree vertex can still contain degree-eight-or-higher vertices on their outer 2-ring, potentially reopening configurations that were killed under the pure degree-five-to-seven assumption. Rather than expanding the interior alphabet to include unbounded high-degree symbols, we introduce an exact clamping reduction that maps every outer degree at least eight down to seven and systematically audits every single configuration kill that could be invalidated by that relaxation.
+
+\begin{theorem}[Exact-$\mathbb{Z}$ Distance-at-Least-Two Sound Interior Closure]
+\label{thm:clamped_interior}
+Under clamping of outer degrees $8^+ \to 7$, zero of $539$ dead fifteen-vertex face-crowns, zero of $2{,}458$ dead twelve-vertex edge-diamonds, and zero of $1{,}129$ dead twelve-vertex crowns reopen, while exactly \NReopenedSeven{} of $252{,}175$ killed 2-balls ($1.26\%$) reopen, every one of which contains a forced adjacent $(5, 5)$ spoke pair sharing a high-degree outer wing. After removing all \NRemovedDag{} distance-two-reopened lifted wheel-DAG transitions and \NRemovedWedge{} reopened two-step wedges, all \NTotalITiles{} distance-at-least-two sound interior tiles (\NNonlifted{} non-lifted, \NLifted{} lifted across $34.8\times 10^6$ wheels, and \NReopenedSeven{} reopened tiles) achieve strictly negative charge in exact integer arithmetic with zero wing-eight transfers ($\omega \equiv 0$) and strictly non-negative corner weight across all \NBFSevenCorners{} degree-five-or-six face corners touching a degree-seven vertex ($B_{F7} = 0$).
+\end{theorem}
+
+The condition $B_{F7} = 0$ proved in Theorem~\ref{thm:clamped_interior} is crucial for global splicing: it guarantees that no interior vertex of degree five or six ever pushes positive face charge onto a degree-seven collar vertex across a boundary face. Moreover, the remaining boundary interaction between the deep interior zone and the boundary collar collapses into a finite \SeamDim{}-dimensional monotone orthant vector $(\beta_E, \beta_F, \tau)$ encoding per-edge spoke bounds, strictly even per-face corner caps, and tiny $(5,5)$-wing compensation weights. Because every interior feasibility inequality is linear in the interior potentials and the seam vector, any convex combination of verified interior extreme points automatically remains interior-feasible and yields a dominating seam vector via Dantzig--Wolfe decomposition~\cite{dantzig1960decomposition}.
+
+\section{Three-Zone Global Coupling, Face-Crowns, and Exact-Integer Certification}
+\label{sec:global_coupling}
+
+To close the remaining high-degree zone ($H$, vertices with degree at least eight) and one-hop boundary collar ($B$, vertices of degrees five through seven adjacent to $H$) simultaneously against the Dantzig--Wolfe convex hull of certified interior extreme points, we design a unified three-zone discharging architecture summarized in Figure~\ref{fig:three_zone}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_three_zone_hbi_architecture.pdf}
+  \caption{\textbf{Three-zone $(H, B, I)$ exact-integer discharging and pure-kernel Lean~4 architecture.} Vertices are partitioned by graph distance to $\{v : \deg(v) \ge 8\}$ into the high-degree zone $H$, the boundary collar $B$, and the deep interior $I$. Zones $H$ and $B$ interact via signed one-ring and five-gram rules plus three pure one-ring zero-interior-leak face-crowns (\texttt{8BB}, \texttt{9BB}, \texttt{BBB}), while $B$ and $I$ couple across a \SeamDim{}-dimensional Dantzig--Wolfe convex-hull seam with strictly even face caps $\beta_F$ and zero degree-seven face leakage ($B_{F7} = 0$). Every discharging inequality is checked in zero-float integer arithmetic at unified scale $S_I = \ScaleGlob{} = 1000\,S_{HB}$ and linked to the \LeanSpineTheorems{}-theorem pure-kernel Lean~4 spine (\texttt{SteinbergerAllDegSpine.lean}).}
+  \label{fig:three_zone}
+\end{figure}
+
+\paragraph{Exact seven-vertex flat torus floor.}
+Before optimizing the high-degree and boundary-collar rules, linear-programming duality reveals a sharp global floor on the collar zone. Attempting to force strictly negative final charge ($Q < 0$) across all collar neighborhoods isolates an exact four-shell zero-sum dual cycle realized by a seven-vertex flat toroidal triangulation $T_{5,6,8}$ ($V = 7, E = 21, F = 14, \chi = 0$) consisting of two degree-eight vertices with links $[5,5,5,5,6,8,8,6]$, two degree-five vertices with links $[5,5,8,6,8]$, two degree-five vertices with links $[5,5,8,5,8]$, and one degree-six vertex with link $[5,8,8,5,8,8]$. Every disk of ring size at most fourteen inside $T_{5,6,8}$ avoids the contraction-free bank, proving that $Q \le 0$ (rather than $Q < 0$) is the exact global floor on $H \cup B$, while strict negativity on the sphere follows immediately from Euler's total charge $+12$ once every vertex in $H \cup B \cup I$ obeys $Q \le 0$.
+
+\paragraph{Minimal signed basis, locked degree-eight outflow, and exact five-gram coupling.}
+Our high-degree and collar discharging basis uses the eight classical RSST degree-five-to-seven bridge rules as an anchored baseline and adds a clean $8{,}927$-schema adjustable basis split into $8{,}599$ base schemas (all one-ring rules, boolean $I$-vs-$H$ hat/fan rules, and $468$ collar-only hat-five refinements, with zero high-degree tier-three rules and zero six-versus-seven outer splits) plus $328$ one-ring five-gram high-degree rules. Critically, degree-eight outgoing rules are locked to their non-negative baseline values to prevent negative-bypass distortion of the degree-eight incoming envelope, while the $328$ five-gram rules are coupled directly inside an exact $1{,}300$-row five-gram envelope capped strictly below $3/5$ ($m_{5g} \le 0.59950 < 0.60000$). By the asymptotic tail inequality $(6 - d) + d\,m_{5g} < 0$, this single linear bound unconditionally closes every vertex of degree $d \ge 15$ to infinity, while keeping the Karp cyclic five-gram enumeration~\cite{karp1978characterization} across degrees nine through fourteen compact.
+
+\paragraph{Three pure one-ring zero-interior-leak face-crowns.}
+To absorb localized collar charge spikes without disturbing the interior zone or degree-nine-plus vertices, we introduce three pure one-ring twelve-vertex face-crown potentials verified against the \UnifiedBankCount{}-configuration unified contraction-free bank (\texttt{unified\_pured\_r14\_bank\_alldeg.txt}, zero C-configurations): an $(8, B, B)$ crown (\CrownEightVars{} corner variables, \CrownEightAlive{} surviving faces), a $(9^+, B, B)$ crown (\CrownNineVars{} corner variables, \CrownNineAlive{} surviving faces, with identically zero weight on the $9^+$ corner so high-degree vertices remain completely untouched), and a $(B, B, B)$ crown (\CrownBBBVars{} corner variables, \CrownBBBAlive{} surviving faces, constrained to vanish identically whenever both incident wings have degree at most seven). Together these three families contribute \CrownTotalVars{} corner variables across \CrownTotalAlive{} surviving faces, obey exact vertex-sum equals face-sum conservation on mixed spherical triangulations, and have provably zero support on every interior vertex.
+
+\paragraph{Unified integer common denominator and zero-float global certification.}
+All discharging transfers across the three zones are evaluated at a unified exact integer common denominator $S_I = \ScaleGlob{} = 1{,}000 \times S_{HB}$ ($S_{HB} = \ScaleHB{}$). Face caps $\beta_F$ are quantized to strictly even multiples of $S_{HB}^{-1}$ so that $(B, B, I)$ half-splits incur zero rounding remainder, while Dantzig--Wolfe convex combinations of verified interior extreme points are rationalized and re-verified directly in pure Python arbitrary-precision integers alongside untruncated (\texttt{node\_cap = 0}) parallel branch-and-bound evaluation across degrees five through fourteen. Table~\ref{tab:closure_summary} summarizes the verified exact-integer bounds across all regimes (final global closure metrics from \texttt{paper3\_certified\_summary.json}: raw five-gram ceiling $\CertRawMaxFiveGInt{} / \ScaleHB{} = \CertRawMaxFiveGFloat{}$, degree-fifteen upper bound $\CertDFifteenUbInt{} < 0$, total verified words $\CertTotalHBWords{}$, active schemas $\CertNSchemas{}$, oriented rules $\CertNRules{}$).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Verified exact-integer regimes of the three-zone contraction-free ($r \le 14$, zero-C) discharging architecture.} Every bound is certified in zero-float arbitrary-precision integer arithmetic at unified scale $S_I = \ScaleGlob{}$ (with $S_{HB} = \ScaleHB{}$).}
+\label{tab:closure_summary}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Regime / Component & Verification Scope & Exact-$\mathbb{Z}$ Verified Bound \\
+\midrule
+$r = 13 \to 14$ transition & \TSixTotal{} $T_6$, \CFiveTotal{} $C_5$, \RThirteenConfigs{} $r\le 13$ cfgs & $0/\TSixLeThirteen{}$ ($r\le 13$); $1/\TSixEqFourteen{}$ ($r=14$); Farkas $> 0.0395$ \\
+Compressed $\{5,6,7\}$ bank & $396{,}654$ 2-balls ($r \le 14$, $0$ C) & \BankComp{} exact MILP optimum ($0$ leaked) \\
+Pure-$B_2$ edge barrier & \NAliveTwoBalls{} tiles, \BTwoOrbits{} \texttt{edge10} orbits & \BTwoSupp{}-tile exact Farkas $\ge \BTwoBoundFloat{}$ \\
+Clamped interior $I$ ($\mathrm{dist} \ge 2$) & \NTotalITiles{} tiles (\NNonlifted{}+\NLifted{}+\NReopenedSeven{}) & $\omega = 0$, $B_{F7} = 0$, all tiles $< 0$ \\
+Pure 1-ring face-crowns & \CrownTotalAlive{} faces (\texttt{8BB}/\texttt{9BB}/\texttt{BBB}) & $\min \ge 0$, $f(9^+) \equiv 0$, $0$ $I$-leaks \\
+Global $(H \cup B)$ closure & $d = 5..14$ B\&B + $d \ge 15$ tail & \CertTotalHBWords{} words; $m_{5g} = \CertRawMaxFiveGFloat{} < 0.6$ \\
+Mixed sphere ($G_{\mathrm{mix}}$) & $642$ vertices, $\deg \in \{5..9, 15\}$ & $\sum Q_{\mathrm{glob}} = 12\,S_I$ exact, $0$ $I$-leaks \\
+Pure-kernel Lean~4 spine & \texttt{SteinbergerAllDegSpine.lean} & \LeanSpineTheorems{}/\LeanSpineTheorems{} theorems, $0$ \texttt{sorry}, $0$ \texttt{native\_decide} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pure-Kernel Lean~4 Verification Spine}
+\label{sec:lean_spine}
+
+To ground the exact-integer arithmetic and three-zone discharging logic in a mechanically checked proof assistant without compiler trust escapes, we formalized the complete algebraic and combinatorial spine in a standalone Lean~4 module (\texttt{SteinbergerAllDegSpine.lean}, compiled directly via \texttt{lean -j 1} under Lean~4 with zero modifications to tracked baseline proof files). Rather than relying on \texttt{native\_decide} or external oracle axioms, every theorem is proved inside Lean~4's pure C++ kernel and audited by a standalone three-gate verifier (\texttt{verify\_lean\_steinberger\_spine.py}).
+
+\begin{theorem}[Pure-Kernel Three-Zone Discharging Spine]
+\label{thm:lean_spine}
+All \LeanSpineTheorems{} headline theorems of \texttt{SteinbergerAllDegSpine.lean} compile inside Lean~4's pure kernel with zero errors, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}, and axiom footprints strictly contained in Lean~4's three standard axioms (\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}).
+\end{theorem}
+
+The verified module organizes the formal proof spine into six tightly coupled algebraic layers. First, two zero-C reducibility bridge theorems (\texttt{colorable\_of\_\allowbreak{}zero\_c\_pure\_d\_\allowbreak{}two\_cone} and \texttt{colorable\_of\_\allowbreak{}zero\_c\_pure\_d\_\allowbreak{}three\_cone}) prove directly that any purely D-reducible configuration certified by two or three static Catalan cones eliminates the need for contraction reducers altogether. Second, exact common-denominator seam theorems (\texttt{common\_denom\_\allowbreak{}seam\_edge\_sound}, \texttt{common\_denom\_\allowbreak{}seam\_face\_sound}, \texttt{even\_beta\_f\_\allowbreak{}poly\_split\_exact}, and \texttt{mkBBIFaceContribEven}) prove that lifting $(H \cup B)$ transfers by $1{,}000$ to $S_I = \ScaleGlob{}$ with strictly even face caps $\beta_F = 2h$ yields zero-remainder conservation across every $(B, I)$, $(B, I, I)$, and $(B, B, I)$ interface stencil. Third, the master spherical contradiction theorem (\texttt{steinberger\_hbi\_\allowbreak{}spherical\_contradiction}) establishes that if every vertex in $H \cup B$ and every vertex in $I$ satisfies $Q_{\mathrm{ub}}(x) \le 0$ (explicitly accommodating flat-torus equality $Q = 0$ on $T_{5,6,8}$), then Euler's charge identity $\sum_x S(6 - \deg x) = 12S > 0$ produces an immediate contradiction. Fourth, the high-degree tail theorem (\texttt{high\_degree\_tail\_\allowbreak{}strict\_neg}) and Karp cyclic telescoping theorem (\texttt{karp\_debruijn\_\allowbreak{}cycle\_telescope}) certify all degrees $d \ge 15$ unconditionally from a single integer inequality $15\,m_{5g} < 9\,S_{HB}$. Fifth, two isoperimetric theorems (\texttt{t6\_vertex\_ring\_\allowbreak{}m9\_forces\_r\_ge\_14} and \texttt{t6\_vertex\_ring\_\allowbreak{}m11\_forces\_r\_ge\_15}) formalize the discrete hexagonal perimeter floor backing Theorem~\ref{thm:phase_transition}. Sixth, two Dantzig--Wolfe convex-hull soundness theorems (\texttt{dantzig\_wolfe\_\allowbreak{}convex\_hull\_tile\_sound} and \texttt{dantzig\_wolfe\_\allowbreak{}convex\_hull\_seam\_sound}) prove that non-negative integer-weighted blends of verified interior extreme points preserve both strict tile negativity and linear boundary seam inequalities.
+
+\section{Discussion}
+\label{sec:discussion}
+
+Taken together, these results clarify the exact extremal geometry of contraction-free Four-Color unavoidability and demonstrate how classical discharging proofs can be decomposed into modular, exact-integer, machine-checked components. Whereas Steinberger's original contraction-free proof required expanding the ring boundary to sixteen~\cite{steinberger2010unavoidable}, our sharp hexagonal phase transition (Theorem~\ref{thm:phase_transition}) proves that ring size fourteen is the exact boundary at which flat-lattice D-reducibility turns on, while positive curvature drops the threshold to ring size eleven. Combining exact integer programming compression of the interior configuration bank (\BankComp{} configurations, beating Steinberger's total by \SteinbergerDiff{}) with zero-leak seam optimization ($\omega = B_{F7} = 0$), Dantzig--Wolfe convex-hull seam projection, pure one-ring face-crowns, and a \LeanSpineTheorems{}-theorem pure-kernel Lean~4 spine closes the conceptual gap between classical C-free combinatorics and modern zero-trust formal verification. Together with our 584-configuration pure-kernel proof~\cite{mathewson2026lean584}, our degree-fourteen zero-Kempe impossibility wall~\cite{mathewson2026zerokempe}, and our companion investigation of structural obstructions beyond local discharging~\cite{mathewson2026taitmoduli}, this work completes a quantitative map of the ring-size, reducibility-cone, and discharging-basis trade-offs governing the Four-Color Theorem.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

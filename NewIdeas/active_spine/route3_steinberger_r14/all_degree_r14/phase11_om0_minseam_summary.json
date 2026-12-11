@@ -1,0 +1,37 @@
+{
+  "scale": 1000000000,
+  "om_identically_zero": true,
+  "strictly_negative_exact_z": true,
+  "max_q_all_Z": -499996,
+  "max_q_all_float": -0.000499996,
+  "max_q_by_group_Z": {
+    "nonlifted": -499997,
+    "d5": -499998,
+    "d6": -499998,
+    "d7": -499996
+  },
+  "bc_Z": [
+    37266625,
+    38266625,
+    -38266625,
+    -37266625
+  ],
+  "exact_z_seam": {
+    "B_d3_q5_Z": 0,
+    "B_d3_q5_float": 0.0,
+    "B_face_neg_Z": 67361748,
+    "B_face_neg_float": 0.067361748,
+    "B_edge_jump_Z": 43948543,
+    "B_edge_jump_float": 0.043948543,
+    "max_abs_Z": 2000000000,
+    "max_abs_float": 2.0,
+    "om_dist3_leak_Z": 0
+  },
+  "lp_shape": [
+    1249195,
+    243044
+  ],
+  "lp_nnz": 5436419,
+  "dt_lp_seconds": 2695.0,
+  "wall_seconds": 2715.6
+}

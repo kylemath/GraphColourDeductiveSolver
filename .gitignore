@@ -141,3 +141,26 @@ NewIdeas/active_spine/route3_steinberger_r14/tri_ac_full
 NewIdeas/active_spine/route3_steinberger_r14/wheel_1ring_audit
 NewIdeas/active_spine/route3_steinberger_r14/wheel_ac_check
 NewIdeas/active_spine/route4_zero_kempe_obstruction/higher_fulleroid_probe/fast_zk_cone_probe_bin
+NewIdeas/active_spine/definition_hunt/probe_2b_fast_genus
+NewIdeas/active_spine/definition_hunt/probe_7b_fast_transfer_dp
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/parallel_milp_567_and_b_cache
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/fast_hb_bnb
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/reopen_dag_wedge2
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/negctrl_C15_NO_Z_AT_ALL
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/reopen_c15
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/negctrl_D12_NO_F_AT_ALL
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/reopen_d12
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/crown12_8BB_matcher
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/paper3_final_closure/crown12_extra_matcher
+
+# Intermediate solver state checkpoints, binary caches, and scratch LP vectors
+NewIdeas/active_spine/**/*.pkl
+NewIdeas/active_spine/**/*.bin
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/*.npz
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/*.npy
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/*_shells.json
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/*shell_cache.json
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/*shell_snapshot*.json
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/experiments/tmp_*.txt
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/paper3_final_closure/*.npz
+NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/paper3_final_closure/new_dw_eps/*.npz

@@ -1,0 +1,29 @@
+{
+  "certificate": "clamped_I_dist2sound_147k_zeroB7_exact_int.npz",
+  "scale": 1000000000,
+  "om_zero": true,
+  "dist2_lifted_dag_sound": true,
+  "removed_reopened_dag_edges": 3949,
+  "removed_reopened_wedge2": 45,
+  "B_F7_corners_checked": 31994,
+  "B_F7_min_int": 50,
+  "extended_crown15_checked": 49114,
+  "extended_crown15_min_int": 149,
+  "env_checked": 43631,
+  "env_max_gap_int": -50,
+  "extended_diamond12_checked": 39348,
+  "extended_diamond12_min_int": 100,
+  "u144k_nonlifted_checked": 140600,
+  "u144k_nonlifted_max_q_int": -568935,
+  "u144k_lifted_checked": 3879,
+  "u144k_lifted_max_q_int": -569283,
+  "u_reopened7_checked": 3184,
+  "u_reopened7_max_q_int": -569184,
+  "tau_55q8_int": [
+    100000100,
+    42458162,
+    50000100
+  ],
+  "wall_seconds": 12.74,
+  "status": "PASS_ZERO_FLOAT_EXACT_INT"
+}
