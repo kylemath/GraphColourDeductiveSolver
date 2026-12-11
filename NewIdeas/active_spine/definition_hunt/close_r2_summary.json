@@ -1,0 +1,353 @@
+{
+  "status": "PASS",
+  "elapsed_seconds": 12.579,
+  "theorem1_tube4_bkw": {
+    "charpoly_24_factored": "mu^17 * (mu - (lam^4 + 3*lam^2)) * (mu^2 - 6*lam^2*mu + 18*lam^4) * K_4(mu, lam)",
+    "K4_quartic_t": "nu^4 - (1 + 15t - 4t^2)*nu^3 + (10t + 50t^2 + 36t^3 - 32t^4)*nu^2 - (16t^2 - 48t^3 + 512t^4)*nu - (48t^3 - 256t^4)",
+    "t_star": "1/4",
+    "c_star_exact": "(sqrt(14)/16) * ln((1401 + 322*sqrt(14)) / 715)",
+    "c_star_float": 0.30242360107911964,
+    "min_c_global_m9_20": 2,
+    "min_c_interior_formula": "(13*m - 7) / (4*(m - 1))",
+    "bernstein_m9_20": [
+      {
+        "m": 9,
+        "V": 70,
+        "d": 16,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "55/16",
+        "min_c_interior_float": 3.4375,
+        "t_min_plus": 0.28652282543880503,
+        "m_times_gap": 0.32870542894924526
+      },
+      {
+        "m": 10,
+        "V": 78,
+        "d": 18,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "41/12",
+        "min_c_interior_float": 3.4166666666666665,
+        "t_min_plus": 0.2826233705686336,
+        "m_times_gap": 0.32623370568633625
+      },
+      {
+        "m": 11,
+        "V": 86,
+        "d": 20,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "17/5",
+        "min_c_interior_float": 3.4,
+        "t_min_plus": 0.27947042513455556,
+        "m_times_gap": 0.3241746764801111
+      },
+      {
+        "m": 12,
+        "V": 94,
+        "d": 22,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "149/44",
+        "min_c_interior_float": 3.3863636363636362,
+        "t_min_plus": 0.2768696618843918,
+        "m_times_gap": 0.3224359426127019
+      },
+      {
+        "m": 13,
+        "V": 102,
+        "d": 24,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "27/8",
+        "min_c_interior_float": 3.375,
+        "t_min_plus": 0.2746884506355859,
+        "m_times_gap": 0.32094985826261657
+      },
+      {
+        "m": 14,
+        "V": 110,
+        "d": 26,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "175/52",
+        "min_c_interior_float": 3.3653846153846154,
+        "t_min_plus": 0.2728332922138787,
+        "m_times_gap": 0.31966609099430177
+      },
+      {
+        "m": 15,
+        "V": 118,
+        "d": 28,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "47/14",
+        "min_c_interior_float": 3.357142857142857,
+        "t_min_plus": 0.271236438544711,
+        "m_times_gap": 0.31854657817066534
+      },
+      {
+        "m": 16,
+        "V": 126,
+        "d": 30,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "67/20",
+        "min_c_interior_float": 3.35,
+        "t_min_plus": 0.2698476304401079,
+        "m_times_gap": 0.3175620870417264
+      },
+      {
+        "m": 17,
+        "V": 134,
+        "d": 32,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "107/32",
+        "min_c_interior_float": 3.34375,
+        "t_min_plus": 0.268628814138742,
+        "m_times_gap": 0.3166898403586142
+      },
+      {
+        "m": 18,
+        "V": 142,
+        "d": 34,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "227/68",
+        "min_c_interior_float": 3.338235294117647,
+        "t_min_plus": 0.26755065853118626,
+        "m_times_gap": 0.31591185356135265
+      },
+      {
+        "m": 19,
+        "V": 150,
+        "d": 36,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "10/3",
+        "min_c_interior_float": 3.3333333333333335,
+        "t_min_plus": 0.2665901974977618,
+        "m_times_gap": 0.3152137524574743
+      },
+      {
+        "m": 20,
+        "V": 158,
+        "d": 38,
+        "min_b": 2,
+        "min_c_global": 2.0,
+        "min_c_interior_frac": "253/76",
+        "min_c_interior_float": 3.3289473684210527,
+        "t_min_plus": 0.2657291959910608,
+        "m_times_gap": 0.31458391982121636
+      }
+    ],
+    "m40_check": {
+      "m": 60,
+      "V": 478,
+      "d": 118,
+      "min_b": 2,
+      "min_c_global": 2.0,
+      "min_c_interior_frac": "773/236",
+      "min_c_interior_float": 3.2754237288135593,
+      "t_min_plus": 0.25510844989043374,
+      "m_times_gap": 0.3065069934260245
+    }
+  },
+  "theorem2_eulerian_petrie_b1": {
+    "all_V_g1_classes": [
+      "K_{2, 2r} (r >= 1)",
+      "K_{2, 2r-1} + uv (r >= 1)",
+      "K_{2,2,2}"
+    ],
+    "v9_10_connected_eulerians_audited": 117661,
+    "v9_10_unknowns": 0,
+    "g1_hits_by_class": {
+      "K_{2,1}+uv (=K3)": 102,
+      "K_{2,2} (=C4)": 216,
+      "K_{2,3}+uv": 82,
+      "K_{2,4}": 120,
+      "K_{2,5}+uv": 23,
+      "K_{2,6}": 35,
+      "K_{2,7}+uv": 1,
+      "K_{2,8}": 1
+    },
+    "four_connected_duals_verified": 25,
+    "sharp_b1_floor": "b_1(G) >= (4*d(G) + 5) * b_0(G) >= 18 > 0 for all planar bridgeless cubics with d(G) >= 1"
+  },
+  "gate3_blind_audit": {
+    "controls_verified": 12,
+    "ihx_edges_verified": 36,
+    "rows": [
+      {
+        "name": "K4",
+        "V": 4,
+        "d": 0,
+        "R": [
+          2
+        ],
+        "b": [
+          2
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Prism3",
+        "V": 6,
+        "d": 0,
+        "R": [
+          2
+        ],
+        "b": [
+          2
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Cube",
+        "V": 8,
+        "d": 1,
+        "R": [
+          2,
+          24
+        ],
+        "b": [
+          2,
+          32
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Prism5",
+        "V": 10,
+        "d": 1,
+        "R": [
+          2,
+          32
+        ],
+        "b": [
+          2,
+          40
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "TwoCut8",
+        "V": 8,
+        "d": 0,
+        "R": [
+          4
+        ],
+        "b": [
+          4
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Bridge10",
+        "V": 10,
+        "d": -1,
+        "R": [
+          0
+        ],
+        "b": [],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Tube4_m3",
+        "V": 22,
+        "d": 4,
+        "R": [
+          2,
+          32,
+          174,
+          -1008,
+          736
+        ],
+        "b": [
+          2,
+          64,
+          750,
+          2432,
+          2048
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Dodecahedron",
+        "V": 20,
+        "d": 4,
+        "R": [
+          2,
+          22,
+          228,
+          -232,
+          480
+        ],
+        "b": [
+          2,
+          54,
+          684,
+          3160,
+          5120
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "K33_T2",
+        "V": 6,
+        "d": -1,
+        "R": [
+          0
+        ],
+        "b": [],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Heawood_T2",
+        "V": 14,
+        "d": 2,
+        "R": [
+          0,
+          16,
+          -320
+        ],
+        "b": [
+          0,
+          16,
+          -256
+        ],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Petersen_T2",
+        "V": 10,
+        "d": -1,
+        "R": [
+          0
+        ],
+        "b": [],
+        "ihx_edges_checked": 3
+      },
+      {
+        "name": "Blanusa1",
+        "V": 18,
+        "d": 3,
+        "R": [
+          0,
+          8,
+          32,
+          -256
+        ],
+        "b": [
+          0,
+          8,
+          96,
+          0
+        ],
+        "ihx_edges_checked": 3
+      }
+    ]
+  }
+}

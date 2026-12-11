@@ -1,0 +1,6011 @@
+{
+  "mission": "Breaker B5 \u2014 Adversarial Attack on Normalized Excess Positivity Delta_G(u) >= 0 (c_k^*(G) >= 2)",
+  "verdict": "SURVIVED_ALL_ATTACKS",
+  "any_counterexample_found": false,
+  "total_graphs_evaluated": 15419,
+  "total_runtime_sec": 27.227,
+  "global_sharpest_bounds": {
+    "min_ck_all_1_to_d": {
+      "frac": "31/10",
+      "float": 3.1,
+      "excess_over_2_frac": "11/10",
+      "excess_over_2_float": 1.1,
+      "witness": "SA_VT34_MinCk",
+      "V_T": 34,
+      "V_cubic": 64,
+      "k": 1,
+      "d": 15,
+      "asymptotic_fullerene_floor": "c_1(C_{4m-4}) = 3 + 3/(2m - 4) -> 3^+ as V_T = 2m -> inf (since R_1 = 2*V_T - 2 and d = (V_T - 4)/2 on all 5-connected fullerenes)"
+    },
+    "min_ck_interior_1_to_dm1": {
+      "frac": "31/10",
+      "float": 3.1,
+      "witness": "SA_VT34_MinInt",
+      "V_T": 34,
+      "k": 1,
+      "d": 15
+    },
+    "min_c2_all": {
+      "c2_frac": "4",
+      "c2_float": 4.0,
+      "obj3_excess_frac": "2",
+      "obj3_excess_float": 2.0,
+      "witness": "T_9_48",
+      "V_T": 9,
+      "d": 2
+    },
+    "min_ck_interior_2_to_dm1": {
+      "frac": "1391/280",
+      "float": 4.9678571428571425,
+      "witness": "SA_VT34_MinGe2",
+      "V_T": 34,
+      "k": 2,
+      "d": 15
+    },
+    "min_tait_4conn_global": {
+      "tait": 12,
+      "c_d": 4,
+      "unique_global_witness_up_to_VT14": "T_9_48 (V_T=9, V=14, dual of Tricapped Triangular Prism [4^3, 5^6], R=[2, 22, -56])",
+      "can_4conn_have_tait_eq_6": false,
+      "tait_eq_6_characterization": "Across all 1,555 3-connected planar cubics V<=18, #Tait == 6 holds iff d == 0 (all 564 Apollonian duals with R_G(t) == 2); every non-Apollonian 3-connected planar cubic (all 991 with d>=1, including all 1,800 4-connected duals V_T=6..14) satisfies #Tait >= 12 (c_d >= 4)."
+    }
+  },
+  "attack1_census_V4_to_18": {
+    "all_1555_3conn": {
+      "count": 1555,
+      "count_d_ge_1": 991,
+      "count_d_ge_2": 425,
+      "violations_delta_lt_0": 0,
+      "min_ck_1_to_d": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_c2": {
+        "frac": "4",
+        "float": 4.0,
+        "witness": "T_9_48",
+        "d": 2,
+        "V_T": 9,
+        "V": 14
+      }
+    },
+    "delta_ge4_triangle_free_55": {
+      "count": 55,
+      "count_d_ge_1": 55,
+      "count_d_ge_2": 53,
+      "violations_delta_lt_0": 0,
+      "min_ck_1_to_d": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_c2": {
+        "frac": "4",
+        "float": 4.0,
+        "witness": "T_9_48",
+        "d": 2,
+        "V_T": 9,
+        "V": 14
+      }
+    },
+    "strict_4conn_43": {
+      "count": 43,
+      "count_d_ge_1": 43,
+      "count_d_ge_2": 41,
+      "violations_delta_lt_0": 0,
+      "min_ck_1_to_d": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "23/6",
+        "float": 3.8333333333333335,
+        "witness": "T_10_230",
+        "k": 1,
+        "d": 3,
+        "V_T": 10,
+        "V": 16
+      },
+      "min_c2": {
+        "frac": "4",
+        "float": 4.0,
+        "witness": "T_9_48",
+        "d": 2,
+        "V_T": 9,
+        "V": 14
+      }
+    }
+  },
+  "attack1b_exhaustive_4conn_VT6_to_14": {
+    "6": {
+      "V_T": 6,
+      "V_cubic": 8,
+      "exhaustive": true,
+      "count_4conn": 1,
+      "violations": 0,
+      "min_tait": 24,
+      "min_cd": "8",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "min_tait_R": [
+        2,
+        24
+      ],
+      "min_ck_frac": "8",
+      "min_ck_float": 8.0,
+      "min_ck_k": 1,
+      "min_ck_d": 1,
+      "min_c2_frac": null,
+      "min_c2_float": null
+    },
+    "7": {
+      "V_T": 7,
+      "V_cubic": 10,
+      "exhaustive": true,
+      "count_4conn": 1,
+      "violations": 0,
+      "min_tait": 30,
+      "min_cd": "10",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5
+      ],
+      "min_tait_R": [
+        2,
+        32
+      ],
+      "min_ck_frac": "10",
+      "min_ck_float": 10.0,
+      "min_ck_k": 1,
+      "min_ck_d": 1,
+      "min_c2_frac": null,
+      "min_c2_float": null
+    },
+    "8": {
+      "V_T": 8,
+      "V_cubic": 12,
+      "exhaustive": true,
+      "count_4conn": 2,
+      "violations": 0,
+      "min_tait": 18,
+      "min_cd": "6",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "min_tait_R": [
+        2,
+        28,
+        -48
+      ],
+      "min_ck_frac": "11/2",
+      "min_ck_float": 5.5,
+      "min_ck_k": 1,
+      "min_ck_d": 2,
+      "min_c2_frac": "6",
+      "min_c2_float": 6.0
+    },
+    "9": {
+      "V_T": 9,
+      "V_cubic": 14,
+      "exhaustive": true,
+      "count_4conn": 4,
+      "violations": 0,
+      "min_tait": 12,
+      "min_cd": "4",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "min_tait_R": [
+        2,
+        22,
+        -56
+      ],
+      "min_ck_frac": "4",
+      "min_ck_float": 4.0,
+      "min_ck_k": 2,
+      "min_ck_d": 2,
+      "min_c2_frac": "4",
+      "min_c2_float": 4.0
+    },
+    "10": {
+      "V_T": 10,
+      "V_cubic": 16,
+      "exhaustive": true,
+      "count_4conn": 10,
+      "violations": 0,
+      "min_tait": 30,
+      "min_cd": "10",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      "min_tait_R": [
+        2,
+        30,
+        32,
+        -96
+      ],
+      "min_ck_frac": "23/6",
+      "min_ck_float": 3.8333333333333335,
+      "min_ck_k": 1,
+      "min_ck_d": 3,
+      "min_c2_frac": "23/3",
+      "min_c2_float": 7.666666666666667
+    },
+    "11": {
+      "V_T": 11,
+      "V_cubic": 18,
+      "exhaustive": true,
+      "count_4conn": 25,
+      "violations": 0,
+      "min_tait": 24,
+      "min_cd": "8",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        7
+      ],
+      "min_tait_R": [
+        2,
+        32,
+        40,
+        -288
+      ],
+      "min_ck_frac": "4",
+      "min_ck_float": 4.0,
+      "min_ck_k": 1,
+      "min_ck_d": 3,
+      "min_c2_frac": "49/6",
+      "min_c2_float": 8.166666666666666
+    },
+    "12": {
+      "V_T": 12,
+      "V_cubic": 20,
+      "exhaustive": true,
+      "count_4conn": 87,
+      "violations": 0,
+      "min_tait": 30,
+      "min_cd": "10",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      "min_tait_R": [
+        2,
+        26,
+        190,
+        -664
+      ],
+      "min_ck_frac": "27/8",
+      "min_ck_float": 3.375,
+      "min_ck_k": 1,
+      "min_ck_d": 4,
+      "min_c2_frac": "57/8",
+      "min_c2_float": 7.125
+    },
+    "13": {
+      "V_T": 13,
+      "V_cubic": 22,
+      "exhaustive": true,
+      "count_4conn": 313,
+      "violations": 0,
+      "min_tait": 24,
+      "min_cd": "8",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6
+      ],
+      "min_tait_R": [
+        2,
+        32,
+        174,
+        -1008,
+        736
+      ],
+      "min_ck_frac": "29/8",
+      "min_ck_float": 3.625,
+      "min_ck_k": 1,
+      "min_ck_d": 4,
+      "min_c2_frac": "91/12",
+      "min_c2_float": 7.583333333333333
+    },
+    "14": {
+      "V_T": 14,
+      "V_cubic": 24,
+      "exhaustive": true,
+      "count_4conn": 1357,
+      "violations": 0,
+      "min_tait": 36,
+      "min_cd": "12",
+      "min_tait_witness_degs": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        7,
+        7
+      ],
+      "min_tait_R": [
+        2,
+        36,
+        244,
+        -676,
+        -944
+      ],
+      "min_ck_frac": "33/10",
+      "min_ck_float": 3.3,
+      "min_ck_k": 1,
+      "min_ck_d": 5,
+      "min_c2_frac": "503/80",
+      "min_c2_float": 6.2875
+    }
+  },
+  "attack2_multiscale_pachner_sa": {
+    "12": {
+      "V_T": 12,
+      "V_cubic": 20,
+      "evaluated_4conn": 626,
+      "min_ck_1_to_d": {
+        "frac": "27/8",
+        "float": 3.375,
+        "k": 1,
+        "d": 4,
+        "tait": 60,
+        "R_head": [
+          2,
+          22,
+          228,
+          -232,
+          480
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "27/8",
+        "float": 3.375,
+        "k": 1,
+        "d": 4
+      },
+      "min_tait": {
+        "tait": 30,
+        "c_d_frac": "10",
+        "c_d_float": 10.0,
+        "d": 3,
+        "min_ck_on_witness": "25/6",
+        "R": [
+          2,
+          26,
+          190,
+          -664
+        ],
+        "tri_degs": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "57/8",
+        "c2_float": 7.125,
+        "excess_obj3_frac": "41/8",
+        "excess_obj3_float": 5.125,
+        "d": 4,
+        "R_head": [
+          2,
+          28,
+          156,
+          -352
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "57/8",
+        "float": 7.125,
+        "k": 2,
+        "d": 4
+      }
+    },
+    "14": {
+      "V_T": 14,
+      "V_cubic": 24,
+      "evaluated_4conn": 626,
+      "min_ck_1_to_d": {
+        "frac": "33/10",
+        "float": 3.3,
+        "k": 1,
+        "d": 5,
+        "tait": 120,
+        "R_head": [
+          2,
+          26,
+          270,
+          1406,
+          -1904
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "33/10",
+        "float": 3.3,
+        "k": 1,
+        "d": 5
+      },
+      "min_tait": {
+        "tait": 36,
+        "c_d_frac": "12",
+        "c_d_float": 12.0,
+        "d": 4,
+        "min_ck_on_witness": "17/4",
+        "R": [
+          2,
+          36,
+          244,
+          -676,
+          -944
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "503/80",
+        "c2_float": 6.2875,
+        "excess_obj3_frac": "343/80",
+        "excess_obj3_float": 4.2875,
+        "d": 5,
+        "R_head": [
+          2,
+          26,
+          270,
+          1406
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "503/80",
+        "float": 6.2875,
+        "k": 2,
+        "d": 5
+      }
+    },
+    "15": {
+      "V_T": 15,
+      "V_cubic": 26,
+      "evaluated_4conn": 1838,
+      "min_ck_1_to_d": {
+        "frac": "17/5",
+        "float": 3.4,
+        "k": 1,
+        "d": 5,
+        "tait": 192,
+        "R_head": [
+          2,
+          28,
+          280,
+          1590,
+          236
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "17/5",
+        "float": 3.4,
+        "k": 1,
+        "d": 5
+      },
+      "min_tait": {
+        "tait": 48,
+        "c_d_frac": "16",
+        "c_d_float": 16.0,
+        "d": 5,
+        "min_ck_on_witness": "39/10",
+        "R": [
+          2,
+          38,
+          268,
+          -36,
+          -2704,
+          -1152
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7,
+          8
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "131/20",
+        "c2_float": 6.55,
+        "excess_obj3_frac": "91/20",
+        "excess_obj3_float": 4.55,
+        "d": 5,
+        "R_head": [
+          2,
+          28,
+          280,
+          1590
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "131/20",
+        "float": 6.55,
+        "k": 2,
+        "d": 5
+      }
+    },
+    "16": {
+      "V_T": 16,
+      "V_cubic": 28,
+      "evaluated_4conn": 1838,
+      "min_ck_1_to_d": {
+        "frac": "13/4",
+        "float": 3.25,
+        "k": 1,
+        "d": 6,
+        "tait": 162,
+        "R_head": [
+          2,
+          30,
+          312,
+          2032,
+          -1066
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "13/4",
+        "float": 3.25,
+        "k": 1,
+        "d": 6
+      },
+      "min_tait": {
+        "tait": 60,
+        "c_d_frac": "20",
+        "c_d_float": 20.0,
+        "d": 5,
+        "min_ck_on_witness": "19/5",
+        "R": [
+          2,
+          36,
+          308,
+          1118,
+          -7632,
+          2144
+        ],
+        "tri_degs": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          7
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "113/20",
+        "c2_float": 5.65,
+        "excess_obj3_frac": "73/20",
+        "excess_obj3_float": 3.65,
+        "d": 6,
+        "R_head": [
+          2,
+          30,
+          276,
+          1818
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "113/20",
+        "float": 5.65,
+        "k": 2,
+        "d": 6
+      }
+    },
+    "18": {
+      "V_T": 18,
+      "V_cubic": 32,
+      "evaluated_4conn": 1838,
+      "min_ck_1_to_d": {
+        "frac": "45/14",
+        "float": 3.2142857142857144,
+        "k": 1,
+        "d": 7,
+        "tait": 318,
+        "R_head": [
+          2,
+          34,
+          366,
+          2876,
+          8318
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "45/14",
+        "float": 3.2142857142857144,
+        "k": 1,
+        "d": 7
+      },
+      "min_tait": {
+        "tait": 96,
+        "c_d_frac": "32",
+        "c_d_float": 32.0,
+        "d": 7,
+        "min_ck_on_witness": "26/7",
+        "R": [
+          2,
+          48,
+          478,
+          900,
+          -8164,
+          4224,
+          7872,
+          -1536
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "11/2",
+        "c2_float": 5.5,
+        "excess_obj3_frac": "7/2",
+        "excess_obj3_float": 3.5,
+        "d": 7,
+        "R_head": [
+          2,
+          34,
+          360,
+          2702
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "11/2",
+        "float": 5.5,
+        "k": 2,
+        "d": 7
+      }
+    },
+    "20": {
+      "V_T": 20,
+      "V_cubic": 36,
+      "evaluated_4conn": 1232,
+      "min_ck_1_to_d": {
+        "frac": "51/16",
+        "float": 3.1875,
+        "k": 1,
+        "d": 8,
+        "tait": 402,
+        "R_head": [
+          2,
+          38,
+          414,
+          3524,
+          18218
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "51/16",
+        "float": 3.1875,
+        "k": 1,
+        "d": 8
+      },
+      "min_tait": {
+        "tait": 132,
+        "c_d_frac": "44",
+        "c_d_float": 44.0,
+        "d": 7,
+        "min_ck_on_witness": "4",
+        "R": [
+          2,
+          56,
+          626,
+          2060,
+          -10072,
+          -14976,
+          44160,
+          -2048
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          8,
+          10
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "169/32",
+        "c2_float": 5.28125,
+        "excess_obj3_frac": "105/32",
+        "excess_obj3_float": 3.28125,
+        "d": 8,
+        "R_head": [
+          2,
+          38,
+          406,
+          3370
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "169/32",
+        "float": 5.28125,
+        "k": 2,
+        "d": 8
+      }
+    },
+    "22": {
+      "V_T": 22,
+      "V_cubic": 40,
+      "evaluated_4conn": 992,
+      "min_ck_1_to_d": {
+        "frac": "19/6",
+        "float": 3.1666666666666665,
+        "k": 1,
+        "d": 9,
+        "tait": 684,
+        "R_head": [
+          2,
+          42,
+          510,
+          4678,
+          30530
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "19/6",
+        "float": 3.1666666666666665,
+        "k": 1,
+        "d": 9
+      },
+      "min_tait": {
+        "tait": 228,
+        "c_d_frac": "76",
+        "c_d_float": 76.0,
+        "d": 8,
+        "min_ck_on_witness": "65/16",
+        "R": [
+          2,
+          66,
+          884,
+          3048,
+          -8136,
+          -25392,
+          45056,
+          9472,
+          -24576
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7,
+          10,
+          12
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "1493/288",
+        "c2_float": 5.184027777777778,
+        "excess_obj3_frac": "917/288",
+        "excess_obj3_float": 3.1840277777777777,
+        "d": 9,
+        "R_head": [
+          2,
+          42,
+          490,
+          4430
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "1493/288",
+        "float": 5.184027777777778,
+        "k": 2,
+        "d": 9
+      }
+    },
+    "26": {
+      "V_T": 26,
+      "V_cubic": 48,
+      "evaluated_4conn": 227,
+      "min_ck_1_to_d": {
+        "frac": "69/22",
+        "float": 3.1363636363636362,
+        "k": 1,
+        "d": 11,
+        "tait": 3702,
+        "R_head": [
+          2,
+          50,
+          704,
+          7522,
+          65020
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "69/22",
+        "float": 3.1363636363636362,
+        "k": 1,
+        "d": 11
+      },
+      "min_tait": {
+        "tait": 768,
+        "c_d_frac": "256",
+        "c_d_float": 256.0,
+        "d": 11,
+        "min_ck_on_witness": "75/22",
+        "R": [
+          2,
+          62,
+          884,
+          6540,
+          15546,
+          -120298,
+          -682128,
+          6235008,
+          -5921280,
+          3815424,
+          -434176,
+          24576
+        ],
+        "tri_degs": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "1113/220",
+        "c2_float": 5.0590909090909095,
+        "excess_obj3_frac": "673/220",
+        "excess_obj3_float": 3.059090909090909,
+        "d": 11,
+        "R_head": [
+          2,
+          50,
+          692,
+          7198
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "1113/220",
+        "float": 5.0590909090909095,
+        "k": 2,
+        "d": 11
+      }
+    },
+    "30": {
+      "V_T": 30,
+      "V_cubic": 56,
+      "evaluated_4conn": 65,
+      "min_ck_1_to_d": {
+        "frac": "81/26",
+        "float": 3.1153846153846154,
+        "k": 1,
+        "d": 13,
+        "tait": 16536,
+        "R_head": [
+          2,
+          58,
+          1036,
+          13794,
+          143554
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "81/26",
+        "float": 3.1153846153846154,
+        "k": 1,
+        "d": 13
+      },
+      "min_tait": {
+        "tait": 1344,
+        "c_d_frac": "448",
+        "c_d_float": 448.0,
+        "d": 13,
+        "min_ck_on_witness": "87/26",
+        "R": [
+          2,
+          70,
+          1234,
+          13822,
+          96352,
+          326328,
+          -733876,
+          -9754356,
+          8253592,
+          30173856,
+          -29757184,
+          7778816,
+          5953536,
+          294912
+        ],
+        "tri_degs": [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "1553/312",
+        "c2_float": 4.977564102564102,
+        "excess_obj3_frac": "929/312",
+        "excess_obj3_float": 2.9775641025641026,
+        "d": 13,
+        "R_head": [
+          2,
+          58,
+          932,
+          11154
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "1553/312",
+        "float": 4.977564102564102,
+        "k": 2,
+        "d": 13
+      }
+    },
+    "34": {
+      "V_T": 34,
+      "V_cubic": 64,
+      "evaluated_4conn": 47,
+      "min_ck_1_to_d": {
+        "frac": "31/10",
+        "float": 3.1,
+        "k": 1,
+        "d": 15,
+        "tait": 36444,
+        "R_head": [
+          2,
+          66,
+          1290,
+          18604,
+          209604
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7
+        ]
+      },
+      "min_ck_interior_1_to_dm1": {
+        "frac": "31/10",
+        "float": 3.1,
+        "k": 1,
+        "d": 15
+      },
+      "min_tait": {
+        "tait": 3072,
+        "c_d_frac": "1024",
+        "c_d_float": 1024.0,
+        "d": 15,
+        "min_ck_on_witness": "101/30",
+        "R": [
+          2,
+          82,
+          1602,
+          18354,
+          119782,
+          254022,
+          -2291962,
+          -16243914,
+          13795408,
+          562056448,
+          -1373592064,
+          1962350592,
+          -1137827840,
+          342360064,
+          -32768000,
+          393216
+        ],
+        "tri_degs": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ]
+      },
+      "min_c2": {
+        "c2_frac": "1391/280",
+        "c2_float": 4.9678571428571425,
+        "excess_obj3_frac": "831/280",
+        "excess_obj3_float": 2.967857142857143,
+        "d": 15,
+        "R_head": [
+          2,
+          66,
+          1290,
+          18604
+        ],
+        "tri_degs": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7
+        ]
+      },
+      "min_ck_interior_2_to_dm1": {
+        "frac": "1391/280",
+        "float": 4.9678571428571425,
+        "k": 2,
+        "d": 15
+      }
+    }
+  },
+  "attack3_pure_python_verified_champions": {
+    "Census_T_9_48_VT9": {
+      "name": "Census_T_9_48_VT9",
+      "V_cubic": 14,
+      "V_T": 9,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "d": 2,
+      "b0": 2,
+      "tait": 12,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "4",
+      "min_ck_all_float": 4.0,
+      "argmin_k_all": 2,
+      "min_ck_int_frac": "19/4",
+      "min_ck_int_float": 4.75,
+      "argmin_k_int": 1,
+      "c2_frac": "4",
+      "c2_float": 4.0,
+      "R": [
+        2,
+        22,
+        -56
+      ],
+      "b": [
+        2,
+        38,
+        64
+      ],
+      "delta": [
+        0,
+        22,
+        32
+      ],
+      "ck_fracs": [
+        "2",
+        "19/4",
+        "4"
+      ],
+      "ck_floats": [
+        2.0,
+        4.75,
+        4.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 84,
+      "python_verify_sec": 0.0016,
+      "tri_faces": [
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          0,
+          7,
+          3
+        ],
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          2,
+          8
+        ],
+        [
+          0,
+          8,
+          6
+        ],
+        [
+          1,
+          5,
+          8
+        ],
+        [
+          1,
+          8,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          3,
+          7,
+          4
+        ],
+        [
+          4,
+          7,
+          5
+        ],
+        [
+          5,
+          7,
+          6
+        ],
+        [
+          5,
+          6,
+          8
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Census_T_10_230_VT10": {
+      "name": "Census_T_10_230_VT10",
+      "V_cubic": 16,
+      "V_T": 10,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "d": 3,
+      "b0": 2,
+      "tait": 48,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "23/6",
+      "min_ck_all_float": 3.8333333333333335,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "23/6",
+      "min_ck_int_float": 3.8333333333333335,
+      "argmin_k_int": 1,
+      "c2_frac": "8",
+      "c2_float": 8.0,
+      "R": [
+        2,
+        22,
+        112,
+        96
+      ],
+      "b": [
+        2,
+        46,
+        384,
+        1024
+      ],
+      "delta": [
+        0,
+        22,
+        288,
+        896
+      ],
+      "ck_fracs": [
+        "2",
+        "23/6",
+        "8",
+        "16"
+      ],
+      "ck_floats": [
+        2.0,
+        3.83333333,
+        8.0,
+        16.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 136,
+      "python_verify_sec": 0.0024,
+      "tri_faces": [
+        [
+          0,
+          6,
+          8
+        ],
+        [
+          0,
+          8,
+          3
+        ],
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          0,
+          2,
+          9
+        ],
+        [
+          0,
+          9,
+          6
+        ],
+        [
+          1,
+          5,
+          9
+        ],
+        [
+          1,
+          9,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          3,
+          8,
+          4
+        ],
+        [
+          4,
+          8,
+          7
+        ],
+        [
+          4,
+          7,
+          5
+        ],
+        [
+          5,
+          7,
+          6
+        ],
+        [
+          5,
+          6,
+          9
+        ],
+        [
+          6,
+          7,
+          8
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Census_T_8_11_VT8": {
+      "name": "Census_T_8_11_VT8",
+      "V_cubic": 12,
+      "V_T": 8,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "d": 2,
+      "b0": 2,
+      "tait": 18,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "11/2",
+      "min_ck_all_float": 5.5,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "11/2",
+      "min_ck_int_float": 5.5,
+      "argmin_k_int": 1,
+      "c2_frac": "6",
+      "c2_float": 6.0,
+      "R": [
+        2,
+        28,
+        -48
+      ],
+      "b": [
+        2,
+        44,
+        96
+      ],
+      "delta": [
+        0,
+        28,
+        64
+      ],
+      "ck_fracs": [
+        "2",
+        "11/2",
+        "6"
+      ],
+      "ck_floats": [
+        2.0,
+        5.5,
+        6.0
+      ],
+      "python_dp_cutwidth": 5,
+      "python_dp_peak_states": 34,
+      "python_verify_sec": 0.0008,
+      "tri_faces": [
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          0,
+          7,
+          2
+        ],
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          0,
+          5,
+          6
+        ],
+        [
+          1,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          1,
+          3,
+          4
+        ],
+        [
+          2,
+          7,
+          3
+        ],
+        [
+          3,
+          7,
+          4
+        ],
+        [
+          4,
+          7,
+          6
+        ],
+        [
+          4,
+          6,
+          5
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Ex4C_VT12_MinTait": {
+      "name": "Ex4C_VT12_MinTait",
+      "V_cubic": 20,
+      "V_T": 12,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      "d": 3,
+      "b0": 2,
+      "tait": 30,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "25/6",
+      "min_ck_all_float": 4.166666666666667,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "25/6",
+      "min_ck_int_float": 4.166666666666667,
+      "argmin_k_int": 1,
+      "c2_frac": "247/24",
+      "c2_float": 10.291666666666666,
+      "R": [
+        2,
+        26,
+        190,
+        -664
+      ],
+      "b": [
+        2,
+        50,
+        494,
+        640
+      ],
+      "delta": [
+        0,
+        26,
+        398,
+        512
+      ],
+      "ck_fracs": [
+        "2",
+        "25/6",
+        "247/24",
+        "10"
+      ],
+      "ck_floats": [
+        2.0,
+        4.16666667,
+        10.29166667,
+        10.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 152,
+      "python_verify_sec": 0.0039,
+      "tri_faces": [
+        [
+          11,
+          1,
+          2
+        ],
+        [
+          11,
+          2,
+          3
+        ],
+        [
+          0,
+          11,
+          4
+        ],
+        [
+          5,
+          6,
+          4
+        ],
+        [
+          0,
+          4,
+          6
+        ],
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          0,
+          7,
+          8
+        ],
+        [
+          9,
+          1,
+          8
+        ],
+        [
+          0,
+          8,
+          1
+        ],
+        [
+          1,
+          9,
+          2
+        ],
+        [
+          10,
+          3,
+          2
+        ],
+        [
+          10,
+          5,
+          3
+        ],
+        [
+          4,
+          3,
+          5
+        ],
+        [
+          10,
+          7,
+          5
+        ],
+        [
+          6,
+          5,
+          7
+        ],
+        [
+          10,
+          8,
+          7
+        ],
+        [
+          10,
+          9,
+          8
+        ],
+        [
+          10,
+          2,
+          9
+        ],
+        [
+          0,
+          1,
+          11
+        ],
+        [
+          3,
+          4,
+          11
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Ex4C_VT12_MinCk": {
+      "name": "Ex4C_VT12_MinCk",
+      "V_cubic": 20,
+      "V_T": 12,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "d": 4,
+      "b0": 2,
+      "tait": 60,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "27/8",
+      "min_ck_all_float": 3.375,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "27/8",
+      "min_ck_int_float": 3.375,
+      "argmin_k_int": 1,
+      "c2_frac": "57/8",
+      "c2_float": 7.125,
+      "R": [
+        2,
+        22,
+        228,
+        -232,
+        480
+      ],
+      "b": [
+        2,
+        54,
+        684,
+        3160,
+        5120
+      ],
+      "delta": [
+        0,
+        22,
+        492,
+        2648,
+        4608
+      ],
+      "ck_fracs": [
+        "2",
+        "27/8",
+        "57/8",
+        "395/32",
+        "20"
+      ],
+      "ck_floats": [
+        2.0,
+        3.375,
+        7.125,
+        12.34375,
+        20.0
+      ],
+      "python_dp_cutwidth": 7,
+      "python_dp_peak_states": 938,
+      "python_verify_sec": 0.0135,
+      "tri_faces": [
+        [
+          11,
+          1,
+          2
+        ],
+        [
+          11,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          11
+        ],
+        [
+          0,
+          1,
+          5
+        ],
+        [
+          0,
+          5,
+          6
+        ],
+        [
+          7,
+          8,
+          6
+        ],
+        [
+          0,
+          6,
+          8
+        ],
+        [
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          9,
+          1
+        ],
+        [
+          1,
+          9,
+          2
+        ],
+        [
+          10,
+          3,
+          2
+        ],
+        [
+          10,
+          7,
+          3
+        ],
+        [
+          4,
+          3,
+          7
+        ],
+        [
+          5,
+          4,
+          6
+        ],
+        [
+          6,
+          4,
+          7
+        ],
+        [
+          10,
+          8,
+          7
+        ],
+        [
+          10,
+          9,
+          8
+        ],
+        [
+          10,
+          2,
+          9
+        ],
+        [
+          11,
+          5,
+          1
+        ],
+        [
+          3,
+          4,
+          11
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Ex4C_VT14_MinTait": {
+      "name": "Ex4C_VT14_MinTait",
+      "V_cubic": 24,
+      "V_T": 14,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        7,
+        7
+      ],
+      "d": 4,
+      "b0": 2,
+      "tait": 36,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "17/4",
+      "min_ck_all_float": 4.25,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "17/4",
+      "min_ck_int_float": 4.25,
+      "argmin_k_int": 1,
+      "c2_frac": "217/24",
+      "c2_float": 9.041666666666666,
+      "R": [
+        2,
+        36,
+        244,
+        -676,
+        -944
+      ],
+      "b": [
+        2,
+        68,
+        868,
+        3516,
+        3072
+      ],
+      "delta": [
+        0,
+        36,
+        676,
+        3004,
+        2560
+      ],
+      "ck_fracs": [
+        "2",
+        "17/4",
+        "217/24",
+        "879/64",
+        "12"
+      ],
+      "ck_floats": [
+        2.0,
+        4.25,
+        9.04166667,
+        13.734375,
+        12.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 144,
+      "python_verify_sec": 0.0043,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          13
+        ],
+        [
+          5,
+          6,
+          13
+        ],
+        [
+          0,
+          13,
+          6
+        ],
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          8,
+          9,
+          7
+        ],
+        [
+          0,
+          7,
+          9
+        ],
+        [
+          0,
+          9,
+          10
+        ],
+        [
+          0,
+          10,
+          11
+        ],
+        [
+          0,
+          11,
+          1
+        ],
+        [
+          1,
+          11,
+          2
+        ],
+        [
+          12,
+          3,
+          2
+        ],
+        [
+          12,
+          9,
+          3
+        ],
+        [
+          4,
+          3,
+          8
+        ],
+        [
+          5,
+          4,
+          8
+        ],
+        [
+          6,
+          5,
+          7
+        ],
+        [
+          7,
+          5,
+          8
+        ],
+        [
+          8,
+          3,
+          9
+        ],
+        [
+          12,
+          10,
+          9
+        ],
+        [
+          12,
+          11,
+          10
+        ],
+        [
+          12,
+          2,
+          11
+        ],
+        [
+          0,
+          1,
+          13
+        ],
+        [
+          3,
+          4,
+          13
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "Ex4C_VT14_MinCk": {
+      "name": "Ex4C_VT14_MinCk",
+      "V_cubic": 24,
+      "V_T": 14,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      "d": 5,
+      "b0": 2,
+      "tait": 120,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "33/10",
+      "min_ck_all_float": 3.3,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "33/10",
+      "min_ck_int_float": 3.3,
+      "argmin_k_int": 1,
+      "c2_frac": "503/80",
+      "c2_float": 6.2875,
+      "R": [
+        2,
+        26,
+        270,
+        1406,
+        -1904,
+        96
+      ],
+      "b": [
+        2,
+        66,
+        1006,
+        8422,
+        31520,
+        40960
+      ],
+      "delta": [
+        0,
+        26,
+        686,
+        7142,
+        28960,
+        38912
+      ],
+      "ck_fracs": [
+        "2",
+        "33/10",
+        "503/80",
+        "4211/320",
+        "197/8",
+        "40"
+      ],
+      "ck_floats": [
+        2.0,
+        3.3,
+        6.2875,
+        13.159375,
+        24.625,
+        40.0
+      ],
+      "python_dp_cutwidth": 7,
+      "python_dp_peak_states": 1140,
+      "python_verify_sec": 0.0249,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          0,
+          13,
+          4
+        ],
+        [
+          5,
+          6,
+          4
+        ],
+        [
+          0,
+          4,
+          6
+        ],
+        [
+          7,
+          8,
+          6
+        ],
+        [
+          0,
+          6,
+          8
+        ],
+        [
+          9,
+          10,
+          8
+        ],
+        [
+          0,
+          8,
+          10
+        ],
+        [
+          11,
+          1,
+          10
+        ],
+        [
+          0,
+          10,
+          1
+        ],
+        [
+          1,
+          11,
+          2
+        ],
+        [
+          12,
+          3,
+          2
+        ],
+        [
+          12,
+          5,
+          3
+        ],
+        [
+          4,
+          3,
+          5
+        ],
+        [
+          12,
+          7,
+          5
+        ],
+        [
+          6,
+          5,
+          7
+        ],
+        [
+          12,
+          9,
+          7
+        ],
+        [
+          8,
+          7,
+          9
+        ],
+        [
+          12,
+          11,
+          9
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          12,
+          2,
+          11
+        ],
+        [
+          0,
+          1,
+          13
+        ],
+        [
+          3,
+          4,
+          13
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "TwoCut_T9_48_x2_b0eq4": {
+      "name": "TwoCut_T9_48_x2_b0eq4",
+      "V_cubic": 28,
+      "V_T": null,
+      "strictly_4conn": false,
+      "tri_degree_seq": [],
+      "d": 4,
+      "b0": 4,
+      "tait": 48,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "19/4",
+      "min_ck_all_float": 4.75,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "19/4",
+      "min_ck_int_float": 4.75,
+      "argmin_k_int": 1,
+      "c2_frac": "425/48",
+      "c2_float": 8.854166666666666,
+      "R": [
+        4,
+        88,
+        260,
+        -2464,
+        3136
+      ],
+      "b": [
+        4,
+        152,
+        1700,
+        4864,
+        4096
+      ],
+      "delta": [
+        0,
+        88,
+        1316,
+        3840,
+        3072
+      ],
+      "ck_fracs": [
+        "2",
+        "19/4",
+        "425/48",
+        "19/2",
+        "8"
+      ],
+      "ck_floats": [
+        2.0,
+        4.75,
+        8.85416667,
+        9.5,
+        8.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 84,
+      "python_verify_sec": 0.0032,
+      "tri_faces": null,
+      "cubic_rot": [
+        [
+          14,
+          12,
+          1
+        ],
+        [
+          0,
+          10,
+          2
+        ],
+        [
+          1,
+          7,
+          3
+        ],
+        [
+          2,
+          6,
+          4
+        ],
+        [
+          3,
+          13,
+          18
+        ],
+        [
+          9,
+          13,
+          6
+        ],
+        [
+          5,
+          3,
+          7
+        ],
+        [
+          6,
+          2,
+          8
+        ],
+        [
+          7,
+          10,
+          9
+        ],
+        [
+          8,
+          11,
+          5
+        ],
+        [
+          1,
+          11,
+          8
+        ],
+        [
+          10,
+          12,
+          9
+        ],
+        [
+          11,
+          0,
+          13
+        ],
+        [
+          12,
+          4,
+          5
+        ],
+        [
+          0,
+          26,
+          15
+        ],
+        [
+          14,
+          24,
+          16
+        ],
+        [
+          15,
+          21,
+          17
+        ],
+        [
+          16,
+          20,
+          18
+        ],
+        [
+          17,
+          27,
+          4
+        ],
+        [
+          23,
+          27,
+          20
+        ],
+        [
+          19,
+          17,
+          21
+        ],
+        [
+          20,
+          16,
+          22
+        ],
+        [
+          21,
+          24,
+          23
+        ],
+        [
+          22,
+          25,
+          19
+        ],
+        [
+          15,
+          25,
+          22
+        ],
+        [
+          24,
+          26,
+          23
+        ],
+        [
+          25,
+          14,
+          27
+        ],
+        [
+          26,
+          18,
+          19
+        ]
+      ]
+    },
+    "SA_VT15_MinTait": {
+      "name": "SA_VT15_MinTait",
+      "V_cubic": 26,
+      "V_T": 15,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        7,
+        8
+      ],
+      "d": 5,
+      "b0": 2,
+      "tait": 48,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "39/10",
+      "min_ck_all_float": 3.9,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "39/10",
+      "min_ck_int_float": 3.9,
+      "argmin_k_int": 1,
+      "c2_frac": "299/40",
+      "c2_float": 7.475,
+      "R": [
+        2,
+        38,
+        268,
+        -36,
+        -2704,
+        -1152
+      ],
+      "b": [
+        2,
+        78,
+        1196,
+        8108,
+        22160,
+        16384
+      ],
+      "delta": [
+        0,
+        38,
+        876,
+        6828,
+        19600,
+        14336
+      ],
+      "ck_fracs": [
+        "2",
+        "39/10",
+        "299/40",
+        "2027/160",
+        "277/16",
+        "16"
+      ],
+      "ck_floats": [
+        2.0,
+        3.9,
+        7.475,
+        12.66875,
+        17.3125,
+        16.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 136,
+      "python_verify_sec": 0.0046,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          13
+        ],
+        [
+          5,
+          6,
+          1
+        ],
+        [
+          0,
+          1,
+          6
+        ],
+        [
+          7,
+          12,
+          6
+        ],
+        [
+          0,
+          6,
+          8
+        ],
+        [
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          9,
+          10
+        ],
+        [
+          14,
+          1,
+          10
+        ],
+        [
+          0,
+          10,
+          1
+        ],
+        [
+          14,
+          2,
+          1
+        ],
+        [
+          12,
+          3,
+          2
+        ],
+        [
+          12,
+          7,
+          3
+        ],
+        [
+          4,
+          3,
+          7
+        ],
+        [
+          4,
+          7,
+          5
+        ],
+        [
+          6,
+          5,
+          7
+        ],
+        [
+          8,
+          6,
+          12
+        ],
+        [
+          12,
+          9,
+          8
+        ],
+        [
+          12,
+          11,
+          9
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          14,
+          12,
+          2
+        ],
+        [
+          13,
+          5,
+          1
+        ],
+        [
+          3,
+          4,
+          13
+        ],
+        [
+          11,
+          12,
+          14
+        ],
+        [
+          11,
+          14,
+          10
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT16_MinTait": {
+      "name": "SA_VT16_MinTait",
+      "V_cubic": 28,
+      "V_T": 16,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7
+      ],
+      "d": 5,
+      "b0": 2,
+      "tait": 60,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "19/5",
+      "min_ck_all_float": 3.8,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "19/5",
+      "min_ck_int_float": 3.8,
+      "argmin_k_int": 1,
+      "c2_frac": "301/40",
+      "c2_float": 7.525,
+      "R": [
+        2,
+        36,
+        308,
+        1118,
+        -7632,
+        2144
+      ],
+      "b": [
+        2,
+        76,
+        1204,
+        9550,
+        27872,
+        20480
+      ],
+      "delta": [
+        0,
+        36,
+        884,
+        8270,
+        25312,
+        18432
+      ],
+      "ck_fracs": [
+        "2",
+        "19/5",
+        "301/40",
+        "955/64",
+        "871/40",
+        "20"
+      ],
+      "ck_floats": [
+        2.0,
+        3.8,
+        7.525,
+        14.921875,
+        21.775,
+        20.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 144,
+      "python_verify_sec": 0.0055,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          15,
+          4,
+          5
+        ],
+        [
+          15,
+          5,
+          6
+        ],
+        [
+          0,
+          10,
+          6
+        ],
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          14,
+          0,
+          7
+        ],
+        [
+          9,
+          10,
+          8
+        ],
+        [
+          0,
+          8,
+          10
+        ],
+        [
+          11,
+          1,
+          10
+        ],
+        [
+          1,
+          6,
+          10
+        ],
+        [
+          1,
+          11,
+          2
+        ],
+        [
+          2,
+          11,
+          3
+        ],
+        [
+          3,
+          11,
+          4
+        ],
+        [
+          12,
+          5,
+          9
+        ],
+        [
+          12,
+          7,
+          5
+        ],
+        [
+          6,
+          5,
+          7
+        ],
+        [
+          14,
+          7,
+          12
+        ],
+        [
+          12,
+          9,
+          8
+        ],
+        [
+          4,
+          9,
+          5
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          9,
+          4,
+          11
+        ],
+        [
+          13,
+          6,
+          1
+        ],
+        [
+          4,
+          15,
+          3
+        ],
+        [
+          8,
+          0,
+          14
+        ],
+        [
+          8,
+          14,
+          12
+        ],
+        [
+          13,
+          3,
+          15
+        ],
+        [
+          15,
+          6,
+          13
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT18_MinTait": {
+      "name": "SA_VT18_MinTait",
+      "V_cubic": 32,
+      "V_T": 18,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "d": 7,
+      "b0": 2,
+      "tait": 96,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "26/7",
+      "min_ck_all_float": 3.7142857142857144,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "26/7",
+      "min_ck_int_float": 3.7142857142857144,
+      "argmin_k_int": 1,
+      "c2_frac": "1151/168",
+      "c2_float": 6.851190476190476,
+      "R": [
+        2,
+        48,
+        478,
+        900,
+        -8164,
+        4224,
+        7872,
+        -1536
+      ],
+      "b": [
+        2,
+        104,
+        2302,
+        26460,
+        162076,
+        525904,
+        844288,
+        524288
+      ],
+      "delta": [
+        0,
+        48,
+        1630,
+        21980,
+        144156,
+        482896,
+        786944,
+        491520
+      ],
+      "ck_fracs": [
+        "2",
+        "26/7",
+        "1151/168",
+        "189/16",
+        "40519/2240",
+        "32869/1344",
+        "1649/56",
+        "32"
+      ],
+      "ck_floats": [
+        2.0,
+        3.71428571,
+        6.85119048,
+        11.8125,
+        18.08883929,
+        24.45610119,
+        29.44642857,
+        32.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 152,
+      "python_verify_sec": 0.007,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          13
+        ],
+        [
+          5,
+          6,
+          13
+        ],
+        [
+          0,
+          13,
+          6
+        ],
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          16,
+          8,
+          0
+        ],
+        [
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          9,
+          10
+        ],
+        [
+          11,
+          1,
+          10
+        ],
+        [
+          0,
+          10,
+          1
+        ],
+        [
+          1,
+          11,
+          2
+        ],
+        [
+          2,
+          11,
+          3
+        ],
+        [
+          3,
+          9,
+          4
+        ],
+        [
+          12,
+          5,
+          4
+        ],
+        [
+          12,
+          6,
+          5
+        ],
+        [
+          12,
+          7,
+          6
+        ],
+        [
+          15,
+          7,
+          12
+        ],
+        [
+          15,
+          12,
+          4
+        ],
+        [
+          9,
+          8,
+          4
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          11,
+          9,
+          3
+        ],
+        [
+          0,
+          1,
+          13
+        ],
+        [
+          3,
+          4,
+          13
+        ],
+        [
+          16,
+          14,
+          8
+        ],
+        [
+          8,
+          14,
+          4
+        ],
+        [
+          17,
+          15,
+          14
+        ],
+        [
+          14,
+          15,
+          4
+        ],
+        [
+          17,
+          14,
+          16
+        ],
+        [
+          17,
+          16,
+          0
+        ],
+        [
+          7,
+          15,
+          17
+        ],
+        [
+          7,
+          17,
+          0
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT20_MinTait": {
+      "name": "SA_VT20_MinTait",
+      "V_cubic": 36,
+      "V_T": 20,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        7,
+        8,
+        10
+      ],
+      "d": 7,
+      "b0": 2,
+      "tait": 132,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "4",
+      "min_ck_all_float": 4.0,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "4",
+      "min_ck_int_float": 4.0,
+      "argmin_k_int": 1,
+      "c2_frac": "1321/168",
+      "c2_float": 7.863095238095238,
+      "R": [
+        2,
+        56,
+        626,
+        2060,
+        -10072,
+        -14976,
+        44160,
+        -2048
+      ],
+      "b": [
+        2,
+        112,
+        2642,
+        32500,
+        212648,
+        720608,
+        1170944,
+        720896
+      ],
+      "delta": [
+        0,
+        56,
+        1970,
+        28020,
+        194728,
+        677600,
+        1113600,
+        688128
+      ],
+      "ck_fracs": [
+        "2",
+        "4",
+        "1321/168",
+        "1625/112",
+        "26581/1120",
+        "3217/96",
+        "2287/56",
+        "44"
+      ],
+      "ck_floats": [
+        2.0,
+        4.0,
+        7.86309524,
+        14.50892857,
+        23.73303571,
+        33.51041667,
+        40.83928571,
+        44.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 144,
+      "python_verify_sec": 0.0072,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          13
+        ],
+        [
+          16,
+          0,
+          5
+        ],
+        [
+          13,
+          5,
+          0
+        ],
+        [
+          17,
+          6,
+          0
+        ],
+        [
+          14,
+          8,
+          7
+        ],
+        [
+          0,
+          8,
+          9
+        ],
+        [
+          0,
+          9,
+          10
+        ],
+        [
+          11,
+          2,
+          10
+        ],
+        [
+          0,
+          10,
+          1
+        ],
+        [
+          1,
+          10,
+          2
+        ],
+        [
+          2,
+          11,
+          3
+        ],
+        [
+          3,
+          9,
+          4
+        ],
+        [
+          15,
+          5,
+          4
+        ],
+        [
+          17,
+          16,
+          15
+        ],
+        [
+          18,
+          7,
+          6
+        ],
+        [
+          18,
+          14,
+          7
+        ],
+        [
+          19,
+          14,
+          18
+        ],
+        [
+          19,
+          9,
+          8
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          11,
+          9,
+          3
+        ],
+        [
+          0,
+          1,
+          13
+        ],
+        [
+          3,
+          4,
+          13
+        ],
+        [
+          0,
+          7,
+          8
+        ],
+        [
+          19,
+          8,
+          14
+        ],
+        [
+          6,
+          17,
+          12
+        ],
+        [
+          12,
+          15,
+          4
+        ],
+        [
+          17,
+          0,
+          16
+        ],
+        [
+          5,
+          15,
+          16
+        ],
+        [
+          7,
+          0,
+          6
+        ],
+        [
+          15,
+          12,
+          17
+        ],
+        [
+          19,
+          18,
+          12
+        ],
+        [
+          12,
+          18,
+          6
+        ],
+        [
+          19,
+          12,
+          9
+        ],
+        [
+          4,
+          9,
+          12
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT22_MinTait": {
+      "name": "SA_VT22_MinTait",
+      "V_cubic": 40,
+      "V_T": 22,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        7,
+        10,
+        12
+      ],
+      "d": 8,
+      "b0": 2,
+      "tait": 228,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "65/16",
+      "min_ck_all_float": 4.0625,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "65/16",
+      "min_ck_int_float": 4.0625,
+      "argmin_k_int": 1,
+      "c2_frac": "907/112",
+      "c2_float": 8.098214285714286,
+      "R": [
+        2,
+        66,
+        884,
+        3048,
+        -8136,
+        -25392,
+        45056,
+        9472,
+        -24576
+      ],
+      "b": [
+        2,
+        130,
+        3628,
+        53608,
+        448664,
+        2169680,
+        5953216,
+        8555520,
+        4980736
+      ],
+      "delta": [
+        0,
+        66,
+        2732,
+        46440,
+        412824,
+        2054992,
+        5723840,
+        8293376,
+        4849664
+      ],
+      "ck_fracs": [
+        "2",
+        "65/16",
+        "907/112",
+        "6701/448",
+        "56083/2240",
+        "135605/3584",
+        "93019/1792",
+        "8355/128",
+        "76"
+      ],
+      "ck_floats": [
+        2.0,
+        4.0625,
+        8.09821429,
+        14.95758929,
+        25.03705357,
+        37.83621652,
+        51.90792411,
+        65.2734375,
+        76.0
+      ],
+      "python_dp_cutwidth": 6,
+      "python_dp_peak_states": 148,
+      "python_verify_sec": 0.0103,
+      "tri_faces": [
+        [
+          13,
+          1,
+          2
+        ],
+        [
+          13,
+          2,
+          3
+        ],
+        [
+          4,
+          5,
+          13
+        ],
+        [
+          16,
+          13,
+          5
+        ],
+        [
+          16,
+          0,
+          13
+        ],
+        [
+          0,
+          6,
+          7
+        ],
+        [
+          0,
+          7,
+          8
+        ],
+        [
+          19,
+          9,
+          0
+        ],
+        [
+          0,
+          9,
+          10
+        ],
+        [
+          11,
+          1,
+          10
+        ],
+        [
+          0,
+          10,
+          1
+        ],
+        [
+          1,
+          11,
+          2
+        ],
+        [
+          2,
+          11,
+          3
+        ],
+        [
+          3,
+          9,
+          4
+        ],
+        [
+          21,
+          4,
+          15
+        ],
+        [
+          21,
+          15,
+          17
+        ],
+        [
+          18,
+          7,
+          6
+        ],
+        [
+          18,
+          14,
+          7
+        ],
+        [
+          18,
+          4,
+          14
+        ],
+        [
+          19,
+          4,
+          9
+        ],
+        [
+          10,
+          9,
+          11
+        ],
+        [
+          11,
+          9,
+          3
+        ],
+        [
+          0,
+          1,
+          13
+        ],
+        [
+          3,
+          4,
+          13
+        ],
+        [
+          8,
+          7,
+          14
+        ],
+        [
+          8,
+          14,
+          4
+        ],
+        [
+          12,
+          6,
+          15
+        ],
+        [
+          12,
+          15,
+          4
+        ],
+        [
+          17,
+          0,
+          16
+        ],
+        [
+          20,
+          17,
+          16
+        ],
+        [
+          6,
+          0,
+          17
+        ],
+        [
+          6,
+          17,
+          15
+        ],
+        [
+          12,
+          4,
+          18
+        ],
+        [
+          12,
+          18,
+          6
+        ],
+        [
+          8,
+          4,
+          19
+        ],
+        [
+          8,
+          19,
+          0
+        ],
+        [
+          5,
+          4,
+          20
+        ],
+        [
+          5,
+          20,
+          16
+        ],
+        [
+          20,
+          4,
+          21
+        ],
+        [
+          20,
+          21,
+          17
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT22_MinCk": {
+      "name": "SA_VT22_MinCk",
+      "V_cubic": 40,
+      "V_T": 22,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "d": 9,
+      "b0": 2,
+      "tait": 684,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "19/6",
+      "min_ck_all_float": 3.1666666666666665,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "19/6",
+      "min_ck_int_float": 3.1666666666666665,
+      "argmin_k_int": 1,
+      "c2_frac": "167/32",
+      "c2_float": 5.21875,
+      "R": [
+        2,
+        42,
+        510,
+        4678,
+        30530,
+        67194,
+        -259570,
+        -8312,
+        -675656,
+        -41184
+      ],
+      "b": [
+        2,
+        114,
+        3006,
+        48526,
+        529202,
+        3953602,
+        19354350,
+        57793776,
+        93127576,
+        59768832
+      ],
+      "delta": [
+        0,
+        42,
+        1854,
+        37774,
+        464690,
+        3695554,
+        18666222,
+        56614128,
+        91947928,
+        59244544
+      ],
+      "ck_fracs": [
+        "2",
+        "19/6",
+        "167/32",
+        "24263/2688",
+        "264601/16128",
+        "1976801/64512",
+        "3225725/57344",
+        "1204037/12288",
+        "11640947/73728",
+        "228"
+      ],
+      "ck_floats": [
+        2.0,
+        3.16666667,
+        5.21875,
+        9.02641369,
+        16.406312,
+        30.64237661,
+        56.25217983,
+        97.9847819,
+        157.89044868,
+        228.0
+      ],
+      "python_dp_cutwidth": 8,
+      "python_dp_peak_states": 8096,
+      "python_verify_sec": 0.3445,
+      "tri_faces": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          3,
+          4
+        ],
+        [
+          4,
+          8,
+          0
+        ],
+        [
+          5,
+          9,
+          2
+        ],
+        [
+          1,
+          5,
+          2
+        ],
+        [
+          3,
+          2,
+          6
+        ],
+        [
+          6,
+          7,
+          3
+        ],
+        [
+          4,
+          3,
+          7
+        ],
+        [
+          7,
+          14,
+          4
+        ],
+        [
+          1,
+          0,
+          8
+        ],
+        [
+          8,
+          12,
+          1
+        ],
+        [
+          6,
+          2,
+          9
+        ],
+        [
+          10,
+          18,
+          6
+        ],
+        [
+          9,
+          10,
+          6
+        ],
+        [
+          11,
+          4,
+          14
+        ],
+        [
+          8,
+          4,
+          11
+        ],
+        [
+          11,
+          12,
+          8
+        ],
+        [
+          5,
+          1,
+          12
+        ],
+        [
+          12,
+          19,
+          5
+        ],
+        [
+          10,
+          9,
+          13
+        ],
+        [
+          13,
+          17,
+          10
+        ],
+        [
+          7,
+          6,
+          18
+        ],
+        [
+          14,
+          15,
+          11
+        ],
+        [
+          12,
+          11,
+          15
+        ],
+        [
+          15,
+          19,
+          12
+        ],
+        [
+          13,
+          9,
+          16
+        ],
+        [
+          5,
+          16,
+          9
+        ],
+        [
+          17,
+          18,
+          10
+        ],
+        [
+          14,
+          7,
+          18
+        ],
+        [
+          18,
+          21,
+          14
+        ],
+        [
+          15,
+          14,
+          21
+        ],
+        [
+          16,
+          5,
+          19
+        ],
+        [
+          19,
+          20,
+          16
+        ],
+        [
+          13,
+          16,
+          20
+        ],
+        [
+          20,
+          17,
+          13
+        ],
+        [
+          21,
+          18,
+          17
+        ],
+        [
+          19,
+          15,
+          21
+        ],
+        [
+          21,
+          20,
+          19
+        ],
+        [
+          21,
+          17,
+          20
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT30_MinCk": {
+      "name": "SA_VT30_MinCk",
+      "V_cubic": 56,
+      "V_T": 30,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6
+      ],
+      "d": 13,
+      "b0": 2,
+      "tait": 16536,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "81/26",
+      "min_ck_all_float": 3.1153846153846154,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "81/26",
+      "min_ck_int_float": 3.1153846153846154,
+      "argmin_k_int": 1,
+      "c2_frac": "1579/312",
+      "c2_float": 5.060897435897436,
+      "R": [
+        2,
+        58,
+        1036,
+        13794,
+        143554,
+        1162646,
+        6942594,
+        24230884,
+        22285090,
+        935558,
+        10881396,
+        -23867090,
+        -53525072,
+        3386208
+      ],
+      "b": [
+        2,
+        162,
+        6316,
+        157234,
+        2789714,
+        37187966,
+        381389506,
+        3018662556,
+        18175234850,
+        80892801134,
+        255142748436,
+        535097642462,
+        665501959392,
+        369904058368
+      ],
+      "delta": [
+        0,
+        58,
+        3820,
+        120626,
+        2423634,
+        34552190,
+        367332034,
+        2962432668,
+        18006545186,
+        80517935214,
+        254542962964,
+        534443331038,
+        665065751776,
+        369769840640
+      ],
+      "ck_fracs": [
+        "2",
+        "81/26",
+        "1579/312",
+        "7147/832",
+        "1394857/91520",
+        "18593983/658944",
+        "190694753/3514368",
+        "19350401/180224",
+        "9087617425/42172416",
+        "40446400567/93716480",
+        "63785687109/74973184",
+        "267548821231/163577856",
+        "20796936231/6815744",
+        "5512"
+      ],
+      "ck_floats": [
+        2.0,
+        3.11538462,
+        5.06089744,
+        8.59014423,
+        15.24100743,
+        28.21785008,
+        54.26146408,
+        107.3686135,
+        215.48723756,
+        431.58258363,
+        850.78002168,
+        1635.60537944,
+        3051.30829899,
+        5512.0
+      ],
+      "python_dp_cutwidth": 7,
+      "python_dp_peak_states": 1200,
+      "python_verify_sec": 0.151,
+      "tri_faces": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          2,
+          6,
+          0
+        ],
+        [
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          5
+        ],
+        [
+          5,
+          9,
+          2
+        ],
+        [
+          3,
+          0,
+          6
+        ],
+        [
+          6,
+          10,
+          3
+        ],
+        [
+          4,
+          3,
+          7
+        ],
+        [
+          7,
+          8,
+          4
+        ],
+        [
+          1,
+          4,
+          8
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          6,
+          2,
+          9
+        ],
+        [
+          9,
+          13,
+          6
+        ],
+        [
+          7,
+          3,
+          10
+        ],
+        [
+          11,
+          7,
+          14
+        ],
+        [
+          8,
+          7,
+          11
+        ],
+        [
+          11,
+          12,
+          8
+        ],
+        [
+          5,
+          8,
+          12
+        ],
+        [
+          12,
+          9,
+          5
+        ],
+        [
+          10,
+          6,
+          13
+        ],
+        [
+          14,
+          10,
+          17
+        ],
+        [
+          10,
+          14,
+          7
+        ],
+        [
+          14,
+          18,
+          11
+        ],
+        [
+          12,
+          11,
+          15
+        ],
+        [
+          15,
+          16,
+          12
+        ],
+        [
+          9,
+          12,
+          16
+        ],
+        [
+          16,
+          13,
+          9
+        ],
+        [
+          13,
+          17,
+          10
+        ],
+        [
+          17,
+          21,
+          14
+        ],
+        [
+          15,
+          11,
+          18
+        ],
+        [
+          18,
+          22,
+          15
+        ],
+        [
+          16,
+          15,
+          19
+        ],
+        [
+          19,
+          20,
+          16
+        ],
+        [
+          13,
+          16,
+          20
+        ],
+        [
+          20,
+          17,
+          13
+        ],
+        [
+          18,
+          14,
+          21
+        ],
+        [
+          21,
+          25,
+          18
+        ],
+        [
+          19,
+          15,
+          22
+        ],
+        [
+          22,
+          26,
+          19
+        ],
+        [
+          20,
+          19,
+          23
+        ],
+        [
+          23,
+          24,
+          20
+        ],
+        [
+          17,
+          20,
+          24
+        ],
+        [
+          24,
+          21,
+          17
+        ],
+        [
+          22,
+          18,
+          25
+        ],
+        [
+          25,
+          29,
+          22
+        ],
+        [
+          23,
+          19,
+          26
+        ],
+        [
+          26,
+          27,
+          23
+        ],
+        [
+          24,
+          23,
+          27
+        ],
+        [
+          27,
+          28,
+          24
+        ],
+        [
+          21,
+          24,
+          28
+        ],
+        [
+          28,
+          25,
+          21
+        ],
+        [
+          26,
+          22,
+          29
+        ],
+        [
+          29,
+          27,
+          26
+        ],
+        [
+          29,
+          28,
+          27
+        ],
+        [
+          29,
+          25,
+          28
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT34_MinCk": {
+      "name": "SA_VT34_MinCk",
+      "V_cubic": 64,
+      "V_T": 34,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "d": 15,
+      "b0": 2,
+      "tait": 36444,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "31/10",
+      "min_ck_all_float": 3.1,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "31/10",
+      "min_ck_int_float": 3.1,
+      "argmin_k_int": 1,
+      "c2_frac": "1391/280",
+      "c2_float": 4.9678571428571425,
+      "R": [
+        2,
+        66,
+        1290,
+        18604,
+        209604,
+        1871026,
+        12951868,
+        62967346,
+        148861478,
+        -63434544,
+        -159796628,
+        967313954,
+        -447849056,
+        1586170624,
+        607565184,
+        53526528
+      ],
+      "b": [
+        2,
+        186,
+        8346,
+        240020,
+        4948932,
+        77414626,
+        946614476,
+        9170047042,
+        70410601318,
+        423982871672,
+        1962392796108,
+        6784159225362,
+        16830079206720,
+        28169584734528,
+        28416096795008,
+        13043815677952
+      ],
+      "delta": [
+        0,
+        66,
+        4986,
+        181780,
+        4250052,
+        71264482,
+        905613516,
+        8959184962,
+        69567152998,
+        421358810232,
+        1956095048652,
+        6772708775442,
+        16814811940160,
+        28155491873088,
+        28408043731328,
+        13041668194304
+      ],
+      "ck_fracs": [
+        "2",
+        "31/10",
+        "1391/280",
+        "12001/1456",
+        "412411/29120",
+        "38707313/1537536",
+        "236653619/5125120",
+        "352694117/4055040",
+        "35205300659/210862080",
+        "52997858959/164003840",
+        "163532733009/262406144",
+        "1130693204227/954204160",
+        "4045692117/1835008",
+        "146716587159/36700160",
+        "222000756211/31457280",
+        "12148"
+      ],
+      "ck_floats": [
+        2.0,
+        3.1,
+        4.96785714,
+        8.24244505,
+        14.16246566,
+        25.17489867,
+        46.17523473,
+        86.97672945,
+        166.95889872,
+        323.15011014,
+        623.20466478,
+        1184.95941605,
+        2204.72723661,
+        3997.70974184,
+        7057.21398071,
+        12148.0
+      ],
+      "python_dp_cutwidth": 8,
+      "python_dp_peak_states": 8216,
+      "python_verify_sec": 0.5949,
+      "tri_faces": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          2,
+          6,
+          0
+        ],
+        [
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          5
+        ],
+        [
+          5,
+          9,
+          2
+        ],
+        [
+          3,
+          0,
+          6
+        ],
+        [
+          6,
+          10,
+          3
+        ],
+        [
+          8,
+          4,
+          7
+        ],
+        [
+          3,
+          7,
+          4
+        ],
+        [
+          1,
+          4,
+          8
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          6,
+          2,
+          9
+        ],
+        [
+          9,
+          10,
+          6
+        ],
+        [
+          7,
+          3,
+          10
+        ],
+        [
+          12,
+          7,
+          14
+        ],
+        [
+          10,
+          14,
+          7
+        ],
+        [
+          8,
+          7,
+          12
+        ],
+        [
+          12,
+          11,
+          8
+        ],
+        [
+          5,
+          8,
+          16
+        ],
+        [
+          10,
+          9,
+          13
+        ],
+        [
+          20,
+          14,
+          13
+        ],
+        [
+          14,
+          17,
+          12
+        ],
+        [
+          17,
+          18,
+          12
+        ],
+        [
+          15,
+          16,
+          11
+        ],
+        [
+          16,
+          8,
+          11
+        ],
+        [
+          9,
+          5,
+          16
+        ],
+        [
+          16,
+          15,
+          9
+        ],
+        [
+          10,
+          13,
+          14
+        ],
+        [
+          11,
+          12,
+          18
+        ],
+        [
+          18,
+          22,
+          11
+        ],
+        [
+          15,
+          11,
+          22
+        ],
+        [
+          19,
+          13,
+          15
+        ],
+        [
+          20,
+          13,
+          19
+        ],
+        [
+          13,
+          9,
+          15
+        ],
+        [
+          17,
+          14,
+          20
+        ],
+        [
+          28,
+          18,
+          21
+        ],
+        [
+          22,
+          18,
+          28
+        ],
+        [
+          22,
+          25,
+          15
+        ],
+        [
+          20,
+          19,
+          23
+        ],
+        [
+          19,
+          15,
+          25
+        ],
+        [
+          23,
+          24,
+          20
+        ],
+        [
+          17,
+          20,
+          24
+        ],
+        [
+          27,
+          21,
+          24
+        ],
+        [
+          17,
+          21,
+          18
+        ],
+        [
+          23,
+          19,
+          29
+        ],
+        [
+          25,
+          29,
+          19
+        ],
+        [
+          27,
+          24,
+          26
+        ],
+        [
+          23,
+          26,
+          24
+        ],
+        [
+          27,
+          31,
+          21
+        ],
+        [
+          17,
+          24,
+          21
+        ],
+        [
+          28,
+          32,
+          22
+        ],
+        [
+          26,
+          23,
+          29
+        ],
+        [
+          29,
+          30,
+          26
+        ],
+        [
+          27,
+          26,
+          30
+        ],
+        [
+          30,
+          31,
+          27
+        ],
+        [
+          28,
+          21,
+          31
+        ],
+        [
+          31,
+          32,
+          28
+        ],
+        [
+          25,
+          22,
+          32
+        ],
+        [
+          32,
+          33,
+          25
+        ],
+        [
+          33,
+          30,
+          29
+        ],
+        [
+          33,
+          31,
+          30
+        ],
+        [
+          33,
+          32,
+          31
+        ],
+        [
+          29,
+          25,
+          33
+        ]
+      ],
+      "cubic_rot": null
+    },
+    "SA_VT34_MinC2": {
+      "name": "SA_VT34_MinC2",
+      "V_cubic": 64,
+      "V_T": 34,
+      "strictly_4conn": true,
+      "tri_degree_seq": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7
+      ],
+      "d": 15,
+      "b0": 2,
+      "tait": 36444,
+      "any_neg_delta": false,
+      "min_ck_all_frac": "31/10",
+      "min_ck_all_float": 3.1,
+      "argmin_k_all": 1,
+      "min_ck_int_frac": "31/10",
+      "min_ck_int_float": 3.1,
+      "argmin_k_int": 1,
+      "c2_frac": "1391/280",
+      "c2_float": 4.9678571428571425,
+      "R": [
+        2,
+        66,
+        1290,
+        18604,
+        209604,
+        1871026,
+        12951868,
+        62967346,
+        148861478,
+        -63434544,
+        -159796628,
+        967313954,
+        -447849056,
+        1586170624,
+        607565184,
+        53526528
+      ],
+      "b": [
+        2,
+        186,
+        8346,
+        240020,
+        4948932,
+        77414626,
+        946614476,
+        9170047042,
+        70410601318,
+        423982871672,
+        1962392796108,
+        6784159225362,
+        16830079206720,
+        28169584734528,
+        28416096795008,
+        13043815677952
+      ],
+      "delta": [
+        0,
+        66,
+        4986,
+        181780,
+        4250052,
+        71264482,
+        905613516,
+        8959184962,
+        69567152998,
+        421358810232,
+        1956095048652,
+        6772708775442,
+        16814811940160,
+        28155491873088,
+        28408043731328,
+        13041668194304
+      ],
+      "ck_fracs": [
+        "2",
+        "31/10",
+        "1391/280",
+        "12001/1456",
+        "412411/29120",
+        "38707313/1537536",
+        "236653619/5125120",
+        "352694117/4055040",
+        "35205300659/210862080",
+        "52997858959/164003840",
+        "163532733009/262406144",
+        "1130693204227/954204160",
+        "4045692117/1835008",
+        "146716587159/36700160",
+        "222000756211/31457280",
+        "12148"
+      ],
+      "ck_floats": [
+        2.0,
+        3.1,
+        4.96785714,
+        8.24244505,
+        14.16246566,
+        25.17489867,
+        46.17523473,
+        86.97672945,
+        166.95889872,
+        323.15011014,
+        623.20466478,
+        1184.95941605,
+        2204.72723661,
+        3997.70974184,
+        7057.21398071,
+        12148.0
+      ],
+      "python_dp_cutwidth": 8,
+      "python_dp_peak_states": 8216,
+      "python_verify_sec": 0.5949,
+      "tri_faces": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          2,
+          6,
+          0
+        ],
+        [
+          0,
+          3,
+          4
+        ],
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          2,
+          1,
+          5
+        ],
+        [
+          5,
+          9,
+          2
+        ],
+        [
+          3,
+          0,
+          6
+        ],
+        [
+          6,
+          10,
+          3
+        ],
+        [
+          8,
+          4,
+          7
+        ],
+        [
+          3,
+          7,
+          4
+        ],
+        [
+          1,
+          4,
+          8
+        ],
+        [
+          8,
+          5,
+          1
+        ],
+        [
+          6,
+          2,
+          9
+        ],
+        [
+          9,
+          10,
+          6
+        ],
+        [
+          7,
+          3,
+          10
+        ],
+        [
+          12,
+          7,
+          14
+        ],
+        [
+          10,
+          14,
+          7
+        ],
+        [
+          8,
+          7,
+          12
+        ],
+        [
+          12,
+          11,
+          8
+        ],
+        [
+          5,
+          8,
+          16
+        ],
+        [
+          10,
+          9,
+          13
+        ],
+        [
+          20,
+          14,
+          13
+        ],
+        [
+          14,
+          17,
+          12
+        ],
+        [
+          17,
+          18,
+          12
+        ],
+        [
+          15,
+          16,
+          11
+        ],
+        [
+          16,
+          8,
+          11
+        ],
+        [
+          9,
+          5,
+          16
+        ],
+        [
+          16,
+          15,
+          9
+        ],
+        [
+          10,
+          13,
+          14
+        ],
+        [
+          11,
+          12,
+          18
+        ],
+        [
+          18,
+          22,
+          11
+        ],
+        [
+          15,
+          11,
+          22
+        ],
+        [
+          19,
+          13,
+          15
+        ],
+        [
+          20,
+          13,
+          19
+        ],
+        [
+          13,
+          9,
+          15
+        ],
+        [
+          17,
+          14,
+          20
+        ],
+        [
+          28,
+          18,
+          21
+        ],
+        [
+          22,
+          18,
+          28
+        ],
+        [
+          22,
+          25,
+          15
+        ],
+        [
+          20,
+          19,
+          23
+        ],
+        [
+          19,
+          15,
+          25
+        ],
+        [
+          23,
+          24,
+          20
+        ],
+        [
+          17,
+          20,
+          24
+        ],
+        [
+          27,
+          21,
+          24
+        ],
+        [
+          17,
+          21,
+          18
+        ],
+        [
+          23,
+          19,
+          29
+        ],
+        [
+          25,
+          29,
+          19
+        ],
+        [
+          27,
+          24,
+          26
+        ],
+        [
+          23,
+          26,
+          24
+        ],
+        [
+          27,
+          31,
+          21
+        ],
+        [
+          17,
+          24,
+          21
+        ],
+        [
+          28,
+          32,
+          22
+        ],
+        [
+          26,
+          23,
+          29
+        ],
+        [
+          29,
+          30,
+          26
+        ],
+        [
+          27,
+          26,
+          30
+        ],
+        [
+          30,
+          31,
+          27
+        ],
+        [
+          28,
+          21,
+          31
+        ],
+        [
+          31,
+          32,
+          28
+        ],
+        [
+          25,
+          22,
+          32
+        ],
+        [
+          32,
+          33,
+          25
+        ],
+        [
+          33,
+          30,
+          29
+        ],
+        [
+          33,
+          31,
+          30
+        ],
+        [
+          33,
+          32,
+          31
+        ],
+        [
+          29,
+          25,
+          33
+        ]
+      ],
+      "cubic_rot": null,
+      "reused_identical_rot_from": "SA_VT34_MinCk"
+    }
+  }
+}
