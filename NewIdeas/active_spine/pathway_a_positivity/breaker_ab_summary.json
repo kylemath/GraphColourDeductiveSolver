@@ -1,0 +1,2797 @@
+{
+  "agent": "Breaker AB (Adversarial Positivity Controls, Monotonicity/Convexity, Degree Drops, Flip Traps, & Snark Cones)",
+  "epistemic_protocol": "Alpoege Section B.6 \u2014 exact Python BigInt/Fraction arithmetic, pure-Python DP zero-trust verification, <= 2 threads",
+  "runtime_sec": 19.753,
+  "kill_target_1_R_G_analytic_mechanisms": {
+    "exact_markov_bernstein_identity": "R'_G(1/4) / (4 * d * R_G(1/4)) == 1 - 4 * b_{d-1}(G) / (d * b_d(G)) == 1 - c_{d-1}(G) / c_d(G)",
+    "naive_mechanisms_killed": {
+      "monotonic_increasing_Rp_ge_0": "KILLED (8/1,800 census 4-conn duals + Root_VT16/19 + entire infinite family Tube4_ad_m for all m>=2 have R'_G(1/4) < 0)",
+      "monotonic_decreasing_Rp_le_0": "KILLED (100% of d>=1 planar bridgeless cubics satisfy R'_G(0) = R_1(G) >= 10 > 0)",
+      "convexity_Rpp_ge_0": "KILLED (W_2* has R''(t) == -112 < 0 everywhere; 385/1,800 census duals + all Tube4_ad_m m>=3 have R''(1/4) < 0)",
+      "concavity_Rpp_le_0": "KILLED (Dodecahedron has R''(t) > 0 on [0, 1/4]; 385/1,800 census duals + all Tube4_ad_m m>=3 change R'' sign inside (0, 1/4))",
+      "log_concavity_or_log_convexity": "KILLED (440/1,798 census duals + all W_m* m>=3 change sign of R*R'' - (R')^2 inside (0, 1/4))",
+      "universal_first_order_bound_Rp_over_R_ge_neg_C": "KILLED (on Tube4_ad_m, R'_m(1/4)/R_m(1/4) ~ -(72/49)*m -> -infinity as m -> infinity)",
+      "unimodality_quasi_concavity_proof_direction": "WRONG DIRECTION FOR 4CT (0 planar graphs had >=2 roots of R' in (0,1/4), i.e. no interior local min, so min_{[0,1/4]} R = min(R(0), R(1/4)); non-planar snarks Blanusa1 and Dot26 are ALSO strictly positive & unimodal on (0,1/4) yet hit R(1/4) = 0!)"
+    },
+    "census_1800_stats": {
+      "Rp_0_gt_0": 1800,
+      "Rp_quarter_gt_0": 1792,
+      "Rp_quarter_lt_0": 8,
+      "Rp_quarter_eq_0": 0,
+      "Rpp_sign_change_in_0_quarter": 385,
+      "log_concavity_wronskian_sign_change_in_0_quarter": 440,
+      "Rp_roots_ge_2_in_0_quarter": 0
+    },
+    "sharp_markov_ratios": {
+      "max_pos_Rp_over_4dR": {
+        "frac": "4/5",
+        "float": 0.8,
+        "witness": "Prism_5 (V_T=7, V=10, d=1, R=[2, 32])",
+        "large_4conn_kleetope_witness": "KPrism_6 (V_T=20, V=36, d=8, +0.646982)"
+      },
+      "max_neg_Rp_over_4dR": {
+        "frac": "3/16",
+        "float": 0.1875,
+        "witness": "WM3_m2 == Tube4_ad_m2 (V_T=9, V=14, d=2, R=[2, 22, -56])",
+        "asymptotic_tube4_ad_limit": "9/49 = 0.183673469... as m -> infinity (m=25 gives 0.18399710)"
+      }
+    },
+    "census_8_negative_Rp_quarter_witnesses": [
+      {
+        "name": "C4_9_3",
+        "V_T": 9,
+        "V_cubic": 14,
+        "d": 2,
+        "R1_at_0": 22,
+        "R_prime_at_quarter_frac": "-6",
+        "R_prime_at_quarter_float": -6.0,
+        "markov_ratio_frac": "-3/16",
+        "markov_ratio_float": -0.1875,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          22,
+          -56
+        ]
+      },
+      {
+        "name": "C4_11_8",
+        "V_T": 11,
+        "V_cubic": 18,
+        "d": 3,
+        "R1_at_0": 32,
+        "R_prime_at_quarter_frac": "-2",
+        "R_prime_at_quarter_float": -2.0,
+        "markov_ratio_frac": "-1/48",
+        "markov_ratio_float": -0.020833333333333332,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          32,
+          40,
+          -288
+        ]
+      },
+      {
+        "name": "C4_12_71",
+        "V_T": 12,
+        "V_cubic": 20,
+        "d": 3,
+        "R1_at_0": 26,
+        "R_prime_at_quarter_frac": "-7/2",
+        "R_prime_at_quarter_float": -3.5,
+        "markov_ratio_frac": "-7/240",
+        "markov_ratio_float": -0.029166666666666667,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          26,
+          190,
+          -664
+        ]
+      },
+      {
+        "name": "C4_12_79",
+        "V_T": 12,
+        "V_cubic": 20,
+        "d": 4,
+        "R1_at_0": 34,
+        "R_prime_at_quarter_frac": "-9",
+        "R_prime_at_quarter_float": -9.0,
+        "markov_ratio_frac": "-3/64",
+        "markov_ratio_float": -0.046875,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          34,
+          232,
+          -784,
+          -192
+        ]
+      },
+      {
+        "name": "C4_13_223",
+        "V_T": 13,
+        "V_cubic": 22,
+        "d": 4,
+        "R1_at_0": 36,
+        "R_prime_at_quarter_frac": "-4",
+        "R_prime_at_quarter_float": -4.0,
+        "markov_ratio_frac": "-1/40",
+        "markov_ratio_float": -0.025,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          36,
+          156,
+          -864,
+          704
+        ]
+      },
+      {
+        "name": "C4_13_225",
+        "V_T": 13,
+        "V_cubic": 22,
+        "d": 4,
+        "R1_at_0": 36,
+        "R_prime_at_quarter_frac": "-4",
+        "R_prime_at_quarter_float": -4.0,
+        "markov_ratio_frac": "-1/40",
+        "markov_ratio_float": -0.025,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          36,
+          156,
+          -864,
+          704
+        ]
+      },
+      {
+        "name": "C4_13_308",
+        "V_T": 13,
+        "V_cubic": 22,
+        "d": 4,
+        "R1_at_0": 32,
+        "R_prime_at_quarter_frac": "-24",
+        "R_prime_at_quarter_float": -24.0,
+        "markov_ratio_frac": "-3/16",
+        "markov_ratio_float": -0.1875,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          32,
+          174,
+          -1008,
+          736
+        ]
+      },
+      {
+        "name": "C4_14_1211",
+        "V_T": 14,
+        "V_cubic": 24,
+        "d": 4,
+        "R1_at_0": 36,
+        "R_prime_at_quarter_frac": "-111/4",
+        "R_prime_at_quarter_float": -27.75,
+        "markov_ratio_frac": "-37/256",
+        "markov_ratio_float": -0.14453125,
+        "interior_critical_points_in_open_0_quarter": 1,
+        "R": [
+          2,
+          36,
+          244,
+          -676,
+          -944
+        ]
+      }
+    ],
+    "tube4_ad_series": [
+      {
+        "m": 2,
+        "V_cubic": 14,
+        "d": 2,
+        "R_prime_0": 22,
+        "R_quarter_frac": "4",
+        "R_prime_quarter_float": -6.0,
+        "log_deriv_Rp_over_R_at_quarter": -1.5,
+        "neg_markov_ratio_float": 0.1875,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 0
+      },
+      {
+        "m": 3,
+        "V_cubic": 22,
+        "d": 4,
+        "R_prime_0": 32,
+        "R_quarter_frac": "8",
+        "R_prime_quarter_float": -24.0,
+        "log_deriv_Rp_over_R_at_quarter": -3.0,
+        "neg_markov_ratio_float": 0.1875,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 5,
+        "V_cubic": 38,
+        "d": 8,
+        "R_prime_0": 52,
+        "R_quarter_frac": "32",
+        "R_prime_quarter_float": -190.3125,
+        "log_deriv_Rp_over_R_at_quarter": -5.947266,
+        "neg_markov_ratio_float": 0.18585205,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 10,
+        "V_cubic": 78,
+        "d": 18,
+        "R_prime_0": 102,
+        "R_quarter_frac": "1024",
+        "R_prime_quarter_float": -13613.5277,
+        "log_deriv_Rp_over_R_at_quarter": -13.294461,
+        "neg_markov_ratio_float": 0.18464529,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 15,
+        "V_cubic": 118,
+        "d": 28,
+        "R_prime_0": 152,
+        "R_quarter_frac": "32768",
+        "R_prime_quarter_float": -676377.3761,
+        "log_deriv_Rp_over_R_at_quarter": -20.641399,
+        "neg_markov_ratio_float": 0.18429821,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 20,
+        "V_cubic": 158,
+        "d": 38,
+        "R_prime_0": 202,
+        "R_quarter_frac": "1048576",
+        "R_prime_quarter_float": -29347899.7085,
+        "log_deriv_Rp_over_R_at_quarter": -27.988338,
+        "neg_markov_ratio_float": 0.1841338,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 25,
+        "V_cubic": 198,
+        "d": 48,
+        "R_prime_0": 252,
+        "R_quarter_frac": "33554432",
+        "R_prime_quarter_float": -1185655148.2216,
+        "log_deriv_Rp_over_R_at_quarter": -35.335277,
+        "neg_markov_ratio_float": 0.1840379,
+        "sturm_Rp_roots_in_0_quarter": 1,
+        "sturm_Rpp_roots_in_0_quarter": 1
+      }
+    ],
+    "wm3_series": [
+      {
+        "m": 2,
+        "V_cubic": 14,
+        "d": 2,
+        "R_prime_0": 22,
+        "R_prime_quarter_float": -6.0,
+        "markov_ratio_float": -0.1875,
+        "wronskian_log_concavity_at_0": -708,
+        "wronskian_log_concavity_at_quarter_float": -484.0,
+        "sturm_Rp_roots_in_0_quarter": 1
+      },
+      {
+        "m": 3,
+        "V_cubic": 20,
+        "d": 4,
+        "R_prime_0": 28,
+        "R_prime_quarter_float": 457.0,
+        "markov_ratio_float": 0.549279,
+        "wronskian_log_concavity_at_0": 800,
+        "wronskian_log_concavity_at_quarter_float": -61585.0,
+        "sturm_Rp_roots_in_0_quarter": 0
+      },
+      {
+        "m": 5,
+        "V_cubic": 32,
+        "d": 7,
+        "R_prime_0": 100,
+        "R_prime_quarter_float": 19863.5,
+        "markov_ratio_float": 0.378151,
+        "wronskian_log_concavity_at_0": 56048,
+        "wronskian_log_concavity_at_quarter_float": -99718968.25,
+        "sturm_Rp_roots_in_0_quarter": 0
+      },
+      {
+        "m": 8,
+        "V_cubic": 50,
+        "d": 11,
+        "R_prime_0": 772,
+        "R_prime_quarter_float": 9945048.0,
+        "markov_ratio_float": 0.24241,
+        "wronskian_log_concavity_at_0": 32961648,
+        "wronskian_log_concavity_at_quarter_float": -24730659702208.0,
+        "sturm_Rp_roots_in_0_quarter": 0
+      },
+      {
+        "m": 12,
+        "V_cubic": 74,
+        "d": 17,
+        "R_prime_0": 12292,
+        "R_prime_quarter_float": 40722726972.0,
+        "markov_ratio_float": 0.156863,
+        "wronskian_log_concavity_at_0": 137287909488,
+        "wronskian_log_concavity_at_quarter_float": -4.145817075954249e+20,
+        "sturm_Rp_roots_in_0_quarter": 0
+      }
+    ]
+  },
+  "kill_target_2_degree_drop_and_delta2_stress": {
+    "verdict": "DEGREE DROP d_expected(V) - d(G) REACHES 2 ALREADY AT V=24 (OEIS A007021) AND 3 AT V=32 ON STRICTLY 4-CONNECTED PLANAR CUBICS; DROPPING d(G) INFLATES c_k(G) RATHER THAN PINCHING delta_2(G)!",
+    "census_1800_drop_histogram_vt_drop": {
+      "VT10_drop1": 1,
+      "VT12_drop1": 9,
+      "VT13_drop1": 1,
+      "VT14_drop1": 188,
+      "VT14_drop2": 1
+    },
+    "total_census_degree_drop_graphs": 200,
+    "min_R2_across_all_200_census_degree_drops": 48,
+    "min_c2_on_census_degree_drops": {
+      "frac": "199/24",
+      "float": 8.291666666666666,
+      "witness": "C4_14_277",
+      "non_drop_census_min_c2_comparison": 4.0
+    },
+    "min_ck_on_census_degree_drops": {
+      "frac": "31/8",
+      "float": 3.875,
+      "witness": "C4_14_618"
+    },
+    "verified_strict_4conn_drop_ge_2_and_3_witnesses": [
+      {
+        "name": "Census_VT14_Drop2_C14_218",
+        "V_T": 14,
+        "V_cubic": 24,
+        "V_mod_4": 0,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          8
+        ],
+        "d_expected": 5,
+        "d_actual": 3,
+        "degree_drop": 2,
+        "tait": 114,
+        "R1": 36,
+        "R2": 276,
+        "delta_2": 564,
+        "c2_frac": "55/4",
+        "c2_float": 13.75,
+        "min_ck_frac": "5",
+        "min_ck_float": 5.0,
+        "ck_floats": [
+          2.0,
+          5.0,
+          13.75,
+          38.0
+        ],
+        "R": [
+          2,
+          36,
+          276,
+          624
+        ],
+        "b": [
+          2,
+          60,
+          660,
+          2432
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            13,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            13
+          ],
+          [
+            0,
+            13,
+            5
+          ],
+          [
+            0,
+            5,
+            6
+          ],
+          [
+            0,
+            6,
+            7
+          ],
+          [
+            0,
+            7,
+            8
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            10,
+            1,
+            9
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            0,
+            9,
+            1
+          ],
+          [
+            1,
+            11,
+            2
+          ],
+          [
+            12,
+            3,
+            2
+          ],
+          [
+            12,
+            4,
+            3
+          ],
+          [
+            12,
+            6,
+            4
+          ],
+          [
+            5,
+            4,
+            6
+          ],
+          [
+            12,
+            7,
+            6
+          ],
+          [
+            12,
+            8,
+            7
+          ],
+          [
+            12,
+            10,
+            8
+          ],
+          [
+            9,
+            8,
+            10
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            12,
+            2,
+            11
+          ],
+          [
+            0,
+            1,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ]
+        ]
+      },
+      {
+        "name": "Constructed_VT16_Drop2",
+        "V_T": 16,
+        "V_cubic": 28,
+        "V_mod_4": 0,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7,
+          7,
+          11
+        ],
+        "d_expected": 6,
+        "d_actual": 4,
+        "degree_drop": 2,
+        "tait": 132,
+        "R1": 56,
+        "R2": 312,
+        "delta_2": 984,
+        "c2_frac": "49/4",
+        "c2_float": 12.25,
+        "min_ck_frac": "11/2",
+        "min_ck_float": 5.5,
+        "ck_floats": [
+          2.0,
+          5.5,
+          12.25,
+          24.0,
+          44.0
+        ],
+        "R": [
+          2,
+          56,
+          312,
+          448,
+          384
+        ],
+        "b": [
+          2,
+          88,
+          1176,
+          6144,
+          11264
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            13,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            13
+          ],
+          [
+            14,
+            13,
+            5
+          ],
+          [
+            14,
+            5,
+            6
+          ],
+          [
+            14,
+            6,
+            7
+          ],
+          [
+            0,
+            7,
+            8
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            0,
+            9,
+            10
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            15,
+            1,
+            11
+          ],
+          [
+            12,
+            3,
+            2
+          ],
+          [
+            12,
+            4,
+            3
+          ],
+          [
+            12,
+            5,
+            4
+          ],
+          [
+            12,
+            6,
+            5
+          ],
+          [
+            12,
+            7,
+            6
+          ],
+          [
+            12,
+            8,
+            7
+          ],
+          [
+            12,
+            9,
+            8
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            15,
+            11,
+            12
+          ],
+          [
+            0,
+            1,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ],
+          [
+            0,
+            13,
+            14
+          ],
+          [
+            0,
+            14,
+            7
+          ],
+          [
+            2,
+            1,
+            15
+          ],
+          [
+            2,
+            15,
+            12
+          ]
+        ]
+      },
+      {
+        "name": "Constructed_VT17_OddHalfV_Drop2",
+        "V_T": 17,
+        "V_cubic": 30,
+        "V_mod_4": 2,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          7,
+          9,
+          12
+        ],
+        "d_expected": 6,
+        "d_actual": 4,
+        "degree_drop": 2,
+        "tait": 120,
+        "R1": 96,
+        "R2": 208,
+        "delta_2": 1360,
+        "c2_frac": "97/6",
+        "c2_float": 16.166667,
+        "min_ck_frac": "8",
+        "min_ck_float": 8.0,
+        "ck_floats": [
+          2.0,
+          8.0,
+          16.1667,
+          27.0,
+          40.0
+        ],
+        "R": [
+          2,
+          96,
+          208,
+          128,
+          -256
+        ],
+        "b": [
+          2,
+          128,
+          1552,
+          6912,
+          10240
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            1,
+            15,
+            13
+          ],
+          [
+            16,
+            3,
+            13
+          ],
+          [
+            4,
+            5,
+            13
+          ],
+          [
+            14,
+            13,
+            5
+          ],
+          [
+            14,
+            5,
+            6
+          ],
+          [
+            14,
+            6,
+            7
+          ],
+          [
+            0,
+            7,
+            8
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            0,
+            9,
+            10
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            15,
+            1,
+            11
+          ],
+          [
+            16,
+            12,
+            3
+          ],
+          [
+            12,
+            4,
+            3
+          ],
+          [
+            12,
+            5,
+            4
+          ],
+          [
+            12,
+            6,
+            5
+          ],
+          [
+            12,
+            7,
+            6
+          ],
+          [
+            12,
+            8,
+            7
+          ],
+          [
+            12,
+            9,
+            8
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            15,
+            11,
+            12
+          ],
+          [
+            0,
+            1,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ],
+          [
+            0,
+            13,
+            14
+          ],
+          [
+            0,
+            14,
+            7
+          ],
+          [
+            2,
+            13,
+            15
+          ],
+          [
+            2,
+            15,
+            12
+          ],
+          [
+            2,
+            12,
+            16
+          ],
+          [
+            2,
+            16,
+            13
+          ]
+        ]
+      },
+      {
+        "name": "Constructed_VT18_Drop3_Champion",
+        "V_T": 18,
+        "V_cubic": 32,
+        "V_mod_4": 0,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          8,
+          9,
+          11
+        ],
+        "d_expected": 7,
+        "d_actual": 4,
+        "degree_drop": 3,
+        "tait": 162,
+        "R1": 70,
+        "R2": 620,
+        "delta_2": 1460,
+        "c2_frac": "413/24",
+        "c2_float": 17.208333,
+        "min_ck_frac": "51/8",
+        "min_ck_float": 6.375,
+        "ck_floats": [
+          2.0,
+          6.375,
+          17.2083,
+          34.1562,
+          54.0
+        ],
+        "R": [
+          2,
+          70,
+          620,
+          -88,
+          -736
+        ],
+        "b": [
+          2,
+          102,
+          1652,
+          8744,
+          13824
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            1,
+            11,
+            13
+          ],
+          [
+            13,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            13
+          ],
+          [
+            14,
+            13,
+            5
+          ],
+          [
+            14,
+            5,
+            6
+          ],
+          [
+            14,
+            6,
+            7
+          ],
+          [
+            17,
+            8,
+            0
+          ],
+          [
+            0,
+            8,
+            9
+          ],
+          [
+            0,
+            9,
+            10
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            0,
+            10,
+            1
+          ],
+          [
+            15,
+            13,
+            11
+          ],
+          [
+            12,
+            3,
+            2
+          ],
+          [
+            12,
+            4,
+            3
+          ],
+          [
+            12,
+            5,
+            4
+          ],
+          [
+            12,
+            6,
+            5
+          ],
+          [
+            12,
+            7,
+            6
+          ],
+          [
+            17,
+            12,
+            8
+          ],
+          [
+            12,
+            9,
+            8
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            16,
+            11,
+            10
+          ],
+          [
+            16,
+            15,
+            11
+          ],
+          [
+            0,
+            1,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ],
+          [
+            0,
+            13,
+            14
+          ],
+          [
+            0,
+            14,
+            7
+          ],
+          [
+            2,
+            13,
+            15
+          ],
+          [
+            16,
+            2,
+            15
+          ],
+          [
+            12,
+            2,
+            16
+          ],
+          [
+            12,
+            16,
+            10
+          ],
+          [
+            7,
+            12,
+            17
+          ],
+          [
+            7,
+            17,
+            0
+          ]
+        ]
+      },
+      {
+        "name": "Constructed_VT20_Drop2",
+        "V_T": 20,
+        "V_cubic": 36,
+        "V_mod_4": 0,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7,
+          8,
+          8,
+          10
+        ],
+        "d_expected": 8,
+        "d_actual": 6,
+        "degree_drop": 2,
+        "tait": 540,
+        "R1": 66,
+        "R2": 928,
+        "delta_2": 2248,
+        "c2_frac": "341/30",
+        "c2_float": 11.366667,
+        "min_ck_frac": "19/4",
+        "min_ck_float": 4.75,
+        "ck_floats": [
+          2.0,
+          4.75,
+          11.3667,
+          25.8781,
+          53.9083,
+          102.5625,
+          180.0
+        ],
+        "R": [
+          2,
+          66,
+          928,
+          5156,
+          6128,
+          -704,
+          -1280
+        ],
+        "b": [
+          2,
+          114,
+          2728,
+          33124,
+          207008,
+          630144,
+          737280
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            2,
+            15,
+            13
+          ],
+          [
+            5,
+            6,
+            4
+          ],
+          [
+            13,
+            4,
+            6
+          ],
+          [
+            0,
+            13,
+            6
+          ],
+          [
+            0,
+            6,
+            7
+          ],
+          [
+            8,
+            12,
+            16
+          ],
+          [
+            9,
+            1,
+            16
+          ],
+          [
+            10,
+            1,
+            9
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            1,
+            13,
+            16
+          ],
+          [
+            11,
+            12,
+            17
+          ],
+          [
+            14,
+            17,
+            12
+          ],
+          [
+            12,
+            5,
+            3
+          ],
+          [
+            4,
+            3,
+            5
+          ],
+          [
+            12,
+            8,
+            5
+          ],
+          [
+            6,
+            5,
+            7
+          ],
+          [
+            7,
+            5,
+            8
+          ],
+          [
+            9,
+            16,
+            12
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            15,
+            14,
+            12
+          ],
+          [
+            0,
+            16,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ],
+          [
+            17,
+            14,
+            2
+          ],
+          [
+            15,
+            2,
+            14
+          ],
+          [
+            3,
+            13,
+            15
+          ],
+          [
+            3,
+            15,
+            12
+          ],
+          [
+            7,
+            8,
+            16
+          ],
+          [
+            7,
+            16,
+            0
+          ],
+          [
+            18,
+            11,
+            17
+          ],
+          [
+            19,
+            18,
+            17
+          ],
+          [
+            1,
+            11,
+            18
+          ],
+          [
+            19,
+            1,
+            18
+          ],
+          [
+            2,
+            1,
+            19
+          ],
+          [
+            2,
+            19,
+            17
+          ]
+        ]
+      },
+      {
+        "name": "Constructed_VT22_Drop2",
+        "V_T": 22,
+        "V_cubic": 40,
+        "V_mod_4": 0,
+        "strictly_4conn": true,
+        "tri_degree_seq": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7,
+          8,
+          8,
+          9,
+          11
+        ],
+        "d_expected": 9,
+        "d_actual": 7,
+        "degree_drop": 2,
+        "tait": 576,
+        "R1": 84,
+        "R2": 1330,
+        "delta_2": 3346,
+        "c2_frac": "287/24",
+        "c2_float": 11.958333,
+        "min_ck_frac": "5",
+        "min_ck_float": 5.0,
+        "ck_floats": [
+          2.0,
+          5.0,
+          11.9583,
+          24.5661,
+          45.1804,
+          76.936,
+          124.0,
+          192.0
+        ],
+        "R": [
+          2,
+          84,
+          1330,
+          3788,
+          5968,
+          2400,
+          4096,
+          512
+        ],
+        "b": [
+          2,
+          140,
+          4018,
+          55028,
+          404816,
+          1654432,
+          3555328,
+          3145728
+        ],
+        "pure_python_dp_cw": 6,
+        "tri_faces": [
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            2,
+            15,
+            13
+          ],
+          [
+            5,
+            6,
+            4
+          ],
+          [
+            13,
+            4,
+            6
+          ],
+          [
+            6,
+            21,
+            13
+          ],
+          [
+            20,
+            7,
+            0
+          ],
+          [
+            8,
+            12,
+            16
+          ],
+          [
+            9,
+            1,
+            16
+          ],
+          [
+            10,
+            1,
+            9
+          ],
+          [
+            11,
+            1,
+            10
+          ],
+          [
+            1,
+            13,
+            16
+          ],
+          [
+            17,
+            18,
+            12
+          ],
+          [
+            14,
+            17,
+            12
+          ],
+          [
+            12,
+            5,
+            3
+          ],
+          [
+            4,
+            3,
+            5
+          ],
+          [
+            12,
+            8,
+            5
+          ],
+          [
+            20,
+            5,
+            7
+          ],
+          [
+            7,
+            5,
+            8
+          ],
+          [
+            9,
+            16,
+            12
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            15,
+            14,
+            12
+          ],
+          [
+            0,
+            16,
+            13
+          ],
+          [
+            3,
+            4,
+            13
+          ],
+          [
+            17,
+            14,
+            2
+          ],
+          [
+            15,
+            2,
+            14
+          ],
+          [
+            3,
+            13,
+            15
+          ],
+          [
+            3,
+            15,
+            12
+          ],
+          [
+            7,
+            8,
+            16
+          ],
+          [
+            7,
+            16,
+            0
+          ],
+          [
+            11,
+            12,
+            18
+          ],
+          [
+            19,
+            18,
+            17
+          ],
+          [
+            1,
+            11,
+            18
+          ],
+          [
+            19,
+            1,
+            18
+          ],
+          [
+            2,
+            1,
+            19
+          ],
+          [
+            2,
+            19,
+            17
+          ],
+          [
+            21,
+            5,
+            20
+          ],
+          [
+            21,
+            20,
+            0
+          ],
+          [
+            6,
+            5,
+            21
+          ],
+          [
+            0,
+            13,
+            21
+          ]
+        ]
+      }
+    ],
+    "verified_splice3x_vt30_v56_drop2": {
+      "V_T": 30,
+      "V_cubic": 56,
+      "d_expected": 13,
+      "d_actual": 11,
+      "degree_drop": 2,
+      "tait": 4896,
+      "R1": 84,
+      "R2": 1844,
+      "c2_float": 7.913636,
+      "min_ck_float": 3.909091
+    }
+  },
+  "kill_target_3_komuro_flip_stepwise_dominance_failure": {
+    "verdict": "KILLED \u2014 Pure stepwise 4-connected Komuro diagonal-flip dominance induction (B_G >= B_{G'} or Delta_G >= Delta_{G'}) is PROVABLY IMPOSSIBLE due to local extrema AND total-incomparability traps where 100% of incident 4-connected flips have strictly mixed signs (+ and -).",
+    "by_vt_7_to_14": {
+      "7": {
+        "V_T": 7,
+        "V_cubic": 10,
+        "total_4conn": 1,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 0,
+        "local_min_traps_no_B_decrease": 0,
+        "local_max_traps_no_B_increase": 0,
+        "local_min_traps_no_Delta_decrease": 0,
+        "local_max_traps_no_Delta_increase": 0,
+        "total_incomparability_traps_all_flips_mixed_B": [],
+        "total_incomparability_traps_all_flips_mixed_Delta": []
+      },
+      "8": {
+        "V_T": 8,
+        "V_cubic": 12,
+        "total_4conn": 2,
+        "isolated_in_4conn_flip_graph": 2,
+        "non_isolated": 0,
+        "local_min_traps_no_B_decrease": 0,
+        "local_max_traps_no_B_increase": 0,
+        "local_min_traps_no_Delta_decrease": 0,
+        "local_max_traps_no_Delta_increase": 0,
+        "total_incomparability_traps_all_flips_mixed_B": [],
+        "total_incomparability_traps_all_flips_mixed_Delta": []
+      },
+      "9": {
+        "V_T": 9,
+        "V_cubic": 14,
+        "total_4conn": 4,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 3,
+        "local_min_traps_no_B_decrease": 1,
+        "local_max_traps_no_B_increase": 1,
+        "local_min_traps_no_Delta_decrease": 1,
+        "local_max_traps_no_Delta_increase": 1,
+        "total_incomparability_traps_all_flips_mixed_B": [],
+        "total_incomparability_traps_all_flips_mixed_Delta": []
+      },
+      "10": {
+        "V_T": 10,
+        "V_cubic": 16,
+        "total_4conn": 10,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 9,
+        "local_min_traps_no_B_decrease": 1,
+        "local_max_traps_no_B_increase": 4,
+        "local_min_traps_no_Delta_decrease": 2,
+        "local_max_traps_no_Delta_increase": 4,
+        "total_incomparability_traps_all_flips_mixed_B": [],
+        "total_incomparability_traps_all_flips_mixed_Delta": []
+      },
+      "11": {
+        "V_T": 11,
+        "V_cubic": 18,
+        "total_4conn": 25,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 24,
+        "local_min_traps_no_B_decrease": 4,
+        "local_max_traps_no_B_increase": 7,
+        "local_min_traps_no_Delta_decrease": 4,
+        "local_max_traps_no_Delta_increase": 7,
+        "total_incomparability_traps_all_flips_mixed_B": [
+          "C4_11_6"
+        ],
+        "total_incomparability_traps_all_flips_mixed_Delta": [
+          "C4_11_6"
+        ]
+      },
+      "12": {
+        "V_T": 12,
+        "V_cubic": 20,
+        "total_4conn": 87,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 86,
+        "local_min_traps_no_B_decrease": 6,
+        "local_max_traps_no_B_increase": 20,
+        "local_min_traps_no_Delta_decrease": 6,
+        "local_max_traps_no_Delta_increase": 20,
+        "total_incomparability_traps_all_flips_mixed_B": [
+          "C4_12_52"
+        ],
+        "total_incomparability_traps_all_flips_mixed_Delta": [
+          "C4_12_52"
+        ]
+      },
+      "13": {
+        "V_T": 13,
+        "V_cubic": 22,
+        "total_4conn": 313,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 312,
+        "local_min_traps_no_B_decrease": 11,
+        "local_max_traps_no_B_increase": 50,
+        "local_min_traps_no_Delta_decrease": 12,
+        "local_max_traps_no_Delta_increase": 50,
+        "total_incomparability_traps_all_flips_mixed_B": [],
+        "total_incomparability_traps_all_flips_mixed_Delta": []
+      },
+      "14": {
+        "V_T": 14,
+        "V_cubic": 24,
+        "total_4conn": 1357,
+        "isolated_in_4conn_flip_graph": 1,
+        "non_isolated": 1356,
+        "local_min_traps_no_B_decrease": 48,
+        "local_max_traps_no_B_increase": 130,
+        "local_min_traps_no_Delta_decrease": 52,
+        "local_max_traps_no_Delta_increase": 130,
+        "total_incomparability_traps_all_flips_mixed_B": [
+          "C4_14_1087"
+        ],
+        "total_incomparability_traps_all_flips_mixed_Delta": [
+          "C4_14_1087"
+        ]
+      }
+    },
+    "pure_python_verified_total_incomparability_traps": [
+      {
+        "name": "C4_11_6",
+        "V_T": 11,
+        "V_cubic": 18,
+        "d": 3,
+        "R": [
+          2,
+          56,
+          176,
+          -448
+        ],
+        "b": [
+          2,
+          80,
+          720,
+          1280
+        ],
+        "delta": [
+          0,
+          56,
+          624,
+          1152
+        ],
+        "num_distinct_4conn_flip_neighbors": 2,
+        "all_neighbors_mixed_sign_in_B": true,
+        "all_neighbors_mixed_sign_in_Delta": true,
+        "tri_faces": [
+          [
+            0,
+            2,
+            10
+          ],
+          [
+            0,
+            10,
+            8
+          ],
+          [
+            0,
+            8,
+            6
+          ],
+          [
+            0,
+            6,
+            5
+          ],
+          [
+            0,
+            5,
+            9
+          ],
+          [
+            0,
+            9,
+            3
+          ],
+          [
+            0,
+            3,
+            2
+          ],
+          [
+            1,
+            4,
+            5
+          ],
+          [
+            1,
+            5,
+            6
+          ],
+          [
+            1,
+            6,
+            7
+          ],
+          [
+            1,
+            7,
+            10
+          ],
+          [
+            1,
+            10,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            1,
+            3,
+            4
+          ],
+          [
+            3,
+            9,
+            4
+          ],
+          [
+            4,
+            9,
+            5
+          ],
+          [
+            6,
+            8,
+            7
+          ],
+          [
+            7,
+            8,
+            10
+          ]
+        ],
+        "neighbors": [
+          {
+            "neighbor": "C4_11_11",
+            "neighbor_d": 3,
+            "neighbor_b": [
+              2,
+              68,
+              680,
+              1408
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              12,
+              40,
+              -128
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              12,
+              40,
+              -128
+            ]
+          },
+          {
+            "neighbor": "C4_11_7",
+            "neighbor_d": 3,
+            "neighbor_b": [
+              2,
+              68,
+              680,
+              1408
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              12,
+              40,
+              -128
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              12,
+              40,
+              -128
+            ]
+          }
+        ]
+      },
+      {
+        "name": "C4_12_52",
+        "V_T": 12,
+        "V_cubic": 20,
+        "d": 4,
+        "R": [
+          2,
+          30,
+          296,
+          416,
+          384
+        ],
+        "b": [
+          2,
+          62,
+          848,
+          4736,
+          9216
+        ],
+        "delta": [
+          0,
+          30,
+          656,
+          4224,
+          8704
+        ],
+        "num_distinct_4conn_flip_neighbors": 3,
+        "all_neighbors_mixed_sign_in_B": true,
+        "all_neighbors_mixed_sign_in_Delta": true,
+        "tri_faces": [
+          [
+            11,
+            1,
+            2
+          ],
+          [
+            11,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            11
+          ],
+          [
+            0,
+            11,
+            5
+          ],
+          [
+            0,
+            5,
+            6
+          ],
+          [
+            0,
+            6,
+            7
+          ],
+          [
+            0,
+            7,
+            8
+          ],
+          [
+            9,
+            1,
+            8
+          ],
+          [
+            0,
+            8,
+            1
+          ],
+          [
+            1,
+            9,
+            2
+          ],
+          [
+            2,
+            9,
+            3
+          ],
+          [
+            10,
+            4,
+            3
+          ],
+          [
+            10,
+            5,
+            4
+          ],
+          [
+            10,
+            6,
+            5
+          ],
+          [
+            10,
+            7,
+            6
+          ],
+          [
+            10,
+            9,
+            7
+          ],
+          [
+            8,
+            7,
+            9
+          ],
+          [
+            10,
+            3,
+            9
+          ],
+          [
+            0,
+            1,
+            11
+          ],
+          [
+            3,
+            4,
+            11
+          ]
+        ],
+        "neighbors": [
+          {
+            "neighbor": "C4_12_27",
+            "neighbor_d": 4,
+            "neighbor_b": [
+              2,
+              66,
+              832,
+              4144,
+              7168
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              -4,
+              16,
+              592,
+              2048
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              -4,
+              16,
+              592,
+              2048
+            ]
+          },
+          {
+            "neighbor": "C4_12_46",
+            "neighbor_d": 4,
+            "neighbor_b": [
+              2,
+              60,
+              842,
+              4744,
+              9216
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              2,
+              6,
+              -8,
+              0
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              2,
+              6,
+              -8,
+              0
+            ]
+          },
+          {
+            "neighbor": "C4_12_76",
+            "neighbor_d": 4,
+            "neighbor_b": [
+              2,
+              64,
+              778,
+              2888,
+              3072
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              -2,
+              70,
+              1848,
+              6144
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              -2,
+              70,
+              1848,
+              6144
+            ]
+          }
+        ]
+      },
+      {
+        "name": "C4_14_1087",
+        "V_T": 14,
+        "V_cubic": 24,
+        "d": 5,
+        "R": [
+          2,
+          100,
+          496,
+          1792,
+          -3392,
+          -768
+        ],
+        "b": [
+          2,
+          140,
+          2416,
+          18624,
+          62912,
+          73728
+        ],
+        "delta": [
+          0,
+          100,
+          2096,
+          17344,
+          60352,
+          71680
+        ],
+        "num_distinct_4conn_flip_neighbors": 1,
+        "all_neighbors_mixed_sign_in_B": true,
+        "all_neighbors_mixed_sign_in_Delta": true,
+        "tri_faces": [
+          [
+            13,
+            1,
+            2
+          ],
+          [
+            13,
+            2,
+            3
+          ],
+          [
+            4,
+            5,
+            1
+          ],
+          [
+            5,
+            6,
+            1
+          ],
+          [
+            6,
+            8,
+            1
+          ],
+          [
+            7,
+            8,
+            6
+          ],
+          [
+            8,
+            9,
+            1
+          ],
+          [
+            0,
+            1,
+            9
+          ],
+          [
+            0,
+            9,
+            10
+          ],
+          [
+            0,
+            10,
+            11
+          ],
+          [
+            0,
+            11,
+            1
+          ],
+          [
+            1,
+            11,
+            2
+          ],
+          [
+            12,
+            3,
+            2
+          ],
+          [
+            12,
+            4,
+            3
+          ],
+          [
+            12,
+            5,
+            4
+          ],
+          [
+            12,
+            7,
+            5
+          ],
+          [
+            6,
+            5,
+            7
+          ],
+          [
+            12,
+            8,
+            7
+          ],
+          [
+            12,
+            9,
+            8
+          ],
+          [
+            12,
+            10,
+            9
+          ],
+          [
+            12,
+            11,
+            10
+          ],
+          [
+            12,
+            2,
+            11
+          ],
+          [
+            13,
+            4,
+            1
+          ],
+          [
+            3,
+            4,
+            13
+          ]
+        ],
+        "neighbors": [
+          {
+            "neighbor": "C4_14_612",
+            "neighbor_d": 5,
+            "neighbor_b": [
+              2,
+              112,
+              2032,
+              17392,
+              65408,
+              86016
+            ],
+            "diff_b_G_minus_H": [
+              0,
+              28,
+              384,
+              1232,
+              -2496,
+              -12288
+            ],
+            "diff_delta_G_minus_H": [
+              0,
+              28,
+              384,
+              1232,
+              -2496,
+              -12288
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "kill_target_4_nonplanar_and_snark_controls": {
+    "part_4A_R5_and_S70_exact_annihilation_theorem": {
+      "theorem": "While a single 7-vertex block B = Petersen - P_3 has 36/120 nonzero S_5 states in gl_lambda and 130/945 nonzero Brauer states in so(N), the 35-vertex 5-spoke snark half-graph R_5 admits an internal spoke-fixing involution iota_{R_5} = prod_{c=0}^4 (3_c 7_c)(4_c 5_c)(8_c 9_c)(6_c) reversing orientation at all 5 (odd!) spoke vertices {6_0..6_4}. Consequently Z_{gl}(R_5) === 0, Z_{so(N)}(R_5) === 0, and every graph G = R_5 U_5 T (including S_40 and S_70 under every rotation system) has Q_G(t) === 0, B_G(u) === 0, and P_G^{sp}(u) === 0.",
+      "single_block_B_nonzero_S5_states": 36,
+      "full_R5_nonzero_S5_states": 0,
+      "iota_R5_fixed_reversed_vertices": 5,
+      "evaluated_R5_and_S70_snarks": [
+        {
+          "name": "R5_AsymTree38",
+          "V": 38,
+          "E": 57,
+          "ribbon_genus": 6,
+          "tait_count": 0,
+          "slN_dp_cutwidth": 8,
+          "slN_dp_peak_states": 4012,
+          "Q_G": [
+            0
+          ],
+          "B_G": [
+            0
+          ],
+          "soN_sp2u": {
+            "proved_identically_zero_by_odd_involution_iota_R5": true,
+            "direct_brauer_dp_verified_zero": true,
+            "brauer_cw": 8,
+            "brauer_peak_states": 42500
+          }
+        },
+        {
+          "name": "R5_StarCycle40_Pentagon",
+          "V": 40,
+          "E": 60,
+          "ribbon_genus": 6,
+          "tait_count": 0,
+          "slN_dp_cutwidth": 9,
+          "slN_dp_peak_states": 12793,
+          "Q_G": [
+            0
+          ],
+          "B_G": [
+            0
+          ],
+          "soN_sp2u": {
+            "proved_identically_zero_by_odd_involution_iota_R5": true
+          }
+        },
+        {
+          "name": "R5_StarCycle40_Pentagram_S40",
+          "V": 40,
+          "E": 60,
+          "ribbon_genus": 6,
+          "tait_count": 0,
+          "slN_dp_cutwidth": 9,
+          "slN_dp_peak_states": 9158,
+          "Q_G": [
+            0
+          ],
+          "B_G": [
+            0
+          ],
+          "soN_sp2u": {
+            "proved_identically_zero_by_odd_involution_iota_R5": true
+          }
+        },
+        {
+          "name": "S70_PlanarBlock_CCW_CCW",
+          "V": 70,
+          "E": 105,
+          "ribbon_genus": 8,
+          "tait_count": 0,
+          "slN_dp_cutwidth": 10,
+          "slN_dp_peak_states": 51572,
+          "Q_G": [
+            0
+          ],
+          "B_G": [
+            0
+          ],
+          "soN_sp2u": {
+            "proved_identically_zero_by_odd_involution_iota_R5": true
+          }
+        },
+        {
+          "name": "S70_Alternating_CCW_CW",
+          "V": 70,
+          "E": 105,
+          "ribbon_genus": 8,
+          "tait_count": 0,
+          "slN_dp_cutwidth": 10,
+          "slN_dp_peak_states": 51572,
+          "Q_G": [
+            0
+          ],
+          "B_G": [
+            0
+          ],
+          "soN_sp2u": {
+            "proved_identically_zero_by_odd_involution_iota_R5": true
+          }
+        }
+      ]
+    },
+    "part_4B_boundary_cone_nonplanar_snarks_and_planarity_separation": {
+      "headline_discovery": "BOTH Blanusa1 (V=18, #Tait=0) AND Dot26 (V=26, girth 5, #Tait=0) satisfy R_G(t) > 0 on all of (0, 1/4), B_G(u) >= 0 coefficientwise ([0, 8, 96, 0] and [0, 0, 0, 136, 320, 0]), AND P_G^{sp}(u) >= 0 / Q_G^{sp}(u) >= 0 coefficientwise (strictly > 0 on u^1..u^9 resp. u^1..u^12, vanishing only at u^0 = 0 and top planar degrees)!",
+      "exact_separation_mechanism": {
+        "slN_bernstein": "For any abstract non-planar graph G, every vertex-twisted rotation sigma_A embeds G in genus g(sigma_A) >= gamma_min(G) >= 1, forcing b_0(G) = R_G(0) = Q_G(0) = 0 (vs. b_0(G) = 2^m >= 2 for planar bridgeless G). Weak cone positivity B_G(u) >= 0 fails to exclude Blanusa1/Dot26; STRICT excess positivity Delta_G(u) = B_G(u) - b_0(G)(1+4u)^d >= 0 anchored at b_0(G) >= 2 is required to force b_d(G) >= b_0(G)*4^d > 0.",
+        "sp2_plus_u_brauer": "In W_tilde_{so(N)}(G), any twisted/untwisted ribbon surface on G has F <= V/2 + chi <= V/2 + 2 loops, with equality chi = 2 (S^2) iff G is planar. Thus [u^{V/2+2}] P_G^{sp}(u) = 2^{m-1} >= 1 iff G is planar bridgeless (vs. 0 for non-planar G; deficit >= 2 when G does not embed in RP^2, as on Blanusa1 deg 9 < 11 and Dot26 deg 12 < 15), while P_G^{sp}(0) = 4^{V/2} #Tait(G). Proving #Tait > 0 via sp(2+u) requires strict downward coefficient propagation from u^{V/2+2} to u^0."
+      },
+      "controls": [
+        {
+          "name": "Petersen_T2",
+          "category": "nonplanar_snark",
+          "V": 10,
+          "ribbon_genus": 1,
+          "tait_count": 0,
+          "Q_G": [
+            0
+          ],
+          "R_G": [
+            0
+          ],
+          "d_R": -1,
+          "R_at_0_b0": 0,
+          "R_at_quarter": "0",
+          "R_sturm_roots_in_open_0_quarter": 0,
+          "B_G_bernstein": [
+            0
+          ],
+          "B_G_all_coeffs_nonnegative": true,
+          "sp2_plus_u": {
+            "brauer_cw": 6,
+            "brauer_peak_states": 130,
+            "expected_planar_deg_P": 7,
+            "actual_deg_P": -1,
+            "degree_deficit_at_u_infinity": null,
+            "P_sp_coeffs": [
+              0
+            ],
+            "Q_sp_coeffs": null,
+            "P_sp_all_coeffs_nonnegative": true,
+            "P_sp_u1_to_deg_strictly_positive": false,
+            "P_sp_at_u0": 0
+          }
+        },
+        {
+          "name": "Heawood_T2",
+          "category": "nonplanar_toroidal_3colorable",
+          "V": 14,
+          "ribbon_genus": 1,
+          "tait_count": 48,
+          "Q_G": [
+            0,
+            16,
+            -336,
+            320
+          ],
+          "R_G": [
+            0,
+            16,
+            -320
+          ],
+          "d_R": 2,
+          "R_at_0_b0": 0,
+          "R_at_quarter": "-16",
+          "R_sturm_roots_in_open_0_quarter": 1,
+          "B_G_bernstein": [
+            0,
+            16,
+            -256
+          ],
+          "B_G_all_coeffs_nonnegative": false,
+          "sp2_plus_u": {
+            "brauer_cw": 7,
+            "brauer_peak_states": 1385,
+            "expected_planar_deg_P": 9,
+            "actual_deg_P": 7,
+            "degree_deficit_at_u_infinity": 2,
+            "P_sp_coeffs": [
+              -786432,
+              -1225216,
+              -749184,
+              -227200,
+              -34496,
+              -2016,
+              56,
+              8
+            ],
+            "Q_sp_coeffs": [
+              -32768,
+              -15552,
+              -2080,
+              -16,
+              8
+            ],
+            "P_sp_all_coeffs_nonnegative": false,
+            "P_sp_u1_to_deg_strictly_positive": false,
+            "P_sp_at_u0": -786432
+          }
+        },
+        {
+          "name": "Blanusa1",
+          "category": "nonplanar_snark_NONNEGATIVE_CONE_WITNESS",
+          "V": 18,
+          "ribbon_genus": 4,
+          "tait_count": 0,
+          "Q_G": [
+            0,
+            8,
+            24,
+            -288,
+            256
+          ],
+          "R_G": [
+            0,
+            8,
+            32,
+            -256
+          ],
+          "d_R": 3,
+          "R_at_0_b0": 0,
+          "R_at_quarter": "0",
+          "R_sturm_roots_in_open_0_quarter": 0,
+          "B_G_bernstein": [
+            0,
+            8,
+            96,
+            0
+          ],
+          "B_G_all_coeffs_nonnegative": true,
+          "sp2_plus_u": {
+            "brauer_cw": 6,
+            "brauer_peak_states": 368,
+            "expected_planar_deg_P": 11,
+            "actual_deg_P": 9,
+            "degree_deficit_at_u_infinity": 2,
+            "P_sp_coeffs": [
+              0,
+              2165760,
+              4044672,
+              3188384,
+              1394016,
+              372000,
+              62448,
+              6486,
+              384,
+              10
+            ],
+            "Q_sp_coeffs": [
+              0,
+              90240,
+              70768,
+              22344,
+              3580,
+              294,
+              10
+            ],
+            "P_sp_all_coeffs_nonnegative": true,
+            "P_sp_u1_to_deg_strictly_positive": true,
+            "P_sp_at_u0": 0
+          }
+        },
+        {
+          "name": "Dot26",
+          "category": "nonplanar_girth5_snark_NONNEGATIVE_CONE_WITNESS",
+          "V": 26,
+          "ribbon_genus": 6,
+          "tait_count": 0,
+          "Q_G": [
+            0,
+            0,
+            0,
+            136,
+            -904,
+            1664,
+            -896
+          ],
+          "R_G": [
+            0,
+            0,
+            0,
+            136,
+            -768,
+            896
+          ],
+          "d_R": 5,
+          "R_at_0_b0": 0,
+          "R_at_quarter": "0",
+          "R_sturm_roots_in_open_0_quarter": 0,
+          "B_G_bernstein": [
+            0,
+            0,
+            0,
+            136,
+            320,
+            0
+          ],
+          "B_G_all_coeffs_nonnegative": true,
+          "sp2_plus_u": {
+            "brauer_cw": 6,
+            "brauer_peak_states": 383,
+            "expected_planar_deg_P": 15,
+            "actual_deg_P": 12,
+            "degree_deficit_at_u_infinity": 3,
+            "P_sp_coeffs": [
+              0,
+              96629760,
+              289308672,
+              368869824,
+              267924096,
+              124593808,
+              39347504,
+              8689844,
+              1352960,
+              146507,
+              10559,
+              457,
+              9
+            ],
+            "Q_sp_coeffs": [
+              0,
+              4026240,
+              7692768,
+              5525904,
+              2124560,
+              497056,
+              74046,
+              6941,
+              376,
+              9
+            ],
+            "P_sp_all_coeffs_nonnegative": true,
+            "P_sp_u1_to_deg_strictly_positive": true,
+            "P_sp_at_u0": 0
+          }
+        },
+        {
+          "name": "Blanusa1_3cut_Heawood",
+          "category": "nonplanar_3conn_snark_MIXED_SIGN",
+          "V": 30,
+          "ribbon_genus": 5,
+          "tait_count": 0,
+          "Q_G": [
+            0,
+            0,
+            64,
+            -1088,
+            -6144,
+            48128,
+            -40960
+          ],
+          "R_G": [
+            0,
+            0,
+            64,
+            -1024,
+            -7168,
+            40960
+          ],
+          "d_R": 5,
+          "R_at_0_b0": 0,
+          "R_at_quarter": "0",
+          "R_sturm_roots_in_open_0_quarter": 1,
+          "B_G_bernstein": [
+            0,
+            0,
+            64,
+            -256,
+            -12288,
+            0
+          ],
+          "B_G_all_coeffs_nonnegative": false,
+          "sp2_plus_u": null
+        }
+      ]
+    }
+  },
+  "zero_trust_pure_python_verified_champions": [
+    {
+      "name": "Prism_5_MaxPosMarkov",
+      "V_cubic": 10,
+      "d": 1,
+      "tait": 30,
+      "R": [
+        2,
+        32
+      ]
+    },
+    {
+      "name": "WM3_m2_Tube4ad2_MaxNegMarkov",
+      "V_cubic": 14,
+      "d": 2,
+      "tait": 12,
+      "R": [
+        2,
+        22,
+        -56
+      ]
+    },
+    {
+      "name": "Dodecahedron",
+      "V_cubic": 20,
+      "d": 4,
+      "tait": 60,
+      "R": [
+        2,
+        22,
+        228,
+        -232,
+        480
+      ]
+    }
+  ]
+}

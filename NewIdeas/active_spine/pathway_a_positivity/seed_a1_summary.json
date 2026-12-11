@@ -1,0 +1,2300 @@
+{
+  "seed": "A1",
+  "title": "Genus-2 Petrie Anatomy, Degree-Drop Floor, and Unconditional b_2(G) Bounds",
+  "status": "PASS",
+  "elapsed_seconds": 24.616,
+  "epistemic_ledger": {
+    "I_proved_theorems": [
+      "Theorem A1.1 (Cycle-Space Parity Character): (-1)^|A| = (-1)^|E(C)| for all cuts C = delta_G(A) in any cubic graph; on planar bridgeless G = T*, epsilon_T(C) = (-1)^|E(C)| is a character on (Z_1(T; F_2), ^), and both g(C) and epsilon_T(C) factor over connected components and 1-cut-vertex wedges.",
+      "Theorem A1.2 (Disconnected & 1-Vertex-Wedge g=2 Sign Law): Every 2-component C_1 |_| C_2 and 1-cut-vertex B_1 v_w B_2 g=2 Eulerian subgraph has g=1 parts from {K_{2,2r} (+1), K_{2,2,2} (+1), K_{2,2r-1}+uv (-1)} with sign epsilon_T(C_1)*epsilon_T(C_2); on strictly 4-connected T, facial triangles tau in F(T) are the ONLY negative g=1 subgraphs.",
+      "Theorem A1.3 (Degree-Floor & Double-IHX 4-Face Reduction): Zero strictly 4-connected planar cubics have d(G) = 0; d(G) = 1 requires #Tait(G) = 6 + (3/4)*R_1(G) (uniquely Cube V=8 and Prism5 V=10 for V <= 24); all d(G) in {0, 1} already satisfy B_G(u) > 0 unconditionally by Paper 5 Theorem 2; for 4 | V, double IHX across any 4-face edge gives [t^{(V-4)/4}] R_G = [t^{(V-4)/4}] R_{G_XX}.",
+      "Theorem A1.4 (2-/3-Cut k=2 Reduction, Unconditional d(G)=2 Positivity, & d(G)=3 Bridge): delta_2(G) > 0 on all bridgeless planar cubics (d >= 2) reduces unconditionally to strictly 4-connected planar cubics; EVERY planar bridgeless cubic with d(G) = 2 satisfies b_2(G) = (16/3)*#Tait(G) >= 16*b_0(G) >= 32 > 0 (and delta_2 >= 32, b_2 >= 64 for strictly 4-connected G, unconditionally closing J84_Dual, Tube4_2, and T10_2); for d(G) = 3 and b_0 = 2, delta_2(G) = 4*R_1(G) + 16*(#Tait(G)/3 - 2) - R_3(G)/4."
+    ],
+    "II_falsified_hypotheses": [
+      "Falsified A1.F1 (Global Odd-Flip / Symmetry Cause of Top-Genus Cancellation): 141 / 200 (70.5%) strictly 4-connected degree-drop graphs in V_T <= 14 have trivial automorphism group |Aut(T)| = 1 (e.g., VT12_51 at V=20 and VT13_131 at V=22); double degree-drop d = d_ceil - 2 also occurs (VT14_218 at V=24, d=3 < 5).",
+      "Falsified A1.F2 (Komuro 4-Connected Diagonal-Flip Monotonicity / Unimodality): 2,182 / 10,601 Komuro flips on V_T = 8..14 change d(G), R_1(G_X) and R_2(G_X) switch signs in both directions, V_T = 14 has 11 local minima of delta_2 and 21 of b_2, and the bipyramid is an isolated component for all V_T >= 7.",
+      "Falsified A1.F3 (Eventual Positivity of Q_2(G) for Large V_T): The strictly 4-connected 1-gadget bipyramid family MG_{m,1}* (V_T = m + 6 >= 11) satisfies Q_2(MG_{m,1}*) = -38 < 0 for all V_T >= 11 (general law Q_2(MG_{m,g}*) = 2g(49g - 68)).",
+      "Falsified A1.F4 (Sectorwise Non-Negativity of Q_2^disc or Q_2^2conn): Q_2^disc < 0 on 876/1,800 graphs in V_T <= 14 (and Q_2^disc(W_m*) = -16 for all m >= 3); Q_2^2conn < 0 on 12/130 graphs in V_T <= 12."
+    ],
+    "III_surviving_conjectures": [
+      {
+        "name": "Conjecture A1.C1 (Strict R_2(G) >= +8 > 0 Threshold for V_T >= 10 Strictly 4-Connected Planar Cubics)",
+        "statement": "Every strictly 4-connected planar cubic G = T* with V_T >= 10 (V >= 16) satisfies R_2(G) = R_1(G) + Q_2(G) >= +8 > 0 (so R_2(G) <= 0 with d(G) >= 2 occurs uniquely on J84_Dual [V_T=8] and Tube4_2 [V_T=9], both of which have d(G)=2 and are already closed by Theorem A1.4(ii), thereby closing delta_2(G) > 0 and b_2(G) > 0 for all planar bridgeless cubics without needing a d(G) floor).",
+        "evidence": "1,792 / 1,792 exhaustive strictly 4-connected duals V_T = 10..14 (min R_2 = +8 on VT11_4 = MG_{5,1}*), plus Tube4_m, W_m*, MG_{m,g}*, and fullerenes.",
+        "first_unjustified_step": "Bounding the 2-connected odd-edge g = 2 negative dual Eulerian sector Q_2^{2conn,-}(T) (led by C_5 and Theta_4(1,2,4,2)) below 2 + R_1(G) + Q_2^{disc}(T) + Q_2^{wedge}(T) + Q_2^{2conn,+}(T) for general strictly 4-connected triangulations T on V_T >= 10 vertices."
+      },
+      {
+        "name": "Conjecture A1.C2 (Universal Degree Floor d(G) >= 2 for V >= 12 Strictly 4-Connected Planar Cubics)",
+        "statement": "Every strictly 4-connected planar cubic graph with V >= 12 (V_T >= 8) satisfies d(G) >= 2 (equivalently, never satisfies simultaneous vanishing R_2 = ... = R_{d_ceil} = 0 and #Tait(G) = 6 + (3/4)*R_1(G)).",
+        "evidence": "1,798 / 1,798 exhaustive strictly 4-connected duals V_T = 8..14 (min d = 3 across all 1,757 graphs of V_T = 12..14).",
+        "first_unjustified_step": "Ruling out simultaneous cancellation of all genus coefficients g >= 3 on asymmetric strictly 4-connected triangulations with n_4(T) >= 2 for V_T >= 15."
+      }
+    ]
+  },
+  "gate1_dual_petrie_g2_anatomy": {
+    "direct_2pow_vt6_10_graphs": 18,
+    "mitm_3sector_vt6_12_graphs": 130,
+    "exhaustive_4conn_vt6_14_graphs": 1800,
+    "aggregate_v8_20_disc_pos": {
+      "K_{2,1}+uv (=K3) |_| K_{2,1}+uv (=K3)": 20904,
+      "K_{2,2} (=C4) |_| K_{2,2} (=C4)": 31920,
+      "K_{2,2} (=C4) |_| K_{2,4}": 2522,
+      "K_{2,2} (=C4) |_| K_{2,6}": 18,
+      "K_{2,4} |_| K_{2,4}": 22
+    },
+    "aggregate_v8_20_disc_neg": {
+      "K_{2,1}+uv (=K3) |_| K_{2,2} (=C4)": 55780,
+      "K_{2,1}+uv (=K3) |_| K_{2,4}": 3350,
+      "K_{2,1}+uv (=K3) |_| K_{2,6}": 78
+    },
+    "aggregate_v8_20_wedge_pos": {
+      "K_{2,1}+uv (=K3) v K_{2,1}+uv (=K3)": 16000,
+      "K_{2,2} (=C4) v K_{2,2} (=C4)": 56942,
+      "K_{2,2} (=C4) v K_{2,4}": 12132,
+      "K_{2,2} (=C4) v K_{2,6}": 606,
+      "K_{2,4} v K_{2,4}": 242
+    },
+    "aggregate_v8_20_wedge_neg": {
+      "K_{2,1}+uv (=K3) v K_{2,2} (=C4)": 66524,
+      "K_{2,1}+uv (=K3) v K_{2,4}": 12642,
+      "K_{2,1}+uv (=K3) v K_{2,6}": 1814,
+      "K_{2,1}+uv (=K3) v K_{2,8}": 44
+    },
+    "aggregate_v8_20_2conn_pos_signatures": 45,
+    "aggregate_v8_20_2conn_neg_signatures": 25,
+    "q2_2conn_neg_graphs_v8_20": [
+      {
+        "name": "VT6_0",
+        "V_T": 6,
+        "V": 8,
+        "Q2_disc": 8,
+        "Q2_wedge": -24,
+        "Q2_2conn": -8,
+        "Q2_total": -24
+      },
+      {
+        "name": "VT8_1",
+        "V_T": 8,
+        "V": 12,
+        "Q2_disc": -18,
+        "Q2_wedge": -24,
+        "Q2_2conn": -34,
+        "Q2_total": -76
+      },
+      {
+        "name": "VT9_3",
+        "V_T": 9,
+        "V": 14,
+        "Q2_disc": -22,
+        "Q2_wedge": 0,
+        "Q2_2conn": -56,
+        "Q2_total": -78
+      },
+      {
+        "name": "VT11_2",
+        "V_T": 11,
+        "V": 18,
+        "Q2_disc": -78,
+        "Q2_wedge": 102,
+        "Q2_2conn": -40,
+        "Q2_total": -16
+      },
+      {
+        "name": "VT11_3",
+        "V_T": 11,
+        "V": 18,
+        "Q2_disc": -62,
+        "Q2_wedge": 146,
+        "Q2_2conn": -52,
+        "Q2_total": 32
+      },
+      {
+        "name": "VT11_4",
+        "V_T": 11,
+        "V": 18,
+        "Q2_disc": -46,
+        "Q2_wedge": 60,
+        "Q2_2conn": -52,
+        "Q2_total": -38
+      },
+      {
+        "name": "VT12_2",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -142,
+        "Q2_wedge": 214,
+        "Q2_2conn": -88,
+        "Q2_total": -16
+      },
+      {
+        "name": "VT12_3",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -94,
+        "Q2_wedge": 354,
+        "Q2_2conn": -244,
+        "Q2_total": 16
+      },
+      {
+        "name": "VT12_4",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -78,
+        "Q2_wedge": 132,
+        "Q2_2conn": -92,
+        "Q2_total": -38
+      },
+      {
+        "name": "VT12_5",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -54,
+        "Q2_wedge": 152,
+        "Q2_2conn": -80,
+        "Q2_total": 18
+      },
+      {
+        "name": "VT12_7",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -48,
+        "Q2_wedge": 96,
+        "Q2_2conn": -48,
+        "Q2_total": 0
+      },
+      {
+        "name": "VT12_9",
+        "V_T": 12,
+        "V": 20,
+        "Q2_disc": -40,
+        "Q2_wedge": 92,
+        "Q2_2conn": -44,
+        "Q2_total": 8
+      }
+    ],
+    "q2_conn_neg_graphs_v8_24": [
+      "VT6_0",
+      "VT7_0",
+      "VT8_1",
+      "VT9_3"
+    ],
+    "tube4_2_anatomy": {
+      "name": "VT9_3 (= Tube4_2 = W_2*, dual of Triaugmented Triangular Prism J_51)",
+      "V_T": 9,
+      "V": 14,
+      "d": 2,
+      "R": [
+        2,
+        22,
+        -56
+      ],
+      "Q": [
+        2,
+        20,
+        -78,
+        56
+      ],
+      "delta_2": 32,
+      "b_2": 64,
+      "sharpest_ratio_negR2_over_4dm1R1": "7/11",
+      "Q2_total": -78,
+      "Q2_disc_net": -22,
+      "Q2_disc_pos_subgraphs": {
+        "K_{2,1}+uv (=K3) |_| K_{2,1}+uv (=K3)": 34,
+        "K_{2,2} (=C4) |_| K_{2,2} (=C4)": 27
+      },
+      "Q2_disc_neg_subgraphs": {
+        "K_{2,1}+uv (=K3) |_| K_{2,2} (=C4)": 72
+      },
+      "Q2_wedge_net": 0,
+      "Q2_wedge_pos_subgraphs": {
+        "K_{2,1}+uv (=K3) v K_{2,1}+uv (=K3)": 36,
+        "K_{2,2} (=C4) v K_{2,2} (=C4)": 78
+      },
+      "Q2_wedge_neg_subgraphs": {
+        "K_{2,1}+uv (=K3) v K_{2,2} (=C4)": 114
+      },
+      "Q2_2conn_net": -56,
+      "Q2_2conn_pos_subgraphs": [
+        {
+          "nv": 6,
+          "ne": 6,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "faces": [
+            6,
+            6
+          ],
+          "subgraphs": 158,
+          "Q2_contrib": 316
+        },
+        {
+          "nv": 8,
+          "ne": 10,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4
+          ],
+          "faces": [
+            4,
+            4,
+            6,
+            6
+          ],
+          "subgraphs": 36,
+          "Q2_contrib": 72
+        },
+        {
+          "nv": 7,
+          "ne": 10,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            4,
+            4,
+            6
+          ],
+          "subgraphs": 12,
+          "Q2_contrib": 24
+        },
+        {
+          "nv": 6,
+          "ne": 8,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            5,
+            5
+          ],
+          "subgraphs": 12,
+          "Q2_contrib": 24
+        },
+        {
+          "nv": 9,
+          "ne": 12,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            4,
+            4,
+            4,
+            6,
+            6
+          ],
+          "subgraphs": 10,
+          "Q2_contrib": 20
+        },
+        {
+          "nv": 7,
+          "ne": 12,
+          "degs": [
+            2,
+            2,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            6
+          ],
+          "subgraphs": 6,
+          "Q2_contrib": 12
+        },
+        {
+          "nv": 9,
+          "ne": 16,
+          "degs": [
+            2,
+            2,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            5,
+            5
+          ],
+          "subgraphs": 6,
+          "Q2_contrib": 12
+        },
+        {
+          "nv": 9,
+          "ne": 18,
+          "degs": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            4
+          ],
+          "subgraphs": 4,
+          "Q2_contrib": 8
+        }
+      ],
+      "Q2_2conn_neg_subgraphs": [
+        {
+          "nv": 7,
+          "ne": 9,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            6,
+            6
+          ],
+          "subgraphs": 96,
+          "Q2_contrib": -192
+        },
+        {
+          "nv": 5,
+          "ne": 5,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "faces": [
+            5,
+            5
+          ],
+          "subgraphs": 66,
+          "Q2_contrib": -132
+        },
+        {
+          "nv": 8,
+          "ne": 11,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            4,
+            4,
+            5,
+            6
+          ],
+          "subgraphs": 54,
+          "Q2_contrib": -108
+        },
+        {
+          "nv": 7,
+          "ne": 9,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4
+          ],
+          "faces": [
+            4,
+            4,
+            5,
+            5
+          ],
+          "subgraphs": 18,
+          "Q2_contrib": -36
+        },
+        {
+          "nv": 6,
+          "ne": 9,
+          "degs": [
+            2,
+            2,
+            2,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            6
+          ],
+          "subgraphs": 14,
+          "Q2_contrib": -28
+        },
+        {
+          "nv": 8,
+          "ne": 13,
+          "degs": [
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            4,
+            4,
+            6
+          ],
+          "subgraphs": 12,
+          "Q2_contrib": -24
+        },
+        {
+          "nv": 9,
+          "ne": 13,
+          "degs": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            4,
+            4,
+            6,
+            6
+          ],
+          "subgraphs": 6,
+          "Q2_contrib": -12
+        },
+        {
+          "nv": 8,
+          "ne": 15,
+          "degs": [
+            2,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4
+          ],
+          "faces": [
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            3,
+            4,
+            5
+          ],
+          "subgraphs": 6,
+          "Q2_contrib": -12
+        }
+      ]
+    },
+    "q2_summary_by_vt": [
+      {
+        "V_T": 6,
+        "V": 8,
+        "count": 1,
+        "Q2_neg": 1,
+        "Q2_disc_neg": 0,
+        "Q2_conn_neg": 1,
+        "min_Q2": -24,
+        "min_Q2_witness": "VT6_0",
+        "min_Q2_disc_conn": [
+          8,
+          -32
+        ],
+        "min_R2_for_d_ge_2": null,
+        "min_R2_witness": null
+      },
+      {
+        "V_T": 7,
+        "V": 10,
+        "count": 1,
+        "Q2_neg": 1,
+        "Q2_disc_neg": 0,
+        "Q2_conn_neg": 1,
+        "min_Q2": -32,
+        "min_Q2_witness": "VT7_0",
+        "min_Q2_disc_conn": [
+          0,
+          -32
+        ],
+        "min_R2_for_d_ge_2": null,
+        "min_R2_witness": null
+      },
+      {
+        "V_T": 8,
+        "V": 12,
+        "count": 2,
+        "Q2_neg": 1,
+        "Q2_disc_neg": 1,
+        "Q2_conn_neg": 1,
+        "min_Q2": -76,
+        "min_Q2_witness": "VT8_1",
+        "min_Q2_disc_conn": [
+          -18,
+          -58
+        ],
+        "min_R2_for_d_ge_2": -48,
+        "min_R2_witness": "VT8_1"
+      },
+      {
+        "V_T": 9,
+        "V": 14,
+        "count": 4,
+        "Q2_neg": 1,
+        "Q2_disc_neg": 3,
+        "Q2_conn_neg": 1,
+        "min_Q2": -78,
+        "min_Q2_witness": "VT9_3",
+        "min_Q2_disc_conn": [
+          -22,
+          -56
+        ],
+        "min_R2_for_d_ge_2": -56,
+        "min_R2_witness": "VT9_3"
+      },
+      {
+        "V_T": 10,
+        "V": 16,
+        "count": 10,
+        "Q2_neg": 1,
+        "Q2_disc_neg": 9,
+        "Q2_conn_neg": 0,
+        "min_Q2": -12,
+        "min_Q2_witness": "VT10_1",
+        "min_Q2_disc_conn": [
+          -54,
+          42
+        ],
+        "min_R2_for_d_ge_2": 32,
+        "min_R2_witness": "VT10_3"
+      },
+      {
+        "V_T": 11,
+        "V": 18,
+        "count": 25,
+        "Q2_neg": 3,
+        "Q2_disc_neg": 24,
+        "Q2_conn_neg": 0,
+        "min_Q2": -38,
+        "min_Q2_witness": "VT11_4",
+        "min_Q2_disc_conn": [
+          -46,
+          8
+        ],
+        "min_R2_for_d_ge_2": 8,
+        "min_R2_witness": "VT11_4"
+      },
+      {
+        "V_T": 12,
+        "V": 20,
+        "count": 87,
+        "Q2_neg": 3,
+        "Q2_disc_neg": 74,
+        "Q2_conn_neg": 0,
+        "min_Q2": -38,
+        "min_Q2_witness": "VT12_4",
+        "min_Q2_disc_conn": [
+          -78,
+          40
+        ],
+        "min_R2_for_d_ge_2": 40,
+        "min_R2_witness": "VT12_4"
+      },
+      {
+        "V_T": 13,
+        "V": 22,
+        "count": 313,
+        "Q2_neg": 4,
+        "Q2_disc_neg": 218,
+        "Q2_conn_neg": 0,
+        "min_Q2": -38,
+        "min_Q2_witness": "VT13_4",
+        "min_Q2_disc_conn": [
+          -142,
+          104
+        ],
+        "min_R2_for_d_ge_2": 56,
+        "min_R2_witness": "VT13_11"
+      },
+      {
+        "V_T": 14,
+        "V": 24,
+        "count": 1357,
+        "Q2_neg": 5,
+        "Q2_disc_neg": 547,
+        "Q2_conn_neg": 0,
+        "min_Q2": -38,
+        "min_Q2_witness": "VT14_4",
+        "min_Q2_disc_conn": [
+          -270,
+          232
+        ],
+        "min_R2_for_d_ge_2": 64,
+        "min_R2_witness": "VT14_24"
+      }
+    ],
+    "r2_le_0_witnesses_d_ge_2": [
+      {
+        "name": "VT8_1",
+        "V_T": 8,
+        "V": 12,
+        "d": 2,
+        "R": [
+          2,
+          28,
+          -48
+        ],
+        "Q2_disc": -18,
+        "Q2_conn": -58
+      },
+      {
+        "name": "VT9_3",
+        "V_T": 9,
+        "V": 14,
+        "d": 2,
+        "R": [
+          2,
+          22,
+          -56
+        ],
+        "Q2_disc": -22,
+        "Q2_conn": -56
+      }
+    ]
+  },
+  "gate2_degree_floor_and_cancellation": {
+    "d_eq_0_count": 0,
+    "d_eq_1_graphs": [
+      {
+        "name": "VT6_0",
+        "V_T": 6,
+        "V": 8,
+        "R": [
+          2,
+          24
+        ],
+        "tait": 24,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "name": "VT7_0",
+        "V_T": 7,
+        "V": 10,
+        "R": [
+          2,
+          32
+        ],
+        "tait": 30,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5
+        ]
+      }
+    ],
+    "all_V_12_to_24_have_d_ge_2": true,
+    "total_degree_drop_graphs_vt6_14": 200,
+    "asymmetric_aut1_degree_drop_graphs": 141,
+    "automorphism_dist_on_drops": {
+      "(1,0)": 141,
+      "(1,1)": 51,
+      "(2,0)": 4,
+      "(2,2)": 3,
+      "(3,3)": 1
+    },
+    "n4_dist_on_drops": {
+      "2": 4,
+      "3": 20,
+      "4": 59,
+      "5": 72,
+      "6": 37,
+      "7": 8
+    },
+    "distribution_by_vt": [
+      {
+        "V_T": 6,
+        "V": 8,
+        "d_ceil": 1,
+        "d_distribution": {
+          "1": 1
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=4,d=1": 1
+        }
+      },
+      {
+        "V_T": 7,
+        "V": 10,
+        "d_ceil": 1,
+        "d_distribution": {
+          "1": 1
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=5,d=1": 1
+        }
+      },
+      {
+        "V_T": 8,
+        "V": 12,
+        "d_ceil": 2,
+        "d_distribution": {
+          "2": 2
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=5,d=2": 1,
+          "max_deg=6,d=2": 1
+        }
+      },
+      {
+        "V_T": 9,
+        "V": 14,
+        "d_ceil": 2,
+        "d_distribution": {
+          "2": 4
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=5,d=2": 1,
+          "max_deg=6,d=2": 2,
+          "max_deg=7,d=2": 1
+        }
+      },
+      {
+        "V_T": 10,
+        "V": 16,
+        "d_ceil": 3,
+        "d_distribution": {
+          "2": 1,
+          "3": 9
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=5,d=3": 1,
+          "max_deg=6,d=2": 1,
+          "max_deg=6,d=3": 5,
+          "max_deg=7,d=3": 2,
+          "max_deg=8,d=3": 1
+        }
+      },
+      {
+        "V_T": 11,
+        "V": 18,
+        "d_ceil": 3,
+        "d_distribution": {
+          "3": 25
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=6,d=3": 10,
+          "max_deg=7,d=3": 11,
+          "max_deg=8,d=3": 3,
+          "max_deg=9,d=3": 1
+        }
+      },
+      {
+        "V_T": 12,
+        "V": 20,
+        "d_ceil": 4,
+        "d_distribution": {
+          "3": 9,
+          "4": 78
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=10,d=4": 1,
+          "max_deg=5,d=4": 1,
+          "max_deg=6,d=3": 3,
+          "max_deg=6,d=4": 18,
+          "max_deg=7,d=3": 4,
+          "max_deg=7,d=4": 39,
+          "max_deg=8,d=3": 2,
+          "max_deg=8,d=4": 16,
+          "max_deg=9,d=4": 3
+        }
+      },
+      {
+        "V_T": 13,
+        "V": 22,
+        "d_ceil": 4,
+        "d_distribution": {
+          "3": 1,
+          "4": 312
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=10,d=4": 4,
+          "max_deg=11,d=4": 1,
+          "max_deg=6,d=4": 32,
+          "max_deg=7,d=3": 1,
+          "max_deg=7,d=4": 150,
+          "max_deg=8,d=4": 99,
+          "max_deg=9,d=4": 26
+        }
+      },
+      {
+        "V_T": 14,
+        "V": 24,
+        "d_ceil": 5,
+        "d_distribution": {
+          "3": 1,
+          "4": 188,
+          "5": 1168
+        },
+        "max_deg_T_vs_d": {
+          "max_deg=10,d=4": 4,
+          "max_deg=10,d=5": 33,
+          "max_deg=11,d=5": 4,
+          "max_deg=12,d=5": 1,
+          "max_deg=6,d=4": 10,
+          "max_deg=6,d=5": 49,
+          "max_deg=7,d=4": 84,
+          "max_deg=7,d=5": 465,
+          "max_deg=8,d=3": 1,
+          "max_deg=8,d=4": 66,
+          "max_deg=8,d=5": 465,
+          "max_deg=9,d=4": 24,
+          "max_deg=9,d=5": 151
+        }
+      }
+    ],
+    "notable_degree_drop_witnesses": [
+      {
+        "name": "VT10_5",
+        "V_T": 10,
+        "V": 16,
+        "d": 2,
+        "d_ceil": 3,
+        "drop": 1,
+        "aut_pres_rev": [
+          3,
+          3
+        ],
+        "n4_T": 3,
+        "degs_T": [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6
+        ],
+        "R": [
+          2,
+          24,
+          64
+        ],
+        "tait": 36
+      },
+      {
+        "name": "VT12_7",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 5,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          7,
+          8
+        ],
+        "R": [
+          2,
+          48,
+          48,
+          192
+        ],
+        "tait": 60
+      },
+      {
+        "name": "VT12_9",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 5,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          8
+        ],
+        "R": [
+          2,
+          40,
+          48,
+          -64
+        ],
+        "tait": 42
+      },
+      {
+        "name": "VT12_28",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 4,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7
+        ],
+        "R": [
+          2,
+          30,
+          136,
+          -384
+        ],
+        "tait": 36
+      },
+      {
+        "name": "VT12_30",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 5,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          7,
+          7
+        ],
+        "R": [
+          2,
+          48,
+          516,
+          368
+        ],
+        "tait": 156
+      },
+      {
+        "name": "VT12_48",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 4,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7
+        ],
+        "R": [
+          2,
+          36,
+          312,
+          -160
+        ],
+        "tait": 84
+      },
+      {
+        "name": "VT12_51",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 3,
+        "degs_T": [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6
+        ],
+        "R": [
+          2,
+          28,
+          226,
+          -328
+        ],
+        "tait": 54
+      },
+      {
+        "name": "VT12_60",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 4,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7
+        ],
+        "R": [
+          2,
+          36,
+          228,
+          -336
+        ],
+        "tait": 60
+      },
+      {
+        "name": "VT12_71",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          2,
+          0
+        ],
+        "n4_T": 2,
+        "degs_T": [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6
+        ],
+        "R": [
+          2,
+          26,
+          190,
+          -664
+        ],
+        "tait": 30
+      },
+      {
+        "name": "VT12_73",
+        "V_T": 12,
+        "V": 20,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 4,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6
+        ],
+        "R": [
+          2,
+          36,
+          312,
+          -160
+        ],
+        "tait": 84
+      },
+      {
+        "name": "VT13_131",
+        "V_T": 13,
+        "V": 22,
+        "d": 3,
+        "d_ceil": 4,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 4,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7
+        ],
+        "R": [
+          2,
+          36,
+          382,
+          584
+        ],
+        "tait": 132
+      },
+      {
+        "name": "VT14_11",
+        "V_T": 14,
+        "V": 24,
+        "d": 4,
+        "d_ceil": 5,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 7,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          8,
+          10
+        ],
+        "R": [
+          2,
+          88,
+          88,
+          0,
+          128
+        ],
+        "tait": 90
+      },
+      {
+        "name": "VT14_36",
+        "V_T": 14,
+        "V": 24,
+        "d": 4,
+        "d_ceil": 5,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 6,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          8,
+          9
+        ],
+        "R": [
+          2,
+          54,
+          148,
+          -96,
+          -832
+        ],
+        "tait": 60
+      },
+      {
+        "name": "VT14_80",
+        "V_T": 14,
+        "V": 24,
+        "d": 4,
+        "d_ceil": 5,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 6,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          9
+        ],
+        "R": [
+          2,
+          60,
+          688,
+          544,
+          -128
+        ],
+        "tait": 204
+      },
+      {
+        "name": "VT14_83",
+        "V_T": 14,
+        "V": 24,
+        "d": 4,
+        "d_ceil": 5,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 6,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          9
+        ],
+        "R": [
+          2,
+          46,
+          252,
+          368,
+          -768
+        ],
+        "tait": 96
+      },
+      {
+        "name": "VT14_86",
+        "V_T": 14,
+        "V": 24,
+        "d": 4,
+        "d_ceil": 5,
+        "drop": 1,
+        "aut_pres_rev": [
+          1,
+          0
+        ],
+        "n4_T": 5,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          8,
+          8
+        ],
+        "R": [
+          2,
+          52,
+          522,
+          296,
+          -576
+        ],
+        "tait": 150
+      },
+      {
+        "name": "VT14_218",
+        "V_T": 14,
+        "V": 24,
+        "d": 3,
+        "d_ceil": 5,
+        "drop": 2,
+        "aut_pres_rev": [
+          1,
+          1
+        ],
+        "n4_T": 5,
+        "degs_T": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          8
+        ],
+        "R": [
+          2,
+          36,
+          276,
+          624
+        ],
+        "tait": 114
+      }
+    ],
+    "t10_2_double_ihx_4face_certificate": {
+      "R_I": [
+        2,
+        24,
+        64
+      ],
+      "R_H1": [
+        2,
+        32,
+        32
+      ],
+      "R_X1_Ha": [
+        0,
+        10,
+        88
+      ],
+      "R_XX": [
+        0,
+        2,
+        120
+      ]
+    }
+  },
+  "gate3_charging_and_komuro_analysis": {
+    "composite_d1_d1_checks": {
+      "Cube_2cut_Prism5_delta_2": 1216,
+      "Cube_3cut_Prism5_delta_2": 608
+    },
+    "unconditional_d2_graphs_closed_in_census": 7,
+    "d3_graphs_in_census": 45,
+    "d3_graphs_with_R3_le_0_manifest_pos": 23,
+    "komuro_flip_census": {
+      "total_canonical_edges_vt8_14": 10601,
+      "degree_changing_edges": 2182,
+      "ihx_vt9_11_R1_GX_signs": {
+        "-1": 39,
+        "0": 1,
+        "1": 25
+      },
+      "ihx_vt9_11_R2_GX_signs": {
+        "-1": 31,
+        "1": 34
+      },
+      "ihx_vt9_11_same_d_delta2_jump_signs": {
+        "-1": 31,
+        "1": 31
+      },
+      "by_vt": [
+        {
+          "V_T": 8,
+          "komuro_edges": 0,
+          "same_d_edges": 0,
+          "diff_d_edges": 0,
+          "strict_or_flat_local_min_delta_2_count": 0,
+          "local_min_delta_2_samples": [],
+          "strict_or_flat_local_min_b_2_count": 0,
+          "local_min_b_2_samples": []
+        },
+        {
+          "V_T": 9,
+          "komuro_edges": 2,
+          "same_d_edges": 2,
+          "diff_d_edges": 0,
+          "strict_or_flat_local_min_delta_2_count": 1,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT9_3",
+              "d": 2,
+              "delta_2": 32
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 1,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT9_3",
+              "d": 2,
+              "b_2": 64
+            }
+          ]
+        },
+        {
+          "V_T": 10,
+          "komuro_edges": 10,
+          "same_d_edges": 7,
+          "diff_d_edges": 3,
+          "strict_or_flat_local_min_delta_2_count": 1,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT10_5",
+              "d": 2,
+              "delta_2": 160
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 1,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT10_5",
+              "d": 2,
+              "b_2": 192
+            }
+          ]
+        },
+        {
+          "V_T": 11,
+          "komuro_edges": 53,
+          "same_d_edges": 53,
+          "diff_d_edges": 0,
+          "strict_or_flat_local_min_delta_2_count": 1,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT11_7",
+              "d": 3,
+              "delta_2": 296
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 1,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT11_7",
+              "d": 3,
+              "b_2": 392
+            }
+          ]
+        },
+        {
+          "V_T": 12,
+          "komuro_edges": 282,
+          "same_d_edges": 217,
+          "diff_d_edges": 65,
+          "strict_or_flat_local_min_delta_2_count": 4,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT12_9",
+              "d": 3,
+              "delta_2": 368
+            },
+            {
+              "name": "VT12_71",
+              "d": 3,
+              "delta_2": 398
+            },
+            {
+              "name": "VT12_74",
+              "d": 4,
+              "delta_2": 586
+            },
+            {
+              "name": "VT12_86",
+              "d": 4,
+              "delta_2": 492
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 4,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT12_9",
+              "d": 3,
+              "b_2": 464
+            },
+            {
+              "name": "VT12_71",
+              "d": 3,
+              "b_2": 494
+            },
+            {
+              "name": "VT12_74",
+              "d": 4,
+              "b_2": 778
+            },
+            {
+              "name": "VT12_86",
+              "d": 4,
+              "b_2": 684
+            }
+          ]
+        },
+        {
+          "V_T": 13,
+          "komuro_edges": 1548,
+          "same_d_edges": 1530,
+          "diff_d_edges": 18,
+          "strict_or_flat_local_min_delta_2_count": 7,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT13_32",
+              "d": 4,
+              "delta_2": 648
+            },
+            {
+              "name": "VT13_75",
+              "d": 4,
+              "delta_2": 536
+            },
+            {
+              "name": "VT13_106",
+              "d": 4,
+              "delta_2": 536
+            },
+            {
+              "name": "VT13_197",
+              "d": 4,
+              "delta_2": 752
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 7,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT13_32",
+              "d": 4,
+              "b_2": 840
+            },
+            {
+              "name": "VT13_75",
+              "d": 4,
+              "b_2": 728
+            },
+            {
+              "name": "VT13_106",
+              "d": 4,
+              "b_2": 728
+            },
+            {
+              "name": "VT13_197",
+              "d": 4,
+              "b_2": 944
+            }
+          ]
+        },
+        {
+          "V_T": 14,
+          "komuro_edges": 8706,
+          "same_d_edges": 6610,
+          "diff_d_edges": 2096,
+          "strict_or_flat_local_min_delta_2_count": 11,
+          "local_min_delta_2_samples": [
+            {
+              "name": "VT14_218",
+              "d": 3,
+              "delta_2": 564
+            },
+            {
+              "name": "VT14_233",
+              "d": 4,
+              "delta_2": 624
+            },
+            {
+              "name": "VT14_277",
+              "d": 4,
+              "delta_2": 604
+            },
+            {
+              "name": "VT14_472",
+              "d": 4,
+              "delta_2": 674
+            }
+          ],
+          "strict_or_flat_local_min_b_2_count": 21,
+          "local_min_b_2_samples": [
+            {
+              "name": "VT14_218",
+              "d": 3,
+              "b_2": 660
+            },
+            {
+              "name": "VT14_233",
+              "d": 4,
+              "b_2": 816
+            },
+            {
+              "name": "VT14_277",
+              "d": 4,
+              "b_2": 796
+            },
+            {
+              "name": "VT14_285",
+              "d": 4,
+              "b_2": 1102
+            }
+          ]
+        }
+      ]
+    },
+    "multigadget_bipyramid_family_MG_m_g": {
+      "Q2_formula_m_ge_5": "2 * g * (49 * g - 68)  (g = 1 -> -38, g = 2 -> +120, g = 3 -> +474)",
+      "g1_R1_R2_formula": "R_1 = 2^{V_T - 6} + 14,  R_2 = 2^{V_T - 6} - 24 >= +8  (V_T >= 11)",
+      "verified_rows": [
+        {
+          "name": "MG_m5_g1",
+          "V_T": 11,
+          "m_ribs": 5,
+          "n_gadgets": 1,
+          "R1": 46,
+          "R2": 8,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m5_g2",
+          "V_T": 15,
+          "m_ribs": 5,
+          "n_gadgets": 2,
+          "R1": 60,
+          "R2": 180,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m5_g3",
+          "V_T": 19,
+          "m_ribs": 5,
+          "n_gadgets": 3,
+          "R1": 74,
+          "R2": 548,
+          "Q2": 474
+        },
+        {
+          "name": "MG_m6_g1",
+          "V_T": 12,
+          "m_ribs": 6,
+          "n_gadgets": 1,
+          "R1": 78,
+          "R2": 40,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m6_g2",
+          "V_T": 16,
+          "m_ribs": 6,
+          "n_gadgets": 2,
+          "R1": 92,
+          "R2": 212,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m6_g3",
+          "V_T": 20,
+          "m_ribs": 6,
+          "n_gadgets": 3,
+          "R1": 106,
+          "R2": 580,
+          "Q2": 474
+        },
+        {
+          "name": "MG_m7_g1",
+          "V_T": 13,
+          "m_ribs": 7,
+          "n_gadgets": 1,
+          "R1": 142,
+          "R2": 104,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m7_g2",
+          "V_T": 17,
+          "m_ribs": 7,
+          "n_gadgets": 2,
+          "R1": 156,
+          "R2": 276,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m7_g3",
+          "V_T": 21,
+          "m_ribs": 7,
+          "n_gadgets": 3,
+          "R1": 170,
+          "R2": 644,
+          "Q2": 474
+        },
+        {
+          "name": "MG_m8_g1",
+          "V_T": 14,
+          "m_ribs": 8,
+          "n_gadgets": 1,
+          "R1": 270,
+          "R2": 232,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m8_g2",
+          "V_T": 18,
+          "m_ribs": 8,
+          "n_gadgets": 2,
+          "R1": 284,
+          "R2": 404,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m8_g3",
+          "V_T": 22,
+          "m_ribs": 8,
+          "n_gadgets": 3,
+          "R1": 298,
+          "R2": 772,
+          "Q2": 474
+        },
+        {
+          "name": "MG_m9_g1",
+          "V_T": 15,
+          "m_ribs": 9,
+          "n_gadgets": 1,
+          "R1": 526,
+          "R2": 488,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m9_g2",
+          "V_T": 19,
+          "m_ribs": 9,
+          "n_gadgets": 2,
+          "R1": 540,
+          "R2": 660,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m9_g3",
+          "V_T": 23,
+          "m_ribs": 9,
+          "n_gadgets": 3,
+          "R1": 554,
+          "R2": 1028,
+          "Q2": 474
+        },
+        {
+          "name": "MG_m10_g1",
+          "V_T": 16,
+          "m_ribs": 10,
+          "n_gadgets": 1,
+          "R1": 1038,
+          "R2": 1000,
+          "Q2": -38
+        },
+        {
+          "name": "MG_m10_g2",
+          "V_T": 20,
+          "m_ribs": 10,
+          "n_gadgets": 2,
+          "R1": 1052,
+          "R2": 1172,
+          "Q2": 120
+        },
+        {
+          "name": "MG_m10_g3",
+          "V_T": 24,
+          "m_ribs": 10,
+          "n_gadgets": 3,
+          "R1": 1066,
+          "R2": 1540,
+          "Q2": 474
+        }
+      ]
+    }
+  },
+  "gate4_controls_and_nonplanar_audit": {
+    "census_1800_bounds": {
+      "graphs_total": 1800,
+      "graphs_with_d_ge_2": 1798,
+      "min_delta_2": 32,
+      "min_delta_2_witness": "VT9_3",
+      "min_b_2": 64,
+      "min_c_2": "4",
+      "max_negR2_over_4dm1R1": "7/11",
+      "max_ratio_witness": "VT9_3"
+    },
+    "pure_python_cleanroom_witnesses_verified": [
+      "Cube",
+      "Prism5",
+      "J84_Dual",
+      "Tube4_2",
+      "T10_2_drop",
+      "MG_5_1_minR2",
+      "VT13_131_V22_drop",
+      "VT14_218_double_drop"
+    ],
+    "tube4_m2_to_8": [
+      {
+        "m": 2,
+        "V": 14,
+        "d": 2,
+        "R1": 22,
+        "R2": -56,
+        "Q2_disc": -22,
+        "Q2_conn": -56,
+        "delta_2": 32,
+        "b_2": 64
+      },
+      {
+        "m": 3,
+        "V": 22,
+        "d": 4,
+        "R1": 32,
+        "R2": 174,
+        "Q2_disc": 2,
+        "Q2_conn": 140,
+        "delta_2": 558,
+        "b_2": 750
+      },
+      {
+        "m": 4,
+        "V": 30,
+        "d": 6,
+        "R1": 42,
+        "R2": 358,
+        "Q2_disc": 84,
+        "Q2_conn": 232,
+        "delta_2": 1198,
+        "b_2": 1678
+      },
+      {
+        "m": 5,
+        "V": 38,
+        "d": 8,
+        "R1": 52,
+        "R2": 592,
+        "Q2_disc": 216,
+        "Q2_conn": 324,
+        "delta_2": 2048,
+        "b_2": 2944
+      },
+      {
+        "m": 6,
+        "V": 46,
+        "d": 10,
+        "R1": 62,
+        "R2": 876,
+        "Q2_disc": 398,
+        "Q2_conn": 416,
+        "delta_2": 3108,
+        "b_2": 4548
+      },
+      {
+        "m": 7,
+        "V": 54,
+        "d": 12,
+        "R1": 72,
+        "R2": 1210,
+        "Q2_disc": 630,
+        "Q2_conn": 508,
+        "delta_2": 4378,
+        "b_2": 6490
+      },
+      {
+        "m": 8,
+        "V": 62,
+        "d": 14,
+        "R1": 82,
+        "R2": 1594,
+        "Q2_disc": 912,
+        "Q2_conn": 600,
+        "delta_2": 5858,
+        "b_2": 8770
+      }
+    ],
+    "watermelon_m2_to_8": [
+      {
+        "m": 2,
+        "V": 14,
+        "d": 2,
+        "R1": 22,
+        "R2": -56,
+        "Q2_disc": -22,
+        "Q2_conn": -56,
+        "delta_2": 32,
+        "b_2": 64
+      },
+      {
+        "m": 3,
+        "V": 20,
+        "d": 4,
+        "R1": 28,
+        "R2": 396,
+        "Q2_disc": -16,
+        "Q2_conn": 384,
+        "delta_2": 732,
+        "b_2": 924
+      },
+      {
+        "m": 4,
+        "V": 26,
+        "d": 5,
+        "R1": 52,
+        "R2": 2128,
+        "Q2_disc": -16,
+        "Q2_conn": 2092,
+        "delta_2": 2960,
+        "b_2": 3280
+      },
+      {
+        "m": 5,
+        "V": 32,
+        "d": 7,
+        "R1": 100,
+        "R2": 16512,
+        "Q2_disc": -16,
+        "Q2_conn": 16428,
+        "delta_2": 18912,
+        "b_2": 19584
+      },
+      {
+        "m": 6,
+        "V": 38,
+        "d": 8,
+        "R1": 196,
+        "R2": 131296,
+        "Q2_disc": -16,
+        "Q2_conn": 131116,
+        "delta_2": 136784,
+        "b_2": 137680
+      },
+      {
+        "m": 7,
+        "V": 44,
+        "d": 10,
+        "R1": 388,
+        "R2": 1048992,
+        "Q2_disc": -16,
+        "Q2_conn": 1048620,
+        "delta_2": 1062960,
+        "b_2": 1064400
+      },
+      {
+        "m": 8,
+        "V": 50,
+        "d": 11,
+        "R1": 772,
+        "R2": 8389408,
+        "Q2_disc": -16,
+        "Q2_conn": 8388652,
+        "delta_2": 8420288,
+        "b_2": 8422048
+      }
+    ],
+    "nonplanar_and_bridged_controls": [
+      {
+        "name": "Bridge10",
+        "V": 10,
+        "Q": [
+          0
+        ],
+        "R": [
+          0
+        ],
+        "b": []
+      },
+      {
+        "name": "K33_T2",
+        "V": 6,
+        "Q": [
+          0
+        ],
+        "R": [
+          0
+        ],
+        "b": []
+      },
+      {
+        "name": "Petersen_T2",
+        "V": 10,
+        "Q": [
+          0
+        ],
+        "R": [
+          0
+        ],
+        "b": []
+      },
+      {
+        "name": "Heawood_T2",
+        "V": 14,
+        "Q": [
+          0,
+          16,
+          -336,
+          320
+        ],
+        "R": [
+          0,
+          16,
+          -320
+        ],
+        "b": [
+          0,
+          16,
+          -256
+        ]
+      },
+      {
+        "name": "Blanusa1",
+        "V": 18,
+        "Q": [
+          0,
+          8,
+          24,
+          -288,
+          256
+        ],
+        "R": [
+          0,
+          8,
+          32,
+          -256
+        ],
+        "b": [
+          0,
+          8,
+          96,
+          0
+        ]
+      },
+      {
+        "name": "Blanusa1_3cut_Heawood_T2",
+        "V": 30,
+        "Q": [
+          0,
+          0,
+          64,
+          -1088,
+          -6144,
+          48128,
+          -40960
+        ],
+        "R": [
+          0,
+          0,
+          64,
+          -1024,
+          -7168,
+          40960
+        ],
+        "b": [
+          0,
+          0,
+          64,
+          -256,
+          -12288,
+          0
+        ]
+      }
+    ]
+  }
+}

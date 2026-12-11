@@ -1,0 +1,614 @@
+{
+  "gate1_checks": [
+    {
+      "name": "K4_via_k2",
+      "k": 2,
+      "V": 4,
+      "R": [
+        4
+      ],
+      "B": [
+        4
+      ]
+    },
+    {
+      "name": "K4_via_k3",
+      "k": 3,
+      "V": 4,
+      "R": [
+        2
+      ],
+      "B": [
+        2
+      ]
+    },
+    {
+      "name": "Prism3_via_k3",
+      "k": 3,
+      "V": 6,
+      "R": [
+        2
+      ],
+      "B": [
+        2
+      ]
+    },
+    {
+      "name": "Cube_via_k4",
+      "k": 4,
+      "V": 8,
+      "R": [
+        2,
+        24
+      ],
+      "B": [
+        2,
+        32
+      ]
+    },
+    {
+      "name": "Prism5_via_k5",
+      "k": 5,
+      "V": 8,
+      "R": [
+        4
+      ],
+      "B": [
+        4
+      ]
+    }
+  ],
+  "gate2_dims": {
+    "k=2": {
+      "factorial_dim": 2,
+      "n_planar_tangles": 3,
+      "planar_raw_dim_generic": 1,
+      "planar_quot_dim_generic": 1,
+      "planar_gram_rank_generic": 1,
+      "planar_raw_dim_lam2": 1,
+      "planar_quot_dim_lam2": 1,
+      "planar_gram_rank_lam2": 1,
+      "with_nonplanar_quot_dim_generic": 1,
+      "with_nonplanar_gram_rank_generic": 1,
+      "with_nonplanar_quot_dim_lam2": 1,
+      "with_nonplanar_gram_rank_lam2": 1,
+      "basis_names_generic": [
+        "Bubble2"
+      ]
+    },
+    "k=3": {
+      "factorial_dim": 6,
+      "n_planar_tangles": 5,
+      "planar_raw_dim_generic": 1,
+      "planar_quot_dim_generic": 1,
+      "planar_gram_rank_generic": 1,
+      "planar_raw_dim_lam2": 1,
+      "planar_quot_dim_lam2": 1,
+      "planar_gram_rank_lam2": 1,
+      "with_nonplanar_quot_dim_generic": 1,
+      "with_nonplanar_gram_rank_generic": 1,
+      "with_nonplanar_quot_dim_lam2": 1,
+      "with_nonplanar_gram_rank_lam2": 1,
+      "basis_names_generic": [
+        "Y3"
+      ]
+    },
+    "k=4": {
+      "factorial_dim": 24,
+      "n_planar_tangles": 63,
+      "planar_raw_dim_generic": 6,
+      "planar_quot_dim_generic": 6,
+      "planar_gram_rank_generic": 6,
+      "planar_raw_dim_lam2": 6,
+      "planar_quot_dim_lam2": 3,
+      "planar_gram_rank_lam2": 3,
+      "with_nonplanar_quot_dim_generic": 6,
+      "with_nonplanar_gram_rank_generic": 6,
+      "with_nonplanar_quot_dim_lam2": 3,
+      "with_nonplanar_gram_rank_lam2": 3,
+      "basis_names_generic": [
+        "Tree4_I",
+        "Tree4_H",
+        "R1(Tree4_I)",
+        "R0(R1(Tree4_I))",
+        "R1(R1(Tree4_I))",
+        "R0(R0(R1(Tree4_I)))"
+      ]
+    },
+    "k=5": {
+      "factorial_dim": 120,
+      "n_planar_tangles": 108,
+      "planar_raw_dim_generic": 22,
+      "planar_quot_dim_generic": 22,
+      "planar_gram_rank_generic": 22,
+      "planar_raw_dim_lam2": 22,
+      "planar_quot_dim_lam2": 6,
+      "planar_gram_rank_lam2": 6,
+      "with_nonplanar_quot_dim_generic": 22,
+      "with_nonplanar_gram_rank_generic": 22,
+      "with_nonplanar_quot_dim_lam2": 6,
+      "with_nonplanar_gram_rank_lam2": 6,
+      "basis_names_generic": [
+        "Tree5_rot0",
+        "Tree5_rot1",
+        "Tree5_rot2",
+        "Tree5_rot3",
+        "Tree5_rot4",
+        "R1(Tree5_rot0)",
+        "R2(Tree5_rot0)",
+        "R4(Tree5_rot0)",
+        "R2(Tree5_rot1)",
+        "R3(Tree5_rot1)",
+        "R4(Tree5_rot2)",
+        "R0(R1(Tree5_rot0))",
+        "R1(R1(Tree5_rot0))",
+        "R2(R1(Tree5_rot0))",
+        "R4(R1(Tree5_rot0))",
+        "R1(R2(Tree5_rot0))",
+        "R2(R2(Tree5_rot0))",
+        "R4(R2(Tree5_rot0))",
+        "R4(R4(Tree5_rot0))",
+        "R1(R2(Tree5_rot1))",
+        "R2(R2(Tree5_rot1))",
+        "Disk5_Anti4_v1"
+      ]
+    }
+  },
+  "gate3_gram_inertias": {
+    "k=2": {
+      "t=1/100 (lam=10)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/16 (lam=4)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/9 (lam=3)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=4/25 (lam=5/2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/4 (lam=2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=2/7 (lam=sqrt(7/2))": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/3 (lam=sqrt(3))": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=4/9 (lam=3/2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      }
+    },
+    "k=3": {
+      "t=1/100 (lam=10)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/16 (lam=4)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/9 (lam=3)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=4/25 (lam=5/2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/4 (lam=2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=2/7 (lam=sqrt(7/2))": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/3 (lam=sqrt(3))": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=4/9 (lam=3/2)": {
+        "n_pos": 1,
+        "n_neg": 0,
+        "n_zero": 0
+      }
+    },
+    "k=4": {
+      "t=1/100 (lam=10)": {
+        "n_pos": 6,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/16 (lam=4)": {
+        "n_pos": 6,
+        "n_neg": 0,
+        "n_zero": 0
+      },
+      "t=1/9 (lam=3)": {
+        "n_pos": 5,
+        "n_neg": 0,
+        "n_zero": 1
+      },
+      "t=4/25 (lam=5/2)": {
+        "n_pos": 5,
+        "n_neg": 1,
+        "n_zero": 0
+      },
+      "t=1/4 (lam=2)": {
+        "n_pos": 3,
+        "n_neg": 0,
+        "n_zero": 3
+      },
+      "t=2/7 (lam=sqrt(7/2))": {
+        "n_pos": 4,
+        "n_neg": 2,
+        "n_zero": 0
+      },
+      "t=1/3 (lam=sqrt(3))": {
+        "n_pos": 4,
+        "n_neg": 2,
+        "n_zero": 0
+      },
+      "t=4/9 (lam=3/2)": {
+        "n_pos": 4,
+        "n_neg": 2,
+        "n_zero": 0
+      }
+    },
+    "k=5": {
+      "t=1/100 (lam=10)": {
+        "n_pos": 14,
+        "n_neg": 8,
+        "n_zero": 0
+      },
+      "t=1/16 (lam=4)": {
+        "n_pos": 14,
+        "n_neg": 8,
+        "n_zero": 0
+      },
+      "t=1/9 (lam=3)": {
+        "n_pos": 10,
+        "n_neg": 6,
+        "n_zero": 6
+      },
+      "t=4/25 (lam=5/2)": {
+        "n_pos": 12,
+        "n_neg": 10,
+        "n_zero": 0
+      },
+      "t=1/4 (lam=2)": {
+        "n_pos": 4,
+        "n_neg": 2,
+        "n_zero": 16
+      },
+      "t=2/7 (lam=sqrt(7/2))": {
+        "n_pos": 12,
+        "n_neg": 10,
+        "n_zero": 0
+      },
+      "t=1/3 (lam=sqrt(3))": {
+        "n_pos": 12,
+        "n_neg": 10,
+        "n_zero": 0
+      },
+      "t=4/9 (lam=3/2)": {
+        "n_pos": 12,
+        "n_neg": 10,
+        "n_zero": 0
+      }
+    }
+  },
+  "gate4_pairwise": {
+    "k=4": {
+      "n_tangles_tested": 24,
+      "n_pairs": 300,
+      "n_bernstein_strictly_pos": 300,
+      "n_bernstein_fail": 0,
+      "min_R_at_quarter": "2",
+      "min_pos_root_t": 0.6476668226532638,
+      "min_root_pair": {
+        "t1": "R0(R1(Tree4_I))",
+        "t2": "R1(R1(Tree4_I))",
+        "V": 12,
+        "R": [
+          2,
+          28,
+          -48
+        ]
+      }
+    },
+    "k=5": {
+      "n_tangles_tested": 12,
+      "n_pairs": 78,
+      "n_bernstein_strictly_pos": 78,
+      "n_bernstein_fail": 0,
+      "min_R_at_quarter": "2",
+      "min_pos_root_t": 0.6476668226532638,
+      "min_root_pair": {
+        "t1": "R2(Tree5_rot1)",
+        "t2": "R0(R1(Tree5_rot0))",
+        "V": 12,
+        "R": [
+          2,
+          28,
+          -48
+        ]
+      }
+    }
+  },
+  "gate4_semigroup_cone": {
+    "lam=2 (t=1/4)": {
+      "reduced_dim": 3,
+      "n_distinct_rays_depth4": 17,
+      "y0_min": "0",
+      "y1_min": "0",
+      "y2_ratio_range": [
+        "-1",
+        "1/4"
+      ],
+      "min_pairwise_gram": "1/126",
+      "R0_y": [
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0",
+          "-1"
+        ],
+        [
+          "1",
+          "-1",
+          "0"
+        ]
+      ],
+      "R1_y": [
+        [
+          "0",
+          "1",
+          "-1"
+        ],
+        [
+          "0",
+          "2",
+          "0"
+        ],
+        [
+          "-1",
+          "1",
+          "0"
+        ]
+      ],
+      "M3_y": [
+        [
+          "2/15",
+          "-1/30",
+          "-1/30"
+        ],
+        [
+          "-1/30",
+          "2/15",
+          "-1/30"
+        ],
+        [
+          "-1/30",
+          "-1/30",
+          "2/15"
+        ]
+      ]
+    },
+    "lam=5/2 (t=4/25)": {
+      "reduced_dim": 6,
+      "R0_equals_R2": true,
+      "R1_equals_R3": true,
+      "n_semigroup_vecs": 126,
+      "min_normalized_pairwise_gram": 0.35628309,
+      "R0_top_eigs": [
+        2.0,
+        1.0,
+        1.0,
+        -0.8,
+        0.8
+      ],
+      "R0R1_top_eigs": [
+        1.581495,
+        "-1.0700+0.2901j",
+        "-1.0700-0.2901j",
+        0.473079,
+        0.44543
+      ]
+    },
+    "lam=7/2 (t=4/49)": {
+      "reduced_dim": 6,
+      "R0_equals_R2": true,
+      "R1_equals_R3": true,
+      "n_semigroup_vecs": 126,
+      "min_normalized_pairwise_gram": 0.95680668,
+      "R0_top_eigs": [
+        2.0,
+        1.0,
+        1.0,
+        -0.571429,
+        0.571429
+      ],
+      "R0R1_top_eigs": [
+        1.320584,
+        "-0.7130+0.1626j",
+        "-0.7130-0.1626j",
+        0.415742,
+        0.363132
+      ]
+    },
+    "lam=4 (t=1/16)": {
+      "reduced_dim": 6,
+      "R0_equals_R2": true,
+      "R1_equals_R3": true,
+      "n_semigroup_vecs": 126,
+      "min_normalized_pairwise_gram": 1.33360662,
+      "R0_top_eigs": [
+        2.0,
+        1.0,
+        1.0,
+        0.5,
+        -0.5
+      ],
+      "R0R1_top_eigs": [
+        1.249201,
+        "-0.6096+0.1292j",
+        "-0.6096-0.1292j",
+        0.388147,
+        0.331919
+      ]
+    }
+  },
+  "gate4_lam2_exact": {
+    "y_I": [
+      "0",
+      "6",
+      "-6"
+    ],
+    "y_H": [
+      "6",
+      "0",
+      "-6"
+    ],
+    "y_Sq": [
+      "12",
+      "12",
+      "6"
+    ],
+    "K4_rays": [
+      [
+        "0",
+        "1",
+        "-1"
+      ],
+      [
+        "1",
+        "0",
+        "-1"
+      ],
+      [
+        "3",
+        "1",
+        "1"
+      ],
+      [
+        "1",
+        "3",
+        "1"
+      ]
+    ],
+    "K4_gram": [
+      [
+        "1/3",
+        "1/6",
+        "0",
+        "1/3"
+      ],
+      [
+        "1/6",
+        "1/3",
+        "1/3",
+        "0"
+      ],
+      [
+        "0",
+        "1/3",
+        "1",
+        "1/3"
+      ],
+      [
+        "1/3",
+        "0",
+        "1/3",
+        "1"
+      ]
+    ],
+    "planar_in_K4": "63/63",
+    "planar_outside_K4": [],
+    "nonplanar_in_K4": [
+      [
+        "Pet_minus_e",
+        [
+          18,
+          6,
+          6
+        ]
+      ]
+    ],
+    "nonplanar_y": {
+      "X02(Tree4_I)": {
+        "y": [
+          "-12",
+          "-6",
+          "-12"
+        ],
+        "self_gram": "24"
+      },
+      "X13(Tree4_H)": {
+        "y": [
+          "-6",
+          "-12",
+          "-12"
+        ],
+        "self_gram": "24"
+      },
+      "Flip0(R1(Tree4_I))": {
+        "y": [
+          "-12",
+          "-12",
+          "-6"
+        ],
+        "self_gram": "24"
+      },
+      "Pet_minus_e": {
+        "y": [
+          "18",
+          "6",
+          "6"
+        ],
+        "self_gram": "36"
+      }
+    },
+    "R0_y_eigs": [
+      "-1",
+      "1",
+      "2"
+    ],
+    "R1_y_eigs": [
+      "-1",
+      "1",
+      "2"
+    ]
+  },
+  "elapsed_sec": 2.7
+}
