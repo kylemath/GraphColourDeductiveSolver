@@ -1,0 +1,257 @@
+{
+  "gate1_hilbert_nullspace_decomposition": {
+    "nullspace_first_derivative_pd": {
+      "3": {
+        "total_dim": 1,
+        "kempe_rank_R_k": 1,
+        "nullspace_dim": 0,
+        "first_deriv_on_nullspace_signature": {
+          "n_pos": 0,
+          "n_neg": 0,
+          "n_zero": 0
+        },
+        "first_order_regular_no_u2_degeneracy": true
+      },
+      "4": {
+        "total_dim": 6,
+        "kempe_rank_R_k": 3,
+        "nullspace_dim": 3,
+        "first_deriv_on_nullspace_signature": {
+          "n_pos": 3,
+          "n_neg": 0,
+          "n_zero": 0
+        },
+        "first_order_regular_no_u2_degeneracy": true
+      },
+      "5": {
+        "total_dim": 22,
+        "kempe_rank_R_k": 6,
+        "nullspace_dim": 16,
+        "first_deriv_on_nullspace_signature": {
+          "n_pos": 16,
+          "n_neg": 0,
+          "n_zero": 0
+        },
+        "first_order_regular_no_u2_degeneracy": true
+      }
+    },
+    "planar4_tested": 63,
+    "planar4_min_kempe_norm": 192,
+    "planar5_tested": 253,
+    "planar5_min_kempe_norm": 1536,
+    "petersen_minus_v_identically_zero_all_u": true,
+    "pet_minus_e_double_Q_sp": [
+      98304,
+      76632,
+      24084,
+      3838,
+      315,
+      11
+    ],
+    "blanusa1_isaacs_4cut": {
+      "norm_half8_u0": 2359296,
+      "norm_half10_u0": 50331648,
+      "kempe_inner_product_u0": 0,
+      "Q_Blanusa1_sp_u": [
+        0,
+        90240,
+        70768,
+        22344,
+        3580,
+        294,
+        10
+      ]
+    },
+    "elapsed_sec": 1.33
+  },
+  "gate2_boundary_cone_snarks": {
+    "snark_controls": [
+      {
+        "name": "Petersen_T2_V10",
+        "V": 10,
+        "bernstein_d": 0,
+        "B_slN": [
+          0
+        ],
+        "B_all_nonneg": true,
+        "Delta_strict_at_0": -2,
+        "Delta_strict_min": -2,
+        "Q_sp_u": [
+          0
+        ],
+        "Q_sp_all_nonneg": true
+      },
+      {
+        "name": "Blanusa1_V18",
+        "V": 18,
+        "bernstein_d": 3,
+        "B_slN": [
+          0,
+          8,
+          96,
+          0
+        ],
+        "B_all_nonneg": true,
+        "Delta_strict_at_0": -2,
+        "Delta_strict_min": -128,
+        "Q_sp_u": [
+          0,
+          90240,
+          70768,
+          22344,
+          3580,
+          294,
+          10
+        ],
+        "Q_sp_all_nonneg": true
+      },
+      {
+        "name": "Dot26_Girth5_V26",
+        "V": 26,
+        "bernstein_d": 5,
+        "B_slN": [
+          0,
+          0,
+          0,
+          136,
+          320,
+          0
+        ],
+        "B_all_nonneg": true,
+        "Delta_strict_at_0": -2,
+        "Delta_strict_min": -2240,
+        "Q_sp_u": [
+          0,
+          4026240,
+          7692768,
+          5525904,
+          2124560,
+          497056,
+          74046,
+          6941,
+          376,
+          9
+        ],
+        "Q_sp_all_nonneg": true
+      }
+    ],
+    "elapsed_sec": 0.04
+  },
+  "gate3_i6c_motif_exclusion": {
+    "n_odd_g2_motifs_audited": 24,
+    "obstruction_breakdown": {
+      "PRIMARY_SURVIVOR": 3,
+      "OBST_SEP3": 15,
+      "OBST_SEP4": 5,
+      "OBST_I6C_DISK_EXHAUSTION_0_OF_24": 1
+    },
+    "surviving_negative_motifs_in_i6c": [
+      {
+        "nv": 5,
+        "ne": 5,
+        "faces": [
+          5,
+          5
+        ]
+      },
+      {
+        "nv": 6,
+        "ne": 9,
+        "faces": [
+          3,
+          3,
+          3,
+          3,
+          6
+        ]
+      },
+      {
+        "nv": 7,
+        "ne": 9,
+        "faces": [
+          3,
+          3,
+          6,
+          6
+        ]
+      }
+    ],
+    "n_strict_i6c_spheres_verified": 60,
+    "n_diff_zero": 60,
+    "max_degree_in_i6c_bank": 9,
+    "min_R2_i6c": {
+      "R2": 228,
+      "witness": "I6C_VT12_0"
+    },
+    "elapsed_sec": 1.89
+  },
+  "gate4_chmutov_and_d2": {
+    "chmutov_top2_controls": [
+      {
+        "name": "Tetrahedron_K4",
+        "V": 4,
+        "is_planar": true,
+        "deg_Q_sp": 1,
+        "planar_max_deg": 1,
+        "q_top1": 1,
+        "q_top2": 4,
+        "planar_formula_top2": 4
+      },
+      {
+        "name": "Prism3",
+        "V": 6,
+        "is_planar": true,
+        "deg_Q_sp": 2,
+        "planar_max_deg": 2,
+        "q_top1": 1,
+        "q_top2": 8,
+        "planar_formula_top2": 8
+      },
+      {
+        "name": "Cube",
+        "V": 8,
+        "is_planar": true,
+        "deg_Q_sp": 3,
+        "planar_max_deg": 3,
+        "q_top1": 1,
+        "q_top2": 15,
+        "planar_formula_top2": 15
+      },
+      {
+        "name": "Dodecahedron",
+        "V": 20,
+        "is_planar": true,
+        "deg_Q_sp": 9,
+        "planar_max_deg": 9,
+        "q_top1": 1,
+        "q_top2": 45,
+        "planar_formula_top2": 45
+      },
+      {
+        "name": "Blanusa1",
+        "V": 18,
+        "is_planar": false,
+        "deg_Q_sp": 6,
+        "planar_max_deg": 8,
+        "q_top1": 10,
+        "q_top2": 294,
+        "planar_formula_top2": null
+      }
+    ],
+    "prism6_d2_identity": {
+      "R": [
+        2,
+        64,
+        96
+      ],
+      "B": [
+        2,
+        80,
+        384
+      ],
+      "b2_equals_16R_quarter": 384
+    },
+    "elapsed_sec": 0.15
+  },
+  "total_elapsed_sec": 3.42
+}
