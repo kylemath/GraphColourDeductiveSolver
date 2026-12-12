@@ -1,0 +1,794 @@
+{
+  "probe": "P2-A: Choi-Kim (Oct 2026, arXiv:2610.29131v1) Problem 1.3 Fano E_6 Threshold Explorer & Breaker",
+  "exact_arithmetic_only": true,
+  "elapsed_ms": 17270,
+  "gate1_algebraic_matroid_structure": {
+    "gl3_order": 168,
+    "stab_z0_order": 24,
+    "s3_coord_orbits": {
+      "O1_weight1_star": [
+        1,
+        2,
+        4
+      ],
+      "O2_weight2_fano_line": [
+        3,
+        5,
+        6
+      ]
+    },
+    "s4_full_stabilizer_orbit": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "k4_edge_bijection": {
+      "1": [
+        0,
+        1
+      ],
+      "2": [
+        0,
+        2
+      ],
+      "3": [
+        1,
+        2
+      ],
+      "4": [
+        0,
+        3
+      ],
+      "5": [
+        1,
+        3
+      ],
+      "6": [
+        2,
+        3
+      ]
+    },
+    "unordered_triple_census": {
+      "K3_fano_lines_det0": 4,
+      "K13_stars_det1_sum_z0": 4,
+      "P4_paths_det1_sum_in_S6": 12
+    },
+    "ordered_distinct_triple_census": {
+      "K3": 24,
+      "Star": 24,
+      "P4": 72,
+      "total": 120
+    },
+    "embedded_affine_4planes": [
+      [
+        2,
+        3,
+        4,
+        5
+      ],
+      [
+        1,
+        3,
+        4,
+        6
+      ],
+      [
+        1,
+        2,
+        5,
+        6
+      ]
+    ],
+    "antipodal_cosets_mod_z0": [
+      [
+        1,
+        6
+      ],
+      [
+        2,
+        5
+      ],
+      [
+        3,
+        4
+      ]
+    ]
+  },
+  "gate2_spheres_and_nonplanar_separation_ladder": {
+    "benchmark_spheres": {
+      "K4_tetrahedron": {
+        "V": 4,
+        "F": 4,
+        "proper_4_colorings": 24,
+        "S6_total": 72,
+        "S6_by_im_size": {
+          "4": 72
+        },
+        "W7_cum_Er": {
+          "E4": 168,
+          "E5": 168,
+          "E6": 168,
+          "E7": 168
+        },
+        "W7_by_im_size": {
+          "4": 168
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "B3_triangular_bipyramid": {
+        "V": 5,
+        "F": 6,
+        "proper_4_colorings": 24,
+        "S6_total": 288,
+        "S6_by_im_size": {
+          "4": 144,
+          "5": 144
+        },
+        "W7_cum_Er": {
+          "E4": 336,
+          "E5": 840,
+          "E6": 840,
+          "E7": 840
+        },
+        "W7_by_im_size": {
+          "4": 336,
+          "5": 504
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "B4_octahedron": {
+        "V": 6,
+        "F": 8,
+        "proper_4_colorings": 96,
+        "S6_total": 1464,
+        "S6_by_im_size": {
+          "3": 96,
+          "4": 648,
+          "5": 720
+        },
+        "W7_cum_Er": {
+          "E4": 1680,
+          "E5": 4200,
+          "E6": 4200,
+          "E7": 4200
+        },
+        "W7_by_im_size": {
+          "3": 168,
+          "4": 1512,
+          "5": 2520
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "B5_pentagonal_bipyramid": {
+        "V": 7,
+        "F": 10,
+        "proper_4_colorings": 120,
+        "S6_total": 2880,
+        "S6_by_im_size": {
+          "4": 720,
+          "5": 1680,
+          "6": 480
+        },
+        "W7_cum_Er": {
+          "E4": 1680,
+          "E5": 7560,
+          "E6": 10920,
+          "E7": 10920
+        },
+        "W7_by_im_size": {
+          "4": 1680,
+          "5": 5880,
+          "6": 3360
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "B6_hexagonal_bipyramid": {
+        "V": 8,
+        "F": 12,
+        "proper_4_colorings": 288,
+        "S6_total": 10104,
+        "S6_by_im_size": {
+          "3": 96,
+          "4": 2088,
+          "5": 5904,
+          "6": 2016
+        },
+        "W7_cum_Er": {
+          "E4": 5040,
+          "E5": 25704,
+          "E6": 39816,
+          "E7": 42168
+        },
+        "W7_by_im_size": {
+          "3": 168,
+          "4": 4872,
+          "5": 20664,
+          "6": 14112,
+          "7": 2352
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "Icosahedron_5_12": {
+        "V": 12,
+        "F": 20,
+        "proper_4_colorings": 240,
+        "S6_total": 7800,
+        "S6_by_im_size": {
+          "4": 720,
+          "6": 7080
+        },
+        "W7_cum_Er": {
+          "E4": 1680,
+          "E5": 1680,
+          "E6": 51240,
+          "E7": 363720
+        },
+        "W7_by_im_size": {
+          "4": 1680,
+          "6": 49560,
+          "7": 312480
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      }
+    },
+    "nonplanar_separation_ladder": {
+      "RP2_K6_all_odd_deg5_chi6": {
+        "V": 6,
+        "F": 10,
+        "proper_4_colorings": 0,
+        "S6_total": 120,
+        "S6_by_im_size": {
+          "6": 120
+        },
+        "W7_cum_Er": {
+          "E4": 0,
+          "E5": 0,
+          "E6": 840,
+          "E7": 840
+        },
+        "W7_by_im_size": {
+          "6": 840
+        },
+        "satisfies": {
+          "E4": false,
+          "E5": false,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "T2_Circ7_Csaszar_K7_chi7": {
+        "V": 7,
+        "F": 14,
+        "proper_4_colorings": 0,
+        "S6_total": 0,
+        "S6_by_im_size": {},
+        "W7_cum_Er": {
+          "E4": 0,
+          "E5": 0,
+          "E6": 0,
+          "E7": 0
+        },
+        "W7_by_im_size": {},
+        "satisfies": {
+          "E4": false,
+          "E5": false,
+          "E6_in_S6": false,
+          "E6_in_W7": false,
+          "E7": false
+        }
+      },
+      "T2_Circ8_chi4": {
+        "V": 8,
+        "F": 16,
+        "proper_4_colorings": 24,
+        "S6_total": 216,
+        "S6_by_im_size": {
+          "4": 72,
+          "6": 144
+        },
+        "W7_cum_Er": {
+          "E4": 168,
+          "E5": 168,
+          "E6": 1176,
+          "E7": 2520
+        },
+        "W7_by_im_size": {
+          "4": 168,
+          "6": 1008,
+          "7": 1344
+        },
+        "satisfies": {
+          "E4": true,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "T2_Circ9_even_deg6_chi5": {
+        "V": 9,
+        "F": 18,
+        "proper_4_colorings": 0,
+        "S6_total": 720,
+        "S6_by_im_size": {
+          "5": 432,
+          "6": 288
+        },
+        "W7_cum_Er": {
+          "E4": 0,
+          "E5": 1512,
+          "E6": 3528,
+          "E7": 3528
+        },
+        "W7_by_im_size": {
+          "5": 1512,
+          "6": 2016
+        },
+        "satisfies": {
+          "E4": false,
+          "E5": true,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "T2_Circ11_even_deg6_chi6": {
+        "V": 11,
+        "F": 22,
+        "proper_4_colorings": 0,
+        "S6_total": 1056,
+        "S6_by_im_size": {
+          "6": 1056
+        },
+        "W7_cum_Er": {
+          "E4": 0,
+          "E5": 0,
+          "E6": 7392,
+          "E7": 29568
+        },
+        "W7_by_im_size": {
+          "6": 7392,
+          "7": 22176
+        },
+        "satisfies": {
+          "E4": false,
+          "E5": false,
+          "E6_in_S6": true,
+          "E6_in_W7": true,
+          "E7": true
+        }
+      },
+      "T2_K7_sub1_chi7": {
+        "V": 8,
+        "F": 16,
+        "proper_4_colorings": 0,
+        "S6_total": 0,
+        "S6_by_im_size": {},
+        "W7_cum_Er": {
+          "E4": 0,
+          "E5": 0,
+          "E6": 0,
+          "E7": 672
+        },
+        "W7_by_im_size": {
+          "7": 672
+        },
+        "satisfies": {
+          "E4": false,
+          "E5": false,
+          "E6_in_S6": false,
+          "E6_in_W7": false,
+          "E7": true
+        }
+      },
+      "T2_AllOdd_G44_from_Circ11": {
+        "V": 44,
+        "F": 88,
+        "distinct_vertex_degrees": [
+          3,
+          5,
+          13
+        ],
+        "all_degrees_odd": true,
+        "orientable_genus_1": true,
+        "satisfies": {
+          "E4": false,
+          "E5": false,
+          "E6_in_S6": true,
+          "E7": true
+        },
+        "witness_S6_coloring": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          1,
+          2,
+          3,
+          6,
+          5,
+          4,
+          3,
+          4,
+          6,
+          1,
+          4,
+          6,
+          2,
+          5,
+          4,
+          3,
+          2,
+          5,
+          4,
+          2,
+          2,
+          3,
+          4,
+          4,
+          1,
+          4,
+          6,
+          1,
+          4,
+          6,
+          2,
+          1,
+          5,
+          1,
+          2,
+          6,
+          5,
+          2,
+          2
+        ]
+      }
+    }
+  },
+  "gate3_local_reducibility_and_obstructions": {
+    "deg3": {
+      "s0_over_all_proper_3rings": "96/120",
+      "s0_over_valid_reduced_face": "72/96",
+      "two_term_zero_kempe_ghost": "N_{Oct+center(V=7)} - 11*N_{Bare_K3(V=3)} == 7 * 1_{Star}",
+      "kempe_antipodal_octahedron_stalls": true
+    },
+    "deg4": {
+      "s0_over_all_proper_4rings": "510/630",
+      "s0_over_diagonal_triangulated_4rings": "240/312",
+      "opposite_contraction_extension": "150/150 (100%)",
+      "zero_vert_reductions": {
+        "total_reductions": 4,
+        "pure_catalan_perfect": "0/2",
+        "identified_c_perfect": "2/2",
+        "total_perfect": 2,
+        "best_fail_count": 0,
+        "best_total_valid": 150,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3
+        ]
+      },
+      "kempe_stalling_witness": {
+        "V_ext": 6,
+        "coloring": [
+          1,
+          2,
+          6,
+          3,
+          4,
+          1
+        ],
+        "orbit_size": 24
+      }
+    },
+    "deg5": {
+      "s0_over_all_proper_5rings": "1560/3120",
+      "zero_vert_reductions": {
+        "total_reductions": 10,
+        "pure_catalan_perfect": "0/5",
+        "identified_c_perfect": "0/5",
+        "total_perfect": 0,
+        "best_fail_count": 240,
+        "best_total_valid": 480,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          4
+        ]
+      },
+      "kempe_stalling_witness": {
+        "V_ext": 11,
+        "coloring": [
+          1,
+          2,
+          1,
+          2,
+          4,
+          4,
+          5,
+          6,
+          5,
+          3,
+          2
+        ],
+        "orbit_size": 96
+      }
+    },
+    "birkhoff_55": {
+      "s0_over_all_proper_6rings": "7686/15630",
+      "choi_kim_contraction_extension": "654/750 (96 fail)",
+      "zero_vert_reductions": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "0/14",
+        "identified_c_perfect": "0/20",
+        "total_perfect": 0,
+        "best_fail_count": 96,
+        "best_total_valid": 750,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          4,
+          3
+        ]
+      },
+      "kempe_stalling_witness": {
+        "V_ext": 10,
+        "coloring": [
+          1,
+          2,
+          1,
+          2,
+          3,
+          5,
+          6,
+          5,
+          6,
+          1
+        ],
+        "orbit_size": 96
+      }
+    },
+    "wernicke_56": {
+      "s0_over_all_proper_7rings": "29568/78120",
+      "choi_kim_contraction_extension": "1608/2400 (792 fail)",
+      "zero_vert_reductions": {
+        "total_reductions": 112,
+        "pure_catalan_perfect": "0/42",
+        "identified_c_perfect": "0/70",
+        "total_perfect": 0,
+        "best_fail_count": 768,
+        "best_total_valid": 5040,
+        "best_roots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          0,
+          6
+        ]
+      }
+    },
+    "triangle_555": {
+      "s0_over_all_proper_6rings": "9600/15630",
+      "zero_vert_reductions": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "0/14",
+        "identified_c_perfect": "0/20",
+        "total_perfect": 0,
+        "best_fail_count": 24,
+        "best_total_valid": 1560,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          4,
+          5
+        ]
+      }
+    }
+  },
+  "gate4_high_curvature_and_g132_collapse": {
+    "cluster_5_4": {
+      "E6": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "2/14",
+        "identified_c_perfect": "0/20",
+        "total_perfect": 2,
+        "best_fail_count": 0,
+        "best_total_valid": 3264,
+        "best_roots": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "E4_pure_catalan": "0/14"
+    },
+    "ball_5_55555": {
+      "r": 5,
+      "m": 6,
+      "s0": "2880/3120",
+      "reductions_E6": {
+        "total_reductions": 10,
+        "pure_catalan_perfect": "0/5",
+        "identified_c_perfect": "5/5",
+        "total_perfect": 5,
+        "best_fail_count": 0,
+        "best_total_valid": 480,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          4
+        ]
+      }
+    },
+    "ball_5_55556": {
+      "r": 6,
+      "m": 6,
+      "s0": "14334/15630",
+      "reductions_E6": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "1/14",
+        "identified_c_perfect": "6/20",
+        "total_perfect": 7,
+        "best_fail_count": 0,
+        "best_total_valid": 1560,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          4,
+          5
+        ]
+      }
+    },
+    "H7_6_555555": {
+      "r": 6,
+      "m": 7,
+      "s0": "15534/15630",
+      "reductions_E6": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "14/14",
+        "identified_c_perfect": "17/20",
+        "total_perfect": 31,
+        "best_fail_count": 0,
+        "best_total_valid": 750,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          0,
+          5
+        ]
+      }
+    },
+    "H7_E4_pure_catalan_comparison": "2/14",
+    "G132_tile_T6": {
+      "s0": "13806/15630",
+      "zero_vert_reductions": {
+        "total_reductions": 34,
+        "pure_catalan_perfect": "0/14",
+        "identified_c_perfect": "5/20",
+        "total_perfect": 5,
+        "best_fail_count": 0,
+        "best_total_valid": 750,
+        "best_roots": [
+          0,
+          1,
+          0,
+          3,
+          0,
+          5
+        ]
+      },
+      "chordless_W6_replacement_leaks": 0,
+      "chordless_W6_s0_size": 6174
+    },
+    "IPR_1ball_5_66666_star_obstruction": {
+      "r": 10,
+      "m": 6,
+      "valid_fan10_star_ring": [
+        1,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2,
+        4,
+        2
+      ],
+      "extends_to_5_66666_in_S6": false
+    }
+  },
+  "gate5_gadget_and_p4only_barriers": {
+    "choi_kim_fig7_orbit_signature": [
+      "K3",
+      "Star",
+      "P4_01",
+      "P4_12",
+      "P4_20"
+    ],
+    "planar_3disks_tested": 51,
+    "distinct_3disk_signatures_found": [
+      [
+        "K3",
+        "P4_01",
+        "P4_12",
+        "P4_20"
+      ],
+      [
+        "K3",
+        "Star",
+        "P4_01",
+        "P4_12",
+        "P4_20"
+      ],
+      [
+        "Star",
+        "P4_01",
+        "P4_12",
+        "P4_20"
+      ]
+    ],
+    "any_3disk_eliminates_both_K3_and_Star": false,
+    "B6_hexagonal_bipyramid_P4_only_full_6value_solutions": 144
+  }
+}

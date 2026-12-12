@@ -81,6 +81,15 @@ def main() -> None:
     lean_time = float(lean_time_path.read_text(encoding="utf-8").strip())
     lean_thms = 14
 
+    comp_lean_path = PATHWAY_A / "lean_i6c_b2_and_fano" / "UnconditionalI6CB2AndFanoE6.lean"
+    comp_lean_loc = len(comp_lean_path.read_text(encoding="utf-8").splitlines())
+    comp_lean_time_path = PATHWAY_A / "lean_i6c_b2_and_fano" / "i6c_b2_and_fano_lean_audit_time.txt"
+    comp_lean_time = float(comp_lean_time_path.read_text(encoding="utf-8").strip())
+    comp_lean_thms = 11
+    wallach = json.loads((SPINE / "vulcan_offload" / "wallach_k6_k7_k8_summary.json").read_text(encoding="utf-8"))
+    k6_cone = json.loads((PATHWAY_A / "probe_k6_planar_cone_and_c2_summary.json").read_text(encoding="utf-8"))
+    i6c_allv = json.loads((PATHWAY_A / "probe_i6c_all_v_g2_summary.json").read_text(encoding="utf-8"))
+
     # Extract exact metrics for stats_macros.tex
     g1_dims = spk["gate1_orbits_and_surjectivity"]["dimensions_and_u0_riordan"]
     g1_surj = spk["gate1_orbits_and_surjectivity"]["planar_span_surjectivity"]
@@ -130,6 +139,15 @@ def main() -> None:
 \\newcommand{{\\RSSTDCount}}{{{n_rsst_d}}}
 \\newcommand{{\\PureDCompressedCount}}{{1{{,}}821}}
 \\newcommand{{\\PureDFullCount}}{{2{{,}}893}}
+\\newcommand{{\\PaperSixCompanionLeanLOC}}{{{comp_lean_loc}}}
+\\newcommand{{\\PaperSixCompanionLeanThms}}{{{comp_lean_thms}}}
+\\newcommand{{\\PaperSixCompanionLeanTime}}{{{comp_lean_time:.2f}}}
+\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms}}}
+\\newcommand{{\\OrbitDimKseven}}{{{wallach['k7_822x822_full_inertia']['5/2']['pos']}}}
+\\newcommand{{\\OrbitDimKeight}}{{6{{,}}202}}
+\\newcommand{{\\RiordanKseven}}{{{wallach['k7_822x822_full_inertia']['0']['pos']}}}
+\\newcommand{{\\CyclicPlanarPairwiseCount}}{{{f"{k6_cone['task2_pairwise_cone_and_adversarial_breakers']['pairwise_80x80_cyclic_planar_audit']['n_closed_planar_graphs']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\AllVStrictIsixCSpheres}}{{{i6c_allv['gate4_unconditional_i6c_formula_audit']['n_strict_i6c_spheres_verified']}}}
 """
     (HERE / "stats_macros.tex").write_text(macros, encoding="utf-8")
     print(f"Wrote {HERE / 'stats_macros.tex'}")
