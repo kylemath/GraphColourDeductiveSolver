@@ -27,8 +27,8 @@ rsync -avz -e "ssh ${SSH_OPTS[*]:-}" \
   --exclude='*.dylib' --exclude='*.so' --exclude='*.bin' --exclude='__pycache__' \
   "${HERE}/" "${REMOTE_HOST}:${REMOTE_DIR}/"
 
-echo "[3/4] Pre-compiling C++17 OpenMP binary (-O3 -march=x86-64-v3) once before array submission..."
-ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "bash -lc 'module load StdEnv/2023 python/3.12 cuda/13.2 scipy-stack && cd ${REMOTE_DIR} && g++ -O3 -march=x86-64-v3 -std=c++17 -fopenmp vulcan_spk_wallach_k7_k8.cpp -o results/vulcan_spk_wallach_omp'"
+echo "[3/4] Pre-compiling C++17 OpenMP + GMP binaries (-O3 -march=x86-64-v3) once before array submission..."
+ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "bash -lc 'module load StdEnv/2023 python/3.12 cuda/13.2 scipy-stack && cd ${REMOTE_DIR} && g++ -O3 -march=x86-64-v3 -std=c++17 -fopenmp vulcan_spk_wallach_k7_k8.cpp -o results/vulcan_spk_wallach_omp && g++ -O3 -march=x86-64-v3 -std=c++17 -fopenmp vulcan_k8_z2_4_exact_inertia.cpp -lgmp -lgmpxx -o results/vulcan_k8_z2_4_exact_inertia'"
 
-echo "[4/4] Submitting 16-shard L40S SLURM array (run_vulcan_array.slurm)..."
-ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "bash -lc 'cd ${REMOTE_DIR} && sbatch run_vulcan_array.slurm && squeue -u kylemath'"
+echo "[4/4] Submitting 16-task Z_2^4 full k=8 (6,202x6,202) exact GMP Bareiss SLURM array..."
+ssh "${SSH_OPTS[@]}" "$REMOTE_HOST" "bash -lc 'cd ${REMOTE_DIR} && sbatch run_k8_z2_4_array.slurm && squeue -u kylemath'"

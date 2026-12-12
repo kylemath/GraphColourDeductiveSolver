@@ -1,0 +1,24 @@
+{
+  "k": 8,
+  "chi_mask": 15,
+  "hamming_weight": 4,
+  "block_dim": 381,
+  "total_orbits_verified": 6202,
+  "valid_matchings_verified": 1190672,
+  "exact_symmetry_verified": true,
+  "exact_gmp_bareiss_zero_remainder": true,
+  "elapsed_seconds": 65.2485,
+  "inertias": {
+    "0": {"pos": 3, "neg": 0, "zero": 378},
+    "1/2": {"pos": 225, "neg": 156, "zero": 0},
+    "1": {"pos": 219, "neg": 156, "zero": 6},
+    "3/2": {"pos": 219, "neg": 162, "zero": 0},
+    "2": {"pos": 213, "neg": 0, "zero": 168},
+    "5/2": {"pos": 375, "neg": 6, "zero": 0},
+    "3": {"pos": 375, "neg": 6, "zero": 0},
+    "7/2": {"pos": 375, "neg": 6, "zero": 0},
+    "4": {"pos": 375, "neg": 0, "zero": 6},
+    "9/2": {"pos": 381, "neg": 0, "zero": 0},
+    "5": {"pos": 381, "neg": 0, "zero": 0}
+  }
+}

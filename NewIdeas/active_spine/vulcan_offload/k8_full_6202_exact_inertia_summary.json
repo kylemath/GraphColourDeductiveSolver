@@ -1,0 +1,83 @@
+{
+  "k": 8,
+  "total_orbits_D": 6202,
+  "valid_brauer_matchings": 1190672,
+  "z2_4_block_dims": [
+    485,
+    363,
+    363,
+    400,
+    363,
+    400,
+    400,
+    371,
+    363,
+    400,
+    400,
+    371,
+    400,
+    371,
+    371,
+    381
+  ],
+  "s4_hamming_weight_conjugacy_verified": true,
+  "exact_gmp_bareiss_zero_remainder_all_16_blocks": true,
+  "full_6202x6202_exact_inertia": {
+    "0": {
+      "pos": 91,
+      "neg": 0,
+      "zero": 6111
+    },
+    "1/2": {
+      "pos": 3942,
+      "neg": 2260,
+      "zero": 0
+    },
+    "1": {
+      "pos": 3640,
+      "neg": 2240,
+      "zero": 322
+    },
+    "3/2": {
+      "pos": 3660,
+      "neg": 2542,
+      "zero": 0
+    },
+    "2": {
+      "pos": 3556,
+      "neg": 0,
+      "zero": 2646
+    },
+    "5/2": {
+      "pos": 6098,
+      "neg": 104,
+      "zero": 0
+    },
+    "3": {
+      "pos": 6097,
+      "neg": 104,
+      "zero": 1
+    },
+    "7/2": {
+      "pos": 6097,
+      "neg": 105,
+      "zero": 0
+    },
+    "4": {
+      "pos": 6097,
+      "neg": 0,
+      "zero": 105
+    },
+    "9/2": {
+      "pos": 6202,
+      "neg": 0,
+      "zero": 0
+    },
+    "5": {
+      "pos": 6202,
+      "neg": 0,
+      "zero": 0
+    }
+  },
+  "max_block_elapsed_seconds": 182.46
+}
