@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-11",
+  "dw_free_al_pricing": {
+    "free_al_vars": 54741,
+    "new_certified_eps": 12,
+    "total_certified_eps": 50,
+    "v8_snap_template_barrier_z_pure": 0.002169,
+    "v8_free_al_reduced_cost": -0.029540
+  },
+  "crossover_lp_feasibility_169k": {
+    "n_shells": 169509,
+    "z_pure": 0.0,
+    "max_sh_residual": 1.2170775498532294e-09,
+    "max_fc_residual": 6.248622794538528e-08,
+    "trackA_convex_weight_pct": 40.37
+  },
+  "clean_slate_hbw0_benchmark": {
+    "native_hbw0_open_d8_to_11": 0,
+    "native_hbw0_open_d5_to_7": 1591,
+    "best_joint_iter": 4,
+    "n_shells": 16172,
+    "z_lp": 0.0,
+    "l1_from_hbw0": 7.37,
+    "raw_max_5g_int": 431567,
+    "scale_hb": 720720,
+    "raw_max_5g_float": 0.598800,
+    "d15_ub_float": -0.018000,
+    "open_total": 1957,
+    "open_by_d": {
+      "5": 300,
+      "6": 1149,
+      "7": 491,
+      "8": 9,
+      "9": 8,
+      "10": 0,
+      "11": 0,
+      "12": 0,
+      "13": 0,
+      "14": 0
+    },
+    "total_words_d8": 25395,
+    "total_words_d9": 10303,
+    "trackA_free_al_weight_pct": 94.2
+  },
+  "two_ring_fan_complexity_barrier": {
+    "accumulated_shells_tested": 193760,
+    "no_2ring_t0_t1_h23_active_z": 0.001200,
+    "sparse_t2_le_200_full_shells_z_lb": 0.070625,
+    "repeat_1ring_word_pct_in_cutting_plane": 95.7,
+    "pentagon_median_prior_shells": 107,
+    "open_pentagons_spawning_new_2ring_shell": 232,
+    "open_pentagons_at_anchor": 242,
+    "fan_vertices_per_word_range": "10--16"
+  }
+}

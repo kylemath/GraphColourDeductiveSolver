@@ -64,14 +64,16 @@ def load_verified_data() -> dict:
     p11 = json.loads((ALLDEG / "phase11_om0_minseam_summary.json").read_text(encoding="utf-8"))
     ci = json.loads((ALLDEG / "clamped_I_dist2sound_147k_zeroB7_summary.json").read_text(encoding="utf-8"))
     sd = json.loads((ALLDEG / "seam_decoupling_summary.json").read_text(encoding="utf-8"))
+    tb = json.loads((P3 / "diag_alt_solvers" / "trackB_diagnosis_report.json").read_text(encoding="utf-8"))
+    cs = json.loads((P3 / "diag_alt_solvers" / "clean_slate_and_2ring_barrier_summary.json").read_text(encoding="utf-8"))
     cert_path = P3 / "paper3_certified_summary.json"
     cert = json.loads(cert_path.read_text(encoding="utf-8")) if cert_path.exists() else None
-    return {"r13": r13, "comp": comp, "b2": b2, "p11": p11, "ci": ci, "sd": sd, "cert": cert}
+    return {"r13": r13, "comp": comp, "b2": b2, "p11": p11, "ci": ci, "sd": sd, "tb": tb, "cs": cs, "cert": cert}
 
 
 def write_stats_macros(data: dict) -> None:
-    r13, comp, b2, p11, ci, sd, cert = (
-        data["r13"], data["comp"], data["b2"], data["p11"], data["ci"], data["sd"], data["cert"]
+    r13, comp, b2, p11, ci, sd, tb, cs, cert = (
+        data["r13"], data["comp"], data["b2"], data["p11"], data["ci"], data["sd"], data["tb"], data["cs"], data["cert"]
     )
     t5a = r13["theorem_5A_T6_lattice"]
     t5b = r13["theorem_5B_C5_geodesic_sphere"]
@@ -134,6 +136,26 @@ def write_stats_macros(data: dict) -> None:
         f"\\newcommand{{\\CrownBBBAlive}}{{{fmt_int(4294)}}}",
         f"\\newcommand{{\\CrownTotalVars}}{{{fmt_int(1904)}}}",
         f"\\newcommand{{\\CrownTotalAlive}}{{{fmt_int(34989)}}}",
+        # Three-zone Dantzig-Wolfe LP feasibility, clean-slate d>=10 closure, and 2-ring fan complexity barrier
+        f"\\newcommand{{\\DWFreeAlVars}}{{{fmt_int(cs['dw_free_al_pricing']['free_al_vars'])}}}",
+        f"\\newcommand{{\\DWNewCertEPs}}{{{cs['dw_free_al_pricing']['new_certified_eps']}}}",
+        f"\\newcommand{{\\DWTotalEPs}}{{{cs['dw_free_al_pricing']['total_certified_eps']}}}",
+        f"\\newcommand{{\\DWFreeAlRC}}{{{cs['dw_free_al_pricing']['v8_free_al_reduced_cost']:+.6f}}}",
+        f"\\newcommand{{\\LPAccShells}}{{{fmt_int(cs['crossover_lp_feasibility_169k']['n_shells'])}}}",
+        f"\\newcommand{{\\LPZPureTpl}}{{{tb['priority1_barrier_and_x0_separation']['v8_snap_dual_barrier_M39_uncrossed_ipm']['z_pure']:+.6f}}}",
+        f"\\newcommand{{\\LPTrackAWeightPct}}{{{cs['crossover_lp_feasibility_169k']['trackA_convex_weight_pct']:.2f}}}",
+        f"\\newcommand{{\\CleanFiveGInt}}{{{fmt_int(cs['clean_slate_hbw0_benchmark']['raw_max_5g_int'])}}}",
+        f"\\newcommand{{\\CleanFiveGFloat}}{{{cs['clean_slate_hbw0_benchmark']['raw_max_5g_float']:.6f}}}",
+        f"\\newcommand{{\\CleanDFifteenUbFloat}}{{{cs['clean_slate_hbw0_benchmark']['d15_ub_float']:.5f}}}",
+        f"\\newcommand{{\\CleanOpenTotal}}{{{fmt_int(cs['clean_slate_hbw0_benchmark']['open_total'])}}}",
+        f"\\newcommand{{\\CleanOpenDEight}}{{{cs['clean_slate_hbw0_benchmark']['open_by_d']['8']}}}",
+        f"\\newcommand{{\\CleanTotalDEight}}{{{fmt_int(cs['clean_slate_hbw0_benchmark']['total_words_d8'])}}}",
+        f"\\newcommand{{\\CleanOpenDNine}}{{{cs['clean_slate_hbw0_benchmark']['open_by_d']['9']}}}",
+        f"\\newcommand{{\\CleanTotalDNine}}{{{fmt_int(cs['clean_slate_hbw0_benchmark']['total_words_d9'])}}}",
+        f"\\newcommand{{\\CleanTrackAWeightPct}}{{{cs['clean_slate_hbw0_benchmark']['trackA_free_al_weight_pct']:.1f}}}",
+        f"\\newcommand{{\\TwoRingAccShells}}{{{fmt_int(cs['two_ring_fan_complexity_barrier']['accumulated_shells_tested'])}}}",
+        f"\\newcommand{{\\TwoRingSparseBarrier}}{{{cs['two_ring_fan_complexity_barrier']['sparse_t2_le_200_full_shells_z_lb']:+.6f}}}",
+        f"\\newcommand{{\\TwoRingRepeatPct}}{{{cs['two_ring_fan_complexity_barrier']['repeat_1ring_word_pct_in_cutting_plane']:.1f}}}",
     ]
 
     if cert is not None:
@@ -155,14 +177,6 @@ def write_stats_macros(data: dict) -> None:
             f"\\newcommand{{\\CertIMaxQLift}}{{{fmt_int(iz['max_q_lifted_Z'])}}}",
             f"\\newcommand{{\\CertIMaxQReop}}{{{fmt_int(iz['max_q_reopened_Z'])}}}",
         ]
-    else:
-        for k in (
-            "CertRawMaxFiveGInt", "CertRawMaxFiveGFloat", "CertDFifteenUbInt",
-            "CertTotalHBWords", "CertNSchemas", "CertNRules", "CertActiveEPs",
-            "CertNNZEightBB", "CertNNZNineBB", "CertNNZBBB",
-            "CertIMaxQNL", "CertIMaxQLift", "CertIMaxQReop",
-        ):
-            lines.append(f"\\newcommand{{\\{k}}}{{[pending]}}")
 
     (OUT_DIR / "stats_macros.tex").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
