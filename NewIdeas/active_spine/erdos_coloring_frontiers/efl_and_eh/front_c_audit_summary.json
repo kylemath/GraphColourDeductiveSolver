@@ -1,0 +1,516 @@
+{
+  "date": "2026-12-12",
+  "erdos_hajnal_rodl_probe": {
+    "ramsey_pullback_table": [
+      {
+        "K": 1,
+        "S_K_lb": 1,
+        "R_K_C3_lb": 3,
+        "2_pow_K_plus_1": 3,
+        "3_pow_K_plus_1": 4,
+        "beats_k3": false,
+        "beats_k4": false
+      },
+      {
+        "K": 2,
+        "S_K_lb": 4,
+        "R_K_C3_lb": 6,
+        "2_pow_K_plus_1": 5,
+        "3_pow_K_plus_1": 10,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 3,
+        "S_K_lb": 13,
+        "R_K_C3_lb": 15,
+        "2_pow_K_plus_1": 9,
+        "3_pow_K_plus_1": 28,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 4,
+        "S_K_lb": 44,
+        "R_K_C3_lb": 46,
+        "2_pow_K_plus_1": 17,
+        "3_pow_K_plus_1": 82,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 5,
+        "S_K_lb": 160,
+        "R_K_C3_lb": 162,
+        "2_pow_K_plus_1": 33,
+        "3_pow_K_plus_1": 244,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 6,
+        "S_K_lb": 536,
+        "R_K_C3_lb": 538,
+        "2_pow_K_plus_1": 65,
+        "3_pow_K_plus_1": 730,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 7,
+        "S_K_lb": 1680,
+        "R_K_C3_lb": 1682,
+        "2_pow_K_plus_1": 129,
+        "3_pow_K_plus_1": 2188,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 8,
+        "S_K_lb": 5041,
+        "R_K_C3_lb": 5043,
+        "2_pow_K_plus_1": 257,
+        "3_pow_K_plus_1": 6562,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 9,
+        "S_K_lb": 15124,
+        "R_K_C3_lb": 15126,
+        "2_pow_K_plus_1": 513,
+        "3_pow_K_plus_1": 19684,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 10,
+        "S_K_lb": 51520,
+        "R_K_C3_lb": 51522,
+        "2_pow_K_plus_1": 1025,
+        "3_pow_K_plus_1": 59050,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 11,
+        "S_K_lb": 172216,
+        "R_K_C3_lb": 172218,
+        "2_pow_K_plus_1": 2049,
+        "3_pow_K_plus_1": 177148,
+        "beats_k3": true,
+        "beats_k4": false
+      },
+      {
+        "K": 12,
+        "S_K_lb": 575664,
+        "R_K_C3_lb": 575666,
+        "2_pow_K_plus_1": 4097,
+        "3_pow_K_plus_1": 531442,
+        "beats_k3": true,
+        "beats_k4": true
+      },
+      {
+        "K": 13,
+        "S_K_lb": 1803176,
+        "R_K_C3_lb": 1803178,
+        "2_pow_K_plus_1": 8193,
+        "3_pow_K_plus_1": 1594324,
+        "beats_k3": true,
+        "beats_k4": true
+      },
+      {
+        "K": 14,
+        "S_K_lb": 5648160,
+        "R_K_C3_lb": 5648162,
+        "2_pow_K_plus_1": 16385,
+        "3_pow_K_plus_1": 4782970,
+        "beats_k3": true,
+        "beats_k4": true
+      }
+    ],
+    "explicit_steiner_f4_3_ub": 5,
+    "explicit_steiner_f4_4_ub": 531442,
+    "known_complete_graph_f4_4_lb": 11,
+    "host_graph_probes": [
+      {
+        "found_tf_chi_ge_4": false,
+        "trials": 40,
+        "max_chi_tf_observed": 3,
+        "max_tf_edges": 19,
+        "name": "K_10 (control: chi=10)",
+        "V": 10,
+        "E": 45,
+        "chi_G": 10,
+        "elapsed_s": 0.004,
+        "note": "Exact LB f_4(4) >= 11: by Chvatal (1974), minimum order of a triangle-free 4-chromatic graph is 11, so chi_tf(K_10) = 3."
+      },
+      {
+        "found_tf_chi_ge_4": false,
+        "trials": 40,
+        "max_chi_tf_observed": 3,
+        "max_tf_edges": 24,
+        "name": "K_11 (control: chi=11)",
+        "V": 11,
+        "E": 55,
+        "chi_G": 11,
+        "elapsed_s": 0.023,
+        "explicit_grotzsch_M4_subgraph_certified": true,
+        "note": "Random maximal triangle-free greedy misses the unique 20-edge Grotzsch M_4 on K_11, but explicit M_4 subset K_11 is SAT-certified triangle-free with chi(M_4)=4."
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 3,
+        "witness_v": 20,
+        "witness_e": 51,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "C_5[K_4] (lex prod: chi=10, V=20)",
+        "V": 20,
+        "E": 110,
+        "chi_G": 10,
+        "elapsed_s": 0.007
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 3,
+        "witness_v": 25,
+        "witness_e": 73,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "C_5[K_5] (lex prod: chi=13, V=25)",
+        "V": 25,
+        "E": 175,
+        "chi_G": 13,
+        "elapsed_s": 0.01
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 6,
+        "witness_v": 35,
+        "witness_e": 110,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "C_7[K_5] (lex prod: chi=12, V=35)",
+        "V": 35,
+        "E": 245,
+        "chi_G": 12,
+        "elapsed_s": 0.042
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 20,
+        "witness_e": 66,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Join(C_5^4) (chi=12, omega=8, V=20)",
+        "V": 20,
+        "E": 170,
+        "chi_G": 12,
+        "elapsed_s": 0.002
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 21,
+        "witness_e": 66,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Mycielski(K_10) (chi=11, omega=10, V=21)",
+        "V": 21,
+        "E": 145,
+        "chi_G": 11,
+        "elapsed_s": 0.004
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 21,
+        "witness_e": 70,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Complement(C_21) (chi=11, omega=10, V=21)",
+        "V": 21,
+        "E": 189,
+        "chi_G": 11,
+        "elapsed_s": 0.002
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 55,
+        "witness_e": 211,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Line(K_11) (chi=11, omega=10, V=55)",
+        "V": 55,
+        "E": 495,
+        "chi_G": 11,
+        "elapsed_s": 0.037
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 78,
+        "witness_e": 354,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Line(K_13) (chi=13, omega=12, V=78)",
+        "V": 78,
+        "E": 858,
+        "chi_G": 13,
+        "elapsed_s": 0.038
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 78,
+        "witness_e": 601,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Kneser(13,2) (chi=11, omega=6, V=78)",
+        "V": 78,
+        "E": 2145,
+        "chi_G": 11,
+        "elapsed_s": 0.01
+      },
+      {
+        "found_tf_chi_ge_4": true,
+        "trial": 2,
+        "witness_v": 105,
+        "witness_e": 956,
+        "witness_triangle_free": true,
+        "witness_3colorable_sat": false,
+        "name": "Kneser(15,2) (chi=13, omega=7, V=105)",
+        "V": 105,
+        "E": 4095,
+        "chi_G": 13,
+        "elapsed_s": 0.016
+      }
+    ],
+    "elapsed_s": 0.203
+  },
+  "efl_small_n_probe": {
+    "efl_extremal_instances": [
+      {
+        "name": "PG(2,2) Fano (n=7)",
+        "n": 7,
+        "m_edges": 7,
+        "edge_size_hist": {
+          "3": 7
+        },
+        "omega_line_graph": 7,
+        "exact_chi_prime": 7,
+        "efl_tight": true,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.004
+      },
+      {
+        "name": "PG(2,2) - 1 line + 3 edges (n=7)",
+        "n": 7,
+        "m_edges": 9,
+        "edge_size_hist": {
+          "2": 3,
+          "3": 6
+        },
+        "omega_line_graph": 6,
+        "exact_chi_prime": 6,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.005
+      },
+      {
+        "name": "AG(2,3) = STS(9) (n=9)",
+        "n": 9,
+        "m_edges": 12,
+        "edge_size_hist": {
+          "3": 12
+        },
+        "omega_line_graph": 4,
+        "exact_chi_prime": 4,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.01
+      },
+      {
+        "name": "Truncated PG(2,3) saturated (n=10)",
+        "n": 10,
+        "m_edges": 12,
+        "edge_size_hist": {
+          "3": 9,
+          "4": 3
+        },
+        "omega_line_graph": 6,
+        "exact_chi_prime": 6,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.012
+      },
+      {
+        "name": "Truncated PG(2,3) saturated (n=11)",
+        "n": 11,
+        "m_edges": 13,
+        "edge_size_hist": {
+          "2": 1,
+          "3": 6,
+          "4": 6
+        },
+        "omega_line_graph": 8,
+        "exact_chi_prime": 8,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.015
+      },
+      {
+        "name": "Truncated PG(2,3) saturated (n=12)",
+        "n": 12,
+        "m_edges": 13,
+        "edge_size_hist": {
+          "3": 4,
+          "4": 9
+        },
+        "omega_line_graph": 10,
+        "exact_chi_prime": 10,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.018
+      },
+      {
+        "name": "PG(2,3) Projective Plane (n=13)",
+        "n": 13,
+        "m_edges": 13,
+        "edge_size_hist": {
+          "4": 13
+        },
+        "omega_line_graph": 13,
+        "exact_chi_prime": 13,
+        "efl_tight": true,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.022
+      },
+      {
+        "name": "PG(2,3) - 1 line + 6 edges (n=13)",
+        "n": 13,
+        "m_edges": 18,
+        "edge_size_hist": {
+          "2": 6,
+          "4": 12
+        },
+        "omega_line_graph": 12,
+        "exact_chi_prime": 12,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.092
+      },
+      {
+        "name": "PG(2,3) - 2 lines + 12 edges (n=13)",
+        "n": 13,
+        "m_edges": 23,
+        "edge_size_hist": {
+          "2": 12,
+          "4": 11
+        },
+        "omega_line_graph": 11,
+        "exact_chi_prime": 11,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.043
+      },
+      {
+        "name": "PG(2,3) - 3 lines + 18 edges (n=13)",
+        "n": 13,
+        "m_edges": 28,
+        "edge_size_hist": {
+          "2": 18,
+          "4": 10
+        },
+        "omega_line_graph": 10,
+        "exact_chi_prime": 10,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.048
+      },
+      {
+        "name": "STS(13) cyclic (n=13, 26 triples)",
+        "n": 13,
+        "m_edges": 26,
+        "edge_size_hist": {
+          "3": 26
+        },
+        "omega_line_graph": 6,
+        "exact_chi_prime": 8,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.053
+      },
+      {
+        "name": "STS(13) non-cyclic Pasch (n=13, 26 triples)",
+        "n": 13,
+        "m_edges": 26,
+        "edge_size_hist": {
+          "3": 26
+        },
+        "omega_line_graph": 6,
+        "exact_chi_prime": 8,
+        "efl_tight": false,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.053
+      },
+      {
+        "name": "Degenerate projective plane (n=13)",
+        "n": 13,
+        "m_edges": 13,
+        "edge_size_hist": {
+          "2": 12,
+          "12": 1
+        },
+        "omega_line_graph": 13,
+        "exact_chi_prime": 13,
+        "efl_tight": true,
+        "list_stress": {
+          "trials": 30,
+          "list_coloring_failures": 0
+        },
+        "elapsed_s": 0.021
+      }
+    ],
+    "elapsed_s": 0.397
+  }
+}
