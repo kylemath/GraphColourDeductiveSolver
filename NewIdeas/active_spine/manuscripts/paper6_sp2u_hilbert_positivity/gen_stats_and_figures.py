@@ -86,9 +86,38 @@ def main() -> None:
     comp_lean_time_path = PATHWAY_A / "lean_i6c_b2_and_fano" / "i6c_b2_and_fano_lean_audit_time.txt"
     comp_lean_time = float(comp_lean_time_path.read_text(encoding="utf-8").strip())
     comp_lean_thms = 11
+
+    k6p_lean_path = PATHWAY_A / "lean_k6_schur_pfaffian" / "K6SchurPfaffianSplitting.lean"
+    k6p_lean_loc = len(k6p_lean_path.read_text(encoding="utf-8").splitlines())
+    k6p_lean_time_path = PATHWAY_A / "lean_k6_schur_pfaffian" / "k6_pfaffian_lean_audit_time.txt"
+    k6p_lean_time = float(k6p_lean_time_path.read_text(encoding="utf-8").strip())
+    k6p_lean_thms = 14
+
     wallach = json.loads((SPINE / "vulcan_offload" / "wallach_k6_k7_k8_summary.json").read_text(encoding="utf-8"))
     k6_cone = json.loads((PATHWAY_A / "probe_k6_planar_cone_and_c2_summary.json").read_text(encoding="utf-8"))
     i6c_allv = json.loads((PATHWAY_A / "probe_i6c_all_v_g2_summary.json").read_text(encoding="utf-8"))
+    k6_pfaff = json.loads((PATHWAY_A / "prove_k6_exact_s6_schur_pfaffian_splitting_summary.json").read_text(encoding="utf-8"))
+    g3_probe = json.loads((PATHWAY_A / "probe_genus3_master_law_and_b3_summary.json").read_text(encoding="utf-8"))
+    k6_ops_meta = json.loads((SPINE / "vulcan_offload" / "k6_conj81_hunt" / "k6_transfer_operators_meta.json").read_text(encoding="utf-8"))
+    v2_files = sorted(
+        (SPINE / "vulcan_offload" / "k6_conj81_hunt" / "results_v2").glob("k6_hunt_v2_u_*.json"),
+        key=lambda p: int(p.stem.split("_u_")[1]),
+    )
+    assert len(v2_files) == 16, f"Expected 16 Vulcan v2 result JSONs, got {len(v2_files)}"
+    v2_data = [json.loads(p.read_text(encoding="utf-8")) for p in v2_files]
+    vulcan_k6_tangles = sum(d["total_cyclic_planar_tangles_evaluated"] for d in v2_data)
+    vulcan_k6_cross = sum(d["total_cross_pairings_audited"] for d in v2_data)
+    assert all(not d["any_self_pairing_nonpos_exact_int"] for d in v2_data)
+    assert all(not any(d["any_individual_s6_block_neg_exact_int"].values()) for d in v2_data)
+    assert all(d["min_cross_pair_exact_int"]["q_ij_pos"] and d["min_cross_pair_exact_int"]["cauchy_schwarz_2x2_minor_nonneg"] for d in v2_data)
+
+    all_genus_maps = (
+        g3_probe["gate1_icosahedron_all_genus_524k"]["n_2conn_verified_master_law"]
+        + g3_probe["gate4_exhaustive_g3_n5_to_n9"]["n_2conn_maps_verified_master_law"]
+    )
+    g3_c = g3_probe["gate2_i6c_b3_census"]
+    g3_v14_plus_r3 = [r["R_0_to_4"][3] for r in g3_c["records"] if r["V_T"] >= 14]
+    g3_g4 = g3_probe["gate4_exhaustive_g3_n5_to_n9"]
 
     # Extract exact metrics for stats_macros.tex
     g1_dims = spk["gate1_orbits_and_surjectivity"]["dimensions_and_u0_riordan"]
@@ -142,12 +171,30 @@ def main() -> None:
 \\newcommand{{\\PaperSixCompanionLeanLOC}}{{{comp_lean_loc}}}
 \\newcommand{{\\PaperSixCompanionLeanThms}}{{{comp_lean_thms}}}
 \\newcommand{{\\PaperSixCompanionLeanTime}}{{{comp_lean_time:.2f}}}
-\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms}}}
+\\newcommand{{\\KsixPfaffianLeanLOC}}{{{k6p_lean_loc}}}
+\\newcommand{{\\KsixPfaffianLeanThms}}{{{k6p_lean_thms}}}
+\\newcommand{{\\KsixPfaffianLeanTime}}{{{k6p_lean_time:.2f}}}
+\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms + k6p_lean_thms}}}
+\\newcommand{{\\PaperSixTotalLeanLOC}}{{{f"{lean_loc + comp_lean_loc + k6p_lean_loc:,}".replace(",", "{,}")}}}
 \\newcommand{{\\OrbitDimKseven}}{{{wallach['k7_822x822_full_inertia']['5/2']['pos']}}}
 \\newcommand{{\\OrbitDimKeight}}{{6{{,}}202}}
 \\newcommand{{\\RiordanKseven}}{{{wallach['k7_822x822_full_inertia']['0']['pos']}}}
 \\newcommand{{\\CyclicPlanarPairwiseCount}}{{{f"{k6_cone['task2_pairwise_cone_and_adversarial_breakers']['pairwise_80x80_cyclic_planar_audit']['n_closed_planar_graphs']:,}".replace(",", "{,}")}}}
 \\newcommand{{\\AllVStrictIsixCSpheres}}{{{i6c_allv['gate4_unconditional_i6c_formula_audit']['n_strict_i6c_spheres_verified']}}}
+\\newcommand{{\\KsixPosCompDim}}{{{k6_pfaff['gate2_positive_complement_dim']}}}
+\\newcommand{{\\KsixGhostDim}}{{{k6_pfaff['gate2_pfaffian_ghost_dim']}}}
+\\newcommand{{\\VulcanKsixOps}}{{{k6_ops_meta['n_ops']}}}
+\\newcommand{{\\VulcanKsixTangles}}{{{f"{vulcan_k6_tangles:,}".replace(",", "{,}")}}}
+\\newcommand{{\\VulcanKsixCrossPairs}}{{{f"{vulcan_k6_cross:,}".replace(",", "{,}")}}}
+\\newcommand{{\\AllGenusMapsVerified}}{{{f"{all_genus_maps:,}".replace(",", "{,}")}}}
+\\newcommand{{\\GenusThreeIsixCSpheres}}{{{g3_c['n_i6c_spheres_audited']}}}
+\\newcommand{{\\GenusThreeMinDeltaThree}}{{{f"{g3_c['min_delta3']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\GenusThreeMinBthree}}{{{f"{g3_c['min_b3']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\GenusThreeMinVfourteenRthree}}{{{f"{min(g3_v14_plus_r3):,}".replace(",", "{,}")}}}
+\\newcommand{{\\GenusThreeMaxVfourteenRthree}}{{{f"{max(g3_v14_plus_r3):,}".replace(",", "{,}")}}}
+\\newcommand{{\\GenusThreeSurvivingSigs}}{{{g3_g4['n_i6c_surviving_g3_sigs_n_le_9']}}}
+\\newcommand{{\\GenusThreeSurvivingOdd}}{{{g3_g4['n_i6c_surviving_odd']}}}
+\\newcommand{{\\GenusThreeSurvivingEven}}{{{g3_g4['n_i6c_surviving_even']}}}
 """
     (HERE / "stats_macros.tex").write_text(macros, encoding="utf-8")
     print(f"Wrote {HERE / 'stats_macros.tex'}")

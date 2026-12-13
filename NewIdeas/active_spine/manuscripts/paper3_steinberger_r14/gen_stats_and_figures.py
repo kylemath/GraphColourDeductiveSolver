@@ -68,12 +68,14 @@ def load_verified_data() -> dict:
     cs = json.loads((P3 / "diag_alt_solvers" / "clean_slate_and_2ring_barrier_summary.json").read_text(encoding="utf-8"))
     cert_path = P3 / "paper3_certified_summary.json"
     cert = json.loads(cert_path.read_text(encoding="utf-8")) if cert_path.exists() else None
-    return {"r13": r13, "comp": comp, "b2": b2, "p11": p11, "ci": ci, "sd": sd, "tb": tb, "cs": cs, "cert": cert}
+    vulcan_path = REPO / "NewIdeas" / "active_spine" / "vulcan_offload" / "paper3_vulcan" / "results" / "vulcan_paper3_exact_z_audit.json"
+    vulcan = json.loads(vulcan_path.read_text(encoding="utf-8")) if vulcan_path.exists() else None
+    return {"r13": r13, "comp": comp, "b2": b2, "p11": p11, "ci": ci, "sd": sd, "tb": tb, "cs": cs, "cert": cert, "vulcan": vulcan}
 
 
 def write_stats_macros(data: dict) -> None:
-    r13, comp, b2, p11, ci, sd, tb, cs, cert = (
-        data["r13"], data["comp"], data["b2"], data["p11"], data["ci"], data["sd"], data["tb"], data["cs"], data["cert"]
+    r13, comp, b2, p11, ci, sd, tb, cs, cert, vulcan = (
+        data["r13"], data["comp"], data["b2"], data["p11"], data["ci"], data["sd"], data["tb"], data["cs"], data["cert"], data["vulcan"]
     )
     t5a = r13["theorem_5A_T6_lattice"]
     t5b = r13["theorem_5B_C5_geodesic_sphere"]
@@ -157,6 +159,23 @@ def write_stats_macros(data: dict) -> None:
         f"\\newcommand{{\\TwoRingSparseBarrier}}{{{cs['two_ring_fan_complexity_barrier']['sparse_t2_le_200_full_shells_z_lb']:+.6f}}}",
         f"\\newcommand{{\\TwoRingRepeatPct}}{{{cs['two_ring_fan_complexity_barrier']['repeat_1ring_word_pct_in_cutting_plane']:.1f}}}",
     ]
+
+    if vulcan is not None:
+        vh = vulcan["highlights"]
+        lines += [
+            f"\\newcommand{{\\VulcanNewEPs}}{{{vulcan['vulcan_new_eps_passed']}}}",
+            f"\\newcommand{{\\VulcanTotalEPs}}{{{vulcan['active_total_certified_eps']}}}",
+            f"\\newcommand{{\\VulcanUntruncWorkers}}{{{vh['n_untrunc_workers']}}}",
+            f"\\newcommand{{\\VulcanMaxShells}}{{{fmt_int(vh['max_untrunc_shells'])}}}",
+            f"\\newcommand{{\\VulcanBestOpen}}{{{fmt_int(vh['best_untrunc_open_w'])}}}",
+            f"\\newcommand{{\\VulcanMinMaxQNine}}{{{vh['min_untrunc_maxq_d9']:.4f}}}",
+            f"\\newcommand{{\\VulcanZeroTwoZBefore}}{{{vh['strict_zero2ring_z_before']:+.6f}}}",
+            f"\\newcommand{{\\VulcanZeroTwoRC}}{{{vh['strict_zero2ring_rc']:+.6f}}}",
+            f"\\newcommand{{\\VulcanZeroTwoOpen}}{{{fmt_int(vh['strict_zero2ring_open_w'])}}}",
+            f"\\newcommand{{\\VulcanZeroTwoOpenGeTen}}{{{fmt_int(vh['strict_zero2ring_open_ge10'])}}}",
+            f"\\newcommand{{\\VulcanTFourRC}}{{{vh['t04_rc']:+.6f}}}",
+            f"\\newcommand{{\\VulcanTEightRC}}{{{vh['t08_rc']:+.6f}}}",
+        ]
 
     if cert is not None:
         hb = cert["HB_zone"]
