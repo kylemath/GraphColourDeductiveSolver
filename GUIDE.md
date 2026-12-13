@@ -76,9 +76,12 @@ Every step of planar 4-coloring flows from two algebraic consequences of $\ker \
 
 ---
 
-## 4. Active Simplification Research & Proven Barriers (`NewIdeas/`)
+## 4. Active Research Portfolio, Strategic Plan, & Proven Barriers (`NewIdeas/`)
 
-For ongoing proof-simplification work beyond the verified `633`-config baseline, start with:
-- **[`NewIdeas/RESEARCH_MAP.md`](NewIdeas/RESEARCH_MAP.md)** — the focused working set (`NewIdeas/active_spine/`) covering the 3 open simplification fronts (Pure-D Zero-Loop `deg 7..10`, Symbolic Families & 1-Anchor Collapse, and Primal $\kappa = 5$ `Law 3C-L1`).
+For all work beyond the locked `633`-config baseline (the `N = 584` Lean 4 proof, contraction-free `r ≤ 14` discharging, Tait moduli, Bar-Natan $\mathfrak{sl}(N)$ / symplectic $\mathfrak{sp}(2 + u)$ reflection positivity, and Erdős coloring frontiers), read in order:
+- **[`STATUS.md`](STATUS.md)** — verified snapshot of all proved theorems and fast standalone verification commands.
+- **[`PLAN.md`](PLAN.md)** — active strategic roadmap, ranked open frontiers, and fast-iteration workflow.
+- **[`NewIdeas/active_spine/manuscripts/README.md`](NewIdeas/active_spine/manuscripts/README.md)** — index of all `6` submission-ready companion PDFs and `10` standalone zero-import Lean 4 modules (`107` headline / `426` total pure-kernel theorems).
 - **[`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md)** — proven dead ends, falsified conjectures, and exact mathematical obstructions (read before proposing new methods).
+- **[`NewIdeas/RESEARCH_MAP.md`](NewIdeas/RESEARCH_MAP.md)** — directory-by-directory map of `NewIdeas/active_spine/`.
 - `NewIdeas/archive/` — historical explorations and superseded round logs (do not load unless retrieving a specific archived witness).
