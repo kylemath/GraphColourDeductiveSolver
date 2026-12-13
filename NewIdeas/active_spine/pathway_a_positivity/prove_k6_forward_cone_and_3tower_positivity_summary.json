@@ -1,0 +1,321 @@
+{
+  "status": "PASS_PROVE_K6_FORWARD_CONE_AND_3TOWER_POSITIVITY",
+  "runtime_sec": 87.88,
+  "gate1_hex33_equator_duality_all_u_pos": {
+    "path3_5tangle_opp": [
+      -2,
+      5,
+      -1,
+      -3,
+      8,
+      1,
+      -4,
+      -5,
+      4
+    ],
+    "path3_disk_planar_genus": 0,
+    "exact_ZN_tensor_factorization_verified": true,
+    "pent2_k5_minpoly_verified_20pts_above_deg18": true,
+    "exact_adjoint_ratio_64H6_vs_32H5": 2,
+    "pent2_k5_eigenvalue_polynomials": [
+      "2*(u+4)^3",
+      "(u+3)*(u+6)^2",
+      "u^3 + 15*u^2 + 102*u + 256",
+      "2*(3*u+10)",
+      "12*(u+6)",
+      "8*(3*u+16)"
+    ],
+    "s_hex_sum_u1_exact_bareiss_inertia": [
+      80,
+      0,
+      50
+    ],
+    "hex33_0_u1_global_sup_rho_tot_on_R130": 0.02995661
+  },
+  "gate2_brauer_commutant_and_usp4_ideal": {
+    "tri_scalar_reduction_u_plus_4": true,
+    "usp4_pfaffian_ideal_preserved_at_u2_all_36_ops": true,
+    "n_H_self_adjoint_ops": 30,
+    "t_even_12_ops_commute_over_Zu": true,
+    "pent2_vs_r_channel_alignment_over_Zu": true,
+    "all_36_ops_c6_equivariant_over_ZN": true,
+    "all_regimes_u_half_1_3halves_inertia_verified": true,
+    "n_joint_spectral_triples": 111,
+    "n_onerow_positive_definite_triples": 87,
+    "dim_onerow_positive_definite_sector": 93,
+    "n_positive_definite_triples": 96,
+    "dim_positive_definite_sector": 102,
+    "n_ghost_bearing_tworow_triples": 15,
+    "ghost_bearing_triples": [
+      {
+        "triple": [
+          "(1,1)",
+          "(1,1)",
+          "(1,1)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(1,1)",
+          "(2,2)",
+          "(2,2)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(1,1)",
+          "(3,1)",
+          "(3,1)"
+        ],
+        "dim": 2,
+        "inertia_u_3_2": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(1,1)",
+          "(2,2)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(2,2)",
+          "(1,1)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(2,2)",
+          "(2,2)"
+        ],
+        "dim": 2,
+        "inertia_u_3_2": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(2,2)",
+          "(3,1)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(3,1)",
+          "(2,2)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(2,2)",
+          "(3,1)",
+          "(3,1)"
+        ],
+        "dim": 3,
+        "inertia_u_3_2": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(1,1)",
+          "(3,1)"
+        ],
+        "dim": 2,
+        "inertia_u_3_2": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(2,2)",
+          "(2,2)"
+        ],
+        "dim": 1,
+        "inertia_u_3_2": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(2,2)",
+          "(3,1)"
+        ],
+        "dim": 3,
+        "inertia_u_3_2": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(3,1)",
+          "(1,1)"
+        ],
+        "dim": 2,
+        "inertia_u_3_2": [
+          1,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(3,1)",
+          "(2,2)"
+        ],
+        "dim": 3,
+        "inertia_u_3_2": [
+          2,
+          1,
+          0
+        ]
+      },
+      {
+        "triple": [
+          "(3,1)",
+          "(3,1)",
+          "(3,1)"
+        ],
+        "dim": 4,
+        "inertia_u_3_2": [
+          3,
+          1,
+          0
+        ]
+      }
+    ]
+  },
+  "gate3_all_depth_3tower_positivity_and_53_1565_law": {
+    "n_seeds_verified_all_depths_all_u_0_2": 33,
+    "halfdodec10v_rot5_t_odd_conjugate_verified": true,
+    "n_mixed_ghost_terms_checked": 17,
+    "n_hypercube_corners_checked": 305,
+    "n_zero_ghost_catalan_seeds": 19,
+    "n_depth0_bernstein_closed_seeds": 32,
+    "halfdodec10v_two_slice_bernstein_closed": true,
+    "exact_asymptotic_rho_tot_e0_u1": "53/1565",
+    "exact_asymptotic_rho_tot_e0_u1_float": 0.0338658147,
+    "vulcan_185_9m_max_rho_tot_u1": 0.03386581,
+    "asymptotic_vs_vulcan_gap": 4.696e-09
+  },
+  "gate4_all_depth_c6_annular_sweep_lorentzian_cone": {
+    "dim_C6": 31,
+    "h6_u1_c6_exact_bareiss_inertia": [
+      26,
+      4,
+      1
+    ],
+    "scale": 40,
+    "max_abs_ell_Z": 40,
+    "max_abs_L_Z": 72,
+    "min_diag_L_Z": 9,
+    "mu_rational": "46864/317",
+    "n_primary_sweeps_certified": 4,
+    "n_total_sweep_families_covered_with_TriLR": 6,
+    "n_total_single_ops_averaged": 36,
+    "n_seeds_certified_exact_int": 33,
+    "min_seed_M_Z_value": 348,
+    "min_seed_ell_Z_value": 110
+  },
+  "gate5_refuted_hypotheses_and_boundary_laws": {
+    "pent2_0_isotropic_impossibility": {
+      "norm_APP": 378.2543,
+      "norm_APG": 49.2324,
+      "norm_AGP": 49.2324,
+      "norm_AGG": 177.1796,
+      "c_min_required_alpha_0_25": 386.4172,
+      "pinv_leakage_AGP_APP_pinv": 1.17338
+    },
+    "bipent33_0_pseudoinverse_leakage": {
+      "norm_APP": 1741.2643,
+      "norm_APG": 266.8401,
+      "norm_AGP": 266.8401,
+      "norm_AGG": 51.4031,
+      "c_min_required_alpha_0_25": 1185.4737,
+      "pinv_leakage_AGP_APP_pinv": 3.18492
+    },
+    "cherry_seeds_vanishing_under_Pi0_R0": [
+      "Tree6_0_s0",
+      "Tree6_0_s2",
+      "Tree6_0_s3",
+      "Tree6_0_s4",
+      "Tree6_1_s0",
+      "Tree6_2_s0",
+      "Tree6_2_s2",
+      "Tree6_2_s3",
+      "Tree6_2_s4",
+      "Tree6_3_s0",
+      "Tree6_4_s0"
+    ]
+  },
+  "gate6_adversarial_controls": {
+    "nonplanar_hex6_cross03_genus": 1,
+    "k33_zigzag_tree6_0_s0_u1": -7500,
+    "k33_zigzag_halfdodec10v_u1": -172599540,
+    "c6_cyclic_planar_span_dim": 31,
+    "signed_planar_difference_negative_witness": {
+      "n_nonzero_terms_in_C6_basis": 31,
+      "exact_64_H6_u1_C6_quadratic_form": -34350004224,
+      "exact_M_Z_cone_value": -1430551467
+    }
+  }
+}

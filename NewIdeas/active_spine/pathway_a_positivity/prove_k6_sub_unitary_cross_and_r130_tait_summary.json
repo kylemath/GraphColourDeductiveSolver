@@ -1,0 +1,101 @@
+{
+  "script": "prove_k6_sub_unitary_cross_and_r130_tait.py",
+  "status": "PASS_ALL_4_GATES",
+  "no_torch_enforced": true,
+  "elapsed_seconds": 16.46,
+  "gate1_sub_unitary_c6_cross_closure": {
+    "c6_all_depth_cross_pairing_u_coverage": "[0, inf)",
+    "bernstein_00_pairs_on_0_to_1": 1089,
+    "bernstein_01_pairs_on_0_to_1_6": 4356,
+    "bernstein_11_pairs_on_0_to_1_6": 17424,
+    "sub_intervals": [
+      {
+        "label": "[1/2, 1]",
+        "entry_depth": 1,
+        "entry_vector_checks": 1118,
+        "primitive_hs_dual_splits": 53,
+        "hm_tensor_dual_degrees": 7,
+        "has_5d_kempe_deflation": false
+      },
+      {
+        "label": "[1/6, 1/2]",
+        "entry_depth": 1,
+        "entry_vector_checks": 1118,
+        "primitive_hs_dual_splits": 53,
+        "hm_tensor_dual_degrees": 7,
+        "has_5d_kempe_deflation": false
+      },
+      {
+        "label": "(0, 1/6]",
+        "entry_depth": 2,
+        "entry_vector_checks": 7376,
+        "primitive_hs_dual_splits": 337,
+        "hm_tensor_dual_degrees": 6,
+        "has_5d_kempe_deflation": true
+      }
+    ]
+  },
+  "gate2_r130_u0_penrose_tait_isometry": {
+    "u0_rank_r130": 15,
+    "u0_nullity_r130": 115,
+    "det_H15x15_sc": 1120000000000,
+    "tait_s3_boundary_orbits": 31,
+    "penrose_tait_denominator": 70,
+    "max_abs_E_int": 16,
+    "all_36_operators_descend_to_Z15x15": true
+  },
+  "gate3_r130_u0_all_depth_36op_asymmetric_tait": {
+    "catalan_kempe_cone_rays": 96,
+    "seed_k96_total_nnz": 122,
+    "gadget_576_cols_k96_total_nnz": 1063,
+    "farkas_dual_min_ratios": {
+      "R": "24/5",
+      "TriL": "96/5",
+      "TriR": "96/5",
+      "Pent2": "768/5",
+      "Hex33": "128/1",
+      "Bipent33": "512/1"
+    },
+    "all_depth_36op_self_pairing_strictly_positive": true,
+    "all_depth_36op_cross_pairing_nonnegative": true
+  },
+  "gate4_r130_all_u_singlet_cherry_boundary_orthogonality": {
+    "r4_dominant_eigenvalue": "8 + 2*u",
+    "singlet_norm_poly_degree_u": 16,
+    "singlet_norm_poly_all_coeffs_positive": true,
+    "hex33_01_u0_simple_perron_eigenvalue": 65536,
+    "hex33_01_u0_second_eigenvalue": 36864,
+    "hex33_01_u0_perron_ray_Z15": [
+      6,
+      2,
+      2,
+      3,
+      1,
+      1,
+      6,
+      2,
+      2,
+      2,
+      1,
+      2,
+      2,
+      1,
+      2
+    ],
+    "identically_orthogonal_cherry_seeds_count": 11,
+    "identically_orthogonal_cherry_seeds": [
+      "Tree6_0_s0",
+      "Tree6_0_s1",
+      "Tree6_0_s2",
+      "Tree6_0_s4",
+      "Tree6_1_s4",
+      "Tree6_2_s4",
+      "Tree6_3_s0",
+      "Tree6_3_s1",
+      "Tree6_3_s2",
+      "Tree6_3_s4",
+      "Tree6_4_s4"
+    ],
+    "closed_forward_invariant_cone_strict_cross_pairing_ruled_out_all_u_ge_0": true
+  }
+}

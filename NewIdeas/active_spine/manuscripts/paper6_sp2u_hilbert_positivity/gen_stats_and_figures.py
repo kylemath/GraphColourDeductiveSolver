@@ -93,6 +93,46 @@ def main() -> None:
     k6p_lean_time = float(k6p_lean_time_path.read_text(encoding="utf-8").strip())
     k6p_lean_thms = 14
 
+    k6c_lean_path = PATHWAY_A / "lean_k6_forward_cone" / "K6ForwardConePositivity.lean"
+    k6c_lean_loc = len(k6c_lean_path.read_text(encoding="utf-8").splitlines())
+    k6c_lean_time_path = PATHWAY_A / "lean_k6_forward_cone" / "k6_forward_cone_lean_audit_time.txt"
+    k6c_lean_time = float(k6c_lean_time_path.read_text(encoding="utf-8").strip())
+    k6c_lean_thms = 12
+    k6_fwd = json.loads((PATHWAY_A / "prove_k6_forward_cone_and_3tower_positivity_summary.json").read_text(encoding="utf-8"))
+
+    k6x_lean_path = PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "K6CrossPairingPositivity.lean"
+    k6x_lean_loc = len(k6x_lean_path.read_text(encoding="utf-8").splitlines())
+    k6x_lean_time = float(
+        (PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "k6_cross_pairing_lean_audit_time.txt")
+        .read_text(encoding="utf-8")
+        .strip()
+    )
+    k6x_lean_thms = 9
+
+    k6n_lean_path = PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "K6BrauerSynthesisAnd130dNoGo.lean"
+    k6n_lean_loc = len(k6n_lean_path.read_text(encoding="utf-8").splitlines())
+    k6n_lean_time = float(
+        (PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "k6_brauer_nogo_lean_audit_time.txt")
+        .read_text(encoding="utf-8")
+        .strip()
+    )
+    k6n_lean_thms = 9
+    k6_allu = json.loads(
+        (PATHWAY_A / "prove_k6_all_u_cross_pairing_and_130d_nogo_summary.json").read_text(encoding="utf-8")
+    )
+
+    k6st_lean_path = PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "K6SubUnitaryCrossAndR130Tait.lean"
+    k6st_lean_loc = len(k6st_lean_path.read_text(encoding="utf-8").splitlines())
+    k6st_lean_time = float(
+        (PATHWAY_A / "lean_k6_all_u_cross_and_nogo" / "k6_sub_unitary_tait_lean_audit_time.txt")
+        .read_text(encoding="utf-8")
+        .strip()
+    )
+    k6st_lean_thms = 10
+    k6_subtait = json.loads(
+        (PATHWAY_A / "prove_k6_sub_unitary_cross_and_r130_tait_summary.json").read_text(encoding="utf-8")
+    )
+
     wallach = json.loads((SPINE / "vulcan_offload" / "wallach_k6_k7_k8_summary.json").read_text(encoding="utf-8"))
     k6_cone = json.loads((PATHWAY_A / "probe_k6_planar_cone_and_c2_summary.json").read_text(encoding="utf-8"))
     i6c_allv = json.loads((PATHWAY_A / "probe_i6c_all_v_g2_summary.json").read_text(encoding="utf-8"))
@@ -174,8 +214,39 @@ def main() -> None:
 \\newcommand{{\\KsixPfaffianLeanLOC}}{{{k6p_lean_loc}}}
 \\newcommand{{\\KsixPfaffianLeanThms}}{{{k6p_lean_thms}}}
 \\newcommand{{\\KsixPfaffianLeanTime}}{{{k6p_lean_time:.2f}}}
-\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms + k6p_lean_thms}}}
-\\newcommand{{\\PaperSixTotalLeanLOC}}{{{f"{lean_loc + comp_lean_loc + k6p_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixConeLeanLOC}}{{{f"{k6c_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixConeLeanThms}}{{{k6c_lean_thms}}}
+\\newcommand{{\\KsixConeLeanTime}}{{{k6c_lean_time:.2f}}}
+\\newcommand{{\\KsixCrossLeanLOC}}{{{f"{k6x_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixCrossLeanThms}}{{{k6x_lean_thms}}}
+\\newcommand{{\\KsixCrossLeanTime}}{{{k6x_lean_time:.2f}}}
+\\newcommand{{\\KsixNoGoLeanLOC}}{{{f"{k6n_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixNoGoLeanThms}}{{{k6n_lean_thms}}}
+\\newcommand{{\\KsixNoGoLeanTime}}{{{k6n_lean_time:.2f}}}
+\\newcommand{{\\KsixSubTaitLeanLOC}}{{{f"{k6st_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixSubTaitLeanThms}}{{{k6st_lean_thms}}}
+\\newcommand{{\\KsixSubTaitLeanTime}}{{{k6st_lean_time:.2f}}}
+\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms + k6p_lean_thms + k6c_lean_thms + k6x_lean_thms + k6n_lean_thms + k6st_lean_thms}}}
+\\newcommand{{\\PaperSixTotalLeanLOC}}{{{f"{lean_loc + comp_lean_loc + k6p_lean_loc + k6c_lean_loc + k6x_lean_loc + k6n_lean_loc + k6st_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixCatalanKempeRays}}{{{k6_subtait['gate3_r130_u0_all_depth_36op_asymmetric_tait']['catalan_kempe_cone_rays']}}}
+\\newcommand{{\\KsixPenroseTaitDen}}{{{k6_subtait['gate2_r130_u0_penrose_tait_isometry']['penrose_tait_denominator']}}}
+\\newcommand{{\\KsixCherryOrthSeeds}}{{{k6_subtait['gate4_r130_all_u_singlet_cherry_boundary_orthogonality']['identically_orthogonal_cherry_seeds_count']}}}
+\\newcommand{{\\KsixTwoConeScale}}{{{k6_allu['gate2_all_u_self_pairing_two_cone']['quantization_scale']}}}
+\\newcommand{{\\KsixTwoConeAngleDeg}}{{{k6_allu['gate2_all_u_self_pairing_two_cone']['cone_axis_angle_deg']:.1f}}}
+\\newcommand{{\\KsixTwoConeSLemmaCount}}{{{k6_allu['gate2_all_u_self_pairing_two_cone']['multi_slemma_pd_matrices']}}}
+\\newcommand{{\\KsixTwoConeNappeCount}}{{{k6_allu['gate2_all_u_self_pairing_two_cone']['nappe_cauchy_schwarz_vectors']}}}
+\\newcommand{{\\KsixCrossScale}}{{{k6_allu['gate3_cross_pairing_positivity']['u1_single_cone_scale']}}}
+\\newcommand{{\\KsixCrossDualFactors}}{{{k6_allu['gate3_cross_pairing_positivity']['u1_dual_factors']}}}
+\\newcommand{{\\KsixCollarCount}}{{{k6_allu['gate4_r130_3tower_cross_and_152_collars']['full_perimeter_collars_checked']}}}
+\\newcommand{{\\KsixMultiConeMinRank}}{{{k6_allu['gate5_r130_all_signature_nogo']['multi_lorentzian_min_cones_R_lower_bound']}}}
+\\newcommand{{\\KsixKempePolyRays}}{{{k6_allu['gate3_cross_pairing_positivity']['u0_all_depth_tait_kempe_polyhedral_rays']}}}
+\\newcommand{{\\KsixJointPerronSpanDim}}{{{k6_allu['gate5_r130_all_signature_nogo']['joint_6slot_perron_span_dim']}}}
+\\newcommand{{\\KsixJointTriples}}{{{k6_fwd['gate2_brauer_commutant_and_usp4_ideal']['n_joint_spectral_triples']}}}
+\\newcommand{{\\KsixPosDefTriples}}{{{k6_fwd['gate2_brauer_commutant_and_usp4_ideal']['n_positive_definite_triples']}}}
+\\newcommand{{\\KsixPosDefTripleDim}}{{{k6_fwd['gate2_brauer_commutant_and_usp4_ideal']['dim_positive_definite_sector']}}}
+\\newcommand{{\\KsixCsixDim}}{{{k6_fwd['gate4_all_depth_c6_annular_sweep_lorentzian_cone']['dim_C6']}}}
+\\newcommand{{\\KsixConeScale}}{{{k6_fwd['gate4_all_depth_c6_annular_sweep_lorentzian_cone']['scale']}}}
+\\newcommand{{\\KsixHexGlobalMaxRhoPct}}{{{100.0 * k6_fwd['gate1_hex33_equator_duality_all_u_pos']['hex33_0_u1_global_sup_rho_tot_on_R130']:.2f}}}
 \\newcommand{{\\OrbitDimKseven}}{{{wallach['k7_822x822_full_inertia']['5/2']['pos']}}}
 \\newcommand{{\\OrbitDimKeight}}{{6{{,}}202}}
 \\newcommand{{\\RiordanKseven}}{{{wallach['k7_822x822_full_inertia']['0']['pos']}}}

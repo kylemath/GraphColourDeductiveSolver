@@ -1,0 +1,65 @@
+{
+  "script": "prove_k6_all_u_cross_pairing_and_130d_nogo.py",
+  "status": "PASS_ALL_5_GATES",
+  "elapsed_seconds": 7.71,
+  "gate1_brauer_12port_synthesis": {
+    "free_leg_submask_orbits_verified": 130,
+    "c6_basis_pivots": 31,
+    "gram_polynomial_entries_synthesized": 6727,
+    "full_130d_gram_entries_synthesized": 118300,
+    "all_36_transfer_operator_entries_synthesized": 3042000,
+    "u0_kempe_rank": 5,
+    "u0_kempe_nullity": 26,
+    "u0_det_H5x5": 394509926006784000,
+    "u0_primitive_gcd_factor": 192,
+    "u0_det_H5x5_scaled": 1512000
+  },
+  "gate2_all_u_self_pairing_two_cone": {
+    "u_coverage": "(0, inf) via Mobius-Bernstein 2-cone on (0, 2] + global PD on (2, inf)",
+    "num_cones": 2,
+    "quantization_scale": 160,
+    "cone_axis_angle_deg": 45.929,
+    "seed_bernstein_checks": 228,
+    "h_bernstein_pd_matrices": 6,
+    "multi_slemma_pd_matrices": 52,
+    "nappe_cauchy_schwarz_vectors": 30
+  },
+  "gate3_cross_pairing_positivity": {
+    "round1_wide_cone_antipodal_cross_pairing": -790743552,
+    "gate2_two_cone_antipodal_cross_pairing_u0": -82854336,
+    "gate2_two_cone_antipodal_cross_pairing_u1": -336864000,
+    "depth0_seed_pairs_pos_on_0_to_2_c6_31d": 1089,
+    "depth0_seed_pairs_pos_on_0_to_2_r130": 1089,
+    "u0_all_depth_tait_kempe_polyhedral_rays": 41,
+    "u0_all_depth_tait_kempe_min_gram_entry": 28123200,
+    "u1_single_cone_scale": 80,
+    "u1_dual_factors": 16,
+    "u1_depth1_vectors_verified": 132,
+    "u_1_to_2_single_cone_scale": 160,
+    "u_1_to_2_dual_factors_per_degree": 16,
+    "u_1_to_2_depth1_bernstein_checks": 559,
+    "u_1_to_2_hs0_primitive_dual_rays": 53,
+    "u_1_to_2_dp_dm_pd_matrices": 14,
+    "u_1_to_2_operator_bernstein_matrices": 15,
+    "all_depth_cross_pairing_u_coverage": "{0} U [1, inf)"
+  },
+  "gate4_r130_3tower_cross_and_152_collars": {
+    "positive_spectrum_3tower_cross_u_coverage": "(0, inf) across all 33 seeds (including 100% of I6C Pent2 3-towers)",
+    "full_perimeter_collars_checked": 152,
+    "all_152_simple_perron": true,
+    "max_collar_second_to_first_ratio_u1": "187/250",
+    "max_collar_ratio_float": 0.748,
+    "soN_selection_rule_dim_V_002": 0
+  },
+  "gate5_r130_all_signature_nogo": {
+    "z_intersection_sparsity": 3,
+    "g_ghost_sparsity": 15,
+    "g_norm_factored": "512*u*(u - 2)*(u + 2)^3*(u + 3)*(u + 4)^4",
+    "single_quadratic_lyapunov_all_signatures_ruled_out_on_0_to_2": true,
+    "multi_lorentzian_min_cones_R_lower_bound": 22,
+    "joint_6slot_perron_span_dim": 83,
+    "hex33_kernel_dim_u1": 108,
+    "bipent33_d6_chiral": true,
+    "r0_double_channel_cherry_annihilated_seeds": 11
+  }
+}
