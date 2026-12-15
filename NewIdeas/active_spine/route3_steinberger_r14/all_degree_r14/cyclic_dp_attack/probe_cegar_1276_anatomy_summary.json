@@ -1,0 +1,54 @@
+{
+  "n_open_words_full_unbounded": 1276,
+  "cegar_bank_size": 12940,
+  "anatomy_by_d": {
+    "5": {
+      "open_words": 238,
+      "nf_min": 3,
+      "nf_median": 12,
+      "nf_max": 19,
+      "nf_mean": 12.17,
+      "pct_with_ring1_9plus": 67.6
+    },
+    "6": {
+      "open_words": 529,
+      "nf_min": 1,
+      "nf_median": 16,
+      "nf_max": 23,
+      "nf_mean": 15.88,
+      "pct_with_ring1_9plus": 65.8
+    },
+    "7": {
+      "open_words": 237,
+      "nf_min": 9,
+      "nf_median": 19,
+      "nf_max": 23,
+      "nf_mean": 18.05,
+      "pct_with_ring1_9plus": 67.1
+    },
+    "8": {
+      "open_words": 194,
+      "nf_min": 9,
+      "nf_median": 18,
+      "nf_max": 29,
+      "nf_mean": 18.54,
+      "pct_with_ring1_9plus": 60.8
+    },
+    "9": {
+      "open_words": 78,
+      "nf_min": 15,
+      "nf_median": 22,
+      "nf_max": 28,
+      "nf_mean": 21.24,
+      "pct_with_ring1_9plus": 24.4
+    }
+  },
+  "deep_150k_probe": {
+    "n_probed_largest_nf": 120,
+    "exhausted_zero_hits": 117,
+    "hit_150k_cap": 0,
+    "killed_at_150k": 3,
+    "new_unique_2cone_configs": 3
+  },
+  "elapsed_s": 839.69
+}

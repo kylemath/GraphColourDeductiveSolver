@@ -1,0 +1,70 @@
+{
+  "N": 583,
+  "D": 225,
+  "C": 358,
+  "rsst_kept": 582,
+  "custom_added": [
+    {
+      "cid": 633,
+      "pid": 5700,
+      "name": "dc_super_270_r14_m9",
+      "ring": 14,
+      "m": 9,
+      "eqI": [
+        [
+          0,
+          1
+        ]
+      ]
+    }
+  ],
+  "dropped_from_586": [
+    167,
+    295,
+    299,
+    315
+  ],
+  "below_rsst_633": 50,
+  "schemas": 163,
+  "rules": 319,
+  "extra_positive_deg7_rules": 38,
+  "reused_degree_certs_without_recompile": [
+    5,
+    6
+  ],
+  "recompiled_degree_certs": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "transitive_local_modules": 239,
+  "transitive_local_loc": 98257,
+  "cone_buckets": {
+    "lean583": 143,
+    "lean584_shared_readonly": 2,
+    "lean585_shared_readonly": 2,
+    "route1_shared_readonly": 42,
+    "FourColor_Tangles_and_Data": 4,
+    "FourColor_Immersion": 5,
+    "FourColor_Discharging_shared": 10,
+    "FourColor_core": 5,
+    "SimpleGraph_local": 26
+  },
+  "axioms_euler_583": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "axioms_planar_583": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "axioms_active583_card": [],
+  "all_6_gates_passed": true
+}

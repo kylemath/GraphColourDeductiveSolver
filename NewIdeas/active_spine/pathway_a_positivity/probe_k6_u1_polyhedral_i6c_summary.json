@@ -1,0 +1,570 @@
+{
+  "u_point": 1,
+  "N_so_param": -3,
+  "gate1_i6c_krylov_subspace": {
+    "dim_Q": 130,
+    "ambient_dim": 130,
+    "growth_by_round": [
+      1,
+      16,
+      130,
+      130
+    ],
+    "restricted_H6_u1_inertia": {
+      "n_pos": 115,
+      "n_neg": 14,
+      "n_zero": 1
+    },
+    "seeds_inside_V_I6C": [
+      "Tree6_0_s0",
+      "Tree6_0_s1",
+      "Tree6_0_s2",
+      "Tree6_0_s3",
+      "Tree6_0_s4",
+      "Tree6_1_s0",
+      "Tree6_1_s1",
+      "Tree6_1_s2",
+      "Tree6_1_s3",
+      "Tree6_1_s4",
+      "Tree6_2_s0",
+      "Tree6_2_s1",
+      "Tree6_2_s2",
+      "Tree6_2_s3",
+      "Tree6_2_s4",
+      "Tree6_3_s0",
+      "Tree6_3_s1",
+      "Tree6_3_s2",
+      "Tree6_3_s3",
+      "Tree6_3_s4",
+      "Tree6_4_s0",
+      "Tree6_4_s1",
+      "Tree6_4_s2",
+      "Tree6_4_s3",
+      "Tree6_4_s4",
+      "Hex6",
+      "HalfDodec10v",
+      "TriHex6_v0",
+      "TriHex6_v1",
+      "TriHex6_v2",
+      "TriHex6_v3",
+      "TriHex6_v4",
+      "TriHex6_v5"
+    ],
+    "n_seeds_inside_V_I6C": 33
+  },
+  "gate2_bfs_depth3_audit": {
+    "n_unique_projective_rays": 3333,
+    "rays_by_depth": {
+      "0": 1,
+      "1": 15,
+      "2": 213,
+      "3": 3104
+    },
+    "min_self_norm_exact": 89003520,
+    "min_hex6_pairing_exact": 89003520,
+    "min_i6c_x_i6c_cross_pairing_exact": 21763730882340541435046400,
+    "n_nonpos_i6c_cross_pairs": 0,
+    "first_neg_cross_witness": null,
+    "min_all33_seed_x_i6c_pairing_exact": 2400000,
+    "zero_pairing_seeds_detected": [],
+    "neg_pairing_seeds_detected": {}
+  },
+  "gate3_vandergraft_spectral_audit": {
+    "n_operators_audited": 342,
+    "n_vandergraft_violations": 48,
+    "min_perron_self_norm_scaled": 0.06776980452491785,
+    "min_perron_hex_ip_scaled": 0.059587622122385234,
+    "violations": [
+      {
+        "word": "Pent2_0*Hex33_0",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.19550439436967967,
+        "perron_hex6_ip_scaled": 0.11464876012471256,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_0*Hex33_5",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696797,
+        "perron_hex6_ip_scaled": 0.11464876012471259,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_0*Bipent33_1",
+        "rho": 517042.3296564818,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.09523133165008442,
+        "perron_hex6_ip_scaled": 0.06807680865234898,
+        "dom_evals": [
+          [
+            517042.3296564818,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_0*Bipent33_4",
+        "rho": 517042.3296564813,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.0806587468763043,
+        "perron_hex6_ip_scaled": 0.07446065819190531,
+        "dom_evals": [
+          [
+            517042.3296564813,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_1*Hex33_0",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.19550439436967965,
+        "perron_hex6_ip_scaled": 0.11464876012471253,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_1*Hex33_1",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696797,
+        "perron_hex6_ip_scaled": 0.11464876012471256,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_1*Bipent33_2",
+        "rho": 517042.32965648273,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.09523133165008439,
+        "perron_hex6_ip_scaled": 0.068076808652349,
+        "dom_evals": [
+          [
+            517042.32965648273,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_1*Bipent33_5",
+        "rho": 517042.3296564813,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.08065874687630434,
+        "perron_hex6_ip_scaled": 0.07446065819190532,
+        "dom_evals": [
+          [
+            517042.3296564813,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_2*Hex33_1",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696797,
+        "perron_hex6_ip_scaled": 0.11464876012471259,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_2*Hex33_2",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.19550439436967967,
+        "perron_hex6_ip_scaled": 0.11464876012471256,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_2*Bipent33_0",
+        "rho": 517042.32965648174,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.0806587468763043,
+        "perron_hex6_ip_scaled": 0.07446065819190531,
+        "dom_evals": [
+          [
+            517042.32965648174,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_2*Bipent33_3",
+        "rho": 517042.32965648104,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.09523133165008442,
+        "perron_hex6_ip_scaled": 0.06807680865234898,
+        "dom_evals": [
+          [
+            517042.32965648104,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_3*Hex33_2",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696797,
+        "perron_hex6_ip_scaled": 0.11464876012471259,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_3*Hex33_3",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696796,
+        "perron_hex6_ip_scaled": 0.11464876012471253,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_3*Bipent33_1",
+        "rho": 517042.329656482,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.08065874687630431,
+        "perron_hex6_ip_scaled": 0.07446065819190531,
+        "dom_evals": [
+          [
+            517042.329656482,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_3*Bipent33_4",
+        "rho": 517042.3296564824,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.09523133165008443,
+        "perron_hex6_ip_scaled": 0.06807680865234898,
+        "dom_evals": [
+          [
+            517042.3296564824,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_4*Hex33_3",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.19550439436967962,
+        "perron_hex6_ip_scaled": 0.11464876012471253,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_4*Hex33_4",
+        "rho": 93500.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.1955043943696796,
+        "perron_hex6_ip_scaled": 0.11464876012471246,
+        "dom_evals": [
+          [
+            93500.0,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_4*Bipent33_2",
+        "rho": 517042.32965648227,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.0806587468763043,
+        "perron_hex6_ip_scaled": 0.07446065819190531,
+        "dom_evals": [
+          [
+            517042.32965648227,
+            0.0
+          ]
+        ]
+      },
+      {
+        "word": "Pent2_4*Bipent33_5",
+        "rho": 517042.3296564818,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": true,
+        "perron_self_norm_scaled": 0.09523133165008443,
+        "perron_hex6_ip_scaled": 0.068076808652349,
+        "dom_evals": [
+          [
+            517042.3296564818,
+            0.0
+          ]
+        ]
+      }
+    ],
+    "sample_stats": [
+      {
+        "word": "Pent2_0",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_1",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_2",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_3",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_4",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_5",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Hex33_0",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Hex33_1",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Hex33_2",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Hex33_3",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Hex33_4",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Hex33_5",
+        "rho": 374.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.31074217,
+        "perron_hex6_ip_scaled": 0.27905281
+      },
+      {
+        "word": "Bipent33_0",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Bipent33_1",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Bipent33_2",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Bipent33_3",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Bipent33_4",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Bipent33_5",
+        "rho": 1643.3866,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.34042168,
+        "perron_hex6_ip_scaled": 0.24633891
+      },
+      {
+        "word": "Pent2_0*Pent2_0",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.33859077,
+        "perron_hex6_ip_scaled": 0.186151
+      },
+      {
+        "word": "Pent2_0*Pent2_1",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.19026282,
+        "perron_hex6_ip_scaled": 0.05958762
+      },
+      {
+        "word": "Pent2_0*Pent2_2",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.40615465,
+        "perron_hex6_ip_scaled": 0.13041761
+      },
+      {
+        "word": "Pent2_0*Pent2_3",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.40615465,
+        "perron_hex6_ip_scaled": 0.13041761
+      },
+      {
+        "word": "Pent2_0*Pent2_4",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.40615465,
+        "perron_hex6_ip_scaled": 0.13041761
+      },
+      {
+        "word": "Pent2_0*Pent2_5",
+        "rho": 139876.0,
+        "has_pos_real_dom": true,
+        "oscillating_from_hex6": false,
+        "perron_self_norm_scaled": 0.19026282,
+        "perron_hex6_ip_scaled": 0.05958762
+      }
+    ]
+  },
+  "gate4_polyhedral_dual_cone_synthesis": {
+    "closed_finite_polyhedral": false,
+    "final_n_facets": 1200,
+    "max_facets_cap": 1200,
+    "escaped_hex6_witness": null,
+    "rounds": [
+      {
+        "round": 1,
+        "facets_before": 244,
+        "new_facets_added": 956,
+        "facets_after": 1200,
+        "worst_lp_min": -1879.86127488
+      }
+    ]
+  },
+  "elapsed_s": 26.52
+}

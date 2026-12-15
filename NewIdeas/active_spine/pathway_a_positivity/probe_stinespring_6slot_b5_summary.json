@@ -1,0 +1,135 @@
+{
+  "u_point": 1,
+  "N_so_param": -3,
+  "M_eq_u1_inertia": {
+    "n_pos": 80,
+    "n_neg": 0,
+    "n_zero": 50
+  },
+  "operator_ranks_u1": {
+    "Hex33_0": 22,
+    "Pent2_0": 130,
+    "Bipent33_0": 91
+  },
+  "pullback_inertias_u1": {
+    "Pent2_0": [
+      115,
+      14,
+      1
+    ],
+    "Pent2_6slot_sum": [
+      115,
+      14,
+      1
+    ],
+    "Bipent33_0": [
+      82,
+      8,
+      40
+    ],
+    "Bipent33_6slot_sum": [
+      122,
+      7,
+      1
+    ]
+  },
+  "ghost_G15_restriction": {
+    "H6_u1_on_G15": [
+      0,
+      14,
+      1
+    ],
+    "Meq_u1_on_G15": [
+      14,
+      0,
+      1
+    ]
+  },
+  "orthogonal_direct_sum_W80_K50": {
+    "W80_dim": 80,
+    "H6_u1_on_W80_inertia": [
+      80,
+      0,
+      0
+    ],
+    "K50_dim": 50,
+    "H6_u1_on_K50_inertia": [
+      35,
+      14,
+      1
+    ],
+    "max_abs_K50T_H6_W80": 0,
+    "seeds_in_W80": [
+      "Tree6_0_s0",
+      "Tree6_0_s4",
+      "Tree6_1_s0",
+      "Tree6_1_s1",
+      "Tree6_2_s1",
+      "Tree6_2_s2",
+      "Tree6_3_s2",
+      "Tree6_3_s3",
+      "Tree6_4_s3",
+      "Tree6_4_s4",
+      "Hex6",
+      "TriHex6_v0",
+      "TriHex6_v1",
+      "TriHex6_v2",
+      "TriHex6_v3",
+      "TriHex6_v4",
+      "TriHex6_v5"
+    ],
+    "seeds_outside_W80": [
+      "Tree6_0_s1",
+      "Tree6_0_s2",
+      "Tree6_0_s3",
+      "Tree6_1_s2",
+      "Tree6_1_s3",
+      "Tree6_1_s4",
+      "Tree6_2_s0",
+      "Tree6_2_s3",
+      "Tree6_2_s4",
+      "Tree6_3_s0",
+      "Tree6_3_s1",
+      "Tree6_3_s4",
+      "Tree6_4_s0",
+      "Tree6_4_s1",
+      "Tree6_4_s2",
+      "HalfDodec10v"
+    ]
+  },
+  "pencil_H6_plus_alpha_Meq": {
+    "1": [
+      115,
+      14,
+      1
+    ],
+    "10": [
+      115,
+      14,
+      1
+    ],
+    "100": [
+      115,
+      14,
+      1
+    ],
+    "1000": [
+      115,
+      14,
+      1
+    ],
+    "10000": [
+      115,
+      14,
+      1
+    ]
+  },
+  "depth3_i6c_audit": {
+    "n_rays": 3333,
+    "n_zero_Meq_rays": 0,
+    "Meq_over_64H6_min": 613.988235,
+    "Meq_over_64H6_max": 942.688953,
+    "seeds_in_ker_Meq": []
+  },
+  "elapsed_s": 30.76
+}

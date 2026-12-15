@@ -1,0 +1,151 @@
+{
+  "track_a_pure_rsst": {
+    "start_N": 584,
+    "final_N": 584,
+    "wins": [],
+    "attempts": [
+      {
+        "status": "max_iters",
+        "min_boxes": 76,
+        "min_words": 6,
+        "drop_cid": 512,
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 76,
+        "min_words": 6,
+        "drop_cid": 512,
+        "unlock_base": true
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 648,
+        "min_words": 1,
+        "drop_cid": 61,
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 648,
+        "min_words": 1,
+        "drop_cid": 61,
+        "unlock_base": true
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 40,
+        "min_words": 1,
+        "drop_cid": 239,
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 40,
+        "min_words": 1,
+        "drop_cid": 239,
+        "unlock_base": true
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 48,
+        "min_words": 1,
+        "drop_cid": 500,
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 48,
+        "min_words": 1,
+        "drop_cid": 500,
+        "unlock_base": true
+      }
+    ]
+  },
+  "track_b_bundled_champion": {
+    "start_N": 583,
+    "final_N": 583,
+    "wins": [],
+    "attempts": [
+      {
+        "status": "max_iters",
+        "min_boxes": 76,
+        "min_words": 6,
+        "tag": "drop1_512",
+        "adds": [],
+        "drops": [
+          512
+        ],
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 76,
+        "min_words": 6,
+        "tag": "drop1_512",
+        "adds": [],
+        "drops": [
+          512
+        ],
+        "unlock_base": true
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 238,
+        "min_words": 5,
+        "tag": "u5590",
+        "adds": [
+          5590
+        ],
+        "drops": [
+          363,
+          388
+        ],
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 238,
+        "min_words": 5,
+        "tag": "u5590",
+        "adds": [
+          5590
+        ],
+        "drops": [
+          363,
+          388
+        ],
+        "unlock_base": true
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 570,
+        "min_words": 3,
+        "tag": "dc113",
+        "adds": [
+          5543
+        ],
+        "drops": [
+          398,
+          489
+        ],
+        "unlock_base": false
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 570,
+        "min_words": 3,
+        "tag": "dc113",
+        "adds": [
+          5543
+        ],
+        "drops": [
+          398,
+          489
+        ],
+        "unlock_base": true
+      }
+    ]
+  },
+  "elapsed_s": 3349.64
+}

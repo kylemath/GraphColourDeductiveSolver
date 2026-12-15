@@ -1,0 +1,39 @@
+{
+  "track_a_pure_rsst": {
+    "start_N": 584,
+    "final_N": 584,
+    "wins": [],
+    "attempts": [
+      {
+        "status": "max_iters",
+        "min_boxes": 648,
+        "min_words": 1,
+        "drop_cid": 61
+      },
+      {
+        "status": "max_iters",
+        "min_boxes": 8,
+        "min_words": 3,
+        "drop_cid": 512
+      }
+    ]
+  },
+  "track_b_bundled_champion": {
+    "start_N": 583,
+    "final_N": 583,
+    "wins": [],
+    "attempts": [
+      {
+        "status": "max_iters",
+        "min_boxes": 8,
+        "min_words": 3,
+        "tag": "drop1_512",
+        "adds": [],
+        "drops": [
+          512
+        ]
+      }
+    ]
+  },
+  "elapsed_s": 579.17
+}

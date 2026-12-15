@@ -2159,7 +2159,15 @@ def main() -> int:
     ap.add_argument("--tr-max", type=float, default=1.0)
     ap.add_argument("--shared-cut-dir", type=str, default="")
     ap.add_argument("--dump-lp-path", type=str, default="")
+    ap.add_argument("--bank-path", type=str, default="",
+                    help="Optional override path for Pure-D r<=14 configuration bank (e.g. unified_pured_r14_bank_cegar.txt)")
     args = ap.parse_args()
+
+    global BANK_TXT
+    if args.bank_path:
+        BANK_TXT = Path(args.bank_path).resolve()
+        assert BANK_TXT.is_file(), f"--bank-path does not exist: {BANK_TXT}"
+        print(f"[Bank Override] Using custom Pure-D bank: {BANK_TXT}", flush=True)
 
     t0 = time.time()
     ctx = load_all_context(t0)
