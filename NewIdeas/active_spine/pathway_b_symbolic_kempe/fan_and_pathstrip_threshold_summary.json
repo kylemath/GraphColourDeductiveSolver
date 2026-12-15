@@ -1,0 +1,124 @@
+{
+  "memory_reset_identities": {
+    "all_8state_identities_verified": true,
+    "c0_ring_vertex_never_kills_verified": true,
+    "double_c0_edge_reset_rate": "51/63"
+  },
+  "below_threshold_fan_stalls": [
+    {
+      "d": 5,
+      "k_fail": 2,
+      "s_hub": 3,
+      "r": 6,
+      "n_prop_v4": 183,
+      "n_u0": 99,
+      "n_rem2_stall": 81,
+      "n_rem3_stall": 81,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": 0.0
+    },
+    {
+      "d": 6,
+      "k_fail": 2,
+      "s_hub": 4,
+      "r": 7,
+      "n_prop_v4": 546,
+      "n_u0": 354,
+      "n_rem2_stall": 306,
+      "n_rem3_stall": 306,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": 0.3137
+    },
+    {
+      "d": 7,
+      "k_fail": 3,
+      "s_hub": 4,
+      "r": 8,
+      "n_prop_v4": 1641,
+      "n_u0": 1173,
+      "n_rem2_stall": 882,
+      "n_rem3_stall": 882,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": 0.3197
+    },
+    {
+      "d": 8,
+      "k_fail": 4,
+      "s_hub": 4,
+      "r": 9,
+      "n_prop_v4": 4920,
+      "n_u0": 3732,
+      "n_rem2_stall": 2892,
+      "n_rem3_stall": 2892,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": 0.3237
+    },
+    {
+      "d": 9,
+      "k_fail": 5,
+      "s_hub": 4,
+      "r": 10,
+      "n_prop_v4": 14763,
+      "n_u0": 11805,
+      "n_rem2_stall": 8328,
+      "n_rem3_stall": 8328,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": null
+    },
+    {
+      "d": 10,
+      "k_fail": 6,
+      "s_hub": 4,
+      "r": 11,
+      "n_prop_v4": 44286,
+      "n_u0": 37050,
+      "n_rem2_stall": 25602,
+      "n_rem3_stall": 25602,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": null
+    },
+    {
+      "d": 11,
+      "k_fail": 7,
+      "s_hub": 4,
+      "r": 12,
+      "n_prop_v4": 132861,
+      "n_u0": 114735,
+      "n_rem2_stall": 75714,
+      "n_rem3_stall": 75714,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": null
+    },
+    {
+      "d": 12,
+      "k_fail": 8,
+      "s_hub": 4,
+      "r": 13,
+      "n_prop_v4": 398580,
+      "n_u0": 353976,
+      "n_rem2_stall": 226704,
+      "n_rem3_stall": 226704,
+      "rem2_eq_rem3": true,
+      "hub_arc_has_all_4_colors_frac": null
+    }
+  ],
+  "main584_240_pathstrips": {
+    "all_584_configs_max_ring_spokes": {
+      "3": 584
+    },
+    "all_584_total_interior_vertices": 4874,
+    "all_584_vertices_with_le_3_ring_spokes": 4874,
+    "n_pathstrips": 240,
+    "n_d_reducers": 85,
+    "n_c_reducers": 155,
+    "d_reducers_max_hub_ring_spokes": {
+      "0": 1,
+      "3": 84
+    },
+    "c_reducers_max_hub_ring_spokes": {
+      "3": 155
+    },
+    "mean_deg5_vertex_fraction": 0.5004
+  },
+  "elapsed_s": 1.473
+}

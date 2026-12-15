@@ -1,0 +1,194 @@
+{
+  "probe": "Probe A: Geelen (arXiv:2607.15399v1) & Husek-Samal (arXiv:2607.24724v1) GF(2) Annihilator Flows",
+  "universal_planar_potential_theorem": {
+    "statement": "For every planar triangulation T and every primal potential c : V(T) -> Z_2^k (k >= 1), the dual Z_2^k-flow f(ab*) = c(a) ^ c(b) identically solves System (2) with eps_e = 1 and t_{abx} = c(a) ^ c(b) ^ c(x), WITHOUT requiring f to be nowhere-zero.",
+    "verified_trials": 240,
+    "implication_for_4ct_gate": "FALSIFIES linear GF(2) Fredholm compression from 5-CyDC to 4-CyDC on planar graphs: System (2) is purely a homological planarity detector (H_1(S^2; F_2) = 0) with rank-0 obstruction on all planar flows f = dc, whereas restricting labels to I_4 = {0,1,2,3} forces f_2 == 0 and leaves 100% of 4CT inside the non-linear quadratic nowhere-zero constraint (1 ^ dc_0(e))(1 ^ dc_1(e)) = 0."
+  },
+  "husek_samal_p10_open_question_snark_separation": {
+    "all_tested_nonplanar_snarks_fail_sys2_at_k4": true,
+    "all_tested_nonplanar_snarks_fail_sys2_at_k3": false,
+    "annihilator_witness_summary": {
+      "K_3_3": {
+        "found_k3_annihilator": false,
+        "found_k4_annihilator": true,
+        "k4_witness_T_h_size": 2
+      },
+      "Petersen": {
+        "found_k3_annihilator": false,
+        "found_k4_annihilator": true,
+        "k4_witness_T_h_size": 8
+      },
+      "Blanusa_1": {
+        "found_k3_annihilator": false,
+        "found_k4_annihilator": true,
+        "k4_witness_T_h_size": 2
+      },
+      "S_70_QuantumSnark": {
+        "found_k3_annihilator": false,
+        "found_k4_annihilator": true,
+        "k4_witness_T_h_size": 10
+      }
+    }
+  },
+  "conjecture_3_19_five_cydc_audit": {
+    "every_tested_graph_admits_five_cydc_flow": true
+  },
+  "benchmarks": [
+    {
+      "name": "Dual(V19_Front3)",
+      "is_planar": true,
+      "V": 34,
+      "E": 51,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(B5_Gyro_V12)",
+      "is_planar": true,
+      "V": 20,
+      "E": 30,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 5,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(B6_Gyro_V14)",
+      "is_planar": true,
+      "V": 24,
+      "E": 36,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 3,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m6_r3_V20)",
+      "is_planar": true,
+      "V": 36,
+      "E": 54,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m6_r4_V26)",
+      "is_planar": true,
+      "V": 48,
+      "E": 72,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m6_r5_V32)",
+      "is_planar": true,
+      "V": 60,
+      "E": 90,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(B7_Gyro_V16)",
+      "is_planar": true,
+      "V": 28,
+      "E": 42,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m7_r3_V23)",
+      "is_planar": true,
+      "V": 42,
+      "E": 63,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m7_r4_V30)",
+      "is_planar": true,
+      "V": 56,
+      "E": 84,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Dual(Barrel_m7_r5_V37)",
+      "is_planar": true,
+      "V": 70,
+      "E": 105,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 200,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "K_3_3",
+      "is_planar": false,
+      "V": 6,
+      "E": 9,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 97,
+      "five_cydc_thm316_random_hits": 139,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Petersen",
+      "is_planar": false,
+      "V": 10,
+      "E": 15,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 71,
+      "five_cydc_thm316_random_hits": 44,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "Blanusa_1",
+      "is_planar": false,
+      "V": 18,
+      "E": 27,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 10,
+      "five_cydc_thm316_random_hits": 6,
+      "five_cydc_conj319_witness_found": true
+    },
+    {
+      "name": "S_70_QuantumSnark",
+      "is_planar": false,
+      "V": 70,
+      "E": 105,
+      "n_samples": 200,
+      "sys2_k3_solvable": 200,
+      "sys2_k4_solvable": 0,
+      "five_cydc_thm316_random_hits": 0,
+      "five_cydc_conj319_witness_found": true
+    }
+  ],
+  "elapsed_s": 13.11
+}

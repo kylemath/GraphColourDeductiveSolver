@@ -1,0 +1,288 @@
+{
+  "probe": "Probe B: Baldridge & McCarty (arXiv:2412.18558v1) Ribbon State-Reducibility & Conjecture 3",
+  "part1_ribbon_foundations_and_projection_theorem": {
+    "theta_tait_vs_state3_sum": [
+      6,
+      6
+    ],
+    "prism_tait_vs_state3_sum": [
+      6,
+      6
+    ],
+    "ribbon_kempe_projection_verified_components": 32,
+    "petersen_all_32768_states": {
+      "total_states": 32768,
+      "bridgeless_states": 52,
+      "three_face_colorable_states": 0,
+      "four_face_colorable_states": 0
+    }
+  },
+  "part2_birkhoff_diamond_exact_reproduction": {
+    "p5_stats": {
+      "k": 5,
+      "n_basic_caps": 22,
+      "n_step3_dedup_caps": 493,
+      "n_planar_caps": 493
+    },
+    "p6_stats": {
+      "k": 6,
+      "n_basic_caps": 130,
+      "n_step3_dedup_caps": 43707,
+      "n_planar_caps": 34017
+    },
+    "p6_3colorable_caps": 14478,
+    "p6_birkhoff_reducer_caps": 3744,
+    "p6_birkhoff_reducer_colored_caps": 7210,
+    "birkhoff_diamond_direct_state_extendible_le2_yellow": 7210,
+    "exact_match_to_reducer_and_bd_numbers": true
+  },
+  "f2_2_ribbon_kempe_projection_no_go_theorem": {
+    "statement": "Every proper 4-face-coloring c of any half-twisted ribbon state surface Gamma_beta induces a Tait 3-edge-coloring f(e) = c_1(e) ^ c_2(e) in F_2^2 \\ {00}, and swapping {c_a, c_b} on any maximal {c_a, c_b}-connected circle component K of Gamma_beta flips f on an exact union of whole connected {x, y}-Tait Kempe cycles of G ({x, y} = {01,10,11}\\{c_a^c_b}). Consequently, arbitrary-round Kempe state-reducibility over planar caps is bounded by the 3-cone Kempe tangle T_max.",
+    "all_four_conjecture_3_candidates_blocked_across_all_reducers_and_unbounded_cap_kempe": true
+  },
+  "conjecture_3_audit": [
+    {
+      "patch": "Single_Pentagon_5",
+      "ring_r": 5,
+      "n_prop_v4": 60,
+      "n_unextensible_v4": 30,
+      "n_3cone_kempe_tangle_v4": 30,
+      "kempe_rounds_to_fixpoint": 1,
+      "n_tested_smaller_reducers": 10,
+      "reducers_escaping_kempe_tangle": [],
+      "all_smaller_reducers_blocked_by_tangle": true,
+      "direct_state_test_reducer": "Pentagon_Tree3_rot0",
+      "direct_state_extendible_colored_caps": "199/202",
+      "unbounded_cap_kempe_bfs_extendible": "199/202",
+      "unbounded_cap_kempe_bfs_fails": 3,
+      "first_unbounded_kempe_counterexample_cap": {
+        "arcs": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            8,
+            9
+          ]
+        ],
+        "adj_mask": 983,
+        "c3": [
+          1,
+          2,
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "patch": "Single_Hexagon_6",
+      "ring_r": 6,
+      "n_prop_v4": 183,
+      "n_unextensible_v4": 120,
+      "n_3cone_kempe_tangle_v4": 120,
+      "kempe_rounds_to_fixpoint": 1,
+      "n_tested_smaller_reducers": 22,
+      "reducers_escaping_kempe_tangle": [],
+      "all_smaller_reducers_blocked_by_tangle": true,
+      "direct_state_test_reducer": "Birkhoff_Reducer_R",
+      "direct_state_extendible_colored_caps": "7162/7210",
+      "unbounded_cap_kempe_bfs_extendible": "7172/7210",
+      "unbounded_cap_kempe_bfs_fails": 38,
+      "first_unbounded_kempe_counterexample_cap": {
+        "arcs": [
+          [
+            1,
+            8
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "adj_mask": 29549,
+        "c3": [
+          1,
+          2,
+          1,
+          3,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "patch": "Double_Pentagon_55",
+      "ring_r": 6,
+      "n_prop_v4": 183,
+      "n_unextensible_v4": 108,
+      "n_3cone_kempe_tangle_v4": 96,
+      "kempe_rounds_to_fixpoint": 2,
+      "n_tested_smaller_reducers": 22,
+      "reducers_escaping_kempe_tangle": [],
+      "all_smaller_reducers_blocked_by_tangle": true,
+      "direct_state_test_reducer": "Birkhoff_Reducer_R",
+      "direct_state_extendible_colored_caps": "6996/7210",
+      "unbounded_cap_kempe_bfs_extendible": "7084/7210",
+      "unbounded_cap_kempe_bfs_fails": 126,
+      "first_unbounded_kempe_counterexample_cap": {
+        "arcs": [
+          [
+            1,
+            12
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            6,
+            9
+          ],
+          [
+            7,
+            10
+          ],
+          [
+            8,
+            11
+          ]
+        ],
+        "adj_mask": 29429,
+        "c3": [
+          1,
+          2,
+          1,
+          3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "patch": "Triple_Pentagon_555",
+      "ring_r": 6,
+      "n_prop_v4": 183,
+      "n_unextensible_v4": 99,
+      "n_3cone_kempe_tangle_v4": 81,
+      "kempe_rounds_to_fixpoint": 2,
+      "n_tested_smaller_reducers": 22,
+      "reducers_escaping_kempe_tangle": [],
+      "all_smaller_reducers_blocked_by_tangle": true,
+      "direct_state_test_reducer": "Birkhoff_Reducer_R",
+      "direct_state_extendible_colored_caps": "7198/7210",
+      "unbounded_cap_kempe_bfs_extendible": "7199/7210",
+      "unbounded_cap_kempe_bfs_fails": 11,
+      "first_unbounded_kempe_counterexample_cap": {
+        "arcs": [
+          [
+            1,
+            6
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            4,
+            9
+          ],
+          [
+            5,
+            8
+          ],
+          [
+            7,
+            12
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "adj_mask": 31863,
+        "c3": [
+          1,
+          2,
+          3,
+          3,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "patch": "Birkhoff_Diamond_BD",
+      "ring_r": 6,
+      "n_prop_v4": 183,
+      "n_unextensible_v4": 87,
+      "n_3cone_kempe_tangle_v4": 0,
+      "kempe_rounds_to_fixpoint": 5,
+      "n_tested_smaller_reducers": 22,
+      "reducers_escaping_kempe_tangle": [
+        "CatalanMatch_0",
+        "CatalanMatch_1",
+        "CatalanMatch_2",
+        "CatalanMatch_3",
+        "CatalanMatch_4",
+        "OneArc_HTreeA_rot0",
+        "OneArc_HTreeB_rot0",
+        "OneArc_HTreeA_rot1",
+        "OneArc_HTreeB_rot1",
+        "OneArc_HTreeA_rot2",
+        "OneArc_HTreeB_rot2",
+        "OneArc_HTreeA_rot3",
+        "OneArc_HTreeB_rot3",
+        "OneArc_HTreeA_rot4",
+        "OneArc_HTreeB_rot4",
+        "OneArc_HTreeA_rot5",
+        "OneArc_HTreeB_rot5",
+        "Tree4_Caterpillar_rot0",
+        "Tree4_Caterpillar_rot1",
+        "Tree4_Caterpillar_rot2",
+        "Tree4_Star_rot0",
+        "Tree4_Star_rot1"
+      ],
+      "all_smaller_reducers_blocked_by_tangle": false,
+      "direct_state_test_reducer": "Birkhoff_Reducer_R (Control)",
+      "direct_state_extendible_colored_caps": "7210/7210",
+      "unbounded_cap_kempe_bfs_extendible": "7210/7210",
+      "unbounded_cap_kempe_bfs_fails": 0,
+      "first_unbounded_kempe_counterexample_cap": null
+    }
+  ],
+  "elapsed_s": 4.28
+}

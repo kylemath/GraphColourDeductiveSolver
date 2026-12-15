@@ -1,0 +1,115 @@
+{
+  "priority_1_checkpoint": "Exact Cyclic 2-Ring Fan Junction-Tree EF (EF_V2 TermBundle-factored) + Lossless Pruned-Benders for Contraction-Free (0-C) r <= 14",
+  "verification_gate": {
+    "binary": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/cyclic_dp_attack/cyclic_fan_dp",
+    "words_checked": 30,
+    "max_abs_error_vs_exact_audit": 2.19e-16,
+    "relaxation_w_le_2_sound": "30/30",
+    "vulcan_verify_export_passed": true
+  },
+  "universe_jt_census": {
+    "d5_all_max_ge8": {
+      "total": 338,
+      "built_ok": 318,
+      "uncond_dead": 20,
+      "capped": 0,
+      "max_tw": 6,
+      "sum_bag_states_full_free8": 188990,
+      "sum_bag_states_full": 143001,
+      "export_time_s": 3.1
+    },
+    "d6_all_max_ge8": {
+      "total": 1413,
+      "built_ok": 1336,
+      "uncond_dead": 77,
+      "capped": 0,
+      "max_tw": 6,
+      "sum_bag_states": 834946,
+      "median_bag_states": 262,
+      "p90_bag_states": 1409,
+      "max_bag_states": 25996,
+      "export_time_s": 16.1
+    }
+  },
+  "local_lp_milestones": [
+    {
+      "test": "ALL 338 d=5 pentagons JT EF (regime=full_free8, M=53 exact-Z EPs, margin=0.0002)",
+      "result": "CLOSED ALL 338/338 PENTAGONS SIMULTANEOUSLY (272 -> 0 open pentagons, jt_open=0 verified by independent fast_hb_bnb, z=0.000000, m5g=0.599700 < 0.600)"
+    },
+    {
+      "test": "Top 234 hardest d=5,6,7 JT EF (regime=full_free8, proximal anchor, M=53 EPs)",
+      "result": "z=0.000000, jt_open=0/234; d=5 dropped 272 -> 73, d=6 dropped 855 -> 232 (diagnosed nu=8 unlock causing d>=8 blowup without d=8 shells)"
+    },
+    {
+      "test": "ALL 338 d=5 JT EF + 1,000 tightest unique-word d=6..9 binding shells + FC + Fg8 + Fg9 (regime=full, locked nu=8, cap_5g=0.59880, M=53 EPs)",
+      "result": "STRICTLY CONVERGED FEASIBLE (z=0.000000, mv_fc=+0.00001, mv_fg=+0.00000 in 354.9s; zero Farkas obstruction)"
+    }
+  ],
+  "vulcan_hpc_campaign": {
+    "cluster": "vulcan.alliancecan.ca (PAICE, 16-core EPYC / 64GB nodes, native highspy 1.14.0 + cyclic_fan_dp -march=x86-64-v3)",
+    "pure_jt_clean_ladder_job_3016976": {
+      "full_locked_nu8": {
+        "jt_words_closed": 555,
+        "jt_open": 0,
+        "z": 0.0,
+        "m5g": 0.598803,
+        "d5_open": 12,
+        "d6_open": 384,
+        "note": "Closed ALL 326 d=5 (<=2000 bags) + 229 hardest d=6,7 simultaneously with zero Farkas wall; d=8..14 unchecked in pure-JT."
+      },
+      "bool2ring": {
+        "jt_words_closed": 568,
+        "jt_open": 0,
+        "z": 0.0,
+        "m5g": 0.599702,
+        "d5_open": 11,
+        "d6_open": 229,
+        "d7_open": 948,
+        "note": "Closed 568/568 simultaneous exact JT collars (d=7 halved 1,969 -> 948) with zero Farkas wall."
+      },
+      "full_free8": {
+        "jt_words_closed": 542,
+        "jt_open": 0,
+        "z": 0.0,
+        "m5g": 0.599702,
+        "d5_open": 12,
+        "d6_open": 247
+      }
+    },
+    "lossless_pruned_benders_job_3017324": {
+      "full_unbounded_all_9115": {
+        "iters_completed": 8,
+        "z": 0.0,
+        "open_w_trajectory": [3575, 3384, 2689, 2029, 1750, 1622, 1527, 1478, 1468],
+        "best_open_w": 1468,
+        "reduction_pct": 58.9,
+        "final_by_d": {"5": 238, "6": 530, "7": 249, "8": 303, "9": 148, "10..14": 0},
+        "final_max_q": {"5": 0.144, "6": 0.117, "7": 0.109, "8": 0.021, "9": 0.017},
+        "m5g": 0.599900,
+        "checkpoint": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/cyclic_dp_attack/vulcan_results/BEST_CKPT_pb2_unbnd_full_unbounded.npz"
+      },
+      "full_locked_nu8": {
+        "iters_completed": 11,
+        "z": 0.0,
+        "open_w_trajectory": [3575, 3307, 2508, 2045, 1917, 1693, 1738, 1663, 1655, 1623, 1574, 1554],
+        "best_open_w": 1554,
+        "reduction_pct": 56.5,
+        "final_by_d": {"5": 244, "6": 544, "7": 308, "8": 335, "9": 123, "10..14": 0},
+        "final_max_q": {"5": 0.590, "6": 0.067, "7": 0.072, "8": 0.051, "9": 0.033},
+        "m5g": 0.598801,
+        "checkpoint": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/cyclic_dp_attack/vulcan_results/BEST_CKPT_pb0_full_full.npz"
+      },
+      "bool2ring": {
+        "iters_completed": 11,
+        "z": 0.0,
+        "best_open_w": 1665,
+        "min_d5_open": 225,
+        "min_d6_open": 390,
+        "min_d7_open": 269,
+        "m5g": 0.599699,
+        "checkpoint": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/cyclic_dp_attack/vulcan_results/BEST_CKPT_pb1_bool2r_bool2ring.npz"
+      }
+    }
+  },
+  "status": "NO_FARKAS_WALL_FOUND_UP_TO_568_JT_OR_40K_CONCRETE_SHELLS; ALL_TIME_RECORD_OPEN_W_1468_FULL_UNBOUNDED_AND_1554_FULL; READY_FOR_GPU_CUPDLP_OR_MULTI_ROUND_WARM_CONTINUATION"
+}
