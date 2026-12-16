@@ -1,0 +1,33 @@
+{
+  "audit": "OPEN-A1 Exact Two-Cone (w_3 = 0) Envelope Set-Cover & Antichain Audit (Main584 & RSST633, r = 6..12)",
+  "method": "Bit-parallel exact Two-Cone fixpoint closure across ALL 2r dihedral symmetries for every unordered D-pair (r = 6..11) and every unordered C-pair (r = 8..11), plus top-overlap search at r = 12",
+  "scope_note": "Proves lower bounds for covering the active Main584 (and RSST633) r <= 11 reducer sets by Two-Cone D-envelopes and joint Two-Cone C-envelopes; does not preclude replacing Main584 configurations by an alternative unavoidable set.",
+  "refutation_summary": {
+    "opus_conjecture_le4_per_ring_refuted_on_main584": true,
+    "sonnet_conjecture_le60_total_refuted_on_main584": true,
+    "exact_r6_11_D_configs": 76,
+    "exact_r6_11_D_pairs_tested": 1098,
+    "exact_r6_11_D_pair_dihedral_group_elements": 23616,
+    "exact_r6_11_D_compatible_pairs": 0,
+    "exact_r6_11_D_lower_bound": 76,
+    "exact_r8_11_C_configs": 49,
+    "exact_r8_11_C_pairs_tested": 711,
+    "exact_r8_11_C_distinct_dihedral_tests": 14555,
+    "exact_r8_11_C_compatible_pairs": 0,
+    "exact_r8_11_C_lower_bound": 49,
+    "r12_D_configs": 89,
+    "r12_D_pairs_tested": 3916,
+    "r12_D_compatible_pairs": 0,
+    "r12_D_greedy_envelopes": 89,
+    "exact_r6_11_D_plus_C_lower_bound_on_main584": 125
+  },
+  "by_ring_size": [
+    {"r": 6, "main584_D": 1, "D_compat_pairs": 0, "D_total_pairs": 0, "LB_D": 1, "LB_D_exact": true, "main584_C": 0, "C_compat_pairs": 0, "C_total_pairs": 0, "LB_C": 0, "LB_C_exact": true},
+    {"r": 7, "main584_D": 1, "D_compat_pairs": 0, "D_total_pairs": 0, "LB_D": 1, "LB_D_exact": true, "main584_C": 0, "C_compat_pairs": 0, "C_total_pairs": 0, "LB_C": 0, "LB_C_exact": true},
+    {"r": 8, "main584_D": 4, "D_compat_pairs": 0, "D_total_pairs": 6, "LB_D": 4, "LB_D_exact": true, "main584_C": 1, "C_compat_pairs": 0, "C_total_pairs": 0, "LB_C": 1, "LB_C_exact": true},
+    {"r": 9, "main584_D": 7, "D_compat_pairs": 0, "D_total_pairs": 21, "LB_D": 7, "LB_D_exact": true, "main584_C": 1, "C_compat_pairs": 0, "C_total_pairs": 0, "LB_C": 1, "LB_C_exact": true},
+    {"r": 10, "main584_D": 21, "D_compat_pairs": 0, "D_total_pairs": 210, "LB_D": 21, "LB_D_exact": true, "main584_C": 10, "C_compat_pairs": 0, "C_total_pairs": 45, "LB_C": 10, "LB_C_exact": true},
+    {"r": 11, "main584_D": 42, "D_compat_pairs": 0, "D_total_pairs": 861, "LB_D": 42, "LB_D_exact": true, "main584_C": 37, "C_compat_pairs": 0, "C_total_pairs": 666, "LB_C": 37, "LB_C_exact": true},
+    {"r": 12, "main584_D": 89, "D_compat_pairs": 0, "D_total_pairs": 3916, "LB_D": null, "LB_D_exact": false, "UB_D": 89, "main584_C": null}
+  ]
+}

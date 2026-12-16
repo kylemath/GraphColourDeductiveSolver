@@ -24,8 +24,10 @@ import argparse
 import collections
 import json
 import multiprocessing as mp
+import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 from typing import Dict, List, Optional
@@ -38,12 +40,13 @@ from pure_tangle_kempe_exact import Conf, check_pure_d_cert, load_pool_confs  # 
 import verify_sub586 as vs  # noqa: E402
 
 
-def compile_fresh_cpp_referee() -> Path:
+def compile_fresh_cpp_referee(out_dir: Path) -> Path:
     cpp_src = PARENT / "route2_hitting_281.cpp"
-    cpp_bin = HERE / "referee_cpp_sub584"
+    cpp_bin = out_dir / "referee_cpp_sub584"
+    cxx = shutil.which("clang++") or shutil.which("g++") or "c++"
     cmd = [
         "nice", "-n", "5",
-        "clang++", "-O3", "-std=c++17", "-pthread",
+        cxx, "-O3", "-std=c++17", "-pthread",
         str(cpp_src), "-o", str(cpp_bin),
     ]
     res = subprocess.run(cmd, capture_output=True, text=True)
@@ -57,11 +60,11 @@ def verify_sub584_champion(
     rules_path: Path,
     pool_path: Path,
     cspecs_paths: List[Path],
-    workers: int = 4,
+    workers: int = 2,
     out_json: Optional[Path] = None,
 ) -> dict:
     t0 = time.time()
-    workers = min(max(1, workers), 5)
+    workers = min(max(1, workers), 16)
     active_ids = [int(x) for x in active_path.read_text().split()]
     assert len(active_ids) == len(set(active_ids)), "Duplicate configuration IDs in active file!"
     N = len(active_ids)
@@ -184,25 +187,25 @@ def verify_sub584_champion(
 
     # --- GATE 5: Freshly Compiled Independent C++ Zero-Cache Referee ---
     t_g5 = time.time()
-    cpp_bin = compile_fresh_cpp_referee()
-    tmp_c = HERE / "tmp_ref584_cuts.jsonl"
-    tmp_s = HERE / "tmp_ref584_sum.json"
-    cmd = [
-        "nice", "-n", "5", str(cpp_bin),
-        "--pool", str(pool_path),
-        "--rules", str(rules_path),
-        "--active", str(active_path),
-        "--mode", "sep",
-        "--no-ext",
-        "--threads", str(workers),
-        "--out", str(tmp_c),
-        "--summary", str(tmp_s),
-    ]
-    p = subprocess.run(cmd, capture_output=True, text=True)
-    assert p.returncode == 0, f"[Gate 5 FAIL] Fresh C++ referee rc={p.returncode}:\n{p.stdout}\n{p.stderr}"
-    cpp_sum = json.loads(tmp_s.read_text())
-    tmp_c.unlink(missing_ok=True)
-    tmp_s.unlink(missing_ok=True)
+    with tempfile.TemporaryDirectory(prefix="ref584_") as tmp_dir_str:
+        tmp_dir = Path(tmp_dir_str)
+        cpp_bin = compile_fresh_cpp_referee(tmp_dir)
+        tmp_c = tmp_dir / "tmp_ref584_cuts.jsonl"
+        tmp_s = tmp_dir / "tmp_ref584_sum.json"
+        cmd = [
+            "nice", "-n", "5", str(cpp_bin),
+            "--pool", str(pool_path),
+            "--rules", str(rules_path),
+            "--active", str(active_path),
+            "--mode", "sep",
+            "--no-ext",
+            "--threads", str(workers),
+            "--out", str(tmp_c),
+            "--summary", str(tmp_s),
+        ]
+        p = subprocess.run(cmd, capture_output=True, text=True)
+        assert p.returncode == 0, f"[Gate 5 FAIL] Fresh C++ referee rc={p.returncode}:\n{p.stdout}\n{p.stderr}"
+        cpp_sum = json.loads(tmp_s.read_text())
     assert cpp_sum["violated_boxes"] == 0 and cpp_sum["violated_words"] == 0
     assert cpp_sum["max_cp"] == kr["max_cp"] and cpp_sum["tail_d0"] == tail_d0
     dt_g5 = round(time.time() - t_g5, 2)
@@ -246,7 +249,7 @@ def main() -> None:
     ap.add_argument("--rules", type=Path, default=HERE / "champion_rules.txt")
     ap.add_argument("--pool", type=Path, default=PARENT / "unified_pool_r14_dc.txt")
     ap.add_argument("--out-json", type=Path, default=HERE / "verify_sub584_summary.json")
-    ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--threads", type=int, default=2)
     args = ap.parse_args()
 
     cspecs_list = [PARENT / "rsst_c_specs_384.json", PARENT / "custom_c_specs.json", HERE / "wave2_custom_c_specs.json"]

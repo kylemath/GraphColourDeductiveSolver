@@ -1,0 +1,118 @@
+{
+  "n_main584": 584,
+  "outerplanar_forest_configs": 455,
+  "wheel_core_configs": 129,
+  "ear_peel_complete_outerplanar": 455,
+  "all_i6c_min_deg_ge_5": true,
+  "all_spokes_s_le_3": true,
+  "n_distinct_atomic_ear_operators_deg_s": 16,
+  "atomic_ear_operators": [
+    {
+      "deg": 5,
+      "spokes_s": 1,
+      "occurrences": 169,
+      "transfer_rank_class": "12-state (0 kills)"
+    },
+    {
+      "deg": 5,
+      "spokes_s": 2,
+      "occurrences": 673,
+      "transfer_rank_class": "10-state (2 kills)"
+    },
+    {
+      "deg": 5,
+      "spokes_s": 3,
+      "occurrences": 1117,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 6,
+      "spokes_s": 1,
+      "occurrences": 41,
+      "transfer_rank_class": "12-state (0 kills)"
+    },
+    {
+      "deg": 6,
+      "spokes_s": 2,
+      "occurrences": 246,
+      "transfer_rank_class": "10-state (2 kills)"
+    },
+    {
+      "deg": 6,
+      "spokes_s": 3,
+      "occurrences": 650,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 7,
+      "spokes_s": 1,
+      "occurrences": 28,
+      "transfer_rank_class": "12-state (0 kills)"
+    },
+    {
+      "deg": 7,
+      "spokes_s": 2,
+      "occurrences": 188,
+      "transfer_rank_class": "10-state (2 kills)"
+    },
+    {
+      "deg": 7,
+      "spokes_s": 3,
+      "occurrences": 359,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 8,
+      "spokes_s": 1,
+      "occurrences": 3,
+      "transfer_rank_class": "12-state (0 kills)"
+    },
+    {
+      "deg": 8,
+      "spokes_s": 2,
+      "occurrences": 58,
+      "transfer_rank_class": "10-state (2 kills)"
+    },
+    {
+      "deg": 8,
+      "spokes_s": 3,
+      "occurrences": 110,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 9,
+      "spokes_s": 2,
+      "occurrences": 9,
+      "transfer_rank_class": "10-state (2 kills)"
+    },
+    {
+      "deg": 9,
+      "spokes_s": 3,
+      "occurrences": 32,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 10,
+      "spokes_s": 3,
+      "occurrences": 10,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    },
+    {
+      "deg": 11,
+      "spokes_s": 3,
+      "occurrences": 1,
+      "transfer_rank_class": "6-state RANK-1 PIN"
+    }
+  ],
+  "n_distinct_local_1hub_signatures": 165,
+  "internal_s3_rank1_splitter_count_hist": {
+    "2": 2,
+    "3": 11,
+    "4": 95,
+    "5": 235,
+    "6": 97,
+    "7": 15
+  },
+  "compression_ratio_455_to_atoms": 28.44,
+  "elapsed_s": 0.197
+}

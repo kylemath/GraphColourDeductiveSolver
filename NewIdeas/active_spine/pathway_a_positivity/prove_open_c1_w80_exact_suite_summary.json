@@ -1,0 +1,165 @@
+{
+  "krein_self_adjoint_by_u": {
+    "1/4": {
+      "Hex33": true,
+      "Pent2": true,
+      "Bipent33": false,
+      "R": true,
+      "TriL": true,
+      "TriR": true
+    },
+    "1/2": {
+      "Hex33": true,
+      "Pent2": true,
+      "Bipent33": false,
+      "R": true,
+      "TriL": true,
+      "TriR": true
+    },
+    "1": {
+      "Hex33": true,
+      "Pent2": true,
+      "Bipent33": false,
+      "R": true,
+      "TriL": true,
+      "TriR": true
+    },
+    "3/2": {
+      "Hex33": true,
+      "Pent2": true,
+      "Bipent33": false,
+      "R": true,
+      "TriL": true,
+      "TriR": true
+    },
+    "7/4": {
+      "Hex33": true,
+      "Pent2": true,
+      "Bipent33": false,
+      "R": true,
+      "TriL": true,
+      "TriR": true
+    }
+  },
+  "w80_exact_bareiss_by_u": {
+    "1/4": {
+      "Pent2_0": [
+        80,
+        0,
+        0
+      ],
+      "Hex33_0": [
+        22,
+        0,
+        58
+      ],
+      "Bipent33_0": [
+        67,
+        2,
+        11
+      ]
+    },
+    "1/2": {
+      "Pent2_0": [
+        80,
+        0,
+        0
+      ],
+      "Hex33_0": [
+        22,
+        0,
+        58
+      ],
+      "Bipent33_0": [
+        68,
+        1,
+        11
+      ]
+    },
+    "1": {
+      "Pent2_0": [
+        80,
+        0,
+        0
+      ],
+      "Hex33_0": [
+        22,
+        0,
+        58
+      ],
+      "Bipent33_0": [
+        68,
+        1,
+        11
+      ]
+    },
+    "3/2": {
+      "Pent2_0": [
+        80,
+        0,
+        0
+      ],
+      "Hex33_0": [
+        22,
+        0,
+        58
+      ],
+      "Bipent33_0": [
+        69,
+        0,
+        11
+      ]
+    },
+    "7/4": {
+      "Pent2_0": [
+        80,
+        0,
+        0
+      ],
+      "Hex33_0": [
+        22,
+        0,
+        58
+      ],
+      "Bipent33_0": [
+        69,
+        0,
+        11
+      ]
+    }
+  },
+  "pent2_depth2_w80_u1_exact_bareiss": {
+    "delta=0": [
+      80,
+      0,
+      0
+    ],
+    "delta=1": [
+      80,
+      0,
+      0
+    ],
+    "delta=2": [
+      80,
+      0,
+      0
+    ],
+    "delta=3": [
+      80,
+      0,
+      0
+    ],
+    "delta=4": [
+      80,
+      0,
+      0
+    ],
+    "delta=5": [
+      80,
+      0,
+      0
+    ]
+  },
+  "bipent33_0_exact_neg_witness_u1": "-1078513033093921762181120",
+  "elapsed_s": 30.37
+}

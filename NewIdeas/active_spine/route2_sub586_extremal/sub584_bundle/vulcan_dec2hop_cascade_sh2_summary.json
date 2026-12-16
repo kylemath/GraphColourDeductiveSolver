@@ -1,0 +1,122 @@
+{
+  "shard": 2,
+  "track": "bundled",
+  "start_N": 582,
+  "current_N": 581,
+  "wins": [
+    {
+      "label": "drop1_174_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 581,
+      "R": 403,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1058.54,
+      "active_file": "verified_dec2hop_sh2_active_C581_drop1_174_fb.txt",
+      "rules_file": "verified_dec2hop_sh2_rules_C581_drop1_174_fb.txt",
+      "tag": "drop1_174",
+      "adds": [],
+      "drops": [
+        174
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "label": "u5612_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 5972,
+      "seed_vwords": 5,
+      "elapsed_s": 72.96,
+      "tag": "u5612",
+      "adds": [
+        5612
+      ],
+      "drops": [
+        578,
+        580
+      ]
+    },
+    {
+      "label": "dc2_d8_2for1_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 6975,
+      "seed_vwords": 3,
+      "elapsed_s": 63.86,
+      "tag": "dc2_d8_2for1",
+      "adds": [
+        5432
+      ],
+      "drops": [
+        554,
+        528
+      ]
+    },
+    {
+      "label": "drop1_61_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 652,
+      "seed_vwords": 2,
+      "elapsed_s": 63.95,
+      "tag": "drop1_61",
+      "adds": [],
+      "drops": [
+        61
+      ]
+    },
+    {
+      "label": "drop1_500_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 848,
+      "seed_vwords": 4,
+      "elapsed_s": 63.77,
+      "tag": "drop1_500",
+      "adds": [],
+      "drops": [
+        500
+      ]
+    },
+    {
+      "label": "drop1_174_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 581,
+      "R": 403,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1058.54,
+      "active_file": "verified_dec2hop_sh2_active_C581_drop1_174_fb.txt",
+      "rules_file": "verified_dec2hop_sh2_rules_C581_drop1_174_fb.txt",
+      "tag": "drop1_174",
+      "adds": [],
+      "drops": [
+        174
+      ]
+    },
+    {
+      "label": "drop1_502_fb",
+      "status": "max_iters_or_cols",
+      "unlock_base": false,
+      "min_d58_boxes": 4096,
+      "min_d58_words": 1,
+      "residual_words": [
+        "7:5566866",
+        "8:55656676",
+        "8:55656776",
+        "8:55657676"
+      ],
+      "elapsed_s": 679.73,
+      "tag": "drop1_502",
+      "adds": [],
+      "drops": [
+        502
+      ]
+    }
+  ],
+  "elapsed_s": 2024.04
+}

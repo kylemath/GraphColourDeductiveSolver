@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Four-Colour Proof Synthesis — Interactive 2D Three.js Branching Proof Tree</title>
+  <style>
+    :root {
+      --bg-deep: #060a14;
+      --bg-panel: rgba(10, 16, 30, 0.88);
+      --bg-panel-solid: #0c1324;
+      --border-subtle: rgba(148, 163, 184, 0.20);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      /* Style 1: PROVEN BY US (Emerald Vault) */
+      --ours-main: #10b981;
+      --ours-bright: #34d399;
+      --ours-bg-1: rgba(6, 48, 37, 0.96);
+      --ours-bg-2: rgba(8, 25, 29, 0.97);
+      --ours-glow: rgba(16, 185, 129, 0.35);
+
+      /* Style 2: EXTERNAL / ASSUMED (Indigo Archival Citation) */
+      --ext-main: #818cf8;
+      --ext-bright: #c7d2fe;
+      --ext-bg-1: rgba(24, 27, 58, 0.96);
+      --ext-bg-2: rgba(15, 19, 40, 0.97);
+      --ext-glow: rgba(129, 140, 248, 0.30);
+
+      /* Style 3: OPEN / REMAINING (Amber Blueprint Reticle) */
+      --open-main: #f59e0b;
+      --open-bright: #fcd34d;
+      --open-bg-1: rgba(45, 29, 8, 0.94);
+      --open-bg-2: rgba(22, 18, 15, 0.95);
+      --open-glow: rgba(245, 158, 11, 0.36);
+
+      /* Guardrail: PROVED BARRIER (Crimson Stop-Chip) */
+      --bar-main: #fb7185;
+      --bar-bg: rgba(48, 14, 26, 0.94);
+
+      --accent-cyan: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ================= 2D THREE.JS + SYNCHRONIZED WORLD DOM ================= */
+    #viewport {
+      position: fixed; inset: 0;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+    #viewport.dragging { cursor: grabbing; }
+
+    #webgl-layer {
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+
+    #world-dom {
+      position: absolute; left: 0; top: 0;
+      width: 0; height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+      pointer-events: none;
+    }
+
+    /* Swimlane Labels in World Coordinates */
+    .lane-banner {
+      position: absolute;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      padding: 4px 11px;
+      border-radius: 6px;
+      background: rgba(9, 14, 28, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* ================= THREE DISTINCT NODE PROVENANCE STYLES ================= */
+    .proof-node {
+      position: absolute;
+      width: 276px;
+      min-height: 116px;
+      padding: 10px 12px 10px 12px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.2s ease, filter 0.2s ease, box-shadow 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 5px;
+    }
+    .proof-node.barrier-size {
+      width: 248px;
+      min-height: 92px;
+      padding: 8px 10px;
+    }
+    .proof-node.dimmed {
+      opacity: 0.17;
+      filter: saturate(0.25);
+    }
+    .proof-node.hidden-node {
+      display: none !important;
+    }
+
+    /* ---------- STYLE 1: PROVEN BY US (Double-Walled Solid Emerald Vault) ---------- */
+    .proof-node.status-ours {
+      border-radius: 12px;
+      background: linear-gradient(155deg, var(--ours-bg-1) 0%, var(--ours-bg-2) 100%);
+      border: 2px solid var(--ours-main);
+      box-shadow:
+        inset 0 0 0 2px rgba(16, 185, 129, 0.18),
+        inset 0 3px 0 0 var(--ours-bright),
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        0 0 18px rgba(16, 185, 129, 0.16);
+    }
+    .proof-node.status-ours:hover,
+    .proof-node.status-ours.selected {
+      box-shadow:
+        inset 0 0 0 2px rgba(52, 211, 153, 0.42),
+        inset 0 3px 0 0 #6ee7b7,
+        0 14px 34px rgba(0, 0, 0, 0.7),
+        0 0 28px rgba(16, 185, 129, 0.48);
+    }
+
+    /* ---------- STYLE 2: EXTERNAL / ASSUMED (Left-Spined Dotted Archival Citation) ---------- */
+    .proof-node.status-external {
+      border-radius: 3px 13px 13px 3px;
+      background:
+        repeating-linear-gradient(0deg, rgba(129, 140, 248, 0.055) 0px, rgba(129, 140, 248, 0.055) 1px, transparent 1px, transparent 18px),
+        linear-gradient(160deg, var(--ext-bg-1) 0%, var(--ext-bg-2) 100%);
+      border-top: 1.5px dotted rgba(199, 210, 254, 0.72);
+      border-right: 1.5px dotted rgba(199, 210, 254, 0.72);
+      border-bottom: 1.5px dotted rgba(199, 210, 254, 0.72);
+      border-left: 7px double var(--ext-bright);
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.52),
+        0 0 16px rgba(129, 140, 248, 0.14);
+    }
+    .proof-node.status-external::after {
+      content: "";
+      position: absolute;
+      top: 0; right: 0;
+      width: 14px; height: 14px;
+      background: linear-gradient(225deg, rgba(199, 210, 254, 0.35) 50%, transparent 50%);
+      border-top-right-radius: 11px;
+      pointer-events: none;
+    }
+    .proof-node.status-external:hover,
+    .proof-node.status-external.selected {
+      border-color: #e0e7ff;
+      border-left-color: #a5b4fc;
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.68),
+        0 0 26px rgba(129, 140, 248, 0.45);
+    }
+
+    /* ---------- STYLE 3: OPEN / REMAINING (Dashed Blueprint + Corner Reticle Brackets) ---------- */
+    .proof-node.status-open {
+      border-radius: 6px;
+      background:
+        repeating-linear-gradient(-45deg, rgba(245, 158, 11, 0.10) 0px, rgba(245, 158, 11, 0.10) 7px, rgba(18, 20, 32, 0.94) 7px, rgba(18, 20, 32, 0.94) 15px);
+      border: 2px dashed var(--open-main);
+      box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        0 0 20px rgba(245, 158, 11, 0.18);
+    }
+    .proof-node.status-open .reticle-corners {
+      position: absolute; inset: -5px;
+      pointer-events: none;
+    }
+    .proof-node.status-open .reticle-corners::before,
+    .proof-node.status-open .reticle-corners::after {
+      content: "";
+      position: absolute; inset: 0;
+      pointer-events: none;
+    }
+    .proof-node.status-open .reticle-corners::before {
+      background:
+        linear-gradient(var(--open-bright), var(--open-bright)) left top / 11px 2.5px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) left top / 2.5px 11px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) right top / 11px 2.5px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) right top / 2.5px 11px no-repeat;
+    }
+    .proof-node.status-open .reticle-corners::after {
+      background:
+        linear-gradient(var(--open-bright), var(--open-bright)) left bottom / 11px 2.5px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) left bottom / 2.5px 11px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) right bottom / 11px 2.5px no-repeat,
+        linear-gradient(var(--open-bright), var(--open-bright)) right bottom / 2.5px 11px no-repeat;
+    }
+    .proof-node.status-open:hover,
+    .proof-node.status-open.selected {
+      border-color: #fde68a;
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.72),
+        0 0 30px rgba(245, 158, 11, 0.52);
+    }
+
+    /* ---------- SECONDARY GUARDRAIL: PROVED BARRIER (Crimson Stop-Chip) ---------- */
+    .proof-node.status-barrier {
+      border-radius: 10px;
+      background: linear-gradient(155deg, var(--bar-bg), rgba(24, 10, 18, 0.96));
+      border: 1.5px solid rgba(251, 113, 133, 0.72);
+      box-shadow: inset 3px 0 0 var(--bar-main), 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .proof-node.status-barrier:hover,
+    .proof-node.status-barrier.selected {
+      border-color: #fda4af;
+      box-shadow: inset 3px 0 0 #fda4af, 0 0 24px rgba(251, 113, 133, 0.45);
+    }
+
+    /* Node Typography & Badges */
+    .node-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .prov-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 2.5px 7px; border-radius: 999px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .prov-ours {
+      background: rgba(16, 185, 129, 0.24);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.55);
+    }
+    .prov-external {
+      background: rgba(129, 140, 248, 0.22);
+      color: #e0e7ff;
+      border: 1px dotted rgba(199, 210, 254, 0.7);
+    }
+    .prov-open {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px dashed rgba(252, 211, 77, 0.75);
+    }
+    .prov-barrier {
+      background: rgba(251, 113, 133, 0.22);
+      color: #fecdd3;
+      border: 1px solid rgba(251, 113, 133, 0.55);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.38); opacity: 0.55; }
+    }
+    .open-pulse {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #f59e0b;
+      display: inline-block;
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    .node-code {
+      font-size: 9.5px; font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-muted);
+    }
+    .node-title {
+      font-size: 13px; font-weight: 700; line-height: 1.28;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+    }
+    .barrier-size .node-title { font-size: 11.8px; }
+
+    .node-summary {
+      font-size: 10.8px; line-height: 1.36;
+      color: #cbd5e1;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .node-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 2px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .node-metric {
+      font-size: 9.8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #93c5fd;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .status-ours .node-metric { color: #6ee7b7; }
+    .status-external .node-metric { color: #c7d2fe; }
+    .status-open .node-metric { color: #fcd34d; }
+    .status-barrier .node-metric { color: #fda4af; }
+
+    .model-dots {
+      display: inline-flex; gap: 3px; flex-shrink: 0;
+    }
+    .m-tag {
+      font-size: 8.5px; font-weight: 750;
+      padding: 1px 4px; border-radius: 4px;
+      background: rgba(148, 163, 184, 0.16);
+      color: #e2e8f0;
+    }
+
+    /* ================= TOP COMMAND HEADER ================= */
+    #top-bar {
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      z-index: 30;
+      background: var(--bg-panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
+    }
+    .top-row-1 {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 11px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: linear-gradient(135deg, #10b981, #38bdf8, #818cf8);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 14px; color: #041019;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+    .brand-text h1 {
+      font-size: 15px; font-weight: 750; letter-spacing: -0.02em;
+      color: #f8fafc;
+    }
+    .brand-text p {
+      font-size: 11.5px; color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    }
+    .search-input {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: var(--text-main);
+      font-size: 12px;
+      width: 185px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-cyan); }
+
+    .select-model {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 6px 9px;
+      color: var(--text-main);
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px; font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-action:hover {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(129, 140, 248, 0.35));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.3);
+    }
+
+    /* Row 2: Branch Selector Tabs + 3-Style Provenance Filter Legend */
+    .top-row-2 {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(148, 163, 184, 0.13);
+    }
+    .branch-tabs {
+      display: flex; flex-wrap: wrap; gap: 5px;
+    }
+    .branch-tab {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11.5px; font-weight: 650;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .branch-tab:hover { border-color: rgba(148, 163, 184, 0.5); color: #fff; }
+    .branch-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent-cyan);
+      color: #f0f9ff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.28);
+    }
+    .b-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Interactive 3-Style Legend Filter Pills */
+    .legend-filters {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    .leg-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4.5px 10px;
+      font-size: 11px; font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .leg-pill.off { opacity: 0.34; filter: grayscale(0.7); }
+
+    .leg-ours {
+      border-radius: 9px;
+      background: rgba(6, 48, 37, 0.9);
+      border: 2px solid var(--ours-main);
+      color: #a7f3d0;
+    }
+    .leg-ext {
+      border-radius: 2px 9px 9px 2px;
+      background: rgba(24, 27, 58, 0.9);
+      border: 1.5px dotted #c7d2fe;
+      border-left: 5px double var(--ext-bright);
+      color: #e0e7ff;
+    }
+    .leg-open {
+      border-radius: 5px;
+      background: repeating-linear-gradient(-45deg, rgba(245,158,11,0.16) 0 5px, rgba(20,20,30,0.9) 5px 10px);
+      border: 2px dashed var(--open-main);
+      color: #fde68a;
+    }
+    .leg-bar {
+      border-radius: 8px;
+      background: rgba(48, 14, 26, 0.85);
+      border: 1.5px solid rgba(251, 113, 133, 0.65);
+      color: #fecdd3;
+    }
+
+    /* ================= ACTIVE BRANCH SCORECARD BAR (BOTTOM CENTER) ================= */
+    #branch-hud {
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 25;
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 13px;
+      padding: 9px 16px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      max-width: calc(100vw - 380px);
+    }
+    .hud-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .hud-title { font-size: 12.5px; font-weight: 750; color: #f8fafc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-meter-wrap { display: flex; flex-direction: column; gap: 4px; min-width: 230px; }
+    .hud-counts { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; gap: 8px; }
+    .c-ours { color: #6ee7b7; }
+    .c-ext { color: #c7d2fe; }
+    .c-open { color: #fcd34d; }
+    .seg-bar {
+      height: 7px; width: 100%; border-radius: 999px;
+      background: rgba(30, 41, 59, 0.8);
+      overflow: hidden;
+      display: flex;
+    }
+    .seg-ours { background: var(--ours-main); height: 100%; transition: width 0.25s; }
+    .seg-ext { background: var(--ext-main); height: 100%; transition: width 0.25s; }
+    .seg-open { background: var(--open-main); height: 100%; transition: width 0.25s; }
+
+    /* ================= BOTTOM-LEFT 2D CAMERA CONTROLS & MINIMAP ================= */
+    #cam-controls {
+      position: fixed; bottom: 14px; left: 14px;
+      z-index: 25;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    #minimap {
+      width: 176px; height: 112px;
+      background: rgba(8, 13, 25, 0.90);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+    .zoom-strip {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 4px 6px;
+    }
+    .z-btn {
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: var(--text-main);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11.5px; font-weight: 700;
+      cursor: pointer;
+    }
+    .z-btn:hover { border-color: var(--accent-cyan); color: #fff; }
+    #zoom-readout {
+      font-size: 11px; font-family: ui-monospace, SFMono-Regular, monospace;
+      color: var(--text-muted); min-width: 44px; text-align: center;
+    }
+
+    /* ================= RIGHT NODE INSPECTOR DRAWER ================= */
+    #inspector {
+      position: fixed; top: 118px; right: 14px; bottom: 14px;
+      width: 370px;
+      z-index: 28;
+      background: var(--bg-panel);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
+      overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      transform: translateX(410px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #inspector.open { transform: translateX(0); }
+
+    .insp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .insp-close {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      width: 28px; height: 28px; border-radius: 7px;
+      cursor: pointer; font-size: 14px; font-weight: 700;
+    }
+    .insp-close:hover { color: #fff; border-color: #94a3b8; }
+    .insp-title { font-size: 16px; font-weight: 750; line-height: 1.3; color: #f8fafc; }
+    .insp-box {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .insp-label {
+      font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted);
+    }
+    .insp-p { font-size: 12.5px; line-height: 1.54; color: #dbeafe; }
+    .insp-mono {
+      font-size: 11.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #93c5fd; word-break: break-word; line-height: 1.45;
+    }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .nav-chip {
+      background: rgba(30, 41, 59, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px; font-weight: 650;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .nav-chip:hover { border-color: var(--accent-cyan); color: #fff; background: rgba(56, 189, 248, 0.18); }
+
+    /* ================= 5-MODEL SYNTHESIS MODAL ================= */
+    #modal-backdrop {
+      position: fixed; inset: 0;
+      z-index: 60;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+    #modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: min(1140px, 96vw);
+      max-height: 88vh;
+      background: #0b1222;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 16px;
+      padding: 22px 24px;
+      overflow-y: auto;
+      display: flex; flex-direction: column; gap: 16px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.8);
+      user-select: text;
+    }
+    .modal-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px;
+    }
+    .m-card {
+      background: rgba(17, 25, 44, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 11px;
+      padding: 13px 14px;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .m-card h3 { font-size: 14px; font-weight: 750; color: #38bdf8; }
+    .m-card .sub { font-size: 11px; color: var(--text-muted); }
+    .m-card p { font-size: 12px; line-height: 1.48; color: #cbd5e1; }
+    .m-card .verdict {
+      margin-top: auto; padding-top: 7px;
+      border-top: 1px solid rgba(148, 163, 184, 0.15);
+      font-size: 11.5px; color: #fcd34d; line-height: 1.42;
+    }
+
+    @media (max-width: 960px) {
+      #branch-hud { display: none; }
+      #inspector { width: calc(100vw - 28px); top: auto; height: 54vh; transform: translateY(110%); }
+      #inspector.open { transform: translateY(0); }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- 2D Three.js Orthographic Canvas + 1:1 Synchronized Crisp Vector Card Layer -->
+  <div id="viewport">
+    <div id="webgl-layer"></div>
+    <div id="world-dom"></div>
+  </div>
+
+  <!-- Top Command Header -->
+  <header id="top-bar">
+    <div class="top-row-1">
+      <div class="brand-wrap">
+        <div class="brand-icon">4C</div>
+        <div class="brand-text">
+          <h1>Four-Colour Branching Proof Tree &amp; 5-Model Synthesis (2D Three.js)</h1>
+          <p>Integrating Opus · Sonnet · Carbon · Hydrogen · Neon — Distinguishing Our Proofs vs. External Sources vs. Open Pieces</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <input id="search-box" class="search-input" type="text" placeholder="Search theorem / file (/)" />
+        <select id="model-filter" class="select-model" title="Filter by Conversation Proposal">
+          <option value="all">All 5 Conversations</option>
+          <option value="Opus">Opus Proposal</option>
+          <option value="Sonnet">Sonnet Proposal</option>
+          <option value="Carbon">Carbon (Low &amp; High)</option>
+          <option value="Hydrogen">Hydrogen Proposal</option>
+          <option value="Neon">Neon Proposal</option>
+        </select>
+        <button id="btn-open-synthesis" class="btn-action">5-Model Synthesis Matrix</button>
+      </div>
+    </div>
+
+    <div class="top-row-2">
+      <div id="branch-tabs" class="branch-tabs"></div>
+
+      <!-- Three Distinct Visual Styles Legend & Filter Toggles -->
+      <div class="legend-filters">
+        <button id="tog-ours" class="leg-pill leg-ours" title="Toggle nodes proven in our Lean 4 / Exact-Z work">
+          <span>✓ PROVEN · OUR WORK</span>
+          <span id="cnt-ours">(0)</span>
+        </button>
+        <button id="tog-external" class="leg-pill leg-ext" title="Toggle nodes proven by others or assumed from external sources">
+          <span>§ EXTERNAL / ASSUMED</span>
+          <span id="cnt-external">(0)</span>
+        </button>
+        <button id="tog-open" class="leg-pill leg-open" title="Toggle remaining open pieces required to finish branch">
+          <span class="open-pulse"></span>
+          <span>◌ OPEN · REMAINING</span>
+          <span id="cnt-open">(0)</span>
+        </button>
+        <button id="tog-barrier" class="leg-pill leg-bar" title="Toggle proved dead-end barrier guardrails (BARRIERS_CATALOG.md)">
+          <span>✕ BARRIERS (OURS)</span>
+          <span id="cnt-barrier">(0)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottom-Left 2D Viewport Controls & Minimap -->
+  <div id="cam-controls">
+    <canvas id="minimap" width="176" height="112" title="Click on 2D minimap to jump camera"></canvas>
+    <div class="zoom-strip">
+      <button id="btn-zout" class="z-btn" title="Zoom Out">−</button>
+      <span id="zoom-readout">65%</span>
+      <button id="btn-zin" class="z-btn" title="Zoom In">+</button>
+      <button id="btn-fit" class="z-btn" title="Fit Active View (F)">Fit</button>
+    </div>
+  </div>
+
+  <!-- Active Branch Progress & Provenance Scorecard -->
+  <div id="branch-hud">
+    <div class="hud-info">
+      <div id="hud-title" class="hud-title">Complete Branching Proof Universe</div>
+      <div id="hud-sub" class="hud-sub">Click any node to inspect its mathematical statement, provenance, and dependencies.</div>
+    </div>
+    <div class="hud-meter-wrap">
+      <div class="hud-counts">
+        <span id="hud-c-ours" class="c-ours">✓ 0 Ours</span>
+        <span id="hud-c-ext" class="c-ext">§ 0 External</span>
+        <span id="hud-c-open" class="c-open">◌ 0 Open</span>
+      </div>
+      <div class="seg-bar">
+        <div id="seg-ours" class="seg-ours" style="width: 50%"></div>
+        <div id="seg-ext" class="seg-ext" style="width: 20%"></div>
+        <div id="seg-open" class="seg-open" style="width: 30%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Slide-Over Node Inspector -->
+  <aside id="inspector">
+    <div class="insp-head">
+      <div style="display:flex;flex-direction:column;gap:5px;">
+        <div id="insp-badge-wrap"></div>
+        <div id="insp-title" class="insp-title">—</div>
+      </div>
+      <button id="insp-close" class="insp-close" title="Close (Esc)">✕</button>
+    </div>
+
+    <div class="insp-box">
+      <div class="insp-label">Summary &amp; Mathematical Statement</div>
+      <p id="insp-summary" class="insp-p">—</p>
+    </div>
+
+    <div class="insp-box">
+      <div id="insp-detail-lbl" class="insp-label">Verification / Remaining Work Details</div>
+      <p id="insp-detail" class="insp-p" style="color:#cbd5e1;">—</p>
+    </div>
+
+    <div class="insp-box">
+      <div class="insp-label">Lean 4 Module / Verifier / External Citation</div>
+      <div id="insp-source" class="insp-mono">—</div>
+      <p id="insp-role" class="insp-p" style="font-size:11.5px;color:#94a3b8;margin-top:3px;">—</p>
+    </div>
+
+    <div class="insp-box">
+      <div class="insp-label">Referenced / Proposed By Conversations</div>
+      <div id="insp-models" class="chip-wrap"></div>
+    </div>
+
+    <div class="insp-box">
+      <div class="insp-label">Upstream Prerequisites (Click to Jump)</div>
+      <div id="insp-up" class="chip-wrap"></div>
+    </div>
+
+    <div class="insp-box">
+      <div class="insp-label">Downstream Unlocked Steps (Click to Jump)</div>
+      <div id="insp-down" class="chip-wrap"></div>
+    </div>
+  </aside>
+
+  <!-- 5-Model Brainstorming Comparison Modal -->
+  <div id="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;color:#f8fafc;">Integrated Brainstorming Synthesis: Opus · Sonnet · Hydrogen · Neon · Carbon</h2>
+          <p style="font-size:12.5px;color:#94a3b8;margin-top:3px;">All five uninhibited "imagined" proofs converged on decoupled Two-Cone (w₃ = 0) ring envelopes + finite-state transfer + zero-splash degree-6 relays. Here is how each model’s mechanisms &amp; ★ gaps map onto our branching proof tree.</p>
+        </div>
+        <button id="modal-close" class="insp-close">✕</button>
+      </div>
+
+      <div id="modal-grid" class="modal-grid"></div>
+
+      <div class="insp-box" style="background:rgba(6,48,37,0.35);border-color:rgba(16,185,129,0.4);">
+        <div class="insp-label" style="color:#6ee7b7;">Three Distinct Visual Styles Guide</div>
+        <p class="insp-p" style="font-size:12px;">
+          <strong>1. Solid Double-Border Emerald Vault (✓ PROVEN · OUR WORK):</strong> Unconditionally kernel-verified in our Lean 4 modules (<code>0 sorry</code>, <code>0 native_decide</code>) or zero-float exact-<code>ℤ</code> scripts (solid glowing emerald Three.js flow pipes).<br/>
+          <strong>2. Left-Spined Dotted Indigo Archival Card (§ EXTERNAL / ASSUMED):</strong> Classical theorems, external paradigms, or raw patch topologies from published literature (dual-rail parallel Three.js citation lines).<br/>
+          <strong>3. Corner-Bracketed Dashed Amber Blueprint Card (◌ OPEN · REMAINING):</strong> Concrete unproved lemmas, set-cover probes, or LP/Stinespring closures needed to finish that branching proof path (animated marching-dash &amp; pulsing particle Three.js links).
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { BRANCHES, SWIMLANES, NODES, EDGES, MODEL_COMPARISON } from './proof_tree_data.js';
+
+    // ==================== CONSTANTS & STATE ====================
+    const CARD_W = 276;
+    const CARD_H = 118;
+    const BARRIER_W = 248;
+    const BARRIER_H = 92;
+
+    const nodeMap = new Map(NODES.map(n => [n.id, n]));
+
+    const state = {
+      activeBranch: 'all',
+      selectedNodeId: null,
+      hoveredNodeId: null,
+      modelFilter: 'all',
+      searchQuery: '',
+      visStatus: {
+        ours: true,
+        external: true,
+        open: true,
+        barrier: true
+      },
+      // Strict 2D Orthographic Camera state (world X, world Y, pixels-per-world-unit zoom)
+      camX: 210,
+      camY: -90,
+      zoom: 0.56,
+      targetCamX: 210,
+      targetCamY: -90,
+      targetZoom: 0.56
+    };
+
+    // ==================== 2D THREE.JS ORTHOGRAPHIC SCENE ====================
+    const viewport = document.getElementById('viewport');
+    const webglWrap = document.getElementById('webgl-layer');
+    const worldDom = document.getElementById('world-dom');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.OrthographicCamera(-500, 500, 350, -350, 0.1, 100);
+    camera.position.set(state.camX, state.camY, 20);
+    camera.lookAt(state.camX, state.camY, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    webglWrap.appendChild(renderer.domElement);
+
+    // 1. 2D Architectural Blueprint Coordinate Grid (strict z = -2 plane)
+    function build2DGrid() {
+      const group = new THREE.Group();
+      const minorPts = [];
+      const majorPts = [];
+      const spanX = 3200, spanY = 2600, step = 95;
+      for (let x = -spanX; x <= spanX; x += step) {
+        const isMaj = (Math.round(x / step) % 4 === 0);
+        const arr = isMaj ? majorPts : minorPts;
+        arr.push(x, -spanY, -3, x, spanY, -3);
+      }
+      for (let y = -spanY; y <= spanY; y += step) {
+        const isMaj = (Math.round(y / step) % 4 === 0);
+        const arr = isMaj ? majorPts : minorPts;
+        arr.push(-spanX, y, -3, spanX, y, -3);
+      }
+      const minorGeo = new THREE.BufferGeometry();
+      minorGeo.setAttribute('position', new THREE.Float32BufferAttribute(minorPts, 3));
+      group.add(new THREE.LineSegments(minorGeo, new THREE.LineBasicMaterial({
+        color: 0x1e293b, transparent: true, opacity: 0.35
+      })));
+
+      const majorGeo = new THREE.BufferGeometry();
+      majorGeo.setAttribute('position', new THREE.Float32BufferAttribute(majorPts, 3));
+      group.add(new THREE.LineSegments(majorGeo, new THREE.LineBasicMaterial({
+        color: 0x334155, transparent: true, opacity: 0.48
+      })));
+      return group;
+    }
+    scene.add(build2DGrid());
+
+    // 2. Swimlane 2D Backdrop Planes & Outlines in Three.js + Crisp Lane Banners
+    const laneMeshes = [];
+    SWIMLANES.forEach(lane => {
+      const col = new THREE.Color(lane.color);
+      const planeGeo = new THREE.PlaneGeometry(lane.w, lane.h);
+      const planeMat = new THREE.MeshBasicMaterial({
+        color: col, transparent: true, opacity: 0.042, depthWrite: false
+      });
+      const mesh = new THREE.Mesh(planeGeo, planeMat);
+      mesh.position.set(lane.x, lane.y, -2);
+      scene.add(mesh);
+
+      const hw = lane.w / 2, hh = lane.h / 2;
+      const borderPts = [
+        new THREE.Vector3(-hw, -hh, -1.8),
+        new THREE.Vector3(hw, -hh, -1.8),
+        new THREE.Vector3(hw, hh, -1.8),
+        new THREE.Vector3(-hw, hh, -1.8),
+        new THREE.Vector3(-hw, -hh, -1.8)
+      ];
+      const borderGeo = new THREE.BufferGeometry().setFromPoints(borderPts);
+      const borderLine = new THREE.Line(borderGeo, new THREE.LineBasicMaterial({
+        color: col, transparent: true, opacity: 0.24
+      }));
+      borderLine.position.set(lane.x, lane.y, 0);
+      scene.add(borderLine);
+
+      const banner = document.createElement('div');
+      banner.className = 'lane-banner';
+      banner.style.color = lane.color;
+      banner.style.borderColor = lane.color + '55';
+      banner.style.left = `${lane.x - hw + 14}px`;
+      banner.style.top = `${-(lane.y + hh) + 10}px`;
+      banner.textContent = lane.label;
+      worldDom.appendChild(banner);
+
+      laneMeshes.push({ id: lane.id, mesh, borderLine, banner });
+    });
+
+    // 3. Helper to build a 2D Ribbon Quad-Strip Mesh along a CubicBezierCurve3 (z = 0)
+    function create2DRibbonGeometry(curve, halfThickness, segments = 44) {
+      const pts = curve.getPoints(segments);
+      const positions = [];
+      const indices = [];
+      for (let i = 0; i <= segments; i++) {
+        const p = pts[i];
+        const t = curve.getTangent(i / segments);
+        const nx = -t.y;
+        const ny = t.x;
+        positions.push(p.x + nx * halfThickness, p.y + ny * halfThickness, 0);
+        positions.push(p.x - nx * halfThickness, p.y - ny * halfThickness, 0);
+        if (i < segments) {
+          const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+          indices.push(a, b, c, b, d, c);
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      return geo;
+    }
+
+    // Helper for Dual-Rail Parallel Citation Lines (Style 2: EXTERNAL / ASSUMED)
+    function createDualRailGroup(curve, colorHex) {
+      const grp = new THREE.Group();
+      const segs = 44;
+      const pts = curve.getPoints(segs);
+      const railA = [], railB = [], ticks = [];
+      const offset = 3.0;
+      for (let i = 0; i <= segs; i++) {
+        const p = pts[i];
+        const t = curve.getTangent(i / segs);
+        const nx = -t.y, ny = t.x;
+        const ax = p.x + nx * offset, ay = p.y + ny * offset;
+        const bx = p.x - nx * offset, by = p.y - ny * offset;
+        railA.push(new THREE.Vector3(ax, ay, 0));
+        railB.push(new THREE.Vector3(bx, by, 0));
+        if (i % 4 === 0 && i > 0 && i < segs) {
+          ticks.push(ax, ay, 0, bx, by, 0);
+        }
+      }
+      const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 });
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railA), mat));
+      grp.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(railB), mat));
+
+      const tickGeo = new THREE.BufferGeometry();
+      tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(ticks, 3));
+      const tickMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.45 });
+      grp.add(new THREE.LineSegments(tickGeo, tickMat));
+      return { grp, mats: [mat, tickMat] };
+    }
+
+    // 4. Build All Three.js 2D Edges in 3 Distinct Visual Styles (+ Barrier Spurs)
+    const edgeVisuals = [];
+    const pulseParticles = []; // Animated dots moving along active 'ours' & 'open' curves
+
+    EDGES.forEach(edge => {
+      const nFrom = nodeMap.get(edge.from);
+      const nTo = nodeMap.get(edge.to);
+      if (!nFrom || !nTo) return;
+
+      const wFrom = (nFrom.status === 'barrier' ? BARRIER_W : CARD_W) / 2;
+      const wTo = (nTo.status === 'barrier' ? BARRIER_W : CARD_W) / 2;
+
+      let startX = nFrom.x + wFrom;
+      let startY = nFrom.y;
+      let endX = nTo.x - wTo;
+      let endY = nTo.y;
+
+      // Vertical connection if in same column
+      let c1, c2;
+      if (Math.abs(nFrom.x - nTo.x) < 40) {
+        const hFrom = (nFrom.status === 'barrier' ? BARRIER_H : CARD_H) / 2;
+        const hTo = (nTo.status === 'barrier' ? BARRIER_H : CARD_H) / 2;
+        const dir = nTo.y > nFrom.y ? 1 : -1;
+        startX = nFrom.x; startY = nFrom.y + dir * hFrom;
+        endX = nTo.x; endY = nTo.y - dir * hTo;
+        c1 = new THREE.Vector3(startX, (startY + endY) / 2, 0);
+        c2 = new THREE.Vector3(endX, (startY + endY) / 2, 0);
+      } else {
+        const span = Math.max(85, Math.abs(endX - startX) * 0.46);
+        c1 = new THREE.Vector3(startX + span, startY, 0);
+        c2 = new THREE.Vector3(endX - span, endY, 0);
+      }
+
+      const curve = new THREE.CubicBezierCurve3(
+        new THREE.Vector3(startX, startY, 0),
+        c1,
+        c2,
+        new THREE.Vector3(endX, endY, 0)
+      );
+
+      const container = new THREE.Group();
+      const mats = [];
+
+      if (edge.style === 'ours') {
+        // STYLE 1 EDGE: Solid Glowing Emerald 2D Ribbon + Coherent Pulse Dot
+        const glowMat = new THREE.MeshBasicMaterial({
+          color: 0x10b981, transparent: true, opacity: 0.20, depthWrite: false
+        });
+        const coreMat = new THREE.MeshBasicMaterial({
+          color: 0x34d399, transparent: true, opacity: 0.88, depthWrite: false
+        });
+        const glowMesh = new THREE.Mesh(create2DRibbonGeometry(curve, 5.2), glowMat);
+        glowMesh.position.z = -0.5;
+        const coreMesh = new THREE.Mesh(create2DRibbonGeometry(curve, 1.75), coreMat);
+        container.add(glowMesh, coreMesh);
+        mats.push(
+          { mat: glowMat, baseOp: 0.20 },
+          { mat: coreMat, baseOp: 0.88 }
+        );
+
+        // Coherent flowing signal dot
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xa7f3d0, transparent: true, opacity: 0.95 });
+        const dotMesh = new THREE.Mesh(new THREE.CircleGeometry(3.6, 14), dotMat);
+        dotMesh.position.z = 0.6;
+        container.add(dotMesh);
+        mats.push({ mat: dotMat, baseOp: 0.95 });
+        pulseParticles.push({ mesh: dotMesh, curve, speed: 0.26, phase: Math.random() });
+
+      } else if (edge.style === 'external') {
+        // STYLE 2 EDGE: Dual-Rail Parallel Indigo Citation Lines with Cross-Ticks
+        const dual = createDualRailGroup(curve, 0x93a3f8);
+        container.add(dual.grp);
+        mats.push(
+          { mat: dual.mats[0], baseOp: 0.80 },
+          { mat: dual.mats[1], baseOp: 0.45 }
+        );
+
+      } else if (edge.style === 'open') {
+        // STYLE 3 EDGE: High-Contrast Dashed Amber Blueprint Curve + Spark Pulse
+        const pts = curve.getPoints(56);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        const dashMat = new THREE.LineDashedMaterial({
+          color: 0xfbbf24,
+          dashSize: 11,
+          gapSize: 7,
+          transparent: true,
+          opacity: 0.92
+        });
+        const dashLine = new THREE.Line(lineGeo, dashMat);
+        dashLine.computeLineDistances();
+        container.add(dashLine);
+        mats.push({ mat: dashMat, baseOp: 0.92 });
+
+        // Amber frontier spark particle
+        const sparkMat = new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.95 });
+        const sparkMesh = new THREE.Mesh(new THREE.CircleGeometry(4.0, 4), sparkMat); // diamond shape!
+        sparkMesh.position.z = 0.7;
+        container.add(sparkMesh);
+        mats.push({ mat: sparkMat, baseOp: 0.95 });
+        pulseParticles.push({ mesh: sparkMesh, curve, speed: 0.36, phase: Math.random(), spin: true });
+
+      } else if (edge.style === 'barrier') {
+        // GUARDRAIL EDGE: Crimson Short-Dashed Pruning Spur
+        const pts = curve.getPoints(36);
+        const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+        const barMat = new THREE.LineDashedMaterial({
+          color: 0xfb7185,
+          dashSize: 5,
+          gapSize: 5,
+          transparent: true,
+          opacity: 0.65
+        });
+        const barLine = new THREE.Line(lineGeo, barMat);
+        barLine.computeLineDistances();
+        container.add(barLine);
+        mats.push({ mat: barMat, baseOp: 0.65 });
+      }
+
+      // Small port socket circle at destination port
+      const portColor = edge.style === 'ours' ? 0x34d399
+        : edge.style === 'external' ? 0xa5b4fc
+        : edge.style === 'open' ? 0xfbbf24 : 0xfb7185;
+      const portMat = new THREE.MeshBasicMaterial({ color: portColor, transparent: true, opacity: 0.9 });
+      const portDot = new THREE.Mesh(new THREE.CircleGeometry(3.8, 12), portMat);
+      portDot.position.set(endX, endY, 0.5);
+      container.add(portDot);
+      mats.push({ mat: portMat, baseOp: 0.9 });
+
+      scene.add(container);
+      edgeVisuals.push({ edge, container, mats });
+    });
+
+    // 5. Three.js WebGL Node Underlay Aura Halos (z = -0.8)
+    const nodeAuras = new Map();
+    NODES.forEach(node => {
+      const w = (node.status === 'barrier' ? BARRIER_W : CARD_W) + 18;
+      const h = (node.status === 'barrier' ? BARRIER_H : CARD_H) + 18;
+      const col = node.status === 'ours' ? 0x10b981
+        : node.status === 'external' ? 0x818cf8
+        : node.status === 'open' ? 0xf59e0b : 0xfb7185;
+      const mat = new THREE.MeshBasicMaterial({
+        color: col, transparent: true, opacity: 0.0, depthWrite: false
+      });
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+      mesh.position.set(node.x, node.y, -0.8);
+      scene.add(mesh);
+      nodeAuras.set(node.id, { mesh, mat, baseStatus: node.status });
+    });
+
+    // ==================== BUILD CRISP 2D DOM CARDS IN 3 DISTINCT STYLES ====================
+    const domCards = new Map();
+
+    function badgeMarkup(status) {
+      if (status === 'ours') {
+        return `<span class="prov-badge prov-ours">✓ PROVEN · OUR WORK</span>`;
+      }
+      if (status === 'external') {
+        return `<span class="prov-badge prov-external">§ EXTERNAL / ASSUMED</span>`;
+      }
+      if (status === 'open') {
+        return `<span class="prov-badge prov-open"><span class="open-pulse"></span>◌ OPEN · TO DO</span>`;
+      }
+      return `<span class="prov-badge prov-barrier">✕ BARRIER (OURS)</span>`;
+    }
+
+    NODES.forEach(node => {
+      const el = document.createElement('div');
+      const isBar = node.status === 'barrier';
+      const w = isBar ? BARRIER_W : CARD_W;
+      const h = isBar ? BARRIER_H : CARD_H;
+
+      el.className = `proof-node status-${node.status}${isBar ? ' barrier-size' : ''}`;
+      el.style.left = `${node.x - w / 2}px`;
+      el.style.top = `${-node.y - h / 2}px`;
+      el.dataset.id = node.id;
+
+      const modelAbbrevs = node.models.map(m => m.slice(0, 2).toUpperCase());
+
+      el.innerHTML = `
+        ${node.status === 'open' ? '<div class="reticle-corners"></div>' : ''}
+        <div class="node-top">
+          ${badgeMarkup(node.status)}
+          <span class="node-code">${node.code}</span>
+        </div>
+        <div class="node-title">${node.title}</div>
+        <div class="node-summary">${node.summary}</div>
+        <div class="node-foot">
+          <span class="node-metric">${node.metric}</span>
+          <span class="model-dots">${modelAbbrevs.map(a => `<span class="m-tag">${a}</span>`).join('')}</span>
+        </div>
+      `;
+
+      el.addEventListener('mouseenter', () => {
+        state.hoveredNodeId = node.id;
+        refreshHighlights();
+      });
+      el.addEventListener('mouseleave', () => {
+        if (state.hoveredNodeId === node.id) {
+          state.hoveredNodeId = null;
+          refreshHighlights();
+        }
+      });
+
+      worldDom.appendChild(el);
+      domCards.set(node.id, el);
+    });
+
+    // ==================== GRAPH TRAVERSAL & FILTERING ====================
+    function getConnectedSubgraph(seedId) {
+      const keepNodes = new Set([seedId]);
+      // Walk upstream
+      let frontier = [seedId];
+      while (frontier.length) {
+        const cur = frontier.pop();
+        EDGES.forEach(e => {
+          if (e.to === cur && !keepNodes.has(e.from)) {
+            keepNodes.add(e.from);
+            frontier.push(e.from);
+          }
+        });
+      }
+      // Walk downstream
+      frontier = [seedId];
+      while (frontier.length) {
+        const cur = frontier.pop();
+        EDGES.forEach(e => {
+          if (e.from === cur && !keepNodes.has(e.to)) {
+            keepNodes.add(e.to);
+            frontier.push(e.to);
+          }
+        });
+      }
+      return keepNodes;
+    }
+
+    function nodePassesVisibility(node) {
+      if (!state.visStatus[node.status]) return false;
+      return true;
+    }
+
+    function nodeMatchesActiveFocus(node) {
+      if (state.activeBranch !== 'all' && !node.branches.includes(state.activeBranch)) {
+        return false;
+      }
+      if (state.modelFilter !== 'all' && !node.models.includes(state.modelFilter)) {
+        return false;
+      }
+      if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        const hay = `${node.code} ${node.title} ${node.summary} ${node.detail} ${node.sourceRef}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function refreshHighlights() {
+      const focusNodeId = state.selectedNodeId || state.hoveredNodeId;
+      const connectedSet = focusNodeId ? getConnectedSubgraph(focusNodeId) : null;
+
+      // Count totals for legend & active branch HUD
+      const globalCounts = { ours: 0, external: 0, open: 0, barrier: 0 };
+      const hudCounts = { ours: 0, external: 0, open: 0 };
+
+      NODES.forEach(node => {
+        globalCounts[node.status]++;
+        const el = domCards.get(node.id);
+        const aura = nodeAuras.get(node.id);
+        const vis = nodePassesVisibility(node);
+
+        if (!vis) {
+          el.classList.add('hidden-node');
+          aura.mesh.visible = false;
+          return;
+        }
+        el.classList.remove('hidden-node');
+        aura.mesh.visible = true;
+
+        const inFocus = nodeMatchesActiveFocus(node);
+        const inConn = connectedSet ? connectedSet.has(node.id) : true;
+        const active = inFocus && inConn;
+
+        el.classList.toggle('selected', state.selectedNodeId === node.id);
+        el.classList.toggle('dimmed', !active);
+
+        if (state.selectedNodeId === node.id || state.hoveredNodeId === node.id) {
+          aura.mat.opacity = 0.26;
+        } else if (active && state.activeBranch !== 'all') {
+          aura.mat.opacity = 0.09;
+        } else {
+          aura.mat.opacity = 0.0;
+        }
+
+        // Accumulate active branch HUD scorecard (excluding barrier stop-chips & optional Branch 0 polish when counting core Branch 0)
+        const inBranch = state.activeBranch === 'all' || node.branches.includes(state.activeBranch);
+        if (inBranch && node.status !== 'barrier') {
+          hudCounts[node.status]++;
+        }
+      });
+
+      document.getElementById('cnt-ours').textContent = `(${globalCounts.ours})`;
+      document.getElementById('cnt-external').textContent = `(${globalCounts.external})`;
+      document.getElementById('cnt-open').textContent = `(${globalCounts.open})`;
+      document.getElementById('cnt-barrier').textContent = `(${globalCounts.barrier})`;
+
+      // Update Three.js Edge Opacities
+      edgeVisuals.forEach(({ edge, container, mats }) => {
+        const nFrom = nodeMap.get(edge.from);
+        const nTo = nodeMap.get(edge.to);
+        if (!nodePassesVisibility(nFrom) || !nodePassesVisibility(nTo)) {
+          container.visible = false;
+          return;
+        }
+        container.visible = true;
+
+        const branchOk = state.activeBranch === 'all' || edge.branches.includes(state.activeBranch);
+        const connOk = connectedSet ? (connectedSet.has(edge.from) && connectedSet.has(edge.to)) : true;
+        const endpointsOk = nodeMatchesActiveFocus(nFrom) && nodeMatchesActiveFocus(nTo);
+        const high = branchOk && connOk && endpointsOk;
+
+        mats.forEach(m => {
+          m.mat.opacity = high ? m.baseOp : m.baseOp * 0.12;
+        });
+      });
+
+      // Update Swimlane highlighting
+      laneMeshes.forEach(lm => {
+        const activeLane = state.activeBranch === 'all' || lm.id === 'trunk' || lm.id === state.activeBranch;
+        lm.mesh.material.opacity = activeLane ? (lm.id === state.activeBranch ? 0.085 : 0.042) : 0.012;
+        lm.borderLine.material.opacity = activeLane ? (lm.id === state.activeBranch ? 0.55 : 0.24) : 0.06;
+        lm.banner.style.opacity = activeLane ? '1' : '0.25';
+      });
+
+      // Update Bottom Scorecard HUD
+      const br = BRANCHES.find(b => b.id === state.activeBranch) || BRANCHES[0];
+      document.getElementById('hud-title').textContent = br.title;
+      document.getElementById('hud-sub').textContent = `${br.horizon} — ${br.subtitle}`;
+
+      const tot = Math.max(1, hudCounts.ours + hudCounts.external + hudCounts.open);
+      document.getElementById('hud-c-ours').textContent = `✓ ${hudCounts.ours} Proven (Ours)`;
+      document.getElementById('hud-c-ext').textContent = `§ ${hudCounts.external} External`;
+      document.getElementById('hud-c-open').textContent = `◌ ${hudCounts.open} Open`;
+
+      document.getElementById('seg-ours').style.width = `${(hudCounts.ours / tot) * 100}%`;
+      document.getElementById('seg-ext').style.width = `${(hudCounts.external / tot) * 100}%`;
+      document.getElementById('seg-open').style.width = `${(hudCounts.open / tot) * 100}%`;
+    }
+
+    // ==================== INSPECTOR DRAWER ====================
+    const inspector = document.getElementById('inspector');
+
+    function selectNode(nodeId, panTo = false) {
+      state.selectedNodeId = nodeId;
+      if (!nodeId) {
+        inspector.classList.remove('open');
+        refreshHighlights();
+        return;
+      }
+      const node = nodeMap.get(nodeId);
+      if (!node) return;
+
+      document.getElementById('insp-badge-wrap').innerHTML = badgeMarkup(node.status);
+      document.getElementById('insp-title').textContent = `${node.code}: ${node.title}`;
+      document.getElementById('insp-summary').textContent = node.summary;
+      document.getElementById('insp-detail-lbl').textContent =
+        node.status === 'ours' ? 'Pure-Kernel Lean 4 / Exact-ℤ Verification'
+        : node.status === 'external' ? 'External Literature Scope & Role'
+        : node.status === 'open' ? 'Exact Remaining Work & Fast Falsification Probe'
+        : 'Mathematical Impossibility Proof (Barrier Guardrail)';
+      document.getElementById('insp-detail').textContent = node.detail;
+      document.getElementById('insp-source').textContent = node.sourceRef;
+      document.getElementById('insp-role').textContent = node.roleNote;
+
+      // Models
+      const mWrap = document.getElementById('insp-models');
+      mWrap.innerHTML = '';
+      node.models.forEach(m => {
+        const sp = document.createElement('span');
+        sp.className = 'nav-chip';
+        sp.textContent = m;
+        sp.addEventListener('click', () => {
+          document.getElementById('model-filter').value = m;
+          state.modelFilter = m;
+          refreshHighlights();
+        });
+        mWrap.appendChild(sp);
+      });
+
+      // Upstream & Downstream chips
+      const upWrap = document.getElementById('insp-up');
+      const downWrap = document.getElementById('insp-down');
+      upWrap.innerHTML = '';
+      downWrap.innerHTML = '';
+
+      const ups = EDGES.filter(e => e.to === node.id).map(e => nodeMap.get(e.from)).filter(Boolean);
+      const downs = EDGES.filter(e => e.from === node.id).map(e => nodeMap.get(e.to)).filter(Boolean);
+
+      if (!ups.length) {
+        upWrap.innerHTML = `<span style="font-size:11.5px;color:#64748b;">Root foundation node</span>`;
+      } else {
+        ups.forEach(u => {
+          const ch = document.createElement('button');
+          ch.className = 'nav-chip';
+          ch.textContent = `${u.status === 'ours' ? '✓' : u.status === 'external' ? '§' : u.status === 'open' ? '◌' : '✕'} ${u.code}`;
+          ch.addEventListener('click', () => selectNode(u.id, true));
+          upWrap.appendChild(ch);
+        });
+      }
+
+      if (!downs.length) {
+        downWrap.innerHTML = `<span style="font-size:11.5px;color:#64748b;">Terminal QED / Guardrail endpoint</span>`;
+      } else {
+        downs.forEach(d => {
+          const ch = document.createElement('button');
+          ch.className = 'nav-chip';
+          ch.textContent = `${d.status === 'ours' ? '✓' : d.status === 'external' ? '§' : d.status === 'open' ? '◌' : '✕'} ${d.code}`;
+          ch.addEventListener('click', () => selectNode(d.id, true));
+          downWrap.appendChild(ch);
+        });
+      }
+
+      inspector.classList.add('open');
+      if (panTo) {
+        state.targetCamX = node.x + 120;
+        state.targetCamY = node.y;
+        state.targetZoom = Math.max(state.targetZoom, 0.76);
+      }
+      refreshHighlights();
+    }
+
+    document.getElementById('insp-close').addEventListener('click', () => selectNode(null));
+
+    // ==================== FIT CAMERA TO ACTIVE BRANCH OR ALL ====================
+    function fitActiveView(instant = false) {
+      const matching = NODES.filter(n =>
+        nodePassesVisibility(n) &&
+        (state.activeBranch === 'all' || n.branches.includes(state.activeBranch))
+      );
+      if (!matching.length) return;
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      matching.forEach(n => {
+        minX = Math.min(minX, n.x - 165);
+        maxX = Math.max(maxX, n.x + 165);
+        minY = Math.min(minY, n.y - 90);
+        maxY = Math.max(maxY, n.y + 90);
+      });
+
+      const padTop = 128, padBottom = 88;
+      const padRight = state.selectedNodeId ? 395 : 36;
+      const padLeft = 36;
+      const availW = Math.max(320, window.innerWidth - padLeft - padRight);
+      const availH = Math.max(240, window.innerHeight - padTop - padBottom);
+
+      const worldW = Math.max(400, maxX - minX);
+      const worldH = Math.max(300, maxY - minY);
+      const z = Math.min(1.15, Math.max(0.28, Math.min(availW / worldW, availH / worldH) * 0.94));
+
+      const cx = (minX + maxX) / 2 + (padRight - padLeft) / (2 * z);
+      const cy = (minY + maxY) / 2 + (padTop - padBottom) / (2 * z);
+
+      state.targetCamX = cx;
+      state.targetCamY = cy;
+      state.targetZoom = z;
+      if (instant) {
+        state.camX = cx; state.camY = cy; state.zoom = z;
+      }
+    }
+
+    // ==================== BUILD TOP BRANCH TABS & SYNTHESIS MODAL ====================
+    const tabsWrap = document.getElementById('branch-tabs');
+    BRANCHES.forEach((b, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `branch-tab${b.id === state.activeBranch ? ' active' : ''}`;
+      btn.dataset.bid = b.id;
+      btn.innerHTML = `<span class="b-dot" style="background:${b.color}"></span><span>${b.shortLabel}</span>`;
+      btn.title = `${b.title} (Shortcut: ${idx})`;
+      btn.addEventListener('click', () => setBranch(b.id));
+      tabsWrap.appendChild(btn);
+    });
+
+    function setBranch(branchId) {
+      state.activeBranch = branchId;
+      document.querySelectorAll('.branch-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.bid === branchId);
+      });
+      refreshHighlights();
+      fitActiveView(false);
+    }
+
+    // Provenance Filter Toggles
+    ['ours', 'external', 'open', 'barrier'].forEach(st => {
+      const btn = document.getElementById(`tog-${st}`);
+      btn.addEventListener('click', () => {
+        state.visStatus[st] = !state.visStatus[st];
+        btn.classList.toggle('off', !state.visStatus[st]);
+        refreshHighlights();
+      });
+    });
+
+    document.getElementById('model-filter').addEventListener('change', e => {
+      state.modelFilter = e.target.value;
+      refreshHighlights();
+    });
+
+    const searchBox = document.getElementById('search-box');
+    searchBox.addEventListener('input', e => {
+      state.searchQuery = e.target.value.trim();
+      refreshHighlights();
+    });
+
+    // Populate 5-Model Synthesis Modal
+    const modalGrid = document.getElementById('modal-grid');
+    MODEL_COMPARISON.forEach(mc => {
+      const d = document.createElement('div');
+      d.className = 'm-card';
+      d.innerHTML = `
+        <div>
+          <h3>${mc.model} — ${mc.title}</h3>
+          <div class="sub">${mc.variant}</div>
+        </div>
+        <p><strong>Discharging:</strong> ${mc.discharging}</p>
+        <p><strong>Boundary Interface:</strong> ${mc.boundary}</p>
+        <p><strong>Interior Engine:</strong> ${mc.interior}</p>
+        <div class="verdict"><strong>Audit vs. Verified Spine:</strong> ${mc.auditVerdict}</div>
+      `;
+      modalGrid.appendChild(d);
+    });
+
+    const modalBackdrop = document.getElementById('modal-backdrop');
+    document.getElementById('btn-open-synthesis').addEventListener('click', () => modalBackdrop.classList.add('open'));
+    document.getElementById('modal-close').addEventListener('click', () => modalBackdrop.classList.remove('open'));
+    modalBackdrop.addEventListener('click', e => {
+      if (e.target === modalBackdrop) modalBackdrop.classList.remove('open');
+    });
+
+    // ==================== 2D PAN, CURSOR-CENTERED ZOOM & CLICK INTERACTION ====================
+    let isPointerDown = false;
+    let isDragging = false;
+    let downX = 0, downY = 0;
+    let lastX = 0, lastY = 0;
+    let downCardId = null;
+
+    viewport.addEventListener('pointerdown', e => {
+      if (e.button !== 0) return;
+      isPointerDown = true;
+      isDragging = false;
+      downX = lastX = e.clientX;
+      downY = lastY = e.clientY;
+      const cardEl = e.target.closest('.proof-node');
+      downCardId = cardEl ? cardEl.dataset.id : null;
+    });
+
+    window.addEventListener('pointermove', e => {
+      if (!isPointerDown) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (!isDragging && Math.hypot(e.clientX - downX, e.clientY - downY) > 5) {
+        isDragging = true;
+        viewport.classList.add('dragging');
+      }
+      if (isDragging) {
+        state.targetCamX -= dx / state.zoom;
+        state.targetCamY += dy / state.zoom;
+        state.camX = state.targetCamX;
+        state.camY = state.targetCamY;
+      }
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isPointerDown) return;
+      if (!isDragging) {
+        if (downCardId) {
+          selectNode(downCardId, false);
+        } else {
+          selectNode(null, false);
+        }
+      }
+      isPointerDown = false;
+      isDragging = false;
+      downCardId = null;
+      viewport.classList.remove('dragging');
+    });
+
+    // Smooth cursor-centered 2D zoom
+    viewport.addEventListener('wheel', e => {
+      e.preventDefault();
+      const rect = viewport.getBoundingClientRect();
+      const mx = e.clientX - rect.width / 2;
+      const my = rect.height / 2 - e.clientY;
+
+      // World point under mouse before zoom
+      const wx = state.targetCamX + mx / state.targetZoom;
+      const wy = state.targetCamY + my / state.targetZoom;
+
+      const factor = Math.exp(-e.deltaY * 0.0014);
+      const nextZoom = Math.min(1.75, Math.max(0.24, state.targetZoom * factor));
+
+      state.targetZoom = nextZoom;
+      state.targetCamX = wx - mx / nextZoom;
+      state.targetCamY = wy - my / nextZoom;
+    }, { passive: false });
+
+    document.getElementById('btn-zin').addEventListener('click', () => {
+      state.targetZoom = Math.min(1.75, state.targetZoom * 1.24);
+    });
+    document.getElementById('btn-zout').addEventListener('click', () => {
+      state.targetZoom = Math.max(0.24, state.targetZoom / 1.24);
+    });
+    document.getElementById('btn-fit').addEventListener('click', () => fitActiveView(false));
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', e => {
+      if (document.activeElement === searchBox) {
+        if (e.key === 'Escape') searchBox.blur();
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        searchBox.focus();
+      } else if (e.key === 'Escape') {
+        if (modalBackdrop.classList.contains('open')) modalBackdrop.classList.remove('open');
+        else selectNode(null);
+      } else if (e.key === 'f' || e.key === 'F') {
+        fitActiveView(false);
+      } else if (e.key >= '0' && e.key <= '5') {
+        const idx = parseInt(e.key, 10);
+        if (BRANCHES[idx]) setBranch(BRANCHES[idx].id);
+      }
+    });
+
+    // ==================== 2D MINIMAP ====================
+    const miniCanvas = document.getElementById('minimap');
+    const miniCtx = miniCanvas.getContext('2d');
+    const WORLD_BOUNDS = { minX: -980, maxX: 1420, minY: -1260, maxY: 1020 };
+
+    function drawMinimap() {
+      const cw = miniCanvas.width, ch = miniCanvas.height;
+      miniCtx.clearRect(0, 0, cw, ch);
+
+      const spanX = WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX;
+      const spanY = WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY;
+      const mapX = wx => ((wx - WORLD_BOUNDS.minX) / spanX) * (cw - 12) + 6;
+      const mapY = wy => ((WORLD_BOUNDS.maxY - wy) / spanY) * (ch - 12) + 6;
+
+      NODES.forEach(n => {
+        if (!nodePassesVisibility(n)) return;
+        miniCtx.fillStyle = n.status === 'ours' ? '#10b981'
+          : n.status === 'external' ? '#818cf8'
+          : n.status === 'open' ? '#f59e0b' : '#fb7185';
+        const px = mapX(n.x), py = mapY(n.y);
+        miniCtx.fillRect(px - 3, py - 2, 6, 4);
+      });
+
+      // Viewport rectangle
+      const halfW = window.innerWidth / (2 * state.zoom);
+      const halfH = window.innerHeight / (2 * state.zoom);
+      const vx1 = mapX(state.camX - halfW);
+      const vy1 = mapY(state.camY + halfH);
+      const vx2 = mapX(state.camX + halfW);
+      const vy2 = mapY(state.camY - halfH);
+
+      miniCtx.strokeStyle = '#38bdf8';
+      miniCtx.lineWidth = 1.4;
+      miniCtx.strokeRect(vx1, vy1, Math.max(8, vx2 - vx1), Math.max(6, vy2 - vy1));
+    }
+
+    miniCanvas.addEventListener('pointerdown', e => {
+      const r = miniCanvas.getBoundingClientRect();
+      const ux = (e.clientX - r.left - 6) / (r.width - 12);
+      const uy = (e.clientY - r.top - 6) / (r.height - 12);
+      state.targetCamX = WORLD_BOUNDS.minX + ux * (WORLD_BOUNDS.maxX - WORLD_BOUNDS.minX);
+      state.targetCamY = WORLD_BOUNDS.maxY - uy * (WORLD_BOUNDS.maxY - WORLD_BOUNDS.minY);
+    });
+
+    // ==================== RESIZE & RENDER LOOP ====================
+    function syncCameraAndDom() {
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+
+      camera.left = -W / (2 * state.zoom);
+      camera.right = W / (2 * state.zoom);
+      camera.top = H / (2 * state.zoom);
+      camera.bottom = -H / (2 * state.zoom);
+      camera.position.set(state.camX, state.camY, 20);
+      camera.updateProjectionMatrix();
+
+      // Exact 1:1 subpixel world-to-screen lock
+      const tx = W / 2 - state.camX * state.zoom;
+      const ty = H / 2 + state.camY * state.zoom;
+      worldDom.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${state.zoom})`;
+
+      document.getElementById('zoom-readout').textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    window.addEventListener('resize', () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      syncCameraAndDom();
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const lerp = 1 - Math.exp(-14 * dt);
+
+      state.camX += (state.targetCamX - state.camX) * lerp;
+      state.camY += (state.targetCamY - state.camY) * lerp;
+      state.zoom += (state.targetZoom - state.zoom) * lerp;
+
+      // Animate flowing pulses along Three.js Bezier pipes
+      pulseParticles.forEach(p => {
+        p.phase = (p.phase + dt * p.speed) % 1;
+        const pt = p.curve.getPoint(p.phase);
+        p.mesh.position.x = pt.x;
+        p.mesh.position.y = pt.y;
+        if (p.spin) p.mesh.rotation.z += dt * 3.2;
+      });
+
+      syncCameraAndDom();
+      renderer.render(scene, camera);
+      drawMinimap();
+    }
+
+    // Initialize
+    refreshHighlights();
+    fitActiveView(true);
+    animate();
+  </script>
+</body>
+</html>

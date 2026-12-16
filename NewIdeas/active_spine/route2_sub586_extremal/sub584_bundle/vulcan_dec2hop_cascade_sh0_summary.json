@@ -1,0 +1,79 @@
+{
+  "shard": 0,
+  "track": "pure_rsst",
+  "start_N": 583,
+  "current_N": 581,
+  "wins": [
+    {
+      "label": "pureRSST_drop512_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 582,
+      "R": 407,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1100.25,
+      "active_file": "verified_dec2hop_sh0_active_C582_pureRSST_drop512_fb.txt",
+      "rules_file": "verified_dec2hop_sh0_rules_C582_pureRSST_drop512_fb.txt",
+      "drop_cid": 512
+    },
+    {
+      "label": "pureRSST_drop174_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 581,
+      "R": 427,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1076.23,
+      "active_file": "verified_dec2hop_sh0_active_C581_pureRSST_drop174_fb.txt",
+      "rules_file": "verified_dec2hop_sh0_rules_C581_pureRSST_drop174_fb.txt",
+      "drop_cid": 174
+    }
+  ],
+  "attempts": [
+    {
+      "label": "pureRSST_drop512_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 582,
+      "R": 407,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1100.25,
+      "active_file": "verified_dec2hop_sh0_active_C582_pureRSST_drop512_fb.txt",
+      "rules_file": "verified_dec2hop_sh0_rules_C582_pureRSST_drop512_fb.txt",
+      "drop_cid": 512
+    },
+    {
+      "label": "pureRSST_drop500_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 872,
+      "seed_vwords": 4,
+      "elapsed_s": 65.31,
+      "drop_cid": 500
+    },
+    {
+      "label": "pureRSST_drop174_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 581,
+      "R": 427,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 13,
+      "unlock_base": false,
+      "elapsed_s": 1076.23,
+      "active_file": "verified_dec2hop_sh0_active_C581_pureRSST_drop174_fb.txt",
+      "rules_file": "verified_dec2hop_sh0_rules_C581_pureRSST_drop174_fb.txt",
+      "drop_cid": 174
+    }
+  ],
+  "elapsed_s": 2263.24
+}

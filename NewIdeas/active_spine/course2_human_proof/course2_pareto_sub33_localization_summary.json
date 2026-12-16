@@ -1,0 +1,164 @@
+{
+  "drop_order_S9_to_S32": [
+    31,
+    30,
+    29,
+    32,
+    25,
+    10,
+    14,
+    20,
+    22,
+    28,
+    19,
+    13,
+    15,
+    18,
+    24,
+    16,
+    26,
+    9,
+    11,
+    27,
+    12,
+    21,
+    23,
+    17
+  ],
+  "non_d78_violations_at_R9": 0,
+  "sharp_1side_r14_obstruction_at_R32": {
+    "dropped_schema": "S31 (d=8)",
+    "residual_words": [
+      "8:55556776",
+      "8:55556786",
+      "8:55556796"
+    ],
+    "pool5704_residual_boxes": 9,
+    "rsst633_residual_boxes": 11,
+    "minimal_2ball_cluster": "W8_[5,5,5,5,6,7]_h4_h2_h0 (r=12, m=10, neither Pure-D nor 1-pair C-reducible)"
+  },
+  "curve": [
+    {
+      "R_schemas": 35,
+      "R_oriented": 66,
+      "d8_schemas_active": 4,
+      "d7_schemas_active": 22,
+      "rsst633_violated_words_d78": 0,
+      "rsst633_violated_boxes_d78": 0,
+      "pool5704_violated_words_d78": 0,
+      "pool5704_violated_boxes_d78": 0,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 33,
+      "R_oriented": 62,
+      "d8_schemas_active": 4,
+      "d7_schemas_active": 20,
+      "rsst633_violated_words_d78": 0,
+      "rsst633_violated_boxes_d78": 0,
+      "pool5704_violated_words_d78": 0,
+      "pool5704_violated_boxes_d78": 0,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 32,
+      "R_oriented": 60,
+      "d8_schemas_active": 3,
+      "d7_schemas_active": 20,
+      "rsst633_violated_words_d78": 3,
+      "rsst633_violated_boxes_d78": 11,
+      "pool5704_violated_words_d78": 3,
+      "pool5704_violated_boxes_d78": 9,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 31,
+      "R_oriented": 58,
+      "d8_schemas_active": 2,
+      "d7_schemas_active": 20,
+      "rsst633_violated_words_d78": 36,
+      "rsst633_violated_boxes_d78": 31382,
+      "pool5704_violated_words_d78": 21,
+      "pool5704_violated_boxes_d78": 25339,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 30,
+      "R_oriented": 56,
+      "d8_schemas_active": 1,
+      "d7_schemas_active": 20,
+      "rsst633_violated_words_d78": 72,
+      "rsst633_violated_boxes_d78": 29554,
+      "pool5704_violated_words_d78": 54,
+      "pool5704_violated_boxes_d78": 34627,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 29,
+      "R_oriented": 55,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 20,
+      "rsst633_violated_words_d78": 135,
+      "rsst633_violated_boxes_d78": 63429,
+      "pool5704_violated_words_d78": 93,
+      "pool5704_violated_boxes_d78": 56090,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 25,
+      "R_oriented": 47,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 16,
+      "rsst633_violated_words_d78": 146,
+      "rsst633_violated_boxes_d78": 82248,
+      "pool5704_violated_words_d78": 104,
+      "pool5704_violated_boxes_d78": 75815,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 21,
+      "R_oriented": 39,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 12,
+      "rsst633_violated_words_d78": 156,
+      "rsst633_violated_boxes_d78": 91268,
+      "pool5704_violated_words_d78": 120,
+      "pool5704_violated_boxes_d78": 85167,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 17,
+      "R_oriented": 31,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 8,
+      "rsst633_violated_words_d78": 203,
+      "rsst633_violated_boxes_d78": 91169,
+      "pool5704_violated_words_d78": 163,
+      "pool5704_violated_boxes_d78": 84862,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 13,
+      "R_oriented": 25,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 4,
+      "rsst633_violated_words_d78": 309,
+      "rsst633_violated_boxes_d78": 116403,
+      "pool5704_violated_words_d78": 254,
+      "pool5704_violated_boxes_d78": 112358,
+      "violated_words_outside_d78": 0
+    },
+    {
+      "R_schemas": 9,
+      "R_oriented": 17,
+      "d8_schemas_active": 0,
+      "d7_schemas_active": 0,
+      "rsst633_violated_words_d78": 1059,
+      "rsst633_violated_boxes_d78": 47014,
+      "pool5704_violated_words_d78": 1028,
+      "pool5704_violated_boxes_d78": 56774,
+      "violated_words_outside_d78": 0
+    }
+  ],
+  "elapsed_s": 343.63
+}

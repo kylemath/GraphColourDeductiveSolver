@@ -1,0 +1,108 @@
+{
+  "shard": 1,
+  "track": "pure_rsst",
+  "start_N": 583,
+  "current_N": 582,
+  "wins": [
+    {
+      "label": "pureRSST_drop311_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 582,
+      "R": 377,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 4,
+      "unlock_base": false,
+      "elapsed_s": 477.82,
+      "active_file": "verified_dec2hop_sh1_active_C582_pureRSST_drop311_fb.txt",
+      "rules_file": "verified_dec2hop_sh1_rules_C582_pureRSST_drop311_fb.txt",
+      "drop_cid": 311
+    }
+  ],
+  "attempts": [
+    {
+      "label": "pureRSST_drop61_fb",
+      "status": "fast_screen_skip",
+      "seed_vboxes": 652,
+      "seed_vwords": 2,
+      "elapsed_s": 63.69,
+      "drop_cid": 61
+    },
+    {
+      "label": "pureRSST_drop388_fb",
+      "status": "max_iters_or_cols",
+      "unlock_base": false,
+      "min_d58_boxes": 926,
+      "min_d58_words": 1,
+      "residual_words": [
+        "7:5666766",
+        "7:5667657",
+        "7:5667667",
+        "7:5667676",
+        "8:55656666",
+        "8:55665766"
+      ],
+      "elapsed_s": 769.01,
+      "drop_cid": 388
+    },
+    {
+      "label": "pureRSST_drop502_fb",
+      "status": "max_iters_or_cols",
+      "unlock_base": false,
+      "min_d58_boxes": 4096,
+      "min_d58_words": 1,
+      "residual_words": [
+        "7:5566866"
+      ],
+      "elapsed_s": 702.17,
+      "drop_cid": 502
+    },
+    {
+      "label": "pureRSST_drop311_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 582,
+      "R": 377,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 4,
+      "unlock_base": false,
+      "elapsed_s": 477.82,
+      "active_file": "verified_dec2hop_sh1_active_C582_pureRSST_drop311_fb.txt",
+      "rules_file": "verified_dec2hop_sh1_rules_C582_pureRSST_drop311_fb.txt",
+      "drop_cid": 311
+    },
+    {
+      "label": "pureRSST_drop604_fb",
+      "status": "max_iters_or_cols",
+      "unlock_base": false,
+      "min_d58_boxes": 396,
+      "min_d58_words": 2,
+      "residual_words": [
+        "7:5556669",
+        "7:5656669",
+        "9:555657557",
+        "9:555657567",
+        "9:555657657",
+        "9:555657666",
+        "9:555657756"
+      ],
+      "elapsed_s": 653.24,
+      "drop_cid": 604
+    },
+    {
+      "label": "pureRSST_drop86_fb",
+      "status": "max_iters_or_cols",
+      "unlock_base": false,
+      "min_d58_boxes": 999999,
+      "min_d58_words": 999999,
+      "residual_words": [
+        "7:5556676"
+      ],
+      "elapsed_s": 1014.24,
+      "drop_cid": 86
+    }
+  ],
+  "elapsed_s": 3704.65
+}

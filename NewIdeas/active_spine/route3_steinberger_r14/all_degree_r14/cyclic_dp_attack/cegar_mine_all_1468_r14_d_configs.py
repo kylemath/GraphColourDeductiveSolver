@@ -153,6 +153,8 @@ def write_bank_entries(out_path: Path, entries: List[Tuple[int, int, int, List[L
 
 def load_checkpoint_eval_bundle(ctx: Dict[str, Any], ckpt_name: str, regime: str) -> Dict[str, Any]:
     ckpt_path = HERE / "vulcan_results" / ckpt_name
+    if not ckpt_path.exists():
+        ckpt_path = HERE / ckpt_name
     ck = np.load(ckpt_path, allow_pickle=True)
     w_lo, w_hi, *_ = sjt.build_regime_bounds(ctx, regime)
     w_v = np.clip(ck["w_loc"].astype(np.float64), w_lo, w_hi)

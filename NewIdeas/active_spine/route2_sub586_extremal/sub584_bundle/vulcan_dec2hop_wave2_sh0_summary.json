@@ -1,0 +1,76 @@
+{
+  "shard": 0,
+  "track": "pure_rsst_wave2",
+  "start_N": 581,
+  "current_N": 580,
+  "wins": [
+    {
+      "label": "pureRSST_drop311_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 580,
+      "R": 447,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 4,
+      "unlock_base": false,
+      "elapsed_s": 609.92,
+      "active_file": "verified_dec2hop_w2_sh0_active_C580_pureRSST_drop311_fb.txt",
+      "rules_file": "verified_dec2hop_w2_sh0_rules_C580_pureRSST_drop311_fb.txt",
+      "drop_cid": 311
+    }
+  ],
+  "attempts": [
+    {
+      "label": "pureRSST_drop311_fb",
+      "status": "CERTIFIED_ZERO_BOXES",
+      "N": 580,
+      "R": 447,
+      "scale_M": 420,
+      "max_cp": 252,
+      "tail_d0": 15,
+      "iters": 4,
+      "unlock_base": false,
+      "elapsed_s": 609.92,
+      "active_file": "verified_dec2hop_w2_sh0_active_C580_pureRSST_drop311_fb.txt",
+      "rules_file": "verified_dec2hop_w2_sh0_rules_C580_pureRSST_drop311_fb.txt",
+      "drop_cid": 311
+    },
+    {
+      "label": "pureRSST_drop61_fb",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": false,
+      "min_any_words": 2,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:5556676",
+        "7:5667658",
+        "7:5676667",
+        "7:5766667",
+        "7:6666667",
+        "7:6676677",
+        "8:55666667",
+        "8:55757667",
+        "9:555657666"
+      ],
+      "elapsed_s": 531.47,
+      "drop_cid": 61
+    },
+    {
+      "label": "pureRSST_drop61_ub",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": true,
+      "min_any_words": 2,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:5556676",
+        "7:6676677",
+        "8:56667666",
+        "9:555657666"
+      ],
+      "elapsed_s": 470.87,
+      "drop_cid": 61
+    }
+  ],
+  "elapsed_s": 1633.3
+}

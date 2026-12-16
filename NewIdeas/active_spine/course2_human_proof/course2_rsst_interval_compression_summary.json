@@ -1,0 +1,5514 @@
+{
+  "baseline_accounting": {
+    "rsst_1997_original": {
+      "R_RSST_interval_rules": 32,
+      "has_negative_weight_rule": true,
+      "note": "32 sender-degree-interval rules in RSST (1997), including 1 negative-weight exception rule; expands to 35 positive-only fixed-degree schemas in FourColor/Discharging/DischargingData633.lean"
+    },
+    "lean_baseline_Main_633": {
+      "R_per_deg_schemas": 35,
+      "R_RSST_interval_rules": 33,
+      "R_per_deg_oriented": 66,
+      "has_negative_weight_rule": false
+    },
+    "pre_interval_opt_R33": {
+      "R_per_deg_schemas": 33,
+      "R_RSST_interval_rules": 30,
+      "R_per_deg_oriented": 62,
+      "has_negative_weight_rule": false
+    }
+  },
+  "rsst633_s10": {
+    "label": "rsst633_s10",
+    "N": 633,
+    "scale_M": 10,
+    "R_RSST_interval_rules": 30,
+    "R_RSST_oriented": 57,
+    "R_per_deg_schemas": 33,
+    "R_per_deg_oriented_parts": 62,
+    "rules_file": "certified_rsst_interval_rsst633_s10_R30_rules.txt",
+    "active_file": "certified_rsst_interval_rsst633_s10_R30_active.txt",
+    "referee_5gate": {
+      "N": 633,
+      "D": 249,
+      "C": 384,
+      "R_schemas": 33,
+      "R_oriented": 62,
+      "scale_M": 10,
+      "max_cp": 6,
+      "lambda_num": 6,
+      "lambda_den": 1,
+      "tail_d0": 15,
+      "d_max_checked": 16,
+      "canonical_words_checked": 39009,
+      "rules_file": "certified_rsst_interval_rsst633_s10_R30_rules.txt",
+      "active_file": "certified_rsst_interval_rsst633_s10_R30_active.txt",
+      "gate_times_s": {
+        "g1": 58.53,
+        "g2": 0.02,
+        "g3": 0.75,
+        "g4": 44.56,
+        "g5": 11.25
+      },
+      "elapsed_s": 115.4
+    },
+    "moves_log": [],
+    "interval_rules": [
+      {
+        "id": "I0",
+        "deg_u_interval": [
+          5,
+          5
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I1",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I2",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I3",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I4",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I5",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I6",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                6
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I7",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I8",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I9",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I10",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I11",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I12",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I13",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I14",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I15",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I16",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I17",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I18",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I19",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I20",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I21",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I22",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                6,
+                9
+              ],
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I23",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I24",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I25",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I26",
+        "deg_u_interval": [
+          7,
+          8
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I27",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I28",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I29",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 1,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      }
+    ],
+    "elapsed_s": 489.85
+  },
+  "rsst633_s20": {
+    "label": "rsst633_s20",
+    "N": 633,
+    "scale_M": 20,
+    "R_RSST_interval_rules": 30,
+    "R_RSST_oriented": 57,
+    "R_per_deg_schemas": 33,
+    "R_per_deg_oriented_parts": 62,
+    "rules_file": "certified_rsst_interval_rsst633_s20_R30_rules.txt",
+    "active_file": "certified_rsst_interval_rsst633_s20_R30_active.txt",
+    "referee_5gate": null,
+    "moves_log": [],
+    "interval_rules": [
+      {
+        "id": "I0",
+        "deg_u_interval": [
+          5,
+          5
+        ],
+        "weight": 4,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I1",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I2",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I3",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I4",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I5",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I6",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                6
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I7",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I8",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I9",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I10",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I11",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I12",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I13",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I14",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I15",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I16",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I17",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I18",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I19",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I20",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I21",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I22",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                6,
+                9
+              ],
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I23",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I24",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I25",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I26",
+        "deg_u_interval": [
+          7,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I27",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I28",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I29",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      }
+    ],
+    "elapsed_s": 5138.65
+  },
+  "pool_r14_s20": {
+    "label": "pool5430_s20",
+    "N": 5430,
+    "scale_M": 20,
+    "R_RSST_interval_rules": 30,
+    "R_RSST_oriented": 57,
+    "R_per_deg_schemas": 33,
+    "R_per_deg_oriented_parts": 62,
+    "rules_file": "certified_rsst_interval_pool5430_s20_R30_rules.txt",
+    "active_file": "certified_rsst_interval_pool5430_s20_R30_active.txt",
+    "referee_5gate": null,
+    "moves_log": [],
+    "interval_rules": [
+      {
+        "id": "I0",
+        "deg_u_interval": [
+          5,
+          5
+        ],
+        "weight": 4,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I1",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I2",
+        "deg_u_interval": [
+          5,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I3",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I4",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I5",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I6",
+        "deg_u_interval": [
+          6,
+          6
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            [
+              [
+                5,
+                6
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I7",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I8",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I9",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I10",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I11",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I12",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                5,
+                5
+              ],
+              [
+                5,
+                9
+              ]
+            ]
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I13",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I14",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I15",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I16",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I17",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I18",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I19",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I20",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I21",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I22",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            [
+              [
+                6,
+                9
+              ],
+              [
+                5,
+                5
+              ]
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              7,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            1,
+            [
+              6,
+              6
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I23",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I24",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              9
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I25",
+        "deg_u_interval": [
+          7,
+          7
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              8,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              6,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              6,
+              6
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I26",
+        "deg_u_interval": [
+          7,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 1,
+        "spoke_clauses": [
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": []
+      },
+      {
+        "id": "I27",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I28",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      },
+      {
+        "id": "I29",
+        "deg_u_interval": [
+          8,
+          8
+        ],
+        "weight": 2,
+        "oriented_multiplicity": 2,
+        "spoke_clauses": [
+          [
+            -3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -2,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            -1,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            0,
+            [
+              7,
+              7
+            ],
+            []
+          ],
+          [
+            1,
+            [
+              7,
+              9
+            ],
+            []
+          ],
+          [
+            2,
+            [
+              6,
+              6
+            ],
+            []
+          ],
+          [
+            3,
+            [
+              5,
+              5
+            ],
+            []
+          ],
+          [
+            4,
+            [
+              5,
+              5
+            ],
+            []
+          ]
+        ],
+        "hat_clauses": [
+          [
+            -1,
+            [
+              5,
+              5
+            ]
+          ]
+        ]
+      }
+    ],
+    "elapsed_s": 5956.17
+  },
+  "closed_b2_2side_per_deg_probe": {
+    "same_nu_fixed_nv_candidate_pairs": 15,
+    "tested_nv7_pairs": 15,
+    "feasible_cb2_sub33_merges": [],
+    "elapsed_s": 870.99
+  },
+  "total_elapsed_s": 12455.79
+}

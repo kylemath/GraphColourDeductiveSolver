@@ -1,0 +1,50 @@
+{
+  "shard": 3,
+  "track": "bundled_wave2",
+  "start_N": 580,
+  "current_N": 580,
+  "wins": [],
+  "attempts": [
+    {
+      "label": "dc31_d8_2for1_fb",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": false,
+      "min_any_words": 2,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:5656668",
+        "8:55757567",
+        "8:55765758"
+      ],
+      "elapsed_s": 518.22,
+      "tag": "dc31_d8_2for1",
+      "adds": [
+        5461
+      ],
+      "drops": [
+        406,
+        462
+      ]
+    },
+    {
+      "label": "dc31_d8_2for1_ub",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": true,
+      "min_any_words": 1,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:6666667"
+      ],
+      "elapsed_s": 323.93,
+      "tag": "dc31_d8_2for1",
+      "adds": [
+        5461
+      ],
+      "drops": [
+        406,
+        462
+      ]
+    }
+  ],
+  "elapsed_s": 863.26
+}

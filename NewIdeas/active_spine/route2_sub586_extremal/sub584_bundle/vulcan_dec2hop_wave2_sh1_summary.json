@@ -1,0 +1,38 @@
+{
+  "shard": 1,
+  "track": "pure_rsst_wave2",
+  "start_N": 581,
+  "current_N": 581,
+  "wins": [],
+  "attempts": [
+    {
+      "label": "pureRSST_drop61_fb",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": false,
+      "min_any_words": 2,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:5556676",
+        "7:6676677",
+        "9:555657666"
+      ],
+      "elapsed_s": 653.84,
+      "drop_cid": 61
+    },
+    {
+      "label": "pureRSST_drop61_ub",
+      "status": "max_iters_or_stagnant",
+      "unlock_base": true,
+      "min_any_words": 2,
+      "min_d58_boxes": 999999,
+      "residual_words": [
+        "7:5556676",
+        "7:6676677",
+        "8:56667666"
+      ],
+      "elapsed_s": 542.89,
+      "drop_cid": 61
+    }
+  ],
+  "elapsed_s": 1218.38
+}

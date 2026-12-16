@@ -133,6 +133,16 @@ def main() -> None:
         (PATHWAY_A / "prove_k6_sub_unitary_cross_and_r130_tait_summary.json").read_text(encoding="utf-8")
     )
 
+    k6hg_lean_path = PATHWAY_A / "K6Hex33GlobalPositivity.lean"
+    k6hg_lean_loc = len(k6hg_lean_path.read_text(encoding="utf-8").splitlines())
+    k6hg_lean_time = float(
+        (PATHWAY_A / "k6_hex33_global_pos_lean_audit_time.txt").read_text(encoding="utf-8").strip()
+    )
+    k6hg_lean_thms = 13
+    k6hg_lean_total_decls = 39
+    stine = json.loads((PATHWAY_A / "probe_stinespring_6slot_b5_summary.json").read_text(encoding="utf-8"))
+    u0u1_cone = json.loads((PATHWAY_A / "prove_u0_u1_bridge_and_conical_5cut_summary.json").read_text(encoding="utf-8"))
+
     wallach = json.loads((SPINE / "vulcan_offload" / "wallach_k6_k7_k8_summary.json").read_text(encoding="utf-8"))
     k6_cone = json.loads((PATHWAY_A / "probe_k6_planar_cone_and_c2_summary.json").read_text(encoding="utf-8"))
     i6c_allv = json.loads((PATHWAY_A / "probe_i6c_all_v_g2_summary.json").read_text(encoding="utf-8"))
@@ -226,8 +236,27 @@ def main() -> None:
 \\newcommand{{\\KsixSubTaitLeanLOC}}{{{f"{k6st_lean_loc:,}".replace(",", "{,}")}}}
 \\newcommand{{\\KsixSubTaitLeanThms}}{{{k6st_lean_thms}}}
 \\newcommand{{\\KsixSubTaitLeanTime}}{{{k6st_lean_time:.2f}}}
-\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms + k6p_lean_thms + k6c_lean_thms + k6x_lean_thms + k6n_lean_thms + k6st_lean_thms}}}
-\\newcommand{{\\PaperSixTotalLeanLOC}}{{{f"{lean_loc + comp_lean_loc + k6p_lean_loc + k6c_lean_loc + k6x_lean_loc + k6n_lean_loc + k6st_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixHexGlobLeanLOC}}{{{f"{k6hg_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\KsixHexGlobLeanThms}}{{{k6hg_lean_thms}}}
+\\newcommand{{\\KsixHexGlobLeanTotalDecls}}{{{k6hg_lean_total_decls}}}
+\\newcommand{{\\KsixHexGlobLeanTime}}{{{k6hg_lean_time:.2f}}}
+\\newcommand{{\\PaperSixTotalLeanThms}}{{{lean_thms + comp_lean_thms + k6p_lean_thms + k6c_lean_thms + k6x_lean_thms + k6n_lean_thms + k6st_lean_thms + k6hg_lean_thms}}}
+\\newcommand{{\\PaperSixTotalLeanLOC}}{{{f"{lean_loc + comp_lean_loc + k6p_lean_loc + k6c_lean_loc + k6x_lean_loc + k6n_lean_loc + k6st_lean_loc + k6hg_lean_loc:,}".replace(",", "{,}")}}}
+\\newcommand{{\\StinespringWDim}}{{{stine['orthogonal_direct_sum_W80_K50']['W80_dim']}}}
+\\newcommand{{\\StinespringKDim}}{{{stine['orthogonal_direct_sum_W80_K50']['K50_dim']}}}
+\\newcommand{{\\StinespringKNegModes}}{{{stine['orthogonal_direct_sum_W80_K50']['H6_u1_on_K50_inertia'][1]}}}
+\\newcommand{{\\VcaIsixcHexPairs}}{{108}}
+\\newcommand{{\\VcaMaxDetDeg}}{{{max(v['det_poly_degree_in_u'] for v in u0u1_cone['clue3_continuous_all_u_0_2_sturm_18ops']['per_operator'].values())}}}
+\\newcommand{{\\VcaBoxesPerOp}}{{1}}
+\\newcommand{{\\BlanQspUone}}{{{f"{u0u1_cone['clue3_u0_vs_u1_snark_rank_bridge']['blanusa1_V18']['Q_at_u1_wallach']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\DotTwentySixQspUone}}{{{f"{u0u1_cone['clue3_u0_vs_u1_snark_rank_bridge']['dot26_girth5_V26']['Q_at_u1_wallach']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\FiveCutSeedRays}}{{{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['n_rays']}}}
+\\newcommand{{\\FiveCutSeedPairs}}{{{f"{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['bipent33_0_cross_gramian_total_entries']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\FiveCutFullSpanRays}}{{{f"{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['full_span_1step_i6c_5cut_cone']['n_primitive_rays']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\FiveCutFullSpanPairs}}{{{f"{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['full_span_1step_i6c_5cut_cone']['bipent33_0_total_pairs']:,}".replace(",", "{,}")}}}
+\\newcommand{{\\BipentWLinearPos}}{{{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['linear_span_bipent33_0_bareiss_inertia'][0]}}}
+\\newcommand{{\\BipentWLinearNeg}}{{{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['linear_span_bipent33_0_bareiss_inertia'][1]}}}
+\\newcommand{{\\BipentWLinearZero}}{{{u0u1_cone['clue4_conical_5cut_hull_198rays_u1']['linear_span_bipent33_0_bareiss_inertia'][2]}}}
 \\newcommand{{\\KsixCatalanKempeRays}}{{{k6_subtait['gate3_r130_u0_all_depth_36op_asymmetric_tait']['catalan_kempe_cone_rays']}}}
 \\newcommand{{\\KsixPenroseTaitDen}}{{{k6_subtait['gate2_r130_u0_penrose_tait_isometry']['penrose_tait_denominator']}}}
 \\newcommand{{\\KsixCherryOrthSeeds}}{{{k6_subtait['gate4_r130_all_u_singlet_cherry_boundary_orthogonality']['identically_orthogonal_cherry_seeds_count']}}}

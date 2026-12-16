@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import shutil
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -32,6 +33,9 @@ ROUTE2 = REPO / "NewIdeas" / "active_spine" / "route2_sub586_extremal"
 LEAN585 = ROUTE2 / "lean585"
 BUNDLE = ROUTE2 / "sub584_bundle"
 LEAN584 = BUNDLE / "lean584"
+LEAN583 = BUNDLE / "lean583"
+COURSE2 = REPO / "NewIdeas" / "active_spine" / "course2_human_proof"
+PATHWAY_B = REPO / "NewIdeas" / "active_spine" / "pathway_b_symbolic_kempe"
 
 plt.rcParams.update({
     "font.family": "serif",
@@ -163,6 +167,17 @@ def main() -> None:
     ver_sub586 = json.load(open(ROUTE2 / "verify_sub586_summary.json", encoding="utf-8"))
     ver_p584 = json.load(open(BUNDLE / "verify_pureRSST_584_summary.json", encoding="utf-8"))
     ver_583 = json.load(open(BUNDLE / "verify_sub584_summary.json", encoding="utf-8"))
+    a583 = json.load(open(LEAN583 / "audit_583_summary.json", encoding="utf-8"))
+    ver_p583 = json.load(open(BUNDLE / "verify_pure_rsst_583_summary.json", encoding="utf-8"))
+    ver_b582 = json.load(open(BUNDLE / "verify_sub582_summary.json", encoding="utf-8"))
+    w2_p580 = json.load(open(BUNDLE / "vulcan_dec2hop_wave2_sh0_summary.json", encoding="utf-8"))["wins"][0]
+    w2_b579 = json.load(open(BUNDLE / "vulcan_dec2hop_wave2_sh2_summary.json", encoding="utf-8"))["wins"][0]
+    int_comp = json.load(open(COURSE2 / "course2_rsst_interval_compression_summary.json", encoding="utf-8"))
+    sub33_loc = json.load(open(COURSE2 / "course2_pareto_sub33_localization_summary.json", encoding="utf-8"))
+    vert_fac = json.load(open(COURSE2 / "course2_vertical_1hub_factorization_summary.json", encoding="utf-8"))
+    c2_lean_txt = (PATHWAY_B / "Course2HumanProofClosure.lean").read_text(encoding="utf-8")
+    c2_lean_loc = len(c2_lean_txt.splitlines())
+    c2_lean_thms = len(re.findall(r"^\s*theorem\s+", c2_lean_txt, re.M))
     i6c_v2 = json.load(open(BUNDLE / "i6c_lower_bound_v2_results.json", encoding="utf-8"))
     arch_aud = json.load(open(ROUTE2 / "archive_audit_results.json", encoding="utf-8"))
 
@@ -327,6 +342,45 @@ def main() -> None:
         f"\\newcommand{{\\LBPoolFiveFour}}{{{i6c_v2['lower_bounds']['N_min_Unified_Pool_5430']}}}",
         f"\\newcommand{{\\LBPoolFiveSeven}}{{{i6c_v2['lower_bounds']['N_min_Unified_Pool_5704']}}}",
         f"\\newcommand{{\\LBUniv}}{{{i6c_v2['lower_bounds']['N_min_Universal_r14_DC']}}}",
+        # Pure-Kernel Lean 4 Main583 + DEC 2-Hop + (N, R) Pareto Frontier + Vertical Ear Algebra
+        f"\\newcommand{{\\ConeModsFiveEightThree}}{{{a583['transitive_local_modules']}}}",
+        f"\\newcommand{{\\ConeLOCFiveEightThree}}{{{fmt_int(a583['transitive_local_loc'])}}}",
+        f"\\newcommand{{\\SchemasFiveEightThree}}{{{a583['schemas']}}}",
+        f"\\newcommand{{\\RulesPureFiveEightThree}}{{{ver_p583['R']}}}",
+        f"\\newcommand{{\\ScaleDecTwoHop}}{{{ver_p583['scale_M']}}}",
+        f"\\newcommand{{\\MaxCpDecTwoHop}}{{{ver_p583['max_cp']}}}",
+        f"\\newcommand{{\\NFiveEightTwo}}{{{ver_b582['N']}}}",
+        f"\\newcommand{{\\DFiveEightTwo}}{{{ver_b582['D']}}}",
+        f"\\newcommand{{\\CFiveEightTwo}}{{{ver_b582['C']}}}",
+        f"\\newcommand{{\\NDropFiveEightTwo}}{{{ver_b582['below_rsst_633']}}}",
+        f"\\newcommand{{\\RulesBundledFiveEightTwo}}{{{ver_b582['R']}}}",
+        f"\\newcommand{{\\NPureMinDec}}{{{w2_p580['N']}}}",
+        f"\\newcommand{{\\NDropPureMinDec}}{{{633 - w2_p580['N']}}}",
+        f"\\newcommand{{\\RulesPureMinDec}}{{{w2_p580['R']}}}",
+        f"\\newcommand{{\\NBundledMinDec}}{{{w2_b579['N']}}}",
+        f"\\newcommand{{\\NDropBundledMinDec}}{{{633 - w2_b579['N']}}}",
+        f"\\newcommand{{\\RulesBundledMinDec}}{{{w2_b579['R']}}}",
+        f"\\newcommand{{\\RRSSTOrigInterval}}{{{int_comp['baseline_accounting']['rsst_1997_original']['R_RSST_interval_rules']}}}",
+        f"\\newcommand{{\\RRSSTOrigOriented}}{{60}}",
+        f"\\newcommand{{\\RLeanBasePerDeg}}{{{int_comp['baseline_accounting']['lean_baseline_Main_633']['R_per_deg_schemas']}}}",
+        f"\\newcommand{{\\RLeanBaseInterval}}{{{int_comp['baseline_accounting']['lean_baseline_Main_633']['R_RSST_interval_rules']}}}",
+        f"\\newcommand{{\\RLeanBaseOriented}}{{{int_comp['baseline_accounting']['lean_baseline_Main_633']['R_per_deg_oriented']}}}",
+        f"\\newcommand{{\\ROurMinInterval}}{{{int_comp['rsst633_s10']['R_RSST_interval_rules']}}}",
+        f"\\newcommand{{\\ROurMinIntervalOriented}}{{{int_comp['rsst633_s10']['R_RSST_oriented']}}}",
+        f"\\newcommand{{\\ROurMinPerDeg}}{{{int_comp['rsst633_s10']['R_per_deg_schemas']}}}",
+        f"\\newcommand{{\\ROurMinPerDegOriented}}{{{int_comp['rsst633_s10']['R_per_deg_oriented_parts']}}}",
+        f"\\newcommand{{\\VerifyIntervalSec}}{{{int_comp['rsst633_s10']['referee_5gate']['elapsed_s']:.1f}}}",
+        f"\\newcommand{{\\CanonWordsRSST}}{{{fmt_int(int_comp['rsst633_s10']['referee_5gate']['canonical_words_checked'])}}}",
+        f"\\newcommand{{\\SubThirtyTwoViolWords}}{{{len(sub33_loc['sharp_1side_r14_obstruction_at_R32']['residual_words'])}}}",
+        f"\\newcommand{{\\SubThirtyTwoPoolBoxes}}{{{sub33_loc['sharp_1side_r14_obstruction_at_R32']['pool5704_residual_boxes']}}}",
+        f"\\newcommand{{\\ZeroDegEightViolWordsPool}}{{{[r for r in sub33_loc['curve'] if r['R_schemas'] == 29][0]['pool5704_violated_words_d78']}}}",
+        f"\\newcommand{{\\ZeroHubViolWordsPool}}{{{fmt_int([r for r in sub33_loc['curve'] if r['R_schemas'] == 9][0]['pool5704_violated_words_d78'])}}}",
+        f"\\newcommand{{\\OuterplanarFiveEightFour}}{{{vert_fac['outerplanar_forest_configs']}}}",
+        f"\\newcommand{{\\OuterplanarIntVerts}}{{{fmt_int(sum(x['occurrences'] for x in vert_fac['atomic_ear_operators']))}}}",
+        f"\\newcommand{{\\VerticalAtomTypes}}{{{vert_fac['n_distinct_atomic_ear_operators_deg_s']}}}",
+        f"\\newcommand{{\\VerticalCompRatio}}{{{vert_fac['compression_ratio_455_to_atoms']:.2f}}}",
+        f"\\newcommand{{\\CourseTwoLeanLOC}}{{{c2_lean_loc}}}",
+        f"\\newcommand{{\\CourseTwoLeanThms}}{{{c2_lean_thms}}}",
     ]
     deg_words = {5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine", 10: "Ten", 11: "Eleven", 12: "Twelve", 13: "Thirteen", 14: "Fourteen"}
     for d in range(5, 15):
@@ -635,6 +689,13 @@ def main() -> None:
     fig.savefig(OUT_DIR / "fig3_zero_trust_cone.png", dpi=300)
     plt.close(fig)
     print("Generated fig3_zero_trust_cone.{pdf,png}")
+
+    # =========================================================================
+    # FIGURE 4: The Four-Colour (N, R) Reducer-vs-Discharging Pareto Frontier
+    # =========================================================================
+    shutil.copy2(COURSE2 / "pareto_reducers_vs_discharging.pdf", OUT_DIR / "fig4_pareto_reducers_vs_discharging.pdf")
+    shutil.copy2(COURSE2 / "pareto_reducers_vs_discharging.png", OUT_DIR / "fig4_pareto_reducers_vs_discharging.png")
+    print("Copied fig4_pareto_reducers_vs_discharging.{pdf,png}")
 
 
 if __name__ == "__main__":

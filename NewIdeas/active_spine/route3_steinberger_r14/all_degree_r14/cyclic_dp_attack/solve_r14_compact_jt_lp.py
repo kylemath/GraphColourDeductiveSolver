@@ -157,7 +157,42 @@ from run_free_al_pricing import snap_psi_envelope, polish_ipx_residuals
 
 BANK_TXT = OUT / "unified_pured_r14_bank_alldeg.txt"
 FRESH_STATE_PKL = ALT / "fresh_hbw0_state.pkl"
+FILTER_SHELLS_CPP = ATTACK_DIR / "filter_cegar_shells.cpp"
 SCALE_FIN = 720_720
+
+
+def filter_kept_shell_indices_cpp(raw_list: list[dict], bank_txt: Path, n_threads: int = 4) -> list[int]:
+    """Return sorted indices `sid` of shells in `raw_list` that remain D-irreducible under `bank_txt`."""
+    if not raw_list:
+        return []
+    assert FILTER_SHELLS_CPP.is_file(), f"Missing {FILTER_SHELLS_CPP}"
+    with tempfile.TemporaryDirectory() as td:
+        bin_p = Path(td) / "filter_cegar_shells_bin"
+        sh_p = Path(td) / "shells_in.txt"
+        subprocess.run(
+            ["g++", "-O3", "-std=c++17", "-pthread", str(FILTER_SHELLS_CPP), "-o", str(bin_p)],
+            check=True,
+        )
+        with open(sh_p, "w", encoding="utf-8") as f:
+            for sid, r in enumerate(raw_list):
+                d = int(r["d"])
+                lk = [int(x) for x in r["link"]]
+                sh = sorted((int(k), int(v)) for k, v in r["witness_shell"].items())
+                f.write(
+                    f"{sid} {d} "
+                    + " ".join(str(x) for x in lk)
+                    + f" {len(sh)}"
+                    + "".join(f" {k} {v}" for k, v in sh)
+                    + "\n"
+                )
+        res = subprocess.run(
+            ["nice", "-n", "10", str(bin_p), str(bank_txt), str(sh_p), str(max(1, int(n_threads)))],
+            capture_output=True, text=True, check=True,
+        )
+    lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+    assert lines and lines[0].startswith("KEPT "), f"Unexpected filter output: {lines[:2]}"
+    kept = [int(ln) for ln in lines[1:]]
+    return kept
 
 
 def write_basis_rules_txt(path: Path, rsst8_rls_S, loc_units, allowed_ks: set[int] | None = None) -> int:
@@ -923,9 +958,26 @@ def run_compact_jt_solver(ctx: dict, args) -> int:
 
     # Load warm shells from fresh_hbw0_state.pkl
     st = ctx["st"]
-    n_base_shells = len(st["shell_rows"])
     shell_rows = list(st["shell_rows"]); shell_fcnts = list(st["shell_fcnts"])
     shell_meta = list(st["shell_meta"]); raw_shell_store = list(st["raw_shell_store"])
+    orig_active_sh_set = set(st["active_sh_set"])
+    if args.filter_base_shells:
+        ts_flt = time.time()
+        kept_idx = filter_kept_shell_indices_cpp(raw_shell_store, BANK_TXT, n_threads=args.threads)
+        old_n = len(raw_shell_store)
+        old_to_new = {old_i: new_i for new_i, old_i in enumerate(kept_idx)}
+        shell_rows = [shell_rows[i] for i in kept_idx]
+        shell_fcnts = [shell_fcnts[i] for i in kept_idx]
+        shell_meta = [shell_meta[i] for i in kept_idx]
+        raw_shell_store = [raw_shell_store[i] for i in kept_idx]
+        orig_active_sh_set = {old_to_new[i] for i in orig_active_sh_set if i in old_to_new}
+        print(
+            f"  [BANK-FILTER] Filtered fresh_hbw0_state shells against {BANK_TXT.name}: "
+            f"kept {len(raw_shell_store):,}/{old_n:,} (purged {old_n - len(raw_shell_store):,} newly reducible shells) "
+            f"[{time.time()-ts_flt:.1f}s]",
+            flush=True,
+        )
+    n_base_shells = len(shell_rows)
     w_cur = np.clip(st["w_cur"].astype(np.float64), w_lo, w_hi)
     f_cur = st["f_cur"].astype(np.float64)
     a_base = st["alpha_cur"].astype(np.float64)
@@ -956,7 +1008,7 @@ def run_compact_jt_solver(ctx: dict, args) -> int:
     lp_dumped = {"done": False}
     seen_shared_files: set[str] = set()
 
-    active_sh_set = set() if args.clean_flat else set(st["active_sh_set"])
+    active_sh_set = set() if args.clean_flat else set(orig_active_sh_set)
     active_fc_set = set(st["active_fc_set"])
     active_fg8_set = set(st["active_fg8_set"]) | base_fg8_set
     active_fg9_set = set(st["active_fg9_set"]) | base_fg9_set
@@ -1823,6 +1875,15 @@ def run_compact_jt_solver(ctx: dict, args) -> int:
         n_reloaded = 0
         if sh_pkl.exists():
             saved_sh = _pkl.loads(sh_pkl.read_bytes())
+            if args.filter_base_shells and saved_sh:
+                ts_f2 = time.time()
+                kept2 = filter_kept_shell_indices_cpp(saved_sh, BANK_TXT, n_threads=args.threads)
+                print(
+                    f"  [BANK-FILTER] Filtered {sh_pkl.name}: kept {len(kept2):,}/{len(saved_sh):,} "
+                    f"(purged {len(saved_sh) - len(kept2):,} newly reducible shells) [{time.time()-ts_f2:.1f}s]",
+                    flush=True,
+                )
+                saved_sh = [saved_sh[i] for i in kept2]
             n_reloaded = add_flat_shells(saved_sh, jt_init_keys, max_add=len(saved_sh))
         dp0 = []
         if args.dp_max_cuts:
@@ -2161,6 +2222,8 @@ def main() -> int:
     ap.add_argument("--dump-lp-path", type=str, default="")
     ap.add_argument("--bank-path", type=str, default="",
                     help="Optional override path for Pure-D r<=14 configuration bank (e.g. unified_pured_r14_bank_cegar.txt)")
+    ap.add_argument("--filter-base-shells", action="store_true",
+                    help="Purge baseline/reloaded shells that have become D-reducible under --bank-path")
     args = ap.parse_args()
 
     global BANK_TXT
