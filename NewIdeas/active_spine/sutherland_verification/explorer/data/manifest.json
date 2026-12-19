@@ -1,0 +1,274 @@
+{
+  "projects": [
+    {
+      "id": "01-four-color-pure-mathlib",
+      "title": "01-four-color-pure-mathlib",
+      "subtitle": "Headline Four-Colour Theorem proofs (N = 633, 584, 583), Degree-14 Zero-Kempe wall, Pure-5 phase transition, and Contraction-Free r <= 14 spine (statements over untouched Mathlib alone)"
+    },
+    {
+      "id": "02-pareto-ear-and-twocone-compression",
+      "title": "02-pareto-ear-and-twocone-compression",
+      "subtitle": "Paper 1 & Course 2 structural theorems: (N, R) Pareto localization, s = 3 ear memory erasure, Klein-V4 4-arc blindness, Two-Cone Farkas duality, GF(2)/ribbon barriers, and DEC k-hop relays (zero-import statements)"
+    },
+    {
+      "id": "03-unitary-tait-moduli-and-barnatan-weights",
+      "title": "03-unitary-tait-moduli-and-barnatan-weights",
+      "subtitle": "Papers 4 & 5: Chiral PU(3) disproof of Zhuang's Conjecture on the Dodecahedron, girth-5 quantum-colorable snark S_70, and Bar-Natan sl(N) vs. unoriented so(N) weight breakdown (zero-import statements)"
+    },
+    {
+      "id": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "title": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "subtitle": "Paper 6: Symplectic reflection positivity, unconditional I6C genus-2 b_2 >= 228 closure, constant 130 = 115 + 15 Pfaffian splitting, Lorentzian & Two-Cone tensor-dual cross-pairings, Bareiss 22x22 SPD, and 130D no-go theorems (zero-import statements)"
+    },
+    {
+      "id": "05-erdos-coloring-frontiers",
+      "title": "05-erdos-coloring-frontiers",
+      "subtitle": "Standalone graph & hypergraph coloring frontiers: complete affirmative resolution of Steiner's Open Problem 1.5 for all k >= 4, and Erd\u0151s\u2013Lov\u00e1sz Property B lower bound m(6) >= 65 (zero-import statements)"
+    }
+  ],
+  "theorems": [
+    {
+      "name": "FourColor633",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "four_color_planar",
+      "kept_declarations": 450,
+      "total_repo_constants_visited": 12697,
+      "data_file": "data/FourColor633.json"
+    },
+    {
+      "name": "FourColor584",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "four_color_planar_584",
+      "kept_declarations": 450,
+      "total_repo_constants_visited": 14272,
+      "data_file": "data/FourColor584.json"
+    },
+    {
+      "name": "FourColor583",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "four_color_planar_583",
+      "kept_declarations": 450,
+      "total_repo_constants_visited": 14326,
+      "data_file": "data/FourColor583.json"
+    },
+    {
+      "name": "G132ZeroKempeWall",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
+      "kept_declarations": 450,
+      "total_repo_constants_visited": 3094,
+      "data_file": "data/G132ZeroKempeWall.json"
+    },
+    {
+      "name": "Pure5ZeroKempePhaseTransition",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe",
+      "kept_declarations": 167,
+      "total_repo_constants_visited": 381,
+      "data_file": "data/Pure5ZeroKempePhaseTransition.json"
+    },
+    {
+      "name": "SteinbergerContractionFreeR14Spine",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "source_theorem": "SteinbergerAllDeg.steinberger_hbi_spherical_contradiction",
+      "kept_declarations": 64,
+      "total_repo_constants_visited": 111,
+      "data_file": "data/SteinbergerContractionFreeR14Spine.json"
+    },
+    {
+      "name": "ParetoHubSenderLocalization",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "Course2HumanProofClosure.pareto_hub_sender_drop_localization",
+      "kept_declarations": 32,
+      "total_repo_constants_visited": 92,
+      "data_file": "data/ParetoHubSenderLocalization.json"
+    },
+    {
+      "name": "SimplicialEarRank1MemoryErasure",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "Course2HumanProofClosure.earCompose_s3_suffix_forgets_dropped_endpoint",
+      "kept_declarations": 28,
+      "total_repo_constants_visited": 40,
+      "data_file": "data/SimplicialEarRank1MemoryErasure.json"
+    },
+    {
+      "name": "KleinV4FourArcObstructionAndBlindness",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "Course2HumanProofClosure.klein_v4_s4_eight_eight_eight_and_round1_blind",
+      "kept_declarations": 22,
+      "total_repo_constants_visited": 48,
+      "data_file": "data/KleinV4FourArcObstructionAndBlindness.json"
+    },
+    {
+      "name": "TwoConeFarkasAndBitwiseEnvelope",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "TwoConeParametricCompression.two_cone_c_farkas_reducible",
+      "kept_declarations": 16,
+      "total_repo_constants_visited": 29,
+      "data_file": "data/TwoConeFarkasAndBitwiseEnvelope.json"
+    },
+    {
+      "name": "HandCheckableBirkhoffAndWheel7Farkas",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.birkhoff_diamond_9orbit_hand_checkable_twocone_farkas",
+      "kept_declarations": 42,
+      "total_repo_constants_visited": 79,
+      "data_file": "data/HandCheckableBirkhoffAndWheel7Farkas.json"
+    },
+    {
+      "name": "HusekSamalPlanarGF2AndRibbonKempe",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "TwoConeParametricCompression.planar_potential_solves_husek_samal_sys2",
+      "kept_declarations": 11,
+      "total_repo_constants_visited": 14,
+      "data_file": "data/HusekSamalPlanarGF2AndRibbonKempe.json"
+    },
+    {
+      "name": "TwoConeSinglePassAndDecKHopRelay",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "source_theorem": "K6KalmanStinespringObservability.two_cone_swap12_inductive_invariance",
+      "kept_declarations": 14,
+      "total_repo_constants_visited": 29,
+      "data_file": "data/TwoConeSinglePassAndDecKHopRelay.json"
+    },
+    {
+      "name": "ZhuangDodecahedronChiralDisproof",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "source_theorem": "ZhuangDodecahedronDisproof.chiral_twin_disjoint_components",
+      "kept_declarations": 44,
+      "total_repo_constants_visited": 48,
+      "data_file": "data/ZhuangDodecahedronChiralDisproof.json"
+    },
+    {
+      "name": "QuantumColorableSnarkS70",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "source_theorem": "QuantumSnarkS70.blockB_exhaustive_parity_flip",
+      "kept_declarations": 55,
+      "total_repo_constants_visited": 94,
+      "data_file": "data/QuantumColorableSnarkS70.json"
+    },
+    {
+      "name": "BarNatanLieSkeinAndBernsteinControls",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "source_theorem": "BarNatanSlNBernstein.ihx_jacobi_skein_verified",
+      "kept_declarations": 110,
+      "total_repo_constants_visited": 235,
+      "data_file": "data/BarNatanLieSkeinAndBernsteinControls.json"
+    },
+    {
+      "name": "SymplecticS4S5UniversalPositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "SymplecticHilbertPositivity.k5_universal_gt_blocks_pos_def_all_pos_rat",
+      "kept_declarations": 44,
+      "total_repo_constants_visited": 84,
+      "data_file": "data/SymplecticS4S5UniversalPositivity.json"
+    },
+    {
+      "name": "UnconditionalI6CGenus2Positivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.unconditional_i6c_R2_delta2_b2_positivity",
+      "kept_declarations": 32,
+      "total_repo_constants_visited": 99,
+      "data_file": "data/UnconditionalI6CGenus2Positivity.json"
+    },
+    {
+      "name": "K6ConstantPfaffianSplittingAndAllGenusLaw",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6SchurPfaffianSplitting.all_genus_master_conservation_law",
+      "kept_declarations": 14,
+      "total_repo_constants_visited": 45,
+      "data_file": "data/K6ConstantPfaffianSplittingAndAllGenusLaw.json"
+    },
+    {
+      "name": "K6Hex33EquatorDualityAndLorentzianCone",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6ForwardConePositivity.lorentzian_cone_step_universal",
+      "kept_declarations": 159,
+      "total_repo_constants_visited": 466,
+      "data_file": "data/K6Hex33EquatorDualityAndLorentzianCone.json"
+    },
+    {
+      "name": "K6DualSosCrossPairingPolarization",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6CrossPairingPositivity.bilinear_pos_of_dual_sos_polarization",
+      "kept_declarations": 143,
+      "total_repo_constants_visited": 497,
+      "data_file": "data/K6DualSosCrossPairingPolarization.json"
+    },
+    {
+      "name": "Universal130DSingleLyapunovAndMultiConeNoGo",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6BrauerSynthesisAnd130dNoGo.universal_all_signature_single_lyapunov_nogo",
+      "kept_declarations": 28,
+      "total_repo_constants_visited": 85,
+      "data_file": "data/Universal130DSingleLyapunovAndMultiConeNoGo.json"
+    },
+    {
+      "name": "KempeDeflatedTwoConeAndCherryOrthogonality",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6SubUnitaryCrossAndR130Tait.kempe_deflated_two_cone_bilinear_pos_universal",
+      "kept_declarations": 147,
+      "total_repo_constants_visited": 500,
+      "data_file": "data/KempeDeflatedTwoConeAndCherryOrthogonality.json"
+    },
+    {
+      "name": "Bareiss22SPDAndConicalHullCopositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6Hex33GlobalPositivity.bipent33_0_hex33_0_strict_pos",
+      "kept_declarations": 63,
+      "total_repo_constants_visited": 173,
+      "data_file": "data/Bareiss22SPDAndConicalHullCopositivity.json"
+    },
+    {
+      "name": "DihedralD6GroupRingOrthogonalProjectors",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "source_theorem": "K6KalmanStinespringObservability.d6_eight_projectors_pairwise_orthogonal",
+      "kept_declarations": 69,
+      "total_repo_constants_visited": 136,
+      "data_file": "data/DihedralD6GroupRingOrthogonalProjectors.json"
+    },
+    {
+      "name": "SteinerOpenProblem15AllK",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "source_theorem": "CochromaticMycielski.steiner_problem_1_5_infinitely_many",
+      "kept_declarations": 92,
+      "total_repo_constants_visited": 385,
+      "data_file": "data/SteinerOpenProblem15AllK.json"
+    },
+    {
+      "name": "PropertyBLowerBoundM6Ge65",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "source_theorem": "PropBLowerM6Ge65.propertyB_m6_ge_65_all_v",
+      "kept_declarations": 86,
+      "total_repo_constants_visited": 174,
+      "data_file": "data/PropertyBLowerBoundM6Ge65.json"
+    }
+  ]
+}

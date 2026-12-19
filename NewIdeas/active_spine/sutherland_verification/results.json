@@ -1,0 +1,2041 @@
+{
+  "updated_utc": "2026-12-18 18:57:49 UTC",
+  "toolchain": "leanprover--lean4---v4.35.0-rc3",
+  "total_catalog_theorems": 27,
+  "completed_theorems": 24,
+  "all_completed_passed": true,
+  "total_checks_passed": 216,
+  "results": [
+    {
+      "name": "G132ZeroKempeWall",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "statement_lines": 85,
+      "source_file": "FourColor/ZeroKempe/G132DiskImpossibility.lean",
+      "source_module": "G132DiskImpossibility",
+      "source_theorem": "FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/G132ZeroKempeWall/axioms.log",
+      "compile_seconds": 7.3632,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/G132ZeroKempeWall/compile.log",
+      "exports": {
+        "challenge_file": "exports/G132ZeroKempeWallProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 36966875,
+        "challenge_zst_bytes": 6376112,
+        "challenge_raw_sha256": "94bf2d8938ba313598653fa24fd644539204ab537295ba78bfff73d54b27c0bb",
+        "challenge_zst_sha256": "f8fabfd9ac80592c988e053099b044b60354e4cb6a3c6580dd45496c5401c022",
+        "challenge_export_seconds": 2.5301,
+        "solution_file": "exports/G132ZeroKempeWallProved.solution.ndjson.zst",
+        "solution_raw_bytes": 176543214,
+        "solution_zst_bytes": 29884357,
+        "solution_raw_sha256": "9e1a9427f218d22fb6b8b2b4844a6ee543d8df879205f6fb287a969d0e6c3f8a",
+        "solution_zst_sha256": "7c42c2fac49c042b52a1024a16eb47f1048804afdf8c01879430edf999717b19",
+        "solution_export_seconds": 8.1573
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 61.0345,
+          "log": "logs/G132ZeroKempeWall/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 75.9318,
+          "log": "logs/G132ZeroKempeWall/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 78.9566,
+          "declarations": 23725,
+          "log": "logs/G132ZeroKempeWall/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 45.1276,
+          "threads": 1,
+          "declarations": 25001,
+          "log": "logs/G132ZeroKempeWall/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 25.7578,
+          "declarations": 23724,
+          "log": "logs/G132ZeroKempeWall/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 25.0585,
+          "declarations": 23724,
+          "log": "logs/G132ZeroKempeWall/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 270.2582,
+          "verdict": "Your solution is okay!",
+          "log": "logs/G132ZeroKempeWall/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 604.1828,
+      "checked_at_utc": "2026-12-17 10:15:11 UTC"
+    },
+    {
+      "name": "Pure5ZeroKempePhaseTransition",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "statement_lines": 53,
+      "source_file": "FourColor/ZeroKempe/Pure5PhaseTransition.lean",
+      "source_module": "Pure5PhaseTransition",
+      "source_theorem": "FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/Pure5ZeroKempePhaseTransition/axioms.log",
+      "compile_seconds": 7.3343,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/Pure5ZeroKempePhaseTransition/compile.log",
+      "exports": {
+        "challenge_file": "exports/Pure5ZeroKempePhaseTransitionProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 24120344,
+        "challenge_zst_bytes": 4180497,
+        "challenge_raw_sha256": "16975266ceaf71e4d883b113c84f592e1bacbbd847f0e5c36c8d2d083b3df315",
+        "challenge_zst_sha256": "8dc2c6c837efc3568792f0aeeabfe5e0e7c87d60ff92fe0d1cbe423f7d25517d",
+        "challenge_export_seconds": 2.0477,
+        "solution_file": "exports/Pure5ZeroKempePhaseTransitionProved.solution.ndjson.zst",
+        "solution_raw_bytes": 103789901,
+        "solution_zst_bytes": 17683983,
+        "solution_raw_sha256": "ddc2b8031893531c17212ff92b5d05e3613ee10f9b7311ea65fc195ce4fd6086",
+        "solution_zst_sha256": "15a72adb818d8d6986e3d9e73e368af7544ea6d879ceec1f8152f80f1b5e226e",
+        "solution_export_seconds": 6.0243
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 23.0075,
+          "log": "logs/Pure5ZeroKempePhaseTransition/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 27.4923,
+          "log": "logs/Pure5ZeroKempePhaseTransition/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 26.1893,
+          "declarations": 18623,
+          "log": "logs/Pure5ZeroKempePhaseTransition/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 18.4049,
+          "threads": 1,
+          "declarations": 19807,
+          "log": "logs/Pure5ZeroKempePhaseTransition/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 34.6485,
+          "declarations": 18622,
+          "log": "logs/Pure5ZeroKempePhaseTransition/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 29.4342,
+          "declarations": 18622,
+          "log": "logs/Pure5ZeroKempePhaseTransition/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 162.1793,
+          "verdict": "Your solution is okay!",
+          "log": "logs/Pure5ZeroKempePhaseTransition/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 340.6981,
+      "checked_at_utc": "2026-12-17 10:10:48 UTC"
+    },
+    {
+      "name": "SteinbergerContractionFreeR14Spine",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "statement_lines": 72,
+      "source_file": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/lean_steinberger_r14/SteinbergerAllDegSpine.lean",
+      "source_module": "SteinbergerAllDegSpine",
+      "source_theorem": "SteinbergerAllDeg.steinberger_hbi_spherical_contradiction",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/SteinbergerContractionFreeR14Spine/axioms.log",
+      "compile_seconds": 7.3337,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/SteinbergerContractionFreeR14Spine/compile.log",
+      "exports": {
+        "challenge_file": "exports/SteinbergerContractionFreeR14SpineProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 6929656,
+        "challenge_zst_bytes": 1225346,
+        "challenge_raw_sha256": "54d5cc8949085b2c091f1002e507f8bbeaff891683757a45f1b8d70d431fd627",
+        "challenge_zst_sha256": "754c59e60af7a9f1fdb16b851b4a612b36682fc5c664749b04400fa7c8f77e4c",
+        "challenge_export_seconds": 1.5386,
+        "solution_file": "exports/SteinbergerContractionFreeR14SpineProved.solution.ndjson.zst",
+        "solution_raw_bytes": 17574933,
+        "solution_zst_bytes": 3058608,
+        "solution_raw_sha256": "3adf02262faa06b812f217c3e630653f8fa61c9d556be382f2133929d440b3ba",
+        "solution_zst_sha256": "fd6cd19d2fbe17d7c494ec54df81fdcbb2fd52383e05142724454b05259fdf93",
+        "solution_export_seconds": 3.9329
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.9128,
+          "log": "logs/SteinbergerContractionFreeR14Spine/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.0683,
+          "log": "logs/SteinbergerContractionFreeR14Spine/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.0869,
+          "declarations": 4356,
+          "log": "logs/SteinbergerContractionFreeR14Spine/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.398,
+          "threads": 1,
+          "declarations": 4893,
+          "log": "logs/SteinbergerContractionFreeR14Spine/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.9021,
+          "declarations": 4355,
+          "log": "logs/SteinbergerContractionFreeR14Spine/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.6841,
+          "declarations": 4355,
+          "log": "logs/SteinbergerContractionFreeR14Spine/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 10.4377,
+          "verdict": "Your solution is okay!",
+          "log": "logs/SteinbergerContractionFreeR14Spine/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 37.1451,
+      "checked_at_utc": "2026-12-17 10:05:44 UTC"
+    },
+    {
+      "name": "ParetoHubSenderLocalization",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 43,
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_theorem": "Course2HumanProofClosure.pareto_hub_sender_drop_localization",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/ParetoHubSenderLocalization/axioms.log",
+      "compile_seconds": 0.4466,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/ParetoHubSenderLocalization/compile.log",
+      "exports": {
+        "challenge_file": "exports/ParetoHubSenderLocalizationProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1127510,
+        "challenge_zst_bytes": 195295,
+        "challenge_raw_sha256": "b51f49c4fd5c4962d29e13700b8be4ca1f79b2bc3761bfbc2fa59afdc87ab590",
+        "challenge_zst_sha256": "3fdea7e8842600efbbcd9cdbcc6fe54b8a55514a03902231e3bf80c03ee842a0",
+        "challenge_export_seconds": 0.2344,
+        "solution_file": "exports/ParetoHubSenderLocalizationProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5087978,
+        "solution_zst_bytes": 906150,
+        "solution_raw_sha256": "72006df7cf207ae14e54acb1d37fa0371f2408027057657ca0bb5925e9332305",
+        "solution_zst_sha256": "8c094e6396d0c7eb5480e3d6e9dcc41d60a593748ff2feea2503c119953d4f28",
+        "solution_export_seconds": 0.3107
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2648,
+          "log": "logs/ParetoHubSenderLocalization/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2955,
+          "log": "logs/ParetoHubSenderLocalization/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3204,
+          "declarations": 1519,
+          "log": "logs/ParetoHubSenderLocalization/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1253,
+          "threads": 1,
+          "declarations": 1692,
+          "log": "logs/ParetoHubSenderLocalization/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.2843,
+          "declarations": 1518,
+          "log": "logs/ParetoHubSenderLocalization/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.982,
+          "declarations": 1518,
+          "log": "logs/ParetoHubSenderLocalization/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 6.3581,
+          "verdict": "Your solution is okay!",
+          "log": "logs/ParetoHubSenderLocalization/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 13.7912,
+      "checked_at_utc": "2026-12-17 09:53:37 UTC"
+    },
+    {
+      "name": "SimplicialEarRank1MemoryErasure",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 55,
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_theorem": "Course2HumanProofClosure.earCompose_s3_suffix_forgets_dropped_endpoint",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/SimplicialEarRank1MemoryErasure/axioms.log",
+      "compile_seconds": 0.418,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/SimplicialEarRank1MemoryErasure/compile.log",
+      "exports": {
+        "challenge_file": "exports/SimplicialEarRank1MemoryErasureProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1109720,
+        "challenge_zst_bytes": 192856,
+        "challenge_raw_sha256": "890c6be51714e6d2cd5e32ad2ac0fec823f37109d11869846d1aa5880e2eb956",
+        "challenge_zst_sha256": "9b3f4454146f6dbbaf8ef4c10a5c30b01f33f3acbe2ea946adfaff5718135976",
+        "challenge_export_seconds": 0.2272,
+        "solution_file": "exports/SimplicialEarRank1MemoryErasureProved.solution.ndjson.zst",
+        "solution_raw_bytes": 4630911,
+        "solution_zst_bytes": 820236,
+        "solution_raw_sha256": "4f4d54d094b47d94d38f23e3c59c66acf2146fab5048f77e89e436476e6edd43",
+        "solution_zst_sha256": "f48b6909e13a033fd6515949e413cdbccd28fe972f3d5568822292bf165d66e3",
+        "solution_export_seconds": 0.2971
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.6284,
+          "log": "logs/SimplicialEarRank1MemoryErasure/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.8339,
+          "log": "logs/SimplicialEarRank1MemoryErasure/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.81,
+          "declarations": 1457,
+          "log": "logs/SimplicialEarRank1MemoryErasure/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.4229,
+          "threads": 1,
+          "declarations": 1622,
+          "log": "logs/SimplicialEarRank1MemoryErasure/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.1738,
+          "declarations": 1456,
+          "log": "logs/SimplicialEarRank1MemoryErasure/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.5934,
+          "declarations": 1456,
+          "log": "logs/SimplicialEarRank1MemoryErasure/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 9.3646,
+          "verdict": "Your solution is okay!",
+          "log": "logs/SimplicialEarRank1MemoryErasure/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 19.9383,
+      "checked_at_utc": "2026-12-17 09:53:57 UTC"
+    },
+    {
+      "name": "KleinV4FourArcObstructionAndBlindness",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 59,
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_theorem": "Course2HumanProofClosure.klein_v4_s4_eight_eight_eight_and_round1_blind",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/KleinV4FourArcObstructionAndBlindness/axioms.log",
+      "compile_seconds": 0.4429,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/KleinV4FourArcObstructionAndBlindness/compile.log",
+      "exports": {
+        "challenge_file": "exports/KleinV4FourArcObstructionAndBlindnessProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1098015,
+        "challenge_zst_bytes": 191143,
+        "challenge_raw_sha256": "b51b3a391ef857bc72ecaccc18a48d217b5c9d8f2fb84f951310fb6a1ffab669",
+        "challenge_zst_sha256": "ce6ad164051f99d2e41ab7c2e4ae6abe8c412141c6ee206c2c9569e321ab86c5",
+        "challenge_export_seconds": 0.2244,
+        "solution_file": "exports/KleinV4FourArcObstructionAndBlindnessProved.solution.ndjson.zst",
+        "solution_raw_bytes": 4851857,
+        "solution_zst_bytes": 861384,
+        "solution_raw_sha256": "5dd5067a1a9fc7c1d99cd77afae6ebc9b78f47e37f8f7f719a43748ef1a70cb2",
+        "solution_zst_sha256": "10bdfefa898db47e1288e8c976defcdd5780f2b5b49cd3dfa34e5b62a2e524ad",
+        "solution_export_seconds": 0.3027
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2785,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3094,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3418,
+          "declarations": 1455,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1303,
+          "threads": 1,
+          "declarations": 1620,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.3136,
+          "declarations": 1454,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.9981,
+          "declarations": 1454,
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 6.3826,
+          "verdict": "Your solution is okay!",
+          "log": "logs/KleinV4FourArcObstructionAndBlindness/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 13.8791,
+      "checked_at_utc": "2026-12-17 09:54:11 UTC"
+    },
+    {
+      "name": "TwoConeFarkasAndBitwiseEnvelope",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 53,
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/TwoConeParametricCompression.lean",
+      "source_module": "TwoConeParametricCompression",
+      "source_theorem": "TwoConeParametricCompression.two_cone_c_farkas_reducible",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/TwoConeFarkasAndBitwiseEnvelope/axioms.log",
+      "compile_seconds": 0.4534,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/TwoConeFarkasAndBitwiseEnvelope/compile.log",
+      "exports": {
+        "challenge_file": "exports/TwoConeFarkasAndBitwiseEnvelopeProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1110414,
+        "challenge_zst_bytes": 191882,
+        "challenge_raw_sha256": "3d0f12d83cc82fb679004e7c39b9a88e68900f52ee8d7151b5317c7cd41ee8ac",
+        "challenge_zst_sha256": "c7bf169f7ff2a95614fff63cc54b7c10707e838299308ed0c276c94ad33b1d36",
+        "challenge_export_seconds": 0.2382,
+        "solution_file": "exports/TwoConeFarkasAndBitwiseEnvelopeProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5248691,
+        "solution_zst_bytes": 934158,
+        "solution_raw_sha256": "668faf7205446aabe6054d659c77628e2f3959d070c7d4bcb098929a17746abe",
+        "solution_zst_sha256": "8fb9dbcdcb51ee1c80f3a58fe3e65ebb09e7316b0a2a565e737ec01659509413",
+        "solution_export_seconds": 0.3168
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2545,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2854,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3139,
+          "declarations": 1544,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1094,
+          "threads": 1,
+          "declarations": 1713,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.29,
+          "declarations": 1543,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.9919,
+          "declarations": 1543,
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 6.3063,
+          "verdict": "Your solution is okay!",
+          "log": "logs/TwoConeFarkasAndBitwiseEnvelope/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 13.7233,
+      "checked_at_utc": "2026-12-17 09:54:24 UTC"
+    },
+    {
+      "name": "HandCheckableBirkhoffAndWheel7Farkas",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 150,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_i6c_b2_and_fano/UnconditionalI6CB2AndFanoE6.lean",
+      "source_module": "UnconditionalI6CB2AndFanoE6",
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.birkhoff_diamond_9orbit_hand_checkable_twocone_farkas",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/HandCheckableBirkhoffAndWheel7Farkas/axioms.log",
+      "compile_seconds": 0.5155,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/HandCheckableBirkhoffAndWheel7Farkas/compile.log",
+      "exports": {
+        "challenge_file": "exports/HandCheckableBirkhoffAndWheel7FarkasProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5380815,
+        "challenge_zst_bytes": 952611,
+        "challenge_raw_sha256": "4615e3c8d08d35b2f55c7ea7ce9460633fb83d8f31a6f443682a8d53a80539f3",
+        "challenge_zst_sha256": "b82c834cd49720eec219b723589e818a04a4fcab74ba3b9278592ab0766ca33f",
+        "challenge_export_seconds": 0.3241,
+        "solution_file": "exports/HandCheckableBirkhoffAndWheel7FarkasProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5519495,
+        "solution_zst_bytes": 977532,
+        "solution_raw_sha256": "e857f855067181b00a3b1e6816d40f32f571a97cfec0040944243cff8d695009",
+        "solution_zst_sha256": "fad850423eb2ffcea7ba67fb7e13ea91f1d011d44aaf8ae08477607e0c908cb9",
+        "solution_export_seconds": 0.3148
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 19.8535,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 27.1129,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 24.5922,
+          "declarations": 1808,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 16.9919,
+          "threads": 1,
+          "declarations": 2071,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 24.3003,
+          "declarations": 1807,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 20.2153,
+          "declarations": 1807,
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 127.0848,
+          "verdict": "Your solution is okay!",
+          "log": "logs/HandCheckableBirkhoffAndWheel7Farkas/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 261.4795,
+      "checked_at_utc": "2026-12-17 09:58:46 UTC"
+    },
+    {
+      "name": "HusekSamalPlanarGF2AndRibbonKempe",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 21,
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/TwoConeParametricCompression.lean",
+      "source_module": "TwoConeParametricCompression",
+      "source_theorem": "TwoConeParametricCompression.planar_potential_solves_husek_samal_sys2",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/HusekSamalPlanarGF2AndRibbonKempe/axioms.log",
+      "compile_seconds": 0.4055,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/HusekSamalPlanarGF2AndRibbonKempe/compile.log",
+      "exports": {
+        "challenge_file": "exports/HusekSamalPlanarGF2AndRibbonKempeProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 2193801,
+        "challenge_zst_bytes": 382181,
+        "challenge_raw_sha256": "9b0521c88d3c85d04a69838bf9cec65c88c2b17bcd9df140d682adb9054479f1",
+        "challenge_zst_sha256": "dbd6b89620eae96ab5f1d56a58e143f91909e494506af7216670320fb5af9c5c",
+        "challenge_export_seconds": 0.2508,
+        "solution_file": "exports/HusekSamalPlanarGF2AndRibbonKempeProved.solution.ndjson.zst",
+        "solution_raw_bytes": 4321655,
+        "solution_zst_bytes": 763822,
+        "solution_raw_sha256": "df889b045d5bd149e10b65655d061a02ec9fe102a3d81c5f2797ae660db7e6cb",
+        "solution_zst_sha256": "a23854d1cdb6e28056fc8b5ffedc5a0dac10c5cd7568cba9708602c318289859",
+        "solution_export_seconds": 0.2872
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2049,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2302,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2425,
+          "declarations": 1406,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.0854,
+          "threads": 1,
+          "declarations": 1650,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.341,
+          "declarations": 1405,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.9721,
+          "declarations": 1405,
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 6.1389,
+          "verdict": "Your solution is okay!",
+          "log": "logs/HusekSamalPlanarGF2AndRibbonKempe/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 13.3164,
+      "checked_at_utc": "2026-12-17 09:58:59 UTC"
+    },
+    {
+      "name": "TwoConeSinglePassAndDecKHopRelay",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "statement_lines": 35,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/K6KalmanStinespringObservability.lean",
+      "source_module": "K6KalmanStinespringObservability",
+      "source_theorem": "K6KalmanStinespringObservability.two_cone_swap12_inductive_invariance",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/TwoConeSinglePassAndDecKHopRelay/axioms.log",
+      "compile_seconds": 0.4637,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/TwoConeSinglePassAndDecKHopRelay/compile.log",
+      "exports": {
+        "challenge_file": "exports/TwoConeSinglePassAndDecKHopRelayProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1058046,
+        "challenge_zst_bytes": 183423,
+        "challenge_raw_sha256": "ecab0300488f3541c037eef507ce7d1387175570b62126c9c4473ec8e7069305",
+        "challenge_zst_sha256": "890d446309662c848f11c53e420175a1236dc8b2b06f1d51b1cd00c1a2b95c8a",
+        "challenge_export_seconds": 0.2318,
+        "solution_file": "exports/TwoConeSinglePassAndDecKHopRelayProved.solution.ndjson.zst",
+        "solution_raw_bytes": 3825004,
+        "solution_zst_bytes": 684045,
+        "solution_raw_sha256": "c1c1df29463ca0698cbe402e69cb3944d56a5227d285e1ba7a25d2fd03c98822",
+        "solution_zst_sha256": "579130c422c9c3fc154f964c1c1745d460031a4cd9911497e35a67ef53812b13",
+        "solution_export_seconds": 0.2847
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1942,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1967,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2257,
+          "declarations": 1294,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.0878,
+          "threads": 1,
+          "declarations": 1455,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.2531,
+          "declarations": 1293,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.9901,
+          "declarations": 1293,
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 5.9631,
+          "verdict": "Your solution is okay!",
+          "log": "logs/TwoConeSinglePassAndDecKHopRelay/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 13.0428,
+      "checked_at_utc": "2026-12-17 09:59:12 UTC"
+    },
+    {
+      "name": "ZhuangDodecahedronChiralDisproof",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "statement_lines": 145,
+      "source_file": "NewIdeas/active_spine/definition_hunt/ZhuangDodecahedronDisproof.lean",
+      "source_module": "ZhuangDodecahedronDisproof",
+      "source_theorem": "ZhuangDodecahedronDisproof.chiral_twin_disjoint_components",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/ZhuangDodecahedronChiralDisproof/axioms.log",
+      "compile_seconds": 2.0915,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/ZhuangDodecahedronChiralDisproof/compile.log",
+      "exports": {
+        "challenge_file": "exports/ZhuangDodecahedronChiralDisproofProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5314406,
+        "challenge_zst_bytes": 942336,
+        "challenge_raw_sha256": "00f235bbe5e0f348eb97340ba682fc3cc636a66ba7a9ea63df4b3dd12f3599cf",
+        "challenge_zst_sha256": "d48659668e3e3c82199fd6be2780aab1f7a1ab9fbffe6f5e94ae66fca4af7f7f",
+        "challenge_export_seconds": 0.3147,
+        "solution_file": "exports/ZhuangDodecahedronChiralDisproofProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5377259,
+        "solution_zst_bytes": 953737,
+        "solution_raw_sha256": "cd0d91d4a9380ff916f43899712896b46dcdf42516466eb76469145997ecf3b2",
+        "solution_zst_sha256": "a64aab5ba2ae7dd5156d6da2b9a69827efdfef4b0b592095d85559cf8f93bf9c",
+        "solution_export_seconds": 0.3263
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.5307,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.705,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7091,
+          "declarations": 1757,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3404,
+          "threads": 1,
+          "declarations": 2000,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.613,
+          "declarations": 1756,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.2425,
+          "declarations": 1756,
+          "log": "logs/ZhuangDodecahedronChiralDisproof/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 8.1285,
+          "verdict": "Your solution is okay!",
+          "log": "logs/ZhuangDodecahedronChiralDisproof/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 19.1794,
+      "checked_at_utc": "2026-12-17 09:59:31 UTC"
+    },
+    {
+      "name": "QuantumColorableSnarkS70",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "statement_lines": 132,
+      "source_file": "NewIdeas/active_spine/definition_hunt/QuantumSnarkS70.lean",
+      "source_module": "QuantumSnarkS70",
+      "source_theorem": "QuantumSnarkS70.blockB_exhaustive_parity_flip",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/QuantumColorableSnarkS70/axioms.log",
+      "compile_seconds": 0.7568,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/QuantumColorableSnarkS70/compile.log",
+      "exports": {
+        "challenge_file": "exports/QuantumColorableSnarkS70Proved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5418810,
+        "challenge_zst_bytes": 958184,
+        "challenge_raw_sha256": "3af2f8bab64b94a379aeb9dee40abc7ab274d7f4533b1481bec74b96c3869b2a",
+        "challenge_zst_sha256": "8fdc5ae943271f465c7676b7bf5cb9cfaefde368636b0eb25f3e27cd5927bc24",
+        "challenge_export_seconds": 0.3897,
+        "solution_file": "exports/QuantumColorableSnarkS70Proved.solution.ndjson.zst",
+        "solution_raw_bytes": 5648894,
+        "solution_zst_bytes": 996897,
+        "solution_raw_sha256": "f7e276aca39ddadbb310f23a82823ff48de55e1e93aa0cb532f69a5a14148864",
+        "solution_zst_sha256": "f8f3d956dd1193c1dc2292295a950e6bdc5a2700fe4df17c56b22f6a5992d657",
+        "solution_export_seconds": 0.3726
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 16.2329,
+          "log": "logs/QuantumColorableSnarkS70/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 22.2315,
+          "log": "logs/QuantumColorableSnarkS70/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 20.0022,
+          "declarations": 1815,
+          "log": "logs/QuantumColorableSnarkS70/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 11.7472,
+          "threads": 1,
+          "declarations": 2062,
+          "log": "logs/QuantumColorableSnarkS70/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 17.5134,
+          "declarations": 1814,
+          "log": "logs/QuantumColorableSnarkS70/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 16.1684,
+          "declarations": 1814,
+          "log": "logs/QuantumColorableSnarkS70/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 94.9382,
+          "verdict": "Your solution is okay!",
+          "log": "logs/QuantumColorableSnarkS70/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 200.5613,
+      "checked_at_utc": "2026-12-17 10:03:14 UTC"
+    },
+    {
+      "name": "BarNatanLieSkeinAndBernsteinControls",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "statement_lines": 265,
+      "source_file": "NewIdeas/active_spine/definition_hunt/BarNatanSlNBernstein.lean",
+      "source_module": "BarNatanSlNBernstein",
+      "source_theorem": "BarNatanSlNBernstein.ihx_jacobi_skein_verified",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/BarNatanLieSkeinAndBernsteinControls/axioms.log",
+      "compile_seconds": 0.7658,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/BarNatanLieSkeinAndBernsteinControls/compile.log",
+      "exports": {
+        "challenge_file": "exports/BarNatanLieSkeinAndBernsteinControlsProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5449400,
+        "challenge_zst_bytes": 963511,
+        "challenge_raw_sha256": "254ba239165db29e334dd341394fc68aa09965e027325263d57f5f51c8bc0942",
+        "challenge_zst_sha256": "1cd05c0a1cc46501807598b0471e05c93fb292e1c3fa074a09eb764e561fd27a",
+        "challenge_export_seconds": 0.4473,
+        "solution_file": "exports/BarNatanLieSkeinAndBernsteinControlsProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5931500,
+        "solution_zst_bytes": 1045961,
+        "solution_raw_sha256": "a1f27754deef00df6c2d29c7b48e60cd087f586d459b899ec74321ea9f221e24",
+        "solution_zst_sha256": "1a7285b33fe92b529e9efbf8224531ceafd3ed1d4f62ca88996b5e1f9297b2c0",
+        "solution_export_seconds": 0.3923
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 14.1549,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 18.4934,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 18.8063,
+          "declarations": 1947,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 12.3065,
+          "threads": 1,
+          "declarations": 2198,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 24.3555,
+          "declarations": 1946,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 21.5184,
+          "declarations": 1946,
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 103.6385,
+          "verdict": "Your solution is okay!",
+          "log": "logs/BarNatanLieSkeinAndBernsteinControls/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 215.0872,
+      "checked_at_utc": "2026-12-17 10:03:29 UTC"
+    },
+    {
+      "name": "SymplecticS4S5UniversalPositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 86,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/SymplecticHilbertPositivity.lean",
+      "source_module": "SymplecticHilbertPositivity",
+      "source_theorem": "SymplecticHilbertPositivity.k5_universal_gt_blocks_pos_def_all_pos_rat",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/SymplecticS4S5UniversalPositivity/axioms.log",
+      "compile_seconds": 0.6343,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/SymplecticS4S5UniversalPositivity/compile.log",
+      "exports": {
+        "challenge_file": "exports/SymplecticS4S5UniversalPositivityProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1121081,
+        "challenge_zst_bytes": 193664,
+        "challenge_raw_sha256": "eb84aabd87c027dfc05689ca00f6986bf997e0a745060bd66391486342ab8302",
+        "challenge_zst_sha256": "8fa6097f6e0ffd87ff7dca1badef5c3151cbba12baae976e0194729284b9bbc5",
+        "challenge_export_seconds": 0.2884,
+        "solution_file": "exports/SymplecticS4S5UniversalPositivityProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5507846,
+        "solution_zst_bytes": 974556,
+        "solution_raw_sha256": "578210ba3b23ee5183a83022c3bf237ac5d40864091df595c77c42cb08db2553",
+        "solution_zst_sha256": "83fd6f68d5289e611fd6ad857eeff935d2c41ecc63eee14d18974856e8f8fe51",
+        "solution_export_seconds": 0.4141
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.4425,
+          "log": "logs/SymplecticS4S5UniversalPositivity/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.5239,
+          "log": "logs/SymplecticS4S5UniversalPositivity/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.6581,
+          "declarations": 1536,
+          "log": "logs/SymplecticS4S5UniversalPositivity/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.2633,
+          "threads": 1,
+          "declarations": 1703,
+          "log": "logs/SymplecticS4S5UniversalPositivity/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.8036,
+          "declarations": 1535,
+          "log": "logs/SymplecticS4S5UniversalPositivity/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.6199,
+          "declarations": 1535,
+          "log": "logs/SymplecticS4S5UniversalPositivity/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 8.4108,
+          "verdict": "Your solution is okay!",
+          "log": "logs/SymplecticS4S5UniversalPositivity/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 18.2592,
+      "checked_at_utc": "2026-12-17 10:00:12 UTC"
+    },
+    {
+      "name": "UnconditionalI6CGenus2Positivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 132,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_i6c_b2_and_fano/UnconditionalI6CB2AndFanoE6.lean",
+      "source_module": "UnconditionalI6CB2AndFanoE6",
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.unconditional_i6c_R2_delta2_b2_positivity",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/UnconditionalI6CGenus2Positivity/axioms.log",
+      "compile_seconds": 2.6864,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/UnconditionalI6CGenus2Positivity/compile.log",
+      "exports": {
+        "challenge_file": "exports/UnconditionalI6CGenus2PositivityProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1190840,
+        "challenge_zst_bytes": 206594,
+        "challenge_raw_sha256": "0b9d38630ab37c953a81c87504cf208f3c3e05caa0815a23519b4439b1431747",
+        "challenge_zst_sha256": "2ad2e93535751e1ca3f28b1d418b7b6e85d1100772ec1c1005dc77a00509703e",
+        "challenge_export_seconds": 0.2612,
+        "solution_file": "exports/UnconditionalI6CGenus2PositivityProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5415847,
+        "solution_zst_bytes": 962252,
+        "solution_raw_sha256": "a48cf0b76f1fd24caebe6ed0f186dedddf2267a6a71145e36de42760dfaf2282",
+        "solution_zst_sha256": "c87ea4fc5d047bf5f6858a99b0b5696aa50b1ffc8b88fa23dbd11f83093c3686",
+        "solution_export_seconds": 0.3847
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.6422,
+          "log": "logs/UnconditionalI6CGenus2Positivity/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.1984,
+          "log": "logs/UnconditionalI6CGenus2Positivity/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.2481,
+          "declarations": 1523,
+          "log": "logs/UnconditionalI6CGenus2Positivity/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.0464,
+          "threads": 1,
+          "declarations": 1694,
+          "log": "logs/UnconditionalI6CGenus2Positivity/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.0857,
+          "declarations": 1522,
+          "log": "logs/UnconditionalI6CGenus2Positivity/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.7427,
+          "declarations": 1522,
+          "log": "logs/UnconditionalI6CGenus2Positivity/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 14.7851,
+          "verdict": "Your solution is okay!",
+          "log": "logs/UnconditionalI6CGenus2Positivity/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 33.28,
+      "checked_at_utc": "2026-12-17 10:00:27 UTC"
+    },
+    {
+      "name": "K6ConstantPfaffianSplittingAndAllGenusLaw",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 28,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_schur_pfaffian/K6SchurPfaffianSplitting.lean",
+      "source_module": "K6SchurPfaffianSplitting",
+      "source_theorem": "K6SchurPfaffianSplitting.all_genus_master_conservation_law",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/axioms.log",
+      "compile_seconds": 0.6127,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/compile.log",
+      "exports": {
+        "challenge_file": "exports/K6ConstantPfaffianSplittingAndAllGenusLawProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1059905,
+        "challenge_zst_bytes": 183027,
+        "challenge_raw_sha256": "52df07dc60fe1e3d4f00e321e044fb8c53c0f61261973b9bc49b30a943e22f0e",
+        "challenge_zst_sha256": "4714d017617dc8fce02ba8be7651ad1bfbffa3cddca4d95e4f758019b6912d85",
+        "challenge_export_seconds": 0.2882,
+        "solution_file": "exports/K6ConstantPfaffianSplittingAndAllGenusLawProved.solution.ndjson.zst",
+        "solution_raw_bytes": 4677593,
+        "solution_zst_bytes": 832638,
+        "solution_raw_sha256": "c7b98e63c7f1431f0ace51ba43cee8f11e29edd71439ebfca94c6ec4f8634267",
+        "solution_zst_sha256": "543aafecf440d3ff7a1808894336ac27b91d93c2369de1f8fb6a1aa279d50164",
+        "solution_export_seconds": 0.3949
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3376,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3743,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.4165,
+          "declarations": 1433,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.1743,
+          "threads": 1,
+          "declarations": 1598,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.7095,
+          "declarations": 1432,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.5104,
+          "declarations": 1432,
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 7.6485,
+          "verdict": "Your solution is okay!",
+          "log": "logs/K6ConstantPfaffianSplittingAndAllGenusLaw/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 16.6609,
+      "checked_at_utc": "2026-12-17 10:00:10 UTC"
+    },
+    {
+      "name": "K6Hex33EquatorDualityAndLorentzianCone",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 165,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_forward_cone/K6ForwardConePositivity.lean",
+      "source_module": "K6ForwardConePositivity",
+      "source_theorem": "K6ForwardConePositivity.lorentzian_cone_step_universal",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/K6Hex33EquatorDualityAndLorentzianCone/axioms.log",
+      "compile_seconds": 0.6601,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/K6Hex33EquatorDualityAndLorentzianCone/compile.log",
+      "exports": {
+        "challenge_file": "exports/K6Hex33EquatorDualityAndLorentzianConeProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5347208,
+        "challenge_zst_bytes": 947533,
+        "challenge_raw_sha256": "2b25e135ac94c50d327caad9a45080e203803a3ae900e388e0c6f1c1c71c55dc",
+        "challenge_zst_sha256": "f014279ee20139abdb15cf95f78b3d8b6e41a8179909fc5e6154953f745c8c68",
+        "challenge_export_seconds": 0.4155,
+        "solution_file": "exports/K6Hex33EquatorDualityAndLorentzianConeProved.solution.ndjson.zst",
+        "solution_raw_bytes": 8844479,
+        "solution_zst_bytes": 1553073,
+        "solution_raw_sha256": "cb355563305fe84c2f0d2cfd13009f4d7629081a6fd1625e705574abd92a0470",
+        "solution_zst_sha256": "d5ff416457e3d13dc435c0477c79196ef764115d9c20faa36a15a6809518d5e0",
+        "solution_export_seconds": 0.4797
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7072,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.8579,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.0182,
+          "declarations": 2345,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3832,
+          "threads": 1,
+          "declarations": 2596,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.8283,
+          "declarations": 2344,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.6519,
+          "declarations": 2344,
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 9.7343,
+          "verdict": "Your solution is okay!",
+          "log": "logs/K6Hex33EquatorDualityAndLorentzianCone/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 20.9554,
+      "checked_at_utc": "2026-12-17 10:00:15 UTC"
+    },
+    {
+      "name": "K6DualSosCrossPairingPolarization",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 156,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6CrossPairingPositivity.lean",
+      "source_module": "K6CrossPairingPositivity",
+      "source_theorem": "K6CrossPairingPositivity.bilinear_pos_of_dual_sos_polarization",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/K6DualSosCrossPairingPolarization/axioms.log",
+      "compile_seconds": 0.6684,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/K6DualSosCrossPairingPolarization/compile.log",
+      "exports": {
+        "challenge_file": "exports/K6DualSosCrossPairingPolarizationProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5343099,
+        "challenge_zst_bytes": 947500,
+        "challenge_raw_sha256": "3dcbce0ff7fe77c2920aa920dc0fc072a66104fbcc696df1325465b225bdfd60",
+        "challenge_zst_sha256": "0bfdfdd17dbd6133384b7c6acf8285d5a39552887ae4689a61ce42b9bde076a3",
+        "challenge_export_seconds": 0.4495,
+        "solution_file": "exports/K6DualSosCrossPairingPolarizationProved.solution.ndjson.zst",
+        "solution_raw_bytes": 10389034,
+        "solution_zst_bytes": 1800374,
+        "solution_raw_sha256": "2a262be7d845867e0c7137bbe41a7590254fad0dc3f250e438b25f7b47cda088",
+        "solution_zst_sha256": "00398f08397b2c2be66321fc278047b59ad5bcce870b6e4a29b6e272f204435e",
+        "solution_export_seconds": 0.5106
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.2309,
+          "log": "logs/K6DualSosCrossPairingPolarization/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.5269,
+          "log": "logs/K6DualSosCrossPairingPolarization/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.0558,
+          "declarations": 2332,
+          "log": "logs/K6DualSosCrossPairingPolarization/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7878,
+          "threads": 1,
+          "declarations": 2583,
+          "log": "logs/K6DualSosCrossPairingPolarization/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.0583,
+          "declarations": 2331,
+          "log": "logs/K6DualSosCrossPairingPolarization/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.2009,
+          "declarations": 2331,
+          "log": "logs/K6DualSosCrossPairingPolarization/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 12.7093,
+          "verdict": "Your solution is okay!",
+          "log": "logs/K6DualSosCrossPairingPolarization/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 27.4344,
+      "checked_at_utc": "2026-12-17 10:00:38 UTC"
+    },
+    {
+      "name": "Universal130DSingleLyapunovAndMultiConeNoGo",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 44,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6BrauerSynthesisAnd130dNoGo.lean",
+      "source_module": "K6BrauerSynthesisAnd130dNoGo",
+      "source_theorem": "K6BrauerSynthesisAnd130dNoGo.universal_all_signature_single_lyapunov_nogo",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/axioms.log",
+      "compile_seconds": 0.5297,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/compile.log",
+      "exports": {
+        "challenge_file": "exports/Universal130DSingleLyapunovAndMultiConeNoGoProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1103154,
+        "challenge_zst_bytes": 189973,
+        "challenge_raw_sha256": "55f5a809284e4c799e65016638eab5082a0ccd12bab129791a89d52933079f17",
+        "challenge_zst_sha256": "45316b2b7ece9ef30452b8699f93f52a4f7b8871b8baaac019c16509a754db6d",
+        "challenge_export_seconds": 0.2605,
+        "solution_file": "exports/Universal130DSingleLyapunovAndMultiConeNoGoProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5925054,
+        "solution_zst_bytes": 1046338,
+        "solution_raw_sha256": "393698ffbf73f05b786713582620915ea2efcfe0f68010ed4788b233a0f95de0",
+        "solution_zst_sha256": "62a3d4d9bd2b0e81d8171e107def31ee607144298b381218205fee9ec03844fa",
+        "solution_export_seconds": 0.3821
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.4192,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.431,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.4583,
+          "declarations": 1798,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.192,
+          "threads": 1,
+          "declarations": 2041,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.7517,
+          "declarations": 1797,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.5596,
+          "declarations": 1797,
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 7.888,
+          "verdict": "Your solution is okay!",
+          "log": "logs/Universal130DSingleLyapunovAndMultiConeNoGo/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 17.0716,
+      "checked_at_utc": "2026-12-17 10:00:29 UTC"
+    },
+    {
+      "name": "KempeDeflatedTwoConeAndCherryOrthogonality",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 91,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6SubUnitaryCrossAndR130Tait.lean",
+      "source_module": "K6SubUnitaryCrossAndR130Tait",
+      "source_theorem": "K6SubUnitaryCrossAndR130Tait.kempe_deflated_two_cone_bilinear_pos_universal",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/axioms.log",
+      "compile_seconds": 0.703,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/compile.log",
+      "exports": {
+        "challenge_file": "exports/KempeDeflatedTwoConeAndCherryOrthogonalityProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 5351026,
+        "challenge_zst_bytes": 948515,
+        "challenge_raw_sha256": "fce6bc4a6790d4f99dda615541e5f3dbbbf7389d65c8f9af8f74e60915870e07",
+        "challenge_zst_sha256": "d846fc14c9ea4a8832de4abf494dd4f3f8448df2916d44c03b52e9414fa83c4e",
+        "challenge_export_seconds": 0.3635,
+        "solution_file": "exports/KempeDeflatedTwoConeAndCherryOrthogonalityProved.solution.ndjson.zst",
+        "solution_raw_bytes": 10318951,
+        "solution_zst_bytes": 1779744,
+        "solution_raw_sha256": "d0090ecb3e23797c9afe0028908d185a0b51f7b382050ebc4ed009f3351f2766",
+        "solution_zst_sha256": "0df31808d90d8426f69c3e292405d6c3ba540532c1afac3e234abe9dd076c3b4",
+        "solution_export_seconds": 0.4956
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.084,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.2601,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.7973,
+          "declarations": 2352,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7043,
+          "threads": 1,
+          "declarations": 2603,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.0661,
+          "declarations": 2351,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.0745,
+          "declarations": 2351,
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 12.0834,
+          "verdict": "Your solution is okay!",
+          "log": "logs/KempeDeflatedTwoConeAndCherryOrthogonality/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 25.8405,
+      "checked_at_utc": "2026-12-17 10:00:40 UTC"
+    },
+    {
+      "name": "Bareiss22SPDAndConicalHullCopositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 125,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/K6Hex33GlobalPositivity.lean",
+      "source_module": "K6Hex33GlobalPositivity",
+      "source_theorem": "K6Hex33GlobalPositivity.bipent33_0_hex33_0_strict_pos",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/Bareiss22SPDAndConicalHullCopositivity/axioms.log",
+      "compile_seconds": 0.6762,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/Bareiss22SPDAndConicalHullCopositivity/compile.log",
+      "exports": {
+        "challenge_file": "exports/Bareiss22SPDAndConicalHullCopositivityProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1299236,
+        "challenge_zst_bytes": 224561,
+        "challenge_raw_sha256": "4819ad951d81d541bca0ff5d90e6c343fb0740d88fe87398f153b1defbaf8774",
+        "challenge_zst_sha256": "a1954c5862526cbf8ab32305da424a36eed91b3cc122de7d0753289880fe0230",
+        "challenge_export_seconds": 0.3229,
+        "solution_file": "exports/Bareiss22SPDAndConicalHullCopositivityProved.solution.ndjson.zst",
+        "solution_raw_bytes": 5717911,
+        "solution_zst_bytes": 1016378,
+        "solution_raw_sha256": "16b28ef444c065e65cea8c2deb6891378af98e53b0c0fefccb5e436b32b67c1f",
+        "solution_zst_sha256": "e31afb04060604dbcd3b30180095128c4e90ef9ca12c071d2c50f54a46207e87",
+        "solution_export_seconds": 0.3909
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.8695,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.626,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.5442,
+          "declarations": 1631,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.5681,
+          "threads": 1,
+          "declarations": 1800,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.7238,
+          "declarations": 1630,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 5.095,
+          "declarations": 1630,
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 17.6243,
+          "verdict": "Your solution is okay!",
+          "log": "logs/Bareiss22SPDAndConicalHullCopositivity/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 37.641,
+      "checked_at_utc": "2026-12-17 10:01:05 UTC"
+    },
+    {
+      "name": "DihedralD6GroupRingOrthogonalProjectors",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "statement_lines": 91,
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/K6KalmanStinespringObservability.lean",
+      "source_module": "K6KalmanStinespringObservability",
+      "source_theorem": "K6KalmanStinespringObservability.d6_eight_projectors_pairwise_orthogonal",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/DihedralD6GroupRingOrthogonalProjectors/axioms.log",
+      "compile_seconds": 1.251,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/DihedralD6GroupRingOrthogonalProjectors/compile.log",
+      "exports": {
+        "challenge_file": "exports/DihedralD6GroupRingOrthogonalProjectorsProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1405098,
+        "challenge_zst_bytes": 235725,
+        "challenge_raw_sha256": "6b25277ec889afd9f6ca81071c2ce3139d1cc5fb3924745e7de05227202d38b9",
+        "challenge_zst_sha256": "452e1313833781c16e86ad28640a9422e2cd7f243cb42eab7937a91fe3bb44e2",
+        "challenge_export_seconds": 0.2672,
+        "solution_file": "exports/DihedralD6GroupRingOrthogonalProjectorsProved.solution.ndjson.zst",
+        "solution_raw_bytes": 4709148,
+        "solution_zst_bytes": 819272,
+        "solution_raw_sha256": "f2088564277bd8b58102e353dac2c8396fe6e244f6f03070cc601b54615a8d00",
+        "solution_zst_sha256": "ba97b883a027ce378b22ee40da8623a6077a2ddc789fa068600e18cce55ed713",
+        "solution_export_seconds": 0.3512
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.5575,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7932,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.7966,
+          "declarations": 1463,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 0.3981,
+          "threads": 1,
+          "declarations": 1628,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.5697,
+          "declarations": 1462,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.065,
+          "declarations": 1462,
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 9.8086,
+          "verdict": "Your solution is okay!",
+          "log": "logs/DihedralD6GroupRingOrthogonalProjectors/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 22.0611,
+      "checked_at_utc": "2026-12-17 10:00:51 UTC"
+    },
+    {
+      "name": "SteinerOpenProblem15AllK",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "statement_lines": 60,
+      "source_file": "NewIdeas/active_spine/erdos_coloring_frontiers/cochromatic_p15/SteinerProblem15AllK.lean",
+      "source_module": "SteinerProblem15AllK",
+      "source_theorem": "CochromaticMycielski.steiner_problem_1_5_infinitely_many",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/SteinerOpenProblem15AllK/axioms.log",
+      "compile_seconds": 0.4928,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/SteinerOpenProblem15AllK/compile.log",
+      "exports": {
+        "challenge_file": "exports/SteinerOpenProblem15AllKProved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 4432131,
+        "challenge_zst_bytes": 789918,
+        "challenge_raw_sha256": "aec526c925a86faa43d0b2a3d9b7d5efcfeb549176d389c7015ce6812ece9903",
+        "challenge_zst_sha256": "577a30146e04b4bc47ac303476272e490dfd61e83384c3c961de1bb7ea5aab72",
+        "challenge_export_seconds": 0.3505,
+        "solution_file": "exports/SteinerOpenProblem15AllKProved.solution.ndjson.zst",
+        "solution_raw_bytes": 11769572,
+        "solution_zst_bytes": 2029323,
+        "solution_raw_sha256": "d0e7b5a999338179d3e774f66b6d8ebe4e7860a4919a56f338de5f9a46b8b24f",
+        "solution_zst_sha256": "4c3fbf5ed29cf7bcac348bc1167c459dbecb63fd23190da866d21b62d422fabf",
+        "solution_export_seconds": 0.7191
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.6174,
+          "log": "logs/SteinerOpenProblem15AllK/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.0004,
+          "log": "logs/SteinerOpenProblem15AllK/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 2.3355,
+          "declarations": 2365,
+          "log": "logs/SteinerOpenProblem15AllK/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 1.2822,
+          "threads": 1,
+          "declarations": 2620,
+          "log": "logs/SteinerOpenProblem15AllK/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 3.6182,
+          "declarations": 2364,
+          "log": "logs/SteinerOpenProblem15AllK/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 4.2983,
+          "declarations": 2364,
+          "log": "logs/SteinerOpenProblem15AllK/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 14.3454,
+          "verdict": "Your solution is okay!",
+          "log": "logs/SteinerOpenProblem15AllK/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 31.2792,
+      "checked_at_utc": "2026-12-17 10:01:09 UTC"
+    },
+    {
+      "name": "PropertyBLowerBoundM6Ge65",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "statement_lines": 317,
+      "source_file": "NewIdeas/active_spine/erdos_coloring_frontiers/property_b_m5/PropBLowerM6Ge65.lean",
+      "source_module": "PropBLowerM6Ge65",
+      "source_theorem": "PropBLowerM6Ge65.propertyB_m6_ge_65_all_v",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "axioms_log": "logs/PropertyBLowerBoundM6Ge65/axioms.log",
+      "compile_seconds": 0.9615,
+      "source_compile_seconds": 0.0,
+      "compile_log": "logs/PropertyBLowerBoundM6Ge65/compile.log",
+      "exports": {
+        "challenge_file": "exports/PropertyBLowerBoundM6Ge65Proved.challenge.ndjson.zst",
+        "challenge_raw_bytes": 1266346,
+        "challenge_zst_bytes": 220266,
+        "challenge_raw_sha256": "ce73f9dc52e05eb1ef07ffb7227224df51fd530b8c8e7e2e1d8354a10f7fcf95",
+        "challenge_zst_sha256": "d082bd671f43864c2321438e76ce0a5077db5e3893b44b441289e40703f09c76",
+        "challenge_export_seconds": 0.2761,
+        "solution_file": "exports/PropertyBLowerBoundM6Ge65Proved.solution.ndjson.zst",
+        "solution_raw_bytes": 5780251,
+        "solution_zst_bytes": 1016573,
+        "solution_raw_sha256": "87287b2f1fd8f6fd9ee4b4122fae518226826d8c0aac14eda87b1f25408c08fc",
+        "solution_zst_sha256": "ef95b18af41319f86a536a94abd8dfb6f53ecc86153a9dcbf57fdaca4beb3da1",
+        "solution_export_seconds": 0.3989
+      },
+      "checks": {
+        "lean_default": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 25.7643,
+          "log": "logs/PropertyBLowerBoundM6Ge65/lean-default.log"
+        },
+        "lean_paranoid": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 32.669,
+          "log": "logs/PropertyBLowerBoundM6Ge65/lean-paranoid.log"
+        },
+        "lean4lean": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 31.5702,
+          "declarations": 1601,
+          "log": "logs/PropertyBLowerBoundM6Ge65/lean4lean.log"
+        },
+        "nanoda": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 24.1001,
+          "threads": 1,
+          "declarations": 1790,
+          "log": "logs/PropertyBLowerBoundM6Ge65/nanoda.log"
+        },
+        "con_leche": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 13.257,
+          "declarations": 1600,
+          "log": "logs/PropertyBLowerBoundM6Ge65/con-leche.log"
+        },
+        "con_ron": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 14.8737,
+          "declarations": 1600,
+          "log": "logs/PropertyBLowerBoundM6Ge65/con-ron.log"
+        },
+        "lake_comparator": {
+          "status": "pass",
+          "exit_code": 0,
+          "seconds": 109.575,
+          "verdict": "Your solution is okay!",
+          "log": "logs/PropertyBLowerBoundM6Ge65/judge.log"
+        }
+      },
+      "all_passed": true,
+      "total_seconds": 253.638,
+      "checked_at_utc": "2026-12-17 10:04:54 UTC"
+    }
+  ]
+}

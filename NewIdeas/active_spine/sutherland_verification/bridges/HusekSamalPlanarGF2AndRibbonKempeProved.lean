@@ -1,0 +1,10 @@
+import HusekSamalPlanarGF2AndRibbonKempe
+import TwoConeParametricCompression
+
+theorem HusekSamalPlanarGF2AndRibbonKempeProved.theoremProved :
+    HusekSamalPlanarGF2AndRibbonKempe.Statement :=
+  ⟨TwoConeParametricCompression.planar_potential_solves_husek_samal_sys2,
+   TwoConeParametricCompression.four_cydc_forces_zero_high_bits,
+   TwoConeParametricCompression.ribbon_four_face_induces_tait_kirchhoff,
+   TwoConeParametricCompression.ribbon_kempe_boundary_zero_or_two,
+   TwoConeParametricCompression.ribbon_kempe_crossed_edge_flips_by_xor⟩

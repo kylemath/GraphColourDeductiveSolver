@@ -1,0 +1,3 @@
+import KempeDeflatedTwoConeAndCherryOrthogonality
+
+theorem KempeDeflatedTwoConeAndCherryOrthogonalityProved.theoremProved : KempeDeflatedTwoConeAndCherryOrthogonality.Statement := sorry

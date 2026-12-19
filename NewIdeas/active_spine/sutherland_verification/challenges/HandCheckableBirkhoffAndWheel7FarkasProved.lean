@@ -1,0 +1,3 @@
+import HandCheckableBirkhoffAndWheel7Farkas
+
+theorem HandCheckableBirkhoffAndWheel7FarkasProved.theoremProved : HandCheckableBirkhoffAndWheel7Farkas.Statement := sorry

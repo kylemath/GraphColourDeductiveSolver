@@ -1,0 +1,3 @@
+import SteinbergerContractionFreeR14Spine
+
+theorem SteinbergerContractionFreeR14SpineProved.theoremProved : SteinbergerContractionFreeR14Spine.Statement := sorry

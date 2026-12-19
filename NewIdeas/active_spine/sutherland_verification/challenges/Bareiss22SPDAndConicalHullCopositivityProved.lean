@@ -1,0 +1,3 @@
+import Bareiss22SPDAndConicalHullCopositivity
+
+theorem Bareiss22SPDAndConicalHullCopositivityProved.theoremProved : Bareiss22SPDAndConicalHullCopositivity.Statement := sorry

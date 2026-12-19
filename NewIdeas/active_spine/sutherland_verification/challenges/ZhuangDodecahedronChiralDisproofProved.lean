@@ -1,0 +1,3 @@
+import ZhuangDodecahedronChiralDisproof
+
+theorem ZhuangDodecahedronChiralDisproofProved.theoremProved : ZhuangDodecahedronChiralDisproof.Statement := sorry

@@ -1,0 +1,11 @@
+import K6ConstantPfaffianSplittingAndAllGenusLaw
+import K6SchurPfaffianSplitting
+
+theorem K6ConstantPfaffianSplittingAndAllGenusLawProved.theoremProved :
+    K6ConstantPfaffianSplittingAndAllGenusLaw.Statement :=
+  ⟨K6SchurPfaffianSplitting.k6_s6_dimension_partition,
+   K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_0_to_1,
+   K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_1_to_2,
+   K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_gt_2,
+   K6SchurPfaffianSplitting.pfaffian_ghost_zeros_at_1_and_2,
+   K6SchurPfaffianSplitting.all_genus_master_conservation_law⟩

@@ -1,0 +1,670 @@
+{
+  "edition_title": "Multi-Kernel Verification of the Four-Colour Theorem & Further Theorems",
+  "projects": [
+    {
+      "id": "01-four-color-pure-mathlib",
+      "title": "01-four-color-pure-mathlib",
+      "subtitle": "Headline Four-Colour Theorem proofs (N = 633, 584, 583), Degree-14 Zero-Kempe wall, Pure-5 phase transition, and Contraction-Free r <= 14 spine (statements over untouched Mathlib alone)"
+    },
+    {
+      "id": "02-pareto-ear-and-twocone-compression",
+      "title": "02-pareto-ear-and-twocone-compression",
+      "subtitle": "Paper 1 & Course 2 structural theorems: (N, R) Pareto localization, s = 3 ear memory erasure, Klein-V4 4-arc blindness, Two-Cone Farkas duality, GF(2)/ribbon barriers, and DEC k-hop relays (zero-import statements)"
+    },
+    {
+      "id": "03-unitary-tait-moduli-and-barnatan-weights",
+      "title": "03-unitary-tait-moduli-and-barnatan-weights",
+      "subtitle": "Papers 4 & 5: Chiral PU(3) disproof of Zhuang's Conjecture on the Dodecahedron, girth-5 quantum-colorable snark S_70, and Bar-Natan sl(N) vs. unoriented so(N) weight breakdown (zero-import statements)"
+    },
+    {
+      "id": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "title": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "subtitle": "Paper 6: Symplectic reflection positivity, unconditional I6C genus-2 b_2 >= 228 closure, constant 130 = 115 + 15 Pfaffian splitting, Lorentzian & Two-Cone tensor-dual cross-pairings, Bareiss 22x22 SPD, and 130D no-go theorems (zero-import statements)"
+    },
+    {
+      "id": "05-erdos-coloring-frontiers",
+      "title": "05-erdos-coloring-frontiers",
+      "subtitle": "Standalone graph & hypergraph coloring frontiers: complete affirmative resolution of Steiner's Open Problem 1.5 for all k >= 4, and Erdős–Lovász Property B lower bound m(6) >= 65 (zero-import statements)"
+    }
+  ],
+  "theorems": [
+    {
+      "name": "FourColor633",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": true,
+      "statement_file": "statements/FourColor633.lean",
+      "challenge_file": "challenges/FourColor633Proved.lean",
+      "bridge_file": "bridges/FourColor633Proved.lean",
+      "statement_lines": 31,
+      "statement_imports": [
+        "Mathlib.Combinatorics.SimpleGraph.Bipartite",
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Logic.Relation",
+        "Mathlib.SetTheory.Cardinal.Finite"
+      ],
+      "source_file": "FourColor/Main.lean",
+      "source_module": "Main",
+      "source_extra_lean_paths": [],
+      "source_theorem": "four_color_planar",
+      "source_theorems_all": [
+        "four_color_euler",
+        "four_color_planar",
+        "five_color_planar",
+        "nonvacuous_K4_spherical",
+        "nonvacuous_K5_not_spherical",
+        "nonvacuous_K33_not_spherical"
+      ],
+      "what_it_says": "Proves the pure-Mathlib Four-Colour Theorem (connected Euler form V + F = E + 2 ⇒ G.Colorable 4 and general finite planar form), the Five-Colour Theorem, and Kuratowski non-vacuity (K_4 spherical; K_5 and K_{3,3} non-spherical) via 633 RSST configurations and static Two-Cone Farkas duality."
+    },
+    {
+      "name": "FourColor584",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": true,
+      "statement_file": "statements/FourColor584.lean",
+      "challenge_file": "challenges/FourColor584Proved.lean",
+      "bridge_file": "bridges/FourColor584Proved.lean",
+      "statement_lines": 26,
+      "statement_imports": [
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Logic.Relation",
+        "Mathlib.SetTheory.Cardinal.Finite"
+      ],
+      "source_file": "NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/lean584/Main584.lean",
+      "source_module": "Main584",
+      "source_extra_lean_paths": [
+        "NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/lean584/.build",
+        "NewIdeas/active_spine/route2_sub586_extremal/lean585/.build",
+        "NewIdeas/active_spine/route1_586_kernel/.build"
+      ],
+      "source_theorem": "four_color_planar_584",
+      "source_theorems_all": [
+        "four_color_euler_584",
+        "four_color_planar_584"
+      ],
+      "what_it_says": "Proves the pure-Mathlib Four-Colour Theorem (connected Euler form and general finite planar form) from strictly N = 584 ⊂ 633 pure RSST configurations (49 below RSST, 0 custom patches, zero dependency on 633 discharging)."
+    },
+    {
+      "name": "FourColor583",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": true,
+      "statement_file": "statements/FourColor583.lean",
+      "challenge_file": "challenges/FourColor583Proved.lean",
+      "bridge_file": "bridges/FourColor583Proved.lean",
+      "statement_lines": 26,
+      "statement_imports": [
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Logic.Relation",
+        "Mathlib.SetTheory.Cardinal.Finite"
+      ],
+      "source_file": "NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/lean583/Main583.lean",
+      "source_module": "Main583",
+      "source_extra_lean_paths": [
+        "NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/lean583/.build",
+        "NewIdeas/active_spine/route2_sub586_extremal/sub584_bundle/lean584/.build",
+        "NewIdeas/active_spine/route2_sub586_extremal/lean585/.build",
+        "NewIdeas/active_spine/route1_586_kernel/.build"
+      ],
+      "source_theorem": "four_color_planar_583",
+      "source_theorems_all": [
+        "four_color_euler_583",
+        "four_color_planar_583"
+      ],
+      "what_it_says": "Proves the pure-Mathlib Four-Colour Theorem (connected Euler form and general finite planar form) from N = 583 active reducible configurations (50 below RSST's 633)."
+    },
+    {
+      "name": "G132ZeroKempeWall",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": false,
+      "statement_file": "statements/G132ZeroKempeWall.lean",
+      "challenge_file": "challenges/G132ZeroKempeWallProved.lean",
+      "bridge_file": "bridges/G132ZeroKempeWallProved.lean",
+      "statement_lines": 85,
+      "statement_imports": [
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Basic.Real.Basic",
+        "Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex",
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.Combinatorics.SimpleGraph.DegreeSum",
+        "Mathlib.Data.Rat.Defs",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Logic.Relation",
+        "Mathlib.SetTheory.Cardinal.Finite"
+      ],
+      "source_file": "FourColor/ZeroKempe/G132DiskImpossibility.lean",
+      "source_module": "G132DiskImpossibility",
+      "source_extra_lean_paths": [],
+      "source_theorem": "FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
+      "source_theorems_all": [
+        "FourColor.ZeroKempe.G132DiskImpossibility.zero_kempe_deg14_unavoidability_wall",
+        "FourColor.ZeroKempe.G132DiskImpossibility.g132SingleVertDisk_no_farkas_rat",
+        "FourColor.ZeroKempe.G132DiskImpossibility.g132Wrap5TileDisk_no_farkas_rat"
+      ],
+      "what_it_says": "Degree-14 Static Zero-Kempe Unavoidability Wall (Paper 2): exhibits a 4-colorable 132-vertex Euler spherical triangulation (degrees in {5, 15}, admitting explicit r = 5 and r = 13 degree-≤14 simple-ring disks) in which no degree-≤14 simple-ring disk of any ring size r admits a rational (ℚ) or real (ℝ) Zero-Kempe Farkas certificate."
+    },
+    {
+      "name": "Pure5ZeroKempePhaseTransition",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": false,
+      "statement_file": "statements/Pure5ZeroKempePhaseTransition.lean",
+      "challenge_file": "challenges/Pure5ZeroKempePhaseTransitionProved.lean",
+      "bridge_file": "bridges/Pure5ZeroKempePhaseTransitionProved.lean",
+      "statement_lines": 53,
+      "statement_imports": [
+        "Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected",
+        "Mathlib.GroupTheory.Perm.Basic",
+        "Mathlib.Logic.Relation",
+        "Mathlib.SetTheory.Cardinal.Finite"
+      ],
+      "source_file": "FourColor/ZeroKempe/Pure5PhaseTransition.lean",
+      "source_module": "Pure5PhaseTransition",
+      "source_extra_lean_paths": [],
+      "source_theorem": "FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe",
+      "source_theorems_all": [
+        "FourColor.ZeroKempe.Pure5PhaseTransition.s8_reducible_zero_kempe",
+        "FourColor.ZeroKempe.Pure5PhaseTransition.h7_reducible_zero_kempe",
+        "FourColor.PlanarSpanFarkas.cf7_reducible_zero_kempe"
+      ],
+      "what_it_says": "Positive Static Zero-Kempe Phase Transition (Paper 2): on every finite Euler spherical map (V + F = E + 2) around a 6-ring face (or 8-ring face for cf_7), every proper 4-coloring can be recolored with zero Kempe swaps to extend to the 4-rung pure-degree-5 strip S_8 = [5^8], shaved hexagonal 2-ball H_7 = [6; 5^6], and cf_7."
+    },
+    {
+      "name": "SteinbergerContractionFreeR14Spine",
+      "project": "01-four-color-pure-mathlib",
+      "tier": "mathlib",
+      "univ_poly": false,
+      "statement_file": "statements/SteinbergerContractionFreeR14Spine.lean",
+      "challenge_file": "challenges/SteinbergerContractionFreeR14SpineProved.lean",
+      "bridge_file": "bridges/SteinbergerContractionFreeR14SpineProved.lean",
+      "statement_lines": 72,
+      "statement_imports": [
+        "Mathlib.Algebra.BigOperators.Ring.Finset",
+        "Mathlib.Data.Fintype.Basic"
+      ],
+      "source_file": "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/lean_steinberger_r14/SteinbergerAllDegSpine.lean",
+      "source_module": "SteinbergerAllDegSpine",
+      "source_extra_lean_paths": [
+        "NewIdeas/active_spine/route3_steinberger_r14/all_degree_r14/lean_steinberger_r14/.build"
+      ],
+      "source_theorem": "SteinbergerAllDeg.steinberger_hbi_spherical_contradiction",
+      "source_theorems_all": [
+        "SteinbergerAllDeg.steinberger_hbi_spherical_contradiction",
+        "SteinbergerAllDeg.high_degree_tail_strict_neg",
+        "SteinbergerAllDeg.karp_debruijn_cycle_telescope",
+        "SteinbergerAllDeg.dantzig_wolfe_convex_hull_tile_sound",
+        "SteinbergerAllDeg.dantzig_wolfe_convex_hull_seam_sound"
+      ],
+      "what_it_says": "Contraction-Free (0-C) r ≤ 14 All-Degree Three-Zone Spine (Paper 3): proves the (H, B, I) 3-zone spherical Euler discharging contradiction, asymptotic d ≥ 15 tail negativity (15·max5g < 9S), cyclic Karp De Bruijn potential telescoping, and Dantzig–Wolfe convex-hull tile and seam preservation."
+    },
+    {
+      "name": "ParetoHubSenderLocalization",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/ParetoHubSenderLocalization.lean",
+      "challenge_file": "challenges/ParetoHubSenderLocalizationProved.lean",
+      "bridge_file": "bridges/ParetoHubSenderLocalizationProved.lean",
+      "statement_lines": 43,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_extra_lean_paths": [],
+      "source_theorem": "Course2HumanProofClosure.pareto_hub_sender_drop_localization",
+      "source_theorems_all": [
+        "Course2HumanProofClosure.dischargedCharge_total_conserved",
+        "Course2HumanProofClosure.pareto_hub_sender_drop_localization"
+      ],
+      "what_it_says": "Discrete Gauss–Bonnet discharging conservation across arbitrary finite graphs Fin V, and the (N, R) Pareto Hub-Sender Localization Theorem: dropping any d ∈ {7, 8} → d ≥ 7 hub-sender rules leaves deg ≤ 6 charges identically unchanged, monotonically lowers deg ≥ 9 charges, and confines 100% of newly exposed positive-charge vertices strictly to deg ∈ {7, 8}."
+    },
+    {
+      "name": "SimplicialEarRank1MemoryErasure",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/SimplicialEarRank1MemoryErasure.lean",
+      "challenge_file": "challenges/SimplicialEarRank1MemoryErasureProved.lean",
+      "bridge_file": "bridges/SimplicialEarRank1MemoryErasureProved.lean",
+      "statement_lines": 55,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_extra_lean_paths": [],
+      "source_theorem": "Course2HumanProofClosure.earCompose_s3_suffix_forgets_dropped_endpoint",
+      "source_theorems_all": [
+        "Course2HumanProofClosure.ear_rank_collapse_chain",
+        "Course2HumanProofClosure.earStepLeft_s3_forgets_dropped_endpoint",
+        "Course2HumanProofClosure.earCompose_s3_suffix_forgets_dropped_endpoint",
+        "Course2HumanProofClosure.fan_ear_unwinding_s2_to_s3_cascade"
+      ],
+      "what_it_says": "12-state simplicial ear-transfer algebra: proves the s = 0..4 survival collapse (12 → 12 → 10 → 6 → 0), Rank-1 endpoint memory erasure across any s = 3 splitter composed with any downstream 12×12 outerplanar chain Q, and the Fan(d, d-3) s = 2 → s = 3 deterministic pinning cascade for all d ≥ 6."
+    },
+    {
+      "name": "KleinV4FourArcObstructionAndBlindness",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/KleinV4FourArcObstructionAndBlindness.lean",
+      "challenge_file": "challenges/KleinV4FourArcObstructionAndBlindnessProved.lean",
+      "bridge_file": "bridges/KleinV4FourArcObstructionAndBlindnessProved.lean",
+      "statement_lines": 59,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/Course2HumanProofClosure.lean",
+      "source_module": "Course2HumanProofClosure",
+      "source_extra_lean_paths": [],
+      "source_theorem": "Course2HumanProofClosure.klein_v4_s4_eight_eight_eight_and_round1_blind",
+      "source_theorems_all": [
+        "Course2HumanProofClosure.alternating_4arc_derived_kempe_obstruction",
+        "Course2HumanProofClosure.klein_v4_unique_alternating_pairing",
+        "Course2HumanProofClosure.klein_v4_s4_eight_eight_eight_and_round1_blind",
+        "Course2HumanProofClosure.antichain_envelope_cover_lower_bound"
+      ],
+      "what_it_says": "Derives the alternating 4-arc Kempe obstruction from planar Jordan chord-crossing, proves the Klein-V_4 24 = 8 + 8 + 8 partition leaving 8 / 24 4-arcs Round-1 blind under Two-Cone (θ_0, θ_1), and proves the n ≤ m pigeonhole lower bound for pairwise-incompatible envelope covers."
+    },
+    {
+      "name": "TwoConeFarkasAndBitwiseEnvelope",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/TwoConeFarkasAndBitwiseEnvelope.lean",
+      "challenge_file": "challenges/TwoConeFarkasAndBitwiseEnvelopeProved.lean",
+      "bridge_file": "bridges/TwoConeFarkasAndBitwiseEnvelopeProved.lean",
+      "statement_lines": 53,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/TwoConeParametricCompression.lean",
+      "source_module": "TwoConeParametricCompression",
+      "source_extra_lean_paths": [],
+      "source_theorem": "TwoConeParametricCompression.two_cone_c_farkas_reducible",
+      "source_theorems_all": [
+        "TwoConeParametricCompression.two_cone_c_farkas_reducible",
+        "TwoConeParametricCompression.tau12_symmetric_two_cone_c_farkas",
+        "TwoConeParametricCompression.envelope_bitwise_and_not_certifies_d_farkas"
+      ],
+      "what_it_says": "Universal static Two-Cone (w_3 = 0) C-Farkas duality over arbitrary finite ring-coloring spaces Fin n, τ_{12}-involution certificate halving to 1-cubes only, and O(1) bitwise AND-NOT D-Farkas envelope certification."
+    },
+    {
+      "name": "HandCheckableBirkhoffAndWheel7Farkas",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/HandCheckableBirkhoffAndWheel7Farkas.lean",
+      "challenge_file": "challenges/HandCheckableBirkhoffAndWheel7FarkasProved.lean",
+      "bridge_file": "bridges/HandCheckableBirkhoffAndWheel7FarkasProved.lean",
+      "statement_lines": 150,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_i6c_b2_and_fano/UnconditionalI6CB2AndFanoE6.lean",
+      "source_module": "UnconditionalI6CB2AndFanoE6",
+      "source_extra_lean_paths": [],
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.birkhoff_diamond_9orbit_hand_checkable_twocone_farkas",
+      "source_theorems_all": [
+        "UnconditionalI6CB2AndFanoE6.birkhoff_diamond_9orbit_hand_checkable_twocone_farkas",
+        "UnconditionalI6CB2AndFanoE6.wheel7_single_orbit_twocone_farkas"
+      ],
+      "what_it_says": "Synthesizes all 183 V_4-normalized proper 6-ring colorings (|S_0| = 96) and 546 proper 7-ring colorings (|S_0| = 504), certifying Birkhoff's diamond cf_0 via a 9-orbit single-digit Two-Cone (w_3 = 0) Farkas vector (max |w| = 9) and Wheel(7) = [7; 5^7] via a single ±1 D_7-orbit."
+    },
+    {
+      "name": "HusekSamalPlanarGF2AndRibbonKempe",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/HusekSamalPlanarGF2AndRibbonKempe.lean",
+      "challenge_file": "challenges/HusekSamalPlanarGF2AndRibbonKempeProved.lean",
+      "bridge_file": "bridges/HusekSamalPlanarGF2AndRibbonKempeProved.lean",
+      "statement_lines": 21,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_b_symbolic_kempe/TwoConeParametricCompression.lean",
+      "source_module": "TwoConeParametricCompression",
+      "source_extra_lean_paths": [],
+      "source_theorem": "TwoConeParametricCompression.planar_potential_solves_husek_samal_sys2",
+      "source_theorems_all": [
+        "TwoConeParametricCompression.planar_potential_solves_husek_samal_sys2",
+        "TwoConeParametricCompression.four_cydc_forces_zero_high_bits",
+        "TwoConeParametricCompression.ribbon_four_face_induces_tait_kirchhoff",
+        "TwoConeParametricCompression.ribbon_kempe_boundary_zero_or_two",
+        "TwoConeParametricCompression.ribbon_kempe_crossed_edge_flips_by_xor"
+      ],
+      "what_it_says": "Proves the universal all-bitwidth GF(2) planar coboundary identity solving Geelen / Hušek–Šámal System (2) identically (rank-0 planar obstruction), 4-CyDC high-bit collapse, twisted ribbon 4-face-coloring Kirchhoff conservation, {0, 2} corner-boundary parity, and projection of 𝔽_2^2 surface Kempe switches to Tait Kempe swaps."
+    },
+    {
+      "name": "TwoConeSinglePassAndDecKHopRelay",
+      "project": "02-pareto-ear-and-twocone-compression",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/TwoConeSinglePassAndDecKHopRelay.lean",
+      "challenge_file": "challenges/TwoConeSinglePassAndDecKHopRelayProved.lean",
+      "bridge_file": "bridges/TwoConeSinglePassAndDecKHopRelayProved.lean",
+      "statement_lines": 35,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/K6KalmanStinespringObservability.lean",
+      "source_module": "K6KalmanStinespringObservability",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6KalmanStinespringObservability.two_cone_swap12_inductive_invariance",
+      "source_theorems_all": [
+        "K6KalmanStinespringObservability.two_cone_swap12_inductive_invariance",
+        "K6KalmanStinespringObservability.dec_khop_relay_chain_zero_splash_and_conservation"
+      ],
+      "what_it_says": "Proves inductive τ_{12}-symmetry and single-pass evaluation F_1 U_t x && F_1 U_t (τ x) across all Two-Cone Kempe rounds t ∈ ℕ and arbitrary ring sizes, paired with arbitrary-length k-hop DEC zero-splash Kirchhoff relay conservation across degree-6 chains."
+    },
+    {
+      "name": "ZhuangDodecahedronChiralDisproof",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/ZhuangDodecahedronChiralDisproof.lean",
+      "challenge_file": "challenges/ZhuangDodecahedronChiralDisproofProved.lean",
+      "bridge_file": "bridges/ZhuangDodecahedronChiralDisproofProved.lean",
+      "statement_lines": 145,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/definition_hunt/ZhuangDodecahedronDisproof.lean",
+      "source_module": "ZhuangDodecahedronDisproof",
+      "source_extra_lean_paths": [],
+      "source_theorem": "ZhuangDodecahedronDisproof.chiral_twin_disjoint_components",
+      "source_theorems_all": [
+        "ZhuangDodecahedronDisproof.all_unit_norm",
+        "ZhuangDodecahedronDisproof.all_vertex_orth",
+        "ZhuangDodecahedronDisproof.all_lines_distinct",
+        "ZhuangDodecahedronDisproof.trivial_pu3_stabilizer_minors",
+        "ZhuangDodecahedronDisproof.chiral_twin_disjoint_components",
+        "ZhuangDodecahedronDisproof.f11_root_valid"
+      ],
+      "what_it_says": "Counterexample to Zhuang's Conjecture 1 (Paper 4): over ℤ[s]/(s^4 + s^2 - 1), the 30 Dodecahedron edge vectors satisfy unit norm, exact vertex-triple orthogonality, 435/435 distinct lines in ℝℙ^2, trivial PU(3)-stabilizer, and chiral non-unitary antipodal twin separation (yielding two disjoint smooth 8D PU(3) components with H_3, H_5 ≠ 0)."
+    },
+    {
+      "name": "QuantumColorableSnarkS70",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/QuantumColorableSnarkS70.lean",
+      "challenge_file": "challenges/QuantumColorableSnarkS70Proved.lean",
+      "bridge_file": "bridges/QuantumColorableSnarkS70Proved.lean",
+      "statement_lines": 132,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/definition_hunt/QuantumSnarkS70.lean",
+      "source_module": "QuantumSnarkS70",
+      "source_extra_lean_paths": [],
+      "source_theorem": "QuantumSnarkS70.blockB_exhaustive_parity_flip",
+      "source_theorems_all": [
+        "QuantumSnarkS70.s70_simple_cubic",
+        "QuantumSnarkS70.s70_bridgeless",
+        "QuantumSnarkS70.s70_girth_eq_5",
+        "QuantumSnarkS70.blockB_exhaustive_parity_flip",
+        "QuantumSnarkS70.r5_embedding_valid",
+        "QuantumSnarkS70.odd_5cycle_bool_contradiction",
+        "QuantumSnarkS70.trig_4pi5_interval_certified"
+      ],
+      "what_it_says": "Girth-5 Quantum-Colorable Snark S_70 = double(R_5) (Paper 4 Theorem C): certifies that S_70 is a 70-vertex, 105-edge simple bridgeless cubic graph of exact girth 5 whose five embedded Petersen-minus-P_3 blocks force an odd-5-cycle parity contradiction (#Tait = 0, χ' = 4), together with the 10^18-scale trigonometric enclosure anchoring its Newton–Kantorovich real orthogonal representation (ξ_ℝ = χ_q = 3 < 4)."
+    },
+    {
+      "name": "BarNatanLieSkeinAndBernsteinControls",
+      "project": "03-unitary-tait-moduli-and-barnatan-weights",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/BarNatanLieSkeinAndBernsteinControls.lean",
+      "challenge_file": "challenges/BarNatanLieSkeinAndBernsteinControlsProved.lean",
+      "bridge_file": "bridges/BarNatanLieSkeinAndBernsteinControlsProved.lean",
+      "statement_lines": 265,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/definition_hunt/BarNatanSlNBernstein.lean",
+      "source_module": "BarNatanSlNBernstein",
+      "source_extra_lean_paths": [],
+      "source_theorem": "BarNatanSlNBernstein.ihx_jacobi_skein_verified",
+      "source_theorems_all": [
+        "BarNatanSlNBernstein.barnatan_bernstein_identity_controls",
+        "BarNatanSlNBernstein.ihx_jacobi_skein_verified"
+      ],
+      "what_it_says": "Bar-Natan sl(N) Ribbon-Web Bernstein Equivalence & IHX/Jacobi Skein Law (Paper 5): verifies from first-principles 2^(V-1) face-cycle state sums that W_{sl(N)}(G, σ) equals its [0, 1/4]-Bernstein reconstruction across 9 planar, bridged, and toroidal cubic benchmarks (vanishing on bridged G, K_{3,3}⊂T^2, and Petersen⊂T^2) and satisfies the 3-term IHX (Jacobi) Lie skein identity W_I = W_H - W_X."
+    },
+    {
+      "name": "SymplecticS4S5UniversalPositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/SymplecticS4S5UniversalPositivity.lean",
+      "challenge_file": "challenges/SymplecticS4S5UniversalPositivityProved.lean",
+      "bridge_file": "bridges/SymplecticS4S5UniversalPositivityProved.lean",
+      "statement_lines": 86,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/SymplecticHilbertPositivity.lean",
+      "source_module": "SymplecticHilbertPositivity",
+      "source_extra_lean_paths": [],
+      "source_theorem": "SymplecticHilbertPositivity.k5_universal_gt_blocks_pos_def_all_pos_rat",
+      "source_theorems_all": [
+        "SymplecticHilbertPositivity.k4_universal_hilbert_pos_def_all_pos_rat",
+        "SymplecticHilbertPositivity.k5_universal_gt_blocks_pos_def_all_pos_rat",
+        "SymplecticHilbertPositivity.k6_weyl_hook_eigenmode_roots",
+        "SymplecticHilbertPositivity.euler_planar_cubic_cyclic_cut_ceiling"
+      ],
+      "what_it_says": "Symplectic Reflection Positivity & k* = 6 Deligne–Weyl Threshold (Paper 6): proves universal strict positive definiteness across all positive rationals u = p/q > 0 of all S_4 (k = 4) and S_5 Gelfand–Tsetlin (k = 5) symplectic Schur blocks, the k = 6 Weyl hook sign reversal (< 0 on (1, 2), > 0 on (2, ∞)), and Euler's planar cyclic-cut ceiling λ_c ≤ 5 < 6."
+    },
+    {
+      "name": "UnconditionalI6CGenus2Positivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/UnconditionalI6CGenus2Positivity.lean",
+      "challenge_file": "challenges/UnconditionalI6CGenus2PositivityProved.lean",
+      "bridge_file": "bridges/UnconditionalI6CGenus2PositivityProved.lean",
+      "statement_lines": 132,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_i6c_b2_and_fano/UnconditionalI6CB2AndFanoE6.lean",
+      "source_module": "UnconditionalI6CB2AndFanoE6",
+      "source_extra_lean_paths": [],
+      "source_theorem": "UnconditionalI6CB2AndFanoE6.unconditional_i6c_R2_delta2_b2_positivity",
+      "source_theorems_all": [
+        "UnconditionalI6CB2AndFanoE6.genus2_six_unit_master_identity",
+        "UnconditionalI6CB2AndFanoE6.i6c_genus2_sharp_universal_ceiling_n_le_13",
+        "UnconditionalI6CB2AndFanoE6.bell203_p6_corner_classification",
+        "UnconditionalI6CB2AndFanoE6.unconditional_i6c_R2_delta2_b2_positivity",
+        "UnconditionalI6CB2AndFanoE6.symplectic_wallach_staircase_k8_hook_law"
+      ],
+      "what_it_says": "Unconditional Resolution of Paper 6 Conjecture 7.2: proves the 6-unit genus-2 master conservation identity P_ex + (f_4 - p_4) + S_5 = 6, exhaustive 203-Bell length-6 Petrie corner classification, sharp |V(C)| ≤ 13 ceiling, unconditional quadratic positivity R_2 ≥ 108, δ_2 ≥ 196, b_2 ≥ 228 > 0 on every I6C triangulation, and the k = 8 Wallach hook sign law at u*_8 = 4."
+    },
+    {
+      "name": "K6ConstantPfaffianSplittingAndAllGenusLaw",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/K6ConstantPfaffianSplittingAndAllGenusLaw.lean",
+      "challenge_file": "challenges/K6ConstantPfaffianSplittingAndAllGenusLawProved.lean",
+      "bridge_file": "bridges/K6ConstantPfaffianSplittingAndAllGenusLawProved.lean",
+      "statement_lines": 28,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_schur_pfaffian/K6SchurPfaffianSplitting.lean",
+      "source_module": "K6SchurPfaffianSplitting",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6SchurPfaffianSplitting.all_genus_master_conservation_law",
+      "source_theorems_all": [
+        "K6SchurPfaffianSplitting.k6_s6_dimension_partition",
+        "K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_0_to_1",
+        "K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_1_to_2",
+        "K6SchurPfaffianSplitting.pfaffian_ghost_signs_regime_gt_2",
+        "K6SchurPfaffianSplitting.pfaffian_ghost_zeros_at_1_and_2",
+        "K6SchurPfaffianSplitting.all_genus_master_conservation_law"
+      ],
+      "what_it_says": "Proves the S_6-isotypic 130 = 115 + 15 dimension splitting, the complete 5-regime rational sign & root phase diagram on (0, ∞) for the three constant Pfaffian ghost eigenmodes ([6], [4,2], [2,2,2]), and the universally quantified All-Genus Master Conservation Law 6(g - 1) = P_ex + (f_4 - p_4) + S_5."
+    },
+    {
+      "name": "K6Hex33EquatorDualityAndLorentzianCone",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/K6Hex33EquatorDualityAndLorentzianCone.lean",
+      "challenge_file": "challenges/K6Hex33EquatorDualityAndLorentzianConeProved.lean",
+      "bridge_file": "bridges/K6Hex33EquatorDualityAndLorentzianConeProved.lean",
+      "statement_lines": 165,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_forward_cone/K6ForwardConePositivity.lean",
+      "source_module": "K6ForwardConePositivity",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6ForwardConePositivity.lorentzian_cone_step_universal",
+      "source_theorems_all": [
+        "K6ForwardConePositivity.pent2_hex33_all_six_eigenvalues_pos_all_u_pos",
+        "K6ForwardConePositivity.monotone_fiber_dominance_all_depths",
+        "K6ForwardConePositivity.lorentzian_cone_step_universal"
+      ],
+      "what_it_says": "Proves all-u > 0 strict positivity of the 6 shared Pent2_s(u) & Hex33_s(u) 5-cut equator-duality eigenvalue polynomials (with strict minimum 2(3u + 10)), all-depth hypercube fiber dominance, and universal single-step Lorentzian second-order cone preservation certified via bordering diagonal-dominance + sum-of-squares."
+    },
+    {
+      "name": "K6DualSosCrossPairingPolarization",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/K6DualSosCrossPairingPolarization.lean",
+      "challenge_file": "challenges/K6DualSosCrossPairingPolarizationProved.lean",
+      "bridge_file": "bridges/K6DualSosCrossPairingPolarizationProved.lean",
+      "statement_lines": 156,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6CrossPairingPositivity.lean",
+      "source_module": "K6CrossPairingPositivity",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6CrossPairingPositivity.bilinear_pos_of_dual_sos_polarization",
+      "source_theorems_all": [
+        "K6CrossPairingPositivity.cauchy_schwarz_int_vec",
+        "K6CrossPairingPositivity.dual_functional_pos_of_cholesky_witness",
+        "K6CrossPairingPositivity.lorentzian_cone_step_cs_universal",
+        "K6CrossPairingPositivity.bilinear_pos_of_dual_sos_polarization"
+      ],
+      "what_it_says": "Proves the integer Cauchy–Schwarz inequality, Cholesky dual-cone positivity, Cauchy–Schwarz Lorentzian cone preservation, and the Dual-Factor SOS + Polarization Bilinear Positivity Theorem establishing strict cross-pairing positivity v_1^T H v_2 > 0 across arbitrary pairs v_1, v_2 in a Lorentzian cone."
+    },
+    {
+      "name": "Universal130DSingleLyapunovAndMultiConeNoGo",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/Universal130DSingleLyapunovAndMultiConeNoGo.lean",
+      "challenge_file": "challenges/Universal130DSingleLyapunovAndMultiConeNoGoProved.lean",
+      "bridge_file": "bridges/Universal130DSingleLyapunovAndMultiConeNoGoProved.lean",
+      "statement_lines": 44,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6BrauerSynthesisAnd130dNoGo.lean",
+      "source_module": "K6BrauerSynthesisAnd130dNoGo",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6BrauerSynthesisAnd130dNoGo.universal_all_signature_single_lyapunov_nogo",
+      "source_theorems_all": [
+        "K6BrauerSynthesisAnd130dNoGo.universal_all_signature_single_lyapunov_nogo",
+        "K6BrauerSynthesisAnd130dNoGo.multi_lorentzian_slemma_rank_obstruction",
+        "K6BrauerSynthesisAnd130dNoGo.collatz_wielandt_multi_lorentzian_slemma_nogo"
+      ],
+      "what_it_says": "130D Single-Lyapunov & Collatz–Wielandt Multi-Cone S-Lemma Impossibility Theorems (Paper 6): rules out any single quadratic Lyapunov matrix M of arbitrary signature (k_+, k_-, k_0) across intersecting Perron/ghost eigenspaces, proves the Multi-Lorentzian hyperplane-kernel rank obstruction, and rules out R-cone Multi-S-Lemma dominance whenever a hyperplane-kernel eigenvector exists (forcing R ≥ 22 on ℝ^130)."
+    },
+    {
+      "name": "KempeDeflatedTwoConeAndCherryOrthogonality",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/KempeDeflatedTwoConeAndCherryOrthogonality.lean",
+      "challenge_file": "challenges/KempeDeflatedTwoConeAndCherryOrthogonalityProved.lean",
+      "bridge_file": "bridges/KempeDeflatedTwoConeAndCherryOrthogonalityProved.lean",
+      "statement_lines": 91,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_k6_all_u_cross_and_nogo/K6SubUnitaryCrossAndR130Tait.lean",
+      "source_module": "K6SubUnitaryCrossAndR130Tait",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6SubUnitaryCrossAndR130Tait.kempe_deflated_two_cone_bilinear_pos_universal",
+      "source_theorems_all": [
+        "K6SubUnitaryCrossAndR130Tait.bilinear_pos_of_two_cone_tensor_dual_polarization",
+        "K6SubUnitaryCrossAndR130Tait.kempe_deflated_two_cone_bilinear_pos_universal",
+        "K6SubUnitaryCrossAndR130Tait.r130_strict_i6c_hex01_perron_cherry_orthogonality_and_closed_cone_nogo"
+      ],
+      "what_it_says": "Sub-unitary Two-Cone Tensor-Dual F^T W F Polarization, Kempe-Nullspace Deflation, and Closed-Cone Boundary-Orthogonality No-Go (Paper 6): proves v_1^T H v_2 > 0 on C_0 ∩ C_1 via nonnegative tensor-dual pairing + two-cone SOS error cancellation, lifts deflated k-dimensional Kempe-quotient positivity to ℝ^n, and proves that any boundary-orthogonal cherry/Perron ray pair forbids strict cross-pairing on any closed cone."
+    },
+    {
+      "name": "Bareiss22SPDAndConicalHullCopositivity",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/Bareiss22SPDAndConicalHullCopositivity.lean",
+      "challenge_file": "challenges/Bareiss22SPDAndConicalHullCopositivityProved.lean",
+      "bridge_file": "bridges/Bareiss22SPDAndConicalHullCopositivityProved.lean",
+      "statement_lines": 125,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/K6Hex33GlobalPositivity.lean",
+      "source_module": "K6Hex33GlobalPositivity",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6Hex33GlobalPositivity.bipent33_0_hex33_0_strict_pos",
+      "source_theorems_all": [
+        "K6Hex33GlobalPositivity.isBareissPD_implies_quadForm_pos",
+        "K6Hex33GlobalPositivity.pent2_0_hex33_0_strict_pos",
+        "K6Hex33GlobalPositivity.bipent33_0_hex33_0_strict_pos",
+        "K6Hex33GlobalPositivity.snark_u1_positive_yet_u0_tait_zero",
+        "K6Hex33GlobalPositivity.kempe_core_domination_forces_u0_tait_pos",
+        "K6Hex33GlobalPositivity.strict_conical_positivity_from_pos_rayGram",
+        "K6Hex33GlobalPositivity.conical_positivity_coexists_with_linear_span_indefiniteness"
+      ],
+      "what_it_says": "Recursive Fraction-Free Bareiss SPD Engine, 22×22 Unsymmetrized Hex33 Pullback Positivity, Kempe-Core Snark Domination, and Conical Hull Copositivity (Paper 6): certifies x^T G x > 0 for all nonzero x ∈ ℤ^22 on both Pent2_0·Hex33_0 and non-self-adjoint Bipent33_0·Hex33_0, separates snark u = 1 > 0 from u = 0 (#Tait = 0), and proves strict conical hull positivity can coexist with full-span linear indefiniteness."
+    },
+    {
+      "name": "DihedralD6GroupRingOrthogonalProjectors",
+      "project": "04-symplectic-hilbert-positivity-and-k6-cones",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/DihedralD6GroupRingOrthogonalProjectors.lean",
+      "challenge_file": "challenges/DihedralD6GroupRingOrthogonalProjectorsProved.lean",
+      "bridge_file": "bridges/DihedralD6GroupRingOrthogonalProjectorsProved.lean",
+      "statement_lines": 91,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/pathway_a_positivity/lean_sp2u_hilbert/K6KalmanStinespringObservability.lean",
+      "source_module": "K6KalmanStinespringObservability",
+      "source_extra_lean_paths": [],
+      "source_theorem": "K6KalmanStinespringObservability.d6_eight_projectors_pairwise_orthogonal",
+      "source_theorems_all": [
+        "K6KalmanStinespringObservability.d6_generators_relations",
+        "K6KalmanStinespringObservability.d6_eight_projectors_partition_of_unity",
+        "K6KalmanStinespringObservability.d6_eight_projectors_scaled_idempotent",
+        "K6KalmanStinespringObservability.d6_eight_projectors_pairwise_orthogonal",
+        "K6KalmanStinespringObservability.kalman_stinespring_finsler_positivity_law"
+      ],
+      "what_it_says": "Integer Group-Ring ℤ[D_6] Orthogonal Partition of Unity & 1-Step Kalman–Stinespring Finsler Law (Paper 6): proves in ℤ[D_6] that the 8 dihedral subblock projectors (A_1, A_2, B_1, B_2, E_{1+}, E_{1-}, E_{2+}, E_{2-}) sum to 12·1, satisfy P_i^2 = 12 P_i, and satisfy P_i P_j = 0 across all 56 pairs i ≠ j, together with Kalman–Stinespring observability pencil positivity."
+    },
+    {
+      "name": "SteinerOpenProblem15AllK",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/SteinerOpenProblem15AllK.lean",
+      "challenge_file": "challenges/SteinerOpenProblem15AllKProved.lean",
+      "bridge_file": "bridges/SteinerOpenProblem15AllKProved.lean",
+      "statement_lines": 60,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/erdos_coloring_frontiers/cochromatic_p15/SteinerProblem15AllK.lean",
+      "source_module": "SteinerProblem15AllK",
+      "source_extra_lean_paths": [],
+      "source_theorem": "CochromaticMycielski.steiner_problem_1_5_infinitely_many",
+      "source_theorems_all": [
+        "CochromaticMycielski.mycielski_cochromatic_succ_of_indep",
+        "CochromaticMycielski.mycielski_cochromatic_plus2",
+        "CochromaticMycielski.steiner_problem_1_5_all_k",
+        "CochromaticMycielski.steiner_problem_1_5_infinitely_many"
+      ],
+      "what_it_says": "Mycielski Cochromatic Dichotomy & Complete Resolution of Steiner's Open Problem 1.5 (arXiv:2408.02400v2) for ALL k ≥ 4: proves ζ(μ(G)) = ζ(G) + 1 when G has an optimal cochromatic partition with an independent class and ζ(μ(G)) = ζ(G) + 2 otherwise, and constructs infinitely many K_5-free graphs (ω < 5) of arbitrarily large order n ≥ M with ζ(G) = k and χ(G) = k + 3 for every k ≥ 4."
+    },
+    {
+      "name": "PropertyBLowerBoundM6Ge65",
+      "project": "05-erdos-coloring-frontiers",
+      "tier": "zero_import",
+      "univ_poly": false,
+      "statement_file": "statements/PropertyBLowerBoundM6Ge65.lean",
+      "challenge_file": "challenges/PropertyBLowerBoundM6Ge65Proved.lean",
+      "bridge_file": "bridges/PropertyBLowerBoundM6Ge65Proved.lean",
+      "statement_lines": 317,
+      "statement_imports": [],
+      "source_file": "NewIdeas/active_spine/erdos_coloring_frontiers/property_b_m5/PropBLowerM6Ge65.lean",
+      "source_module": "PropBLowerM6Ge65",
+      "source_extra_lean_paths": [],
+      "source_theorem": "PropBLowerM6Ge65.propertyB_m6_ge_65_all_v",
+      "source_theorems_all": [
+        "PropBLowerM6Ge65.schoenheimLB_mono",
+        "PropBLowerM6Ge65.propertyB_m6_ge_65_all_v"
+      ],
+      "what_it_says": "Unconditional World-Record Lower Bound m(6) ≥ 65 for Erdős–Lovász Property B (Erdős #901, improving Grill–Linzmayer 2024's m(6) ≥ 64): eliminates 11 ≤ v ≤ 26 by balanced random coloring (> 64), 27 ≤ v ≤ 42 across every admissible minimum degree d_1 via exact rational multi-locked Pluhár greedy-coloring trees (Methods A, B, and C), and all v ≥ 43 via Schoenheim monotonicity (schoenheimLB 6 43 = 65 > 64)."
+    }
+  ]
+}

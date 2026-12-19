@@ -1,0 +1,3 @@
+import Pure5ZeroKempePhaseTransition
+
+theorem Pure5ZeroKempePhaseTransitionProved.theoremProved : Pure5ZeroKempePhaseTransition.Statement := sorry

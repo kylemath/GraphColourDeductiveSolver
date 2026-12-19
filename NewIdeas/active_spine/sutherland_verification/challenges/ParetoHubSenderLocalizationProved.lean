@@ -1,0 +1,3 @@
+import ParetoHubSenderLocalization
+
+theorem ParetoHubSenderLocalizationProved.theoremProved : ParetoHubSenderLocalization.Statement := sorry

@@ -1,0 +1,3 @@
+import TwoConeFarkasAndBitwiseEnvelope
+
+theorem TwoConeFarkasAndBitwiseEnvelopeProved.theoremProved : TwoConeFarkasAndBitwiseEnvelope.Statement := sorry

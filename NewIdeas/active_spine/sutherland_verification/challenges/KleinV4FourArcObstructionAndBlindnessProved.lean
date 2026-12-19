@@ -1,0 +1,3 @@
+import KleinV4FourArcObstructionAndBlindness
+
+theorem KleinV4FourArcObstructionAndBlindnessProved.theoremProved : KleinV4FourArcObstructionAndBlindness.Statement := sorry

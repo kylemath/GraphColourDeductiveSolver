@@ -1,0 +1,9 @@
+import SymplecticS4S5UniversalPositivity
+import SymplecticHilbertPositivity
+
+theorem SymplecticS4S5UniversalPositivityProved.theoremProved :
+    SymplecticS4S5UniversalPositivity.Statement :=
+  ⟨SymplecticHilbertPositivity.k4_universal_hilbert_pos_def_all_pos_rat,
+   SymplecticHilbertPositivity.k5_universal_gt_blocks_pos_def_all_pos_rat,
+   SymplecticHilbertPositivity.k6_weyl_hook_eigenmode_roots,
+   SymplecticHilbertPositivity.euler_planar_cubic_cyclic_cut_ceiling⟩

@@ -1,0 +1,3 @@
+import SymplecticS4S5UniversalPositivity
+
+theorem SymplecticS4S5UniversalPositivityProved.theoremProved : SymplecticS4S5UniversalPositivity.Statement := sorry

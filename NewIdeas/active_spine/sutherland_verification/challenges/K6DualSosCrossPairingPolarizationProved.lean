@@ -1,0 +1,3 @@
+import K6DualSosCrossPairingPolarization
+
+theorem K6DualSosCrossPairingPolarizationProved.theoremProved : K6DualSosCrossPairingPolarization.Statement := sorry

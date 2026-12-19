@@ -1,0 +1,3 @@
+import DihedralD6GroupRingOrthogonalProjectors
+
+theorem DihedralD6GroupRingOrthogonalProjectorsProved.theoremProved : DihedralD6GroupRingOrthogonalProjectors.Statement := sorry

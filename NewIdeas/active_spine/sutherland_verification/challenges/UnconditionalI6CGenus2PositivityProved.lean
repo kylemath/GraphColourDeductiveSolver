@@ -1,0 +1,3 @@
+import UnconditionalI6CGenus2Positivity
+
+theorem UnconditionalI6CGenus2PositivityProved.theoremProved : UnconditionalI6CGenus2Positivity.Statement := sorry

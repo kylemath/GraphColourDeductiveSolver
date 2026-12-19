@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Lean 4 Proof Declaration Explorer — Four-Colour &amp; Further Theorems</title>
+  <style>
+    :root {
+      --bg: #fafaf8;
+      --panel: #ffffff;
+      --ink: #181a1f;
+      --muted: #59606d;
+      --border: #dadde3;
+      --accent: #174ea6;
+      --accent-soft: #e8f0fe;
+      --pass-bg: #e6f4ea;
+      --pass-fg: #137333;
+      --role-target: #7c2d12;
+      --role-target-bg: #ffedd5;
+      --role-stmt: #1e40af;
+      --role-stmt-bg: #dbeafe;
+      --role-bridge: #6b21a8;
+      --role-bridge-bg: #f3e8ff;
+      --role-srcthm: #065f46;
+      --role-srcthm-bg: #d1fae5;
+      --role-repo: #334155;
+      --role-repo-bg: #f1f5f9;
+      --code-bg: #f5f6f8;
+      --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+      --serif: "Source Serif 4", "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 18px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .topbar .brand {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ink);
+      margin-right: 6px;
+    }
+    .topbar select, .topbar input {
+      font-family: var(--sans);
+      font-size: 13px;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .topbar select { min-width: 260px; font-weight: 600; }
+    .topbar input { min-width: 240px; }
+    .topbar .spacer { flex: 1; }
+    .pill-pass {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--pass-bg);
+      color: var(--pass-fg);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 310px 1fr 440px;
+      height: calc(100vh - 51px);
+      overflow: hidden;
+    }
+    @media (max-width: 1180px) {
+      .workspace {
+        grid-template-columns: 260px 1fr;
+        grid-template-rows: 52% 48%;
+      }
+      .inspector { grid-column: 1 / -1; }
+    }
+
+    /* Left sidebar: declaration list */
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .sidebar-hdr {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8f9fb;
+    }
+    .sidebar-hdr .meta-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 4px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-tab {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .filter-tab.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .decl-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px;
+    }
+    .decl-item {
+      padding: 7px 9px;
+      border-radius: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      margin-bottom: 3px;
+    }
+    .decl-item:hover { background: #f3f5f8; }
+    .decl-item.selected {
+      background: var(--accent-soft);
+      border-color: #aecbfa;
+    }
+    .decl-item .d-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      word-break: break-all;
+    }
+    .decl-item .d-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .role-challenge_target { background: var(--role-target-bg); color: var(--role-target); }
+    .role-statement { background: var(--role-stmt-bg); color: var(--role-stmt); }
+    .role-bridge { background: var(--role-bridge-bg); color: var(--role-bridge); }
+    .role-source_theorem { background: var(--role-srcthm-bg); color: var(--role-srcthm); }
+    .role-repo_decl { background: var(--role-repo-bg); color: var(--role-repo); }
+
+    /* Center: interactive 2D dependency DAG */
+    .dag-pane {
+      display: flex;
+      flex-direction: column;
+      background: #f6f7f9;
+      position: relative;
+      overflow: hidden;
+    }
+    .dag-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.92);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      z-index: 2;
+      flex-wrap: wrap;
+    }
+    .dag-toolbar button {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 4px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .dag-toolbar button:hover { background: #f1f3f5; }
+    .dag-canvas-wrap {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .dag-canvas-wrap.dragging { cursor: grabbing; }
+    svg#dagSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .dag-legend {
+      position: absolute;
+      left: 12px;
+      bottom: 12px;
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 11px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    /* Right inspector: type, source, deps */
+    .inspector {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 18px;
+    }
+    .inspector h2 {
+      font-family: var(--mono);
+      font-size: 15px;
+      margin: 6px 0 4px 0;
+      word-break: break-all;
+    }
+    .inspector .loc-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin: 14px 0 6px 0;
+    }
+    pre.code-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 0;
+      white-space: pre;
+    }
+    .doc-box {
+      background: #f8fafc;
+      border-left: 3px solid var(--accent);
+      padding: 8px 11px;
+      font-size: 13px;
+      color: #2c333d;
+      border-radius: 0 5px 5px 0;
+    }
+    .dep-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .dep-chip {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      color: var(--accent);
+    }
+    .dep-chip:hover {
+      background: var(--accent-soft);
+      border-color: #aecbfa;
+    }
+    .ext-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+    .kw { color: #8250df; font-weight: 600; }
+    .cm { color: #6e7781; font-style: italic; }
+  </style>
+  <script src="data/explorer_bundle.js"></script>
+</head>
+<body>
+  <div class="topbar">
+    <a class="brand" href="../index.html">← Verification Table</a>
+    <span style="color:var(--border)">|</span>
+    <label for="thmSelect" style="font-size:12px;color:var(--muted);font-weight:600;">Theorem:</label>
+    <select id="thmSelect"></select>
+    <input id="searchBox" type="search" placeholder="Filter declarations by name, module, or type…" />
+    <div class="spacer"></div>
+    <span id="statusBadge" class="pill-pass">all kernel checks pass</span>
+  </div>
+
+  <div class="workspace">
+    <aside class="sidebar">
+      <div class="sidebar-hdr">
+        <div id="thmTitle" style="font-weight:700;font-size:13.5px;"></div>
+        <div id="thmSummary" class="meta-line"></div>
+        <div class="filter-tabs" id="roleTabs">
+          <button class="filter-tab active" data-role="all">All</button>
+          <button class="filter-tab" data-role="source_theorem">Source Thms</button>
+          <button class="filter-tab" data-role="statement">Statement</button>
+          <button class="filter-tab" data-role="bridge">Bridge</button>
+          <button class="filter-tab" data-role="repo_decl">Lemmas/Defs</button>
+        </div>
+      </div>
+      <div class="decl-list" id="declList"></div>
+    </aside>
+
+    <main class="dag-pane">
+      <div class="dag-toolbar">
+        <strong>Local Dependency Neighborhood</strong>
+        <label>Radius:
+          <select id="radiusSelect" style="padding:2px 6px;font-size:12px;">
+            <option value="1">1 hop</option>
+            <option value="2" selected>2 hops</option>
+            <option value="3">3 hops</option>
+            <option value="99">Full cone (≤120 nodes)</option>
+          </select>
+        </label>
+        <button id="btnFocusRoot" type="button">Challenge Root</button>
+        <button id="btnFocusSource" type="button">Headline Source Thm</button>
+        <button id="btnResetZoom" type="button">Reset View</button>
+        <span id="dagStats" style="color:var(--muted);margin-left:auto;"></span>
+      </div>
+      <div class="dag-canvas-wrap" id="canvasWrap">
+        <svg id="dagSvg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#94a3b8"></path>
+            </marker>
+            <marker id="arrowHi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#174ea6"></path>
+            </marker>
+          </defs>
+          <g id="dagViewport"></g>
+        </svg>
+        <div class="dag-legend">
+          <span><span class="badge role-challenge_target">target</span> Challenge theorem</span>
+          <span><span class="badge role-bridge">bridge</span> Zero-math bridge</span>
+          <span><span class="badge role-statement">statement</span> Copied statement def</span>
+          <span><span class="badge role-source_theorem">source</span> Headline source theorem</span>
+          <span><span class="badge role-repo_decl">repo</span> Supporting lemma / def</span>
+        </div>
+      </div>
+    </main>
+
+    <section class="inspector" id="inspectorPane">
+      <div style="color:var(--muted);">Select a declaration to inspect its Lean 4 kernel type, source code, and dependencies.</div>
+    </section>
+  </div>
+
+  <script>
+    const ROLE_LABELS = {
+      challenge_target: "target",
+      bridge: "bridge",
+      statement: "statement",
+      source_theorem: "source",
+      repo_decl: "repo"
+    };
+    const ROLE_COLORS = {
+      challenge_target: { fill: "#ffedd5", stroke: "#c2410c", text: "#7c2d12" },
+      bridge:           { fill: "#f3e8ff", stroke: "#7e22ce", text: "#581c87" },
+      statement:        { fill: "#dbeafe", stroke: "#1d4ed8", text: "#1e3a8a" },
+      source_theorem:   { fill: "#d1fae5", stroke: "#047857", text: "#064e3b" },
+      repo_decl:        { fill: "#ffffff", stroke: "#94a3b8", text: "#1e293b" }
+    };
+
+    let manifest = null;
+    let currentData = null;
+    let nodeByName = new Map();
+    let selectedDecl = null;
+    let activeRoleFilter = "all";
+    let panX = 40, panY = 30, scale = 1.0;
+
+    function parseQueryAndHash() {
+      const params = new URLSearchParams(window.location.search);
+      const s = params.get("s") || "";
+      let d = "";
+      if (window.location.hash.startsWith("#d=")) {
+        d = decodeURIComponent(window.location.hash.slice(3));
+      } else if (window.location.hash.length > 1) {
+        d = decodeURIComponent(window.location.hash.slice(1));
+      }
+      return { s, d };
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function highlightLean(code) {
+      const esc = escapeHtml(code);
+      return esc.split("\n").map(line => {
+        if (line.trim().startsWith("--")) {
+          return `<span class="cm">${line}</span>`;
+        }
+        return line.replace(
+          /\b(theorem|lemma|def|abbrev|structure|inductive|where|namespace|end|import|open|private|noncomputable|by|have|let|fun|forall|match|with|if|then|else|return|do)\b/g,
+          '<span class="kw">$1</span>'
+        );
+      }).join("\n");
+    }
+
+    async function loadManifest() {
+      if (window.EXPLORER_BUNDLE && window.EXPLORER_BUNDLE.manifest) {
+        return window.EXPLORER_BUNDLE.manifest;
+      }
+      const resp = await fetch("data/manifest.json");
+      return await resp.json();
+    }
+
+    async function loadTheoremData(name) {
+      if (window.EXPLORER_BUNDLE && window.EXPLORER_BUNDLE.theorems && window.EXPLORER_BUNDLE.theorems[name]) {
+        return window.EXPLORER_BUNDLE.theorems[name];
+      }
+      const resp = await fetch(`data/${encodeURIComponent(name)}.json`);
+      return await resp.json();
+    }
+
+    function populateSelect() {
+      const sel = document.getElementById("thmSelect");
+      sel.innerHTML = "";
+      const byProj = new Map();
+      for (const p of manifest.projects) byProj.set(p.id, []);
+      for (const t of manifest.theorems) {
+        if (!byProj.has(t.project)) byProj.set(t.project, []);
+        byProj.get(t.project).push(t);
+      }
+      for (const p of manifest.projects) {
+        const list = byProj.get(p.id) || [];
+        if (!list.length) continue;
+        const og = document.createElement("optgroup");
+        og.label = p.title;
+        for (const t of list) {
+          const opt = document.createElement("option");
+          opt.value = t.name;
+          opt.textContent = `${t.name} (${t.kept_declarations} decls)`;
+          og.appendChild(opt);
+        }
+        sel.appendChild(og);
+      }
+    }
+
+    function shortDeclName(name) {
+      const parts = name.split(".");
+      return parts.length <= 2 ? name : parts.slice(-2).join(".");
+    }
+
+    function renderSidebar() {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const listEl = document.getElementById("declList");
+      listEl.innerHTML = "";
+      if (!currentData) return;
+
+      for (const nd of currentData.nodes) {
+        if (activeRoleFilter !== "all" && nd.role !== activeRoleFilter) continue;
+        if (q) {
+          const hay = `${nd.name} ${nd.module} ${nd.type}`.toLowerCase();
+          if (!hay.includes(q)) continue;
+        }
+        const div = document.createElement("div");
+        div.className = "decl-item" + (nd.name === selectedDecl ? " selected" : "");
+        div.innerHTML = `
+          <div class="d-name">${escapeHtml(shortDeclName(nd.name))}</div>
+          <div class="d-sub">
+            <span class="badge role-${nd.role}">${ROLE_LABELS[nd.role] || nd.role}</span>
+            <span>${escapeHtml(nd.kind)}</span>
+            <span>· ${escapeHtml(nd.module)}</span>
+          </div>
+        `;
+        div.onclick = () => selectDeclaration(nd.name, true);
+        listEl.appendChild(div);
+      }
+    }
+
+    function renderInspector(nd) {
+      const pane = document.getElementById("inspectorPane");
+      if (!nd) {
+        pane.innerHTML = `<div style="color:var(--muted);">Declaration not found in cone.</div>`;
+        return;
+      }
+      const lineSpan = nd.line_start ? `L${nd.line_start}–L${nd.line_end}` : "";
+      const docHtml = nd.doc
+        ? `<div class="sec-label">Documentation</div><div class="doc-box">${escapeHtml(nd.doc)}</div>`
+        : "";
+      const depsHtml = nd.deps.length
+        ? nd.deps.map(d => `<span class="dep-chip" data-decl="${escapeHtml(d)}">${escapeHtml(shortDeclName(d))}</span>`).join("")
+        : `<span style="color:var(--muted);font-size:12px;">None (leaf declaration in repository cone)</span>`;
+      const usedByHtml = nd.used_by.length
+        ? nd.used_by.map(d => `<span class="dep-chip" data-decl="${escapeHtml(d)}">${escapeHtml(shortDeclName(d))}</span>`).join("")
+        : `<span style="color:var(--muted);font-size:12px;">Root target</span>`;
+      const extHtml = nd.ext_count > 0
+        ? `<div class="sec-label">Upstream Mathlib / Lean Init Leaves (${nd.ext_count})</div>
+           <div class="dep-chips">${(nd.ext_samples || []).map(s => `<span class="ext-chip">${escapeHtml(s)}</span>`).join("")}</div>`
+        : "";
+
+      pane.innerHTML = `
+        <div>
+          <span class="badge role-${nd.role}">${ROLE_LABELS[nd.role] || nd.role}</span>
+          <span class="badge" style="background:#eef2ff;color:#3730a3;">${escapeHtml(nd.kind)}</span>
+        </div>
+        <h2>${escapeHtml(nd.name)}</h2>
+        <div class="loc-line">${escapeHtml(nd.file || nd.module)} ${escapeHtml(lineSpan)}</div>
+
+        <div class="sec-label">Kernel Type Signature</div>
+        <pre class="code-box">${highlightLean(nd.type)}</pre>
+
+        ${docHtml}
+
+        <div class="sec-label">Uses Repository Declarations (${nd.deps.length})</div>
+        <div class="dep-chips">${depsHtml}</div>
+
+        <div class="sec-label">Used By (${nd.used_by.length})</div>
+        <div class="dep-chips">${usedByHtml}</div>
+
+        ${extHtml}
+
+        <div class="sec-label">Lean 4 Source</div>
+        <pre class="code-box">${highlightLean(nd.source || "")}</pre>
+      `;
+
+      pane.querySelectorAll(".dep-chip").forEach(el => {
+        el.addEventListener("click", () => selectDeclaration(el.getAttribute("data-decl"), true));
+      });
+    }
+
+    function collectSubgraph(centerName, radius) {
+      if (!nodeByName.has(centerName)) centerName = currentData.root;
+      if (radius >= 50) {
+        return currentData.nodes.slice(0, 120).map(n => n.name);
+      }
+      const keep = new Set([centerName]);
+      // Walk both upstream (used_by) and downstream (deps) within `radius`
+      let frontier = [centerName];
+      for (let step = 0; step < radius; step++) {
+        const next = [];
+        for (const u of frontier) {
+          const nd = nodeByName.get(u);
+          if (!nd) continue;
+          for (const v of nd.deps.slice(0, 18)) {
+            if (!keep.has(v) && keep.size < 90) { keep.add(v); next.push(v); }
+          }
+          for (const p of nd.used_by.slice(0, 10)) {
+            if (!keep.has(p) && keep.size < 90) { keep.add(p); next.push(p); }
+          }
+        }
+        frontier = next;
+      }
+      return Array.from(keep);
+    }
+
+    function renderDAG() {
+      const vp = document.getElementById("dagViewport");
+      vp.innerHTML = "";
+      if (!currentData || !selectedDecl) return;
+
+      const radius = parseInt(document.getElementById("radiusSelect").value, 10);
+      const subNames = collectSubgraph(selectedDecl, radius);
+      const subSet = new Set(subNames);
+
+      // Compute longest-path layer assignment inside induced DAG
+      const indeg = new Map();
+      const adj = new Map();
+      for (const u of subNames) { indeg.set(u, 0); adj.set(u, []); }
+      const edges = [];
+      for (const u of subNames) {
+        const nd = nodeByName.get(u);
+        for (const v of nd.deps) {
+          if (subSet.has(v) && u !== v) {
+            adj.get(u).push(v);
+            indeg.set(v, (indeg.get(v) || 0) + 1);
+            edges.push([u, v]);
+          }
+        }
+      }
+
+      const layer = new Map();
+      const q = [];
+      for (const u of subNames) {
+        if ((indeg.get(u) || 0) === 0) { layer.set(u, 0); q.push(u); }
+      }
+      while (q.length) {
+        const u = q.shift();
+        const lu = layer.get(u) || 0;
+        for (const v of adj.get(u) || []) {
+          layer.set(v, Math.max(layer.get(v) || 0, lu + 1));
+          indeg.set(v, indeg.get(v) - 1);
+          if (indeg.get(v) === 0) q.push(v);
+        }
+      }
+      for (const u of subNames) {
+        if (!layer.has(u)) layer.set(u, 0);
+      }
+
+      const byLayer = new Map();
+      let maxL = 0;
+      for (const u of subNames) {
+        const l = layer.get(u);
+        if (l > maxL) maxL = l;
+        if (!byLayer.has(l)) byLayer.set(l, []);
+        byLayer.get(l).push(u);
+      }
+
+      const NODE_W = 215, NODE_H = 44, GAP_X = 48, GAP_Y = 66;
+      const coords = new Map();
+      for (let l = 0; l <= maxL; l++) {
+        const row = byLayer.get(l) || [];
+        const totalW = row.length * NODE_W + Math.max(0, row.length - 1) * GAP_X;
+        const startX = Math.max(20, 480 - totalW / 2);
+        row.forEach((u, idx) => {
+          coords.set(u, { x: startX + idx * (NODE_W + GAP_X), y: 24 + l * (NODE_H + GAP_Y) });
+        });
+      }
+
+      document.getElementById("dagStats").textContent =
+        `Showing ${subNames.length} / ${currentData.kept_declarations} declarations (${edges.length} edges)`;
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      for (const [u, v] of edges) {
+        const cu = coords.get(u), cv = coords.get(v);
+        if (!cu || !cv) continue;
+        const isHi = (u === selectedDecl || v === selectedDecl);
+        const path = document.createElementNS(svgNS, "path");
+        const x1 = cu.x + NODE_W / 2, y1 = cu.y + NODE_H;
+        const x2 = cv.x + NODE_W / 2, y2 = cv.y;
+        const midY = (y1 + y2) / 2;
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", isHi ? "#174ea6" : "#cbd5e1");
+        path.setAttribute("stroke-width", isHi ? "2" : "1.25");
+        path.setAttribute("marker-end", isHi ? "url(#arrowHi)" : "url(#arrow)");
+        vp.appendChild(path);
+      }
+
+      for (const u of subNames) {
+        const nd = nodeByName.get(u);
+        const c = coords.get(u);
+        const pal = ROLE_COLORS[nd.role] || ROLE_COLORS.repo_decl;
+        const isSel = (u === selectedDecl);
+
+        const g = document.createElementNS(svgNS, "g");
+        g.setAttribute("transform", `translate(${c.x}, ${c.y})`);
+        g.style.cursor = "pointer";
+        g.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          selectDeclaration(u, true);
+        });
+
+        const rect = document.createElementNS(svgNS, "rect");
+        rect.setAttribute("width", NODE_W);
+        rect.setAttribute("height", NODE_H);
+        rect.setAttribute("rx", "6");
+        rect.setAttribute("fill", pal.fill);
+        rect.setAttribute("stroke", isSel ? "#174ea6" : pal.stroke);
+        rect.setAttribute("stroke-width", isSel ? "2.8" : "1.3");
+        g.appendChild(rect);
+
+        const t1 = document.createElementNS(svgNS, "text");
+        t1.setAttribute("x", "9");
+        t1.setAttribute("y", "18");
+        t1.setAttribute("fill", pal.text);
+        t1.setAttribute("font-family", "ui-monospace, SFMono-Regular, Menlo, monospace");
+        t1.setAttribute("font-size", "11.5");
+        t1.setAttribute("font-weight", "700");
+        const label = shortDeclName(u);
+        t1.textContent = label.length > 26 ? label.slice(0, 25) + "…" : label;
+        g.appendChild(t1);
+
+        const t2 = document.createElementNS(svgNS, "text");
+        t2.setAttribute("x", "9");
+        t2.setAttribute("y", "34");
+        t2.setAttribute("fill", "#64748b");
+        t2.setAttribute("font-size", "10.5");
+        t2.textContent = `${nd.kind} · ${nd.module}`;
+        g.appendChild(t2);
+
+        vp.appendChild(g);
+      }
+
+      applyTransform();
+    }
+
+    function applyTransform() {
+      document.getElementById("dagViewport")
+        .setAttribute("transform", `translate(${panX}, ${panY}) scale(${scale})`);
+    }
+
+    function selectDeclaration(declName, updateUrl) {
+      if (!currentData) return;
+      let target = declName;
+      if (!nodeByName.has(target)) {
+        // Suffix fallback if a short name was passed in #d=
+        for (const k of nodeByName.keys()) {
+          if (k === target || k.endsWith("." + target)) { target = k; break; }
+        }
+      }
+      if (!nodeByName.has(target)) target = currentData.root;
+      selectedDecl = target;
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("s", currentData.theorem);
+        url.hash = "d=" + encodeURIComponent(selectedDecl);
+        history.replaceState(null, "", url.toString());
+      }
+      renderSidebar();
+      renderInspector(nodeByName.get(selectedDecl));
+      renderDAG();
+    }
+
+    async function switchTheorem(thmName, initialDecl) {
+      currentData = await loadTheoremData(thmName);
+      nodeByName = new Map(currentData.nodes.map(n => [n.name, n]));
+      document.getElementById("thmSelect").value = thmName;
+      document.getElementById("thmTitle").textContent = currentData.theorem;
+      document.getElementById("thmSummary").textContent =
+        `${currentData.kept_declarations} declarations (${currentData.total_repo_constants_visited} kernel constants visited)`;
+      panX = 20; panY = 20; scale = 1.0;
+      selectDeclaration(initialDecl || currentData.source_theorem || currentData.root, true);
+    }
+
+    function setupInteractions() {
+      document.getElementById("thmSelect").addEventListener("change", (e) => {
+        switchTheorem(e.target.value, "");
+      });
+      document.getElementById("searchBox").addEventListener("input", renderSidebar);
+      document.getElementById("radiusSelect").addEventListener("change", renderDAG);
+      document.getElementById("btnFocusRoot").addEventListener("click", () => {
+        if (currentData) selectDeclaration(currentData.root, true);
+      });
+      document.getElementById("btnFocusSource").addEventListener("click", () => {
+        if (currentData) selectDeclaration(currentData.source_theorem || currentData.root, true);
+      });
+      document.getElementById("btnResetZoom").addEventListener("click", () => {
+        panX = 20; panY = 20; scale = 1.0; applyTransform();
+      });
+
+      document.querySelectorAll("#roleTabs .filter-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#roleTabs .filter-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeRoleFilter = btn.getAttribute("data-role");
+          renderSidebar();
+        });
+      });
+
+      const wrap = document.getElementById("canvasWrap");
+      let dragging = false, sx = 0, sy = 0;
+      wrap.addEventListener("mousedown", (e) => {
+        dragging = true; sx = e.clientX - panX; sy = e.clientY - panY;
+        wrap.classList.add("dragging");
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        panX = e.clientX - sx; panY = e.clientY - sy; applyTransform();
+      });
+      window.addEventListener("mouseup", () => {
+        dragging = false; wrap.classList.remove("dragging");
+      });
+      wrap.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.91;
+        scale = Math.min(2.4, Math.max(0.3, scale * factor));
+        applyTransform();
+      }, { passive: false });
+    }
+
+    (async function init() {
+      setupInteractions();
+      manifest = await loadManifest();
+      populateSelect();
+      const { s, d } = parseQueryAndHash();
+      const firstThm = (s && manifest.theorems.some(t => t.name === s))
+        ? s
+        : manifest.theorems[0].name;
+      await switchTheorem(firstThm, d);
+    })();
+  </script>
+</body>
+</html>

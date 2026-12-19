@@ -1,0 +1,3 @@
+import SimplicialEarRank1MemoryErasure
+
+theorem SimplicialEarRank1MemoryErasureProved.theoremProved : SimplicialEarRank1MemoryErasure.Statement := sorry

@@ -1,0 +1,3 @@
+import HusekSamalPlanarGF2AndRibbonKempe
+
+theorem HusekSamalPlanarGF2AndRibbonKempeProved.theoremProved : HusekSamalPlanarGF2AndRibbonKempe.Statement := sorry

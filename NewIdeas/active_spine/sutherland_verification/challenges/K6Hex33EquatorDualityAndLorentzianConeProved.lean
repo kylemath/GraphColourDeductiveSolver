@@ -1,0 +1,3 @@
+import K6Hex33EquatorDualityAndLorentzianCone
+
+theorem K6Hex33EquatorDualityAndLorentzianConeProved.theoremProved : K6Hex33EquatorDualityAndLorentzianCone.Statement := sorry

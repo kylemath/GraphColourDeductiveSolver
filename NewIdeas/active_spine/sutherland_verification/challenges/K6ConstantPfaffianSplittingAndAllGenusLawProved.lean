@@ -1,0 +1,3 @@
+import K6ConstantPfaffianSplittingAndAllGenusLaw
+
+theorem K6ConstantPfaffianSplittingAndAllGenusLawProved.theoremProved : K6ConstantPfaffianSplittingAndAllGenusLaw.Statement := sorry

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Proof Declaration Explorer Index — Lean 4 Verification Edition</title>
+  <style>
+    body {
+      font-family: "Source Serif 4", Georgia, "Times New Roman", serif;
+      max-width: 980px;
+      margin: 36px auto;
+      padding: 0 20px 60px;
+      color: #181a1f;
+      background: #fafaf8;
+      line-height: 1.55;
+    }
+    h1 { font-size: 26px; margin-bottom: 6px; }
+    h2 { font-size: 18px; margin-top: 28px; border-bottom: 1px solid #dadde3; padding-bottom: 4px; }
+    a { color: #174ea6; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .sub { color: #59606d; font-size: 14.5px; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid #dadde3; }
+    th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid #e6e8ec; vertical-align: top; }
+    th { background: #f4f5f7; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12.5px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; background: #f1f3f5; padding: 1px 5px; border-radius: 3px; }
+  </style>
+  <script src="data/explorer_bundle.js"></script>
+</head>
+<body>
+  <p><a href="../index.html">← Back to Multi-Kernel Verification Table</a></p>
+  <h1>Interactive Lean 4 Proof Declaration Explorer</h1>
+  <div class="sub">Select any verified theorem below to inspect its kernel type signatures, zero-mathematics bridge, declaration call DAG, and Lean 4 source code.</div>
+  <div id="content">Loading explorer manifest…</div>
+  <script>
+    (async function() {
+      let manifest = window.EXPLORER_BUNDLE && window.EXPLORER_BUNDLE.manifest;
+      if (!manifest) {
+        const r = await fetch("data/manifest.json");
+        manifest = await r.json();
+      }
+      const root = document.getElementById("content");
+      root.innerHTML = "";
+      for (const proj of manifest.projects) {
+        const thms = manifest.theorems.filter(t => t.project === proj.id);
+        if (!thms.length) continue;
+        const h2 = document.createElement("h2");
+        h2.textContent = proj.title;
+        root.appendChild(h2);
+        const p = document.createElement("p");
+        p.style.fontSize = "13.5px";
+        p.style.color = "#59606d";
+        p.textContent = proj.subtitle;
+        root.appendChild(p);
+        const tbl = document.createElement("table");
+        tbl.innerHTML = `<thead><tr><th>Theorem</th><th>Headline Source Declaration</th><th>Declarations in Cone</th><th>Explore</th></tr></thead>`;
+        const tb = document.createElement("tbody");
+        for (const t of thms) {
+          const tr = document.createElement("tr");
+          const url = `explore.html?s=${encodeURIComponent(t.name)}#d=${encodeURIComponent(t.source_theorem)}`;
+          tr.innerHTML = `
+            <td><strong><a href="${url}">${t.name}</a></strong></td>
+            <td><code>${t.source_theorem}</code></td>
+            <td>${t.kept_declarations} human (${t.total_repo_constants_visited} kernel constants)</td>
+            <td><a href="${url}">explore →</a></td>
+          `;
+          tb.appendChild(tr);
+        }
+        tbl.appendChild(tb);
+        root.appendChild(tbl);
+      }
+    })();
+  </script>
+</body>
+</html>

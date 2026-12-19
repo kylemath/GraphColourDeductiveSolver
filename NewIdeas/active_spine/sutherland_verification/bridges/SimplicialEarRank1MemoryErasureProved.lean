@@ -1,0 +1,8 @@
+import SimplicialEarRank1MemoryErasure
+import Course2HumanProofClosure
+
+theorem SimplicialEarRank1MemoryErasureProved.theoremProved :
+    SimplicialEarRank1MemoryErasure.Statement :=
+  ⟨Course2HumanProofClosure.ear_rank_collapse_chain,
+   Course2HumanProofClosure.earCompose_s3_suffix_forgets_dropped_endpoint,
+   Course2HumanProofClosure.fan_ear_unwinding_s2_to_s3_cascade⟩
