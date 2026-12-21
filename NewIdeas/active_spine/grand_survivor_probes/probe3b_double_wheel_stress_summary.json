@@ -1,0 +1,273 @@
+{
+  "probe": "Probe 3B: Double-Wheel Block-PSD Stress Test Across High-Degree Hubs & Planar Maps",
+  "elapsed_sec": 17.013,
+  "any_planar_DW_gt_4": false,
+  "results": [
+    {
+      "name": "K4",
+      "V": 4,
+      "deg_range": [
+        3,
+        3
+      ],
+      "global_theta_bar": 4.0,
+      "R1_wheel_strict": 4.0,
+      "DW_strict": 4.0,
+      "DW_nonstrict": 4.0,
+      "DW_max_block": 4
+    },
+    {
+      "name": "Apollonian_8",
+      "V": 8,
+      "deg_range": [
+        3,
+        6
+      ],
+      "global_theta_bar": 4.0,
+      "R1_wheel_strict": 4.0,
+      "DW_strict": 4.0,
+      "DW_nonstrict": 4.0,
+      "DW_max_block": 8
+    },
+    {
+      "name": "Bipyramid_B7",
+      "V": 9,
+      "deg_range": [
+        4,
+        7
+      ],
+      "global_theta_bar": 3.109916,
+      "R1_wheel_strict": 3.492425,
+      "DW_strict": 3.109916,
+      "DW_nonstrict": 3.109916,
+      "DW_max_block": 9
+    },
+    {
+      "name": "Bipyramid_B9",
+      "V": 11,
+      "deg_range": [
+        4,
+        9
+      ],
+      "global_theta_bar": 3.064178,
+      "R1_wheel_strict": 3.63244,
+      "DW_strict": 3.064178,
+      "DW_nonstrict": 3.064178,
+      "DW_max_block": 11
+    },
+    {
+      "name": "Bipyramid_B11",
+      "V": 13,
+      "deg_range": [
+        4,
+        11
+      ],
+      "global_theta_bar": 3.042217,
+      "R1_wheel_strict": 3.608209,
+      "DW_strict": 3.042217,
+      "DW_nonstrict": 3.042217,
+      "DW_max_block": 13
+    },
+    {
+      "name": "Gyro_B7_V16",
+      "V": 16,
+      "deg_range": [
+        5,
+        7
+      ],
+      "global_theta_bar": 3.306028,
+      "R1_wheel_strict": 4.120329,
+      "DW_strict": 3.658312,
+      "DW_nonstrict": 3.658312,
+      "DW_max_block": 10
+    },
+    {
+      "name": "Gyro_B9_V20",
+      "V": 20,
+      "deg_range": [
+        5,
+        9
+      ],
+      "global_theta_bar": 3.305407,
+      "R1_wheel_strict": 4.098454,
+      "DW_strict": 3.706202,
+      "DW_nonstrict": 3.706202,
+      "DW_max_block": 12
+    },
+    {
+      "name": "Gyro_B12_V26",
+      "V": 26,
+      "deg_range": [
+        5,
+        12
+      ],
+      "global_theta_bar": 3.260472,
+      "R1_wheel_strict": 4.066437,
+      "DW_strict": 3.751684,
+      "DW_nonstrict": 3.751683,
+      "DW_max_block": 15
+    },
+    {
+      "name": "Gyro_B15_V32",
+      "V": 32,
+      "deg_range": [
+        5,
+        15
+      ],
+      "global_theta_bar": 3.236068,
+      "R1_wheel_strict": 4.077752,
+      "DW_strict": 3.753732,
+      "DW_nonstrict": 3.753732,
+      "DW_max_block": 18
+    },
+    {
+      "name": "Barrel_7_3_V23",
+      "V": 23,
+      "deg_range": [
+        5,
+        7
+      ],
+      "global_theta_bar": 3.300925,
+      "R1_wheel_strict": 3.945024,
+      "DW_strict": 3.627935,
+      "DW_nonstrict": 3.627935,
+      "DW_max_block": 10
+    },
+    {
+      "name": "Barrel_9_3_V29",
+      "V": 29,
+      "deg_range": [
+        5,
+        9
+      ],
+      "global_theta_bar": 3.293271,
+      "R1_wheel_strict": 3.940272,
+      "DW_strict": 3.636292,
+      "DW_nonstrict": 3.636292,
+      "DW_max_block": 12
+    },
+    {
+      "name": "Barrel_12_3_V38",
+      "V": 38,
+      "deg_range": [
+        5,
+        12
+      ],
+      "global_theta_bar": 3.256952,
+      "R1_wheel_strict": 3.932581,
+      "DW_strict": 3.644119,
+      "DW_nonstrict": 3.644119,
+      "DW_max_block": 15
+    },
+    {
+      "name": "TwoAdjHub_d7",
+      "V": 13,
+      "deg_range": [
+        4,
+        10
+      ],
+      "global_theta_bar": 3.331704,
+      "R1_wheel_strict": 3.751982,
+      "DW_strict": 3.331704,
+      "DW_nonstrict": 3.331704,
+      "DW_max_block": 13
+    },
+    {
+      "name": "TwoAdjHub_d9",
+      "V": 17,
+      "deg_range": [
+        4,
+        14
+      ],
+      "global_theta_bar": 3.295255,
+      "R1_wheel_strict": 3.734446,
+      "DW_strict": 3.295255,
+      "DW_nonstrict": 3.295255,
+      "DW_max_block": 17
+    },
+    {
+      "name": "TwoAdjHub_d12",
+      "V": 23,
+      "deg_range": [
+        4,
+        20
+      ],
+      "global_theta_bar": 3.236068,
+      "R1_wheel_strict": 3.715562,
+      "DW_strict": 3.236068,
+      "DW_nonstrict": 3.236068,
+      "DW_max_block": 23
+    },
+    {
+      "name": "TwoAdjHub_d15",
+      "V": 29,
+      "deg_range": [
+        4,
+        26
+      ],
+      "global_theta_bar": 3.258246,
+      "R1_wheel_strict": 3.720644,
+      "DW_strict": 3.258247,
+      "DW_nonstrict": 3.258021,
+      "DW_max_block": 29
+    },
+    {
+      "name": "Kleetope8_488_M3",
+      "V": 45,
+      "deg_range": [
+        5,
+        8
+      ],
+      "global_theta_bar": 3.38274,
+      "R1_wheel_strict": 4.14358,
+      "DW_strict": 3.828554,
+      "DW_nonstrict": 3.828554,
+      "DW_max_block": 12
+    },
+    {
+      "name": "Snub_Tet_V16",
+      "V": 16,
+      "deg_range": [
+        5,
+        6
+      ],
+      "global_theta_bar": 3.571429,
+      "R1_wheel_strict": 4.0,
+      "DW_strict": 3.637459,
+      "DW_nonstrict": 3.637459,
+      "DW_max_block": 9
+    },
+    {
+      "name": "Snub_Bip4_V30",
+      "V": 30,
+      "deg_range": [
+        5,
+        8
+      ],
+      "global_theta_bar": 3.4,
+      "R1_wheel_strict": 4.058031,
+      "DW_strict": 3.797161,
+      "DW_nonstrict": 3.797161,
+      "DW_max_block": 11
+    },
+    {
+      "name": "Snub_Bip5_V37",
+      "V": 37,
+      "deg_range": [
+        5,
+        10
+      ],
+      "global_theta_bar": 3.359868,
+      "R1_wheel_strict": 4.067634,
+      "DW_strict": 3.804455,
+      "DW_nonstrict": 3.804455,
+      "DW_max_block": 13
+    }
+  ],
+  "K5_sanity_DW": 5.0,
+  "I12_DW_opt": 3.5,
+  "I12_DW_block_ranks": [
+    1,
+    1
+  ]
+}

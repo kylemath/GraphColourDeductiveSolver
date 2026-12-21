@@ -1,0 +1,96 @@
+{
+  "probe": "Phase 7 Probe 7F-v4: Non-Commuting M_2(C) Audit + Isaacs Flower Family J_4..J_11 at Level-1+AB",
+  "noncommuting_m2c_audit": {
+    "N": 1489,
+    "commutator_norm": 0.7071067811865475,
+    "min_eig": -1.4999501073861072e-14,
+    "max_adj_diff": 5.551115123125783e-17,
+    "max_zero_err": 2.7755575615628914e-17,
+    "max_cw_merge_err": 2.220446049250313e-16
+  },
+  "results": [
+    {
+      "name": "Flower_J4_3EC_rimL2_spokes",
+      "V": 16,
+      "N": 289,
+      "n_free": 18,
+      "t_opt": -1.7321259868186801e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 0.31
+    },
+    {
+      "name": "Flower_J5_SNARK_rimL2_spokes",
+      "V": 20,
+      "N": 361,
+      "n_free": 22,
+      "t_opt": -0.017252225117451933,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 0.49
+    },
+    {
+      "name": "Flower_J6_3EC_rimL2_spokes",
+      "V": 24,
+      "N": 433,
+      "n_free": 35,
+      "t_opt": -2.358022656120202e-10,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 0.82
+    },
+    {
+      "name": "Flower_J7_SNARK_rimL2_spokes",
+      "V": 28,
+      "N": 505,
+      "n_free": 40,
+      "t_opt": -0.00813960462332846,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 1.18
+    },
+    {
+      "name": "Flower_J8_3EC_rimL2_spokes",
+      "V": 32,
+      "N": 577,
+      "n_free": 53,
+      "t_opt": -8.977395528158557e-10,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 2.7755575615628914e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 1.72
+    },
+    {
+      "name": "Flower_J9_SNARK_rimL2_spokes",
+      "V": 36,
+      "N": 649,
+      "n_free": 58,
+      "t_opt": -0.004768370509108719,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 2.33
+    },
+    {
+      "name": "Flower_J11_SNARK_rimL2_spokes",
+      "V": 44,
+      "N": 793,
+      "n_free": 76,
+      "t_opt": -0.003140393221246984,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 4.16
+    }
+  ],
+  "elapsed_s": 13.11
+}

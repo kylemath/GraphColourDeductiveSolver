@@ -1,0 +1,298 @@
+{
+  "probe": "Wave 1D: Universal Bochner/J_0 Circle-Packing Radius Ratio rho* & Weighted Wolff Walk-GF",
+  "universal_bochner_rho_star": 1.365918,
+  "universal_bochner_grid": [
+    {
+      "rho": 1.0,
+      "c_opt": -0.402743,
+      "theta_ub": 3.48297,
+      "beats_4": true,
+      "active": [
+        [
+          1.9203,
+          1.0
+        ]
+      ]
+    },
+    {
+      "rho": 1.1,
+      "c_opt": -0.396027,
+      "theta_ub": 3.52508,
+      "beats_4": true,
+      "active": [
+        [
+          1.82256,
+          0.85955
+        ],
+        [
+          1.84211,
+          0.14045
+        ]
+      ]
+    },
+    {
+      "rho": 1.2,
+      "c_opt": -0.378477,
+      "theta_ub": 3.64217,
+      "beats_4": true,
+      "active": [
+        [
+          1.72481,
+          0.01272
+        ],
+        [
+          1.74436,
+          0.98728
+        ]
+      ]
+    },
+    {
+      "rho": 1.25,
+      "c_opt": -0.366586,
+      "theta_ub": 3.72787,
+      "beats_4": true,
+      "active": [
+        [
+          1.70526,
+          0.93443
+        ],
+        [
+          1.72481,
+          0.06557
+        ]
+      ]
+    },
+    {
+      "rho": 1.3,
+      "c_opt": -0.353058,
+      "theta_ub": 3.83239,
+      "beats_4": true,
+      "active": [
+        [
+          1.66617,
+          0.76341
+        ],
+        [
+          1.68571,
+          0.23659
+        ]
+      ]
+    },
+    {
+      "rho": 1.35,
+      "c_opt": -0.338216,
+      "theta_ub": 3.95669,
+      "beats_4": true,
+      "active": [
+        [
+          1.62707,
+          0.5059
+        ],
+        [
+          1.64662,
+          0.4941
+        ]
+      ]
+    },
+    {
+      "rho": 1.4,
+      "c_opt": -0.32235,
+      "theta_ub": 4.10222,
+      "beats_4": false,
+      "active": [
+        [
+          1.58797,
+          0.16741
+        ],
+        [
+          1.60752,
+          0.83259
+        ]
+      ]
+    },
+    {
+      "rho": 1.45,
+      "c_opt": -0.305558,
+      "theta_ub": 4.27271,
+      "beats_4": false,
+      "active": [
+        [
+          1.56842,
+          0.75484
+        ],
+        [
+          1.58797,
+          0.24516
+        ]
+      ]
+    },
+    {
+      "rho": 1.5,
+      "c_opt": -0.288088,
+      "theta_ub": 4.47116,
+      "beats_4": false,
+      "active": [
+        [
+          1.52932,
+          0.27255
+        ],
+        [
+          1.54887,
+          0.72745
+        ]
+      ]
+    },
+    {
+      "rho": 1.6,
+      "c_opt": -0.251751,
+      "theta_ub": 4.97218,
+      "beats_4": false,
+      "active": [
+        [
+          1.47068,
+          0.11588
+        ],
+        [
+          1.49023,
+          0.88412
+        ]
+      ]
+    },
+    {
+      "rho": 1.8,
+      "c_opt": -0.17761,
+      "theta_ub": 6.6303,
+      "beats_4": false,
+      "active": [
+        [
+          1.37293,
+          0.44096
+        ],
+        [
+          1.39248,
+          0.19698
+        ],
+        [
+          4.75489,
+          0.36206
+        ]
+      ]
+    },
+    {
+      "rho": 2.0,
+      "c_opt": -0.149194,
+      "theta_ub": 7.7027,
+      "beats_4": false,
+      "active": [
+        [
+          1.27519,
+          0.6017
+        ],
+        [
+          1.29474,
+          0.01629
+        ],
+        [
+          2.33083,
+          0.31912
+        ],
+        [
+          2.35038,
+          0.03273
+        ],
+        [
+          5.45865,
+          0.03016
+        ]
+      ]
+    }
+  ],
+  "weighted_wolff_controls": [
+    {
+      "name": "I12",
+      "V": 12,
+      "wolff_dist23_ub": 3.34074,
+      "best_ab": [
+        -0.5,
+        -1.0
+      ],
+      "wolff_deg_ub": 3.3407,
+      "best_dp": [
+        -1.0,
+        -0.5
+      ],
+      "wolff_cdv_dot_ub": 3.50687,
+      "best_c0": 0.875,
+      "any_beats_4": true
+    },
+    {
+      "name": "C24*",
+      "V": 14,
+      "wolff_dist23_ub": 3.50005,
+      "best_ab": [
+        0.0,
+        -1.0
+      ],
+      "wolff_deg_ub": 3.50005,
+      "best_dp": [
+        0.0,
+        0.0
+      ],
+      "wolff_cdv_dot_ub": 3.89703,
+      "best_c0": 1.125,
+      "any_beats_4": true
+    },
+    {
+      "name": "C36*",
+      "V": 20,
+      "wolff_dist23_ub": 4.05272,
+      "best_ab": [
+        0.5,
+        0.75
+      ],
+      "wolff_deg_ub": 4.34812,
+      "best_dp": [
+        0.5,
+        0.5
+      ],
+      "wolff_cdv_dot_ub": 4.64172,
+      "best_c0": 1.5,
+      "any_beats_4": false
+    },
+    {
+      "name": "Dipyr_C8",
+      "V": 10,
+      "wolff_dist23_ub": 4.01922,
+      "best_ab": [
+        -1.5,
+        -1.0
+      ],
+      "wolff_deg_ub": 3.69901,
+      "best_dp": [
+        0.5,
+        -0.5
+      ],
+      "wolff_cdv_dot_ub": 3.77158,
+      "best_c0": 1.5,
+      "any_beats_4": true
+    },
+    {
+      "name": "Kleetope_I12",
+      "V": 32,
+      "wolff_dist23_ub": 4.65158,
+      "best_ab": [
+        0.5,
+        0.75
+      ],
+      "wolff_deg_ub": 4.78458,
+      "best_dp": [
+        0.0,
+        0.5
+      ],
+      "wolff_cdv_dot_ub": 5.92754,
+      "best_c0": 1.5,
+      "any_beats_4": false
+    }
+  ],
+  "elapsed_s": 3.62
+}

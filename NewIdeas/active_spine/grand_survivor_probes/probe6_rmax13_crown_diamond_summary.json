@@ -1,0 +1,84 @@
+{
+  "probe": "Probe 6: {5,6,7} Crown15 + Diamond12 Overlap LP Ladder (r_max <= 14, 13, 12)",
+  "elapsed_s": 503.94,
+  "results": [
+    {
+      "rmax": 13,
+      "config_counts": {
+        "wave2_D": 4414,
+        "wave2_C_merge": 68,
+        "wave2_C": 407,
+        "extra_pureD": 2929,
+        "total_unique": 7818
+      },
+      "raw_tiles": 126334,
+      "alive_tiles_wheel_ac": 126334,
+      "alive_by_d": {
+        "5": 1187,
+        "6": 10913,
+        "7": 114234
+      },
+      "T6_alive": true,
+      "n_vars": 34547,
+      "n_crown15": 41023,
+      "n_diamond12": 35577,
+      "status": "CONVERGED_EXACT",
+      "t_star": 0.004280536950789861,
+      "exact_z_certified": false,
+      "exact_z_info": null,
+      "elapsed_s": 184.28
+    },
+    {
+      "rmax": 14,
+      "config_counts": {
+        "wave2_D": 5044,
+        "wave2_C_merge": 84,
+        "wave2_C": 576,
+        "extra_pureD": 8996,
+        "total_unique": 14700
+      },
+      "raw_tiles": 121439,
+      "alive_tiles_wheel_ac": 121439,
+      "alive_by_d": {
+        "5": 1177,
+        "6": 10508,
+        "7": 109754
+      },
+      "T6_alive": true,
+      "n_vars": 34416,
+      "n_crown15": 40787,
+      "n_diamond12": 35431,
+      "status": "CONVERGED_EXACT",
+      "t_star": -0.0,
+      "exact_z_certified": false,
+      "exact_z_info": null,
+      "elapsed_s": 144.6
+    },
+    {
+      "rmax": 12,
+      "config_counts": {
+        "wave2_D": 1815,
+        "wave2_C_merge": 38,
+        "wave2_C": 206,
+        "extra_pureD": 1372,
+        "total_unique": 3431
+      },
+      "raw_tiles": 137348,
+      "alive_tiles_wheel_ac": 137348,
+      "alive_by_d": {
+        "5": 1223,
+        "6": 11544,
+        "7": 124581
+      },
+      "T6_alive": true,
+      "n_vars": 35252,
+      "n_crown15": 42220,
+      "n_diamond12": 36515,
+      "status": "CONVERGED_EXACT",
+      "t_star": 0.023272006261601544,
+      "exact_z_certified": false,
+      "exact_z_info": null,
+      "elapsed_s": 174.92
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "probe": "Wave 2B: Deep Pent2/Bipent33/All36 Pullback Stability & Ghost-Spectrum Analysis",
+  "depth3_bipent33_cubed_hex0": {
+    "neg": 0,
+    "total": 216,
+    "min_ratio": -1.6057494780800032e-16,
+    "worst": "B3*B2*B2*Hex0"
+  },
+  "depth3_pent2_cubed_w80": {
+    "neg": 54,
+    "total": 216,
+    "min_ratio": -4.0203335531087983e-07,
+    "worst": "P3*P3*P5|W80"
+  },
+  "deep_random_walks": {
+    "Pent2_only_on_F0": {
+      "neg_walks_of_150": 0,
+      "first_neg_depth": null,
+      "worst_min_ratio": -0.0
+    },
+    "Pent2_only_on_W80": {
+      "neg_walks_of_150": 42,
+      "first_neg_depth": 5,
+      "worst_min_ratio": -9.2e-07
+    },
+    "Pent2+Bipent33_on_F0": {
+      "neg_walks_of_150": 0,
+      "first_neg_depth": null,
+      "worst_min_ratio": -0.0
+    },
+    "All36_ops_on_F0": {
+      "neg_walks_of_150": 0,
+      "first_neg_depth": null,
+      "worst_min_ratio": -0.0
+    }
+  },
+  "operator_ghost_eigenspectra": {
+    "Pent2_0": {
+      "n_neg_H1_eigenvectors": 0,
+      "max_neg_eig_mag_ratio": 0.0,
+      "top3_neg_ratios": []
+    },
+    "Bipent33_0": {
+      "n_neg_H1_eigenvectors": 6,
+      "max_neg_eig_mag_ratio": 0.02982,
+      "top3_neg_ratios": [
+        [
+          0.02982,
+          -0.00101
+        ],
+        [
+          0.02982,
+          -0.00163
+        ],
+        [
+          0.02982,
+          -0.00161
+        ]
+      ]
+    },
+    "Hex33_0": {
+      "n_neg_H1_eigenvectors": 0,
+      "max_neg_eig_mag_ratio": 0.0,
+      "top3_neg_ratios": []
+    },
+    "R_0": {
+      "n_neg_H1_eigenvectors": 0,
+      "max_neg_eig_mag_ratio": 0.0,
+      "top3_neg_ratios": []
+    }
+  },
+  "pent2_0_powers_on_w80_neg": [
+    [
+      3,
+      -2e-07
+    ],
+    [
+      4,
+      -1.3e-06
+    ],
+    [
+      5,
+      -5e-07
+    ],
+    [
+      6,
+      -2e-07
+    ],
+    [
+      7,
+      -1e-07
+    ],
+    [
+      8,
+      -0.0
+    ],
+    [
+      9,
+      -0.0
+    ],
+    [
+      10,
+      -0.0
+    ]
+  ],
+  "non_i6c_R_hex0_neg": 0
+}

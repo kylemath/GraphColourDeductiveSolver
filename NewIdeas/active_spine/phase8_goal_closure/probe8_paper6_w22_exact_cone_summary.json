@@ -1,0 +1,47 @@
+{
+  "w80_extra_exact_ldlt": {
+    "Hex33_0_u=1": [
+      22,
+      0,
+      58
+    ],
+    "Bipent33_0_u=1": [
+      68,
+      1,
+      11
+    ],
+    "Pent2_0_u=1/10": [
+      80,
+      0,
+      0
+    ],
+    "Pent2_0_u=2": [
+      80,
+      0,
+      0
+    ]
+  },
+  "w22_exact_inertia": [
+    21,
+    1,
+    0
+  ],
+  "n_seeds_pos": 33,
+  "n_seeds_neg": 0,
+  "n_rays": 8627,
+  "v_neg_in_cone_pos": false,
+  "v_neg_in_cone_neg": false,
+  "top_cos_vneg": 0.9472165605118923,
+  "mpmath_cone_test": {
+    "lam0": -4.656828721657352e-25,
+    "lam1": 2.7812591968758667e-21,
+    "ray_q_min": 0.00023486460921400565,
+    "ray_neg_cnt": 0,
+    "fw_min": 0.00023486460921400527,
+    "u0_pos_in_cone": false,
+    "u0_neg_in_cone": false,
+    "u0_dot_min": -0.947246844498178,
+    "u0_dot_max": 0.9207714605533143
+  },
+  "elapsed_s": 13.23
+}

@@ -1,0 +1,201 @@
+{
+  "probe": "A2: Schwartz Thurston Cone-Sphere Homothety (H2, arXiv:2604.12059v2) on {5,6} Fullerenes",
+  "verdict": "OBSTRUCTED FOR DIRECT SCHWARTZ NICE COLORINGS; TRIVIAL FORWARD / NO INVERSE FOR ZERO-KEMPE",
+  "theorem_a2_1_deg5_obstruction": {
+    "statement": "No {5,6} fullerene triangulation admits a Schwartz convex nice coloring (angles in {pi/3, 2pi/3}) satisfying Heawood mod 3: every degree-5 vertex has (B,W) in {(4,1), (1,4)}, forcing a reflex 4pi/3 corner at ALL 12 pentagon cones.",
+    "valid_deg5_heawood_bw": [
+      [
+        1,
+        4
+      ],
+      [
+        4,
+        1
+      ]
+    ],
+    "valid_deg5_nice_polygon_partitions": []
+  },
+  "curvature_note_g132": "G_132 (15^12 5^120) has cone angle 5*pi > 2*pi at 12 vertices, outside Thurston's flat cone-sphere moduli space M(5^12).",
+  "homothety_result": "Forward lambda-homothety (T -> lambda*T, scaling equilateral faces into lambda^2 sub-triangles) unconditionally preserves Heawood mod 3 on every triangulation, and interestingly deg-6 convexity (no reflex corners at ANY deg-6 vertex!) IS satisfiable on C_24*, C_36*, C_60*, and lambda=2,3 subdivisions of C_20* \u2014 check exact results table!",
+  "families": [
+    {
+      "name": "Octahedron_4^6_control",
+      "V": 6,
+      "F": 8,
+      "deg_min_max": [
+        4,
+        4
+      ],
+      "n_deg5": 0,
+      "n_deg6": 0,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [],
+        "deg6_total": 0,
+        "deg6_with_reflex_corner": 0
+      },
+      "homothety_lift_preserves_heawood": null
+    },
+    {
+      "name": "C20*_I12",
+      "V": 12,
+      "F": 20,
+      "deg_min_max": [
+        5,
+        5
+      ],
+      "n_deg5": 12,
+      "n_deg6": 0,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ]
+        ],
+        "deg6_total": 0,
+        "deg6_with_reflex_corner": 0
+      },
+      "homothety_lift_preserves_heawood": null
+    },
+    {
+      "name": "C20*_subdiv_lam2",
+      "V": 42,
+      "F": 80,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "n_deg5": 12,
+      "n_deg6": 30,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": false,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "deg6_total": 30,
+        "deg6_with_reflex_corner": 6
+      },
+      "homothety_lift_preserves_heawood": true
+    },
+    {
+      "name": "C20*_subdiv_lam3",
+      "V": 92,
+      "F": 180,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "n_deg5": 12,
+      "n_deg6": 80,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "deg6_total": 80,
+        "deg6_with_reflex_corner": 29
+      },
+      "homothety_lift_preserves_heawood": true
+    },
+    {
+      "name": "C24*_D6d",
+      "V": 14,
+      "F": 24,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "n_deg5": 12,
+      "n_deg6": 2,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "deg6_total": 2,
+        "deg6_with_reflex_corner": 0
+      },
+      "homothety_lift_preserves_heawood": null
+    },
+    {
+      "name": "C36*_D6h",
+      "V": 20,
+      "F": 36,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "n_deg5": 12,
+      "n_deg6": 8,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ]
+        ],
+        "deg6_total": 8,
+        "deg6_with_reflex_corner": 0
+      },
+      "homothety_lift_preserves_heawood": null
+    },
+    {
+      "name": "C60*_Buckyball",
+      "V": 32,
+      "F": 60,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "n_deg5": 12,
+      "n_deg6": 20,
+      "heawood_sat": true,
+      "deg6_all_convex_sat": true,
+      "heawood_stats": {
+        "deg5_bw_splits": [
+          [
+            1,
+            4
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "deg6_total": 20,
+        "deg6_with_reflex_corner": 4
+      },
+      "homothety_lift_preserves_heawood": null
+    }
+  ]
+}

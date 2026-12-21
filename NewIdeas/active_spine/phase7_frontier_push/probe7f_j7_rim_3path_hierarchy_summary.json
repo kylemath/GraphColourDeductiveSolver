@@ -1,0 +1,69 @@
+{
+  "probe": "Phase 7 Probe 7F: Isaacs Flower Snark Rim-Path NPA Hierarchy Law",
+  "results": [
+    {
+      "name": "Flower_J5_rim_L2",
+      "V": 20,
+      "N": 241,
+      "k_rim": 5,
+      "max_path_len": 2,
+      "n_vars": 161,
+      "rk_eq": 146,
+      "n_free": 15,
+      "max_blk": 9,
+      "t_opt": -0.012299664188254412,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 0.3
+    },
+    {
+      "name": "Flower_J6_3EC_rim_L3",
+      "V": 24,
+      "N": 577,
+      "k_rim": 6,
+      "max_path_len": 3,
+      "n_vars": 598,
+      "rk_eq": 549,
+      "n_free": 49,
+      "max_blk": 17,
+      "t_opt": -1.4553646148688938e-08,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 1.52
+    },
+    {
+      "name": "Flower_J7_SNARK_rim_L2",
+      "V": 28,
+      "N": 337,
+      "k_rim": 7,
+      "max_path_len": 2,
+      "n_vars": 260,
+      "rk_eq": 232,
+      "n_free": 28,
+      "max_blk": 9,
+      "t_opt": -5.161475055562467e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 0.61
+    },
+    {
+      "name": "Flower_J7_SNARK_rim_L3",
+      "V": 28,
+      "N": 673,
+      "k_rim": 7,
+      "max_path_len": 3,
+      "n_vars": 736,
+      "rk_eq": 686,
+      "n_free": 50,
+      "max_blk": 17,
+      "t_opt": -4.397889505186185e-08,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 2.14
+    }
+  ]
+}

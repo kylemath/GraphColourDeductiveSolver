@@ -1,0 +1,40 @@
+{
+  "probe": "Wave 8B: Exact W14 u* Pinpoint + Scale-Invariant Depth-25 u=1 Strict-I6C Stress Test",
+  "W14_exact_inertia": {
+    "u=1": [
+      22,
+      0,
+      0
+    ],
+    "u=7/5": [
+      22,
+      0,
+      0
+    ],
+    "u=29/20": [
+      22,
+      0,
+      0
+    ]
+  },
+  "W14_u_star": 1.473406,
+  "u1_depth25_tested": 9781,
+  "u1_best_ratio": -6.83313877289738e-05,
+  "u1_best_min_eig": -41.32986999415152,
+  "u1_best_word": "Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_5*Pent2_1*Pent2_3*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Bipent33_3*Pent2_5*Bipent33_",
+  "u1_neg_hit": {
+    "depth": 22,
+    "min_eig": -41.32986999415152,
+    "ratio": -6.83313877289738e-05,
+    "word": "Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_5*Pent2_1*Pent2_3*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Pent2_3*Pent2_5*Pent2_5*Bipent33_3*Pent2_5*Bipent33_1*Hex33_0"
+  },
+  "u1_exact_ldlt": {
+    "rk": 22,
+    "inertia": [
+      21,
+      1,
+      0
+    ]
+  },
+  "elapsed_s": 232.05
+}

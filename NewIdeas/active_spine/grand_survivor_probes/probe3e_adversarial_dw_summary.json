@@ -1,0 +1,132 @@
+{
+  "probe": "Probe 3E: Adversarial Hill-Climb & Mixed-Degree Torus Stress Test of DW <= 4.0",
+  "elapsed_sec": 72.936,
+  "mixed_tori": [
+    {
+      "name": "Torus_567_sparse",
+      "V": 36,
+      "deg_hist": {
+        "5": 8,
+        "6": 20,
+        "7": 8
+      },
+      "true_theta": 3.335356,
+      "DW_strict": 3.858814,
+      "DW_nonstrict": 3.858814
+    },
+    {
+      "name": "Torus_567_stripes",
+      "V": 36,
+      "deg_hist": {
+        "5": 12,
+        "6": 12,
+        "7": 12
+      },
+      "true_theta": 3.354889,
+      "DW_strict": 3.882419,
+      "DW_nonstrict": 3.882419
+    },
+    {
+      "name": "Torus_57_pentahept",
+      "V": 36,
+      "deg_hist": {
+        "5": 18,
+        "7": 18
+      },
+      "true_theta": 3.415434,
+      "DW_strict": 3.917296,
+      "DW_nonstrict": 3.917296
+    },
+    {
+      "name": "Torus_468_doubleflip",
+      "V": 36,
+      "deg_hist": {
+        "5": 24,
+        "8": 12
+      },
+      "true_theta": 3.236068,
+      "DW_strict": 3.798959,
+      "DW_nonstrict": 3.798959
+    },
+    {
+      "name": "Torus_5678_asym",
+      "V": 36,
+      "deg_hist": {
+        "4": 2,
+        "5": 12,
+        "6": 8,
+        "7": 12,
+        "8": 2
+      },
+      "true_theta": 3.399013,
+      "DW_strict": 3.865276,
+      "DW_nonstrict": 3.865276
+    },
+    {
+      "name": "Torus_4578_wild",
+      "V": 36,
+      "deg_hist": {
+        "4": 12,
+        "7": 24
+      },
+      "true_theta": 3.344588,
+      "DW_strict": 3.819943,
+      "DW_nonstrict": 3.819943
+    }
+  ],
+  "planar_4conn_hillclimb": [
+    {
+      "V": 14,
+      "best_DW": 3.563438,
+      "true_theta": 3.54408,
+      "degs": {
+        "4": 3,
+        "5": 8,
+        "6": 1,
+        "7": 2
+      }
+    },
+    {
+      "V": 18,
+      "best_DW": 3.642988,
+      "true_theta": 3.485314,
+      "degs": {
+        "4": 3,
+        "5": 10,
+        "6": 1,
+        "7": 4
+      }
+    },
+    {
+      "V": 22,
+      "best_DW": 3.655176,
+      "true_theta": 3.366741,
+      "degs": {
+        "4": 3,
+        "5": 13,
+        "6": 2,
+        "7": 2,
+        "8": 1,
+        "9": 1
+      }
+    }
+  ],
+  "max_planar_4conn_DW_found": {
+    "V": 22,
+    "DW": 3.655176,
+    "true_theta": 3.366741,
+    "degs": {
+      "4": 3,
+      "5": 13,
+      "6": 2,
+      "7": 2,
+      "8": 1,
+      "9": 1
+    }
+  },
+  "torus57_rank_hist": {
+    "0": 45,
+    "1": 63
+  },
+  "torus57_facestar_val": 3.85945
+}

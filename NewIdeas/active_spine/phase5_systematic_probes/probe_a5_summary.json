@@ -1,0 +1,69 @@
+{
+  "probe": "A5: Paper 6 u=1 I6C-Only Non-Strict K_96 Cone Lift & Adversarial Energy Hunt (R1)",
+  "verdict": "DIRECT K_96 PULLBACK KILLED (u=1 mixes ker(H_6(0)) into Im(H_6(0))); q_{K50} >= 0 AND q_{H6(1)} >= 0 SURVIVE ADVERSARIAL BEAM SEARCH",
+  "ker0_leakage_at_u1": {
+    "Hex33_0": 0.053324,
+    "Pent2_0": 0.030468,
+    "Bipent33_0": 0.052719
+  },
+  "u1_seeds_under_H0": {
+    "min_self": 786432.0,
+    "min_norm_cross": 12287.999999999998,
+    "d1_neg_count": 0,
+    "d1_min": 58257.10582305881
+  },
+  "stinespring_pencil_alpha_min": null,
+  "adversarial_beam_search": {
+    "n_evals": 3633,
+    "neg_qK_hits": 0,
+    "neg_qtot_hits": 0,
+    "min_qK_over_abs_qtot": 0.0003656551633215538,
+    "min_qtot": 280715.92341838125,
+    "min_qW_over_qtot": 0.9363526234462287,
+    "worst_qK_word": "Pent2_0 <- Pent2_1 <- Pent2_1 <- Pent2_5 <- Pent2_0 <- Hex33_4 <- Bipent33_1 <- Hex33_1 <- Tree6_4_s3",
+    "worst_qtot_word": "Hex33_0 <- Bipent33_4 <- Pent2_1 <- Pent2_1 <- Pent2_1 <- Pent2_1 <- Hex33_4 <- Tree6_2_s1"
+  },
+  "adversarial_cross_vs_33seeds": {
+    "neg_count": 0,
+    "min_norm_cross": 83855.33631398753,
+    "worst_pair": "(Pent2_4 <- Pent2_4 <- Pent2_4 <- Pent2_4 <- Pent2_4 <- Pent2_4 <- Pent2_4 <- Hex33_0 <- Tree6_3_s2) vs (Tree6_1_s3)"
+  },
+  "pullback_A_T_H1_A": {
+    "Hex33_0": {
+      "W80_pb_neg": 0,
+      "W80_pb_min_over_max": -0.0,
+      "P115_pb_neg": 0,
+      "P115_pb_min_over_max": -0.0,
+      "K35_pb_neg": 0,
+      "K35_pb_min_over_max": -0.0
+    },
+    "Pent2_0": {
+      "W80_pb_neg": 0,
+      "W80_pb_min_over_max": 0.000107,
+      "P115_pb_neg": 2,
+      "P115_pb_min_over_max": -2.2e-05,
+      "K35_pb_neg": 0,
+      "K35_pb_min_over_max": 0.00396
+    },
+    "Bipent33_0": {
+      "W80_pb_neg": 0,
+      "W80_pb_min_over_max": -0.0,
+      "P115_pb_neg": 2,
+      "P115_pb_min_over_max": -3e-06,
+      "K35_pb_neg": 0,
+      "K35_pb_min_over_max": 6.1e-05
+    }
+  },
+  "audit_correction_true_W80_K50": {
+    "note": "Initial probe_a5/a5b computed W80 via eigh(H @ HexSum) = im(H HexSum) instead of im(HexSum). Re-running with true W80 = im(HexSum) and true K50 = ker(HexSum) via SVD of HexSum drops orthogonality error from 6.47e-2 to 1.53e-15 (and ||K50^T Meq K50|| to 5.78e-18), confirming: (1) Pent2_0^T H Pent2_0 > 0 on TRUE W80 at u=1/2,1,3/2 (+3e-5,+6e-5,+8e-5) and on TRUE Kpos at u=1,3/2 (+2.7e-4,+4.7e-4), (2) WKpos at u=3/2 DOES have 2 tiny negative cross-terms (-9e-5), NOT 0, (3) Bipent33_0 has 0 neg on TRUE Kpos across u=1/2,1,3/2, and (4) true W80+K50 beam search at u=1 still has neg_qK=0, neg_qtot=0, min_qK/|qtot|=+0.000000.",
+    "u_1_sa_err": 4.16e-17,
+    "u_1_orth_err": 1.53e-15,
+    "u_1_meq_k50": 5.78e-18,
+    "u_1_Pent2_0_W80_min": 6e-05,
+    "u_1_Pent2_0_Kpos_min": 0.00027,
+    "u_3_2_Pent2_0_WKpos_neg": 2,
+    "u_3_2_Pent2_0_WKpos_min": -9e-05,
+    "true_beam_neg_qK": 0,
+    "true_beam_neg_qtot": 0
+  }
+}

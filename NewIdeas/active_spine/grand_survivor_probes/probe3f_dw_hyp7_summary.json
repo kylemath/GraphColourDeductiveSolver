@@ -1,0 +1,38 @@
+{
+  "probe": "Probe 3F: Hyperbolic deg-7 Curvature & Planar deg-7 Ball Falsification Test",
+  "elapsed_sec": 10.395,
+  "klein_quartic_dual_7reg": {
+    "V": 24,
+    "true_theta": 3.645751,
+    "R1_wheel": 4.828427,
+    "DW_strict": 3.899495,
+    "DW_nonstrict": 3.899495
+  },
+  "planar_S_hyp7_L1": {
+    "V": 30,
+    "true_theta": 3.255193,
+    "DW_strict": 3.624196,
+    "DW_nonstrict": 3.624196
+  },
+  "planar_DoubleDome_Hyp7_L1": {
+    "V": 37,
+    "degs": {
+      "4": 14,
+      "6": 7,
+      "7": 16
+    },
+    "true_theta": 3.109916,
+    "DW_strict": 3.683522,
+    "DW_nonstrict": 3.683522
+  },
+  "planar_DoubleDome_Hyp7_L2": {
+    "V": 114,
+    "degs": {
+      "4": 35,
+      "6": 21,
+      "7": 58
+    },
+    "DW_strict": 3.823009,
+    "DW_nonstrict": 3.823009
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "probe": "Wave 3B: Exact Finite-Rank Cosine Kernels & Sharp Bochner Wall for Circle Packings",
+  "j0_exact_roots": {
+    "x_minus": 3.2524208884320127,
+    "x_plus": 4.442692268485308,
+    "rho_star_J0": 1.3659647446881094
+  },
+  "bochner_dual_walls": {
+    "1.366": {
+      "p_opt": 0.45,
+      "inf_w": -0.333322,
+      "theta_lb": 4.0001,
+      "exceeds_4": true
+    },
+    "1.37": {
+      "p_opt": 0.45,
+      "inf_w": -0.33206,
+      "theta_lb": 4.0115,
+      "exceeds_4": true
+    },
+    "7/5=1.40": {
+      "p_opt": 0.445,
+      "inf_w": -0.3224,
+      "theta_lb": 4.10174,
+      "exceeds_4": true
+    }
+  },
+  "finite_rank_thresholds": {
+    "M=4_rank=8": {
+      "rho_star": 1.33958,
+      "omega_star": 1.631,
+      "c_at_star": -0.333334
+    },
+    "M=5_rank=10": {
+      "rho_star": 1.36385,
+      "omega_star": 1.627,
+      "c_at_star": -0.333334
+    },
+    "M=6_rank=12": {
+      "rho_star": 1.36524,
+      "omega_star": 1.627,
+      "c_at_star": -0.333334
+    },
+    "M=8_rank=16": {
+      "rho_star": 1.3653,
+      "omega_star": 1.627,
+      "c_at_star": -0.333333
+    }
+  },
+  "rigorous_certificates": [
+    {
+      "M": 4,
+      "rank": 8,
+      "rho": "5/4",
+      "omega": "17/10",
+      "grid": [
+        80,
+        50
+      ],
+      "center_max": -0.357831,
+      "lip_margin": 0.038692,
+      "rigorous_K_ub": -0.319139,
+      "rigorous_theta_ub": 4.13343,
+      "certified_below_4": false
+    },
+    {
+      "M": 4,
+      "rank": 8,
+      "rho": "13/10",
+      "omega": "167/100",
+      "grid": [
+        120,
+        80
+      ],
+      "center_max": -0.340099,
+      "lip_margin": 0.025489,
+      "rigorous_K_ub": -0.31461,
+      "rigorous_theta_ub": 4.17854,
+      "certified_below_4": false
+    },
+    {
+      "M": 6,
+      "rank": 12,
+      "rho": "4/3",
+      "omega": "165/100",
+      "grid": [
+        100,
+        60
+      ],
+      "center_max": -0.343331,
+      "lip_margin": 0.024699,
+      "rigorous_K_ub": -0.318633,
+      "rigorous_theta_ub": 4.13841,
+      "certified_below_4": false
+    },
+    {
+      "M": 6,
+      "rank": 12,
+      "rho": "135/100",
+      "omega": "164/100",
+      "grid": [
+        180,
+        90
+      ],
+      "center_max": -0.337096,
+      "lip_margin": 0.016069,
+      "rigorous_K_ub": -0.321027,
+      "rigorous_theta_ub": 4.11501,
+      "certified_below_4": false
+    }
+  ],
+  "elapsed_s": 3.37
+}

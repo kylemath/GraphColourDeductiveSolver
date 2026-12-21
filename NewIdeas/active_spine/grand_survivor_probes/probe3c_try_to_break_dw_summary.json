@@ -1,0 +1,229 @@
+{
+  "probe": "Probe 3C: Adversarial Hunt to Break Double-Wheel Block-PSD <= 4.0",
+  "elapsed_sec": 27.819,
+  "exhaustive_V4_to_V9_max_DW": {
+    "4": 4.0,
+    "5": 4.0,
+    "6": 4.0,
+    "7": 4.0,
+    "8": 4.0,
+    "9": 4.0
+  },
+  "exhaustive_V4_to_V9_max_4conn_true_theta": {
+    "4": 0.0,
+    "5": 0.0,
+    "6": 3.0,
+    "7": 3.236068,
+    "8": 3.467844,
+    "9": 3.666667
+  },
+  "worst_overall_DW": {
+    "val": 4.127938,
+    "name": "Kleetope_I12_V32",
+    "V": 32
+  },
+  "worst_4conn_DW": {
+    "val": 3.83336,
+    "name": "Clust3_Bip4_V54",
+    "V": 54
+  },
+  "worst_4conn_global_theta": {
+    "val": 3.666667,
+    "name": "V9_#29_degs[4, 4, 4, 5, 5, 5, 5, 5, 5]",
+    "V": 9
+  },
+  "violations_above_4": [
+    {
+      "name": "Kleetope_I12_V32",
+      "V": 32,
+      "degs": [
+        3,
+        10
+      ],
+      "DW": 4.127938
+    }
+  ],
+  "crafted_results": [
+    {
+      "name": "Kleetope_I12_V32",
+      "V": 32,
+      "deg_range": [
+        3,
+        10
+      ],
+      "true_theta": 4.0,
+      "DW_strict": 4.127938,
+      "DW_nonstrict": 4.127938
+    },
+    {
+      "name": "I12_plus_1K4_V13",
+      "V": 13,
+      "deg_range": [
+        3,
+        6
+      ],
+      "true_theta": 4.0,
+      "DW_strict": 4.0,
+      "DW_nonstrict": 4.0
+    },
+    {
+      "name": "Two_I12_glued_K3_V21",
+      "V": 21,
+      "deg_range": [
+        5,
+        8
+      ],
+      "true_theta": 3.236068,
+      "DW_strict": 3.634408,
+      "DW_nonstrict": 3.634408
+    },
+    {
+      "name": "Moser_Spindle_V7",
+      "V": 7,
+      "deg_range": [
+        3,
+        4
+      ],
+      "true_theta": 3.196558,
+      "DW_strict": 3.196558,
+      "DW_nonstrict": 3.196558
+    },
+    {
+      "name": "B10_Gyro_V22",
+      "V": 22,
+      "deg_range": [
+        5,
+        10
+      ],
+      "true_theta": 3.236068,
+      "DW_strict": 3.743802,
+      "DW_nonstrict": 3.743802
+    },
+    {
+      "name": "B13_Gyro_V28",
+      "V": 28,
+      "deg_range": [
+        5,
+        13
+      ],
+      "true_theta": 3.259532,
+      "DW_strict": 3.743121,
+      "DW_nonstrict": 3.743121
+    },
+    {
+      "name": "B14_Gyro_V30",
+      "V": 30,
+      "deg_range": [
+        5,
+        14
+      ],
+      "true_theta": 3.264336,
+      "DW_strict": 3.755532,
+      "DW_nonstrict": 3.755532
+    },
+    {
+      "name": "Snub_Bip3_V23",
+      "V": 23,
+      "deg_range": [
+        5,
+        8
+      ],
+      "true_theta": 3.487003,
+      "DW_strict": 3.753254,
+      "DW_nonstrict": 3.753254
+    },
+    {
+      "name": "Snub_Bip4_V30",
+      "V": 30,
+      "deg_range": [
+        5,
+        8
+      ],
+      "true_theta": 3.4,
+      "DW_strict": 3.797161,
+      "DW_nonstrict": 3.797161
+    },
+    {
+      "name": "Snub_Bip5_V37",
+      "V": 37,
+      "deg_range": [
+        5,
+        10
+      ],
+      "true_theta": 3.359868,
+      "DW_strict": 3.804455,
+      "DW_nonstrict": 3.804455
+    },
+    {
+      "name": "Snub_Bip6_V44",
+      "V": 44,
+      "deg_range": [
+        5,
+        12
+      ],
+      "true_theta": 3.360618,
+      "DW_strict": 3.809537,
+      "DW_nonstrict": 3.809537
+    },
+    {
+      "name": "Snub_Bip7_V51",
+      "V": 51,
+      "deg_range": [
+        5,
+        14
+      ],
+      "true_theta": null,
+      "DW_strict": 3.813286,
+      "DW_nonstrict": 3.813286
+    },
+    {
+      "name": "Clust3_Bip3_V41",
+      "V": 41,
+      "deg_range": [
+        5,
+        12
+      ],
+      "true_theta": 3.305818,
+      "DW_strict": 3.815566,
+      "DW_nonstrict": 3.815566
+    },
+    {
+      "name": "Clust3_Bip4_V54",
+      "V": 54,
+      "deg_range": [
+        5,
+        12
+      ],
+      "true_theta": null,
+      "DW_strict": 3.83336,
+      "DW_nonstrict": 3.833359
+    },
+    {
+      "name": "Leap_B5_V32",
+      "V": 32,
+      "deg_range": [
+        5,
+        6
+      ],
+      "true_theta": 3.236068,
+      "DW_strict": 3.712359,
+      "DW_nonstrict": 3.712359
+    },
+    {
+      "name": "Mid_B5_V42",
+      "V": 42,
+      "deg_range": [
+        5,
+        6
+      ],
+      "true_theta": 3.270727,
+      "DW_strict": 3.765482,
+      "DW_nonstrict": 3.765482
+    }
+  ],
+  "T_hex_6x6_DW_opt": 3.76117175,
+  "T_hex_6x6_block_ranks": [
+    1,
+    1
+  ]
+}

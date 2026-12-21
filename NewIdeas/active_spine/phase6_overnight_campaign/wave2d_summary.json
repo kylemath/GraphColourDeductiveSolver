@@ -1,0 +1,98 @@
+{
+  "probe": "Wave 2D: Adversarial Kill-Test of Universal All-Depth 5-Cut Reflection Positivity",
+  "test1_all_1296_depth2_all36ops": {
+    "0.25": {
+      "neg_of_1296": 0,
+      "min_eig": 0.0009314,
+      "min_rk": 6,
+      "worst": "Bipent33_1*Bipent33_4*Hex33_0"
+    },
+    "1.0": {
+      "neg_of_1296": 0,
+      "min_eig": 0.0049178,
+      "min_rk": 6,
+      "worst": "Bipent33_4*Bipent33_1*Hex33_0"
+    },
+    "1.75": {
+      "neg_of_1296": 0,
+      "min_eig": 0.0099014,
+      "min_rk": 6,
+      "worst": "Bipent33_4*Bipent33_1*Hex33_0"
+    }
+  },
+  "test2_adversarial_beam_search": {
+    "0.125": {
+      "evals": 1189,
+      "neg": 48,
+      "global_min_eig": -0.0001323,
+      "worst": "TriL_4*TriL_4*R_4*TriL_4*Bipent33_4*Hex33_0"
+    },
+    "0.5": {
+      "evals": 2053,
+      "neg": 0,
+      "global_min_eig": 0.0003934,
+      "worst": "R_1*TriL_1*TriL_1*TriL_1*R_1*Bipent33_4*R_1*Bipent33_1*Hex33_0"
+    },
+    "1.0": {
+      "evals": 1477,
+      "neg": 24,
+      "global_min_eig": -2.55e-05,
+      "worst": "TriL_4*TriL_4*R_4*TriL_4*TriL_4*Bipent33_4*Hex33_0"
+    },
+    "1.5": {
+      "evals": 2053,
+      "neg": 0,
+      "global_min_eig": 0.0035767,
+      "worst": "TriL_1*Bipent33_4*TriL_1*R_1*TriL_1*TriL_1*Bipent33_1*Bipent33_4*Hex33_0"
+    },
+    "1.875": {
+      "evals": 2053,
+      "neg": 0,
+      "global_min_eig": 0.0051497,
+      "worst": "R_1*Bipent33_4*R_1*R_1*TriL_1*TriL_1*Bipent33_1*Bipent33_4*Hex33_0"
+    }
+  },
+  "test3_multislot_sharpness_u1": {
+    "1-slot F0": {
+      "dim_in": 22,
+      "dim_out": 22,
+      "min_eig": 0.01258654
+    },
+    "1-slot F1": {
+      "dim_in": 22,
+      "dim_out": 22,
+      "min_eig": 0.01046439
+    },
+    "1-slot F2": {
+      "dim_in": 22,
+      "dim_out": 22,
+      "min_eig": 0.01421249
+    },
+    "2-slot F0+F1 (adj)": {
+      "dim_in": 38,
+      "dim_out": 38,
+      "min_eig": 0.00797212
+    },
+    "2-slot F0+F2 (skip1)": {
+      "dim_in": 43,
+      "dim_out": 43,
+      "min_eig": 0.00895142
+    },
+    "2-slot F0+F3 (opp)": {
+      "dim_in": 38,
+      "dim_out": 38,
+      "min_eig": 0.00764088
+    },
+    "3-slot F0+F2+F4": {
+      "dim_in": 64,
+      "dim_out": 64,
+      "min_eig": 0.00292286
+    },
+    "6-slot W80": {
+      "dim_in": 80,
+      "dim_out": 80,
+      "min_eig": -0.00037882
+    }
+  },
+  "elapsed_s": 34.71
+}

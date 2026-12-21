@@ -1,0 +1,139 @@
+{
+  "probe": "Probe 7: Face-Star & 2-Ball Block-PSD High-Contrast & Anisotropic Hyperbolic Kill-Test",
+  "elapsed_s": 14.72,
+  "finite_and_periodic": [
+    {
+      "name": "I_12 (5^12, I6C)",
+      "V": 12,
+      "E": 30,
+      "FaceStar": 3.312377,
+      "TwoBall": 3.236068
+    },
+    {
+      "name": "Bipyramid_7 (4^7 7^2, 4-conn)",
+      "V": 9,
+      "E": 21,
+      "FaceStar": 3.109916,
+      "TwoBall": 3.109916
+    },
+    {
+      "name": "Bipyramid_11 (4^11 11^2, 4-conn)",
+      "V": 13,
+      "E": 33,
+      "FaceStar": 3.042217,
+      "TwoBall": 3.042217
+    },
+    {
+      "name": "T_30 (5^24 8^6, I6C)",
+      "V": 30,
+      "E": 84,
+      "FaceStar": 3.714816,
+      "TwoBall": 3.576255
+    },
+    {
+      "name": "Hyp7_Dome_L1 (V=30, 4-conn)",
+      "V": 30,
+      "E": 84,
+      "FaceStar": 3.5936,
+      "TwoBall": 3.300251
+    },
+    {
+      "name": "KleinQuartic_Dual (7^24, g=3)",
+      "V": 24,
+      "E": 84,
+      "FaceStar": 3.732718,
+      "TwoBall": 3.645751
+    },
+    {
+      "name": "T_72 (5^60 10^12, I6C)",
+      "V": 72,
+      "E": 210,
+      "FaceStar": 3.739575,
+      "TwoBall": 3.585506
+    },
+    {
+      "name": "G_132 (15^12 5^120, I6C)",
+      "V": 132,
+      "E": 390,
+      "FaceStar": 3.741959,
+      "TwoBall": 3.545473
+    },
+    {
+      "name": "FlatTorus_5_18 (18^9 5^108, I6C)",
+      "V": 117,
+      "E": 351,
+      "FaceStar": 3.773495,
+      "TwoBall": 3.576942
+    }
+  ],
+  "anisotropic_H7": {
+    "FaceStar": {
+      "iso_lb": 3.932342,
+      "two_param_lb": 3.932342,
+      "full_7p_lb": 3.932342,
+      "min_blk_eig": 2.568663283411482e-16,
+      "opt_dB": 1.0,
+      "opt_cs": [
+        0.453124,
+        0.453124,
+        0.453124,
+        0.453124,
+        0.453124,
+        0.453124
+      ],
+      "verdict": "SURVIVES (< 4.0)"
+    },
+    "TwoBall": {
+      "iso_lb": 3.615845,
+      "two_param_lb": 3.615845,
+      "full_7p_lb": 3.617839,
+      "min_blk_eig": -6.182645694271826e-16,
+      "opt_dB": 1.135157,
+      "opt_cs": [
+        0.403376,
+        0.438206,
+        0.416433,
+        0.44796,
+        0.436797,
+        0.464889
+      ],
+      "verdict": "SURVIVES (< 4.0)"
+    },
+    "elapsed_s": 2.24
+  },
+  "anisotropic_H8": {
+    "FaceStar": {
+      "iso_lb": 3.868668,
+      "two_param_lb": 3.868668,
+      "full_7p_lb": 3.868668,
+      "min_blk_eig": -1.851481126595907e-16,
+      "opt_dB": 1.0,
+      "opt_cs": [
+        0.41577,
+        0.41577,
+        0.41577,
+        0.41577,
+        0.41577,
+        0.41577
+      ],
+      "verdict": "SURVIVES (< 4.0)"
+    },
+    "TwoBall": {
+      "iso_lb": 1.0,
+      "two_param_lb": 1.0,
+      "full_7p_lb": 1.0,
+      "min_blk_eig": 1000000000.0,
+      "opt_dB": 1.0,
+      "opt_cs": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "verdict": "SURVIVES (< 4.0)"
+    },
+    "elapsed_s": 0.81
+  }
+}

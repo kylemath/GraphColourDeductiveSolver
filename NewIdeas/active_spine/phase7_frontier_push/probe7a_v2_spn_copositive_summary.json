@@ -1,0 +1,143 @@
+{
+  "probe": "Phase 7 Probe 7A-v2: Paper 6 SPN Copositivity & Physical-Cap Seeds Audit",
+  "spn_130": [
+    {
+      "label": "H6(u=1)_raw",
+      "entry_min": -0.4152046783625731,
+      "entry_max": 1.0,
+      "min_eig": -0.033441767583098095,
+      "max_eig": 4.610427731381711,
+      "n_neg_eig": 14,
+      "spn_status": "optimal",
+      "spn_t_opt": -0.019474095029855896,
+      "is_spn_copositive": false
+    },
+    {
+      "label": "W22_strictI6C_u1",
+      "entry_min": -0.5980423188728053,
+      "entry_max": 1.0,
+      "min_eig": -1.6556992775134219e-15,
+      "max_eig": 5.258959429739183,
+      "n_neg_eig": 0,
+      "spn_status": "optimal_inaccurate",
+      "spn_t_opt": -1.3106493279578987e-08,
+      "is_spn_copositive": true
+    },
+    {
+      "label": "W14_strictI6C_u3_2",
+      "entry_min": -0.49479377005118896,
+      "entry_max": 1.0,
+      "min_eig": -1.102336885382909e-15,
+      "max_eig": 3.5897585355585893,
+      "n_neg_eig": 0,
+      "spn_status": "optimal_inaccurate",
+      "spn_t_opt": -5.166386061133372e-09,
+      "is_spn_copositive": true
+    },
+    {
+      "label": "W13_strictI6C_u7_4",
+      "entry_min": -0.45458504437181446,
+      "entry_max": 1.0,
+      "min_eig": -2.3615300777503315e-15,
+      "max_eig": 3.2711874694509424,
+      "n_neg_eig": 0,
+      "spn_status": "optimal_inaccurate",
+      "spn_t_opt": -2.665660235113371e-09,
+      "is_spn_copositive": true
+    },
+    {
+      "label": "W6_nonI6C_u1",
+      "entry_min": -0.7679341426610472,
+      "entry_max": 1.0,
+      "min_eig": -7.308222721468606e-10,
+      "max_eig": 7.120442639210424,
+      "n_neg_eig": 0,
+      "spn_status": "optimal_inaccurate",
+      "spn_t_opt": -3.612868870205505e-08,
+      "is_spn_copositive": true
+    }
+  ],
+  "physical_seeds_33": [
+    {
+      "label": "W22_strictI6C_u1",
+      "u": 1.0,
+      "phys_rk": 11,
+      "phys_orth_min_eig": 18858.41375636313,
+      "phys_orth_max_eig": 577862.0181655157,
+      "G_phys_min_eig": -8.558307187635053e-05,
+      "G_phys_min_entry": 1668180.166245203,
+      "G_phys_spn": {
+        "label": "W22_strictI6C_u1_33seeds",
+        "entry_min": 7.565334030606227e-06,
+        "entry_max": 1.0,
+        "min_eig": -4.149217818107102e-16,
+        "max_eig": 1.1564888902438153,
+        "n_neg_eig": 0,
+        "spn_status": "optimal",
+        "spn_t_opt": 7.5653462239959226e-06,
+        "is_spn_copositive": true
+      }
+    },
+    {
+      "label": "W14_strictI6C_u3_2",
+      "u": 1.5,
+      "phys_rk": 11,
+      "phys_orth_min_eig": 39726.03069684233,
+      "phys_orth_max_eig": 1089923.3606491147,
+      "G_phys_min_eig": -0.00043314671544883015,
+      "G_phys_min_entry": 3481215.2372494037,
+      "G_phys_spn": {
+        "label": "W14_strictI6C_u3_2_33seeds",
+        "entry_min": 3.540124838924112e-06,
+        "entry_max": 1.0,
+        "min_eig": -3.787246139153123e-16,
+        "max_eig": 1.116986940642266,
+        "n_neg_eig": 0,
+        "spn_status": "optimal",
+        "spn_t_opt": 3.5401297410601643e-06,
+        "is_spn_copositive": true
+      }
+    },
+    {
+      "label": "W13_strictI6C_u7_4",
+      "u": 1.75,
+      "phys_rk": 11,
+      "phys_orth_min_eig": 42992.83643513348,
+      "phys_orth_max_eig": 1458083.1310569039,
+      "G_phys_min_eig": -0.0006514608858069006,
+      "G_phys_min_entry": 5449209.08165336,
+      "G_phys_spn": {
+        "label": "W13_strictI6C_u7_4_33seeds",
+        "entry_min": 3.2246995109684987e-06,
+        "entry_max": 1.0,
+        "min_eig": -6.532033677930441e-16,
+        "max_eig": 1.1081425399358982,
+        "n_neg_eig": 0,
+        "spn_status": "optimal",
+        "spn_t_opt": 3.224974109421852e-06,
+        "is_spn_copositive": true
+      }
+    },
+    {
+      "label": "W6_nonI6C_u1",
+      "u": 1.0,
+      "phys_rk": 11,
+      "phys_orth_min_eig": 5324.498371750957,
+      "phys_orth_max_eig": 360941.96484727634,
+      "G_phys_min_eig": -1.160843945467048e-05,
+      "G_phys_min_entry": 54035.177230724345,
+      "G_phys_spn": {
+        "label": "W6_nonI6C_u1_33seeds",
+        "entry_min": 2.772271713573625e-06,
+        "entry_max": 1.0,
+        "min_eig": -3.0121095368786694e-16,
+        "max_eig": 1.3446019641897893,
+        "n_neg_eig": 0,
+        "spn_status": "optimal",
+        "spn_t_opt": 3.7131092588886354e-06,
+        "is_spn_copositive": true
+      }
+    }
+  ],
+  "elapsed_s": 239.58
+}

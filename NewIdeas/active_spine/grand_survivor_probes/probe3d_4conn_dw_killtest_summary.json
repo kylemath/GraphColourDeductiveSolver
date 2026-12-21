@@ -1,0 +1,186 @@
+{
+  "probe": "Probe 3D: Exhaustive Strictly 4-Connected V=8..10 & Locally Planar Torus DW Killer Hunt",
+  "elapsed_sec": 7.009,
+  "strict_4conn_V8_to_V10": {
+    "V=8": {
+      "count": 2,
+      "max_true_theta": 3.467844,
+      "top_true_theta_graph": [
+        "V8_#6",
+        [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.467844,
+        3.467844
+      ],
+      "max_DW": 3.467844,
+      "top_DW_graph": [
+        "V8_#6",
+        [
+          4,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.467844,
+        3.467844
+      ]
+    },
+    "V=9": {
+      "count": 4,
+      "max_true_theta": 3.666667,
+      "top_true_theta_graph": [
+        "V9_#29",
+        [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.666667,
+        3.666667
+      ],
+      "max_DW": 3.666667,
+      "top_DW_graph": [
+        "V9_#29",
+        [
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.666667,
+        3.666667
+      ]
+    },
+    "V=10": {
+      "count": 10,
+      "max_true_theta": 3.636405,
+      "top_true_theta_graph": [
+        "V10_#225",
+        [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.636405,
+        3.636405
+      ],
+      "max_DW": 3.636405,
+      "top_DW_graph": [
+        "V10_#225",
+        [
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        3.636405,
+        3.636405
+      ]
+    }
+  },
+  "violations_strict_4conn_above_4": [],
+  "adversarial_tori_and_4conn": [
+    {
+      "name": "T2_Circ13_ew4",
+      "V": 13,
+      "deg_range": [
+        6,
+        6
+      ],
+      "true_theta": 3.605551,
+      "R1_wheel": 4.0,
+      "DW_strict": 3.605551
+    },
+    {
+      "name": "T2_Circ19_ew4",
+      "V": 19,
+      "deg_range": [
+        6,
+        6
+      ],
+      "true_theta": 3.625657,
+      "R1_wheel": 4.0,
+      "DW_strict": 3.761172
+    },
+    {
+      "name": "Torus_48_checker_M3",
+      "V": 36,
+      "deg_range": [
+        4,
+        8
+      ],
+      "true_theta": 3.0,
+      "R1_wheel": 4.236068,
+      "DW_strict": 3.717739
+    },
+    {
+      "name": "Torus_57_pentahept_M3",
+      "V": 36,
+      "deg_range": [
+        5,
+        7
+      ],
+      "true_theta": 3.415434,
+      "R1_wheel": 4.375816,
+      "DW_strict": 3.917296
+    },
+    {
+      "name": "Torus_57_pentahept_M4",
+      "V": 64,
+      "deg_range": [
+        5,
+        7
+      ],
+      "true_theta": null,
+      "R1_wheel": 4.375817,
+      "DW_strict": 3.917296
+    },
+    {
+      "name": "I12_match_subdiv_4c",
+      "V": 18,
+      "deg_range": [
+        4,
+        7
+      ],
+      "true_theta": 3.351824,
+      "R1_wheel": 3.888317,
+      "DW_strict": 3.511642
+    }
+  ]
+}

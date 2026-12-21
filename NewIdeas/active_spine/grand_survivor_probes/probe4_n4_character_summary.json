@@ -1,0 +1,791 @@
+{
+  "probe": "Probe 4: Exact mu_4^n Character-Average (N4) Sign-Cancellation Audit",
+  "elapsed_sec": 0.053,
+  "K5_identically_zero": true,
+  "num_planar_triangulations_V4_to_V8": 23,
+  "degree_local_selectors_tested": 1024,
+  "degree_local_selectors_surviving_all_23": [],
+  "best_partial_hits": 6,
+  "best_partial_selector": {
+    "3": 0,
+    "4": 2,
+    "5": 0,
+    "6": 3,
+    "7": 1
+  },
+  "graph_summaries": [
+    {
+      "name": "V4_#0",
+      "V": 4,
+      "E": 6,
+      "degs": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        3,
+        3
+      ],
+      "nonzero_chars": 24,
+      "total_chars": 256,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V5_#0",
+      "V": 5,
+      "E": 9,
+      "degs": [
+        4,
+        4,
+        4,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        4
+      ],
+      "nonzero_chars": 96,
+      "total_chars": 1024,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V6_#0",
+      "V": 6,
+      "E": 12,
+      "degs": [
+        5,
+        4,
+        5,
+        4,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5
+      ],
+      "nonzero_chars": 384,
+      "total_chars": 4096,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V6_#1",
+      "V": 6,
+      "E": 12,
+      "degs": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "deg_sorted": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "nonzero_chars": 709,
+      "total_chars": 4096,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        -6,
+        0
+      ]
+    },
+    {
+      "name": "V7_#0",
+      "V": 7,
+      "E": 15,
+      "degs": [
+        6,
+        5,
+        5,
+        5,
+        3,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        3,
+        5,
+        5,
+        5,
+        6
+      ],
+      "nonzero_chars": 1536,
+      "total_chars": 16384,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V7_#1",
+      "V": 7,
+      "E": 15,
+      "degs": [
+        5,
+        5,
+        4,
+        5,
+        4,
+        4,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5
+      ],
+      "nonzero_chars": 2836,
+      "total_chars": 16384,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V7_#2",
+      "V": 7,
+      "E": 15,
+      "degs": [
+        6,
+        4,
+        6,
+        4,
+        3,
+        3,
+        4
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        6,
+        6
+      ],
+      "nonzero_chars": 1536,
+      "total_chars": 16384,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V7_#3",
+      "V": 7,
+      "E": 15,
+      "degs": [
+        5,
+        4,
+        5,
+        4,
+        4,
+        4,
+        4
+      ],
+      "deg_sorted": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5
+      ],
+      "nonzero_chars": 2400,
+      "total_chars": 16384,
+      "nonzero_frac": 0.1465,
+      "max_abs": 3,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V7_#4",
+      "V": 7,
+      "E": 15,
+      "degs": [
+        6,
+        4,
+        5,
+        5,
+        3,
+        4,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6
+      ],
+      "nonzero_chars": 1536,
+      "total_chars": 16384,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#0",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        6,
+        6,
+        6,
+        3,
+        3,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        3,
+        3,
+        6,
+        6,
+        6,
+        6
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#1",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        5,
+        6,
+        5,
+        6,
+        4,
+        4,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "nonzero_chars": 11344,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#2",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        7,
+        5,
+        6,
+        4,
+        4,
+        3,
+        4,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        5,
+        6,
+        7
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#3",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        5,
+        5,
+        4,
+        5,
+        4,
+        4,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        6
+      ],
+      "nonzero_chars": 9600,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1465,
+      "max_abs": 3,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#4",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        5,
+        6,
+        6,
+        3,
+        4,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        6,
+        6,
+        6
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#5",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        5,
+        7,
+        4,
+        6,
+        3,
+        5,
+        3,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        3,
+        4,
+        5,
+        5,
+        6,
+        7
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#6",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4
+      ],
+      "deg_sorted": [
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5
+      ],
+      "nonzero_chars": 9792,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1494,
+      "max_abs": 3,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#7",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        7,
+        4,
+        5,
+        4,
+        5,
+        3,
+        5,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        5,
+        7
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#8",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        5,
+        6,
+        3,
+        4,
+        4,
+        5,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        5,
+        5,
+        6,
+        6
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#9",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        4,
+        6,
+        4,
+        4,
+        3,
+        5,
+        4
+      ],
+      "deg_sorted": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        6,
+        6
+      ],
+      "nonzero_chars": 11344,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#10",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        7,
+        4,
+        7,
+        4,
+        3,
+        3,
+        4,
+        4
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        7,
+        7
+      ],
+      "nonzero_chars": 6144,
+      "total_chars": 65536,
+      "nonzero_frac": 0.0938,
+      "max_abs": 1,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#11",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        5,
+        4,
+        3,
+        5,
+        5,
+        5,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        4,
+        5,
+        5,
+        5,
+        5,
+        6
+      ],
+      "nonzero_chars": 11344,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#12",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        5,
+        5,
+        5,
+        3,
+        5,
+        5,
+        5,
+        3
+      ],
+      "deg_sorted": [
+        3,
+        3,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "nonzero_chars": 11344,
+      "total_chars": 65536,
+      "nonzero_frac": 0.1731,
+      "max_abs": 6,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "V8_#13",
+      "V": 8,
+      "E": 18,
+      "degs": [
+        6,
+        4,
+        6,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "deg_sorted": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        6,
+        6
+      ],
+      "nonzero_chars": 13326,
+      "total_chars": 65536,
+      "nonzero_frac": 0.2033,
+      "max_abs": 14,
+      "const_chars": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

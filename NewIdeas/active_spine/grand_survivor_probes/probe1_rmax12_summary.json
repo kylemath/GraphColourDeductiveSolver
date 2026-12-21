@@ -1,0 +1,363 @@
+{
+  "probe": "Probe 1: Track 3C (X6) r_max <= 12 \u2014 288-Sphere Ladder + T_6 & C_5 C-Reducibility",
+  "elapsed_sec": 59.254,
+  "part_a_288_sphere_ladder": {
+    "RSST_only": {
+      "r<=12": {
+        "num_configs": 302,
+        "covered": 288,
+        "total_spheres": 288,
+        "uncovered_sample": []
+      },
+      "r<=11": {
+        "num_configs": 127,
+        "covered": 288,
+        "total_spheres": 288,
+        "uncovered_sample": []
+      },
+      "r<=10": {
+        "num_configs": 46,
+        "covered": 269,
+        "total_spheres": 288,
+        "uncovered_sample": [
+          {
+            "name": "Snub_V19_V121",
+            "V": 121,
+            "degs": {
+              "5": 102,
+              "10": 14,
+              "12": 3,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B5_V72",
+            "V": 72,
+            "degs": {
+              "5": 60,
+              "10": 12
+            }
+          },
+          {
+            "name": "Snub_B6_V86",
+            "V": 86,
+            "degs": {
+              "5": 72,
+              "10": 12,
+              "12": 2
+            }
+          },
+          {
+            "name": "Snub_B7_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 14,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B8_V114",
+            "V": 114,
+            "degs": {
+              "5": 96,
+              "10": 16,
+              "16": 2
+            }
+          },
+          {
+            "name": "Snub_SnubTet_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 12,
+              "12": 4
+            }
+          },
+          {
+            "name": "Leap2_B5",
+            "V": 92,
+            "degs": {
+              "5": 12,
+              "6": 80
+            }
+          },
+          {
+            "name": "LeapMid_B5",
+            "V": 122,
+            "degs": {
+              "5": 12,
+              "6": 110
+            }
+          }
+        ]
+      },
+      "r<=9": {
+        "num_configs": 15,
+        "covered": 269,
+        "total_spheres": 288,
+        "uncovered_sample": [
+          {
+            "name": "Snub_V19_V121",
+            "V": 121,
+            "degs": {
+              "5": 102,
+              "10": 14,
+              "12": 3,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B5_V72",
+            "V": 72,
+            "degs": {
+              "5": 60,
+              "10": 12
+            }
+          },
+          {
+            "name": "Snub_B6_V86",
+            "V": 86,
+            "degs": {
+              "5": 72,
+              "10": 12,
+              "12": 2
+            }
+          },
+          {
+            "name": "Snub_B7_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 14,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B8_V114",
+            "V": 114,
+            "degs": {
+              "5": 96,
+              "10": 16,
+              "16": 2
+            }
+          },
+          {
+            "name": "Snub_SnubTet_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 12,
+              "12": 4
+            }
+          },
+          {
+            "name": "Leap2_B5",
+            "V": 92,
+            "degs": {
+              "5": 12,
+              "6": 80
+            }
+          },
+          {
+            "name": "LeapMid_B5",
+            "V": 122,
+            "degs": {
+              "5": 12,
+              "6": 110
+            }
+          }
+        ]
+      }
+    },
+    "Wave2_Pool_CD": {
+      "r<=12": {
+        "num_configs": 2059,
+        "covered": 288,
+        "total_spheres": 288,
+        "uncovered_sample": []
+      },
+      "r<=11": {
+        "num_configs": 636,
+        "covered": 288,
+        "total_spheres": 288,
+        "uncovered_sample": []
+      },
+      "r<=10": {
+        "num_configs": 197,
+        "covered": 269,
+        "total_spheres": 288,
+        "uncovered_sample": [
+          {
+            "name": "Snub_V19_V121",
+            "V": 121,
+            "degs": {
+              "5": 102,
+              "10": 14,
+              "12": 3,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B5_V72",
+            "V": 72,
+            "degs": {
+              "5": 60,
+              "10": 12
+            }
+          },
+          {
+            "name": "Snub_B6_V86",
+            "V": 86,
+            "degs": {
+              "5": 72,
+              "10": 12,
+              "12": 2
+            }
+          },
+          {
+            "name": "Snub_B7_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 14,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B8_V114",
+            "V": 114,
+            "degs": {
+              "5": 96,
+              "10": 16,
+              "16": 2
+            }
+          },
+          {
+            "name": "Snub_SnubTet_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 12,
+              "12": 4
+            }
+          },
+          {
+            "name": "Leap2_B5",
+            "V": 92,
+            "degs": {
+              "5": 12,
+              "6": 80
+            }
+          },
+          {
+            "name": "LeapMid_B5",
+            "V": 122,
+            "degs": {
+              "5": 12,
+              "6": 110
+            }
+          }
+        ]
+      },
+      "r<=9": {
+        "num_configs": 58,
+        "covered": 269,
+        "total_spheres": 288,
+        "uncovered_sample": [
+          {
+            "name": "Snub_V19_V121",
+            "V": 121,
+            "degs": {
+              "5": 102,
+              "10": 14,
+              "12": 3,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B5_V72",
+            "V": 72,
+            "degs": {
+              "5": 60,
+              "10": 12
+            }
+          },
+          {
+            "name": "Snub_B6_V86",
+            "V": 86,
+            "degs": {
+              "5": 72,
+              "10": 12,
+              "12": 2
+            }
+          },
+          {
+            "name": "Snub_B7_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 14,
+              "14": 2
+            }
+          },
+          {
+            "name": "Snub_B8_V114",
+            "V": 114,
+            "degs": {
+              "5": 96,
+              "10": 16,
+              "16": 2
+            }
+          },
+          {
+            "name": "Snub_SnubTet_V100",
+            "V": 100,
+            "degs": {
+              "5": 84,
+              "10": 12,
+              "12": 4
+            }
+          },
+          {
+            "name": "Leap2_B5",
+            "V": 92,
+            "degs": {
+              "5": 12,
+              "6": 80
+            }
+          },
+          {
+            "name": "LeapMid_B5",
+            "V": 122,
+            "degs": {
+              "5": 12,
+              "6": 110
+            }
+          }
+        ]
+      }
+    }
+  },
+  "part_b_t6_and_c5_c_reducibility": {
+    "T6_r_le_12_disks": 20,
+    "T6_r_le_12_CD_hits": [],
+    "C5_r_le_11_disks": 43,
+    "C5_hits_by_r": {
+      "6": [],
+      "7": [],
+      "8": [],
+      "9": [],
+      "10": [],
+      "11": [
+        {
+          "name": "C5_m7_r11_42",
+          "r": 11,
+          "m": 7,
+          "kind": "D",
+          "spec": null
+        }
+      ]
+    }
+  }
+}

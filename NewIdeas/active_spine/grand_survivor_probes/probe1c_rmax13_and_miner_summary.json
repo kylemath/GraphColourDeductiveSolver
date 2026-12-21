@@ -1,0 +1,37 @@
+{
+  "probe": "Probe 1C: r<=12 Farkas-Tile C-Miner + r<=13 / r<=14 {5,6,7} edge10 LP Ladder",
+  "r12_tile_mining": {
+    "Tile1_d5": [],
+    "Tile2_d7": [],
+    "Tile3_d6a": [],
+    "Tile4_d6b": []
+  },
+  "r_le_14_edge10": {
+    "rmax": 14,
+    "status": "MAX_ITERS",
+    "t_lb": 0.0035886,
+    "surviving": 121439,
+    "counts": {
+      "wave2_D": 5044,
+      "wave2_C_merge": 84,
+      "wave2_C": 576,
+      "extra_pureD": 8996,
+      "total_unique": 14700
+    },
+    "sec": 194.37
+  },
+  "r_le_13_edge10": {
+    "rmax": 13,
+    "status": "PROVED_POSITIVE_FARKAS",
+    "t_lb": 0.0057707,
+    "surviving": 126334,
+    "counts": {
+      "wave2_D": 4414,
+      "wave2_C_merge": 68,
+      "wave2_C": 407,
+      "extra_pureD": 2929,
+      "total_unique": 7818
+    },
+    "sec": 84.45
+  }
+}
