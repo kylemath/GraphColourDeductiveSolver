@@ -1,0 +1,30 @@
+{
+  "probe": "Wave 6B-v3: Zero-Float Exact-Z Bareiss Certificates for chi'_qc > 3",
+  "results": [
+    {
+      "graph": "Petersen_SNARK",
+      "V": 10,
+      "N": 60,
+      "t_star": 0.99999997,
+      "scale": 100000,
+      "sum_alpha_Z": 100000,
+      "bareiss_all_pos": true,
+      "n_pos_minors": 60,
+      "det_digits": 328,
+      "certified_exact_Z": true
+    },
+    {
+      "graph": "Tietze_SNARK",
+      "V": 12,
+      "N": 72,
+      "t_star": 0.99999999,
+      "scale": 100000,
+      "sum_alpha_Z": 99996,
+      "bareiss_all_pos": true,
+      "n_pos_minors": 72,
+      "det_digits": 390,
+      "certified_exact_Z": true
+    }
+  ],
+  "elapsed_s": 18.79
+}

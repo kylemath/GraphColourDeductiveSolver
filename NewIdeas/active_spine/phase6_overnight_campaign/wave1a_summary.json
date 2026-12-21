@@ -1,0 +1,25 @@
+{
+  "probe": "Wave 1A: Pure-RSST r <= 13 C-Reducers (+ Pure-D) Exact-Z Closure of {5, 6, 7}",
+  "bank_counts": {
+    "w2_D_RSST_582": 223,
+    "w2_C_merge_RSST_2o126_LEAN": 1,
+    "w2_C_RSST_582": 232,
+    "w2_D_SUPER_PATS44": 164,
+    "w2_D_SUPER_WIN": 27,
+    "w2_D_SUPER_NL51": 3007,
+    "w2_D_ROUTE3_PURED": 752,
+    "w2_D_CUSTOM_DC_SUPER": 241,
+    "route3_pureD": 2929,
+    "p11_pureD_r13_keys": 1606,
+    "total_567_cfg_keys": 5710
+  },
+  "n_tiles": 129018,
+  "n_c15": 42661,
+  "n_d12": 34666,
+  "dead_c15": 608,
+  "dead_d12": 1190,
+  "t_star": -0.0,
+  "max_viol": 3.2444269493225875e-11,
+  "exact_z": {},
+  "elapsed_s": 328.39
+}

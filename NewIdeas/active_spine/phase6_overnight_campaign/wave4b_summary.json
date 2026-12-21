@@ -1,0 +1,86 @@
+{
+  "probe": "Wave 4B: Exact Rational Finite-Rank Circle-Packing Certificates",
+  "certs": [
+    {
+      "M": 4,
+      "rank": 8,
+      "rho": "5/4",
+      "omega": "17/10",
+      "grid": [
+        20,
+        10
+      ],
+      "n_cells": 200,
+      "max_cell_Q": -0.360585,
+      "lip_Q": 0.069799,
+      "rigorous_K_ub_Q": -0.290786,
+      "rigorous_theta_ub": 4.43895,
+      "PROVED_BELOW_4_EXACT_Q": false
+    },
+    {
+      "M": 4,
+      "rank": 8,
+      "rho": "13/10",
+      "omega": "165/100",
+      "grid": [
+        32,
+        16
+      ],
+      "n_cells": 512,
+      "max_cell_Q": -0.345529,
+      "lip_Q": 0.04541,
+      "rigorous_K_ub_Q": -0.300119,
+      "rigorous_theta_ub": 4.33201,
+      "PROVED_BELOW_4_EXACT_Q": false
+    },
+    {
+      "M": 4,
+      "rank": 8,
+      "rho": "4/3",
+      "omega": "163/100",
+      "grid": [
+        64,
+        32
+      ],
+      "n_cells": 2048,
+      "max_cell_Q": -0.335209,
+      "lip_Q": 0.02344,
+      "rigorous_K_ub_Q": -0.311769,
+      "rigorous_theta_ub": 4.20751,
+      "PROVED_BELOW_4_EXACT_Q": false
+    },
+    {
+      "M": 6,
+      "rank": 12,
+      "rho": "4/3",
+      "omega": "164/100",
+      "grid": [
+        32,
+        12
+      ],
+      "n_cells": 384,
+      "max_cell_Q": -0.343584,
+      "lip_Q": 0.043193,
+      "rigorous_K_ub_Q": -0.300391,
+      "rigorous_theta_ub": 4.32899,
+      "PROVED_BELOW_4_EXACT_Q": false
+    },
+    {
+      "M": 6,
+      "rank": 12,
+      "rho": "27/20",
+      "omega": "163/100",
+      "grid": [
+        64,
+        24
+      ],
+      "n_cells": 1536,
+      "max_cell_Q": -0.337172,
+      "lip_Q": 0.021945,
+      "rigorous_K_ub_Q": -0.315226,
+      "rigorous_theta_ub": 4.17232,
+      "PROVED_BELOW_4_EXACT_Q": false
+    }
+  ],
+  "elapsed_s": 1.49
+}

@@ -1,0 +1,19 @@
+{
+  "probe": "B4: Erdos g_5(18) = 7 (f(5) = 3) & m(5) >= 33 Fast Check",
+  "c13_bar_1_5_chi7_verified": true,
+  "tested_maximal_18v_k5free_extensions": 120,
+  "chi8_hits": 0,
+  "m5_v4_gmp_status": {
+    "n": 5,
+    "proved_any": true,
+    "proved_lower_bound": 32,
+    "active_v_count": 7,
+    "exact_gmp_leaves": 15,
+    "exact_gmp_checks": 15,
+    "max_locked_s": 3,
+    "max_leaf_prob_approx": 0.9966658728,
+    "wall_seconds": 0.0004896,
+    "first_unproved_case": "v=22 d1=7 (d_min=6, d_max=7)"
+  },
+  "elapsed_s": 0.47
+}

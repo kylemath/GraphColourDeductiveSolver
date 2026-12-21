@@ -1,0 +1,71 @@
+{
+  "probe": "A10: Intrinsic-Planarity alpha(G) >= n/4 Beyond Cranston-Rabern 3/13 (K4)",
+  "verdict": "OPEN (no computer-free breakthrough past 3/13 found in fast probe; exact I_12/C24*/C36* sharpness & C5-LP gap measured)",
+  "cr_bound": 0.23076923076923078,
+  "gap_to_quarter": 0.019230769230769232,
+  "graphs": [
+    {
+      "name": "K4",
+      "V": 4,
+      "alpha": 1,
+      "alpha_over_n": 0.25,
+      "alpha_tri_LP": 1.3333,
+      "alpha_C5_LP": 1.3333,
+      "cr_lb_3_13": 0.9231
+    },
+    {
+      "name": "Octahedron",
+      "V": 6,
+      "alpha": 2,
+      "alpha_over_n": 0.33333,
+      "alpha_tri_LP": 2.0,
+      "alpha_C5_LP": 2.0,
+      "cr_lb_3_13": 1.3846
+    },
+    {
+      "name": "I12",
+      "V": 12,
+      "alpha": 3,
+      "alpha_over_n": 0.25,
+      "alpha_tri_LP": 4.0,
+      "alpha_C5_LP": 4.0,
+      "cr_lb_3_13": 2.7692
+    },
+    {
+      "name": "C24*",
+      "V": 14,
+      "alpha": 4,
+      "alpha_over_n": 0.28571,
+      "alpha_tri_LP": 4.6667,
+      "alpha_C5_LP": 4.6667,
+      "cr_lb_3_13": 3.2308
+    },
+    {
+      "name": "C36*",
+      "V": 20,
+      "alpha": 6,
+      "alpha_over_n": 0.3,
+      "alpha_tri_LP": 6.6667,
+      "alpha_C5_LP": 6.6667,
+      "cr_lb_3_13": 4.6154
+    },
+    {
+      "name": "Dipyr_C8",
+      "V": 10,
+      "alpha": 4,
+      "alpha_over_n": 0.4,
+      "alpha_tri_LP": 4.0,
+      "alpha_C5_LP": 4.0,
+      "cr_lb_3_13": 2.3077
+    },
+    {
+      "name": "Kleetope_I12",
+      "V": 32,
+      "alpha": 20,
+      "alpha_over_n": 0.625,
+      "alpha_tri_LP": 20.0,
+      "alpha_C5_LP": 20.0,
+      "cr_lb_3_13": 7.3846
+    }
+  ]
+}

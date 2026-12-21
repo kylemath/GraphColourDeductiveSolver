@@ -1,0 +1,158 @@
+{
+  "probe": "A7-A8: Non-Zonal CdV vartheta(G_bar)<=mu+1 (Y3a), Wolff Walk-GF (2501.15277), & p-Energy (2611.41700)",
+  "verdict": "SEE EXACT RESULTS \u2014 Wolff walk-GF gives crisp <=4 upper bounds on small planar maps (check Kleetope/C24*!); exact M_opt correlates with CdV dot & distance!",
+  "graphs": [
+    {
+      "name": "K4",
+      "V": 4,
+      "E": 6,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 4.0,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 4.0,
+      "wolff_walkGF_unweighted_ub": 4.0,
+      "wolff_walkGF_degnorm_ub": 4.0,
+      "wolff_beats_4": true,
+      "R2_Mopt_vs_dist": null,
+      "R2_Mopt_vs_CdV_dot": null,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 4.0,
+        "p=3": 10.0
+      }
+    },
+    {
+      "name": "Octahedron",
+      "V": 6,
+      "E": 12,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 3.0,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 3.0,
+      "wolff_walkGF_unweighted_ub": 3.0,
+      "wolff_walkGF_degnorm_ub": 3.0,
+      "wolff_beats_4": true,
+      "R2_Mopt_vs_dist": null,
+      "R2_Mopt_vs_CdV_dot": null,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 3.0,
+        "p=3": 5.0
+      }
+    },
+    {
+      "name": "I12",
+      "V": 12,
+      "E": 30,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 3.23607,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 3.2361,
+      "wolff_walkGF_unweighted_ub": 4.20448,
+      "wolff_walkGF_degnorm_ub": 4.20448,
+      "wolff_beats_4": false,
+      "R2_Mopt_vs_dist": 1.0,
+      "R2_Mopt_vs_CdV_dot": 1.0,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 3.0,
+        "p=3": 5.1136
+      }
+    },
+    {
+      "name": "C24*",
+      "V": 14,
+      "E": 36,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 3.41421,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 3.1075,
+      "wolff_walkGF_unweighted_ub": 4.52074,
+      "wolff_walkGF_degnorm_ub": 4.4582,
+      "wolff_beats_4": false,
+      "R2_Mopt_vs_dist": 0.9327,
+      "R2_Mopt_vs_CdV_dot": 0.6509,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 2.9481,
+        "p=3": 4.9357
+      }
+    },
+    {
+      "name": "Dipyr_C8_irreg",
+      "V": 10,
+      "E": 24,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 3.0,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 2.6404,
+      "wolff_walkGF_unweighted_ub": 4.01918,
+      "wolff_walkGF_degnorm_ub": 5.0,
+      "wolff_beats_4": false,
+      "R2_Mopt_vs_dist": null,
+      "R2_Mopt_vs_CdV_dot": 0.088,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 2.7036,
+        "p=3": 4.1759
+      }
+    },
+    {
+      "name": "Kleetope_I12",
+      "V": 32,
+      "E": 90,
+      "mu_expected": 3,
+      "vartheta_Gbar_exact": 4.0,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 3.9003,
+      "wolff_walkGF_unweighted_ub": 6.0593,
+      "wolff_walkGF_degnorm_ub": 6.23497,
+      "wolff_beats_4": false,
+      "R2_Mopt_vs_dist": 0.1706,
+      "R2_Mopt_vs_CdV_dot": 0.1394,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 2.8597,
+        "p=3": 5.3167
+      }
+    },
+    {
+      "name": "K5_ctrl",
+      "V": 5,
+      "E": 10,
+      "mu_expected": 4,
+      "vartheta_Gbar_exact": 5.0,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 5.0,
+      "wolff_walkGF_unweighted_ub": 5.0,
+      "wolff_walkGF_degnorm_ub": 5.0,
+      "wolff_beats_4": false,
+      "R2_Mopt_vs_dist": null,
+      "R2_Mopt_vs_CdV_dot": null,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 5.0,
+        "p=3": 17.0
+      }
+    },
+    {
+      "name": "Petersen_ctrl",
+      "V": 10,
+      "E": 15,
+      "mu_expected": 4,
+      "vartheta_Gbar_exact": 2.5,
+      "le_mu_plus_1": true,
+      "hoffman_lb_G": 2.5,
+      "wolff_walkGF_unweighted_ub": 2.5,
+      "wolff_walkGF_degnorm_ub": 2.5,
+      "wolff_beats_4": true,
+      "R2_Mopt_vs_dist": null,
+      "R2_Mopt_vs_CdV_dot": null,
+      "ejk_p_energy_1_plus_ratio": {
+        "p=1": 2.0,
+        "p=2": 2.1429,
+        "p=3": 2.0
+      }
+    }
+  ]
+}

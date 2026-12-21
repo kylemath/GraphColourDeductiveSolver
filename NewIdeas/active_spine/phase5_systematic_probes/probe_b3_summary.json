@@ -1,0 +1,37 @@
+{
+  "probe": "B3: Choi-Kim Fano E_6 Positive-Interior-Vertex (m'=1..5) Static C-Reducers on IPR [5; 6^5]",
+  "sample_c10_size": 4000,
+  "sample_s0_count": 2239,
+  "sample_non_s0_count": 1761,
+  "control_W10_m1_leaks": 88,
+  "structured_remove_center_m5_leaks": 200,
+  "stats_by_m": {
+    "m'=1": {
+      "n_tested": 120,
+      "min_leaks": 16,
+      "zero_leak_candidates": 0
+    },
+    "m'=2": {
+      "n_tested": 120,
+      "min_leaks": 25,
+      "zero_leak_candidates": 0
+    },
+    "m'=3": {
+      "n_tested": 120,
+      "min_leaks": 21,
+      "zero_leak_candidates": 0
+    },
+    "m'=4": {
+      "n_tested": 80,
+      "min_leaks": 5,
+      "zero_leak_candidates": 0
+    },
+    "m'=5": {
+      "n_tested": 80,
+      "min_leaks": 38,
+      "zero_leak_candidates": 0
+    }
+  },
+  "n_zero_leak_candidates": 0,
+  "verdict": "0 / 520 RANDOM & STRUCTURED m'=1..5 C-REDUCERS STATICALLY CLOSE [5; 6^5] IN E_6 (confirms IPR wall extends beyond m'=0 Catalan!)"
+}

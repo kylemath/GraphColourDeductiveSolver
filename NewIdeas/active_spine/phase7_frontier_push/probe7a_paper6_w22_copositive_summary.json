@@ -1,0 +1,70 @@
+{
+  "probe": "Phase 7 Probe 7A: Paper 6 W22/W14/W13/W6 Nonnegative Planar-Web Cone Copositivity",
+  "results": [
+    {
+      "label": "W22_strictI6C_u1",
+      "u": "1",
+      "rk": 22,
+      "w_min": -0.9999838789290844,
+      "w_max": 1.0,
+      "im_min_eig": -41.3287368832027,
+      "v_neg_pos": 60,
+      "v_neg_neg": 70,
+      "M_scaled_min_diag": 3.5478616027916203e-06,
+      "M_scaled_min_2sparse": -1.5602623611527934e-18,
+      "M_scaled_min_simplex_x_ge_0": 5.611063671989763e-12,
+      "im_cap_nonneg_feasible": false,
+      "im_cap_nonneg_min_q": null,
+      "exact_q_nonneg_cert": null
+    },
+    {
+      "label": "W14_strictI6C_u3_2",
+      "u": "3/2",
+      "rk": 22,
+      "w_min": -0.9790282962405604,
+      "w_max": 1.0,
+      "im_min_eig": -252.47159420568894,
+      "v_neg_pos": 79,
+      "v_neg_neg": 51,
+      "M_scaled_min_diag": 2.9344661115105493e-05,
+      "M_scaled_min_2sparse": -2.486784015787833e-18,
+      "M_scaled_min_simplex_x_ge_0": 1.751898564880168e-11,
+      "im_cap_nonneg_feasible": false,
+      "im_cap_nonneg_min_q": null,
+      "exact_q_nonneg_cert": null
+    },
+    {
+      "label": "W13_strictI6C_u7_4",
+      "u": "7/4",
+      "rk": 22,
+      "w_min": -0.9224481720194112,
+      "w_max": 1.0,
+      "im_min_eig": -432.7506100405632,
+      "v_neg_pos": 74,
+      "v_neg_neg": 56,
+      "M_scaled_min_diag": 2.6892403889778545e-05,
+      "M_scaled_min_2sparse": -1.1738517888610083e-18,
+      "M_scaled_min_simplex_x_ge_0": 8.75356496710079e-12,
+      "im_cap_nonneg_feasible": false,
+      "im_cap_nonneg_min_q": null,
+      "exact_q_nonneg_cert": null
+    },
+    {
+      "label": "W6_nonI6C_u1",
+      "u": "1",
+      "rk": 22,
+      "w_min": -0.5793508842947088,
+      "w_max": 1.0,
+      "im_min_eig": -30.913072230431816,
+      "v_neg_pos": 76,
+      "v_neg_neg": 54,
+      "M_scaled_min_diag": 0.001248660905436952,
+      "M_scaled_min_2sparse": -9.893296934559076e-18,
+      "M_scaled_min_simplex_x_ge_0": 8.67598948051073e-11,
+      "im_cap_nonneg_feasible": false,
+      "im_cap_nonneg_min_q": null,
+      "exact_q_nonneg_cert": null
+    }
+  ],
+  "elapsed_s": 34.13
+}

@@ -1,0 +1,35 @@
+{
+  "probe": "Wave 5A-V2: Pure-RSST r<=13 Exact-Z Closure of {5,6,7} (E_BC + E_TINF + E_CR3)",
+  "bank_counts": {
+    "w2_D_RSST_582": 223,
+    "w2_C_merge_RSST_2o126_LEAN": 1,
+    "w2_C_RSST_582": 232,
+    "w2_D_SUPER_PATS44": 164,
+    "w2_D_SUPER_WIN": 27,
+    "w2_D_SUPER_NL51": 3007,
+    "w2_D_ROUTE3_PURED": 752,
+    "w2_D_CUSTOM_DC_SUPER": 241,
+    "route3_pureD": 2929,
+    "p11_pureD_r13_keys": 1606,
+    "total_567_cfg_keys": 5710
+  },
+  "n_tiles": 129018,
+  "n_c15": 42661,
+  "n_d12": 34666,
+  "t_star": -0.003979420348315055,
+  "max_viol": 1.63096203209534e-11,
+  "exact_z": {
+    "scale": 100000000,
+    "min_c15_Z": 0,
+    "min_d12_Z": 0,
+    "min_bc_Z": 1000,
+    "min_ti_Z": 1000,
+    "min_cr3_Z": 1000,
+    "q_T6_Z": 0,
+    "max_q6_nonT6_Z": -996,
+    "max_q57_Z": -397938,
+    "exact_z_verified": true
+  },
+  "dual_support_if_zero": [],
+  "elapsed_s": 230.62
+}

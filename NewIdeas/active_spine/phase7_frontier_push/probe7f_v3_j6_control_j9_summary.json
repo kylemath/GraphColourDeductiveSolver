@@ -1,0 +1,59 @@
+{
+  "probe": "Phase 7 Probe 7F-v3: Zero-Trust J_6 Control + J_7 Minimal Kill + Flower J_9 (36v)",
+  "results": [
+    {
+      "name": "J6_3EC_CONTROL_rimL3_spokeRim3",
+      "V": 24,
+      "N": 1297,
+      "n_free": 133,
+      "t_opt": -8.842318010337284e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 10.49
+    },
+    {
+      "name": "J7_rimL2_plus_spokes_only",
+      "V": 28,
+      "N": 505,
+      "n_free": 40,
+      "t_opt": -0.00813960462332846,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 1.2
+    },
+    {
+      "name": "J7_rimL2_spokes_spokeRim3",
+      "V": 28,
+      "N": 1177,
+      "n_free": 147,
+      "t_opt": -0.06643102031738993,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 8.98
+    },
+    {
+      "name": "J9_SNARK_rimL2_spokes_sr3",
+      "V": 36,
+      "N": 1513,
+      "n_free": 217,
+      "t_opt": -0.03967755431649495,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 22.03
+    },
+    {
+      "name": "J9_SNARK_rimL3_plus_sr3",
+      "V": 36,
+      "N": 1945,
+      "n_free": 256,
+      "t_opt": -0.03967752764042472,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 52.02
+    }
+  ]
+}

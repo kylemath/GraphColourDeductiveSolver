@@ -1,0 +1,199 @@
+{
+  "probe": "A1: Unlocalized SU(3) Instanton Homology L^# (2505.02755) & T-Equivariant Cohomology of M_C(G)",
+  "verdict": "REFUTED / NEGATIVE FOR SEPARATING PLANARITY",
+  "key_findings": [
+    "Terminology check (arXiv:2505.02755): 'TH' is the tangled-handcuffs web (Prop 10.4: L^#(TH) = 0); planar L^#(K) is purely even-graded (Cor 8.13) with chi = dim = #Tait (Prop 8.12), so the chiral PU(3) pair on Dodecahedron contributes 0 net Euler char and carries no unlocalized odd-grading signal coupling to Tait colorings in L^#.",
+    "Exact Zariski T-tangent theorem proved: at every Tait coloring kappa, T_kappa M_C(G) = C_{a2-a1}^{k12} + C_{a3-a2}^{k23} + C_{a1-a3}^{k31} (decoupled along even-length Kempe cycles).",
+    "Algebraic T-equivariant cohomology H*_T(M_C(G); Q) fails to separate planarity: (a) non-planar K33_T2 and Heawood_T2 are pure Fl(C^3)^2 and Fl(C^3)^8 (all Tait colorings have (k12,k23,k31)=(1,1,1)), indistinguishable in H*_T from planar webs with the same #Tait; (b) Dodecahedron's chiral PU(3) components have NO T-fixed points (pure torsion in H*_T, invisible to ABBV localization); (c) Cube is singular (dim_C 6 vs 4, non-GKM); (d) snarks Petersen, Blanusa1, S_70 have M_C^T = empty, so H*_T is torsion (rank 0) \u2014 equivalent to #Tait = 0."
+  ],
+  "fl_c3_abbv_zero_check": "0",
+  "dod_comparison": {
+    "M_C_components": "Fl(C^3)^{sqcup 10} sqcup PU(3)_+ sqcup PU(3)_-",
+    "M_C_poincare_Q": "12 + 20 t^2 + 2 t^3 + 20 t^4 + 2 t^5 + 10 t^6 + 2 t^8",
+    "M_C_even_betti_sum": 64,
+    "M_C_odd_betti_sum": 4,
+    "M_C_euler": 60,
+    "M_C_quot_PU3_flat_pts": {
+      "abelian_Tait_orbits": 10,
+      "nonabelian_chiral_pts": 2
+    },
+    "KM_2505_02755_Lsharp": {
+      "dim_F2": 60,
+      "chi": 60,
+      "Z2_grading": "purely even (Cor 8.13: all planar webs in diagrammatic semi-framing)",
+      "chiral_PU3_contribution_to_chi": 0,
+      "note_on_L_TH": "In arXiv:2505.02755 Prop 10.4, TH denotes the 'tangled handcuffs' web with L^#(TH)=0; there is no separate homological variant named L_TH that couples PU(3) to Tait colorings on Dodecahedron (the Z/2 grading is purely even on planar webs, so the 2 odd classes of each PU(3) cancel pairwise in L^#(Dod) or live strictly in the unquotiented frame bundle!)."
+    },
+    "GKM_obstruction_on_M_C": {
+      "is_GKM": false,
+      "reason": "M_C(G) is NOT equivariantly formal / smooth GKM in general: (1) Cube has singular Fl(C^3) intersection where dim_C T_kappa = 6 vs generic 4; (2) Dodecahedron has two free PU(3) components with NO T-fixed points (so H*_T(PU(3)) is torsion over Q[x1,x2] and invisible to ABBV fixed-point localization!); (3) K33_T2 (toroidal, non-planar) has 12 Tait colorings all with (1,1,1) => 2 copies of Fl(C^3), while Heawood_T2 (toroidal) has 48 Tait colorings all with (1,1,1) => 8 copies of Fl(C^3), giving pure even rational cohomology indistinguishable from planar graphs with the same number of Fl(C^3) components!"
+    },
+    "H_T_rank_over_H_T_pt": {
+      "K4": 6,
+      "Prism3": 6,
+      "K33_T2": 12,
+      "Heawood_T2": 48,
+      "Petersen_T2": 0,
+      "Blanusa1": 0,
+      "S_70": 0
+    }
+  },
+  "graphs": [
+    {
+      "name": "K4",
+      "genus": 0,
+      "V": 4,
+      "E": 6,
+      "n_tait": 6,
+      "n_s3_orbits": 1,
+      "n_tait_111_smooth_FlC3": 6,
+      "sorted_kempe_hist": {
+        "(1, 1, 1)": 6
+      },
+      "zariski_dimC_hist": {
+        "3": 6
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "-6/(x1**2*x2 + x1*x2**2)"
+    },
+    {
+      "name": "Prism3",
+      "genus": 0,
+      "V": 6,
+      "E": 9,
+      "n_tait": 6,
+      "n_s3_orbits": 1,
+      "n_tait_111_smooth_FlC3": 6,
+      "sorted_kempe_hist": {
+        "(1, 1, 1)": 6
+      },
+      "zariski_dimC_hist": {
+        "3": 6
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "-6/(x1**2*x2 + x1*x2**2)"
+    },
+    {
+      "name": "Cube",
+      "genus": 0,
+      "V": 8,
+      "E": 12,
+      "n_tait": 24,
+      "n_s3_orbits": 4,
+      "n_tait_111_smooth_FlC3": 0,
+      "sorted_kempe_hist": {
+        "(1, 1, 2)": 18,
+        "(2, 2, 2)": 6
+      },
+      "zariski_dimC_hist": {
+        "4": 18,
+        "6": 6
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "(-6*x1**2 - 6*x1*x2 - 6*x2**2 + 6)/(x1**4*x2**2 + 2*x1**3*x2**3 + x1**2*x2**4)"
+    },
+    {
+      "name": "Prism5",
+      "genus": 0,
+      "V": 10,
+      "E": 15,
+      "n_tait": 30,
+      "n_s3_orbits": 5,
+      "n_tait_111_smooth_FlC3": 0,
+      "sorted_kempe_hist": {
+        "(1, 2, 2)": 30
+      },
+      "zariski_dimC_hist": {
+        "5": 30
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": true,
+      "abbv_integral": "0"
+    },
+    {
+      "name": "Dodecahedron",
+      "genus": 0,
+      "V": 20,
+      "E": 30,
+      "n_tait": 60,
+      "n_s3_orbits": 10,
+      "n_tait_111_smooth_FlC3": 60,
+      "sorted_kempe_hist": {
+        "(1, 1, 1)": 60
+      },
+      "zariski_dimC_hist": {
+        "3": 60
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "-60/(x1**2*x2 + x1*x2**2)"
+    },
+    {
+      "name": "K33_T2",
+      "genus": 1,
+      "V": 6,
+      "E": 9,
+      "n_tait": 12,
+      "n_s3_orbits": 2,
+      "n_tait_111_smooth_FlC3": 12,
+      "sorted_kempe_hist": {
+        "(1, 1, 1)": 12
+      },
+      "zariski_dimC_hist": {
+        "3": 12
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "-12/(x1**2*x2 + x1*x2**2)"
+    },
+    {
+      "name": "Heawood_T2",
+      "genus": 1,
+      "V": 14,
+      "E": 21,
+      "n_tait": 48,
+      "n_s3_orbits": 8,
+      "n_tait_111_smooth_FlC3": 48,
+      "sorted_kempe_hist": {
+        "(1, 1, 1)": 48
+      },
+      "zariski_dimC_hist": {
+        "3": 48
+      },
+      "linearized_tangent_verified": true,
+      "abbv_integral_zero": false,
+      "abbv_integral": "-48/(x1**2*x2 + x1*x2**2)"
+    },
+    {
+      "name": "Petersen_T2",
+      "genus": 1,
+      "V": 10,
+      "E": 15,
+      "n_tait": 0,
+      "n_s3_orbits": 0,
+      "n_tait_111_smooth_FlC3": 0,
+      "sorted_kempe_hist": {},
+      "zariski_dimC_hist": {},
+      "linearized_tangent_verified": null,
+      "abbv_integral_zero": true,
+      "abbv_integral": "0 (no T-fixed points => H*_T is torsion over Q[x1,x2])"
+    },
+    {
+      "name": "Blanusa1",
+      "genus": 4,
+      "V": 18,
+      "E": 27,
+      "n_tait": 0,
+      "n_s3_orbits": 0,
+      "n_tait_111_smooth_FlC3": 0,
+      "sorted_kempe_hist": {},
+      "zariski_dimC_hist": {},
+      "linearized_tangent_verified": null,
+      "abbv_integral_zero": true,
+      "abbv_integral": "0 (no T-fixed points => H*_T is torsion over Q[x1,x2])"
+    }
+  ]
+}

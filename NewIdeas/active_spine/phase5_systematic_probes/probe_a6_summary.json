@@ -1,0 +1,38 @@
+{
+  "probe": "A6: Extended Audit of Husek-Samal 5-CyDC Conj 3.19 & 16-CyDC Annihilator Flows (2607.24724)",
+  "prior_locked_probe_a": "14/14 passed 5-CyDC (10 I6C duals + K33 + Petersen + Blanusa1 + S_70)",
+  "new_controls_tested": [
+    {
+      "name": "Dodecahedron",
+      "is_planar": true,
+      "V": 20,
+      "E": 30,
+      "n_samples": 50,
+      "sys2_k3_solvable": 50,
+      "sys2_k4_solvable": 50,
+      "five_cydc_witness_found": true
+    },
+    {
+      "name": "T30_Dual",
+      "is_planar": true,
+      "V": 56,
+      "E": 84,
+      "n_samples": 50,
+      "sys2_k3_solvable": 50,
+      "sys2_k4_solvable": 50,
+      "five_cydc_witness_found": true
+    },
+    {
+      "name": "Flower_J5",
+      "is_planar": false,
+      "V": 20,
+      "E": 30,
+      "n_samples": 50,
+      "sys2_k3_solvable": 50,
+      "sys2_k4_solvable": 2,
+      "five_cydc_witness_found": true
+    }
+  ],
+  "verdict": "100% PASS on all tested planar duals and snarks (17/17 total); 16-CyDC System (2) separates ALL tested snarks from ALL planar duals, while Barrier #9 proves System (2) has rank-0 obstruction on all planar f = dc (cannot compress 5-CyDC -> 4-CyDC).",
+  "elapsed_s": 0.54
+}

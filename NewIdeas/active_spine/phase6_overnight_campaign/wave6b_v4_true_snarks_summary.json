@@ -1,0 +1,38 @@
+{
+  "probe": "Wave 6B-v4: True Blanusa 1/2 & Flower J_5 Snarks in S_3^+ DNN Hierarchy",
+  "results": [
+    {
+      "graph": "True_Blanusa_A",
+      "V": 18,
+      "N": 108,
+      "t_star": 0.99999806,
+      "scale": 100000,
+      "sum_alpha_Z": 99998,
+      "bareiss_all_pos": true,
+      "n_pos_minors": 108,
+      "det_digits": 582,
+      "certified_exact_Z": true,
+      "LP_status": "optimal"
+    },
+    {
+      "graph": "True_Blanusa_B",
+      "V": 18,
+      "N": 108,
+      "t_star": 0.99999998,
+      "scale": 100000,
+      "sum_alpha_Z": 100000,
+      "bareiss_all_pos": true,
+      "n_pos_minors": 108,
+      "det_digits": 583,
+      "certified_exact_Z": true,
+      "LP_status": "optimal"
+    },
+    {
+      "graph": "Flower_J5_SNARK",
+      "certified_exact_Z": false,
+      "t_val": -0.10000000002375294,
+      "LP_status": "optimal"
+    }
+  ],
+  "elapsed_s": 272.94
+}

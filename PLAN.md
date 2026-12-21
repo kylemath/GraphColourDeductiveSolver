@@ -1,6 +1,6 @@
 # Strategic Plan & Active Research Roadmap (`PLAN.md`)
 
-> **Last Updated:** `16 Dec 2026` (`(N, R)` Pareto Tradeoff Frontier, `R_RSST = 30` Positive Interval-Rule Record, `N = 579 / 580` DEC 2-Hop Endpoints, `Main583.lean`, Continuous `u ∈ (0, 2)` VCA & Full-Span `80D` Conical 5-Cut Positivity, `14` Zero-Import Lean 4 Modules / `594` Pure-Kernel Theorems, and Upgraded Papers 1 & 6). Read [`GUIDE.md`](GUIDE.md) and [`STATUS.md`](STATUS.md) first, and always check [`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md) before proposing an attack.
+> **Last Updated:** `21 Dec 2026` (**Phases II–VII Locked: `19` Zero-Import Lean 4 Modules / `790` Pure-Kernel Theorems / `18,455` LOC, 100% Pure-RSST `r_max ≤ 13` `{5,6,7}` Exact-`ℤ` Closure, Constructive Lean 4 Infinite-Family Quantum No-Go `χ'_q(J_{2m+1}) = 4`, Complete `dS³/ℍ²/ℝ²/𝕊²` Circle-Packing Curvature Diagram, Paper 6 `W22` Depth-22 Refutation, & Barriers `#14`–`#24`**). Read [`GUIDE.md`](GUIDE.md) and [`STATUS.md`](STATUS.md) first, and always check [`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md) before proposing an attack.
 
 ---
 
@@ -15,7 +15,7 @@ Our overarching goal is **AI-assisted, computer-verified, human-interpretable Fo
 
 ---
 
-## 2. What Is Complete & Submission-Ready (`6` Papers + `14` Zero-Import Lean Modules / `594` Pure-Kernel Theorems)
+## 2. What Is Complete & Submission-Ready (`6` Papers + `19` Zero-Import Lean Modules / `790` Pure-Kernel Theorems)
 
 All six companion manuscripts in [`NewIdeas/active_spine/manuscripts/`](NewIdeas/active_spine/manuscripts/README.md) are compiled, cross-cited, `0` `[pending]`, `0` body lists, and backed by reproducible zero-trust verifiers:
 
@@ -32,18 +32,21 @@ All six companion manuscripts in [`NewIdeas/active_spine/manuscripts/`](NewIdeas
 
 ## 3. Ranked Active Open Frontiers (Next High-Leverage Moves)
 
-### Frontier 1 (Highest Combinatorial Impact — Paper 3 Upgrade / Sequel): Decide Steinberger $r = 14$ Outright
-- **Target:** Close the remaining `1,957` low-degree ($d = 5\text{--}9$) boundary-collar words at $r \le 14$ with `0` C-configurations (`1,957 → 0`), **or** extract an exact all-degree $r = 14$ Farkas impossibility certificate proving $r \ge 15$ is forced by high-degree collars.
-- **Why flat cutting planes stalled:** `z_pure = 0.0` across `169,509` shells (no dual barrier hit), but flat 2-ring shell branching splits each collar word across $3^{10}\text{--}3^{16}$ outer fan leaves (`95.7%` repeat 1-ring cuts).
-- **Next concrete fast step:** Build a standalone C++ **cyclic 2-ring fan automaton DP separator** around the center spoke cycle (lifting Karp's 5-gram DP to the 2-ring fan) and test it on a single open $d = 7$ collar word in `< 60s` before embedding compact dual flow constraints into the LP.
+### Goal Target 1 — All-Degree `r_max ≤ 13` 4CT Closure (PAICE/Vulcan HPC)
+- **Current state:** `0` open words on `d ≥ 9`; Wave 7B closed all `244/244` hot `d ∈ {7, 8}` words to `0` (`w7b_checkpoint_rules.txt`). Turnkey 16-core kit ready in `phase7_frontier_push/vulcan_alldeg_r13_kit/`.
+- **Target:** Close all `39,629` canonical words (`d = 5..16`, `0` `r = 14` configs) to `0` violations, or pinpoint exact irreducible `d ∈ {5..8}` obstruction.
 
-### Frontier 2 (Highest Conceptual / Non-Discharging Impact — Paper 6 Conjecture 8.2): Beyond $C_6$ & $u = 0$ at $k \ge 6$
-- **Target:** Extend unsymmetrized $\mathbb{R}^{130}$ asymmetric interleaved planar positivity from $u = 0$ (`K_96` Catalan Kempe cone, proved!) into $u \in (0, 2)$, and extend the symplectic forward-cone framework to $k \ge 7$ Wallach cuts ($u_k^* = 2\lfloor k/2 \rfloor - 2$).
-- **Proved obstructions to respect (do NOT retry):** Single quadratic Lyapunov cones of any signature on $\mathbb{R}^{130}$, Multi-Lorentzian S-lemma families with $R < 22 = \dim \mathcal{B}_5$, isotropic $\|A_{PP}p\|_2 \ge c_{\min}\|p\|_2$ bounds, and any closed forward-invariant cone demanding *strict* cross-pairing positivity across the `11/33` `(4,5)`-cherry seeds (`BARRIERS_CATALOG.md` #8).
-- **Next concrete fast step:** Test whether a polyhedral / non-strict-boundary Kuperberg $C_2$-spider cone lifting $K_{96}$ works on `I6C`-only (`18` operators: `Pent2`, `Hex33`, `Bipent33`) at $u = 1$ in `< 60s` locally before scaling.
+### Goal Target 2 — Erdős Coloring Frontiers (`g₅(18) = 7` & `m(5) ≥ 33`)
+- **Current state:** `g₅(16) = 7` proved (`3 ≤ f(5) ≤ 4`); `m(5) ≥ 33` narrowed strictly to `v ∈ {21, 22, 23}` (`Permanent-Red Left-Locking` drops `v = 21` bound to `0.855`).
+- **Target:** Push `g₅(17)/g₅(18) = 7` (settling `f(5) = 3`) and eliminate `v ∈ {21, 22, 23}` for `m(5) ≥ 33` (in exact `ℚ`/GMP + Lean 4 if closed!).
 
-### Frontier 3 (Erdős Coloring Frontiers): Exact $f(5) = 3$ and $m(5) \ge 33$
-- **Target:** Certify $g_5(18) = 7$ (which settles $f(5) = 3$ unconditionally) and close the remaining vertex counts for $m(5) \ge 33$ in [`erdos_coloring_frontiers/`](NewIdeas/active_spine/erdos_coloring_frontiers/README.md).
+### Goal Target 3 — Intrinsic `α(G) ≥ n/4` Past `3/13` & Non-Zonal `Y3(a)` (`ϑ(Ḡ) ≤ μ(G) + 1`)
+- **Target:** Test non-zonal Colin de Verdière matrix-to-Lovász maps and non-planar `ϑ(Ḡ) ≤ μ(G) + 1` counterexamples; push Cranston–Rabern `3/13` discharging / list-borrowing analysis concretely past `3/13` (or isolate the exact blocking reducible configuration).
 
-### Frontier 4 (Optional Formalization Polish): Baseline Promotions
-- Optionally promote the verified `N = 584` (or `583` via `PureKernelCReducer.lean`) proof into `FourColor/` as a parallel verified spine, and formalize the intrinsic `G132Deg14ConfigOccW → TileTreeFaceWalkAnnulus` extractor for Paper 2.
+### Goal Target 4 — Paper 6 Nonlinear Positive-Web-Cone Positivity at `u = 1`
+- **Current state:** Linear-image `Im(W)` positivity is refuted even for strict-`I6C` at depth `22` (`W22`, exact `LDLᵀ` inertia `(+21, -1, 0)`).
+- **Target:** Test exact `u = 1` positive-web-cone invariance / copositivity across real planar 6-tangles and formalize the exact `Pent2₀ᵀ H₆(u) Pent2₀ |_{W₈₀}` positive-pullback theorem in `ℤ[u]`.
+
+### Goal Target 5 — Pure-RSST `r ≤ 13` `{5, 6, 7}` Lean 4 Promotion
+- **Current state:** Standalone zero-float exact-`ℤ` proof verified (`verify_pure_rsst_r13_567_exact_int.py` `EXIT 0`, `72/120` Lean-verified RSST C-reducers cover `100%` of extra 2-ball kills over Pure-D, `0` wheel-lifting).
+- **Target:** Promote the exact `E_CR3` + Pure-RSST `r ≤ 13` `{5, 6, 7}` closure theorem cleanly into Lean 4 linking to `RSST_582` / `RSST_2o126_LEAN` (zero edits to `FourColor/`!).

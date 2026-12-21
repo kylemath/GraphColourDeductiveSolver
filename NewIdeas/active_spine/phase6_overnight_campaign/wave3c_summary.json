@@ -1,0 +1,62 @@
+{
+  "probe": "Wave 3C: Strict-I6C-Only 5-Cut Beam Search & Non-I6C Counterexample Audit",
+  "non_i6c_counterexample_audit": {
+    "0.125": {
+      "word": "TriL_4*TriL_4*R_4*TriL_4*Bipent33_4*Hex33_0",
+      "rk": 22,
+      "raw_min_over_max": -2.604790235414812e-09,
+      "orth_min_eig": -48.48880530919799,
+      "explicit_v_rayleigh": -48.48880530917712,
+      "lstsq_resid": 9.432426849557667e-14,
+      "confirmed_genuinely_negative": true
+    },
+    "1.0": {
+      "word": "TriL_4*TriL_4*R_4*TriL_4*TriL_4*Bipent33_4*Hex33_0",
+      "rk": 22,
+      "raw_min_over_max": -1.0263720362015147e-10,
+      "orth_min_eig": -30.913072230531522,
+      "explicit_v_rayleigh": -30.913072230603174,
+      "lstsq_resid": 2.1038263013850936e-13,
+      "confirmed_genuinely_negative": true
+    }
+  },
+  "strict_i6c_beam": {
+    "0.125": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0002836,
+      "worst": "Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Bipent33_4*Bipent33_1*Hex33_0"
+    },
+    "0.25": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0006054,
+      "worst": "Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Bipent33_4*Bipent33_1*Hex33_0"
+    },
+    "0.5": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0013698,
+      "worst": "Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Bipent33_4*Bipent33_1*Hex33_0"
+    },
+    "1.0": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0033214,
+      "worst": "Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Bipent33_4*Pent2_1*Bipent33_1*Hex33_0"
+    },
+    "1.5": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0054546,
+      "worst": "Pent2_4*Pent2_1*Pent2_4*Pent2_1*Pent2_4*Pent2_4*Bipent33_4*Pent2_1*Pent2_1*Bipent33_4*Hex33_0"
+    },
+    "1.875": {
+      "evals": 1639,
+      "neg": 0,
+      "global_min_eig": 0.0076821,
+      "worst": "Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Pent2_1*Bipent33_4*Bipent33_1*Hex33_0"
+    }
+  },
+  "elapsed_s": 26.77
+}

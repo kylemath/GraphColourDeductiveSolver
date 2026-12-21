@@ -1,0 +1,23 @@
+{
+  "probe": "Phase 7 Probe 7F-v2: Flower J_7 rim_L4 & Spoke-Rim3 Hierarchy Test",
+  "results": [
+    {
+      "name": "J7_rimL3_plus_spokeRim3",
+      "V": 28,
+      "N": 1513,
+      "n_free": 169,
+      "t_opt": -0.06644673052039307,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "elapsed_s": 19.67
+    },
+    {
+      "name": "J7_rim_L2_L3_L4",
+      "V": 28,
+      "N": 1345,
+      "n_free": 164,
+      "t_opt": -1.514379684123193e-08,
+      "verdict": "FEASIBLE",
+      "elapsed_s": 20.75
+    }
+  ]
+}

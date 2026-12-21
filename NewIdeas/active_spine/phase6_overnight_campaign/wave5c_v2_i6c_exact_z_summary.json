@@ -1,0 +1,83 @@
+{
+  "probe": "Wave 5C-v2: Zero-Float Exact-Z Strict-I6C Depth-13/14 5-Cut Counterexample",
+  "cert_W13_u7_4": {
+    "word": "Pent2_4*Pent2_0*Pent2_2*Pent2_0*Pent2_4*Pent2_0*Pent2_4*Pent2_0*Pent2_0*Pent2_0*Bipent33_4*Bipent33_2*Pent2_2*Hex33_0",
+    "u": "7/4",
+    "q_Z_strictly_negative": false,
+    "float_orth_min_eig": -432.7506088200128
+  },
+  "cert_W14_u3_2": {
+    "word": "Pent2_0*Pent2_4*Pent2_0*Pent2_0*Pent2_4*Pent2_0*Pent2_0*Pent2_4*Pent2_0*Pent2_0*Pent2_0*Bipent33_4*Bipent33_2*Pent2_2*Hex33_0",
+    "u": "3/2",
+    "q_Z_strictly_negative": false,
+    "float_orth_min_eig": -252.47159526276909
+  },
+  "sweep_W14": [
+    {
+      "u": 0.25,
+      "rk": 22,
+      "min_eig": 397.2873
+    },
+    {
+      "u": 0.5,
+      "rk": 22,
+      "min_eig": 1086.9432
+    },
+    {
+      "u": 0.75,
+      "rk": 22,
+      "min_eig": 1939.2775
+    },
+    {
+      "u": 1.0,
+      "rk": 22,
+      "min_eig": 2939.2402
+    },
+    {
+      "u": 1.1,
+      "rk": 22,
+      "min_eig": 3048.3031
+    },
+    {
+      "u": 1.2,
+      "rk": 22,
+      "min_eig": 2710.3937
+    },
+    {
+      "u": 1.25,
+      "rk": 22,
+      "min_eig": 2353.3077
+    },
+    {
+      "u": 1.3,
+      "rk": 22,
+      "min_eig": 1890.1374
+    },
+    {
+      "u": 1.35,
+      "rk": 22,
+      "min_eig": 1354.4316
+    },
+    {
+      "u": 1.4,
+      "rk": 22,
+      "min_eig": 789.1928
+    },
+    {
+      "u": 1.45,
+      "rk": 22,
+      "min_eig": 239.7899
+    },
+    {
+      "u": 1.5,
+      "rk": 22,
+      "min_eig": -252.4716
+    },
+    {
+      "u": 1.75,
+      "rk": 22,
+      "min_eig": -1053.6035
+    }
+  ],
+  "elapsed_s": 132.08
+}

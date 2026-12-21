@@ -1,0 +1,259 @@
+{
+  "probe": "Phase 7 Probe 7C: M\u00f6bius dS^3 Rigidity + Spherical S^2 & Hyperbolic H^2 Circle-Packing Bochner SDPs",
+  "ds3_rigidity": {
+    "three_circle_inversive_gram": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      [
+        1.0,
+        1.0,
+        -1.0
+      ],
+      [
+        1.0,
+        -1.0,
+        1.0
+      ]
+    ],
+    "proves_no_nonconstant_ds3_psd_kernel": true
+  },
+  "s2_results": [
+    {
+      "th_min": 0.05,
+      "th_max": 0.07,
+      "rho_ang": 1.4,
+      "rho_chord": 1.3994,
+      "L_max": 60,
+      "status": "optimal",
+      "lam_grid": -0.34168,
+      "theta_grid": 3.92672,
+      "beats_4_grid": true
+    },
+    {
+      "th_min": 0.05,
+      "th_max": 0.072,
+      "rho_ang": 1.44,
+      "rho_chord": 1.4394,
+      "L_max": 60,
+      "status": "optimal",
+      "lam_grid": -0.333601,
+      "theta_grid": 3.99759,
+      "beats_4_grid": true
+    },
+    {
+      "th_min": 0.2,
+      "th_max": 0.288,
+      "rho_ang": 1.44,
+      "rho_chord": 1.4297,
+      "L_max": 40,
+      "status": "optimal",
+      "lam_grid": -0.339173,
+      "theta_grid": 3.94834,
+      "beats_4_grid": true
+    },
+    {
+      "th_min": 0.2,
+      "th_max": 0.3,
+      "rho_ang": 1.5,
+      "rho_chord": 1.4875,
+      "L_max": 40,
+      "status": "optimal",
+      "lam_grid": -0.32625,
+      "theta_grid": 4.06514,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.2,
+      "th_max": 0.32,
+      "rho_ang": 1.6,
+      "rho_chord": 1.5834,
+      "L_max": 40,
+      "status": "optimal",
+      "lam_grid": -0.307908,
+      "theta_grid": 4.24773,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.2,
+      "th_max": 0.4,
+      "rho_ang": 2.0,
+      "rho_chord": 1.9601,
+      "L_max": 40,
+      "status": "optimal",
+      "lam_grid": -0.25381,
+      "theta_grid": 4.93995,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.3,
+      "th_max": 0.45,
+      "rho_ang": 1.5,
+      "rho_chord": 1.4719,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.335075,
+      "theta_grid": 3.98441,
+      "beats_4_grid": true
+    },
+    {
+      "th_min": 0.3,
+      "th_max": 0.525,
+      "rho_ang": 1.75,
+      "rho_chord": 1.696,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.289038,
+      "theta_grid": 4.45976,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.3,
+      "th_max": 0.6,
+      "rho_ang": 2.0,
+      "rho_chord": 1.9107,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.261674,
+      "theta_grid": 4.82155,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.3,
+      "th_max": 0.75,
+      "rho_ang": 2.5,
+      "rho_chord": 2.3066,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.241785,
+      "theta_grid": 5.13591,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.35,
+      "th_max": 0.7,
+      "rho_ang": 2.0,
+      "rho_chord": 1.8787,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.265748,
+      "theta_grid": 4.76297,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.4,
+      "th_max": 0.8,
+      "rho_ang": 2.0,
+      "rho_chord": 1.8421,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.272966,
+      "theta_grid": 4.66346,
+      "beats_4_grid": false
+    },
+    {
+      "th_min": 0.5,
+      "th_max": 1.0,
+      "rho_ang": 2.0,
+      "rho_chord": 1.7552,
+      "L_max": 35,
+      "status": "optimal",
+      "lam_grid": -0.282742,
+      "theta_grid": 4.53679,
+      "beats_4_grid": false
+    }
+  ],
+  "h2_results": [
+    {
+      "R_min": 0.1,
+      "R_max": 0.14,
+      "rho_H": 1.4,
+      "rho_euclid_equiv": 1.4022,
+      "min_phi_val": -0.400463,
+      "status": "optimal",
+      "lam_grid": -0.259,
+      "theta_grid": 4.861,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 0.3,
+      "R_max": 0.42,
+      "rho_H": 1.4,
+      "rho_euclid_equiv": 1.4201,
+      "min_phi_val": -0.389862,
+      "status": "optimal",
+      "lam_grid": -0.327019,
+      "theta_grid": 4.05793,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 0.5,
+      "R_max": 0.72,
+      "rho_H": 1.44,
+      "rho_euclid_equiv": 1.5042,
+      "min_phi_val": -0.371463,
+      "status": "optimal",
+      "lam_grid": -0.293859,
+      "theta_grid": 4.40299,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 0.5,
+      "R_max": 0.75,
+      "rho_H": 1.5,
+      "rho_euclid_equiv": 1.5781,
+      "min_phi_val": -0.371463,
+      "status": "optimal",
+      "lam_grid": -0.281985,
+      "theta_grid": 4.54629,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 0.5,
+      "R_max": 1.0,
+      "rho_H": 2.0,
+      "rho_euclid_equiv": 2.2553,
+      "min_phi_val": -0.371463,
+      "status": "optimal",
+      "lam_grid": -0.207267,
+      "theta_grid": 5.8247,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 1.0,
+      "R_max": 1.44,
+      "rho_H": 1.44,
+      "rho_euclid_equiv": 1.6949,
+      "min_phi_val": -0.298495,
+      "status": "optimal",
+      "lam_grid": -0.197043,
+      "theta_grid": 6.07503,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 1.0,
+      "R_max": 1.5,
+      "rho_H": 1.5,
+      "rho_euclid_equiv": 1.8118,
+      "min_phi_val": -0.298495,
+      "status": "optimal",
+      "lam_grid": -0.184292,
+      "theta_grid": 6.42617,
+      "beats_4_grid": false
+    },
+    {
+      "R_min": 1.0,
+      "R_max": 2.0,
+      "rho_H": 2.0,
+      "rho_euclid_equiv": 3.0862,
+      "min_phi_val": -0.298495,
+      "status": "optimal",
+      "lam_grid": -0.119362,
+      "theta_grid": 9.37791,
+      "beats_4_grid": false
+    }
+  ],
+  "elapsed_s": 85.12
+}

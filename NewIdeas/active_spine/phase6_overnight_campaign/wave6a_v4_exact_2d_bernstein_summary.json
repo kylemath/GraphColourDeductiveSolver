@@ -1,0 +1,72 @@
+{
+  "probe": "Wave 6A-v4: Exact Rational 2D Bernstein Proof Breaking Isotropic Wall at rho=7/5 and 71/50",
+  "results": [
+    {
+      "rho": "7/5",
+      "w1": "5/3",
+      "w2": "29/20",
+      "t0": "1/6",
+      "t1": "7/25",
+      "deg": [
+        18,
+        18
+      ],
+      "corner_K_plus_third": {
+        "(1,1)": -0.004719,
+        "(1,rho)": -0.008508,
+        "(rho,rho)": -0.008393
+      },
+      "1x1_max_bernstein": -0.004984885261565967,
+      "exact_rational_bernstein_cert": {
+        "grid": "1x1",
+        "max_bernstein_frac": -0.004984885261565967,
+        "strictly_neg": true
+      }
+    },
+    {
+      "rho": "7/5",
+      "w1": "167/100",
+      "w2": "29/20",
+      "t0": "17/100",
+      "t1": "7/25",
+      "deg": [
+        18,
+        18
+      ],
+      "corner_K_plus_third": {
+        "(1,1)": -0.00543,
+        "(1,rho)": -0.008235,
+        "(rho,rho)": -0.007901
+      },
+      "1x1_max_bernstein": -0.005748250670697539,
+      "exact_rational_bernstein_cert": {
+        "grid": "1x1",
+        "max_bernstein_frac": -0.005748250670697539,
+        "strictly_neg": true
+      }
+    },
+    {
+      "rho": "71/50",
+      "w1": "33/20",
+      "w2": "71/50",
+      "t0": "7/50",
+      "t1": "29/100",
+      "deg": [
+        18,
+        18
+      ],
+      "corner_K_plus_third": {
+        "(1,1)": -0.000168,
+        "(1,rho)": -0.003519,
+        "(rho,rho)": -0.003905
+      },
+      "1x1_max_bernstein": -0.0001746925935214209,
+      "exact_rational_bernstein_cert": {
+        "grid": "1x1",
+        "max_bernstein_frac": -0.0001746925935214209,
+        "strictly_neg": true
+      }
+    }
+  ],
+  "elapsed_s": 0.16
+}

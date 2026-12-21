@@ -1,0 +1,351 @@
+{
+  "probe": "A3: Mancinska-Roberson Planar Tannaka-Krein in NC(4) ~ Rep(S_4^+) (Q1)",
+  "verdict": "CONFIRMED FAITHFUL+UNITARY AT n=4; LINEAR 1-CONE REDUCES TO BARRIER #7 (G132)",
+  "gram_matrices": {
+    "NC(1)_dim_1": {
+      "dim": 1,
+      "det_factored": "d",
+      "inertia_by_delta": {
+        "n=1": {
+          "delta": 1.0,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 1.0,
+          "faithful_and_unitary": true
+        },
+        "n=2": {
+          "delta": 2.0,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 2.0,
+          "faithful_and_unitary": true
+        },
+        "B5_golden2": {
+          "delta": 2.618034,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 2.618034,
+          "faithful_and_unitary": true
+        },
+        "n=3_B6": {
+          "delta": 3.0,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 3.0,
+          "faithful_and_unitary": true
+        },
+        "B7": {
+          "delta": 3.24698,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 3.24698,
+          "faithful_and_unitary": true
+        },
+        "n=4_S4+": {
+          "delta": 4.0,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 4.0,
+          "faithful_and_unitary": true
+        },
+        "n=5": {
+          "delta": 5.0,
+          "inertia": [
+            1,
+            0,
+            0
+          ],
+          "min_eig": 5.0,
+          "faithful_and_unitary": true
+        }
+      }
+    },
+    "NC(2)_dim_2": {
+      "dim": 2,
+      "det_factored": "d**2*(d - 1)",
+      "inertia_by_delta": {
+        "n=1": {
+          "delta": 1.0,
+          "inertia": [
+            1,
+            0,
+            1
+          ],
+          "min_eig": 0.0,
+          "faithful_and_unitary": false
+        },
+        "n=2": {
+          "delta": 2.0,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 0.763932,
+          "faithful_and_unitary": true
+        },
+        "B5_golden2": {
+          "delta": 2.618034,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 1.368551,
+          "faithful_and_unitary": true
+        },
+        "n=3_B6": {
+          "delta": 3.0,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 1.757359,
+          "faithful_and_unitary": true
+        },
+        "B7": {
+          "delta": 3.24698,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 2.01124,
+          "faithful_and_unitary": true
+        },
+        "n=4_S4+": {
+          "delta": 4.0,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 2.788897,
+          "faithful_and_unitary": true
+        },
+        "n=5": {
+          "delta": 5.0,
+          "inertia": [
+            2,
+            0,
+            0
+          ],
+          "min_eig": 3.81966,
+          "faithful_and_unitary": true
+        }
+      }
+    },
+    "NC(3)_dim_5": {
+      "dim": 5,
+      "det_factored": "d**5*(d - 2)*(d - 1)**4",
+      "inertia_by_delta": {
+        "n=1": {
+          "delta": 1.0,
+          "inertia": [
+            1,
+            0,
+            4
+          ],
+          "min_eig": -0.0,
+          "faithful_and_unitary": false
+        },
+        "n=2": {
+          "delta": 2.0,
+          "inertia": [
+            4,
+            0,
+            1
+          ],
+          "min_eig": -0.0,
+          "faithful_and_unitary": false
+        },
+        "B5_golden2": {
+          "delta": 2.618034,
+          "inertia": [
+            5,
+            0,
+            0
+          ],
+          "min_eig": 0.243285,
+          "faithful_and_unitary": true
+        },
+        "n=3_B6": {
+          "delta": 3.0,
+          "inertia": [
+            5,
+            0,
+            0
+          ],
+          "min_eig": 0.467134,
+          "faithful_and_unitary": true
+        },
+        "B7": {
+          "delta": 3.24698,
+          "inertia": [
+            5,
+            0,
+            0
+          ],
+          "min_eig": 0.634102,
+          "faithful_and_unitary": true
+        },
+        "n=4_S4+": {
+          "delta": 4.0,
+          "inertia": [
+            5,
+            0,
+            0
+          ],
+          "min_eig": 1.218561,
+          "faithful_and_unitary": true
+        },
+        "n=5": {
+          "delta": 5.0,
+          "inertia": [
+            5,
+            0,
+            0
+          ],
+          "min_eig": 2.099361,
+          "faithful_and_unitary": true
+        }
+      }
+    },
+    "NC(4)_dim_14": {
+      "dim": 14,
+      "det_factored": "computed_numerically",
+      "inertia_by_delta": {
+        "n=1": {
+          "delta": 1.0,
+          "inertia": [
+            1,
+            0,
+            13
+          ],
+          "min_eig": -0.0,
+          "faithful_and_unitary": false
+        },
+        "n=2": {
+          "delta": 2.0,
+          "inertia": [
+            8,
+            0,
+            6
+          ],
+          "min_eig": -0.0,
+          "faithful_and_unitary": false
+        },
+        "B5_golden2": {
+          "delta": 2.618034,
+          "inertia": [
+            13,
+            0,
+            1
+          ],
+          "min_eig": 0.0,
+          "faithful_and_unitary": false
+        },
+        "n=3_B6": {
+          "delta": 3.0,
+          "inertia": [
+            14,
+            0,
+            0
+          ],
+          "min_eig": 0.042133,
+          "faithful_and_unitary": true
+        },
+        "B7": {
+          "delta": 3.24698,
+          "inertia": [
+            14,
+            0,
+            0
+          ],
+          "min_eig": 0.089927,
+          "faithful_and_unitary": true
+        },
+        "n=4_S4+": {
+          "delta": 4.0,
+          "inertia": [
+            14,
+            0,
+            0
+          ],
+          "min_eig": 0.332141,
+          "faithful_and_unitary": true
+        },
+        "n=5": {
+          "delta": 5.0,
+          "inertia": [
+            14,
+            0,
+            0
+          ],
+          "min_eig": 0.839588,
+          "faithful_and_unitary": true
+        }
+      }
+    }
+  },
+  "end_dims_k1_to_4": {
+    "Rep_S4_plus_C2k": [
+      2,
+      14,
+      132,
+      1430
+    ],
+    "Rep_S4_P_le4": [
+      2,
+      15,
+      187,
+      2795
+    ]
+  },
+  "planar_span_farkas_bridge": [
+    {
+      "r": 4,
+      "n_proper_colorings_mod_S4": 4,
+      "n_nc_valid_parts": 3,
+      "rank_nc_span": 3
+    },
+    {
+      "r": 5,
+      "n_proper_colorings_mod_S4": 10,
+      "n_nc_valid_parts": 6,
+      "rank_nc_span": 6
+    },
+    {
+      "r": 6,
+      "n_proper_colorings_mod_S4": 31,
+      "n_nc_valid_parts": 15,
+      "rank_nc_span": 15
+    },
+    {
+      "r": 7,
+      "n_proper_colorings_mod_S4": 91,
+      "n_nc_valid_parts": 36,
+      "rank_nc_span": 36
+    }
+  ],
+  "exact_first_unjustified_step": "While NC(4) ~ Rep(S_4^+) uniquely achieves simultaneous faithfulness and C*-unitarity exactly at delta = 4 (with NC(3) developing a radical/negativity and B_5, B_7 non-unitary), its linear morphism span on a planar r-ring boundary is identical to FourColor/PlanarSpanFarkas (P_r), which fails to exclude degree <= 14 via G132DiskImpossibility (Barrier #7). The stronger C*-algebraic condition (existence of a tracial state on the universal quantum 4-coloring algebra A(T, K_4), i.e., chi_qc(T) <= 4) is tested next in Probe A4."
+}

@@ -1,0 +1,167 @@
+{
+  "probe": "Phase 7 Probe 7B-v2: Zero-Trust 3EC Controls + J_5 Minimal Edge Kill Set + J_7 Dist-2",
+  "results": [
+    {
+      "name": "Flower_J4_3EC_ALL1+AB",
+      "V": 16,
+      "N": 672,
+      "n_free": 107,
+      "t_opt": -1.3706723115886038e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 3.06
+    },
+    {
+      "name": "Dodecahedron_3EC_ALL1+AB",
+      "V": 20,
+      "N": 840,
+      "n_free": 35,
+      "t_opt": -3.6202155678245734e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 1.3877787807814457e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 2.8
+    },
+    {
+      "name": "Flower_J6_3EC_ALL1+AB",
+      "V": 24,
+      "N": 1008,
+      "n_free": 169,
+      "t_opt": -5.037174589872361e-10,
+      "verdict": "FEASIBLE",
+      "cl_audit": {
+        "max_zero_viol": 0.0,
+        "max_eq_viol": 2.0816681711721685e-17,
+        "min_nn": 0.0
+      },
+      "elapsed_s": 9.13
+    },
+    {
+      "name": "J5_rim5_only",
+      "V": 20,
+      "N": 240,
+      "n_free": 21,
+      "t_opt": -0.0012587553834050608,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 0.26
+    },
+    {
+      "name": "J5_spoke5_only",
+      "V": 20,
+      "N": 240,
+      "n_free": 27,
+      "t_opt": -5.4331736993619465e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 0.29
+    },
+    {
+      "name": "J5_rim5_spoke5",
+      "V": 20,
+      "N": 360,
+      "n_free": 34,
+      "t_opt": -0.001386946597878516,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 0.57
+    },
+    {
+      "name": "J5_outer10_only",
+      "V": 20,
+      "N": 360,
+      "n_free": 36,
+      "t_opt": -6.16596255161527e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 0.64
+    },
+    {
+      "name": "J5_acd10_only",
+      "V": 20,
+      "N": 360,
+      "n_free": 36,
+      "t_opt": -7.374396543093642e-09,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 0.67
+    },
+    {
+      "name": "J5_rim5_outer10",
+      "V": 20,
+      "N": 480,
+      "n_free": 55,
+      "t_opt": -0.0021447943379031675,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 1.17
+    },
+    {
+      "name": "J5_spoke5_acd10",
+      "V": 20,
+      "N": 480,
+      "n_free": 57,
+      "t_opt": -2.3903633131117235e-08,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 1.18
+    },
+    {
+      "name": "J5_acd10_outer10",
+      "V": 20,
+      "N": 600,
+      "n_free": 73,
+      "t_opt": -2.7446328309106527e-08,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 2.09
+    },
+    {
+      "name": "J5_rim5_spoke5_outer10",
+      "V": 20,
+      "N": 600,
+      "n_free": 78,
+      "t_opt": -0.0025426381836362623,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 2.08
+    },
+    {
+      "name": "J5_ALL30",
+      "V": 20,
+      "N": 840,
+      "n_free": 133,
+      "t_opt": -0.002845020042538283,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 5.58
+    },
+    {
+      "name": "J7_rim7_spoke7_diag2",
+      "V": 28,
+      "N": 1008,
+      "n_free": 482,
+      "t_opt": -1.3031378975025895e-08,
+      "verdict": "FEASIBLE",
+      "cl_audit": null,
+      "elapsed_s": 9.55
+    },
+    {
+      "name": "Flower_J3_12v_L1",
+      "V": 12,
+      "N": 72,
+      "n_free": 6,
+      "t_opt": -0.5000000000263564,
+      "verdict": "INFEASIBLE (chi'_qc > 3!!)",
+      "cl_audit": null,
+      "elapsed_s": 0.03
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+{
+  "probe": "A4: Synchronous Quantum 4-Coloring chi_qc(T) <= 4 via NPA Hierarchy (Q3)",
+  "verdict": "PROVED EQUIVALENCE: S_c-symmetrized NPA-1 == vartheta^+(G_bar) <= c (still open for all planar T!)",
+  "exact_structural_theorem": "By S_c color-permutation symmetry, the NPA Level-1 tracial Gram matrix M[(u,i),(v,j)] = tau(p_{u,i} p_{v,j}) >= 0 simplifies identically to X = c*S with diag(X)=1, X>=0 elementwise, X[e]=0 on edges, and X - (1/c)J >= 0 PSD \u2014 which is EXACTLY Schrijver's theta-plus SDP vartheta^+(G_bar) <= c! Adding triangle/edge clique cuts strictly tightens this toward chi_qc.",
+  "magic_unitary_snark_tests": {
+    "L_Petersen_c3": {
+      "status": "optimal",
+      "t_opt": 0.333333,
+      "feasible": true
+    },
+    "L_Blanusa1_c3": {
+      "status": "optimal",
+      "t_opt": 0.333333,
+      "feasible": true
+    }
+  },
+  "cases": [
+    {
+      "graph": "K4",
+      "V": 4,
+      "E": 6,
+      "true_chi": 4,
+      "c_tested": 4,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.25,
+        "vartheta_plus_Gbar": 4.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 4
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 4,
+        "npa_1plus_chi_qc_lb": 4.000019,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 4
+      }
+    },
+    {
+      "graph": "K5",
+      "V": 5,
+      "E": 10,
+      "true_chi": 5,
+      "c_tested": 4,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.2,
+        "vartheta_plus_Gbar": 5.0,
+        "npa_level1_feasible_for_c": false,
+        "c_tested": 4
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 10,
+        "npa_1plus_chi_qc_lb": 5.000018,
+        "npa_1plus_feasible_for_c": false,
+        "c_tested": 4
+      }
+    },
+    {
+      "graph": "I12",
+      "V": 12,
+      "E": 30,
+      "true_chi": 4,
+      "c_tested": 3,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.26967233,
+        "vartheta_plus_Gbar": 3.708204,
+        "npa_level1_feasible_for_c": false,
+        "c_tested": 3
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 20,
+        "npa_1plus_chi_qc_lb": 3.708204,
+        "npa_1plus_feasible_for_c": false,
+        "c_tested": 3
+      }
+    },
+    {
+      "graph": "I12",
+      "V": 12,
+      "E": 30,
+      "true_chi": 4,
+      "c_tested": 4,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.26967233,
+        "vartheta_plus_Gbar": 3.708204,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 4
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 20,
+        "npa_1plus_chi_qc_lb": 3.708204,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 4
+      }
+    },
+    {
+      "graph": "L(K4)",
+      "V": 6,
+      "E": 12,
+      "true_chi": 3,
+      "c_tested": 3,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 3
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 8,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 3
+      }
+    },
+    {
+      "graph": "L(Petersen)",
+      "V": 15,
+      "E": 30,
+      "true_chi": 4,
+      "c_tested": 3,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 3
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 10,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 3
+      }
+    },
+    {
+      "graph": "L(Petersen)",
+      "V": 15,
+      "E": 30,
+      "true_chi": 4,
+      "c_tested": 4,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 4
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 10,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 4
+      }
+    },
+    {
+      "graph": "L(Blanusa1)",
+      "V": 27,
+      "E": 54,
+      "true_chi": 4,
+      "c_tested": 3,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 3
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 18,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 3
+      }
+    },
+    {
+      "graph": "L(Blanusa1)",
+      "V": 27,
+      "E": 54,
+      "true_chi": 4,
+      "c_tested": 4,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 4
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 18,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 4
+      }
+    },
+    {
+      "graph": "L(Dodecahedron)",
+      "V": 30,
+      "E": 60,
+      "true_chi": 3,
+      "c_tested": 3,
+      "npa1": {
+        "status": "optimal",
+        "t_opt": 0.33333333,
+        "vartheta_plus_Gbar": 3.0,
+        "npa_level1_feasible_for_c": true,
+        "c_tested": 3
+      },
+      "npa1_plus_cliques": {
+        "status": "optimal",
+        "n_triangles": 20,
+        "npa_1plus_chi_qc_lb": 3.0,
+        "npa_1plus_feasible_for_c": true,
+        "c_tested": 3
+      }
+    }
+  ]
+}

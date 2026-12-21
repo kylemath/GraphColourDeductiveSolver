@@ -1,0 +1,42 @@
+{
+  "probe": "A9: Non-Degree-Local mu_4^n Character Selectors (N4: Schnyder / Canonical / BFS)",
+  "verdict": "NO UNIVERSAL LINEAR SELECTOR FOUND (256x3 tested)",
+  "n_graphs": 15,
+  "families": {
+    "Schnyder_in1_in2_in3": {
+      "best_hits": 11,
+      "total_graphs": 15,
+      "best_params_abcd": [
+        2,
+        1,
+        3,
+        1
+      ],
+      "n_universal_selectors": 0
+    },
+    "Canonical_dback_dfwd_pos": {
+      "best_hits": 11,
+      "total_graphs": 15,
+      "best_params_abcd": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "n_universal_selectors": 0
+    },
+    "BFS_dist_deg_in1": {
+      "best_hits": 4,
+      "total_graphs": 15,
+      "best_params_abcd": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "n_universal_selectors": 0
+    }
+  },
+  "exact_schnyder_out_plus_outer": "4/15",
+  "baseline_linear_deg_only": "3/15"
+}

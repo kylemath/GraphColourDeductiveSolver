@@ -1,0 +1,47 @@
+{
+  "probe": "B1 (Fast Exact Edition): r<=13 Pure-RSST-C Check + Bank Breakdown + d=8..10 Collar Audit + B1.4 Status",
+  "alive_567_2balls": {
+    "full_cd": 126334,
+    "pure_rsst_c_plus_d": 129018,
+    "pure_d": 151872,
+    "extra_rsst_tiles": 2684,
+    "pct_c_kills_captured_by_rsst": 89.49
+  },
+  "frozen_probe8c_exact_z_on_extra_tiles": {
+    "scale": 100000000,
+    "n_extra": 2684,
+    "d6_leaks": 118,
+    "max_q6": 175279321,
+    "d57_leaks": 865,
+    "max_q57": 167531203,
+    "pct_already_closed_without_resolving_lp": 63.38
+  },
+  "non_rsst_r13_c_sources": {
+    "RSST_CMERGE": 40,
+    "SUPER_PATS44": 148,
+    "SUPER_WIN": 27,
+    "CUSTOM_DC_SUPER": 27
+  },
+  "d8_d9_d10_collar_audit": {
+    "d=8": {
+      "r13_rsst": 19,
+      "r13_full": 19,
+      "r14_full": 19,
+      "n": 150
+    },
+    "d=9": {
+      "r13_rsst": 9,
+      "r13_full": 10,
+      "r14_full": 11,
+      "n": 150
+    },
+    "d=10": {
+      "r13_rsst": 4,
+      "r13_full": 5,
+      "r14_full": 5,
+      "n": 150
+    }
+  },
+  "b1_4_cyclic_fan_dp_status": "Already implemented & Vulcan-run in cyclic_dp_attack/ (p1_verdict_summary.json: open words 3,575 -> 1,468, 0 open on d>=10, 568/568 bool2ring JT closed).",
+  "elapsed_s": 16.83
+}

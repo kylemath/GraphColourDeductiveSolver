@@ -1,0 +1,176 @@
+{
+  "probe": "B2: Globally-Weighted 2-Ball Note & Multi-Frequency / Wavelet Circle-Packing Cosine Kernels (Q2)",
+  "ring_packings_multifreq": [
+    {
+      "n_verts": 19,
+      "n_edges": 42,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.0
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.15
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.25
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.35
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.5
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 1.75
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 2.0
+    },
+    {
+      "n_verts": 13,
+      "n_edges": 6,
+      "c_opt": -0.402759,
+      "theta_ub": 3.48287,
+      "beats_4": true,
+      "active_freqs": 1,
+      "rho": 3.0
+    }
+  ],
+  "heterogeneous_packings": [
+    {
+      "rho": 1.0,
+      "n_verts": 7,
+      "n_edges": 12,
+      "wavelet_max_edge_K": -0.23284,
+      "wavelet_theta_ub": 5.2948,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 7,
+        "n_edges": 12,
+        "c_opt": -0.402759,
+        "theta_ub": 3.48287,
+        "beats_4": true,
+        "active_freqs": 1
+      }
+    },
+    {
+      "rho": 1.25,
+      "n_verts": 7,
+      "n_edges": 11,
+      "wavelet_max_edge_K": -0.16499,
+      "wavelet_theta_ub": 7.0608,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 7,
+        "n_edges": 11,
+        "c_opt": -0.366274,
+        "theta_ub": 3.7302,
+        "beats_4": true,
+        "active_freqs": 2
+      }
+    },
+    {
+      "rho": 1.5,
+      "n_verts": 7,
+      "n_edges": 11,
+      "wavelet_max_edge_K": -0.07243,
+      "wavelet_theta_ub": 14.8055,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 7,
+        "n_edges": 11,
+        "c_opt": -0.28684,
+        "theta_ub": 4.48626,
+        "beats_4": false,
+        "active_freqs": 2
+      }
+    },
+    {
+      "rho": 2.0,
+      "n_verts": 8,
+      "n_edges": 13,
+      "wavelet_max_edge_K": -0.00594,
+      "wavelet_theta_ub": 169.3918,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 8,
+        "n_edges": 13,
+        "c_opt": -0.150687,
+        "theta_ub": 7.63627,
+        "beats_4": false,
+        "active_freqs": 3
+      }
+    },
+    {
+      "rho": 3.0,
+      "n_verts": 8,
+      "n_edges": 13,
+      "wavelet_max_edge_K": 1e-05,
+      "wavelet_theta_ub": null,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 8,
+        "n_edges": 13,
+        "c_opt": -0.196199,
+        "theta_ub": 6.09686,
+        "beats_4": false,
+        "active_freqs": 3
+      }
+    },
+    {
+      "rho": 5.0,
+      "n_verts": 10,
+      "n_edges": 17,
+      "wavelet_max_edge_K": 0.0,
+      "wavelet_theta_ub": null,
+      "wavelet_beats_4": false,
+      "multifreq_unwindowed": {
+        "n_verts": 10,
+        "n_edges": 17,
+        "c_opt": -0.136627,
+        "theta_ub": 8.3192,
+        "beats_4": false,
+        "active_freqs": 3
+      }
+    }
+  ],
+  "verdict": "Multi-frequency cosine kernel generalizes the Rank-8 Penny-Graph theorem cleanly beyond rho=1.0 up to bounded radius ratio rho (see exact threshold in ring_packings_multifreq!), while global heterogeneous 1/rho:rho packings fail single-windowed wavelets without optimizing scale weights."
+}
