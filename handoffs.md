@@ -1,8 +1,7 @@
 # Research Handoff Summary (`handoffs.md`)
 
 > **Date:** `2026-12-21` (`15:26 CST`)  
-> **Branch / Base:** `main` (`4` commits ahead of `origin/main` at `6fa584f7e`: `62da2142f` → `94e669f14` → `ceecb9970` → `5de9edd24` + Phase VIII commit below)  
-> **PR #4 Note:** Pull request **`#4`** (`farkas`) is already **`MERGED`** into `main` (`0` ahead, `50` behind `main`). Nothing was pushed to `origin` (`AGENTS.md` discipline). Open a new PR / push `main` once approved.  
+> **Branch / PR:** `phase8-m5-ge33-and-r13-closure` — [PR #7](https://github.com/kylemath/GraphColourDeductiveSolver/pull/7) (`origin/main` remains untouched at `6fa584f7e`; PR #4 `farkas` was already `MERGED`).  
 > **Protected Baseline:** `FourColor/`, `SimpleGraph/`, `Challenge.lean`, and `referee_kit/` are **100% untouched** (`[GATE 1 PASS]`).
 
 ---
@@ -51,24 +50,19 @@
 
 ---
 
-## 2. Active Vulcan HPC Job & All-Degree `r_max ≤ 13` Audit (Target 1 — IN PROGRESS)
+## 2. Vulcan HPC Status & All-Degree `r_max ≤ 13` Audit (Target 1 — CANCELLED CLEANLY, ACTIONABLE FIX)
 
 **Critical zero-trust audit finding (saved us from a false claim!):**
 - Wave 1 (`3150423`, `IT 51`, `6,685.9s`, `unlock_base = True`) and Wave 2 (`3151427`, cancelled at `IT 16`) reduced `HOT(222w)` down to **1 `d = 7` word** (`(7, '5676776')`), **and** collapsing `64` point-pinned `TH2B_1003` rules into `WILD5676776` (`checkpoint_alldeg_r13_w3_wild.txt`, `1,810` parts) cleared every `[102, 7]` box — **but** the full `D5-8` zero-trust scan (`3152024`, cancelled after `D5-8`) caught that `unlock_base = True` had stolen `28/420` from the universal `d = 5` base rule `BASE_7` (`84 → 56`), causing `343/377` (`31,774`) `d = 5` violations (while `d = 6` was `0/1,505`, `d = 8` was `0/25,395`, `d = 7` was `1/5,895`).
 - Full `D5-8` audit of Phase VII's `w7b_checkpoint_rules.txt` (`3152183`, cancelled after `D5-8`) showed `d = 5: 0/377` (`BASE_7 = 84` intact, `lambda* = 252`), but `d = 6: 922/1,505` (`236,201`), `d = 7: 273/5,895` (`499,970`), `d = 8: 12/25,395` (`19,374`) due to lowered `BASE_11/13/14`.
-- **Currently running on Vulcan (`rack08-05`, `16` CPUs, `64G`, `45m`):** SLURM job **`3152274`** (`r13_locked_base`, `3:27` elapsed at `15:26 CST`), running [`alldeg_r13_locked_base.py`](NewIdeas/active_spine/phase8_goal_closure/alldeg_r13_locked_base.py) with **`unlock_base = False`** (all `383` verified `sub582` base rules incl. `BASE_7 = 84` strictly frozen!).
-- **Unrelated user job running on Vulcan (DO NOT TOUCH):** `3083361_2` (`suth_4ct_nanod`, `rack15-10`, `14:15:43`).
+- Strict locked-base job **`3152274`** (`r13_locked_base`, `unlock_base = False`, all `383` `sub582` base rules frozen) completed the initial `D7-8` scan (`227,287` viol, `222w`, `408.91s`), then stalled `~13m` in `IT 01` inside `solve_gentle_proximal_lp_and_round` (`MaxRSS = 1.09 GB`, `AveCPU = 34:49+`) and was **cleanly cancelled at `19:55` elapsed**. No Phase VIII Vulcan jobs remain running.
+- **Unrelated user job on Vulcan (untouched):** `3083361_2` (`suth_4ct_nanod`, `rack15-10`, `14:32:11`).
 
 ---
 
 ## 3. Exact Next Steps to Resume
 
-1. **Check Vulcan job `3152274`:**
-   ```bash
-   ssh kylemath@vulcan.alliancecan.ca "squeue -u kylemath; tail -n 30 /scratch/kylemath/alldeg_r13_4ct/logs/slurm_3152274.out"
-   ```
-   - If `unlock_base = False` hits LP infeasible on `HOT(222w)`, that proves `sub582` base rules must be loosened **jointly** across `d = 5, 6, 7, 8` (include `d = 5, 6` in every hot scan or pin `BASE_7 = 84`, `BASE_11/13/14 = 42`!).
-   - If `unlock_base = False` closes `HOT(222w)` → `0`, it automatically runs the full `33,172`-word `D5-8` scan; then run the full `6,457`-word `D9-14` scan and verify locally with `referee_r13_alldeg --no-ext`.
+1. **Next All-Degree `r_max ≤ 13` Vulcan Wave:** Keep `unlock_base = True` while **pinning `BASE_7 = 84` (`lb = ub = 84`), scanning `d = 5, 6` (`4.4s`!) inside every hot iteration, and emitting `[5, 9]` wildcard `TH2B` rules**. (Full notes in [`PHASE8_GOAL_REPORT.md`](NewIdeas/active_spine/phase8_goal_closure/PHASE8_GOAL_REPORT.md).)
 2. **Optional `m(5) ≥ 33` polish:** Formalize the remaining two `r = 4` Farkas subtrees (`v = 22, d₁ ∈ [8..13]` and `v = 23, d_min = 6, d_max = 7`) plus `v = 24, d_min ∈ {4, 5}` in Lean 4 so 100% of `v = 1..∞` sits inside the Lean kernel (currently all of those are verified zero-float in exact Python `int`/`Fraction` by `verify_m5_ge_33_complete_exact_q.py`).
 3. **Optional `g₅(17)` / `g₅(18)` push:** Search/SAT-exclude non-`C̄₁₃(1, 5)`, non-`C₅ + C₅` `14`-vertex `K₅`-free `7`-vertex-critical graphs on Vulcan (`11v` `K₅`-free `χ = 6` classification).
 4. **Update `STATUS.md` and `PLAN.md`** once `3152274` concludes, and decide on GitHub PR strategy (remember PR `#4` `farkas` is already `MERGED`).

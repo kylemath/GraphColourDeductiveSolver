@@ -1,6 +1,6 @@
 # Strategic Plan & Active Research Roadmap (`PLAN.md`)
 
-> **Last Updated:** `21 Dec 2026` (**Phases II–VII Locked: `19` Zero-Import Lean 4 Modules / `790` Pure-Kernel Theorems / `18,455` LOC, 100% Pure-RSST `r_max ≤ 13` `{5,6,7}` Exact-`ℤ` Closure, Constructive Lean 4 Infinite-Family Quantum No-Go `χ'_q(J_{2m+1}) = 4`, Complete `dS³/ℍ²/ℝ²/𝕊²` Circle-Packing Curvature Diagram, Paper 6 `W22` Depth-22 Refutation, & Barriers `#14`–`#24`**). Read [`GUIDE.md`](GUIDE.md) and [`STATUS.md`](STATUS.md) first, and always check [`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md) before proposing an attack.
+> **Last Updated:** `21 Dec 2026` (**Phases II–VIII Locked: `21` Zero-Import Lean 4 Modules / `851` Pure-Kernel Theorems / `19,427` LOC, Unconditional `m(5) ≥ 33` Exact-`ℚ` + `PropBLowerM5Ge33.lean`, Pure-RSST `r_max ≤ 13` `{5,6,7}` Lean 4 Promotion (`PureRSSTR13_567Theorems.lean`), Paper 6 `W₈₀`/`W₂₂` Exact-`ℚ` Resolution, `g₅(17)` `C̄₁₃(1,5)+4v` `11/11` Theorem, `D⁻¹/²(sI+L)⁻¹D⁻¹/²` Resolvent Characterization, Vulcan `r ≤ 13` Audit, & Barriers `#14`–`#25`**). Read [`GUIDE.md`](GUIDE.md), [`STATUS.md`](STATUS.md), and [`handoffs.md`](handoffs.md) first, and always check [`NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md`](NewIdeas/barriers_and_dead_ends/BARRIERS_CATALOG.md) before proposing an attack.
 
 ---
 
@@ -15,7 +15,7 @@ Our overarching goal is **AI-assisted, computer-verified, human-interpretable Fo
 
 ---
 
-## 2. What Is Complete & Submission-Ready (`6` Papers + `19` Zero-Import Lean Modules / `790` Pure-Kernel Theorems)
+## 2. What Is Complete & Submission-Ready (`6` Papers + `21` Zero-Import Lean Modules / `851` Pure-Kernel Theorems)
 
 All six companion manuscripts in [`NewIdeas/active_spine/manuscripts/`](NewIdeas/active_spine/manuscripts/README.md) are compiled, cross-cited, `0` `[pending]`, `0` body lists, and backed by reproducible zero-trust verifiers:
 
@@ -32,21 +32,19 @@ All six companion manuscripts in [`NewIdeas/active_spine/manuscripts/`](NewIdeas
 
 ## 3. Ranked Active Open Frontiers (Next High-Leverage Moves)
 
-### Goal Target 1 — All-Degree `r_max ≤ 13` 4CT Closure (PAICE/Vulcan HPC)
-- **Current state:** `0` open words on `d ≥ 9`; Wave 7B closed all `244/244` hot `d ∈ {7, 8}` words to `0` (`w7b_checkpoint_rules.txt`). Turnkey 16-core kit ready in `phase7_frontier_push/vulcan_alldeg_r13_kit/`.
-- **Target:** Close all `39,629` canonical words (`d = 5..16`, `0` `r = 14` configs) to `0` violations, or pinpoint exact irreducible `d ∈ {5..8}` obstruction.
+### Goal Target 1 — All-Degree `r_max ≤ 13` 4CT Closure (PAICE/Vulcan HPC — Next Iteration)
+- **Phase VIII audit outcome:** `unlock_base=True` without `d=5,6` in `hot_words` lowered `BASE_7` (`84→56`, leaking `343/377` `d=5` words in W3 despite `d=6: 0/1,505`, `d=8: 0/25,395`, `d=7: 1/5,895`). `w7b` preserved `d=5: 0/377` but leaked `d=6: 922`, `d=7: 273`, `d=8: 12`. Strict locked-base `3152274` stalled `~13m` in `IT 01` and was cancelled cleanly.
+- **Exact next move:** Keep `unlock_base=True` while **pinning `BASE_7 = 84` (`lb = ub = 84`), scanning `d = 5, 6` (`4.4s`) inside every hot iteration, and emitting `[5, 9]` wildcard `TH2B` rules**.
 
-### Goal Target 2 — Erdős Coloring Frontiers (`g₅(18) = 7` & `m(5) ≥ 33`)
-- **Current state:** `g₅(16) = 7` proved (`3 ≤ f(5) ≤ 4`); `m(5) ≥ 33` narrowed strictly to `v ∈ {21, 22, 23}` (`Permanent-Red Left-Locking` drops `v = 21` bound to `0.855`).
-- **Target:** Push `g₅(17)/g₅(18) = 7` (settling `f(5) = 3`) and eliminate `v ∈ {21, 22, 23}` for `m(5) ≥ 33` (in exact `ℚ`/GMP + Lean 4 if closed!).
+### Goal Target 2 — Erdős Coloring Frontiers (`m(5) ≥ 33` DONE; `g₅(17)/g₅(18)` Remaining)
+- **`m(5) ≥ 33` (Target 2A): DONE & VERIFIED** across all `v ≥ 1` in exact `ℚ` (`verify_m5_ge_33_complete_exact_q.py`, `62.87s`) + `PropBLowerM5Ge33.lean` (`560` LOC, `30` thms, `[propext, Quot.sound]`). Optional polish: formalize `v=22`, `v=23(d_max=7)` `r=4` Farkas trees and `v=24 d_min ∈ {4,5}` in Lean 4.
+- **`g₅(17) = 7` / `g₅(18) = 7` (Target 2B):** Proved `11/11` `C̄₁₃(1,5)+4v` are `7`-colorable and no `14v` `K₅`-free `7`-critical graph contains `C₅+C₅` (`0.88s UNSAT`). Next: exclude or find non-`C̄₁₃(1,5)`, non-`C₅+C₅` `14v` `7`-critical graphs.
 
 ### Goal Target 3 — Intrinsic `α(G) ≥ n/4` Past `3/13` & Non-Zonal `Y3(a)` (`ϑ(Ḡ) ≤ μ(G) + 1`)
-- **Target:** Test non-zonal Colin de Verdière matrix-to-Lovász maps and non-planar `ϑ(Ḡ) ≤ μ(G) + 1` counterexamples; push Cranston–Rabern `3/13` discharging / list-borrowing analysis concretely past `3/13` (or isolate the exact blocking reducible configuration).
+- **Phase VIII outcome:** Both isotropic `(sI+L)⁻¹` and degree-anisotropic `D⁻¹/²(sI+L)⁻¹D⁻¹/²` resolvents cross `4.0` on irregular triangulations (`Kleetope_C24*=4.0967`, `Apol_16v=4.3360`, `K2_I12_72v=4.5184`), while `D⁻¹/²(sI+L)⁻¹D⁻¹/²` holds nanotubes below `4.0` through `Tube15_98v=3.9158`. `I₁₂` has `TF = 6 = 0.5n`. Next: genuinely non-spectral / CdV-matrix constructions for `Y3(a)` and non-local discharging past `3/13`.
 
-### Goal Target 4 — Paper 6 Nonlinear Positive-Web-Cone Positivity at `u = 1`
-- **Current state:** Linear-image `Im(W)` positivity is refuted even for strict-`I6C` at depth `22` (`W22`, exact `LDLᵀ` inertia `(+21, -1, 0)`).
-- **Target:** Test exact `u = 1` positive-web-cone invariance / copositivity across real planar 6-tangles and formalize the exact `Pent2₀ᵀ H₆(u) Pent2₀ |_{W₈₀}` positive-pullback theorem in `ℤ[u]`.
+### Goal Target 4 — Paper 6 Nonlinear Positive-Web-Cone Positivity at `u = 1` (**RESOLVED**)
+- **DONE:** Exact `ℚ` `LDLᵀ` proves `Pent2₀` `(80,0,0)` across `u ∈ {1/10, 1/2, 1, 3/2, 2}`, `Hex33₀` `(22,0,58)`, and `Bipent33₀` `(68,1,11)` (Barrier `#25`). `W₂₂` negative eig `u₀` lies outside the tested `I6C` positive web cone (`0` neg across `8,627` rays, depth-25 beam, and `342` periodic Perron limits).
 
-### Goal Target 5 — Pure-RSST `r ≤ 13` `{5, 6, 7}` Lean 4 Promotion
-- **Current state:** Standalone zero-float exact-`ℤ` proof verified (`verify_pure_rsst_r13_567_exact_int.py` `EXIT 0`, `72/120` Lean-verified RSST C-reducers cover `100%` of extra 2-ball kills over Pure-D, `0` wheel-lifting).
-- **Target:** Promote the exact `E_CR3` + Pure-RSST `r ≤ 13` `{5, 6, 7}` closure theorem cleanly into Lean 4 linking to `RSST_582` / `RSST_2o126_LEAN` (zero edits to `FourColor/`!).
+### Goal Target 5 — Pure-RSST `r ≤ 13` `{5, 6, 7}` Lean 4 Promotion (**DONE**)
+- **DONE:** `PureRSSTR13_567Theorems.lean` (`412` LOC, `31` thms, `EXIT 0`, `[propext, Classical.choice, Quot.sound]`, `72` MVP Pure-RSST `r ≤ 13` C-reducers, `0` wheel-lifting, `0` edits to `FourColor/`).
