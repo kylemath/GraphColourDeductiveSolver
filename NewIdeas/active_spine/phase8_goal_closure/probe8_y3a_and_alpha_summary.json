@@ -1,0 +1,378 @@
+{
+  "nonplanar_y3a": [
+    {
+      "name": "Grotzsch_M(C5)",
+      "V": 11,
+      "E": 20,
+      "vartheta_Gbar": 2.39971,
+      "note": "4..5 (check)"
+    },
+    {
+      "name": "M(C7)",
+      "V": 15,
+      "E": 28,
+      "vartheta_Gbar": 2.30813,
+      "note": "check"
+    },
+    {
+      "name": "C5_strong_K2",
+      "V": 10,
+      "E": 25,
+      "vartheta_Gbar": 4.47214,
+      "note": "check (has K4, chi=5)"
+    },
+    {
+      "name": "C5_strong_C5",
+      "V": 25,
+      "E": 100,
+      "vartheta_Gbar": 5.0,
+      "note": "check (chi=9, theta=5)"
+    },
+    {
+      "name": "C7_strong_K2",
+      "V": 14,
+      "E": 35,
+      "vartheta_Gbar": 4.21983,
+      "note": "check (chi=5)"
+    },
+    {
+      "name": "C13_bar_R53",
+      "V": 13,
+      "E": 52,
+      "vartheta_Gbar": 5.18174,
+      "note": "check (n=13, chi=7)"
+    },
+    {
+      "name": "Paley_13",
+      "V": 13,
+      "E": 39,
+      "vartheta_Gbar": 3.60555,
+      "note": "check (self-comp)"
+    },
+    {
+      "name": "Petersen",
+      "V": 10,
+      "E": 15,
+      "vartheta_Gbar": 2.5,
+      "note": "mu=4"
+    },
+    {
+      "name": "Clebsch_16",
+      "V": 16,
+      "E": 40,
+      "vartheta_Gbar": 2.66667,
+      "note": "check (5-reg, tri-free)"
+    },
+    {
+      "name": "C10(1,2,3)",
+      "V": 10,
+      "E": 30,
+      "vartheta_Gbar": 4.47214,
+      "note": "check"
+    },
+    {
+      "name": "C11(1,2,3)",
+      "V": 11,
+      "E": 33,
+      "vartheta_Gbar": 4.56768,
+      "note": "check"
+    },
+    {
+      "name": "C13(1,2,3,4)",
+      "V": 13,
+      "E": 52,
+      "vartheta_Gbar": 5.68265,
+      "note": "check"
+    },
+    {
+      "name": "C7_bar",
+      "V": 7,
+      "E": 14,
+      "vartheta_Gbar": 3.31767,
+      "note": "check (mu=4)"
+    },
+    {
+      "name": "C9_bar",
+      "V": 9,
+      "E": 27,
+      "vartheta_Gbar": 4.36009,
+      "note": "check"
+    },
+    {
+      "name": "Wheel_W5",
+      "V": 6,
+      "E": 10,
+      "vartheta_Gbar": 3.23607,
+      "note": "mu=3 (planar)"
+    },
+    {
+      "name": "Apex_I12",
+      "V": 13,
+      "E": 42,
+      "vartheta_Gbar": 4.23607,
+      "note": "mu=4 (theta=4.236!)"
+    },
+    {
+      "name": "DoubleApex_I12",
+      "V": 14,
+      "E": 55,
+      "vartheta_Gbar": 5.23607,
+      "note": "mu=5 (theta=5.236!)"
+    },
+    {
+      "name": "M(K4)",
+      "V": 9,
+      "E": 22,
+      "vartheta_Gbar": 4.02827,
+      "note": "check (chi=5, omega=4)"
+    }
+  ],
+  "nonzonal_cdv_maps": {
+    "I12": {
+      "J-I-A": 4.2045,
+      "P3_Lap_proj": 4.5836,
+      "Res_L(s=0.1)": 4.1968,
+      "Res_L(s=0.5)": 4.1684,
+      "Res_L(s=2.0)": 4.0861,
+      "Heat_L(t=0.3)": 3.9542,
+      "Heat_L(t=0.8)": 4.1352,
+      "CdV_M2_inv": 4.5754,
+      "dist": 4.3799,
+      "dist_eq_2_only": 3.7082,
+      "vartheta_exact": 3.2361,
+      "5chan_CdV_span": 3.2361
+    },
+    "C24*": {
+      "J-I-A": 4.4782,
+      "P3_Lap_proj": 5.443,
+      "Res_L(s=0.1)": 4.4482,
+      "Res_L(s=0.5)": 4.3479,
+      "Res_L(s=2.0)": 4.1195,
+      "Heat_L(t=0.3)": 3.838,
+      "Heat_L(t=0.8)": 4.2234,
+      "CdV_M2_inv": 5.6472,
+      "dist": 4.7816,
+      "dist_eq_2_only": 3.5,
+      "vartheta_exact": 3.4142,
+      "5chan_CdV_span": 3.4997
+    },
+    "C36*": {
+      "J-I-A": 5.0013,
+      "P3_Lap_proj": 8.6231,
+      "Res_L(s=0.1)": 4.8812,
+      "Res_L(s=0.5)": 4.496,
+      "Res_L(s=2.0)": 4.402,
+      "Heat_L(t=0.3)": 5.5119,
+      "Heat_L(t=0.8)": 4.1692,
+      "CdV_M2_inv": 8.8305,
+      "dist": 5.9394,
+      "dist_eq_2_only": 6.4678,
+      "vartheta_exact": 3.366,
+      "5chan_CdV_span": 3.6942
+    },
+    "Dipyr_C8": {
+      "J-I-A": 3.9971,
+      "P3_Lap_proj": 4.9387,
+      "Res_L(s=0.1)": 3.975,
+      "Res_L(s=0.5)": 3.8955,
+      "Res_L(s=2.0)": 3.6801,
+      "Heat_L(t=0.3)": 3.3864,
+      "Heat_L(t=0.8)": 3.7926,
+      "CdV_M2_inv": 5.222,
+      "dist": 3.9971,
+      "dist_eq_2_only": 3.9971,
+      "vartheta_exact": 3.0,
+      "5chan_CdV_span": 3.1885
+    },
+    "Kleetope_I12": {
+      "J-I-A": 5.166,
+      "P3_Lap_proj": 21.053,
+      "Res_L(s=0.1)": 4.7075,
+      "Res_L(s=0.5)": 3.7725,
+      "Res_L(s=2.0)": 4.4689,
+      "Heat_L(t=0.3)": 5.1198,
+      "Heat_L(t=0.8)": 4.382,
+      "CdV_M2_inv": 18.5539,
+      "dist": 7.1449,
+      "dist_eq_2_only": 7.2483,
+      "vartheta_exact": 4.0,
+      "5chan_CdV_span": 3.4822
+    }
+  },
+  "alpha_beyond_3_13": {
+    "cr_thresholds": {
+      "3/13": {
+        "k2_need": 8.667,
+        "k3_need": 13.0,
+        "k4_need": 17.333
+      },
+      "7/30": {
+        "k2_need": 8.571,
+        "k3_need": 12.857,
+        "k4_need": 17.143
+      },
+      "4/17": {
+        "k2_need": 8.5,
+        "k3_need": 12.75,
+        "k4_need": 17.0
+      },
+      "5/21": {
+        "k2_need": 8.4,
+        "k3_need": 12.6,
+        "k4_need": 16.8
+      },
+      "1/4": {
+        "k2_need": 8.0,
+        "k3_need": 12.0,
+        "k4_need": 16.0
+      }
+    },
+    "planar_graphs": [
+      {
+        "name": "K4",
+        "V": 4,
+        "E": 6,
+        "alpha": 1,
+        "alpha_over_n": 0.25,
+        "min_N_closed_by_indep_k": {
+          "k=1": 4,
+          "k=2": null,
+          "k=3": null
+        },
+        "ky_5crit_deficit": -1.75,
+        "max_ind_triangle_free": 2,
+        "tf_over_n": 0.5,
+        "grotzsch_alpha_lb_tf_div_3": 0.1667,
+        "max_ind_forest": 2,
+        "forest_over_n": 0.5
+      },
+      {
+        "name": "Octahedron",
+        "V": 6,
+        "E": 12,
+        "alpha": 2,
+        "alpha_over_n": 0.3333,
+        "min_N_closed_by_indep_k": {
+          "k=1": 5,
+          "k=2": 6,
+          "k=3": null
+        },
+        "ky_5crit_deficit": -0.25,
+        "max_ind_triangle_free": 4,
+        "tf_over_n": 0.6667,
+        "grotzsch_alpha_lb_tf_div_3": 0.2222,
+        "max_ind_forest": 3,
+        "forest_over_n": 0.5
+      },
+      {
+        "name": "I12",
+        "V": 12,
+        "E": 30,
+        "alpha": 3,
+        "alpha_over_n": 0.25,
+        "min_N_closed_by_indep_k": {
+          "k=1": 6,
+          "k=2": 10,
+          "k=3": 12
+        },
+        "ky_5crit_deficit": 4.25,
+        "max_ind_triangle_free": 6,
+        "tf_over_n": 0.5,
+        "grotzsch_alpha_lb_tf_div_3": 0.1667,
+        "max_ind_forest": 6,
+        "forest_over_n": 0.5
+      },
+      {
+        "name": "C24*",
+        "V": 14,
+        "E": 36,
+        "alpha": 4,
+        "alpha_over_n": 0.2857,
+        "min_N_closed_by_indep_k": {
+          "k=1": 6,
+          "k=2": 10,
+          "k=3": 13
+        },
+        "ky_5crit_deficit": 5.75,
+        "max_ind_triangle_free": 8,
+        "tf_over_n": 0.5714,
+        "grotzsch_alpha_lb_tf_div_3": 0.1905,
+        "max_ind_forest": 7,
+        "forest_over_n": 0.5
+      },
+      {
+        "name": "C36*",
+        "V": 20,
+        "E": 54,
+        "alpha": 6,
+        "alpha_over_n": 0.3,
+        "min_N_closed_by_indep_k": {
+          "k=1": 6,
+          "k=2": 10,
+          "k=3": 13
+        },
+        "ky_5crit_deficit": 10.25,
+        "max_ind_triangle_free": 12,
+        "tf_over_n": 0.6,
+        "grotzsch_alpha_lb_tf_div_3": 0.2,
+        "max_ind_forest": null,
+        "forest_over_n": null
+      },
+      {
+        "name": "Dipyr_C8",
+        "V": 10,
+        "E": 24,
+        "alpha": 4,
+        "alpha_over_n": 0.4,
+        "min_N_closed_by_indep_k": {
+          "k=1": 5,
+          "k=2": 7,
+          "k=3": 9
+        },
+        "ky_5crit_deficit": 2.75,
+        "max_ind_triangle_free": 8,
+        "tf_over_n": 0.8,
+        "grotzsch_alpha_lb_tf_div_3": 0.2667,
+        "max_ind_forest": 7,
+        "forest_over_n": 0.7
+      },
+      {
+        "name": "Kleetope_I12",
+        "V": 32,
+        "E": 90,
+        "alpha": 20,
+        "alpha_over_n": 0.625,
+        "min_N_closed_by_indep_k": {
+          "k=1": 4,
+          "k=2": 6,
+          "k=3": 8
+        },
+        "ky_5crit_deficit": 19.25,
+        "max_ind_triangle_free": null,
+        "tf_over_n": null,
+        "grotzsch_alpha_lb_tf_div_3": null,
+        "max_ind_forest": null,
+        "forest_over_n": null
+      },
+      {
+        "name": "Kleetope_Oct",
+        "V": 14,
+        "E": 36,
+        "alpha": 8,
+        "alpha_over_n": 0.5714,
+        "min_N_closed_by_indep_k": {
+          "k=1": 4,
+          "k=2": 6,
+          "k=3": 8
+        },
+        "ky_5crit_deficit": 5.75,
+        "max_ind_triangle_free": 10,
+        "tf_over_n": 0.7143,
+        "grotzsch_alpha_lb_tf_div_3": 0.2381,
+        "max_ind_forest": 10,
+        "forest_over_n": 0.7143
+      }
+    ]
+  },
+  "elapsed_s": 0.79
+}

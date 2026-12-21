@@ -1,0 +1,60 @@
+{
+  "theorem": "m(5) >= 33 (Erdos #901, beating Grill & Linzmayer 2024 m(5) >= 32)",
+  "n": 5,
+  "m": 32,
+  "v_1_8": "TRIVIAL",
+  "v_9_18_min_lb": 34,
+  "v_ge_26_lb26": 37,
+  "v_19_22": {
+    "v19": {
+      "d_range": [
+        9,
+        32
+      ],
+      "max_r": 3,
+      "memo": 24
+    },
+    "v20": {
+      "d_range": [
+        8,
+        32
+      ],
+      "max_r": 3,
+      "memo": 25
+    },
+    "v21": {
+      "d_range": [
+        8,
+        32
+      ],
+      "max_r": 3,
+      "memo": 55
+    },
+    "v22": {
+      "d_range": [
+        8,
+        32
+      ],
+      "max_r": 4,
+      "memo": 2159
+    }
+  },
+  "v_23": {
+    "d_min_2_5": "s=2 0 survivors",
+    "d_max_7": "r=4 Farkas memo=139",
+    "d_max_8_and_ge9": "s=2,3 + 23<24"
+  },
+  "v_24": {
+    "d_min_2_3": "pigeonhole + s=3",
+    "d_min_4_5": "0 unclosed partitions",
+    "d_min_6": "70/70 s=4 worst=0.999762"
+  },
+  "v_25": {
+    "d_min_2_5": "ALL subcases exact Q",
+    "d_min_6_L5_max": "3954/4199",
+    "d_min_6_L6_max": "26609/27132",
+    "d_min_6_L7_34_max": "9483/9724"
+  },
+  "elapsed_s": 62.87,
+  "status": "UNCONDITIONALLY VERIFIED EXACT Q (ALL v >= 1)"
+}

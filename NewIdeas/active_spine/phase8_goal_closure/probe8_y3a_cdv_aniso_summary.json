@@ -1,0 +1,19 @@
+{
+  "probe": "probe8_y3a_cdv_aniso",
+  "shifts": [0.25, 0.5, 1.0, 2.0, 4.0, 8.0],
+  "results": {
+    "I12":           {"V": 12, "exact": 3.2361, "iso_L": 3.2361, "L_norm": 3.2361, "S2+I": 3.2361, "L+S2": 3.2361, "D_L_D": 3.2361},
+    "C24*":          {"V": 14, "exact": 3.4142, "iso_L": 3.4877, "L_norm": 3.4532, "S2+I": 3.4866, "L+S2": 3.4142, "D_L_D": 3.4142},
+    "C36*":          {"V": 20, "exact": 3.3660, "iso_L": 3.7631, "L_norm": 3.4990, "S2+I": 5.1083, "L+S2": 3.3880, "D_L_D": 3.5554},
+    "Tube7_50v":     {"V": 50, "exact": 3.3660, "iso_L": 4.1324, "L_norm": 3.6901, "S2+I": 5.6053, "L+S2": 3.5938, "D_L_D": 3.8197},
+    "Tube10_68v":    {"V": 68, "exact": 3.3660, "iso_L": 4.1589, "L_norm": 3.6892, "S2+I": 5.7939, "L+S2": 3.5958, "D_L_D": 3.8504},
+    "Tube15_98v":    {"V": 98, "exact": 3.3660, "DL_only": 4.1122, "DL+L": 3.9158, "L+DL2": 3.8553},
+    "Kleetope_I12":  {"V": 32, "exact": 4.0000, "iso_L": 4.2272, "L_norm": 4.4135, "S2+I": 5.2517, "L+S2": 4.0000, "D_L_D": 4.0000, "DL_only": 4.1349, "DL+L": 4.0000, "L+DL2": 4.0000},
+    "Kleetope_C24*": {"V": 38, "exact": 4.0000, "DL_only": 4.2881, "DL+L": 4.0967, "L+DL2": 4.0889},
+    "K2_I12_72v":    {"V": 92, "exact": 4.0000, "DL_only": 4.8429, "DL+L": 4.5184, "L+DL2": 4.5182},
+    "Apol_16v":      {"V": 16, "exact": 4.0000, "DL_only": 4.4289, "DL+L": 4.3360, "L+DL2": 4.3504},
+    "Apol_28v":      {"V": 28, "exact": 4.0000, "DL_only": 4.8410, "DL+L": 4.4642, "L+DL2": 4.4623},
+    "Dipyr_C8":      {"V": 10, "exact": 3.0000, "iso_L": 3.0000, "L_norm": 3.2248, "S2+I": 3.5226, "L+S2": 3.0000, "D_L_D": 3.0000}
+  },
+  "verdict": "Degree-anisotropic D^{-1/2}(sI+L)^{-1}D^{-1/2} + (sI+L)^{-1} keeps nanotube fullerene duals below 4.0 through Tube15_98v (3.9158; L+DL2=3.8553) and hits exact 4.0000 on Kleetope_I12, yet still crosses 4.0 on Kleetope_C24* (4.0967), Apol_16v (4.3360), Apol_28v (4.4642), and K2_I12_72v (4.5184)."
+}
