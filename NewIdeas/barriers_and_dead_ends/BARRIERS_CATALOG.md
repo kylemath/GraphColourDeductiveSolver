@@ -1,6 +1,6 @@
 # Barriers & Proven Dead Ends Catalog
 
-> **Purpose:** Every entry below is a **mathematically proved dead end, falsified conjecture, or exact obstruction** backed by a constructive counterexample, pure-kernel Lean 4 theorem, or dual Farkas certificate (updated `17 Dec 2026`). Future agents and contributors must **not** re-attempt refuted directions without breaking their stated hypotheses.
+> **Purpose:** Every entry below is a **mathematically proved dead end, falsified conjecture, or exact obstruction** backed by a constructive counterexample, pure-kernel Lean 4 theorem, or dual Farkas certificate (updated `20 Dec 2026`). Future agents and contributors must **not** re-attempt refuted directions without breaking their stated hypotheses.
 
 ---
 
@@ -125,3 +125,27 @@
   4. **Zero Local 1-Cocycle & Scalar Lyapunov Obstruction:** `54,000 × 1,945` local 1-cocycle system has `0` obstruction at $L=20$ ($\mathrm{rank}_{\mathbb{Q}} = \mathrm{rank}_{\mathbb{F}_3} = 1,910$, Thm 28D); exact LP Farkas dual (`max_res = 2e-15`) kills all additive state-potential Lyapunov functions.
   5. **Multi-Pole Bounded-Island Growth (`Goldberg(3,1)/(4,0)/(4,1)`):** Flip-island size grows `minI = 2 → 5 → 8` even at the best pole $v^* \in V_5(T)$, proving `y ≥ 1` (`All-20(Ia)`) is globally indispensable.
   6. **Mesoscopic Radius Ceiling (`295/320 = 92.2%` at $R \le 3$):** Single-pole local rules cap at `92.2%` (`0/25` remaining spheres close at $R \le 4$, requiring $R_{\mathrm{crit}} = 5\text{--}6$ global holonomy, though coupled-pole `BOTH-OPEN` closes `320/320` at $R \le 5$).
+
+---
+
+## 14. Choi–Kim Fano `E_6` (`arXiv:2610.29131`) Zero-Kempe Rigidity & 3-Disk Signature Collapse *(Proved in Lean 4 Kernel)*
+- **Conjecture Refuted (Probes 2 & 2B, Dec 20, 2026):** Classical 2-color Kempe-chain alternation or 3-disk boundary signature gadgets can drive a Birkhoff-style discharging proof of Choi–Kim's `E_6` assertion ($S_6 = \mathbb{F}_2^3 \setminus \{0, z_0\} \cong E(K_4)$).
+- **Exact Algebraic & Exhaustive Witnesses (`GrandSurvivorTheorems.lean` Thms 1A–1C):**
+  1. **Zero-Kempe Rigidity (`e6_zero_kempe_2color_swaps` & `e6_collar_lemma_witnesses`):** Across all `6! = 720` permutations of $S_6$, there are exactly `24` valid triangulation Kempe bijections (`1` identity, **`9` involutions with `|M| = 4, |F| = 2`**, `14` order-3/4 bijections with `|M| = 6`) and **ZERO** 2-color swaps (`|M| = 2`). For every ring length $r \ge 3$ and proper boundary coloring $\phi: C_r \to S_6$, the **Universal 3-Step Collar Lemma** constructs a valid 4-connected `E_6` exterior realizing the 1-block partition $\Pi_1$, forcing `Kempe(S_0) = S_0` identically!
+  2. **3-Disk Signature Monoid Freeze:** Across all `4,673` simple planar 3-disks through `V = 10` (`306` triangulations) + Icosahedron, only `3 / 32` 5-bit `S_4`-orbit signatures ever appear (`{K3, P4}`, `{Star, P4}`, `{K3, Star, P4}`), and all `P4` orbits embed inside affine 4-planes (`e6_p4_reps_inside_affine_4plane`).
+- **Consequence:** Any discharging proof of `E_6` without 4CT must be **purely static (`0`-Kempe)** (D- or C-reducibility without Kempe alternation).
+- **Verifiers (`EXIT 0`):** [`active_spine/grand_survivor_probes/GrandSurvivorTheorems.lean`](../active_spine/grand_survivor_probes/GrandSurvivorTheorems.lean), `probe2_choi_kim_e6_disks.py`, `probe2b_choi_kim_e6_v10_and_kempe.py`.
+
+## 15. Radius-1 Wheel & Double-Wheel Block-PSD Decompositions Fail to Prove $\vartheta(\bar{G}) \le 4$ on 5-Connected Planar Triangulations *(Proved in Lean 4 Kernel)*
+- **Conjecture Refuted (Probes 3–3F, Dec 20, 2026):** Local Block-PSD decompositions of $4I - J + M(G) \succeq 0$ over radius-1 wheels $N[v]$ or edge double-wheels $N[u] \cup N[v]$ certify Lovász's $\vartheta(\bar{G}) \le 4$ for all 4- or 5-connected planar triangulations.
+- **Exact Witnesses (`GrandSurvivorTheorems.lean` Thms 2A–2B):**
+  1. **Radius-1 Wheel Wall (`X3a`):** Fails even on the 12-vertex icosahedron $I_{12}$ ($\frac{5\sqrt{5}-3}{2} \approx 4.0902 > 4$), despite $\mathrm{DW}(I_{12}) = 7/2 < 4$ (`Thm 2C`).
+  2. **5-Connected Hyperbolic $\{3, 7\}$ Double-Wheel Refutation (`dw_b7_psd_sos_certificate` & `dw_hyp7_annulus_refutation_exceeds_four`):** Although Double-Wheel passes `300+` finite 4-connected planar maps up to `V = 114` (`max = 3.8334`), Lean 4 certifies via an exact 12-term integer SOS that $43 I_{12} + 20 A_{B_7} \succeq 0$ ($\lambda_{\min}(A_{B_7}) \ge -2.15$) and via an exact 20-layer Fibonacci annulus on $B_{22}(\mathbb{H}_7)$ that $20\,\mathrm{Num} - 129\,\mathrm{Den} = +5{,}353{,}227{,}026{,}448 > 0$, proving $\mathrm{DW}(G) \ge 4.003476 > 4$ (asymptotic limit $\ge 4.0323$) on a strictly 5-connected planar double-dome!
+- **Surviving Upgrade:** **Face-Star** (`N[u] u N[v] u N[w]`, `3.947 < 4` on $\mathbb{H}_7$) and **2-Ball** (`B_2(v)`, `3.629 < 4` on $\mathbb{H}_7$) clear all regular $\{3, d\}$ hyperbolic tilings.
+- **Verifiers (`EXIT 0`):** [`active_spine/grand_survivor_probes/GrandSurvivorTheorems.lean`](../active_spine/grand_survivor_probes/GrandSurvivorTheorems.lean), `probe3f_dw_curvature_and_glued_v9.py`.
+
+## 16. Degree-Local $\mu_4^n$ Nullstellensatz Selectors (`N4`), $\le 5$-Swap Local MIS Flags (`X2`), & $r_{\max} \le 10$ Unavoidable Sets (`C_5`) *(Proved in Lean 4 Kernel / Exact 2-Cone)*
+- **Conjectures Refuted (Probes 1, 1B, 1C, 4, Dec 20, 2026):**
+  1. **Degree-Local $\mu_4^n$ Selectors (`n4_linear_degree_selector_impossible_mod4`):** `0 / 1,024` selectors $f(\deg) \bmod 4$ survive $V = 4..8$ (max `6/23`), and linear selectors fail identically mod 4 on every $V = 4m$ triangulation since $\sum d_v = 6V-12 \equiv 0 \not\equiv 2 \equiv |E| \pmod 4$.
+  2. **$\le 5$-Swap Local MIS Flag Algebras (`kleetope8_488_five_swap_density_arithmetic`):** `Kleetope_8(4.8.8)` has $|I^*|/n = 1/5 < 2/9 < 3/13 < 1/4$ while remaining exact 5-swap optimal on large-edge-width tori (4-swap optimal on `{3,4,8}` spheres).
+  3. **Universal $r_{\max} \le 10$ Impossibility (`probe1_rmax12_track3c.py`):** On the infinite IPR 5-cone $C_5 = \{5^1, 6^\infty\}$, `0 / 15` subdisks with $r \le 10$ are 2-cone C/D-reducible ($|X| \le 4$), forcing $r_{\max} \ge 11$ universally (first breaker `C5_m7_r11_42` at $r = 11$; `0 / 20` on $T_6$ at $r \le 12$).

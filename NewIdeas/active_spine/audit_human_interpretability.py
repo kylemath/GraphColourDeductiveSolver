@@ -99,7 +99,7 @@ def run_gate1_protected_baseline() -> None:
 def run_gate2_lean_interpretability() -> None:
     # Auto-discover any additional zero-import .lean files under definition_hunt, pathway_*, fano_*
     discovered = list(ZERO_IMPORT_LEAN_MODULES)
-    for sub in ("definition_hunt", "pathway_a_positivity", "pathway_b_symbolic_kempe", "fano_e6_probe"):
+    for sub in ("definition_hunt", "pathway_a_positivity", "pathway_b_symbolic_kempe", "fano_e6_probe", "grand_survivor_probes"):
         base = ACTIVE_SPINE / sub
         if base.exists():
             for p in sorted(base.rglob("*.lean")):

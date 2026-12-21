@@ -1,0 +1,304 @@
+{
+  "probe": "Probe 3: Convex SDP Q2 (theta(G_bar) <= 4 & Local Block-PSD Escalation)",
+  "elapsed_sec": 6.831,
+  "global_census": [
+    {
+      "name": "I12_Icosahedron",
+      "kind": "planar_I6C",
+      "V": 12,
+      "E": 30,
+      "deg_min_max": [
+        5,
+        5
+      ],
+      "theta_bar_strict": 3.236068,
+      "chi_v_nonstrict": 3.236068
+    },
+    {
+      "name": "K4",
+      "kind": "planar",
+      "V": 4,
+      "E": 6,
+      "deg_min_max": [
+        3,
+        3
+      ],
+      "theta_bar_strict": 4.0,
+      "chi_v_nonstrict": 4.0
+    },
+    {
+      "name": "W5_wheel",
+      "kind": "planar",
+      "V": 6,
+      "E": 10,
+      "deg_min_max": [
+        3,
+        5
+      ],
+      "theta_bar_strict": 3.236068,
+      "chi_v_nonstrict": 3.236068
+    },
+    {
+      "name": "B5_Gyro_V12",
+      "kind": "planar_I6C",
+      "V": 12,
+      "E": 30,
+      "deg_min_max": [
+        5,
+        5
+      ],
+      "theta_bar_strict": 3.236068,
+      "chi_v_nonstrict": 3.236068
+    },
+    {
+      "name": "B6_Gyro_V14",
+      "kind": "planar_I6C",
+      "V": 14,
+      "E": 36,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "theta_bar_strict": 3.414214,
+      "chi_v_nonstrict": 3.414214
+    },
+    {
+      "name": "B7_Gyro_V16",
+      "kind": "planar_I6C",
+      "V": 16,
+      "E": 42,
+      "deg_min_max": [
+        5,
+        7
+      ],
+      "theta_bar_strict": 3.306028,
+      "chi_v_nonstrict": 3.306028
+    },
+    {
+      "name": "B8_Gyro_V18",
+      "kind": "planar_I6C",
+      "V": 18,
+      "E": 48,
+      "deg_min_max": [
+        5,
+        8
+      ],
+      "theta_bar_strict": 3.301755,
+      "chi_v_nonstrict": 3.301755
+    },
+    {
+      "name": "Snub_Tet_V16",
+      "kind": "planar_I6C",
+      "V": 16,
+      "E": 42,
+      "deg_min_max": [
+        5,
+        6
+      ],
+      "theta_bar_strict": 3.571429,
+      "chi_v_nonstrict": 3.571429
+    },
+    {
+      "name": "Snub_Bip3_V23",
+      "kind": "planar_I6C",
+      "V": 23,
+      "E": 63,
+      "deg_min_max": [
+        5,
+        8
+      ],
+      "theta_bar_strict": 3.487003,
+      "chi_v_nonstrict": 3.487003
+    },
+    {
+      "name": "Snub_Bip4_V30",
+      "kind": "planar_I6C",
+      "V": 30,
+      "E": 84,
+      "deg_min_max": [
+        5,
+        8
+      ],
+      "theta_bar_strict": 3.4,
+      "chi_v_nonstrict": 3.4
+    },
+    {
+      "name": "Snub_Bip5_V37",
+      "kind": "planar_I6C",
+      "V": 37,
+      "E": 105,
+      "deg_min_max": [
+        5,
+        10
+      ],
+      "theta_bar_strict": 3.359868,
+      "chi_v_nonstrict": 3.359868
+    },
+    {
+      "name": "T2_K7_chi7",
+      "kind": "torus_chi7",
+      "V": 7,
+      "E": 21,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 7.0,
+      "chi_v_nonstrict": 7.0
+    },
+    {
+      "name": "T2_Circ9_chi5",
+      "kind": "torus_chi5",
+      "V": 9,
+      "E": 27,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 4.36009,
+      "chi_v_nonstrict": 4.36009
+    },
+    {
+      "name": "T2_Circ11_chi6",
+      "kind": "torus_chi6",
+      "V": 11,
+      "E": 33,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 4.567682,
+      "chi_v_nonstrict": 4.567682
+    },
+    {
+      "name": "T2_Circ13_134",
+      "kind": "torus_6reg",
+      "V": 13,
+      "E": 39,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 3.605551,
+      "chi_v_nonstrict": 3.605551
+    },
+    {
+      "name": "T2_Circ19_178",
+      "kind": "torus_6reg",
+      "V": 19,
+      "E": 57,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 3.625657,
+      "chi_v_nonstrict": 3.625657
+    },
+    {
+      "name": "T_hex_5x5",
+      "kind": "torus_flat_not3col",
+      "V": 25,
+      "E": 75,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 3.291796,
+      "chi_v_nonstrict": 3.291796
+    },
+    {
+      "name": "T_hex_6x6",
+      "kind": "torus_flat_3col",
+      "V": 36,
+      "E": 108,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 3.0,
+      "chi_v_nonstrict": 3.0
+    },
+    {
+      "name": "T_hex_7x7",
+      "kind": "torus_flat_not3col",
+      "V": 49,
+      "E": 147,
+      "deg_min_max": [
+        6,
+        6
+      ],
+      "theta_bar_strict": 3.228808,
+      "chi_v_nonstrict": 3.228808
+    },
+    {
+      "name": "Kleetope8_488_M3",
+      "kind": "torus_5swap_trap",
+      "V": 45,
+      "E": 135,
+      "deg_min_max": [
+        5,
+        8
+      ],
+      "theta_bar_strict": 3.38274,
+      "chi_v_nonstrict": 3.38274
+    }
+  ],
+  "local_block_psd_escalation": [
+    {
+      "name": "I12_Icosahedron",
+      "V": 12,
+      "global_theta_bar": 3.236068,
+      "R1_wheel_blocks": 12,
+      "R1_wheel_max_size": 6,
+      "R1_wheel_strict": 4.09017,
+      "R1_wheel_nonstrict": 4.09017,
+      "DW_edge1ball_blocks": 30,
+      "DW_edge1ball_max_size": 8,
+      "DW_edge1ball_strict": 3.5,
+      "DW_edge1ball_nonstrict": 3.5,
+      "R2_ball_max_size": 11,
+      "R2_ball_strict": 3.236068
+    },
+    {
+      "name": "T_hex_5x5",
+      "V": 25,
+      "global_theta_bar": 3.291796,
+      "R1_wheel_blocks": 25,
+      "R1_wheel_max_size": 7,
+      "R1_wheel_strict": 4.0,
+      "R1_wheel_nonstrict": 4.0,
+      "DW_edge1ball_blocks": 75,
+      "DW_edge1ball_max_size": 10,
+      "DW_edge1ball_strict": 3.761172,
+      "DW_edge1ball_nonstrict": 3.761172
+    },
+    {
+      "name": "T_hex_6x6",
+      "V": 36,
+      "global_theta_bar": 3.0,
+      "R1_wheel_blocks": 36,
+      "R1_wheel_max_size": 7,
+      "R1_wheel_strict": 4.0,
+      "R1_wheel_nonstrict": 4.0,
+      "DW_edge1ball_blocks": 108,
+      "DW_edge1ball_max_size": 10,
+      "DW_edge1ball_strict": 3.761172,
+      "DW_edge1ball_nonstrict": 3.761172
+    },
+    {
+      "name": "B6_Gyro_V14",
+      "V": 14,
+      "global_theta_bar": 3.414214,
+      "R1_wheel_blocks": 14,
+      "R1_wheel_max_size": 7,
+      "R1_wheel_strict": 3.928169,
+      "R1_wheel_nonstrict": 3.928169,
+      "DW_edge1ball_blocks": 36,
+      "DW_edge1ball_max_size": 9,
+      "DW_edge1ball_strict": 3.581139,
+      "DW_edge1ball_nonstrict": 3.581139,
+      "R2_ball_max_size": 13,
+      "R2_ball_strict": 3.414214
+    }
+  ]
+}

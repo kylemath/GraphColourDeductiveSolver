@@ -1,0 +1,106 @@
+{
+  "probe": "Probe 2B: E_6 Full V_4-Kempe Reducibility + V=10 Complete 3-Disk Census + Nesting",
+  "elapsed_sec": 1.066,
+  "kempe_tests": [
+    {
+      "name": "deg5_W5",
+      "r": 5,
+      "total_ring_colorings": 3120,
+      "S0_direct": 1560,
+      "after_V4_kempe_good": 1560,
+      "remaining_tangle": 1560,
+      "kempe_rounds": 0,
+      "D_reducible": false,
+      "C_results": {
+        "id_0_2_tri_034": {
+          "total_reduced_valid": 480,
+          "remaining_bad_after_kempe": 240,
+          "C_reducible": false
+        }
+      }
+    },
+    {
+      "name": "Birkhoff_55",
+      "r": 6,
+      "total_ring_colorings": 15630,
+      "S0_direct": 7686,
+      "after_V4_kempe_good": 7686,
+      "remaining_tangle": 7944,
+      "kempe_rounds": 0,
+      "D_reducible": false,
+      "C_results": {
+        "id_0_2_and_3_5": {
+          "total_reduced_valid": 750,
+          "remaining_bad_after_kempe": 96,
+          "C_reducible": false
+        },
+        "id_1_3_and_4_0": {
+          "total_reduced_valid": 750,
+          "remaining_bad_after_kempe": 96,
+          "C_reducible": false
+        },
+        "choi_kim_0_3": {
+          "total_reduced_valid": 1536,
+          "remaining_bad_after_kempe": 960,
+          "C_reducible": false
+        },
+        "diag_1_4": {
+          "total_reduced_valid": 1536,
+          "remaining_bad_after_kempe": 840,
+          "C_reducible": false
+        },
+        "id_0_2_only": {
+          "total_reduced_valid": 1560,
+          "remaining_bad_after_kempe": 696,
+          "C_reducible": false
+        }
+      }
+    },
+    {
+      "name": "Triangle_555",
+      "r": 6,
+      "total_ring_colorings": 15630,
+      "S0_direct": 9600,
+      "after_V4_kempe_good": 9600,
+      "remaining_tangle": 6030,
+      "kempe_rounds": 0,
+      "D_reducible": false,
+      "C_results": {
+        "id_0_2_4": {
+          "total_reduced_valid": 750,
+          "remaining_bad_after_kempe": 102,
+          "C_reducible": false
+        },
+        "id_0_2_only": {
+          "total_reduced_valid": 1560,
+          "remaining_bad_after_kempe": 888,
+          "C_reducible": false
+        },
+        "id_0_3": {
+          "total_reduced_valid": 1536,
+          "remaining_bad_after_kempe": 600,
+          "C_reducible": false
+        }
+      }
+    }
+  ],
+  "V10_triangulations": 233,
+  "V10_disks_checked": 3728,
+  "V10_signatures": {
+    "['K3', 'Star', 'P4_01', 'P4_12', 'P4_20']": 3705,
+    "['Star', 'P4_01', 'P4_12', 'P4_20']": 13,
+    "['K3', 'P4_01', 'P4_12', 'P4_20']": 10
+  },
+  "nesting_K4_into_V7_noK3_single": {
+    "['K3', 'Star', 'P4_01', 'P4_12', 'P4_20']": 9
+  },
+  "nesting_K4_into_V7_noK3_all_faces": {
+    "V": 16,
+    "signature": [
+      "K3",
+      "P4_01",
+      "P4_12",
+      "P4_20"
+    ]
+  }
+}
