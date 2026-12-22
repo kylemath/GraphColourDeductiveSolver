@@ -1,0 +1,16 @@
+4 A(0) only -> size < 2 : IMPOSSIBLE (step holds) 0.0s
+4 A(0)+B(0) -> size < 2 : IMPOSSIBLE (step holds) 0.0s
+4 A(all) -> size < 2 : IMPOSSIBLE (step holds) 0.0s
+4 A(all)+B(all) -> size < 2 : IMPOSSIBLE (step holds) 0.0s
+5 A(0) only -> size < 4 : ('counterexample size', 3, [(1, 2, 3, 1, 1), (1, 2, 3, 2, 2), (1, 2, 3, 3, 3)]) 0.0s
+5 A(0)+B(0) -> size < 4 : ('counterexample size', 3, [(1, 1, 2, 3, 1), (1, 2, 1, 3, 1), (1, 2, 3, 1, 1)]) 0.0s
+5 A(all) -> size < 4 : IMPOSSIBLE (step holds) 0.0s
+5 A(all)+B(all) -> size < 4 : IMPOSSIBLE (step holds) 0.0s
+6 A(0) only -> size < 8 : ('counterexample size', 6, [(1, 1, 1, 1, 2, 2), (1, 1, 1, 2, 1, 2), (1, 2, 2, 1, 2, 2), (1, 2, 2, 1, 3, 3), (1, 2, 2, 2, 1, 2), (1, 2, 2, 3, 1, 3)]) 0.0s
+6 A(0)+B(0) -> size < 8 : ('counterexample size', 6, [(1, 1, 2, 3, 2, 3), (1, 1, 2, 3, 3, 2), (1, 2, 1, 3, 2, 3), (1, 2, 1, 3, 3, 2), (1, 2, 3, 1, 2, 3), (1, 2, 3, 1, 3, 2)]) 0.0s
+6 A(all) -> size < 8 : IMPOSSIBLE (step holds) 0.0s
+6 A(all)+B(all) -> size < 8 : IMPOSSIBLE (step holds) 0.0s
+7 A(0) only -> size < 16 : ('counterexample size', 15, '') 0.0s
+7 A(0)+B(0) -> size < 16 : ('counterexample size', 12, '') 0.0s
+7 A(all) -> size < 16 : IMPOSSIBLE (step holds) 0.3s
+7 A(all)+B(all) -> size < 16 : IMPOSSIBLE (step holds) 0.3s

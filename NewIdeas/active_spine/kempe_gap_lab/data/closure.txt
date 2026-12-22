@@ -1,0 +1,11 @@
+law counts {4: 1, 5: 6, 6: 34, 7: 169} Kempe-only: min hub law d=4..6 [0.0, -0.05556, -0.02381]
+hub law d=6 from lower laws + Kempe: min = -1.000000 -> does NOT follow
+hub law d=7 from lower laws + Kempe: min = -1.000000 -> does NOT follow
+ring 4 --add vertex over 2--> ring 5: worst law value 0.000000 (hub4E0) CLOSED 0s
+ring 4 --add vertex over 3--> ring 4: worst law value 0.000000 (hub4) CLOSED 0s
+ring 5 --add vertex over 2--> ring 6: worst law value -0.000000 (hub6) CLOSED 0s
+ring 5 --add vertex over 3--> ring 5: worst law value 0.000000 (hub4E0) CLOSED 0s
+ring 5 --add vertex over 4--> ring 4: worst law value 0.000000 (hub4) CLOSED 0s
+ring 6 --add vertex over 3--> ring 6: worst law value -0.039683 (hub5E5) FAILS 0s
+ring 6 --add vertex over 4--> ring 5: worst law value -0.039683 (hub5) FAILS 0s
+ring 6 --add vertex over 5--> ring 4: worst law value 0.000000 (hub4) CLOSED 0s
