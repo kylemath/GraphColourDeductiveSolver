@@ -1,0 +1,75 @@
+round 1: new 2; law types {5: 1, 6: 2} exact checks 4 1s
+round 2: new 1; law types {5: 1, 6: 3} exact checks 20 1s
+round 3: new 2; law types {5: 1, 6: 5} exact checks 29 1s
+round 4: new 2; law types {5: 1, 6: 7} exact checks 45 1s
+round 5: new 1; law types {5: 1, 6: 8} exact checks 70 1s
+round 6: new 0; law types {5: 1, 6: 8} exact checks 76 1s
+CLOSED EXACTLY at width 6
+hub+4
+    -2 ababdc
+    -1 abacdb abacab abacbd abacbc abdbad abdbdc abdbdb abdbcd abdabd abdadb
+    0 abdcdc abdcdb abdcab abdcac abdcad abdcbd abdcbc
+    2 ababac ababdb
+    3 abacdc abacac abacad abdbab abdbac abdbcb abdabc abdacd abdacb abdadc
+    6 ababab
+hubc
+    -1 abdcdb abdcab abdcbd abdcbc abdbac abdbdc abdbcd abdbcb abdabc abdacb
+    0 ababab ababac ababdc ababdb abacdc abacdb abacab abacac abacad abacbd abacbc
+    3 abdcdc abdcac abdcad abdbab abdbad abdbdb abdabd abdacd abdadc abdadb
+hub+4+3
+    -2 ababab abacdc abdcdb
+    -1 ababdb abacbd abacbc abdcad abdcbd abdbdb abdacd abdadc abdadb
+    0 abdbab abdbac abdbad abdabd abdabc
+    2 abacdb abdcdc
+    3 ababdc abdcab abdcac abdcbc abdbdc abdbcd abdbcb abdacb
+    5 abacab abacac abacad
+    6 ababac
+hub+4+3+3
+    -2 abacac abacad abdcab abdbdc
+    -1 abdcad abdcbd abdbcd abdbcb abdabc abdacb abdadc
+    0 ababab ababdb abdabd abdacd
+    2 ababac abacab abdcdb abdbac
+    3 abdbab abdbad abdbdb abdadb
+    5 abdcdc abdcac abdcbc
+    6 ababdc abacdc abacdb abacbd abacbc
+hub+4+3+3
+    -3 ababdb abacac
+    -2 ababab abdbdc
+    -1 abacad abdcbd abdbcd abdbcb abdabd abdabc abdadc
+    0 abdcab abdcad abdacd abdacb
+    2 ababac abdbdb
+    3 abacab abacbc abdcdb abdbab abdbac abdbad abdadb
+    4 abacdc
+    5 ababdc abacbd abdcdc abdcbc
+    6 abacdb abdcac
+hub+4+3+3+3
+    -4 abacab
+    -3 ababdc
+    -2 abdbdb
+    -1 abdcbc abdbcd abdbcb abdabd abdabc abdadb
+    0 ababac abacad abdcac abdacd abdacb
+    2 abacac abdbdc
+    3 abacbd abdcdc abdadc
+    4 ababab abacdb
+    5 ababdb abacbc abdcdb abdcbd
+    6 abacdc abdcab abdcad abdbab abdbac abdbad
+hub+4+3+3+3
+    -4 ababac
+    -3 abacdb abdcdc
+    -1 abacad abdcbd abdcbc abdabd abdacd abdacb
+    0 abdbab abdbad abdbcd abdbcb
+    1 abacab abacac
+    3 abacbd abdcab abdcac abdcad abdadc
+    4 ababdc abdbdc
+    5 abacdc abacbc abdcdb abdabc abdadb
+    6 ababab ababdb abdbac abdbdb
+hub+4+3+3+3+3
+    -8 ababab
+    -3 abacdc abdcdb
+    -1 abdcbd abdcbc abdabc abdacd abdacb
+    0 abacab abacac abdbac abdbcd abdbcb
+    2 ababac abacad
+    3 abacbc abdadb
+    4 ababdb abdbdb
+    5 abacdb abacbd abdcdc abdabd abdadc
+    6 ababdc abdcab abdcac abdcad abdbab abdbad abdbdc

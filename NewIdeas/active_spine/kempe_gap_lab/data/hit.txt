@@ -1,0 +1,7 @@
+r=4 patterns 4 constraints 3 LP 1.5000 ILP 2.0 (bound 2.0) target 2 0s
+   example ['abac', 'abcb']
+r=5 patterns 10 constraints 11 LP 2.3333 ILP 3.0 (bound 3.0) target 4 0s
+   example ['ababc', 'abcad', 'abcdc']
+r=6 patterns 31 constraints 61 LP 3.5000 ILP 5.0 (bound 5.0) target 8 0s
+r=7 patterns 91 constraints 568 LP 5.2667 ILP 7.999999999999992 (bound 7.999999999999992) target 16 8s
+r=8 patterns 274 constraints 10279 LP 7.9113 ILP 12.0 (bound 9.0) target 32 126s
